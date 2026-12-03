@@ -216,6 +216,10 @@ def write_review(tax: dict, path) -> None:
              f"Corpus : {tax['corpus']['documents']} documents, {tax['corpus']['commitments']} engagements extraits, "
              f"dont {tax['corpus']['commitments_in_priorities']} rattachés à une priorité. "
              f"{tax['corpus']['groups_excluded']} groupes sur {tax['corpus']['groups']} exclus (liste en fin de document).", "",
+             *([f"Passe de récupération : {tax['recovery']['examined']} engagements exclus réexaminés un par un, "
+                f"{tax['recovery']['recovered']} rattachés à une priorité existante, "
+                f"{tax['recovery']['left_excluded']} laissés exclus (aucune priorité créée ni modifiée).", ""]
+               if tax.get("recovery") else []),
              "Pour valider : `python -m eustrat taxonomy-validate --version " + tax["version"] + "`. "
              "Pour corriger : modifier `taxonomy.json` (noms, descriptions, fusions) puis valider.", ""]
     dom = None

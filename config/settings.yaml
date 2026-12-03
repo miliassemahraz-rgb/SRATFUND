@@ -16,7 +16,7 @@ llm:
   #   api         : API Anthropic directe (clé ANTHROPIC_API_KEY, Batch API, plafond ci-dessous)
   backend: claude-code
   relay:
-    concurrency: 4                 # processus Claude Code simultanés
+    concurrency: 6                 # processus Claude Code simultanés
     timeout_seconds: 1800           # la construction de la taxonomie (Opus, effort élevé) peut être longue
     rate_limit_wait_seconds: 300   # limite d'usage atteinte : pause puis nouvel essai
     rate_limit_max_wait_seconds: 18000

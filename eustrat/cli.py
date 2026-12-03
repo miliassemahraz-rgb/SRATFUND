@@ -59,6 +59,13 @@ def cmd_taxonomy_build(args):
         print(f"taxonomie {tax['version']} : {len(tax['priorities'])} priorités")
 
 
+def cmd_taxonomy_recover(args):
+    from .taxonomy.recover import recover
+    with run("taxonomy-recover") as r:
+        res = recover(r, version=args.version)
+        print(f"récupération : {res}")
+
+
 def cmd_taxonomy_validate(args):
     from .taxonomy.freeze import validate
     with run("taxonomy-validate") as r:
@@ -165,6 +172,9 @@ def main(argv=None):
     s = sub.add_parser("taxonomy-build", help="construire la taxonomie (embeddings + LLM)")
     s.add_argument("--version", default="v1")
     s.set_defaults(func=cmd_taxonomy_build)
+    s = sub.add_parser("taxonomy-recover", help="rattacher un à un les engagements exclus (avant validation)")
+    s.add_argument("--version", default="v1")
+    s.set_defaults(func=cmd_taxonomy_recover)
     s = sub.add_parser("taxonomy-validate", help="valider et figer une taxonomie (décision du commanditaire)")
     s.add_argument("--version", default="v1")
     s.set_defaults(func=cmd_taxonomy_validate)

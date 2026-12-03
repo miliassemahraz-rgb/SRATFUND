@@ -2,7 +2,9 @@
 
 Statut : **proposée**. Créée le 2026-12-03 (exécution 20261203T154917Z-ac1d52).
 
-Corpus : 155 documents, 15296 engagements extraits, dont 12555 rattachés à une priorité. 56 groupes sur 400 exclus (liste en fin de document).
+Corpus : 155 documents, 15296 engagements extraits, dont 14303 rattachés à une priorité. 56 groupes sur 400 exclus (liste en fin de document).
+
+Passe de récupération : 2741 engagements exclus réexaminés un par un, 1748 rattachés à une priorité existante, 993 laissés exclus (aucune priorité créée ni modifiée).
 
 Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger : modifier `taxonomy.json` (noms, descriptions, fusions) puis valider.
 
@@ -12,47 +14,47 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Deepening and enforcing the Single Market* : Removes barriers to cross-border provision of goods, services, capital and investment and harmonises rules across Member States. Measures include focused Single Market enforcement, action on the main barriers, passporting and avoiding national divergences, for the benefit of businesses operating across borders.
 
-185 engagements, 69 documents, première mention : 2023-10-17.
+225 engagements, 76 documents, première mention : 2023-10-17.
 
 - « The new Single Market Programme will pool measures supported by the EU budget to break down cross-border and cross-country barriers » (A dynamic EU Budget for the priorities of the future - The Multiannual Financial Framework 2028-2034, 2025-07-16, [52025DC0570](https://publications.europa.eu/resource/celex/52025DC0570))
 - « This aims to simplify processes and improve market access, amplifying opportunities for companies and investors across the EU » (Further development of capital market integration and supervision within the Union, 2025-12-04, [52025DC0940](https://publications.europa.eu/resource/celex/52025DC0940))
-- « the Commission will put forward measures that will address fragmentation in the single market for financial services and remove obstacles to seamless cross-border investments in the EU » (Quantum Europe Strategy: Quantum Europe in a Changing World, 2025-07-02, [52025DC0363](https://publications.europa.eu/resource/celex/52025DC0363))
+- « we can and must do more to supress barriers, simplify rules and enable businesses to grow » (The Single Market: our European home market in an uncertain world A Strategy for making the Single Market simple, seamless and strong, 2025-05-21, [52025DC0500](https://publications.europa.eu/resource/celex/52025DC0500))
 
 ### P02 Simplification réglementaire et réduction des charges administratives
 
 *Regulatory simplification and administrative burden reduction* : Simplifies EU legislation and reporting obligations to reduce administrative burden by at least 25% overall and 35% for SMEs. Means include omnibus packages, simplicity-by-design, fewer reporting requirements, the once-only principle and mitigating measures for SMEs and small mid-caps.
 
-485 engagements, 96 documents, première mention : 2023-10-17.
+525 engagements, 97 documents, première mention : 2023-10-17.
 
-- « at least 25% for all companies and at least 35% for SMEs » (A Competitiveness Compass for the EU, 2025-01-29, [52025DC0030](https://publications.europa.eu/resource/celex/52025DC0030))
-- « Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL amending Regulations (EU) 2016/679, (EU) 2016/1036, (EU) 2016/1037, (EU) 2017/1129, (EU) 2023/1542 and (EU) 2024/573 » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
 - « reducing administrative burdens by at least 25%, and at least 35% for SMEs » (Commission work programme 2025 Moving forward together: A Bolder, Simpler, Faster Union, 2025-02-11, [52025DC0045](https://publications.europa.eu/resource/celex/52025DC0045))
+- « at least 25% for all companies and at least 35% for SMEs » (A Competitiveness Compass for the EU, 2025-01-29, [52025DC0030](https://publications.europa.eu/resource/celex/52025DC0030))
+- « We will continue our work to cut administrative burdens by 25% overall and 35% for SMEs – without lowering standards. » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
 
 ### P03 Mise en œuvre et application du droit de l'UE
 
 *Implementation and enforcement of EU law* : Makes sure EU law is transposed and applied correctly and on time in all Member States, and prevents gold-plating. Tools include infringement action, transposition support, the European Semester and Technical Support Instrument help to build national administrative capacity.
 
-153 engagements, 72 documents, première mention : 2023-10-17.
+226 engagements, 84 documents, première mention : 2023-10-17.
 
-- « the Commission will work on a toolkit of best practices and criteria to help Member States identify and avoid gold-plating in the national transposition and implementation of EU legislation » (A Simpler, Clearer and Better Enforced EU Rulebook, 2026-04-28, [52026DC0380](https://publications.europa.eu/resource/celex/52026DC0380))
-- « can provide technical and financial assistance to help Member States build the necessary administrative capacity » (The European Strategy for Housing Construction: a more competitive and productive construction industry, 2025-12-16, [52025DC0991](https://publications.europa.eu/resource/celex/52025DC0991))
 - « the Semester will also serve as a vehicle for the joint efforts of Member States and the European Commission to tackle gold-plating of EU rules by national, regional and local authorities. » (2027 European Semester - Autumn Package, 2026-11-24, [52026DC0955](https://publications.europa.eu/resource/celex/52026DC0955))
+- « Ensuring full and correct transposition of EU rules on company law digitalisation and on cross-border company mobility into national law and their effective implementation in practice will streamline online business establishment » (A Simpler, Clearer and Better Enforced EU Rulebook, 2026-04-28, [52026DC0380](https://publications.europa.eu/resource/celex/52026DC0380))
+- « can provide technical and financial assistance to help Member States build the necessary administrative capacity » (The European Strategy for Housing Construction: a more competitive and productive construction industry, 2025-12-16, [52025DC0991](https://publications.europa.eu/resource/celex/52025DC0991))
 
 ### P04 Sécurité économique et résilience des chaînes d'approvisionnement
 
 *Economic security and supply chain resilience* : Reduces strategic dependencies and makes critical supply chains more resilient by scaling up European manufacturing capacity, skills and control over key technologies. Also covers a level playing field, export controls and supply chain transparency for strategic industrial sectors.
 
-79 engagements, 44 documents, première mention : 2024-01-24.
+103 engagements, 52 documents, première mention : 2024-01-24.
 
-- « It includes a call to make use of the opportunities provided by the Strategic Technologies for Europe Platform (STEP) initiative to support the development of manufacturing capacities in critical technologies » (2024 European Semester - Spring Package, 2024-06-19, [52024DC0600](https://publications.europa.eu/resource/celex/52024DC0600))
 - « the EU will seek to make use of all instruments at our disposal to ensure a level playing field » (2024 European Semester - Spring Package, 2024-06-19, [52024DC0600](https://publications.europa.eu/resource/celex/52024DC0600))
-- « help scale up manufacturing capacity and create quality jobs » (2024 European Semester - Spring Package, 2024-06-19, [52024DC0600](https://publications.europa.eu/resource/celex/52024DC0600))
+- « to ensure we maintain and enhance production capacities in Europe and secure steady and reliable supply for our key industries, including defence. » (A European Steel and Metals Action Plan, 2025-03-19, [52025DC0125](https://publications.europa.eu/resource/celex/52025DC0125))
+- « with the ambition to confirm leadership in ocean energy technologies » (The European Ocean Pact, 2025-06-05, [52025DC0281](https://publications.europa.eu/resource/celex/52025DC0281))
 
 ### P05 Approvisionnement sûr en matières premières critiques
 
 *Secure supply of critical raw materials* : Secures and diversifies EU supply of critical raw materials and cuts reliance on single non-EU suppliers. Means include implementing the Critical Raw Materials Act and strategic projects, a Critical Raw Materials Centre for joint purchasing and stockpiling, recycling and diversification obligations for large companies.
 
-99 engagements, 43 documents, première mention : 2023-10-17.
+124 engagements, 45 documents, première mention : 2023-10-17.
 
 - « It designates strategic projects along the value chain of a subset of CRMs » (2024 European Semester - Spring Package, 2024-06-19, [52024DC0600](https://publications.europa.eu/resource/celex/52024DC0600))
 - « The Critical Raw Materials Act will ensure the EU's access to a secure, diversified, affordable and sustainable supply of critical raw materials. » (Advancing European economic security: an introduction to five new initiatives, 2024-01-24, [52024DC0022](https://publications.europa.eu/resource/celex/52024DC0022))
@@ -62,7 +64,7 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Advanced materials for industrial leadership* : Speeds up the development, scale-up and industrial uptake of safe, sustainable and circular advanced materials, including substitutes for critical raw materials. Means include an Advanced Materials Act, a Technology Council, standards, an Advanced Materials Academy and investment support for start-ups.
 
-62 engagements, 17 documents, première mention : 2023-10-17.
+79 engagements, 19 documents, première mention : 2023-10-17.
 
 - « In parallel, the Commission will accelerate the development and deployment of substitutes of CRMs with advanced materials innovation under the Advanced Materials Act . » (RESourceEU Action Plan Accelerating our critical raw materials strategy to adapt to a new reality, 2025-12-03, [52025DC0945](https://publications.europa.eu/resource/celex/52025DC0945))
 - « We will also adopt a plan on advanced materials for industrial leadership that, together with the Member States, aims to accelerate the development of safe, sustainable and circular advanced materials » (Commission work programme 2024 Delivering today and preparing for tomorrow, 2023-10-17, [52023DC0638](https://publications.europa.eu/resource/celex/52023DC0638))
@@ -72,37 +74,37 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Competitive chemicals industry and PFAS solutions* : Strengthens the EU chemicals production base through import monitoring, controls and support for critical production sites. Promotes public-private initiatives for technological breakthroughs in affordable detection and remediation of PFAS and persistent chemicals, and in dry cooling.
 
-59 engagements, 24 documents, première mention : 2024-03-20.
+81 engagements, 28 documents, première mention : 2024-03-20.
 
-- « Public - private initiative to achieve a technological breakthrough in feasible and affordable methods for the detection and remediation of PFAS » (European Water Resilience Strategy, 2025-06-04, [52025DC0280](https://publications.europa.eu/resource/celex/52025DC0280))
 - « Public-private initiative to achieve a technological breakthrough in feasible and affordable methods for the detection and remediation of PFAS and other persistent chemicals » (European Water Resilience Strategy, 2025-06-04, [52025DC0280](https://publications.europa.eu/resource/celex/52025DC0280))
+- « Public - private initiative to achieve a technological breakthrough in feasible and affordable methods for the detection and remediation of PFAS » (European Water Resilience Strategy, 2025-06-04, [52025DC0280](https://publications.europa.eu/resource/celex/52025DC0280))
 - « the Commission will put forward a proposal to establish a public-private initiative » (European Water Resilience Strategy, 2025-06-04, [52025DC0280](https://publications.europa.eu/resource/celex/52025DC0280))
 
 ### P08 Économie circulaire et matières premières secondaires
 
 *Circular economy and secondary raw materials* : Creates a single market for waste and secondary raw materials and increases demand for recycled materials and circular products through a Circular Economy Act. Also covers waste and packaging legislation, end-of-waste criteria, chemical recycling, recycler competitiveness and the Digital Product Passport for value-chain transparency.
 
-134 engagements, 46 documents, première mention : 2023-10-17.
+162 engagements, 48 documents, première mention : 2023-10-17.
 
 - « The Circular Economy Act will create the single market for waste and secondary raw materials, tackle existing barriers » (Accelerating Europe’s transition to a circular economy: a pilot for boosting the circularity of plastics, 2025-12-23, [52025DC0805](https://publications.europa.eu/resource/celex/52025DC0805))
+- « the forthcoming proposal for a Circular Economy Act will help create market demand for secondary raw materials » (2030 Consumer Agenda and action plan for consumers in the single market 'A new impulse for consumer protection, competitiveness and sustainable growth', 2025-11-19, [52025DC0848](https://publications.europa.eu/resource/celex/52025DC0848))
 - « The proposal for a Circular Economy Act will address both the supply and demand side by creating a single market for waste and boosting the use of recycled and secondary materials. » (A European Chemicals Industry Action Plan, 2025-07-08, [52025DC0530](https://publications.europa.eu/resource/celex/52025DC0530))
-- « The Circular Economy Act, announced for fourth quarter of 2026, will further improve the functioning of secondary raw material markets and create a single market for waste. » (A European Steel and Metals Action Plan, 2025-03-19, [52025DC0125](https://publications.europa.eu/resource/celex/52025DC0125))
 
 ### P09 Tourisme durable et compétitif
 
 *Sustainable and competitive tourism* : Promotes balanced, resilient and climate-proof tourism models that benefit local communities, through an EU Sustainable Tourism Strategy. Supports tourism SMEs in the clean and digital transitions and sets up tourism governance tools such as an observatory, a crisis network and balanced destination management.
 
-99 engagements, 19 documents, première mention : 2025-02-26.
+114 engagements, 19 documents, première mention : 2025-02-26.
 
-- « the Commission will support them in applying relevant EU legislation and making use of available tools related to the clean and digital transitions, and climate action. » (EU Sustainable Tourism Strategy, 2026-11-04, [52026DC0777](https://publications.europa.eu/resource/celex/52026DC0777))
 - « The Commission’s forthcoming EU sustainable tourism strategy aims to promote more balanced , resilient and competitive tourism models that benefit local communities and travellers » (EU Strategy on resilient, prosperous and liveable coastal communities, 2026-06-10, [52026DC0530](https://publications.europa.eu/resource/celex/52026DC0530))
+- « the Commission will support them in applying relevant EU legislation and making use of available tools related to the clean and digital transitions, and climate action. » (EU Sustainable Tourism Strategy, 2026-11-04, [52026DC0777](https://publications.europa.eu/resource/celex/52026DC0777))
 - « Support tourism SMEs in applying relevant EU legislation and available tools related to the clean transition and climate action , including by developing for SMEs a toolkit with guidance, offering training and capacity building actions. » (EU Sustainable Tourism Strategy, 2026-11-04, [52026DC0777](https://publications.europa.eu/resource/celex/52026DC0777))
 
 ### P10 Protection des consommateurs et contrôle de la conformité des produits
 
 *Consumer protection and product compliance enforcement* : Strengthens coordinated enforcement of consumer law and product safety, especially for e-commerce and traders outside the EU. Means include stronger cooperation between customs and market surveillance authorities, a possible EU Market Surveillance Authority and EU-level enforcement powers under a revised CPC Regulation.
 
-37 engagements, 13 documents, première mention : 2023-10-17.
+84 engagements, 24 documents, première mention : 2023-10-17.
 
 - « the Commission is committed to t ake effective action to increase product compliance » (A European Chemicals Industry Action Plan, 2025-07-08, [52025DC0530](https://publications.europa.eu/resource/celex/52025DC0530))
 - « Take effective action to increase product compliance by tapping into synergies with capacities of the EU and national customs and market surveillance authorities and potentially establishing an EU Market Surveillance Authority » (2030 Consumer Agenda and action plan for consumers in the single market 'A new impulse for consumer protection, competitiveness and sustainable growth', 2025-11-19, [52025DC0848](https://publications.europa.eu/resource/celex/52025DC0848))
@@ -114,97 +116,97 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Industrial decarbonisation* : Supports energy-intensive industries in decarbonising while staying competitive. Means include the Industrial Decarbonisation Bank and pilot auctions for process heat and steel, the Industrial Decarbonisation Accelerator Act, the Clean Industrial Deal State aid framework and cohesion investment.
 
-163 engagements, 55 documents, première mention : 2023-10-17.
+175 engagements, 56 documents, première mention : 2023-10-17.
 
-- « the Commission will set out how well targeted, simplified aid can further encourage investment for decarbonisation » (A Competitiveness Compass for the EU, 2025-01-29, [52025DC0030](https://publications.europa.eu/resource/celex/52025DC0030))
-- « introduces aid measures to accelerate the rollout of renewable energy, investments in industrial decarbonisation and in manufacturing capacity for clean tech » (Delivering on the Clean Industrial Deal I, 2025-07-02, [52025DC0378](https://publications.europa.eu/resource/celex/52025DC0378))
+- « a pilot for a new Industrial Decarbonisat i on Bank will be launched with a EUR 1 billion auction for the decarbonisation of key industrial processes » (A European Chemicals Industry Action Plan, 2025-07-08, [52025DC0530](https://publications.europa.eu/resource/celex/52025DC0530))
 - « in the upcoming Industrial Decarbonisation Accelerator Act , will propose concrete measures to address permitting bottlenecks related to industrial access to energy and industrial decarbonisation » (The Clean Industrial Deal: A joint roadmap for competitiveness and decarbonisation, 2025-02-26, [52025DC0085](https://publications.europa.eu/resource/celex/52025DC0085))
+- « the Commission will set out how well targeted, simplified aid can further encourage investment for decarbonisation » (A Competitiveness Compass for the EU, 2025-01-29, [52025DC0030](https://publications.europa.eu/resource/celex/52025DC0030))
 
 ### P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics
 
 *Lead markets for clean products and European preference in procurement* : Builds demand for European clean, low-carbon, circular and bio-based products through lead markets. Means include sustainability, resilience and 'made in Europe' criteria in public procurement, non-price criteria in product legislation and incentives for industrial carbon removals.
 
-134 engagements, 54 documents, première mention : 2023-10-17.
+145 engagements, 56 documents, première mention : 2023-10-17.
 
 - « increased use of sustainability, resilience and European preference criteria in EU public procurement will foster the development of lead markets. » (on ProtectEU: a European Internal Security Strategy, 2025-04-01, [52025DC0148](https://publications.europa.eu/resource/celex/52025DC0148))
+- « Creating lead markets for European clean technologies and products will better position the EU as a global leader in the clean transition. » (The Clean Industrial Deal: A joint roadmap for competitiveness and decarbonisation, 2025-02-26, [52025DC0085](https://publications.europa.eu/resource/celex/52025DC0085))
 - « Improve green public procurement requirements and create lead markets for bio-based materials and clean strategic technologies through the revision of the EU public procurement legislation » (A Strategic Framework for a Competitive and Sustainable EU Bioeconomy, 2025-11-27, [52025DC0960](https://publications.europa.eu/resource/celex/52025DC0960))
-- « the creation of lead markets, including through public procurement rules, market-based incentives, standards and labels » (Securing our future Europe's 2040 climate target and path to climate neutrality by 2050 building a sustainable, just and prosperous society, 2024-02-06, [52024DC0063](https://publications.europa.eu/resource/celex/52024DC0063))
 
 ### P13 Fabrication de technologies net zéro
 
 *Net-zero technology manufacturing* : Expands EU manufacturing capacity for strategic net-zero technologies and their components. Implements the Net-Zero Industry Act and an Industrial Accelerator Act, including faster permitting for production facilities.
 
-20 engagements, 14 documents, première mention : 2023-10-17.
+37 engagements, 24 documents, première mention : 2023-10-17.
 
 - « The swift implementation of the Net-Zero Industry Act is crucial to enhance European manufacturing capacity for net-zero technologies » (2025 European Semester - Spring package, 2025-06-04, [52025DC0200](https://publications.europa.eu/resource/celex/52025DC0200))
 - « It also aims to speed up and streamline permitting procedures in Member States » (2024 European Semester - Spring Package, 2024-06-19, [52024DC0600](https://publications.europa.eu/resource/celex/52024DC0600))
-- « supports project deployment with regulatory measures, including accelerated permitting procedures » (Towards an ambitious Industrial Carbon Management for the EU, 2024-02-06, [52024DC0062](https://publications.europa.eu/resource/celex/52024DC0062))
+- « on establishing a framework of measures for strengthening Europe’s net-zero technology products manufacturing ecosystem (Net Zero Industry Act) » (Commission work programme 2024 Delivering today and preparing for tomorrow, 2023-10-17, [52023DC0638](https://publications.europa.eu/resource/celex/52023DC0638))
 
 ### P14 Protection contre les fuites de carbone et MACF
 
 *Carbon leakage protection and CBAM* : Tackles carbon leakage and circumvention risks under the Carbon Border Adjustment Mechanism. Measures include extending CBAM to downstream products, anti-circumvention measures and support for EU exporters in CBAM sectors such as fertilisers.
 
-22 engagements, 9 documents, première mention : 2024-03-20.
+28 engagements, 11 documents, première mention : 2024-03-20.
 
 - « will make a proposal extending CBAM to certain downstream products to address them » (A European Steel and Metals Action Plan, 2025-03-19, [52025DC0125](https://publications.europa.eu/resource/celex/52025DC0125))
 - « Comprehensive CBAM review assessing the feasibility of extending the CBAM scope to other EU ETS sectors at risk of carbon leakage, to downstream sectors and to indirect emissions » (The Clean Industrial Deal: A joint roadmap for competitiveness and decarbonisation, 2025-02-26, [52025DC0085](https://publications.europa.eu/resource/celex/52025DC0085))
-- « this review will analyse the possible extension of scope to further sectors and downstream products as well as possible measures to address impacts on exports of relevant goods » (A Competitiveness Compass for the EU, 2025-01-29, [52025DC0030](https://publications.europa.eu/resource/celex/52025DC0030))
+- « The proposal would be put forward by the end of 2025, together with the proposal extending CBAM to downstream goods and introducing anti-circumvention measures » (Delivering on the Clean Industrial Deal I, 2025-07-02, [52025DC0378](https://publications.europa.eu/resource/celex/52025DC0378))
 
 ### P15 Objectif climatique 2040 et gestion du carbone
 
 *2040 climate target and carbon management* : Writes a 90% net emission reduction target for 2040 into law on the path to climate neutrality by 2050. Develops industrial carbon management (CCS/CCU, CO2 transport) and certification of carbon removals and carbon farming under the CRCF.
 
-86 engagements, 29 documents, première mention : 2023-10-17.
+119 engagements, 34 documents, première mention : 2023-10-17.
 
-- « industrial carbon management is a legitimate and economically promising pathway for the EU towards climate-neutrality by 2050 » (Towards an ambitious Industrial Carbon Management for the EU, 2024-02-06, [52024DC0062](https://publications.europa.eu/resource/celex/52024DC0062))
 - « including through the intermediate 2040 target of 90% net greenhouse gas emissions reduction. » (The Clean Industrial Deal: A joint roadmap for competitiveness and decarbonisation, 2025-02-26, [52025DC0085](https://publications.europa.eu/resource/celex/52025DC0085))
-- « will require industrial carbon removals from biogenic and atmospheric sources already before 2040 » (Towards an ambitious Industrial Carbon Management for the EU, 2024-02-06, [52024DC0062](https://publications.europa.eu/resource/celex/52024DC0062))
+- « industrial carbon management is a legitimate and economically promising pathway for the EU towards climate-neutrality by 2050 » (Towards an ambitious Industrial Carbon Management for the EU, 2024-02-06, [52024DC0062](https://publications.europa.eu/resource/celex/52024DC0062))
+- « including through proposing the intermediate 2040 target on the path to climate neutrality by 2050. » (Delivering on the Clean Industrial Deal I, 2025-07-02, [52025DC0378](https://publications.europa.eu/resource/celex/52025DC0378))
 
 ### P16 Adaptation et résilience climatiques
 
 *Climate adaptation and resilience* : Strengthens climate risk management and adaptation through a European Framework for Climate Resilience, a Climate Adaptation Plan and regular science-based risk assessments. Covers climate-resilient infrastructure and standards, nature-based solutions and tools that support Member States, sectors and investors.
 
-243 engagements, 64 documents, première mention : 2023-10-17.
+271 engagements, 67 documents, première mention : 2023-10-17.
 
+- « The forthcoming European Integrated Framework for Climate Resilience should support the ability of Member States to tackle the growing impacts of climate change » (2026 European Semester - Spring Package, 2026-06-03, [52026DC0200](https://publications.europa.eu/resource/celex/52026DC0200))
 - « This will be part of a European Climate Adaptation Plan, to support Member States notably on preparedness and planning and ensure regular science-based risk assessments. » (Europe's Choice. Political Guidelines for the next European Commission 2024-2029, 2024-07-18, [PG-2024-2029](https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf))
 - « The EU Framework for Climate Resilience sets the basis for systematic and anticipatory climate risk management across the EU by introducing the reference global warming trajectory » (A RESILIENT EUROPE FOR A CHANGING CLIMATE Communication on the EU Framework for Climate Resilience, 2026-10-27, [52026DC0720](https://publications.europa.eu/resource/celex/52026DC0720))
-- « The forthcoming European Integrated Framework for Climate Resilience should support the ability of Member States to tackle the growing impacts of climate change » (2026 European Semester - Spring Package, 2026-06-03, [52026DC0200](https://publications.europa.eu/resource/celex/52026DC0200))
 
 ### P17 Gestion intégrée du risque d'incendies de forêt
 
 *Integrated wildfire risk management* : Covers the full wildfire risk management cycle, from prevention to recovery. Means include early warning and modelling tools (EFFIS), nature-based prevention, community awareness, guidance and funding, and cooperation with candidate and neighbouring countries.
 
-112 engagements, 31 documents, première mention : 2023-10-17.
+121 engagements, 33 documents, première mention : 2023-10-17.
 
 - « The Communication on Integrated Wildfire Risk Management ( 31 ) specifically focuses on wildfire prevention, preparedness, response s and recovery. » (2026 European Semester - Spring Package, 2026-06-03, [52026DC0200](https://publications.europa.eu/resource/celex/52026DC0200))
 - « the Commission is working on an integrated all-hazards approach to population preparedness , including wildfires » (on integrated wildfire risk management, 2026-03-25, [52026DC0330](https://publications.europa.eu/resource/celex/52026DC0330))
-- « Further develop EFFIS to improve its early warning and monitoring tools and develop a roadmap for producing regularly updated fuel maps across Europe in 2026 » (on integrated wildfire risk management, 2026-03-25, [52026DC0330](https://publications.europa.eu/resource/celex/52026DC0330))
+- « The Commission will also streamline the development and implementation of integrated wildfire risk management in its guidance for Member States » (on integrated wildfire risk management, 2026-03-25, [52026DC0330](https://publications.europa.eu/resource/celex/52026DC0330))
 
 ### P18 Biodiversité, protection du milieu marin et crédits nature
 
 *Biodiversity, marine protection and nature credits* : Protects and restores marine and terrestrial ecosystems through a revised Marine Strategy Framework Directive, the BBNJ agreement and guidance on nature directives. Develops high-integrity nature credit markets to bring private finance into nature restoration, and reliable environmental claims.
 
-64 engagements, 25 documents, première mention : 2023-10-17.
+70 engagements, 25 documents, première mention : 2023-10-17.
 
 - « supporting the development of high-integrity tools – nature credits – that will turn investment in nature into a reliable engine of value creation » (Roadmap towards Nature Credits, 2025-07-07, [52025DC0374](https://publications.europa.eu/resource/celex/52025DC0374))
-- « The planned revision of the Marine Strategy Framework Directive in the forthcoming European Ocean Act aims to strengthen environmental protection, simplify provisions and strengthen coherence with the EU acquis » (EU Strategy on resilient, prosperous and liveable coastal communities, 2026-06-10, [52026DC0530](https://publications.europa.eu/resource/celex/52026DC0530))
-- « safeguard the protection and sustainable use of the marine environment » (A Simpler, Clearer and Better Enforced EU Rulebook, 2026-04-28, [52026DC0380](https://publications.europa.eu/resource/celex/52026DC0380))
+- « the Commission will seek to work even more closely within key fora » (Roadmap towards Nature Credits, 2025-07-07, [52025DC0374](https://publications.europa.eu/resource/celex/52025DC0374))
+- « D eveloping h igh - integrity and transparent methodologies with a clear focus on simpli city and usability » (Roadmap towards Nature Credits, 2025-07-07, [52025DC0374](https://publications.europa.eu/resource/celex/52025DC0374))
 
 ### P19 Résilience hydrique
 
 *Water resilience* : Secures water access for people, nature and the economy, using a source-to-sea approach against scarcity, flooding and pollution. Means include a European Water Resilience Strategy and Water Initiative, cutting water losses, smart metering, digitalisation of the water sector and investment in a water-smart economy.
 
-112 engagements, 20 documents, première mention : 2023-10-17.
+129 engagements, 22 documents, première mention : 2023-10-17.
 
-- « We need a new European Water Resilience Strategy to ensure sources are properly managed, scarcity is addressed » (Europe's Choice. Political Guidelines for the next European Commission 2024-2029, 2024-07-18, [PG-2024-2029](https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf))
 - « We will adopt an initiative on water resilience to ensure access to water for citizens, nature and the economy, while also tackling catastrophic flooding and water shortages » (Commission work programme 2024 Delivering today and preparing for tomorrow, 2023-10-17, [52023DC0638](https://publications.europa.eu/resource/celex/52023DC0638))
-- « B uilding a water-smart economy together with citizens and economic actors » (European Water Resilience Strategy, 2025-06-04, [52025DC0280](https://publications.europa.eu/resource/celex/52025DC0280))
+- « We need a new European Water Resilience Strategy to ensure sources are properly managed, scarcity is addressed » (Europe's Choice. Political Guidelines for the next European Commission 2024-2029, 2024-07-18, [PG-2024-2029](https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf))
+- « is crucial to ensure a water-resilient Europe » (Managing climate risks - protecting people and prosperity, 2024-03-12, [52024DC0091](https://publications.europa.eu/resource/celex/52024DC0091))
 
 ### P20 Observation et connaissance des océans
 
 *Ocean observation and ocean knowledge* : Builds an integrated European ocean observation system (OceanEye) and makes the European Digital Twin of the Ocean operational by 2030. Also sets ocean and water R&I priorities, improves ocean data sharing and testing of ocean technologies.
 
-99 engagements, 19 documents, première mention : 2024-03-12.
+101 engagements, 19 documents, première mention : 2024-03-12.
 
 - « EU Ocean Observation Initiative and Operationalisation of the European DTO by 2030 » (The European Ocean Pact, 2025-06-05, [52025DC0281](https://publications.europa.eu/resource/celex/52025DC0281))
 - « making the European Digital Twin Ocean operational by 2030 » (OceanEye: An EU ocean observation initiative, 2026-06-03, [52026DC0268](https://publications.europa.eu/resource/celex/52026DC0268))
@@ -214,21 +216,21 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Ocean Pact and international ocean governance* : Applies the European Ocean Pact and the Ocean Act to make ocean space more resilient, sustainably used and secure. Strengthens EU ocean diplomacy, international alliances for global ocean observing, maritime spatial planning and ocean literacy.
 
-69 engagements, 15 documents, première mention : 2023-10-17.
+81 engagements, 17 documents, première mention : 2023-10-17.
 
 - « It lays the groundwork for an Ocean Union , including an Ocean Act building on the existing Maritime Spatial Planning Directive » (The European Ocean Pact, 2025-06-05, [52025DC0281](https://publications.europa.eu/resource/celex/52025DC0281))
 - « European ocean diplomacy will intensify actions to protect the ocean, as well as safeguard and promote EU interests and values on ocean affairs » (The European Ocean Pact, 2025-06-05, [52025DC0281](https://publications.europa.eu/resource/celex/52025DC0281))
-- « The OceanEye initiative will further strengthen ocean literacy by leveraging the EU4Ocean coalition » (OceanEye: An EU ocean observation initiative, 2026-06-03, [52026DC0268](https://publications.europa.eu/resource/celex/52026DC0268))
+- « A European Oceans Pact will focus on boosting the blue economy and ensuring the good governance and sustainability of our oceans » (Europe's Choice. Political Guidelines for the next European Commission 2024-2029, 2024-07-18, [PG-2024-2029](https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf))
 
 ### P22 Économie bleue durable : innovation, investissement et compétences
 
 *Sustainable blue economy: innovation, investment and skills* : Promotes innovation, start-ups and investment in clean blue technologies and the blue bioeconomy, for example through BlueInvest and EIB products. Prepares a Blue Generational Renewal Strategy to train and attract a skilled next-generation blue economy workforce.
 
-62 engagements, 26 documents, première mention : 2025-02-26.
+64 engagements, 26 documents, première mention : 2025-02-26.
 
-- « Mobilise around EUR 800 million investments in blue economy sectors such as shipbuilding, retrofitting, shipping, blue tech through the BlueEconomy product » (on the EU Industrial Maritime Strategy, 2026-03-04, [52026DC0111](https://publications.europa.eu/resource/celex/52026DC0111))
-- « Support the development of a skilled next-generation workforce across all blue economy sectors » (EU Ports Strategy, 2026-03-04, [52026DC0112](https://publications.europa.eu/resource/celex/52026DC0112))
+- « I. Prosperity. Invest in and ensure local benefits from a diverse and sustainable blue economy, supported by innovation and new sustainable business models. » (EU Strategy on resilient, prosperous and liveable coastal communities, 2026-06-10, [52026DC0530](https://publications.europa.eu/resource/celex/52026DC0530))
 - « A new Blue Generational Renewal Strategy planned for 2027 » (The European Ocean Pact, 2025-06-05, [52025DC0281](https://publications.europa.eu/resource/celex/52025DC0281))
+- « A new internship programme under the EU4Ocean coalition will offer young people hands-on experience in jobs that contribute to a competitive and sustainable blue economy. » (The European Ocean Pact, 2025-06-05, [52025DC0281](https://publications.europa.eu/resource/celex/52025DC0281))
 
 ## D03 Énergie
 
@@ -236,71 +238,71 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Energy security and phase-out of Russian energy imports* : Phases out all Russian gas, oil and nuclear fuel imports while keeping supply secure and prices stable. Means include monitoring and traceability of Russian gas, national phase-out plans, joint gas purchasing and diversifying the nuclear supply chain.
 
-81 engagements, 20 documents, première mention : 2023-10-17.
+87 engagements, 22 documents, première mention : 2023-10-17.
 
 - « this Roadmap aims to further advance on the EU's independence from Russian energy by phasing out imports of gas, nuclear, and oil » (Roadmap towards ending Russian energy imports, 2025-05-06, [52025DC0440](https://publications.europa.eu/resource/celex/52025DC0440))
-- « Action at EU level is needed to phase out those gas supplies » (Roadmap towards ending Russian energy imports, 2025-05-06, [52025DC0440](https://publications.europa.eu/resource/celex/52025DC0440))
 - « This Roadmap towards ending Russian energy imports aims at ensuring the EU's independence from Russian energy by gradual phasing out imports of gas, nuclear, and oil in an orderly, secure and well-prepared manner in line with EU climate neutrality objective. » (Roadmap towards ending Russian energy imports, 2025-05-06, [52025DC0440](https://publications.europa.eu/resource/celex/52025DC0440))
+- « with the aim of phasing out all Russian energy imports by end-2027 » (2025 European Semester - Spring package, 2025-06-04, [52025DC0200](https://publications.europa.eu/resource/celex/52025DC0200))
 
 ### P24 Énergie abordable et protection des consommateurs vulnérables
 
 *Affordable energy and protection of vulnerable consumers* : Lowers energy bills for households and companies through lower taxes and network charges, emergency measures against price spikes and contracts for difference. Tackles energy poverty and protects vulnerable consumers, for example through early warning systems and social leasing.
 
-142 engagements, 43 documents, première mention : 2023-10-17.
+149 engagements, 43 documents, première mention : 2023-10-17.
 
 - « the Commission will coordinate efforts to protect citizens, and especially vulnerable consumers, from energy prices shocks » (on the European Union's Anti-Poverty Strategy: addressing and preventing poverty from childhood to old age, 2026-05-06, [52026DC0538](https://publications.europa.eu/resource/celex/52026DC0538))
+- « which aims to immediately protect vulnerable sectors from high energy prices » (Fertiliser Action Plan: Partnership for ensuring the availability, affordability and strategic autonomy in home-grown EU fertilisers, 2026-05-19, [52026DC0310](https://publications.europa.eu/resource/celex/52026DC0310))
 - « sets outs concrete actions to: (i) l ower energy bills for households » (on the Citizens Energy Package, 2026-03-10, [52026DC0115](https://publications.europa.eu/resource/celex/52026DC0115))
-- « This action plan presents measures to lower energy bills in the short term , while accelerating the implementation of much-needed cost-saving structural reforms » (Action Plan for Affordable Energy Unlocking the true value of our Energy Union to secure affordable, efficient and clean energy for all Europeans, 2025-02-26, [52025DC0079](https://publications.europa.eu/resource/celex/52025DC0079))
 
 ### P25 Marché intégré de l'énergie et flexibilité de la demande
 
 *Integrated energy market and demand-side flexibility* : Completes a fully integrated, interconnected and digitalised Energy Union market. Promotes demand-side flexibility, smart metering, transparent gas markets, energy data interoperability and tripartite contracts for affordable energy.
 
-95 engagements, 27 documents, première mention : 2024-02-06.
+108 engagements, 29 documents, première mention : 2024-02-06.
 
-- « the completion of a genuine Energy Union requires a fully integrated energy market » (Action Plan for Affordable Energy Unlocking the true value of our Energy Union to secure affordable, efficient and clean energy for all Europeans, 2025-02-26, [52025DC0079](https://publications.europa.eu/resource/celex/52025DC0079))
-- « We need to finally achieve a genuine Energy Union through three main enablers » (Action Plan for Affordable Energy Unlocking the true value of our Energy Union to secure affordable, efficient and clean energy for all Europeans, 2025-02-26, [52025DC0079](https://publications.europa.eu/resource/celex/52025DC0079))
 - « First, we need a fully integrated energy market » (Action Plan for Affordable Energy Unlocking the true value of our Energy Union to secure affordable, efficient and clean energy for all Europeans, 2025-02-26, [52025DC0079](https://publications.europa.eu/resource/celex/52025DC0079))
+- « We need to finally achieve a genuine Energy Union through three main enablers » (Action Plan for Affordable Energy Unlocking the true value of our Energy Union to secure affordable, efficient and clean energy for all Europeans, 2025-02-26, [52025DC0079](https://publications.europa.eu/resource/celex/52025DC0079))
+- « the completion of a genuine Energy Union requires a fully integrated energy market » (Action Plan for Affordable Energy Unlocking the true value of our Energy Union to secure affordable, efficient and clean energy for all Europeans, 2025-02-26, [52025DC0079](https://publications.europa.eu/resource/celex/52025DC0079))
 
 ### P26 Électrification et déploiement des énergies propres
 
 *Electrification and clean energy deployment* : Speeds up the switch to homegrown renewable energy and raises electrification and storage targets to cut fossil fuel dependence. Covers decarbonised heating and cooling (heat pumps, district heating), energy communities and the role of local authorities.
 
-145 engagements, 41 documents, première mention : 2023-10-17.
+157 engagements, 41 documents, première mention : 2023-10-17.
 
-- « mobilise the Heat Pump Accelerator platform and the Energy Efficiency Financing Accelerator to derisk and finance investment in heat pumps » (ELECTRIFICATION ACTION PLAN, 2026-07-17, [52026DC0595](https://publications.europa.eu/resource/celex/52026DC0595))
-- « Urban and city planning will allow citizens and business to decarbonise their environment » (Securing our future Europe's 2040 climate target and path to climate neutrality by 2050 building a sustainable, just and prosperous society, 2024-02-06, [52024DC0063](https://publications.europa.eu/resource/celex/52024DC0063))
 - « Electrification will be at the heart of the transition, through the deployment of recharging infrastructure, heat pumps and building insulation. » (Securing our future Europe's 2040 climate target and path to climate neutrality by 2050 building a sustainable, just and prosperous society, 2024-02-06, [52024DC0063](https://publications.europa.eu/resource/celex/52024DC0063))
+- « The EU must thus accelerate the clean energy transition and promote electrification. » (A Competitiveness Compass for the EU, 2025-01-29, [52025DC0030](https://publications.europa.eu/resource/celex/52025DC0030))
+- « Urban and city planning will allow citizens and business to decarbonise their environment » (Securing our future Europe's 2040 climate target and path to climate neutrality by 2050 building a sustainable, just and prosperous society, 2024-02-06, [52024DC0063](https://publications.europa.eu/resource/celex/52024DC0063))
 
 ### P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2
 
 *Energy grids, storage and hydrogen/CO2 infrastructure* : Expands and modernises electricity grids, storage, cross-border interconnections, hydrogen and CO2 transport networks. Means include a European Grid Package, faster permitting, anticipatory investments and grid access for the electrification of energy-intensive industries.
 
-133 engagements, 42 documents, première mention : 2023-10-17.
+150 engagements, 45 documents, première mention : 2023-10-17.
 
-- « The Commission will put forward a European Grid Package to, among others, simplify Trans-European Networks for Energy » (The Clean Industrial Deal: A joint roadmap for competitiveness and decarbonisation, 2025-02-26, [52025DC0085](https://publications.europa.eu/resource/celex/52025DC0085))
-- « the expansion and modernisation of the electricity networks, including new energy storage facilities and interconnections » (2024 European Semester - Spring Package, 2024-06-19, [52024DC0600](https://publications.europa.eu/resource/celex/52024DC0600))
+- « We will also invest in energy- efficiency measures, the digitalisation of our energy system and the deployment of a hydrogen network. » (Europe's Choice. Political Guidelines for the next European Commission 2024-2029, 2024-07-18, [PG-2024-2029](https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf))
 - « Europe must invest more in modernising and expanding its network of energy transmission and distribution infrastructure » (A Competitiveness Compass for the EU, 2025-01-29, [52025DC0030](https://publications.europa.eu/resource/celex/52025DC0030))
+- « The aim is to ensure system integration and to promote flexibility and resilience in the EU energy system » (Towards an ambitious Industrial Carbon Management for the EU, 2024-02-06, [52024DC0062](https://publications.europa.eu/resource/celex/52024DC0062))
 
 ### P28 Numérisation, IA et centres de données durables dans l'énergie
 
 *Digitalisation, AI and sustainable data centres in energy* : Applies a Strategic Roadmap for Digitalisation and AI in the energy sector to scale up smart grid solutions and sovereign AI tools. Fits data centres sustainably into the energy system through an EU sustainability rating scheme covering energy and water use.
 
-45 engagements, 11 documents, première mention : 2025-02-26.
+52 engagements, 11 documents, première mention : 2025-02-26.
 
 - « The strategic roadmap for digitalisation and AI in the energy sector will propose measures to facilitate the sustainable integration of data centres into the energy system » (AI Continent Action Plan, 2025-04-09, [52025DC0165](https://publications.europa.eu/resource/celex/52025DC0165))
 - « supporting the development of sovereign digital and AI tools, trained on European data and developed by EU firms » (on European Tech Sovereignty, accompanied by an EU Open Source Strategy, 2026-06-03, [52026DC0503](https://publications.europa.eu/resource/celex/52026DC0503))
-- « Next year, t he Commission will also present a Strategic Roadmap for D igitalisation and AI in the energy sector » (European Grids Package', 2025-12-10, [52025DC1005](https://publications.europa.eu/resource/celex/52025DC1005))
+- « The Strategic Roadmap for Digitalisation and AI in the Energy Sector aims to ensure the sustainable integration of data centres in the energy system » (on European Tech Sovereignty, accompanied by an EU Open Source Strategy, 2026-06-03, [52026DC0503](https://publications.europa.eu/resource/celex/52026DC0503))
 
 ### P29 Fonds social pour le climat et transition énergétique juste
 
 *Social Climate Fund and just energy transition* : Funds vulnerable households, transport users and micro-enterprises affected by ETS2, using the Social Climate Fund and ETS revenues. Supports building renovation, clean heating, social leasing of zero-emission vehicles and heat pumps, and electrification.
 
-79 engagements, 33 documents, première mention : 2023-10-17.
+86 engagements, 35 documents, première mention : 2023-10-17.
 
 - « The Social Climate Fund will accompany the implementation of ETS2 t hrough targeted support for vulnerable households, transport users, and micro-enterprises. » (ELECTRIFICATION ACTION PLAN, 2026-07-17, [52026DC0595](https://publications.europa.eu/resource/celex/52026DC0595))
 - « The ETS funded Social Climate Fund, including obligatory Member State contributions, will mobilise EUR 87 billion to support vulnerable households, transport users and micro-enterprises. » (Securing our future Europe's 2040 climate target and path to climate neutrality by 2050 building a sustainable, just and prosperous society, 2024-02-06, [52024DC0063](https://publications.europa.eu/resource/celex/52024DC0063))
-- « Member States are encouraged to put in place measures and investments to finance social leasing and other support schemes, drawing on EU funding under the Social Climate Fund as well as to use their revenues from ETS2. » (ELECTRIFICATION ACTION PLAN, 2026-07-17, [52026DC0595](https://publications.europa.eu/resource/celex/52026DC0595))
+- « Looking ahead, the Social Climate Fund will finance investments for energy efficiency and building renovation and clean heating and cooling. » (The European Affordable Housing Plan, 2025-12-16, [52025DC1025](https://publications.europa.eu/resource/celex/52025DC1025))
 
 ## D04 Transports et mobilité
 
@@ -308,17 +310,17 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Renewable and low-carbon fuels for transport and biomethane* : Scales up the production and uptake of sustainable aviation and maritime fuels, renewable hydrogen and biomethane. Means include a Sustainable Transport Investment Plan, ETS support mechanisms for sustainable fuels, FuelEU Maritime and help with permitting and feedstock bottlenecks.
 
-108 engagements, 37 documents, première mention : 2024-02-06.
+126 engagements, 40 documents, première mention : 2024-02-06.
 
 - « A Sustainable Transport Investment Plan will outline short-and medium-term measures to prioritise support to specific renewable and low-carbon fuels for aviation and waterborne transport » (The Clean Industrial Deal: A joint roadmap for competitiveness and decarbonisation, 2025-02-26, [52025DC0085](https://publications.europa.eu/resource/celex/52025DC0085))
 - « requires the robust implementation of the recent ETS extension to maritime » (The European Ocean Pact, 2025-06-05, [52025DC0281](https://publications.europa.eu/resource/celex/52025DC0281))
-- « reducing permitting bottlenecks and improving the transport of sustainable feedstock across regions » (AccelerateEU - Energy Union Affordable and Secure Energy through Accelerated Action, 2026-04-22, [52026DC0370](https://publications.europa.eu/resource/celex/52026DC0370))
+- « Support biogas and biomethane projects and address funding, scale-up, permitting and transport bottlenecks » (Fertiliser Action Plan: Partnership for ensuring the availability, affordability and strategic autonomy in home-grown EU fertilisers, 2026-05-19, [52026DC0310](https://publications.europa.eu/resource/celex/52026DC0310))
 
 ### P31 Transport routier zéro émission, connecté et automatisé
 
 *Zero-emission, connected and automated road transport* : Speeds up the uptake of zero-emission vehicles, including corporate fleets and heavy-duty trucks, through CO2 standards, demand incentives and charging infrastructure along TEN-T corridors. Also supports access to connected-vehicle data, vehicle cybersecurity and autonomous driving technology.
 
-117 engagements, 27 documents, première mention : 2023-10-17.
+126 engagements, 27 documents, première mention : 2023-10-17.
 
 - « Accelerating the uptake of zero-emission vehicles in corporate fleets can benefit the European automotive industry and help increase its competitiveness and resilience at this pivotal moment. » (Decarbonise Corporate Fleets, 2025-03-05, [52025DC0096](https://publications.europa.eu/resource/celex/52025DC0096))
 - « appropriate stimulus to the demand for zero-emission vehicles » (Decarbonise Corporate Fleets, 2025-03-05, [52025DC0096](https://publications.europa.eu/resource/celex/52025DC0096))
@@ -328,27 +330,27 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *High-speed rail and cross-border connectivity* : Delivers a faster European high-speed rail network linking capitals and major urban nodes by 2040. Means include ERTMS deployment, Europe's Rail research calls on rolling stock, intermodality and easing cross-border bottlenecks.
 
-64 engagements, 25 documents, première mention : 2024-02-06.
+83 engagements, 28 documents, première mention : 2024-02-06.
 
 - « The plan aims to deliver a well-functioning and faster high-speed rail network by 2040 » (An EU Agenda for Cities: Driving Growth and Prosperity, 2025-12-03, [52025DC0739](https://publications.europa.eu/resource/celex/52025DC0739))
-- « adopt an ambitious new ERTMS European deployment plan » (Connecting Europe through High-Speed Rail​, 2025-11-05, [52025DC0903](https://publications.europa.eu/resource/celex/52025DC0903))
-- « launch a dedicated Europe’s Rail Joint Undertaking call to co-create the next generation of European harmonised high-speed rolling stock » (Connecting Europe through High-Speed Rail​, 2025-11-05, [52025DC0903](https://publications.europa.eu/resource/celex/52025DC0903))
+- « Implementation must include connecting high-speed lines to city centres and diversionary lines » (Connecting Europe through High-Speed Rail​, 2025-11-05, [52025DC0903](https://publications.europa.eu/resource/celex/52025DC0903))
+- « additional efforts will also be deployed to strengthen EU cross-border rail connectivity, including a plan for an ambitious European high-speed rail network. » (A Competitiveness Compass for the EU, 2025-01-29, [52025DC0030](https://publications.europa.eu/resource/celex/52025DC0030))
 
 ### P33 Ports et industrie maritime
 
 *Ports and maritime industry* : Strengthens EU ports as competitive, secure and decarbonised hubs, and protects critical maritime and subsea infrastructure. Supports an Industrial Maritime Strategy for shipbuilding and maritime technology, port cybersecurity and small ports on islands and in outermost regions.
 
-159 engagements, 29 documents, première mention : 2024-03-12.
+185 engagements, 32 documents, première mention : 2023-10-17.
 
-- « Europe needs a policy framework that safeguards and boosts its maritime manufacturing and shipping industries » (on the EU Industrial Maritime Strategy, 2026-03-04, [52026DC0111](https://publications.europa.eu/resource/celex/52026DC0111))
 - « The EU Industrial Maritime Strategy, to be adopted jointly with the Ports Strategy, will strengthen Europe’s maritime manufacturing and technological base » (Sustainable Transport Investment Plan, 2025-11-05, [52025DC0664](https://publications.europa.eu/resource/celex/52025DC0664))
+- « Europe needs a policy framework that safeguards and boosts its maritime manufacturing and shipping industries » (on the EU Industrial Maritime Strategy, 2026-03-04, [52026DC0111](https://publications.europa.eu/resource/celex/52026DC0111))
 - « the Commission will adopt a new EU Ports Strategy » (The European Ocean Pact, 2025-06-05, [52025DC0281](https://publications.europa.eu/resource/celex/52025DC0281))
 
 ### P34 Droits des passagers et voyages accessibles
 
 *Passenger rights and accessible travel* : Revises passenger rights legislation to cover multimodal journeys and improve accessibility for persons with disabilities and reduced mobility. Makes air travel more reliable and transparent, including hand luggage and ticket rules.
 
-28 engagements, 11 documents, première mention : 2023-10-17.
+41 engagements, 15 documents, première mention : 2023-10-17.
 
 - « create rights for passengers in the context of multimodal journeys » (2030 Consumer Agenda and action plan for consumers in the single market 'A new impulse for consumer protection, competitiveness and sustainable growth', 2025-11-19, [52025DC0848](https://publications.europa.eu/resource/celex/52025DC0848))
 - « The Commission will also propose a targeted revision of passenger rights legislation » (EU Sustainable Tourism Strategy, 2026-11-04, [52026DC0777](https://publications.europa.eu/resource/celex/52026DC0777))
@@ -360,17 +362,17 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Competitive and resilient agri-food sector and livestock* : Makes farming and the agri-food sector competitive, resilient and sustainable under the Vision for Agriculture and Food and a livestock strategy. Strengthens farmers' position in the food chain, including rules on unfair trading practices, quality schemes and agricultural insurance.
 
-170 engagements, 39 documents, première mention : 2023-10-17.
+184 engagements, 40 documents, première mention : 2023-10-17.
 
-- « sets the framework for the EU approach to make farming and the primary sector more attractive, competitive, future proof and fair. » (Strategy for generational renewal in agriculture, 2025-10-21, [52025DC0872](https://publications.europa.eu/resource/celex/52025DC0872))
 - « this strategy sets out actions to tackle its existing vulnerabilities and increase its resilience in a world of growing market competition » (EU strategy on livestock, 2026-07-07, [52026DC0576](https://publications.europa.eu/resource/celex/52026DC0576))
-- « we have to correct existing imbalances, strengthen farmers’ position and further protect them against unfair trading practices. » (Europe's Choice. Political Guidelines for the next European Commission 2024-2029, 2024-07-18, [PG-2024-2029](https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf))
+- « the Union response is to make the objectives of resilience, competitiveness, sustainability, territoriality and excellence mutually reinforcing as the European way of livestock farming. » (EU strategy on livestock, 2026-07-07, [52026DC0576](https://publications.europa.eu/resource/celex/52026DC0576))
+- « sets the framework for the EU approach to make farming and the primary sector more attractive, competitive, future proof and fair. » (Strategy for generational renewal in agriculture, 2025-10-21, [52025DC0872](https://publications.europa.eu/resource/celex/52025DC0872))
 
 ### P36 Systèmes alimentaires durables et sains
 
 *Sustainable and healthy food systems* : Supports the transition to sustainable, circular and resource-efficient food systems, including less food loss and waste. Promotes affordable healthy food, short supply chains, fair farm incomes and investment in innovation across the food value chain.
 
-65 engagements, 19 documents, première mention : 2024-02-06.
+77 engagements, 23 documents, première mention : 2023-10-17.
 
 - « continue supporting the transition towards a sustainable, circular and resource-efficient (including regarding renewable energy) agri-food sector » (New Strategic Approach to Research and Innovation for competitive, resilient and sustainable agriculture, forestry, rural areas and food systems Future-proofing EU agri-food through AgRI 2040 and Food 2040, 2026-09-08, [52026DC0453](https://publications.europa.eu/resource/celex/52026DC0453))
 - « This area of action will support a food systems transition that is innovative, competitive and closer to market » (New Strategic Approach to Research and Innovation for competitive, resilient and sustainable agriculture, forestry, rural areas and food systems Future-proofing EU agri-food through AgRI 2040 and Food 2040, 2026-09-08, [52026DC0453](https://publications.europa.eu/resource/celex/52026DC0453))
@@ -380,81 +382,81 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Targeted CAP support and agricultural risk management* : Targets Common Agricultural Policy support at active farmers, at those most in need and at climate-resilient practices. Includes liquidity support, risk management tools, nutrient efficiency schemes and CAP recommendations for partnership plans.
 
-49 engagements, 13 documents, première mention : 2024-03-12.
+59 engagements, 15 documents, première mention : 2023-10-17.
 
+- « put forward additional means to support farmers, notably a new liquidity support measure. » (Fertiliser Action Plan: Partnership for ensuring the availability, affordability and strategic autonomy in home-grown EU fertilisers, 2026-05-19, [52026DC0310](https://publications.europa.eu/resource/celex/52026DC0310))
+- « a targeted CAP package enabling Member States to make maximum use of support available under the current CAP » (Fertiliser Action Plan: Partnership for ensuring the availability, affordability and strategic autonomy in home-grown EU fertilisers, 2026-05-19, [52026DC0310](https://publications.europa.eu/resource/celex/52026DC0310))
 - « The current and future CAP will support farmers who adopt bioeconomy innovation as well as sustainable and regenerative practices » (A Strategic Framework for a Competitive and Sustainable EU Bioeconomy, 2025-11-27, [52025DC0960](https://publications.europa.eu/resource/celex/52025DC0960))
-- « future CAP support will therefore be more directed towards farmers that actively engage in food production » (A Vision for Agriculture and Food Shaping together an attractive farming and agri-food sector for future generations, 2025-02-19, [52025DC0075](https://publications.europa.eu/resource/celex/52025DC0075))
-- « The support should be further directed towards those farmers who need it most » (A Vision for Agriculture and Food Shaping together an attractive farming and agri-food sector for future generations, 2025-02-19, [52025DC0075](https://publications.europa.eu/resource/celex/52025DC0075))
 
 ### P38 Renouvellement des générations et zones rurales dynamiques
 
 *Generational renewal and vibrant rural areas* : Attracts and keeps young and new farmers through access to land and finance, start-up aid and skills. Strengthens rural areas through digital infrastructure, services, local food processing and integrated rural approaches.
 
-85 engagements, 14 documents, première mention : 2025-02-11.
+86 engagements, 14 documents, première mention : 2025-02-11.
 
-- « Supporting local and regional food strategies and food-related innovation strategies, promote direct sales through local and on-farm markets, and improve urban-rural connections » (Strategy for generational renewal in agriculture, 2025-10-21, [52025DC0872](https://publications.europa.eu/resource/celex/52025DC0872))
-- « EU farming offers a broad and evolving set of opportunities to attract, support, and retain young and new farmers and farm workers. » (Strategy for generational renewal in agriculture, 2025-10-21, [52025DC0872](https://publications.europa.eu/resource/celex/52025DC0872))
+- « EU policies support generational renewal by improving access to land and sea , finance, training, and knowledge transfer » (Strategy on Intergenerational Fairness, 2026-03-05, [52026DC0110](https://publications.europa.eu/resource/celex/52026DC0110))
+- « is to tackle the key barriers to generational renewal, in particular access to land, investments, skills, and more. » (A Vision for Agriculture and Food Shaping together an attractive farming and agri-food sector for future generations, 2025-02-19, [52025DC0075](https://publications.europa.eu/resource/celex/52025DC0075))
 - « One of the key tasks will be to attract a new generation of farmers in areas where livestock has left a social gap » (EU strategy on livestock, 2026-07-07, [52026DC0576](https://publications.europa.eu/resource/celex/52026DC0576))
 
 ### P39 Disponibilité et accessibilité des engrais
 
 *Fertiliser availability and affordability* : Secures affordable fertilisers for EU farmers through an EU fertiliser value chain Partnership between producers, farmers and Member States. Improves market transparency and early warning, and broadens production capacity and supply sources.
 
-44 engagements, 6 documents, première mention : 2025-02-19.
+49 engagements, 7 documents, première mention : 2025-02-19.
 
 - « Launch an EU fertilisers value chain Partnership between fertiliser producers, farmers and the Member States » (Fertiliser Action Plan: Partnership for ensuring the availability, affordability and strategic autonomy in home-grown EU fertilisers, 2026-05-19, [52026DC0310](https://publications.europa.eu/resource/celex/52026DC0310))
+- « Partnership for ensuring the availability, affordability and strategic autonomy in home-grown EU fertilisers » (Fertiliser Action Plan: Partnership for ensuring the availability, affordability and strategic autonomy in home-grown EU fertilisers, 2026-05-19, [52026DC0310](https://publications.europa.eu/resource/celex/52026DC0310))
 - « The action plan aims to create a Partnership between fertiliser producers and farmers, mobilising all actors at EU and national level to deliver short-term actions aimed at supporting affordability and security of supply. » (Fertiliser Action Plan: Partnership for ensuring the availability, affordability and strategic autonomy in home-grown EU fertilisers, 2026-05-19, [52026DC0310](https://publications.europa.eu/resource/celex/52026DC0310))
-- « the Commission will launch an EU fertilisers value chain Partnership between fertiliser producers, farmers, other stakeholders concerned and the Member States. » (Fertiliser Action Plan: Partnership for ensuring the availability, affordability and strategic autonomy in home-grown EU fertilisers, 2026-05-19, [52026DC0310](https://publications.europa.eu/resource/celex/52026DC0310))
 
 ### P40 Recherche et innovation agroalimentaires (AgRI 2040 / Food 2040)
 
 *Agri-food research and innovation (AgRI 2040 / Food 2040)* : Sets up the AgRI 2040 and Food 2040 frameworks to identify R&I needs in agriculture, forestry, rural areas and food systems together with stakeholders. Uses Horizon Europe, EIT Food and the EIC to improve valorisation, use of AI in agriculture and links with CAP networks.
 
-44 engagements, 17 documents, première mention : 2024-02-06.
+47 engagements, 17 documents, première mention : 2024-02-06.
 
 - « The strategic approach will be structured around two closely interlinked frameworks set out in this Communication » (New Strategic Approach to Research and Innovation for competitive, resilient and sustainable agriculture, forestry, rural areas and food systems Future-proofing EU agri-food through AgRI 2040 and Food 2040, 2026-09-08, [52026DC0453](https://publications.europa.eu/resource/celex/52026DC0453))
+- « This will be supported by the upcoming n ew strategic approach to research and innovation AgRI 2040 and Food 2040. » (EU strategy on livestock, 2026-07-07, [52026DC0576](https://publications.europa.eu/resource/celex/52026DC0576))
 - « AgRI 2040 will be an overarching framework for agricultural, forestry and rural research and innovation. » (New Strategic Approach to Research and Innovation for competitive, resilient and sustainable agriculture, forestry, rural areas and food systems Future-proofing EU agri-food through AgRI 2040 and Food 2040, 2026-09-08, [52026DC0453](https://publications.europa.eu/resource/celex/52026DC0453))
-- « Support, through a targeted call for proposals and other actions in the current Horizon Europe, the better valorisation and exploitation of results from collaborative projects and the greater use of AI in agriculture and food systems » (New Strategic Approach to Research and Innovation for competitive, resilient and sustainable agriculture, forestry, rural areas and food systems Future-proofing EU agri-food through AgRI 2040 and Food 2040, 2026-09-08, [52026DC0453](https://publications.europa.eu/resource/celex/52026DC0453))
 
 ### P41 Matériel de reproduction des végétaux et nouvelles techniques génomiques
 
 *Plant reproductive material and new genomic techniques* : Modernises EU rules on producing and marketing plant and forest reproductive material. Regulates plants obtained through new genomic techniques and related genetically modified micro-organisms.
 
-27 engagements, 10 documents, première mention : 2023-10-17.
+29 engagements, 12 documents, première mention : 2023-10-17.
 
 - « on plants obtained by certain new genomic techniques and their food and feed, and amending Regulation (EU) 2017/625 » (Commission work programme 2024 Delivering today and preparing for tomorrow, 2023-10-17, [52023DC0638](https://publications.europa.eu/resource/celex/52023DC0638))
-- « Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on plants obtained by certain new genomic techniques » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
 - « on plants obtained by certain new genomic techniques and their food and feed » (Commission work programme 2025 Moving forward together: A Bolder, Simpler, Faster Union, 2025-02-11, [52025DC0045](https://publications.europa.eu/resource/celex/52025DC0045))
+- « Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on plants obtained by certain new genomic techniques » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
 
 ### P42 Pêche et aquaculture compétitives et durables
 
 *Competitive and sustainable fisheries and aquaculture* : Applies the 2040 Vision for fisheries and aquaculture for competitive, resilient and sustainable sectors and thriving coastal communities. Supports the energy transition and fleet decarbonisation, generational renewal and the social dimension of fisheries.
 
-96 engagements, 15 documents, première mention : 2024-03-12.
+104 engagements, 16 documents, première mention : 2024-03-12.
 
-- « By 2040, the fisheries and aquaculture sectors will have made substantial progress on the energy transition » (Vision 2040 for fisheries and aquaculture, 2026-10-20, [52026DC0701](https://publications.europa.eu/resource/celex/52026DC0701))
-- « By 2040, fisheries and aquaculture will thrive on viable and resilient business models » (Vision 2040 for fisheries and aquaculture, 2026-10-20, [52026DC0701](https://publications.europa.eu/resource/celex/52026DC0701))
 - « the Vision 2040 for fisheries and aquaculture will boost competitiveness and sustainability in these sectors » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
+- « By 2040, the fisheries and aquaculture sectors will have made substantial progress on the energy transition » (Vision 2040 for fisheries and aquaculture, 2026-10-20, [52026DC0701](https://publications.europa.eu/resource/celex/52026DC0701))
+- « sets out the path to competitive, resilient and sustainable sectors » (Vision 2040 for fisheries and aquaculture, 2026-10-20, [52026DC0701](https://publications.europa.eu/resource/celex/52026DC0701))
 
 ### P43 Contrôle des pêches et gouvernance internationale des pêches
 
 *Fisheries control and international fisheries governance* : Fights illegal, unreported and unregulated fishing and harmful fisheries subsidies, and strengthens monitoring, control and scientific advice. Promotes sustainable fisheries and a level playing field in regional fisheries management organisations and other international fora.
 
-145 engagements, 43 documents, première mention : 2023-10-17.
+152 engagements, 44 documents, première mention : 2023-10-17.
 
-- « Strengthen efforts to combat illegal, unreported and unregulated fishing in the outermost regions’ maritime zones, including through closer cooperation with non-EU countries » (STRENGTHENING THE UNION’S GLOBAL REACH: A NEW STRATEGIC VISION FOR THE EU’S OUTERMOST REGIONS, 2026-09-10, [52026DC0660](https://publications.europa.eu/resource/celex/52026DC0660))
-- « To improve fisheries governance systems, the Commission will focus on scientific advice » (Vision 2040 for fisheries and aquaculture, 2026-10-20, [52026DC0701](https://publications.europa.eu/resource/celex/52026DC0701))
 - « It aims to foster sustainable fisheries and ocean governance at the international level » (Vision 2040 for fisheries and aquaculture, 2026-10-20, [52026DC0701](https://publications.europa.eu/resource/celex/52026DC0701))
+- « requires the promotion of sustainable fisheries globally, ensuring a level playing field safeguarding the EU’s interests, and promoting international ocean governance » (Vision 2040 for fisheries and aquaculture, 2026-10-20, [52026DC0701](https://publications.europa.eu/resource/celex/52026DC0701))
+- « To improve fisheries governance systems, the Commission will focus on scientific advice » (Vision 2040 for fisheries and aquaculture, 2026-10-20, [52026DC0701](https://publications.europa.eu/resource/celex/52026DC0701))
 
 ### P44 Bioéconomie et produits biosourcés
 
 *Bioeconomy and bio-based products* : Brings bio-based materials, fertilisers, bio-pesticides and biotechnologies to market through a new EU Bioeconomy Strategy. Means include standards, fair comparison with fossil-based products, faster approvals and closing investment gaps.
 
-126 engagements, 32 documents, première mention : 2023-10-17.
+141 engagements, 32 documents, première mention : 2023-10-17.
 
 - « Adopt a new EU Bioeconomy Strategy to define a vision and directions for scaling up the manufacturing of sustainable biobased materials » (A European Chemicals Industry Action Plan, 2025-07-08, [52025DC0530](https://publications.europa.eu/resource/celex/52025DC0530))
-- « the upcoming new Bioeconomy Strategy (2025) will propose actions on accelerating the market uptake and scale-up of bioeconomy solutions » (Choose Europe for life sciences A strategy to position the EU as the world’s most attractive place for life sciences by 2030, 2025-07-02, [52025DC0525](https://publications.europa.eu/resource/celex/52025DC0525))
 - « The EU Bioeconomy Strategy will position the EU in the rapidly expanding bioeconomy market » (A Competitiveness Compass for the EU, 2025-01-29, [52025DC0030](https://publications.europa.eu/resource/celex/52025DC0030))
+- « The Commission will also propose a Bioeconomy Strategy » (The Clean Industrial Deal: A joint roadmap for competitiveness and decarbonisation, 2025-02-26, [52025DC0085](https://publications.europa.eu/resource/celex/52025DC0085))
 
 ## D06 Recherche et innovation
 
@@ -462,71 +464,71 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *European Research Area and research excellence* : Strengthens the EU research and innovation ecosystem through Horizon Europe, European Partnerships, research infrastructures and coordination of national R&D spending. Includes research security support, researcher skills and aligning candidate countries with the ERA.
 
-98 engagements, 53 documents, première mention : 2024-01-24.
+119 engagements, 59 documents, première mention : 2024-01-24.
 
+- « There is scope to further strengthen and better connect the R&I ecosystems of all European countries and regions to enable greater access to excellence by all European talents » (Implementation of the European Research Area (ERA) Strengthening Europe's Research and Innovation: The ERA's Journey and Future Directions, 2024-10-22, [52024DC0490](https://publications.europa.eu/resource/celex/52024DC0490))
 - « Horizon Europe will also foster longer-term competitiveness in climate resilience solutions by supporting research and innovation leading to novel technologies and services of the future » (A RESILIENT EUROPE FOR A CHANGING CLIMATE Communication on the EU Framework for Climate Resilience, 2026-10-27, [52026DC0720](https://publications.europa.eu/resource/celex/52026DC0720))
-- « The new Horizon Europe will be simplified and reinforced, enabling faster and more strategic EU spending through clearer rules and more transparent procedures for applicants and stakeholders. » (A dynamic EU Budget for the priorities of the future - The Multiannual Financial Framework 2028-2034, 2025-07-16, [52025DC0570](https://publications.europa.eu/resource/celex/52025DC0570))
 - « the EU would support policy learning, coordination and consistency among Member States, through existing European Research Area governance structures and establishment a European Centre of Expertise on Research Security. » (Advancing European economic security: an introduction to five new initiatives, 2024-01-24, [52024DC0022](https://publications.europa.eu/resource/celex/52024DC0022))
 
 ### P46 Valorisation des connaissances et passage de l'innovation à l'investissement
 
 *Knowledge valorisation and innovation-to-investment* : Turns research results into market uptake by linking collaborative research with EIC instruments and investment. Supports technology transfer offices, IP licensing and financing, access to research and piloting infrastructure, and guidance on State aid for research organisations.
 
-122 engagements, 52 documents, première mention : 2024-01-24.
+133 engagements, 56 documents, première mention : 2024-01-24.
 
+- « Action 7: Upgrade EU guidance for better knowledge valorisation: » (Implementation of the European Research Area (ERA) Strengthening Europe's Research and Innovation: The ERA's Journey and Future Directions, 2024-10-22, [52024DC0490](https://publications.europa.eu/resource/celex/52024DC0490))
+- « The Commission will develop a framework for IP valuation for IP-backed financing in cooperation with the European Union Intellectual Property Office » (The EU Startup and Scaleup Strategy Choose Europe to start and scale, 2025-05-28, [52025DC0270](https://publications.europa.eu/resource/celex/52025DC0270))
 - « The Commission will support capacity-building of Technology Transfer Offices and the creation of ‘venture builders’ roles » (The EU Startup and Scaleup Strategy Choose Europe to start and scale, 2025-05-28, [52025DC0270](https://publications.europa.eu/resource/celex/52025DC0270))
-- « Additional ways to strengthen links between collaborative research projects and EIC instruments will be promoted. » (New Strategic Approach to Research and Innovation for competitive, resilient and sustainable agriculture, forestry, rural areas and food systems Future-proofing EU agri-food through AgRI 2040 and Food 2040, 2026-09-08, [52026DC0453](https://publications.europa.eu/resource/celex/52026DC0453))
-- « provide legal and implementation guidance on the applicable State aid rules to support startups » (The EU Startup and Scaleup Strategy Choose Europe to start and scale, 2025-05-28, [52025DC0270](https://publications.europa.eu/resource/celex/52025DC0270))
 
 ### P47 Startups, scale-ups et réglementation favorable à l'innovation
 
 *Startups, scaleups and innovation-friendly regulation* : Improves conditions for founding and scaling innovative companies in the EU, using a Startup and Scaleup Strategy and a European Innovation Act. Introduces a 28th regime (EU Inc.) and regulatory sandboxes to test new technologies and business models.
 
-88 engagements, 41 documents, première mention : 2024-01-24.
+107 engagements, 44 documents, première mention : 2024-01-24.
 
 - « The upcoming European Innovation Act and the 28 th regime will help startup and scaleup companies develop across the EU » (The EU Startup and Scaleup Strategy Choose Europe to start and scale, 2025-05-28, [52025DC0270](https://publications.europa.eu/resource/celex/52025DC0270))
 - « The Commission will propose a European Innovation Act which will also promote regulatory sandboxes » (The EU Startup and Scaleup Strategy Choose Europe to start and scale, 2025-05-28, [52025DC0270](https://publications.europa.eu/resource/celex/52025DC0270))
-- « the EU Startup and Scaleup Strategy aims to improve the framework conditions for setting-up and scaling-up innovative businesses in Europe. » (2025 European Semester - Spring package, 2025-06-04, [52025DC0200](https://publications.europa.eu/resource/celex/52025DC0200))
+- « To support this, I will propose a new EU- wide legal status to help innovative companies grow. This will take the form of a so-called 28th regime to allow companies to benefit from a simpler, harmonised set of rules in certain areas. » (Europe's Choice. Political Guidelines for the next European Commission 2024-2029, 2024-07-18, [PG-2024-2029](https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf))
 
 ### P48 Biotechnologie et biofabrication
 
 *Biotechnology and biomanufacturing* : Boosts EU competitiveness in biotechnology and biomanufacturing, especially for health, through a European Biotech Act. Means include simpler authorisations and clinical trials, an EU Biotech Hub, cluster cooperation, standards and Horizon Europe funding for life sciences.
 
-111 engagements, 39 documents, première mention : 2024-01-24.
+128 engagements, 42 documents, première mention : 2023-10-17.
 
 - « to make the EU regulatory system more conducive to biotech innovation in various biotech sectors » (Choose Europe for life sciences A strategy to position the EU as the world’s most attractive place for life sciences by 2030, 2025-07-02, [52025DC0525](https://publications.europa.eu/resource/celex/52025DC0525))
 - « establishing a framework of measures for strengthening Union’s biotechnology and biomanufacturing sectors particularly in the area of health » (Commission work programme 2027 European Union - standing up for one another, 2026-11-04, [52026DC0710](https://publications.europa.eu/resource/celex/52026DC0710))
-- « aims to enable the authorisation of clinical trials with decentralised elements to simplify the rules for the authorisation and conduct of clinical trials » (on an EU cardiovascular health plan: the Safe Hearts Plan, 2025-12-16, [52025DC1024](https://publications.europa.eu/resource/celex/52025DC1024))
+- « The upcoming EU Biotech and Biomanufacturing initiative will promote competitiveness in this critical technology. » (Advancing European economic security: an introduction to five new initiatives, 2024-01-24, [52024DC0022](https://publications.europa.eu/resource/celex/52024DC0022))
 
 ### P49 IA pour la science (RAISE)
 
 *AI in science (RAISE)* : Speeds up AI-enabled scientific discovery through a European Strategy for AI in Science and RAISE, a virtual institute that pools talent, compute, data and funding. Funds Horizon Europe calls, doctoral networks, data curation and monitoring of AI use across scientific disciplines.
 
-205 engagements, 33 documents, première mention : 2023-10-17.
+207 engagements, 33 documents, première mention : 2023-10-17.
 
 - « RAISE, a virtual European institute that will pool resources, expertise and talent to advance AI science. » (A European Strategy for Artificial Intelligence in Science Paving the way for the Resource for AI Science in Europe (RAISE), 2025-10-08, [52025DC0724](https://publications.europa.eu/resource/celex/52025DC0724))
 - « establish initial RAISE coordination for AI in science through a Coordination and Support Action (CSA) under Horizon Europe » (A European Strategy for Artificial Intelligence in Science Paving the way for the Resource for AI Science in Europe (RAISE), 2025-10-08, [52025DC0724](https://publications.europa.eu/resource/celex/52025DC0724))
-- « the Strategy develops the foundations of a Resource for AI Science in Europe (RAISE) as a virtual institute that pools excellent talent, compute, data and research funding for AI » (A European Strategy for Artificial Intelligence in Science Paving the way for the Resource for AI Science in Europe (RAISE), 2025-10-08, [52025DC0724](https://publications.europa.eu/resource/celex/52025DC0724))
+- « To establish RAISE as an engine for AI scientific excellence in Europe, and to enable and support AI in science in Europe more generally » (A European Strategy for Artificial Intelligence in Science Paving the way for the Resource for AI Science in Europe (RAISE), 2025-10-08, [52025DC0724](https://publications.europa.eu/resource/celex/52025DC0724))
 
 ### P50 Technologies quantiques
 
 *Quantum technologies* : Invests in quantum computing, communication and sensing infrastructures and pilot lines to bridge research and industrialisation, guided by a Quantum Strategy and Act. Builds a quantum workforce through academies, mobility programmes and competence clusters, and develops international and space and defence quantum cooperation.
 
-111 engagements, 11 documents, première mention : 2024-07-18.
+114 engagements, 12 documents, première mention : 2024-07-18.
 
 - « They will foster collaboration 60 and coherence across all quantum strategic areas – from research to industrialisation, as well as skills development. » (Quantum Europe Strategy: Quantum Europe in a Changing World, 2025-07-02, [52025DC0363](https://publications.europa.eu/resource/celex/52025DC0363))
 - « further investing in building state-of-the-art quantum computing, communication and sensing infrastructures, quantum hardware and relevant enabling technologies » (Quantum Europe Strategy: Quantum Europe in a Changing World, 2025-07-02, [52025DC0363](https://publications.europa.eu/resource/celex/52025DC0363))
-- « the EU will maintain and expand its investments in public quantum infrastructures across computing and simulation , communications , and sensing » (Quantum Europe Strategy: Quantum Europe in a Changing World, 2025-07-02, [52025DC0363](https://publications.europa.eu/resource/celex/52025DC0363))
+- « the Initiative will also include investments in talent attraction and skills’ development to ensure a well-trained future quantum industrial workforce. » (Quantum Europe Strategy: Quantum Europe in a Changing World, 2025-07-02, [52025DC0363](https://publications.europa.eu/resource/celex/52025DC0363))
 
 ### P51 Secteur spatial européen compétitif et autonome
 
 *Competitive and autonomous EU space sector* : Strengthens EU space capabilities, autonomous access to space and the competitiveness of space industry and services. Means include a Space Act, space R&I partnerships, the uptake of space data in non-space sectors and expanded satellite manufacturing.
 
-115 engagements, 16 documents, première mention : 2023-10-17.
+124 engagements, 16 documents, première mention : 2023-10-17.
 
 - « while accelerating economic growth » (A vision for the European Space Economy, 2025-06-25, [52025DC0336](https://publications.europa.eu/resource/celex/52025DC0336))
-- « The EU will also strengthen its space derived products and services, improving the widespread uptake of space-based solutions by users across various sectors » (A vision for the European Space Economy, 2025-06-25, [52025DC0336](https://publications.europa.eu/resource/celex/52025DC0336))
 - « Accelerating research and innovation (R&I) is essential to driv e the development of new space technologies, services and applications » (A vision for the European Space Economy, 2025-06-25, [52025DC0336](https://publications.europa.eu/resource/celex/52025DC0336))
+- « safeguarding autonomy through the development of sovereign, competitive, and independent satellite and launch capabilities » (A vision for the European Space Economy, 2025-06-25, [52025DC0336](https://publications.europa.eu/resource/celex/52025DC0336))
 
 ## D07 Transformation numérique
 
@@ -534,17 +536,17 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *AI adoption in industry, SMEs and the public sector* : Speeds up the uptake of European AI, including generative AI, across industrial ecosystems, SMEs and public administrations through the Apply AI Strategy and GenAI4EU. Supports sector-specific AI applications such as Earth-system models, agri-food AI platforms and support from European Digital Innovation Hubs.
 
-159 engagements, 51 documents, première mention : 2024-01-24.
+170 engagements, 53 documents, première mention : 2024-01-24.
 
 - « Support “GenAI4EU” for developing novel use cases and emerging applications in several industrial and societal sectors » (on boosting startups and innovation in trustworthy artificial intelligence, 2024-01-24, [52024DC0028](https://publications.europa.eu/resource/celex/52024DC0028))
-- « an Agri-Food AI Platform that supports the uptake of AI-enabled farming tools using the Common European Agricultural Data Space. » (DATA UNION STRATEGY UNLOCKING DATA FOR AI, 2025-11-19, [52025DC0835](https://publications.europa.eu/resource/celex/52025DC0835))
-- « The initiative will support the development of key applications leveraging g enerative AI to improve their performance or their capabilities » (on boosting startups and innovation in trustworthy artificial intelligence, 2024-01-24, [52024DC0028](https://publications.europa.eu/resource/celex/52024DC0028))
+- « The initiative will encourage the development of large open innovation ecosystems fostering collaboration between AI startup s and deployers of AI in industry and the public sector » (on boosting startups and innovation in trustworthy artificial intelligence, 2024-01-24, [52024DC0028](https://publications.europa.eu/resource/celex/52024DC0028))
+- « Accelerate the adoption of European scalable and replicable generative AI solutions in public administrations to improve the quality of services provided to citizens. » (Apply AI Strategy, 2025-10-08, [52025DC0723](https://publications.europa.eu/resource/celex/52025DC0723))
 
 ### P53 Infrastructures d'IA, de cloud et de données
 
 *AI, cloud and data infrastructure* : Deploys AI Factories, AI Gigafactories and EuroHPC compute for start-ups, researchers and industry, along with data labs linked to common European data spaces. A Cloud and AI Development Act expands sovereign cloud and data centre capacity for a secure European data economy.
 
-220 engagements, 43 documents, première mention : 2024-01-24.
+229 engagements, 43 documents, première mention : 2024-01-24.
 
 - « the initiative establishes ‘AI factories’ to boost Europe’s computing power and makes it accessible for start-ups, researchers and industry » (A Competitiveness Compass for the EU, 2025-01-29, [52025DC0030](https://publications.europa.eu/resource/celex/52025DC0030))
 - « So called AI Factories will bolster access to Europe’s EuroHPC supercomputers ( 40 ) , data storage facilities, and AI talent . » (Implementation of the European Research Area (ERA) Strengthening Europe's Research and Innovation: The ERA's Journey and Future Directions, 2024-10-22, [52024DC0490](https://publications.europa.eu/resource/celex/52024DC0490))
@@ -554,27 +556,27 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *AI Act implementation and AI governance* : Makes sure the AI Act is applied effectively through guidance on prohibited practices, high-risk systems and transparency of AI-generated content. Supports innovators with regulatory navigation tools and the AI Office, and looks at AI's impact on labour, copyright and open science.
 
-146 engagements, 33 documents, première mention : 2023-10-17.
+156 engagements, 35 documents, première mention : 2023-10-17.
 
-- « The Commission will issue and follow up on guidelines for the implementation of the Artificial Intelligence (AI) Act » (Enhancing the strategy for the rights of persons with disabilities up to 2030, 2026-05-06, [52026DC0541](https://publications.europa.eu/resource/celex/52026DC0541))
 - « The Commission will provide guidelines and other support tools to effectively implement the AI Act » (Union of Equality: Anti-Racism Strategy 2026-2030, 2026-01-20, [52026DC0012](https://publications.europa.eu/resource/celex/52026DC0012))
+- « The Commission will issue and follow up on guidelines for the implementation of the Artificial Intelligence (AI) Act » (Enhancing the strategy for the rights of persons with disabilities up to 2030, 2026-05-06, [52026DC0541](https://publications.europa.eu/resource/celex/52026DC0541))
 - « facilitate the effective implementation of the AI Act transparency obligations related to marking and labelling of AI-generated content » (Action plan against cyberbullying "Safer online, stronger together", 2026-02-10, [52026DC0071](https://publications.europa.eu/resource/celex/52026DC0071))
 
 ### P55 Cybersécurité et cyberrésilience fondée sur l'IA
 
 *Cybersecurity and AI-enabled cyber resilience* : Strengthens cyber threat detection, information sharing and resilience of critical infrastructure and ICT supply chains. Develops AI-powered cybersecurity tools, frontier AI evaluation capacity and AI skills for cybersecurity professionals, together with ENISA and Member States.
 
-154 engagements, 39 documents, première mention : 2023-10-17.
+159 engagements, 40 documents, première mention : 2023-10-17.
 
 - « ENISA will update the European Cybersecurity Skills Framework » (Action Plan on Cybersecurity and Artificial Intelligence, 2026-07-07, [52026DC0577](https://publications.europa.eu/resource/celex/52026DC0577))
-- « ENISA should explore ways to assist cooperation with AI providers to enhance sharing of threat intelligence. » (Action Plan on Cybersecurity and Artificial Intelligence, 2026-07-07, [52026DC0577](https://publications.europa.eu/resource/celex/52026DC0577))
-- « ENISA in cooperation with relevant Union entities will issue guidance, recommendations, advisories and best practices on the protection against AI-powered threats » (Action Plan on Cybersecurity and Artificial Intelligence, 2026-07-07, [52026DC0577](https://publications.europa.eu/resource/celex/52026DC0577))
+- « in the upcoming revision of the Cybersecurity Act , the Commission will look more broadly at the security and resilience of ICT supply chains and infrastructure. » (on ProtectEU: a European Internal Security Strategy, 2025-04-01, [52025DC0148](https://publications.europa.eu/resource/celex/52025DC0148))
+- « ICT supply chain security and repealing Regulation (EU) 2019/881 (The Cybersecurity Act 2) » (Commission work programme 2027 European Union - standing up for one another, 2026-11-04, [52026DC0710](https://publications.europa.eu/resource/celex/52026DC0710))
 
 ### P56 Marché unique numérique : réseaux et identité numérique
 
 *Digital single market: networks and digital identity* : Simplifies the digital rulebook and creates an integrated single market for connectivity through a Digital Networks Act. Rolls out EU Digital Identity Wallets and a European Business Wallet for secure cross-border digital interactions.
 
-71 engagements, 22 documents, première mention : 2023-10-17.
+75 engagements, 24 documents, première mention : 2023-10-17.
 
 - « aim to create sovereign and interoperable digital identity systems » (on European Tech Sovereignty, accompanied by an EU Open Source Strategy, 2026-06-03, [52026DC0503](https://publications.europa.eu/resource/celex/52026DC0503))
 - « The Commission will propose the European Business Wallet as the cornerstone of doing business simply and digitally in the EU » (The EU Startup and Scaleup Strategy Choose Europe to start and scale, 2025-05-28, [52025DC0270](https://publications.europa.eu/resource/celex/52025DC0270))
@@ -584,17 +586,17 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Digital sovereignty, open source and interoperable public digital infrastructure* : Reduces dependencies in critical digital infrastructure by promoting European open source solutions and communities and their adoption in public procurement. Applies openness, interoperability and sovereignty to digital-ready policymaking and public digital infrastructure.
 
-120 engagements, 35 documents, première mention : 2023-10-17.
+155 engagements, 45 documents, première mention : 2023-10-17.
 
-- « to increase control over critical areas of the EU digital infrastructure » (on European Tech Sovereignty, accompanied by an EU Open Source Strategy, 2026-06-03, [52026DC0503](https://publications.europa.eu/resource/celex/52026DC0503))
 - « The strategy aims to harness the power of open source to develop EU alternatives and strengthen Europe’s strategic autonomy in critical areas of digital infrastructure » (on European Tech Sovereignty, accompanied by an EU Open Source Strategy, 2026-06-03, [52026DC0503](https://publications.europa.eu/resource/celex/52026DC0503))
+- « to increase control over critical areas of the EU digital infrastructure » (on European Tech Sovereignty, accompanied by an EU Open Source Strategy, 2026-06-03, [52026DC0503](https://publications.europa.eu/resource/celex/52026DC0503))
 - « It promotes the adoption of open source solutions by the public and private sectors with the goal of reinforcing the EU’s technological sovereignty. » (on European Tech Sovereignty, accompanied by an EU Open Source Strategy, 2026-06-03, [52026DC0503](https://publications.europa.eu/resource/celex/52026DC0503))
 
 ### P58 Plateformes en ligne équitables et sûres (DSA, DMA, Digital Fairness Act)
 
 *Fair and safe online platforms (DSA, DMA, Digital Fairness Act)* : Enforces the Digital Services Act and Digital Markets Act strictly to create a safe and accountable online environment. Proposes a Digital Fairness Act against unfair and deceptive online practices, including those aimed at vulnerable consumers.
 
-40 engagements, 23 documents, première mention : 2023-10-17.
+44 engagements, 23 documents, première mention : 2023-10-17.
 
 - « the Commission will also propose a Digital Fairness Act to further strengthen the protection of consumers online against practices such as: dark patterns that can unfairly influence consumer decisions » (2030 Consumer Agenda and action plan for consumers in the single market 'A new impulse for consumer protection, competitiveness and sustainable growth', 2025-11-19, [52025DC0848](https://publications.europa.eu/resource/celex/52025DC0848))
 - « The Digital Fairness Act will tackle outstanding unfair and deceptive consumer practices » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
@@ -604,11 +606,11 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Protection of minors online* : Builds a safe, age-appropriate digital environment for children through DSA guidelines on minors, age limits for social media, safe-by-design services and an EU KIDS Act. Also revises the Audiovisual Media Services Directive and tackles cyberbullying.
 
-87 engagements, 28 documents, première mention : 2024-04-23.
+95 engagements, 30 documents, première mention : 2023-10-17.
 
 - « expand the focus on tackling cyberbullying in the review of the DSA guidelines on the protection of minors » (Action plan against cyberbullying "Safer online, stronger together", 2026-02-10, [52026DC0071](https://publications.europa.eu/resource/celex/52026DC0071))
-- « the Commission will evaluate the Audiovisual Media Services Directive » (2030 Consumer Agenda and action plan for consumers in the single market 'A new impulse for consumer protection, competitiveness and sustainable growth', 2025-11-19, [52025DC0848](https://publications.europa.eu/resource/celex/52025DC0848))
-- « evaluate the Audiovisual Media Service Directive which includes rules to protect minors from harmful content, by the end of 2026 » (on an EU cardiovascular health plan: the Safe Hearts Plan, 2025-12-16, [52025DC1024](https://publications.europa.eu/resource/celex/52025DC1024))
+- « The Commission will continue to ensure rigorous enforcement of these cases and the legislation as a whole. » (Gender Equality Strategy 2026-2030, 2026-03-05, [52026DC0113](https://publications.europa.eu/resource/celex/52026DC0113))
+- « The Commission will follow up with online platforms to ensure that they are implementing the 2025 DSA Guidelines on Protection of Minors » (Gender Equality Strategy 2026-2030, 2026-03-05, [52026DC0113](https://publications.europa.eu/resource/celex/52026DC0113))
 
 ## D08 Santé
 
@@ -616,7 +618,7 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Health security and European Health Union* : Strengthens EU preparedness and response to serious cross-border health threats through a Union prevention, preparedness and response plan, threat prioritisation and crisis support mechanisms. Builds a resilient European Health Union and coordinates with accession countries.
 
-117 engagements, 32 documents, première mention : 2024-01-24.
+138 engagements, 33 documents, première mention : 2024-01-24.
 
 - « the EU’s blueprint for action on serious cross-border health threats » (Introducing the Union prevention, preparedness and response plan for health crises, 2025-11-28, [52025DC0745](https://publications.europa.eu/resource/celex/52025DC0745))
 - « A new health crisis framework: with effective rules to deal with health threats and a new Health Emergency Preparedness and Response Authority allowing the EU and Member States to better prepare for and respond to emerging crises together; » (The European Health Union: acting together for people's health, 2024-05-22, [52024DC0206](https://publications.europa.eu/resource/celex/52024DC0206))
@@ -626,27 +628,27 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Medical countermeasures: development, production and stockpiling* : Makes medical countermeasures available for health emergencies, CBRN threats and armed conflict through EU stockpiling strategies, joint procurement and priority threat lists. Strengthens production capacity, supply chain security and public-private collaboration, in the EU and in partner regions.
 
-125 engagements, 29 documents, première mention : 2024-03-12.
+138 engagements, 30 documents, première mention : 2024-03-12.
 
-- « It will leverage public procurement and joint purchases, expanding and sustaining EU-level strategic stockpiles, and ensure swift deployment and uptake. » (Preparing the EU for the next health crisis : a Medical Countermeasures Strategy, 2025-07-09, [52025DC0529](https://publications.europa.eu/resource/celex/52025DC0529))
-- « support medical countermeasures against public health threats, such as those linked to CBRN security, including joint procurement and stockpiling. » (Europe's Choice. Political Guidelines for the next European Commission 2024-2029, 2024-07-18, [PG-2024-2029](https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf))
 - « including via EU joint procurement and stockpiling at national or EU level » (Preparing the EU for the next health crisis : a Medical Countermeasures Strategy, 2025-07-09, [52025DC0529](https://publications.europa.eu/resource/celex/52025DC0529))
+- « it is essential to establish a coordinated EU-level system for the identification and quantification of medical countermeasures to be stockpiled. » (Preparing the EU for the next health crisis : a Medical Countermeasures Strategy, 2025-07-09, [52025DC0529](https://publications.europa.eu/resource/celex/52025DC0529))
+- « support medical countermeasures against public health threats, such as those linked to CBRN security, including joint procurement and stockpiling. » (Europe's Choice. Political Guidelines for the next European Commission 2024-2029, 2024-07-18, [PG-2024-2029](https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf))
 
 ### P62 Santé mondiale
 
 *Global health* : Boosts global health resilience and security through a Team Europe approach and cooperation with WHO, Africa CDC and regional health institutions. Supports partner countries' health sovereignty, global public goods for health and action on antimicrobial resistance.
 
-71 engagements, 35 documents, première mention : 2023-10-17.
+85 engagements, 36 documents, première mention : 2023-10-17.
 
-- « The Commission invites the other EU institutions and Member States to unite under a reinforced Team Europe approach to further our goal to boost both global health resilience » (Reinforcing global health resilience amidst geopolitical change, 2026-05-13, [52026DC0197](https://publications.europa.eu/resource/celex/52026DC0197))
 - « the EU intends to redouble its focus on global health security » (Preparing the EU for the next health crisis : a Medical Countermeasures Strategy, 2025-07-09, [52025DC0529](https://publications.europa.eu/resource/celex/52025DC0529))
 - « The Commission will promote a global health architecture that strengthens national ownership and supports partner countries in their goal to reach health sovereignty » (Reinforcing global health resilience amidst geopolitical change, 2026-05-13, [52026DC0197](https://publications.europa.eu/resource/celex/52026DC0197))
+- « The Commission invites the other EU institutions and Member States to unite under a reinforced Team Europe approach to further our goal to boost both global health resilience » (Reinforcing global health resilience amidst geopolitical change, 2026-05-13, [52026DC0197](https://publications.europa.eu/resource/celex/52026DC0197))
 
 ### P63 Médicaments critiques et réforme pharmaceutique
 
 *Critical medicines and pharmaceutical reform* : Improves the availability, supply security and EU production of critical medicines and their ingredients through a Critical Medicines Act. Reforms EU pharmaceutical legislation to improve access to medicines.
 
-46 engagements, 19 documents, première mention : 2023-10-17.
+61 engagements, 21 documents, première mention : 2023-10-17.
 
 - « aims to improve the availability, supply and production of critical medicines within the EU » (on an EU cardiovascular health plan: the Safe Hearts Plan, 2025-12-16, [52025DC1024](https://publications.europa.eu/resource/celex/52025DC1024))
 - « the EU is also acting on initiatives such as the Critical Medicines Act to improve the supply and production of critical medicines » (2025 European Semester - Spring package, 2025-06-04, [52025DC0200](https://publications.europa.eu/resource/celex/52025DC0200))
@@ -656,21 +658,21 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Disease prevention, cardiovascular health and AI-powered screening* : Steps up prevention of non-communicable diseases, especially cardiovascular diseases, through the Healthier Together initiative and evidence-based interventions. Sets up AI-powered screening centres and validated AI tools using the European Health Data Space for early diagnosis.
 
-90 engagements, 21 documents, première mention : 2024-01-24.
+118 engagements, 24 documents, première mention : 2023-10-17.
 
 - « AI-powered screening centres in healthcare that validate diagnostic tools using the European Health Data Space » (DATA UNION STRATEGY UNLOCKING DATA FOR AI, 2025-11-19, [52025DC0835](https://publications.europa.eu/resource/celex/52025DC0835))
-- « The plan aims to mobilise diverse, high-quality health data through interoperable digital infrastructures, and to promote trustworthy, clinically validated AI solutions. » (on an EU cardiovascular health plan: the Safe Hearts Plan, 2025-12-16, [52025DC1024](https://publications.europa.eu/resource/celex/52025DC1024))
 - « Establish a European network of AI-powered advanced screening centre to accelerate the introduction of innovative tools for prevention and diagnosis making in healthcare facilities » (Apply AI Strategy, 2025-10-08, [52025DC0723](https://publications.europa.eu/resource/celex/52025DC0723))
+- « The plan aims to mobilise diverse, high-quality health data through interoperable digital infrastructures, and to promote trustworthy, clinically validated AI solutions. » (on an EU cardiovascular health plan: the Safe Hearts Plan, 2025-12-16, [52025DC1024](https://publications.europa.eu/resource/celex/52025DC1024))
 
 ### P65 Cybersécurité des hôpitaux et des prestataires de soins
 
 *Cybersecurity of hospitals and healthcare providers* : Creates a European Cybersecurity Support Centre for hospitals and healthcare providers within ENISA. Provides guidance, maturity assessments, incident response playbooks, training and regional voucher schemes.
 
-81 engagements, 8 documents, première mention : 2024-07-18.
+83 engagements, 8 documents, première mention : 2024-07-18.
 
 - « ENISA is best placed to establish , within its organisation, a dedicated European Cybersecurity Support Centre for hospitals and healthcare providers » (European action plan on the cybersecurity of hospitals and healthcare providers, 2025-01-15, [52025DC0010](https://publications.europa.eu/resource/celex/52025DC0010))
 - « the Support Centre, in collaboration with the NIS Cooperation Group, the CSIRTs Network and, where relevant, Europol, should develop cyber incident response playbooks tailored for healthcare » (European action plan on the cybersecurity of hospitals and healthcare providers, 2025-01-15, [52025DC0010](https://publications.europa.eu/resource/celex/52025DC0010))
-- « the Support Centre could build up an ENISA-sponsored European known exploited vulnerabilities (KEV) catalogue for medical devices » (European action plan on the cybersecurity of hospitals and healthcare providers, 2025-01-15, [52025DC0010](https://publications.europa.eu/resource/celex/52025DC0010))
+- « Begin work to establish a European Cybersecurity Support Centre for hospitals and healthcare providers » (European action plan on the cybersecurity of hospitals and healthcare providers, 2025-01-15, [52025DC0010](https://publications.europa.eu/resource/celex/52025DC0010))
 
 ## D09 Éducation, compétences et culture
 
@@ -678,47 +680,47 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Basic skills and quality education (Union of Skills)* : Improves educational outcomes and basic skills in mathematics, science, reading and digital competence under the Union of Skills. Means include 2030 targets, a Basic Skills Support Scheme, European School Alliances and a Teachers and Trainers Agenda.
 
-154 engagements, 50 documents, première mention : 2024-02-06.
+161 engagements, 52 documents, première mention : 2024-02-06.
 
 - « The Union of Skills will include a STEM Education Strategic Plan, a Basic Skills Action Plan focusing on school education, and a European Strategy for Vocational Education and Training » (A Competitiveness Compass for the EU, 2025-01-29, [52025DC0030](https://publications.europa.eu/resource/celex/52025DC0030))
-- « The Commission will present a comprehensive education package in 2026 to strengthen the acquisition of basic skills » (Gender Equality Strategy 2026-2030, 2026-03-05, [52026DC0113](https://publications.europa.eu/resource/celex/52026DC0113))
-- « by setting and monitoring strategic targets on basic skills at EU level » (on the Action Plan on Basic Skills, 2025-03-05, [52025DC0088](https://publications.europa.eu/resource/celex/52025DC0088))
+- « The Union of Skills is an ambitious strategy to deliver education and skilling in the EU, supported by a new cooperation model » (The Union of Skills, 2025-03-05, [52025DC0090](https://publications.europa.eu/resource/celex/52025DC0090))
+- « European s chool alliances and Basic Skills Support Scheme (non-legislative, Q3 2026) » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
 
 ### P67 Enseignement et formation professionnels
 
 *Vocational education and training* : Improves the quality, agility and attractiveness of VET and directs it towards strategic sectors through a European VET Strategy. Promotes learner and apprentice mobility, Centres of Vocational Excellence, micro-credentials and partnerships with businesses and partner countries.
 
-40 engagements, 17 documents, première mention : 2024-03-20.
+44 engagements, 20 documents, première mention : 2024-03-12.
 
 - « This Strategy provides a strategic framework to further strengthen the quality and agility of VET, better mobilise its potential for strategic sectors and labour-market transitions, and create a more open and connected European vocational education and training. » (on a European Strategy for Vocational Education and Training 2026-2030, 2026-11-05, [52026DC0805](https://publications.europa.eu/resource/celex/52026DC0805))
 - « The VET Strategy accompanying this Communication aims to strengthen the quality and agility of VET » (Stronger education foundations for all in the age of AI, 2026-11-05, [52026DC0770](https://publications.europa.eu/resource/celex/52026DC0770))
-- « Create open and connected European VET through learning mobility, support for candidate countries and mutually beneficial partnerships with priority partner countries. » (on a European Strategy for Vocational Education and Training 2026-2030, 2026-11-05, [52026DC0805](https://publications.europa.eu/resource/celex/52026DC0805))
+- « Develop joint transnational programmes and short courses leading to micro-credentials in strategic STEM sectors, as identified in the Competitiveness Compass » (A STEM Education Strategic Plan: skills for competitiveness and innovation, 2025-03-05, [52025DC0089](https://publications.europa.eu/resource/celex/52025DC0089))
 
 ### P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage
 
 *Higher education, European degree and learning mobility* : Introduces a European degree awarded jointly by universities and supports joint programmes and Erasmus+ mobility. Improves accessibility of higher education and careers in academia, and creates a quality traineeship framework.
 
-159 engagements, 49 documents, première mention : 2023-10-17.
+165 engagements, 50 documents, première mention : 2023-10-17.
 
-- « The European degree , a new type of qualification to be enshrined in national legislation , would make it easier for universities from different countries to cooperate seamlessly » (a blueprint for a European degree, 2024-03-27, [52024DC0144](https://publications.europa.eu/resource/celex/52024DC0144))
-- « ensuring that universities in Europe can efficiently work together. In turn, this will support the development of more joint programmes benefiting a greater number of students. » (a blueprint for a European degree, 2024-03-27, [52024DC0144](https://publications.europa.eu/resource/celex/52024DC0144))
 - « Propose a higher education package that includes an initiative on a blueprint towards a European degree » (Labour and skills shortages in the EU: an action plan, 2024-03-20, [52024DC0131](https://publications.europa.eu/resource/celex/52024DC0131))
+- « The European degree , a new type of qualification to be enshrined in national legislation , would make it easier for universities from different countries to cooperate seamlessly » (a blueprint for a European degree, 2024-03-27, [52024DC0144](https://publications.europa.eu/resource/celex/52024DC0144))
+- « A European degree would serve as a strategic instrument to achieve the European Education Area, a common and inclusive space for quality education and learning mobility across borders for all » (a blueprint for a European degree, 2024-03-27, [52024DC0144](https://publications.europa.eu/resource/celex/52024DC0144))
 
 ### P69 Éducation et talents en STEM
 
 *STEM education and talent* : Increases the number of STEM graduates, notably girls and women, through the STEM Education Strategic Plan and Girls go STEM. Modernises curricula and strengthens partnerships between education, research and business.
 
-90 engagements, 31 documents, première mention : 2024-03-20.
+92 engagements, 31 documents, première mention : 2024-03-20.
 
 - « Improving skills in science, technology, engineering and mathematics (STEM) and increasing the number of STEM graduates » (2024 European Semester - Spring Package, 2024-06-19, [52024DC0600](https://publications.europa.eu/resource/celex/52024DC0600))
 - « Attracting more girls and women in STEM studies, including digital studies and careers, is a core objective » (The Union of Skills, 2025-03-05, [52025DC0090](https://publications.europa.eu/resource/celex/52025DC0090))
-- « Explore the set-up of a large-scale mentorship programme to encourage girls and young women to engage with STEM subjects » (An action plan for women in research, innovation and start-ups in the EU, 2026-12-01, [52026DC0800](https://publications.europa.eu/resource/celex/52026DC0800))
+- « take measures to attract more girls and women to STEM education and careers » (An action plan for women in research, innovation and start-ups in the EU, 2026-12-01, [52026DC0800](https://publications.europa.eu/resource/celex/52026DC0800))
 
 ### P70 Compétences et talents en IA et dans le numérique
 
 *AI and digital skills and talent* : Expands the EU's AI talent pool and AI literacy through AI fellowships, an AI Skills Academy and attracting non-EU talent. Integrates AI and digital skills in education through an AI in Education initiative and the 2030 Roadmap on digital education.
 
-75 engagements, 24 documents, première mention : 2024-01-24.
+76 engagements, 25 documents, première mention : 2024-01-24.
 
 - « with the 2030 Roadmap on the future of digital education and skills » (A European Strategy for Artificial Intelligence in Science Paving the way for the Resource for AI Science in Europe (RAISE), 2025-10-08, [52025DC0724](https://publications.europa.eu/resource/celex/52025DC0724))
 - « its AI in education initiative » (AI Continent Action Plan, 2025-04-09, [52025DC0165](https://publications.europa.eu/resource/celex/52025DC0165))
@@ -728,21 +730,21 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Upskilling and reskilling of the workforce* : Supports upskilling and reskilling for labour market transitions through the Pact for Skills, social investment and sectoral skills partnerships. Includes a Skills Guarantee pilot for workers in restructuring sectors moving into strategic sectors.
 
-89 engagements, 46 documents, première mention : 2023-10-17.
+95 engagements, 47 documents, première mention : 2023-10-17.
 
 - « Develop and set up a Skills Guarantee pilot » (The Union of Skills, 2025-03-05, [52025DC0090](https://publications.europa.eu/resource/celex/52025DC0090))
 - « Support social partners and relevant stakeholders to establish a Pact for Skills for the ports sector » (EU Ports Strategy, 2026-03-04, [52026DC0112](https://publications.europa.eu/resource/celex/52026DC0112))
-- « support lifelong learning, upskilling and reskilling for professionals, including a Skills Guarantee pilot » (A vision for the European Space Economy, 2025-06-25, [52025DC0336](https://publications.europa.eu/resource/celex/52025DC0336))
+- « S trengthen and streamline the Pact for Skills to , support strategic sectors in their up and reskilling » (The Union of Skills, 2025-03-05, [52025DC0090](https://publications.europa.eu/resource/celex/52025DC0090))
 
 ### P72 Culture et secteurs culturels et créatifs
 
 *Culture and creative sectors* : Strengthens the role of culture in European competitiveness, cohesion and identity through the Culture Compass, Culture Moves Europe and a cultural data hub. Supports cultural and creative sectors through an AI strategy, financial tools and structured dialogue.
 
-79 engagements, 13 documents, première mention : 2023-10-17.
+87 engagements, 13 documents, première mention : 2023-10-17.
 
 - « a periodic Report on the State of Culture in the EU, an EU structured dialogue on culture, and an EU cultural data hub. » (A Culture Compass for Europe, 2025-11-12, [52025DC0785](https://publications.europa.eu/resource/celex/52025DC0785))
+- « structured dialogue with cultural and creative stakeholders to discuss the State of Culture Report » (A Culture Compass for Europe, 2025-11-12, [52025DC0785](https://publications.europa.eu/resource/celex/52025DC0785))
 - « to collect and analyse cultural data and information, monitor trends and developments, and pool best practices. » (A Culture Compass for Europe, 2025-11-12, [52025DC0785](https://publications.europa.eu/resource/celex/52025DC0785))
-- « The Culture Compass for Europe sets out a long-term strategic vision to strengthen the role of culture across the EU in shaping Europe’s identity. » (An EU Agenda for Cities: Driving Growth and Prosperity, 2025-12-03, [52025DC0739](https://publications.europa.eu/resource/celex/52025DC0739))
 
 ## D10 Emploi, droits sociaux, égalité et démocratie
 
@@ -750,37 +752,37 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *European Pillar of Social Rights and quality jobs* : Puts the European Pillar of Social Rights into practice through a new Action Plan and upward social convergence. Promotes quality jobs, fair wages, health and safety, social dialogue and collective bargaining through a Quality Jobs Roadmap and Act.
 
-84 engagements, 34 documents, première mention : 2023-10-17.
+127 engagements, 41 documents, première mention : 2023-10-17.
 
-- « This is why I will put forward a Quality Jobs Roadmap, developed together with the social partners. » (Europe's Choice. Political Guidelines for the next European Commission 2024-2029, 2024-07-18, [PG-2024-2029](https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf))
-- « will support Member States and industry in providing decent working conditions, high standards for health and safety, access to training » (The Clean Industrial Deal: A joint roadmap for competitiveness and decarbonisation, 2025-02-26, [52025DC0085](https://publications.europa.eu/resource/celex/52025DC0085))
 - « Taken together, these measures will facilitate implementation and enforcement of EU rules in line with the European Pillar of Social Rights » (Fair Labour Mobility Package, 2026-09-15, [52026DC0970](https://publications.europa.eu/resource/celex/52026DC0970))
+- « The full implementation of the European Pillar of Social Rights is not just a Union imperative » (on the European Pillar of Social Rights, 2026-07-22, [52026DC0650](https://publications.europa.eu/resource/celex/52026DC0650))
+- « will support Member States and industry in providing decent working conditions, high standards for health and safety, access to training » (The Clean Industrial Deal: A joint roadmap for competitiveness and decarbonisation, 2025-02-26, [52025DC0085](https://publications.europa.eu/resource/celex/52025DC0085))
 
 ### P74 Lutte contre la pauvreté et la pauvreté des enfants
 
 *Fighting poverty and child poverty* : Tackles the structural causes of poverty and social exclusion through the first EU Anti-Poverty Strategy, involving people experiencing poverty. Strengthens the European Child Guarantee, access to services and action against in-work poverty.
 
-145 engagements, 43 documents, première mention : 2024-03-12.
+169 engagements, 43 documents, première mention : 2024-03-12.
 
 - « the first-ever EU Anti-poverty strategy will address structural causes of exclusion and strengthen support services. » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
-- « will strengthen measures to address the multiple dimensions and structural causes of exclusion » (on the EU Drugs Strategy, 2025-12-04, [52025DC0743](https://publications.europa.eu/resource/celex/52025DC0743))
+- « how can the European Child Guarantee be strengthened and what other policy measures can be taken at EU level » (Breaking the cycle of child poverty - strengthening the European Child Guarantee, 2026-05-06, [52026DC0539](https://publications.europa.eu/resource/celex/52026DC0539))
 - « This is why we urgently need an ambitious European Anti-Poverty Strategy » (2025 State of the Union Address by President von der Leyen, 2025-09-10, [SPEECH_25_2053](https://ec.europa.eu/commission/presscorner/detail/en/speech_25_2053))
 
 ### P75 Pensions adéquates et culture financière
 
 *Adequate pensions and financial literacy* : Raises coverage and adequacy of supplementary pensions through auto-enrolment, pension tracking systems and pension dashboards. Promotes financial literacy through competence frameworks, awareness campaigns and the European Semester.
 
-132 engagements, 28 documents, première mention : 2024-01-24.
+140 engagements, 28 documents, première mention : 2024-01-24.
 
-- « further developing pension tracking systems and pension dashboards will increase awareness » (Savings and Investments Union A Strategy to Foster Citizens’ Wealth and Economic Competitiveness in the EU, 2025-03-19, [52025DC0124](https://publications.europa.eu/resource/celex/52025DC0124))
+- « Inclusion of financial literacy in the European Semester process to promote consistent evaluation and potential country-specific recommendations. » (on a Financial Literacy Strategy for the EU, 2025-09-30, [52025DC0681](https://publications.europa.eu/resource/celex/52025DC0681))
 - « To track progress, a robust monitoring framework will be established, using existing tools such as the Flash Eurobarometer survey, the Eurogroup monitoring processes, and country-specific monitoring in the European Semester. » (on a Financial Literacy Strategy for the EU, 2025-09-30, [52025DC0681](https://publications.europa.eu/resource/celex/52025DC0681))
-- « there is great potential to increase coverage and improve returns » (Enhancing the capacity of the EU supplementary pension sector to improve retirement income and supply long-term capital to the EU economy, 2025-11-20, [52025DC0839](https://publications.europa.eu/resource/celex/52025DC0839))
+- « facilitate the development and exchange of effective ways to monitor » (on a Financial Literacy Strategy for the EU, 2025-09-30, [52025DC0681](https://publications.europa.eu/resource/celex/52025DC0681))
 
 ### P76 Mobilité équitable de la main-d'œuvre et portabilité des compétences
 
 *Fair labour mobility and skills portability* : Makes skills and qualifications easy to recognise and portable across the EU through a Fair Labour Mobility Package and Skills Portability Initiative. Digitalises social security coordination through the European Social Security Pass, creating a single market for talent.
 
-116 engagements, 46 documents, première mention : 2023-10-17.
+130 engagements, 47 documents, première mention : 2023-10-17.
 
 - « The forthcoming Fair Labour Mobility Package will include the Skills Portability Initiative and a European Social Security Pass and will strengthen the European Labour Authority to better enforce the rules » (2026 European Semester - Spring Package, 2026-06-03, [52026DC0200](https://publications.europa.eu/resource/celex/52026DC0200))
 - « And the Fair labour mobility package , including the skills mobility initiative, will make qualifications more portable and ensure that workers can seize new opportunities wherever they are in the EU. » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
@@ -790,57 +792,57 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Youth participation and intergenerational fairness* : Brings young people's voices into EU policymaking through Youth Policy Dialogues. Develops an Intergenerational Fairness Strategy and Index so that today's decisions do not harm future generations.
 
-33 engagements, 15 documents, première mention : 2024-07-18.
+36 engagements, 15 documents, première mention : 2024-07-18.
 
 - « The EU should develop a framework on intergenerational fairness, aimed at ensuring that decisions taken today do not harm future generations » (2025 Strategic Foresight Report Resilience 2.0: Empowering the EU to thrive amid turbulence and uncertainty, 2025-09-09, [52025DC0484](https://publications.europa.eu/resource/celex/52025DC0484))
 - « 1. Compile an Intergenerational Fairness Index to identify opportunities and gaps, inform policy decisions and promote fairness across generations » (Strategy on Intergenerational Fairness, 2026-03-05, [52026DC0110](https://publications.europa.eu/resource/celex/52026DC0110))
-- « Annual Youth Policy Dialogues will empower the meaningful inclusion of young citizens and farmers in policy discussions » (A Vision for Agriculture and Food Shaping together an attractive farming and agri-food sector for future generations, 2025-02-19, [52025DC0075](https://publications.europa.eu/resource/celex/52025DC0075))
+- « It will be designed to capture inequalities in opportunities across current generations and over time » (Strategy on Intergenerational Fairness, 2026-03-05, [52026DC0110](https://publications.europa.eu/resource/celex/52026DC0110))
 
 ### P78 Union de l'égalité : lutte contre les discriminations et le racisme
 
 *Union of Equality: anti-discrimination and anti-racism* : Fights discrimination on all grounds and mainstreams equality across EU policies, including an anti-racism strategy and support for national action plans. Improves equality data collection, communication campaigns and diversity in the workplace.
 
-165 engagements, 41 documents, première mention : 2023-10-17.
+185 engagements, 43 documents, première mention : 2023-10-17.
 
-- « the Commission commits to combatting racism in a holistic manner, by mainstreaming anti-racism across EU policies and by regularly engaging with stakeholders » (Union of Equality: Anti-Racism Strategy 2026-2030, 2026-01-20, [52026DC0012](https://publications.europa.eu/resource/celex/52026DC0012))
 - « the Commission will also continue to consider racism as part of its work on equality mainstreaming » (Union of Equality: Anti-Racism Strategy 2026-2030, 2026-01-20, [52026DC0012](https://publications.europa.eu/resource/celex/52026DC0012))
-- « includes both targeted measures and actions to mainstream anti-racism into all EU policies » (Union of Equality: Anti-Racism Strategy 2026-2030, 2026-01-20, [52026DC0012](https://publications.europa.eu/resource/celex/52026DC0012))
+- « the Commission commits to combatting racism in a holistic manner, by mainstreaming anti-racism across EU policies and by regularly engaging with stakeholders » (Union of Equality: Anti-Racism Strategy 2026-2030, 2026-01-20, [52026DC0012](https://publications.europa.eu/resource/celex/52026DC0012))
+- « The Commission will also launch an EU-wide communication campaign on the Union of Equality » (Union of Equality: Anti-Racism Strategy 2026-2030, 2026-01-20, [52026DC0012](https://publications.europa.eu/resource/celex/52026DC0012))
 
 ### P79 Égalité entre les femmes et les hommes et fin des violences fondées sur le genre
 
 *Gender equality and ending gender-based violence* : Advances women's rights through the Roadmap for Women's Rights and a Gender Equality Strategy 2026-2030, covering equal pay, work-life balance and political participation. Fights all forms of gender-based and sexual violence and promotes gender equality in research and innovation.
 
-178 engagements, 30 documents, première mention : 2023-10-17.
+204 engagements, 30 documents, première mention : 2023-10-17.
 
 - « The upcoming Gender Equality Strategy post-2025 will present concrete policy measures to be taken to address these challenges. » (A Roadmap for Women's Rights, 2025-03-07, [52025DC0097](https://publications.europa.eu/resource/celex/52025DC0097))
-- « The needs of women and girls with disabilities will be carefully considered in the implementation of the gender equality strategy 2026-2030 » (Enhancing the strategy for the rights of persons with disabilities up to 2030, 2026-05-06, [52026DC0541](https://publications.europa.eu/resource/celex/52026DC0541))
 - « This new LGBTIQ+ strategy will take this intersectional perspective into account. » (Union of Equality: LGBTIQ+ Equality Strategy 2026-2030, 2025-10-08, [52025DC0725](https://publications.europa.eu/resource/celex/52025DC0725))
+- « we will propose a new Gender Equality Strategy for post-2025. » (Europe's Choice. Political Guidelines for the next European Commission 2024-2029, 2024-07-18, [PG-2024-2029](https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf))
 
 ### P80 Égalité des personnes LGBTIQ
 
 *LGBTIQ equality* : Applies the LGBTIQ equality strategy by mainstreaming LGBTIQ equality in EU policies and funding and extending protection against discrimination. Supports civil society organisations and promotes LGBTIQ rights in candidate and partner countries.
 
-106 engagements, 18 documents, première mention : 2024-03-20.
+117 engagements, 20 documents, première mention : 2024-03-20.
 
 - « to ensure that combating discrimination affecting LGBTIQ people and promoting equality are integrated into all EU policies, legislation and funding programmes. » (Implementation of the 2020-2025 LGBTIQ equality strategy, 2024-09-25, [52024DC0420](https://publications.europa.eu/resource/celex/52024DC0420))
 - « the Commission remain s committed to support ing civil society organisations and projects that work to fight LGBTIQ + -phobic hat red and discrimination through relevant EU funding instruments » (Union of Equality: LGBTIQ+ Equality Strategy 2026-2030, 2025-10-08, [52025DC0725](https://publications.europa.eu/resource/celex/52025DC0725))
-- « the Commission will continue to support, including through EU funding, the activities and projects of civil society organisations » (Implementation of the 2020-2025 LGBTIQ equality strategy, 2024-09-25, [52024DC0420](https://publications.europa.eu/resource/celex/52024DC0420))
+- « the project ‘LGBTIQ Detainees’ focuses on strengthening the rights of LGBTIQ detainees in the L EU by mapping the existing legal and policy framework applicable to them » (Implementation of the 2020-2025 LGBTIQ equality strategy, 2024-09-25, [52024DC0420](https://publications.europa.eu/resource/celex/52024DC0420))
 
 ### P81 Droits et inclusion des personnes handicapées
 
 *Rights and inclusion of persons with disabilities* : Strengthens the disability rights strategy up to 2030 to improve inclusion in employment, education, culture and healthcare. Promotes accessibility, community-based support and participation in standardisation and elections.
 
-80 engagements, 16 documents, première mention : 2023-10-17.
+86 engagements, 16 documents, première mention : 2023-10-17.
 
 - « The Commission is therefore strengthening the strategy in order to guide the EU and its Member States in their joint engagement to enhance disability inclusion up to 2030. » (Enhancing the strategy for the rights of persons with disabilities up to 2030, 2026-05-06, [52026DC0541](https://publications.europa.eu/resource/celex/52026DC0541))
-- « reinforced action is needed to reach them by 2030 » (Enhancing the strategy for the rights of persons with disabilities up to 2030, 2026-05-06, [52026DC0541](https://publications.europa.eu/resource/celex/52026DC0541))
 - « Enhancing the strategy for the rights of persons with disabilities up to 2030 (non-legislative, Q2 2026) » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
+- « reinforced action is needed to reach them by 2030 » (Enhancing the strategy for the rights of persons with disabilities up to 2030, 2026-05-06, [52026DC0541](https://publications.europa.eu/resource/celex/52026DC0541))
 
 ### P82 Résilience démocratique, désinformation et liberté des médias
 
 *Democratic resilience, disinformation and media freedom* : Counters foreign information manipulation and disinformation through the European Democracy Shield and better detection capacity. Supports independent media and journalists through the Media Resilience Programme and the European Media Freedom Act.
 
-45 engagements, 20 documents, première mention : 2023-10-17.
+53 engagements, 21 documents, première mention : 2023-10-17.
 
 - « This is why we urgently need the European Democracy Shield » (2025 State of the Union Address by President von der Leyen, 2025-09-10, [SPEECH_25_2053](https://ec.europa.eu/commission/presscorner/detail/en/speech_25_2053))
 - « We will strengthen the EU’s resilience against foreign interference and disinformation » (Commission work programme 2027 European Union - standing up for one another, 2026-11-04, [52026DC0710](https://publications.europa.eu/resource/celex/52026DC0710))
@@ -850,11 +852,11 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Civic participation and civil society* : Protects and empowers civil society and strengthens participatory democracy at local and EU level. Supports community-building, place-based youth actions and tools for participatory processes.
 
-78 engagements, 35 documents, première mention : 2024-02-06.
+110 engagements, 46 documents, première mention : 2023-10-17.
 
 - « It puts forward a coherent and mutually reinforcing set of measures to effectively improve the protection of and support for civil society » (EU Strategy for Civil Society, 2025-11-12, [52025DC0790](https://publications.europa.eu/resource/celex/52025DC0790))
 - « The NEB develops and provides innovative tool s for supporting democra tic participat ory processes at local level » (New European Bauhaus - from vision to implementation, 2025-12-16, [52025DC1026](https://publications.europa.eu/resource/celex/52025DC1026))
-- « support local democracy through innovative approaches to community engagement , intergenerational connections, and inclusive public spaces. » (New European Bauhaus - from vision to implementation, 2025-12-16, [52025DC1026](https://publications.europa.eu/resource/celex/52025DC1026))
+- « To ensure an open, safe and enabling civic space by providing support and protection to civil society organisations » (EU Strategy for Civil Society, 2025-11-12, [52025DC0790](https://publications.europa.eu/resource/celex/52025DC0790))
 
 ## D11 Sécurité, défense et justice
 
@@ -862,17 +864,17 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *European defence technological and industrial base* : Strengthens EU defence capabilities and industry through the European Defence Fund, the European Defence Industry Programme and common procurement. Simplifies defence procurement and collaborative R&D, and covers cyber defence, air and missile defence and strategic enablers.
 
-74 engagements, 22 documents, première mention : 2023-10-17.
+91 engagements, 24 documents, première mention : 2023-10-17.
 
+- « The European defence industrial strategy will give further impulse to developing Member States’ defence capabilities » (Commission work programme 2024 Delivering today and preparing for tomorrow, 2023-10-17, [52023DC0638](https://publications.europa.eu/resource/celex/52023DC0638))
 - « The European Defence Fund (EDF) will continue to strengthen the capacity of EU naval system integrators and equipment suppliers by supporting collaborative R&D topics in line with the Capability Development Plan priorities » (on the EU Industrial Maritime Strategy, 2026-03-04, [52026DC0111](https://publications.europa.eu/resource/celex/52026DC0111))
 - « we will focus on further strengthening our cyber defence capabilities, coordinating national cyber efforts and securing our critical infrastructures » (Europe's Choice. Political Guidelines for the next European Commission 2024-2029, 2024-07-18, [PG-2024-2029](https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf))
-- « The European defence industrial strategy will give further impulse to developing Member States’ defence capabilities » (Commission work programme 2024 Delivering today and preparing for tomorrow, 2023-10-17, [52023DC0638](https://publications.europa.eu/resource/celex/52023DC0638))
 
 ### P85 Préparation de la défense à l'horizon 2030 et Union européenne de la défense
 
 *Defence readiness 2030 and European Defence Union* : Achieves European defence readiness and deterrence by 2030 according to the Defence Readiness Roadmap. Builds a true European Defence Union and a new European security strategy.
 
-79 engagements, 38 documents, première mention : 2023-10-17.
+93 engagements, 41 documents, première mention : 2023-10-17.
 
 - « It also strengthens Europe’s defence readiness, in line with work carried out by the EU and Member States through several work-strands linked to the Defence Readiness 2030 Roadmap. » (Action Plan on Drone and Counter Drone Security, 2026-02-11, [52026DC0081](https://publications.europa.eu/resource/celex/52026DC0081))
 - « sets out clear objectives and milestones to achieve defence readiness by 2030 » (Communication on the EU’s eastern regions bordering Russia, Belarus and Ukraine Strong regions for a safe Europe, 2026-02-18, [52026DC0082](https://publications.europa.eu/resource/celex/52026DC0082))
@@ -882,77 +884,77 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Drones and counter-drone capabilities* : Scales up EU production and testing of drone and counter-drone systems for defence and to protect critical infrastructure. Includes a Drone Security Package, a counter-drone centre of excellence, registration and identification rules, and incident information sharing.
 
-139 engagements, 12 documents, première mention : 2025-04-01.
+140 engagements, 12 documents, première mention : 2025-04-01.
 
 - « The new Action Plan will further enhance capabilities of law enforcement, border and coast guards to counter threats posed by drones with specialised counter-drone training » (ProtectEU: Agenda to prevent and counter terrorism, 2026-02-26, [52026DC0101](https://publications.europa.eu/resource/celex/52026DC0101))
 - « Establish by Q1 2027 a EU counter-drone centre of excellence and launch testing programmes, integrating aviation safety requirements. » (Action Plan on Drone and Counter Drone Security, 2026-02-11, [52026DC0081](https://publications.europa.eu/resource/celex/52026DC0081))
-- « This could be followed by a Drone and Counter-drone Security Toolbox proposing proportionate security mitigation measures » (Action Plan on Drone and Counter Drone Security, 2026-02-11, [52026DC0081](https://publications.europa.eu/resource/celex/52026DC0081))
+- « there is a need to bring clarity and security into the market through targeted safety requirements and a certification scheme for counter-drone systems » (Action Plan on Drone and Counter Drone Security, 2026-02-11, [52026DC0081](https://publications.europa.eu/resource/celex/52026DC0081))
 
 ### P87 Préparation aux crises et stocks stratégiques
 
 *Crisis preparedness and strategic stockpiling* : Strengthens whole-of-society preparedness and response to multiple crises under the Preparedness Union approach. Consolidates EU strategic reserves and rescEU stocks and supports defence-related stockpiling.
 
-75 engagements, 41 documents, première mention : 2024-02-06.
+123 engagements, 52 documents, première mention : 2023-10-17.
 
 - « Strengthening material preparedness and EU strategic stockpiles is a crucial component to enhance preparedness in European societies » (EU stockpiling strategy: Boosting the EU's material preparedness for crises, 2025-07-09, [52025DC0528](https://publications.europa.eu/resource/celex/52025DC0528))
+- « announced an EU-wide S tockpiling S trategy that will (1) integrate all existing sectorial stockpiling efforts, (2) strengthen access to critical resources across the EU and (3) combine centralised EU-level reserves with Member States’ contributions » (EU stockpiling strategy: Boosting the EU's material preparedness for crises, 2025-07-09, [52025DC0528](https://publications.europa.eu/resource/celex/52025DC0528))
 - « the Preparedness Union Strategy includes policy actions which will support and complement Member States in reinforcing preparedness efforts » (2025 European Semester - Spring package, 2025-06-04, [52025DC0200](https://publications.europa.eu/resource/celex/52025DC0200))
-- « Any future capacity building needs to be coupled with timely replenishment of stockpiles, making it possible to restore readiness and increase the reliability of the rescEU capacities over a longer timeframe. » (EU stockpiling strategy: Boosting the EU's material preparedness for crises, 2025-07-09, [52025DC0528](https://publications.europa.eu/resource/celex/52025DC0528))
 
 ### P88 Sécurité intérieure et capacités des services répressifs
 
 *Internal security and law enforcement capabilities* : Implements a European Internal Security Strategy and strengthens Europol as the EU criminal information and technology hub. Equips law enforcement with state-of-the-art tools, digital forensics and lawful data access, including against online fraud.
 
-133 engagements, 39 documents, première mention : 2024-01-24.
+157 engagements, 40 documents, première mention : 2024-01-24.
 
-- « On 24 June 2026 the Commission proposed to revise the Europol and Eurojust Regulations » (on the progress made in the European Union in combating trafficking in human beings (Sixth Report) and setting out a renewed EU strategy, 2026-10-16, [52026DC0557](https://publications.europa.eu/resource/celex/52026DC0557))
-- « Europol should further develop its role as the EU law enforcement centre of excellence for digital operational expertise in the field of digital forensics » (Roadmap for lawful and effective access to data for law enforcement, 2025-06-24, [52025DC0349](https://publications.europa.eu/resource/celex/52025DC0349))
 - « We will develop new tools for law enforcement, such as a revamped Europol, and better means of coordinating and ensuring secure data exchange and lawful access to data. » (on ProtectEU: a European Internal Security Strategy, 2025-04-01, [52025DC0148](https://publications.europa.eu/resource/celex/52025DC0148))
+- « Europol should further develop its role as the EU law enforcement centre of excellence for digital operational expertise in the field of digital forensics » (Roadmap for lawful and effective access to data for law enforcement, 2025-06-24, [52025DC0349](https://publications.europa.eu/resource/celex/52025DC0349))
+- « On 24 June 2026 the Commission proposed to revise the Europol and Eurojust Regulations » (on the progress made in the European Union in combating trafficking in human beings (Sixth Report) and setting out a renewed EU strategy, 2026-10-16, [52026DC0557](https://publications.europa.eu/resource/celex/52026DC0557))
 
 ### P89 Lutte contre le trafic de drogue et la criminalité organisée
 
 *Fighting drug trafficking and organised crime* : Disrupts drug trafficking and criminal networks through an EU Action Plan against drug trafficking, the European Coalition against Drugs, monitoring by the EUDA and detection technologies. Tackles online drug markets, criminal infiltration, terrorist financing and the recruitment of young people.
 
-281 engagements, 49 documents, première mention : 2023-10-17.
+303 engagements, 50 documents, première mention : 2023-10-17.
 
 - « empower law enforcement authorities across the EU to counter drug trafficking more effectively in online channels » (on the EU Action Plan against drug trafficking, 2025-12-04, [52025DC0744](https://publications.europa.eu/resource/celex/52025DC0744))
 - « launching an EU-wide platform to stop young people being drawn into drug trafficking » (on the EU Action Plan against drug trafficking, 2025-12-04, [52025DC0744](https://publications.europa.eu/resource/celex/52025DC0744))
-- « develop and disseminate, through the EU Crime Prevention Network, a dedicated EU toolbox to address the recruitment of minors by criminal networks » (on the EU Drugs Strategy, 2025-12-04, [52025DC0743](https://publications.europa.eu/resource/celex/52025DC0743))
+- « the EU will prioritise the enhancement of law enforcement monitoring and intervention capabilities online. » (on the EU Action Plan against drug trafficking, 2025-12-04, [52025DC0744](https://publications.europa.eu/resource/celex/52025DC0744))
 
 ### P90 Lutte contre la traite des êtres humains et le trafic de migrants
 
 *Combating trafficking in human beings and migrant smuggling* : Prevents and fights trafficking in human beings and migrant smuggling through cross-border operational cooperation, victim identification and protection, and partnerships with third countries. Includes sanctions against smugglers and measures against transport operators involved in trafficking.
 
-139 engagements, 30 documents, première mention : 2023-10-17.
+156 engagements, 31 documents, première mention : 2023-10-17.
 
-- « Strengthen the EU’s capacity to prevent trafficking in human beings by integrating robust anti-human trafficking safeguards into migration, asylum and border management systems » (on the progress made in the European Union in combating trafficking in human beings (Sixth Report) and setting out a renewed EU strategy, 2026-10-16, [52026DC0557](https://publications.europa.eu/resource/celex/52026DC0557))
-- « Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on measures against transport operators that facilitate or engage in trafficking in persons or smuggling of migrants » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
+- « the Commission is working through bilateral and regional operational cooperation against migrant smuggling in Africa and in Asia » (Striking a balance on migration: an approach that is both fair and firm, 2024-03-12, [52024DC0126](https://publications.europa.eu/resource/celex/52024DC0126))
 - « on measures against transport operators that facilitate or engage in trafficking in persons or smuggling of migrants » (Commission work programme 2025 Moving forward together: A Bolder, Simpler, Faster Union, 2025-02-11, [52025DC0045](https://publications.europa.eu/resource/celex/52025DC0045))
+- « Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on measures against transport operators that facilitate or engage in trafficking in persons or smuggling of migrants » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
 
 ### P91 Lutte contre le terrorisme et les contenus terroristes en ligne
 
 *Counter-terrorism and terrorist content online* : Strengthens counter-terrorism cooperation with third countries, Europol and Eurojust, including exchange of biometric data on terrorist threats. Tackles terrorist content and radicalisation online through the DSA and the EU Internet Forum.
 
-46 engagements, 13 documents, première mention : 2024-03-12.
+55 engagements, 14 documents, première mention : 2024-03-12.
 
-- « the Commission, together with Europol, will strengthen its cooperation with key third countries to obtain biographic and biometric data » (on ProtectEU: a European Internal Security Strategy, 2025-04-01, [52025DC0148](https://publications.europa.eu/resource/celex/52025DC0148))
 - « The Commission aims to further strengthen Europol and Eurojust’s external cooperation on counter-terrorism through international agreements on the exchange of personal data with third countries and international organisations » (ProtectEU: Agenda to prevent and counter terrorism, 2026-02-26, [52026DC0101](https://publications.europa.eu/resource/celex/52026DC0101))
-- « will strengthen cooperation with trusted third countries to obtain biographic and biometric data » (ProtectEU: Agenda to prevent and counter terrorism, 2026-02-26, [52026DC0101](https://publications.europa.eu/resource/celex/52026DC0101))
+- « the Commission, together with Europol, will strengthen its cooperation with key third countries to obtain biographic and biometric data » (on ProtectEU: a European Internal Security Strategy, 2025-04-01, [52025DC0148](https://publications.europa.eu/resource/celex/52025DC0148))
+- « The Commission will also work with the European Board for Digital Services » (ProtectEU: Agenda to prevent and counter terrorism, 2026-02-26, [52026DC0101](https://publications.europa.eu/resource/celex/52026DC0101))
 
 ### P92 Lutte contre les discours et crimes de haine
 
 *Combating hate speech and hate crime* : Strengthens the EU criminal law framework against hate speech and hate crime, including online, and monitors the Code of conduct on illegal hate speech. Addresses hate speech, abuse and radicalisation in sport and among minors.
 
-48 engagements, 15 documents, première mention : 2023-10-17.
+53 engagements, 17 documents, première mention : 2023-10-17.
 
 - « the Commission is considering a legislative initiative to har monise the definition of hate offences committed online » (ProtectEU: Agenda to prevent and counter terrorism, 2026-02-26, [52026DC0101](https://publications.europa.eu/resource/celex/52026DC0101))
-- « The Commission will monitor implementation of the Code of conduct+, facilitate its regular review and adaptation, and provide support to platforms, including through an online knowledge hub » (Union of Equality: LGBTIQ+ Equality Strategy 2026-2030, 2025-10-08, [52025DC0725](https://publications.europa.eu/resource/celex/52025DC0725))
 - « create an online knowledge hub gathering relevant resources regarding illegal hate speech online » (Union of Equality: LGBTIQ+ Equality Strategy 2026-2030, 2025-10-08, [52025DC0725](https://publications.europa.eu/resource/celex/52025DC0725))
+- « This decision would enable the Commission, in a second stage, to strengthen the legal framework on tackling hate speech and hate crime. » (Union of Equality: Anti-Racism Strategy 2026-2030, 2026-01-20, [52026DC0012](https://publications.europa.eu/resource/celex/52026DC0012))
 
 ### P93 Protection des enfants et des victimes de la criminalité
 
 *Protection of children and victims of crime* : Protects children from crime online and offline through an Action Plan on the Protection of Children against Crime and rules against child sexual abuse. Strengthens victims' rights and child well-being measures, including prevention of the radicalisation of minors.
 
-124 engagements, 31 documents, première mention : 2023-10-17.
+135 engagements, 33 documents, première mention : 2023-10-17.
 
 - « the Commission will also put forward an Action Plan on the Protection of Children against Crime » (ProtectEU: Agenda to prevent and counter terrorism, 2026-02-26, [52026DC0101](https://publications.europa.eu/resource/celex/52026DC0101))
 - « an Action Plan on the Protection of Children against Crime which will also contribute to combating violence against girls and making the digital environment safer for them » (Gender Equality Strategy 2026-2030, 2026-03-05, [52026DC0113](https://publications.europa.eu/resource/celex/52026DC0113))
@@ -962,7 +964,7 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Digital justice and judicial training* : Digitalises EU justice systems by 2030 so that everyone has online access to justice, legislation and case-law. Trains justice professionals in digital and AI skills, with a certification framework.
 
-55 engagements, 12 documents, première mention : 2024-02-21.
+64 engagements, 13 documents, première mention : 2024-02-21.
 
 - « aims to accelerate the digitalisation of justice systems in the EU by 2030 » (European Judicial Training Strategy 2025 - 2030 Creating a supportive environment for DigitalJustice@2030, 2025-11-20, [52025DC0801](https://publications.europa.eu/resource/celex/52025DC0801))
 - « The actions in DigitalJustice@2030 aim at creating the conditions for stepping up digital justice in the EU by 2030. » (DigitalJustice@2030, 2025-11-20, [52025DC0802](https://publications.europa.eu/resource/celex/52025DC0802))
@@ -974,27 +976,27 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *External borders, Schengen and visa policy* : Strengthens external border management, biometric checks and Frontex support, and secures travel and residence documents. Modernises and digitalises EU visa policy to support security, mobility and attraction of talent.
 
-172 engagements, 39 documents, première mention : 2023-10-17.
+196 engagements, 40 documents, première mention : 2023-10-17.
 
-- « By maintaining a strong focus on innovation, interoperability and operational effectiveness, the Commission aims to ensure that EU funding further advances a modern, secure and efficient EU visa policy. » (on EU visa policy strategy, 2026-01-29, [52026DC0043](https://publications.europa.eu/resource/celex/52026DC0043))
 - « We will also do more to work with non-EU countries on border security, notably by developing an EU Visa Policy Strategy to better secure borders and manage migration. » (Europe's Choice. Political Guidelines for the next European Commission 2024-2029, 2024-07-18, [PG-2024-2029](https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf))
-- « The Union plans to further develop a robust and effective European Integrated Border Management (EIBM) » (European Asylum and Migration Management Strategy, 2026-01-29, [52026DC0045](https://publications.europa.eu/resource/celex/52026DC0045))
+- « We will also modernise the Schengen visa framework while facilitating legitimate travel, labour mobility and welcoming talent to the EU. » (Commission work programme 2027 European Union - standing up for one another, 2026-11-04, [52026DC0710](https://publications.europa.eu/resource/celex/52026DC0710))
+- « By securing the external borders to control arrivals of irregular migrants, we limit any onward secondary movement » (Striking a balance on migration: an approach that is both fair and firm, 2024-03-12, [52024DC0126](https://publications.europa.eu/resource/celex/52024DC0126))
 
 ### P96 Mise en œuvre du pacte sur la migration et l'asile
 
 *Implementation of the Pact on Migration and Asylum* : Puts the Pact on Migration and Asylum fully into practice, with faster asylum procedures, Member State capacity and solidarity mechanisms. Includes the new Eurodac system, an annual migration management cycle and EUAA monitoring.
 
-151 engagements, 33 documents, première mention : 2023-10-17.
+193 engagements, 34 documents, première mention : 2023-10-17.
 
 - « The Pact overhauls the European migration and asylum system, providing for more control over illegal migration, simplifying the rules and procedures on asylum » (European Asylum and Migration Management Strategy, 2026-01-29, [52026DC0045](https://publications.europa.eu/resource/celex/52026DC0045))
-- « the major overhaul of Eurodac in mid-2026, the EU’s central biometric database, will provide the authorities with a migration management IT-system » (European Asylum and Migration Management Strategy, 2026-01-29, [52026DC0045](https://publications.europa.eu/resource/celex/52026DC0045))
 - « And it now needs to be fully implemented. » (2026 State of the Union Address by President von der Leyen, 2026-09-16, [SPEECH_26_1868](https://ec.europa.eu/commission/presscorner/detail/en/speech_26_1868))
+- « the major overhaul of Eurodac in mid-2026, the EU’s central biometric database, will provide the authorities with a migration management IT-system » (European Asylum and Migration Management Strategy, 2026-01-29, [52026DC0045](https://publications.europa.eu/resource/celex/52026DC0045))
 
 ### P97 Retours effectifs et réintégration durable
 
 *Effective returns and sustainable reintegration* : Strengthens assisted voluntary return and the sustainable reintegration of returnees with Frontex, IOM and partner countries. Supports return counselling, return case management systems and the EU Reintegration Programme.
 
-32 engagements, 9 documents, première mention : 2024-02-21.
+42 engagements, 10 documents, première mention : 2024-02-21.
 
 - « It is important to reinforce incentives to voluntary return and provide coherent reintegration support, including using the Frontex-led EU Reintegration Programme. » (Common Implementation Plan for the Pact on Migration and Asylum, 2024-06-12, [52024DC0251](https://publications.europa.eu/resource/celex/52024DC0251))
 - « This includes practical help such as booking flights, paying forced return escorts, and working with the International Organization for Migration (IOM) on reintegration. » (Striking a balance on migration: an approach that is both fair and firm, 2024-03-12, [52024DC0126](https://publications.europa.eu/resource/celex/52024DC0126))
@@ -1004,17 +1006,17 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Migration partnerships with third countries* : Deepens comprehensive partnerships with countries of origin and transit on migration management, readmission and legal pathways. Uses EU trade, visa, development and funding leverage to encourage cooperation.
 
-122 engagements, 37 documents, première mention : 2023-10-17.
+135 engagements, 38 documents, première mention : 2023-10-17.
 
 - « The EU should develop and use all leverages and incentives at its disposal, including readmission instruments, financing tools, visa and trade policy » (European Asylum and Migration Management Strategy, 2026-01-29, [52026DC0045](https://publications.europa.eu/resource/celex/52026DC0045))
+- « There is now a clear drive to establish deeper partnerships with key third countries that will situate cooperation on migration alongside other major interests. » (Striking a balance on migration: an approach that is both fair and firm, 2024-03-12, [52024DC0126](https://publications.europa.eu/resource/celex/52024DC0126))
 - « The Talent Partnerships announced in the Pact enhance legal pathways to the EU while engaging partners countries strategically on migration management » (Striking a balance on migration: an approach that is both fair and firm, 2024-03-12, [52024DC0126](https://publications.europa.eu/resource/celex/52024DC0126))
-- « Positive incentives – including in the fields of trade, development, legal migration – need to be used in a strategic and coherent way » (Striking a balance on migration: an approach that is both fair and firm, 2024-03-12, [52024DC0126](https://publications.europa.eu/resource/celex/52024DC0126))
 
 ### P99 Migration légale et attraction des talents de pays tiers
 
 *Legal migration and attracting third-country talent* : Attracts skilled third-country nationals to shortage occupations through the EU Talent Pool and Talent Partnerships. Simplifies and speeds up recognition of third-country qualifications.
 
-51 engagements, 20 documents, première mention : 2023-10-17.
+61 engagements, 21 documents, première mention : 2023-10-17.
 
 - « The EU will set up a Talent Pool and enhance Talent Partnerships to attract skilled third country nationals in shortage occupations » (Quality Jobs Roadmap, 2025-12-04, [52025DC0944](https://publications.europa.eu/resource/celex/52025DC0944))
 - « The EU Talent Pool and Talent Partnerships will also help to recruit skilled third-country nationals » (The EU Startup and Scaleup Strategy Choose Europe to start and scale, 2025-05-28, [52025DC0270](https://publications.europa.eu/resource/celex/52025DC0270))
@@ -1026,27 +1028,27 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Cohesion policy and national and regional partnership plans* : Strengthens a place-based cohesion and growth policy designed in partnership with regions through national and regional partnership plans. Includes cohesion reprogramming towards strategic priorities, higher pre-financing and transfers to InvestEU instruments.
 
-154 engagements, 67 documents, première mention : 2024-02-06.
+184 engagements, 70 documents, première mention : 2024-02-06.
 
 - « A strengthened cohesion and growth policy with regions at its centre must be designed and implemented in partnership with national, regional and local authorities » (The road to the next multiannual financial framework, 2025-02-11, [52025DC0046](https://publications.europa.eu/resource/celex/52025DC0046))
 - « The future national and regional partnership plans will help the EU, Member States and regions to align investment and reform priorities. » (A dynamic EU Budget for the priorities of the future - The Multiannual Financial Framework 2028-2034, 2025-07-16, [52025DC0570](https://publications.europa.eu/resource/celex/52025DC0570))
-- « We need a strengthened cohesion and growth policy with regions at the centre. » (Europe's Choice. Political Guidelines for the next European Commission 2024-2029, 2024-07-18, [PG-2024-2029](https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf))
+- « New National and Regional Partnership Plans will increase the synergies between current policies in support of European priorities » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
 
 ### P101 Régions ultrapériphériques, îles et communautés côtières
 
 *Outermost regions, islands and coastal communities* : Adapts EU policies to the specific needs of outermost regions, islands and coastal communities, including connectivity, critical infrastructure, and energy and water autonomy. Supports strategies for these territories and their regional cooperation with neighbouring countries.
 
-115 engagements, 28 documents, première mention : 2023-10-17.
+138 engagements, 31 documents, première mention : 2023-10-17.
 
-- « this Communication sets out a new strategy for the EU outermost regions, to better identify and adapt EU initiatives to their specific needs, challenges and strategic assets » (STRENGTHENING THE UNION’S GLOBAL REACH: A NEW STRATEGIC VISION FOR THE EU’S OUTERMOST REGIONS, 2026-09-10, [52026DC0660](https://publications.europa.eu/resource/celex/52026DC0660))
 - « This strategy also seeks to create synergies and complementarities with other EU strategies » (EU strategy for islands, 2026-06-10, [52026DC0520](https://publications.europa.eu/resource/celex/52026DC0520))
+- « this Communication sets out a new strategy for the EU outermost regions, to better identify and adapt EU initiatives to their specific needs, challenges and strategic assets » (STRENGTHENING THE UNION’S GLOBAL REACH: A NEW STRATEGIC VISION FOR THE EU’S OUTERMOST REGIONS, 2026-09-10, [52026DC0660](https://publications.europa.eu/resource/celex/52026DC0660))
 - « explore the development of tailored services, targeted training, and support for access to and use EU infrastructures » (OceanEye: An EU ocean observation initiative, 2026-06-03, [52026DC0268](https://publications.europa.eu/resource/celex/52026DC0268))
 
 ### P102 Régions frontalières orientales résilientes
 
 *Resilient eastern border regions* : Strengthens the resilience, security and attractiveness of the EU's eastern border regions through territorial strategies and investment. Covers crisis preparedness, dual-use infrastructure, military mobility and regional defence-industrial ecosystems.
 
-35 engagements, 7 documents, première mention : 2024-12-11.
+45 engagements, 12 documents, première mention : 2024-12-11.
 
 - « strengthen crisis preparedness in the eastern border regions to protect populations, economies, industries, and ensure the resilience and functionality of critical, defence and dual-use infrastructure » (Communication on the EU’s eastern regions bordering Russia, Belarus and Ukraine Strong regions for a safe Europe, 2026-02-18, [52026DC0082](https://publications.europa.eu/resource/celex/52026DC0082))
 - « Strengthening their resilience and attractiveness is not only a question of solidarity » (Communication on the EU’s eastern regions bordering Russia, Belarus and Ukraine Strong regions for a safe Europe, 2026-02-18, [52026DC0082](https://publications.europa.eu/resource/celex/52026DC0082))
@@ -1056,31 +1058,31 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Affordable housing supply and investment* : Increases the supply of affordable, social and sustainable housing through the Pan-European Investment Platform with the EIB, cohesion funding and public-private partnerships. Targets low- and middle-income households, young people and the homeless.
 
-132 engagements, 42 documents, première mention : 2024-02-27.
+134 engagements, 42 documents, première mention : 2024-02-27.
 
-- « new investment in social housing and housing-led solutions for homeless people by establishing a dedicated workstream within the Pan-European Investment Platform » (The European Affordable Housing Plan, 2025-12-16, [52025DC1025](https://publications.europa.eu/resource/celex/52025DC1025))
 - « including through the forthcoming pan-European Investment Platform for affordable and sustainable housing » (A modernised Cohesion policy: The mid-term review, 2025-04-01, [52025DC0163](https://publications.europa.eu/resource/celex/52025DC0163))
 - « Mobilise new investment in social housing and housing-led solutions for homeless people through the Pan-European Investment Platform » (The European Affordable Housing Plan, 2025-12-16, [52025DC1025](https://publications.europa.eu/resource/celex/52025DC1025))
+- « the new Pan European Investment Platform for affordable and sustainable housing » (New European Bauhaus - from vision to implementation, 2025-12-16, [52025DC1026](https://publications.europa.eu/resource/celex/52025DC1026))
 
 ### P104 Cadre d'action pour un logement abordable
 
 *Housing affordability policy framework* : Supports Member States' housing affordability reforms through revised State aid rules, tax guidance, the European Semester and an Affordable Housing Act. Cuts red tape in permitting through a housing simplification package.
 
-85 engagements, 25 documents, première mention : 2024-07-18.
+96 engagements, 25 documents, première mention : 2024-07-18.
 
 - « The Commission will support these efforts through a variety of tools and through strategic guidance under the European Semester. » (The European Affordable Housing Plan, 2025-12-16, [52025DC1025](https://publications.europa.eu/resource/celex/52025DC1025))
-- « through stronger monitoring and targeted recommendations under the European Semester » (The European Affordable Housing Plan, 2025-12-16, [52025DC1025](https://publications.europa.eu/resource/celex/52025DC1025))
 - « issuing practical guidance and facilitating the exchange of good practices » (The European Affordable Housing Plan, 2025-12-16, [52025DC1025](https://publications.europa.eu/resource/celex/52025DC1025))
+- « through stronger monitoring and targeted recommendations under the European Semester » (The European Affordable Housing Plan, 2025-12-16, [52025DC1025](https://publications.europa.eu/resource/celex/52025DC1025))
 
 ### P105 Nouveau Bauhaus européen
 
 *New European Bauhaus* : Uses the New European Bauhaus to regenerate neighbourhoods and deliver affordable, sustainable and inclusive housing and public spaces. Funds demonstrators, an NEB Academy for construction skills, a label and research on innovative construction methods.
 
-84 engagements, 21 documents, première mention : 2024-03-12.
+92 engagements, 21 documents, première mention : 2024-03-12.
 
 - « It supports affordable, sustainable and quality housing by scaling up funding and developing and replicating new solutions » (The European Affordable Housing Plan, 2025-12-16, [52025DC1025](https://publications.europa.eu/resource/celex/52025DC1025))
-- « The New European Bauhaus Academy will accelerate up-skilling and re-skilling in the construction ecosystem » (Labour and skills shortages in the EU: an action plan, 2024-03-20, [52024DC0131](https://publications.europa.eu/resource/celex/52024DC0131))
 - « the New European Bauhaus Facility 2025-2027 will also fund projects aiming to revitalise neighbourhoods through sustainable, inclusive and quality design » (A Culture Compass for Europe, 2025-11-12, [52025DC0785](https://publications.europa.eu/resource/celex/52025DC0785))
+- « The New European Bauhaus Academy will accelerate up-skilling and re-skilling in the construction ecosystem » (Labour and skills shortages in the EU: an action plan, 2024-03-20, [52024DC0131](https://publications.europa.eu/resource/celex/52024DC0131))
 
 ## D14 Économie, finances et budget de l'UE
 
@@ -1088,71 +1090,71 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Savings and Investments Union and capital markets integration* : Channels savings into productive investment by integrating and deepening EU capital markets and making supervision more uniform. Measures include reviewing venture capital and securitisation rules, retail investment accounts and better access to finance for growing companies.
 
-145 engagements, 43 documents, première mention : 2023-10-17.
+170 engagements, 44 documents, première mention : 2023-10-17.
 
-- « The upcoming review of the European Venture Capital Funds Regulation will further promote the development of a more dynamic and integrated market for venture and growth capital funds. » (Towards a 28th regime for EU companies, 2026-03-18, [52026DC0320](https://publications.europa.eu/resource/celex/52026DC0320))
 - « The reform of the EU’s capital markets under the Savings and Investment Union will progressively improve how the EU’s financial system channels savings to productive investments » (on European Tech Sovereignty, accompanied by an EU Open Source Strategy, 2026-06-03, [52026DC0503](https://publications.europa.eu/resource/celex/52026DC0503))
 - « Integrating and deepening EU capital markets will bring benefits for investors, businesses and the broader EU economy » (Further development of capital market integration and supervision within the Union, 2025-12-04, [52025DC0940](https://publications.europa.eu/resource/celex/52025DC0940))
+- « The Savings and Investments Union, which draws on progress already made under the Capital Markets Union action plans, aims at deepening integration and risk sharing in capital markets. » (2025 European Semester - Spring package, 2025-06-04, [52025DC0200](https://publications.europa.eu/resource/celex/52025DC0200))
 
 ### P107 Union bancaire, paiements et euro numérique
 
 *Banking union, payments and digital euro* : Completes the Banking Union through crisis management and deposit insurance reforms, and creates a financial data access framework. Establishes the digital euro and the legal tender of euro cash.
 
-74 engagements, 14 documents, première mention : 2023-10-17.
+88 engagements, 16 documents, première mention : 2023-10-17.
 
-- « Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on a framework for Financial Data Access and amending Regulations (EU) No 1093/2010, (EU) No 1094/2010, (EU) No 1095/2010 and (EU) 2022/2554 » (Commission work programme 2024 Delivering today and preparing for tomorrow, 2023-10-17, [52023DC0638](https://publications.europa.eu/resource/celex/52023DC0638))
-- « Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL amending Regulation (EU) 806/2014 in order to establish a European Deposit Insurance Scheme » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
-- « amending Regulation (EU) 806/2014 in order to establish a European Deposit Insurance Scheme » (Commission work programme 2024 Delivering today and preparing for tomorrow, 2023-10-17, [52023DC0638](https://publications.europa.eu/resource/celex/52023DC0638))
+- « Finally, the recommendation calls for completing the work on the digital euro, strengthening the euro’s international role, and preserving financial stability » (2026 European Semester - Autumn Package Delivering on the Competitiveness Compass: pushing forward with reforms and investments, 2025-11-25, [52025DC0955](https://publications.europa.eu/resource/celex/52025DC0955))
+- « to create the conditions for a sustainable and structural improvement in competitiveness » (Competitiveness of the Banking Sector and the Single Market in Banking, 2026-07-17, [52026DC0615](https://publications.europa.eu/resource/celex/52026DC0615))
+- « the EU banking sector must be sufficiently robust and resilient to potential shocks » (Competitiveness of the Banking Sector and the Single Market in Banking, 2026-07-17, [52026DC0615](https://publications.europa.eu/resource/celex/52026DC0615))
 
 ### P108 Mobilisation de l'investissement privé et financements de la BEI
 
 *Leveraging private investment and EIB financing* : Uses public funds, guarantees and de-risking instruments with the EIB Group and national promotional banks to crowd in private investment. Targets scale-ups (TechEU), the energy transition, waterborne transport and other EU priorities, including through InvestEU and advisory services.
 
-245 engagements, 80 documents, première mention : 2024-01-24.
+251 engagements, 80 documents, première mention : 2024-01-24.
 
 - « the Commission will work with the EIB Group and private investors to deploy a TechEU investment programme » (A Competitiveness Compass for the EU, 2025-01-29, [52025DC0030](https://publications.europa.eu/resource/celex/52025DC0030))
-- « The Energy Transition Investment Council will have a sub-group made up representatives of the EIB Group » (Clean Energy Investment Strategy, 2026-03-10, [52026DC0116](https://publications.europa.eu/resource/celex/52026DC0116))
 - « the Commission will work with the EIB Group and private investors to deploy a TechEU investment programme to help bridge the financing gap » (Industrial Action Plan for the European automotive sector, 2025-03-05, [52025DC0095](https://publications.europa.eu/resource/celex/52025DC0095))
+- « Work with EIB Group and private sector to deploy TechEU investment programme on scale-ups, including for building up of the battery cell technologies supply chain. » (Industrial Action Plan for the European automotive sector, 2025-03-05, [52025DC0095](https://publications.europa.eu/resource/celex/52025DC0095))
 
 ### P109 Fonds européen pour la compétitivité
 
 *European Competitiveness Fund* : Creates a European Competitiveness Fund to invest in strategic sectors and technologies along the whole investment journey, from research to scale-up and manufacturing. Includes defence research and innovation and leverages private investment.
 
-45 engagements, 29 documents, première mention : 2024-02-06.
+62 engagements, 37 documents, première mention : 2024-02-06.
 
-- « The Fund will establish an investment capacity that will support strategic technologies and manufacturing » (A Competitiveness Compass for the EU, 2025-01-29, [52025DC0030](https://publications.europa.eu/resource/celex/52025DC0030))
 - « A European Competitiveness Fund establishing an investment capacity that will support strategic sectors and technologies critical to the EU competitiveness » (The road to the next multiannual financial framework, 2025-02-11, [52025DC0046](https://publications.europa.eu/resource/celex/52025DC0046))
-- « EU instruments such as the European Competitiveness Fund can support skills and in strategic sectors and help leverage private investment, notably in the EdTech sector. » (Stronger education foundations for all in the age of AI, 2026-11-05, [52026DC0770](https://publications.europa.eu/resource/celex/52026DC0770))
+- « The Fund will establish an investment capacity that will support strategic technologies and manufacturing » (A Competitiveness Compass for the EU, 2025-01-29, [52025DC0030](https://publications.europa.eu/resource/celex/52025DC0030))
+- « The European Competitiveness Fund will drive industrial innovation and strengthen supply chains. » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
 
 ### P110 Finances publiques saines et gouvernance budgétaire
 
 *Sound public finances and fiscal governance* : Keeps public finances sustainable through medium-term fiscal-structural plans, net expenditure paths and the excessive deficit procedure. Ensures recovery and resilience plans are implemented on time and improves the quality of public spending.
 
-72 engagements, 15 documents, première mention : 2023-10-17.
+83 engagements, 17 documents, première mention : 2023-10-17.
 
-- « Maintaining the prudent fiscal stance and continued timely implementation of the RRP remain crucial to improve competitiveness and ensure the rebalancing of the economy, including on the external position. » (2024 European Semester - Spring Package, 2024-06-19, [52024DC0600](https://publications.europa.eu/resource/celex/52024DC0600))
-- « Fiscal sustainability risks will be surveyed under the reformed SGP, including in the context of the medium-term fiscal structural plan and the excessive deficit procedure for France. » (2024 European Semester - Spring Package, 2024-06-19, [52024DC0600](https://publications.europa.eu/resource/celex/52024DC0600))
+- « enhancing the quality of public finances and the efficiency of spending is critical to delivering real value for taxpayers and ensuring fiscal sustainability » (2026 European Semester - Spring Package, 2026-06-03, [52026DC0200](https://publications.europa.eu/resource/celex/52026DC0200))
 - « create fiscal space for strategic investment without raising tax rates » (2027 European Semester - Autumn Package, 2026-11-24, [52026DC0955](https://publications.europa.eu/resource/celex/52026DC0955))
+- « Maintaining the prudent fiscal stance and continued timely implementation of the RRP remain crucial to improve competitiveness and ensure the rebalancing of the economy, including on the external position. » (2024 European Semester - Spring Package, 2024-06-19, [52024DC0600](https://publications.europa.eu/resource/celex/52024DC0600))
 
 ### P111 Réforme de la fiscalité et des douanes
 
 *Taxation and customs reform* : Modernises taxation and customs through measures against shell entities, closing tax gaps and digital tax administrations. Includes Customs Reform with an EU Customs Authority, and tariff and VAT rules for e-commerce distance sales.
 
-106 engagements, 21 documents, première mention : 2023-10-17.
+121 engagements, 26 documents, première mention : 2023-10-17.
 
-- « reducing tax gaps, among other things by limiting tax expenditures, especially those least cost-effective, and stepping up taxpayer compliance are instrumental to building more stable revenues in a fair manner. » (2025 European Semester - Spring package, 2025-06-04, [52025DC0200](https://publications.europa.eu/resource/celex/52025DC0200))
 - « Proposal for a Council Directive amending Directive 2006/112/EC as regards VAT rules relating to taxable persons who facilitate distance sales of imported goods » (Commission work programme 2024 Delivering today and preparing for tomorrow, 2023-10-17, [52023DC0638](https://publications.europa.eu/resource/celex/52023DC0638))
-- « Proposal for a COUNCIL DIRECTIVE amending Directive 2006/112/EC as regards VAT rules relating to taxable persons who facilitate distance sales of imported goods » (Commission work programme 2024 Delivering today and preparing for tomorrow, 2023-10-17, [52023DC0638](https://publications.europa.eu/resource/celex/52023DC0638))
+- « reducing tax gaps, among other things by limiting tax expenditures, especially those least cost-effective, and stepping up taxpayer compliance are instrumental to building more stable revenues in a fair manner. » (2025 European Semester - Spring package, 2025-06-04, [52025DC0200](https://publications.europa.eu/resource/celex/52025DC0200))
+- « The proposed reform simplifies and rationalises customs and VAT reporting requirements for traders, for example by reducing the time needed to complete import processes and by providing one single EU interface and facilitating data re-use. » (Commission work programme 2024 Delivering today and preparing for tomorrow, 2023-10-17, [52023DC0638](https://publications.europa.eu/resource/celex/52023DC0638))
 
 ### P112 Prochain budget à long terme de l'UE (CFP 2028-2034)
 
 *Next long-term EU budget (MFF 2028-2034)* : Proposes a simpler, more focused and more flexible Multiannual Financial Framework 2028-2034 with new own resources and rule of law conditionality. Sets up new funds and programmes and a single gateway for EU funding opportunities.
 
-321 engagements, 89 documents, première mention : 2023-10-17.
+344 engagements, 93 documents, première mention : 2023-10-17.
 
 - « to have a more ambitious EU budget which is simpler, more impactful, flexible and more strategic » (on European Tech Sovereignty, accompanied by an EU Open Source Strategy, 2026-06-03, [52026DC0503](https://publications.europa.eu/resource/celex/52026DC0503))
 - « The Commission will present a new EU Long Term Budget (Multiannual Financial Framework) » (Commission work programme 2025 Moving forward together: A Bolder, Simpler, Faster Union, 2025-02-11, [52025DC0045](https://publications.europa.eu/resource/celex/52025DC0045))
-- « The proposed EUR 2 trillion Multiannual Financial Framework for 2028 to 2034 will support competitiveness, decarbonisation, security, cohesion and Europe’s global mission. » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
+- « Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the European Fund for economic, social and territorial cohesion, agriculture and rural, fisheries and maritime, prosperity and security » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
 
 ## D15 Relations extérieures, élargissement et commerce
 
@@ -1160,51 +1162,51 @@ Pour valider : `python -m eustrat taxonomy-validate --version v1`. Pour corriger
 
 *Support to Ukraine* : Sustains financial, military and political support to Ukraine, including reconstruction through the Ukraine Investment Framework and its accession path. Manages temporary protection for displaced Ukrainians and their transition to lasting status or return.
 
-103 engagements, 25 documents, première mention : 2023-10-17.
+111 engagements, 25 documents, première mention : 2023-10-17.
 
 - « The EU will continue to stand firmly with Ukraine, providing steadfast support for its urgent financial and military needs and reconstruction efforts » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
-- « future calls will include access to finance and jobs for vulnerable groups, including returnees. » (A predictable and common European way forward for Ukrainians in the EU, 2025-06-04, [52025DC0649](https://publications.europa.eu/resource/celex/52025DC0649))
 - « including supporting safe, voluntary and dignified returns to Ukraine » (A predictable and common European way forward for Ukrainians in the EU, 2025-06-04, [52025DC0649](https://publications.europa.eu/resource/celex/52025DC0649))
+- « The EU will support Ukraine for as long as it takes. From support in the accession process to longer-term reconstruction, the EU will be there for Ukraine. » (A dynamic EU Budget for the priorities of the future - The Multiannual Financial Framework 2028-2034, 2025-07-16, [52025DC0570](https://publications.europa.eu/resource/celex/52025DC0570))
 
 ### P114 Élargissement de l'UE et intégration progressive
 
 *EU enlargement and gradual integration* : Prepares the Union and candidate countries for enlargement through merits-based accession, gradual integration into EU programmes and policies, and reform of the EU's capacity to act. Includes growth plans and financial packages for Moldova and Montenegro.
 
-125 engagements, 22 documents, première mention : 2023-10-17.
+157 engagements, 30 documents, première mention : 2023-10-17.
 
 - « through the support of a dedicated Reform Agenda closely interlinked with Moldova’s EU accession process » (Communication on the Moldova Growth Plan, 2024-10-09, [52024DC0470](https://publications.europa.eu/resource/celex/52024DC0470))
-- « All pillars of the Strategy will factor in the enlargement dimension and will contribute to the accession process by pursuing related actions. » (on the revised Action Plan of the EU Macro-Regional Strategy for the Adriatic and Ionian Region, 2025-05-07, [52025DC0191](https://publications.europa.eu/resource/celex/52025DC0191))
-- « The Reform Agenda will help to structure and secure Moldova’s ambitious reform initiatives, incentivising their implementation and enabling accompanying investments. » (Communication on the Moldova Growth Plan, 2024-10-09, [52024DC0470](https://publications.europa.eu/resource/celex/52024DC0470))
+- « the Growth Plan will support Moldova’s socio-economic convergence with the EU, as well as its accession process by accelerating alignment with EU values, laws and standards. » (Communication on the Moldova Growth Plan, 2024-10-09, [52024DC0470](https://publications.europa.eu/resource/celex/52024DC0470))
+- « It will work with Member States and enlargement countries to connect these preparations with progress in negotiations, expand gradual integration in strategic areas of mutual interest, and define the safeguards to be agreed in accession treaties. » (Preparing for a wider Union, 2026-10-06, [52026DC0705](https://publications.europa.eu/resource/celex/52026DC0705))
 
 ### P115 Global Gateway et partenariats internationaux
 
 *Global Gateway and international partnerships* : Invests in partner countries through Global Gateway with a Team Europe approach, in connectivity, clean energy, water resilience, space services and value chains. Builds local value creation, skills and resilient supply systems.
 
-46 engagements, 35 documents, première mention : 2023-10-17.
+57 engagements, 39 documents, première mention : 2023-10-17.
 
 - « Partnerships will focus on building local value addition, skills, and resilient supply systems in partner countries. » (A Strategic Framework for a Competitive and Sustainable EU Bioeconomy, 2025-11-27, [52025DC0960](https://publications.europa.eu/resource/celex/52025DC0960))
-- « Work with selected partner countries to promote European innovation and build strategic partnerships and facilitate investments, including through Clean Trade and Investment Partnerships and Global Gateway. » (A Strategic Framework for a Competitive and Sustainable EU Bioeconomy, 2025-11-27, [52025DC0960](https://publications.europa.eu/resource/celex/52025DC0960))
+- « We will continue to strengthen and build more resilient connections with the world through our Global Gateway » (Commission work programme 2024 Delivering today and preparing for tomorrow, 2023-10-17, [52023DC0638](https://publications.europa.eu/resource/celex/52023DC0638))
 - « the EU will work to increase EU investments in partner countries including in satellite connectivity and space-based services » (A vision for the European Space Economy, 2025-06-25, [52025DC0336](https://publications.europa.eu/resource/celex/52025DC0336))
 
 ### P116 Pacte pour la Méditerranée
 
 *Pact for the Mediterranean* : Builds comprehensive partnerships with Mediterranean, Middle East and Gulf partners on investment, jobs, clean energy, security and migration. Promotes people-centred cooperation in education, culture, sport and youth, including a Mediterranean civic service.
 
-26 engagements, 20 documents, première mention : 2024-03-12.
+28 engagements, 20 documents, première mention : 2024-03-12.
 
 - « Next year, we will roll out our Pact for the Mediterranean to build comprehensive partnerships focused on sustainable investment » (Commission work programme 2026 Europe's Independence Moment, 2025-10-21, [52025DC0870](https://publications.europa.eu/resource/celex/52025DC0870))
 - « Cooperation frameworks such as the Pact for the Mediterranean , support jointly owned initiatives that promote investment in skills, economic development, resilience and social cohesion across the region » (Strategy on Intergenerational Fairness, 2026-03-05, [52026DC0110](https://publications.europa.eu/resource/celex/52026DC0110))
-- « A new comprehensive partnership with Egypt will focus on economic stability, investment, trade, as well as migration and mobility, security and human capital development. » (Striking a balance on migration: an approach that is both fair and firm, 2024-03-12, [52024DC0126](https://publications.europa.eu/resource/celex/52024DC0126))
+- « As part of a new Pact for the Mediterranean, we will develop our existing strategic partnerships and work towards new ones with clear responsibilities and deliverables. » (Europe's Choice. Political Guidelines for the next European Commission 2024-2029, 2024-07-18, [PG-2024-2029](https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf))
 
 ### P117 Accords commerciaux et partenariats pour un commerce propre
 
 *Trade agreements and clean trade partnerships* : Uses free trade agreements and Clean Trade and Investment Partnerships to open market access and secure supplies of raw materials, clean energy and clean technologies. Promotes EU bio-based, automotive and maritime industries abroad and enforces sustainability commitments.
 
-71 engagements, 33 documents, première mention : 2023-10-17.
+88 engagements, 38 documents, première mention : 2023-10-17.
 
 - « Use the EU free trade agreements and other partnerships and international fora to advance cooperation on expanding market access for sustainable bioeconomy solutions. » (A Strategic Framework for a Competitive and Sustainable EU Bioeconomy, 2025-11-27, [52025DC0960](https://publications.europa.eu/resource/celex/52025DC0960))
 - « The Commission is determined to pursue its Free Trade Agreements and mutually beneficial international partnerships to enhance market access and sourcing opportunities » (Industrial Action Plan for the European automotive sector, 2025-03-05, [52025DC0095](https://publications.europa.eu/resource/celex/52025DC0095))
-- « Leverage existing and future trade and investment agreements to protect and promote the interests of the EU maritime manufacturing base » (on the EU Industrial Maritime Strategy, 2026-03-04, [52026DC0111](https://publications.europa.eu/resource/celex/52026DC0111))
+- « We will work on new Clean Trade and Investment Partnerships to help secure supply of raw materials, clean energy and clean tech from across the world. » (Europe's Choice. Political Guidelines for the next European Commission 2024-2029, 2024-07-18, [PG-2024-2029](https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf))
 
 ## Groupes exclus
 
