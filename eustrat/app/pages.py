@@ -125,7 +125,8 @@ def _q1_matrix(q: dict):
     top = g.appels.max() or 1
     g["fort"] = g.appels / top > 0.45
     g["libellé"] = g.appels.map(lambda n: str(n) if n else "·")
-    pick = alt.selection_point(name="case", fields=["domaine", "programme"], on="click", clear="dblclick")
+    pick = alt.selection_point(name="case", fields=["domaine", "programme"], on="click", clear="dblclick",
+                              empty=False)
     base = alt.Chart(g).encode(
         x=alt.X("programme:N", sort=pcols, title=None,
                 axis=alt.Axis(labelAngle=0, orient="top", domain=False, ticks=False, labelPadding=8, labelLimit=120,
@@ -135,10 +136,10 @@ def _q1_matrix(q: dict):
         tooltip=[alt.Tooltip("domaine:N", title="Domaine"), alt.Tooltip("programme:N", title="Programme"),
                  alt.Tooltip("appels:Q", title="Appels « décliné »"),
                  alt.Tooltip("partiels:Q", title="Appels « partiellement décliné »")])
-    rect = base.transform_filter("datum.appels > 0").mark_rect(
-        cornerRadius=4, stroke=ui.t("paper"), strokeWidth=2, cursor="pointer").encode(
+    rect = base.transform_filter("datum.appels > 0").mark_rect(cornerRadius=4, cursor="pointer").encode(
         color=alt.Color("appels:Q", scale=alt.Scale(range=ramp[2:], domainMin=0), legend=None),
-        opacity=alt.condition(pick, alt.value(1), alt.value(0.35))).add_params(pick)
+        stroke=alt.condition(pick, alt.value(ui.t("ink")), alt.value(ui.t("paper"))),
+        strokeWidth=alt.condition(pick, alt.value(3), alt.value(2))).add_params(pick)
     on_strong = ui.t("paper") if dark else "#FFFFFF"
     g["couleur_texte"] = [on_strong if f else (ui.t("muted") if n == 0 else ui.t("ink"))
                           for f, n in zip(g.fort, g.appels)]
@@ -151,6 +152,12 @@ def _q1_matrix(q: dict):
         .configure_axis(labelFont="Instrument Sans", labelFontSize=13, labelColor=ui.t("ink"), grid=False) \
         .configure_text(font="Instrument Sans").configure(background="transparent")
     ev = st.altair_chart(chart, use_container_width=True, on_select="rerun", key="q1_matrix")
+    cw = _calls("2024-2026")
+    notext = [p for p, d in cw.groupby("programme_nom") if not d.has_text.any()]
+    if notext:
+        ui.html('<p class="es-note">' + " ; ".join(
+            f"{_h(p)} : aucun des {len(cw[cw.programme_nom == p])} appels de 2024-2026 n'a de texte sur sa fiche "
+            "(le contenu est dans le document d'appel en PDF), colonne vide faute d'analyse" for p in notext) + ".</p>")
     with st.expander("Voir le tableau"):
         piv = g.pivot_table(index="domaine", columns="programme", values="appels", aggfunc="sum") \
             .reindex(index=order, columns=pcols)

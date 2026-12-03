@@ -1,20 +1,26 @@
 {
- "run_id": "20261203T162050Z-2218e8",
+ "run_id": "20261203T192450Z-49ba34",
  "taxonomy": "v1",
  "prompt_version": "39926d2bb692",
  "model": "claude-haiku-5-5",
- "calls_analysed": 12,
+ "calls_analysed": 2356,
  "calls_excluded_no_text": 41,
- "calls_failed": 0,
- "failures": [],
+ "calls_failed": 1,
+ "failures": [
+  {
+   "topic_id": "EDF-2025-DA-SENS-MB4DR-STEP",
+   "raison": "erreur Claude Code (success, None) : API Error: Haiku 5.5 can't help with this. Start a new session to continue.\n\nLearn more: https://www.anthropic.com/legal/aup\n\nDetails: `[general_harms]`\n\nRequest ID: req_011ChfMUXUrZo1RJZmQRTpnF\n\nMessage ID: msg_011ChfMUXZZQvLSTrPso9uWY"
+  }
+ ],
  "stability": {
-  "échantillon": 1,
-  "écart_moyen": 0.01,
-  "accord_catégorie": 1.0
+  "échantillon": 118,
+  "écart_moyen": 0.03073005093378608,
+  "accord_catégorie": 0.9584040747028862
  },
  "thresholds": {
   "declined": 0.7,
   "partial": 0.4,
   "preselection_k": 10
- }
+ },
+ "sample": null
 }

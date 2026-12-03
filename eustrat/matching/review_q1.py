@@ -48,10 +48,11 @@ def build_review(run, n_evident: int = 20) -> dict:
          f"requêtes en échec : {meta['calls_failed']}.",
          f"- Couples priorité-appel évalués : {len(links)} ; décliné : {(links.category == 'décliné').sum()} ; "
          f"partiellement décliné : {(links.category == 'partiellement décliné').sum()}.",
-         f"- Citations de l'appel vérifiées mot à mot : {_pct(links.call_quote_verified.sum(), len(links))} des couples.",
+         f"- Citations de l'appel vérifiées mot à mot : {_pct(linked.call_quote_verified.sum(), len(linked))} des couples "
+         f"« décliné » ou « partiellement décliné » (les couples « non décliné » n'ont pas de citation).",
          f"- Stabilité (répétition sur {meta['stability'].get('échantillon')} appels, ordre des candidats permuté) : "
-         f"écart moyen de score {meta['stability'].get('écart_moyen')}, accord de catégorie "
-         f"{meta['stability'].get('accord_catégorie')}.",
+         f"écart moyen de score {meta['stability'].get('écart_moyen', 0):.3f}, accord de catégorie "
+         f"{100 * meta['stability'].get('accord_catégorie', 0):.1f} %.",
          f"- Cas évidents construits par l'outil : {ev['classés_décliné']} sur {ev['cas']} classés « décliné » "
          f"(présélection correcte : {ev['présélection_correcte']} sur {ev['cas']}).", "",
          "## Appels orphelins (aucune priorité déclinée ni partiellement déclinée)", "",
@@ -63,6 +64,15 @@ def build_review(run, n_evident: int = 20) -> dict:
     L.append(f"| **Total** | {len(cur)} | {int(cur.orphan.sum())} | {_pct(cur.orphan.sum(), len(cur))} | "
              f"{_pct(ctl.orphan.sum(), len(ctl))} |")
     cw = calls[calls.window == "2024-2026"]
+    absent = cw[~cw.has_text].groupby("programme").size()
+    if len(absent):
+        L += ["", "Appels 2024-2026 exclus faute de texte sur leur fiche : " + ", ".join(
+            f"{p} {n} (budget {_eur(envelope_total(cw[(cw.programme == p) & ~cw.has_text]))})" for p, n in absent.items())
+            + ". Un programme dont tous les appels sont dans ce cas n'apparaît pas dans le tableau."]
+    if meta.get("failures"):
+        L += ["", "Requêtes en échec (appel non classé) : " + "; ".join(
+            f"{f['topic_id']} (refus du modèle, politique d'usage)" if "can't help" in f["raison"]
+            else f"{f['topic_id']} ({f['raison'][:80]})" for f in meta["failures"]) + "."]
     orph_budget = envelope_total(cw[cw.topic_id.isin(set(cur[cur.orphan].topic_id))])
     L += ["", f"Budget indicatif des appels orphelins 2024-2026 : {_eur(orph_budget)} sur "
               f"{_eur(envelope_total(cw))}.", ""]
