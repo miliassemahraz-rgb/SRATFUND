@@ -99,6 +99,15 @@ def cmd_ingest(args):
         print(t["coverage"].to_string(index=False))
 
 
+def cmd_export(args):
+    from .export import build
+    with run("export") as r:
+        res = build()
+        r.output("export", path=str(res["xlsx"]), sheets=res["sheets"], missing=res["missing"])
+        print(f"{res['xlsx']} : {', '.join(res['sheets']) or 'aucune table'}"
+              + (f" ; pas encore produits : {', '.join(res['missing'])}" if res["missing"] else ""))
+
+
 def cmd_estimate(args):
     from .estimate import report
     print(report())
@@ -131,6 +140,7 @@ def main(argv=None):
     s = sub.add_parser("ingest", help="collecter appels, projets, participants et FTS")
     s.add_argument("--refresh", action="store_true", help="tout recollecter (sinon reprise des étapes acquises)")
     s.set_defaults(func=cmd_ingest)
+    sub.add_parser("export", help="exporter les résultats en Excel et CSV").set_defaults(func=cmd_export)
     sub.add_parser("estimate", help="prévoir le coût d'API des étapes (sans appel)").set_defaults(func=cmd_estimate)
     sub.add_parser("costs", help="afficher le compteur de coûts d'API").set_defaults(func=cmd_costs)
     args = ap.parse_args(argv)

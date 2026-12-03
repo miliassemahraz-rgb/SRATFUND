@@ -1,0 +1,138 @@
+"""Exports Excel et CSV (cahier des charges § 6.3) : liens appariés avec scores, catégories, confiance, citations,
+identifiants ; plus les tables de référence (appels, entreprises, couverture, priorités).
+
+Seules les tables effectivement produites sont exportées ; l'onglet « Lisez-moi » dit ce qui manque et pourquoi.
+"""
+from __future__ import annotations
+
+import json
+from datetime import date
+
+import pandas as pd
+
+from .config import PROCESSED, RESULTS, settings
+
+SHEETS = [
+    # (onglet, source, colonnes {colonne: en-tête})
+    ("Liens priorité-appel", "q1_links", {
+        "priority_id": "Priorité", "priority_name_fr": "Nom de la priorité", "domain_fr": "Domaine",
+        "topic_id": "Appel (topic)", "call_id": "Appel (call)", "programme": "Programme", "title": "Titre de l'appel",
+        "opening_date": "Ouverture", "score": "Score", "category": "Catégorie", "confidence": "Confiance",
+        "priority_quote": "Citation de la Commission", "priority_source": "Source de la citation",
+        "call_quote": "Citation de l'appel", "call_quote_verified": "Citation vérifiée", "url": "Lien de l'appel"}),
+    ("Priorités", "priorities", {
+        "priority_id": "Priorité", "domain_fr": "Domaine", "name_fr": "Nom", "name_en": "Nom (anglais)",
+        "description_en": "Description (anglais)", "n_commitments": "Engagements", "n_documents": "Documents",
+        "first_declared": "Première mention"}),
+    ("Appels", "calls", {
+        "topic_id": "Appel (topic)", "call_id": "Appel (call)", "programme": "Programme", "title": "Titre",
+        "window": "Période", "opening_date": "Ouverture", "deadline_date": "Clôture",
+        "budget_eur": "Budget indicatif (€)", "budget_shared": "Part d'une enveloppe commune",
+        "has_text": "Texte disponible", "url": "Lien"}),
+    ("Entreprises", "companies", {
+        "pic": "PIC", "name": "Entreprise", "country": "Pays", "sme": "PME", "n_projects": "Projets",
+        "eu_contribution_eur": "Contribution UE (€)"}),
+    ("Couverture", "coverage", None),
+]
+
+WIDTHS = {"Citation de la Commission": 70, "Citation de l'appel": 70, "Titre de l'appel": 50, "Titre": 60,
+          "Description (anglais)": 70, "Nom": 45, "Nom de la priorité": 40, "Entreprise": 45, "Lien": 30,
+          "Lien de l'appel": 30}
+
+
+def _load(name: str) -> pd.DataFrame:
+    if name == "q1_links":
+        files = sorted((RESULTS / "q1").glob("*/links.parquet")) if (RESULTS / "q1").exists() else []
+        return pd.read_parquet(files[-1]) if files else pd.DataFrame()
+    if name == "priorities":
+        from .app.data import taxonomy
+        tax = taxonomy()
+        return pd.DataFrame(tax["priorities"]).assign(statut=tax["status"]) if tax else pd.DataFrame()
+    p = PROCESSED / f"{name}.parquet"
+    return pd.read_parquet(p) if p.exists() else pd.DataFrame()
+
+
+def _frame(src: pd.DataFrame, cols: dict | None) -> pd.DataFrame:
+    if src.empty or cols is None:
+        return src
+    keep = [c for c in cols if c in src.columns]
+    return src[keep].rename(columns=cols)
+
+
+def build(out_dir=None) -> dict:
+    out_dir = out_dir or RESULTS / "exports" / date.today().isoformat()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    frames, missing = {}, []
+    for sheet, src, cols in SHEETS:
+        df = _frame(_load(src), cols)
+        if df.empty:
+            missing.append(sheet)
+            continue
+        frames[sheet] = df
+        df.to_csv(out_dir / f"{src}.csv", index=False, encoding="utf-8-sig")
+    readme = _readme(frames, missing)
+    xlsx = out_dir / f"eu-strat_{date.today().isoformat()}.xlsx"
+    with pd.ExcelWriter(xlsx, engine="openpyxl") as w:
+        readme.to_excel(w, sheet_name="Lisez-moi", index=False, header=False)
+        for sheet, df in frames.items():
+            df.to_excel(w, sheet_name=sheet, index=False)
+        _format(w.book)
+    return {"xlsx": xlsx, "sheets": list(frames), "missing": missing}
+
+
+def _readme(frames: dict, missing: list) -> pd.DataFrame:
+    s = settings()
+    lines = [
+        ["eu-strat : stratégie de la Commission et financements européens"],
+        [f"Export du {date.today().isoformat()}. Période étudiée : {s['period']['start']} au {s['period']['end']} ; "
+         f"appels 2023 = groupe témoin."],
+        [""],
+        ["Onglets"],
+        *[[f"{k} : {len(v)} lignes"] for k, v in frames.items()],
+        *[[f"{k} : pas encore produit (étape du pipeline non exécutée ou non validée)"] for k in missing],
+        [""],
+        ["À lire avant d'utiliser les chiffres"],
+        ["Un score élevé n'établit pas une causalité : il indique qu'un appel reprend une priorité déclarée, pas que la "
+         "priorité a causé l'appel."],
+        ["La validation est automatique (choix du commanditaire) : la fiabilité réelle des liens n'est pas mesurée par "
+         "un échantillon manuel. La colonne « Confiance » combine stabilité, accord des signaux et qualité des citations."],
+        ["Budgets : quand plusieurs appels partagent une enveloppe commune, la colonne budget donne une part égale "
+         "(estimation) ; additionner cette colonne donne le bon total uniquement pour un ensemble complet d'appels de "
+         "l'enveloppe (H-19)."],
+        ["Hypothèses et décisions : docs/HYPOTHESES.md et docs/DECISIONS.md du dépôt."],
+        [f"Seuils de catégorie : décliné ≥ {s['verdicts']['declined']}, partiel ≥ {s['verdicts']['partial']}."],
+    ]
+    return pd.DataFrame(lines)
+
+
+def _format(book):
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+    head = PatternFill("solid", fgColor="E3E8F6")
+    for ws in book.worksheets:
+        if ws.title == "Lisez-moi":
+            ws.column_dimensions["A"].width = 120
+            for r in ws.iter_rows():
+                r[0].alignment = Alignment(wrap_text=True, vertical="top")
+            for row in (1, 4):
+                ws.cell(row=row, column=1).font = Font(bold=True, size=13 if row == 1 else 11)
+            for row in range(1, ws.max_row + 1):
+                if ws.cell(row=row, column=1).value == "À lire avant d'utiliser les chiffres":
+                    ws.cell(row=row, column=1).font = Font(bold=True)
+            continue
+        ws.freeze_panes = "A2"
+        ws.auto_filter.ref = ws.dimensions
+        for i, c in enumerate(ws[1], start=1):
+            c.font = Font(bold=True)
+            c.fill = head
+            c.alignment = Alignment(wrap_text=True, vertical="top")
+            name = str(c.value)
+            ws.column_dimensions[get_column_letter(i)].width = WIDTHS.get(name, max(12, min(28, len(name) + 4)))
+            wrap = name in WIDTHS
+            fmt = "#,##0" if "(€)" in name else ("0.00" if name in ("Score", "Confiance") else None)
+            for cell in ws.iter_cols(min_col=i, max_col=i, min_row=2):
+                for x in cell:
+                    if fmt:
+                        x.number_format = fmt
+                    if wrap:
+                        x.alignment = Alignment(wrap_text=True, vertical="top")

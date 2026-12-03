@@ -77,3 +77,15 @@ def test_shared_envelope_counted_once():
     df = pd.DataFrame(rows)
     assert envelope_total(df) == 4_100_000_000           # et non 5 x 4 Md€ + 0,1
     assert envelope_total(df.iloc[:2]) == 1_600_000_000  # deux topics sur cinq : leur part
+
+
+def test_export_writes_available_tables(tmp_path, monkeypatch):
+    import pandas as pd
+    from eustrat import export
+    tables = {"calls": pd.DataFrame([{"topic_id": "T", "title": "x", "budget_eur": 1e6, "budget_shared": False}])}
+    monkeypatch.setattr(export, "_load", lambda n: tables.get(n, pd.DataFrame()))
+    res = export.build(tmp_path)
+    assert res["sheets"] == ["Appels"] and "Liens priorité-appel" in res["missing"]
+    xl = pd.ExcelFile(res["xlsx"])
+    assert xl.sheet_names == ["Lisez-moi", "Appels"]
+    assert list(pd.read_excel(xl, "Appels").columns[:2]) == ["Appel (topic)", "Titre"]
