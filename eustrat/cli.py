@@ -99,6 +99,30 @@ def cmd_ingest(args):
         print(t["coverage"].to_string(index=False))
 
 
+def cmd_q1(args):
+    from .matching.q1 import run_q1
+    with run("q1") as r:
+        res = run_q1(r)       # refuse une taxonomie non validée (J2 après validation de J1)
+        m = res["meta"]
+        print(f"Q1 : {m['calls_analysed']} appels analysés, {m['calls_failed']} en échec, "
+              f"{m['calls_excluded_no_text']} sans texte")
+
+
+def cmd_update(args):
+    """Mise à jour périodique : collecte incrémentale, puis Q1 si la taxonomie est validée, puis exports.
+    La taxonomie n'est jamais reconstruite ici : toute évolution passe par une nouvelle validation."""
+    from .taxonomy.freeze import current
+    args.refresh = True
+    cmd_ingest(args)
+    try:
+        current()
+    except RuntimeError as e:
+        print(f"Q1 non lancé : {e}")
+    else:
+        cmd_q1(args)
+    cmd_export(args)
+
+
 def cmd_export(args):
     from .export import build
     with run("export") as r:
@@ -140,6 +164,8 @@ def main(argv=None):
     s = sub.add_parser("ingest", help="collecter appels, projets, participants et FTS")
     s.add_argument("--refresh", action="store_true", help="tout recollecter (sinon reprise des étapes acquises)")
     s.set_defaults(func=cmd_ingest)
+    sub.add_parser("q1", help="rapprocher priorités et appels (taxonomie validée requise)").set_defaults(func=cmd_q1)
+    sub.add_parser("update", help="mise à jour périodique (collecte, Q1, exports)").set_defaults(func=cmd_update)
     sub.add_parser("export", help="exporter les résultats en Excel et CSV").set_defaults(func=cmd_export)
     sub.add_parser("estimate", help="prévoir le coût d'API des étapes (sans appel)").set_defaults(func=cmd_estimate)
     sub.add_parser("costs", help="afficher le compteur de coûts d'API").set_defaults(func=cmd_costs)
