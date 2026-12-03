@@ -343,6 +343,11 @@ def _priority_sheet(p: dict, q: dict | None):
              ("Budget pondéré", ui.eur(ps.budget_weighted_eur) if ps is not None else "")])
     if q is not None:
         _provisional(q)
+        d = q["links"]
+        d = d[(d.priority_id == p["priority_id"]) & (d.category == "décliné")]
+        by = d.groupby("opening_year").topic_id.nunique()
+        ui.meta([(f"Appels « décliné » ouverts en {y}", ui.num(int(by.get(y, 0)))) for y in (2023, 2024, 2025, 2026)
+                 if y != 2023] + [("Témoin 2023", ui.num(int(by.get(2023, 0))))])
     st.subheader("Ce que dit la Commission", anchor=False)
     for e in p.get("evidence", [])[:3]:
         url = escape(e.get("url") or "")
