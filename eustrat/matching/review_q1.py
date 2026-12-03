@@ -134,7 +134,7 @@ def build_review(run, n_evident: int = 20) -> dict:
          f"- Cas évidents construits par l'outil : {ev['classés_décliné']} sur {ev['cas']} classés « décliné » "
          f"(présélection correcte : {ev['présélection_correcte']} sur {ev['cas']}).", "",
          "## Appels orphelins (aucune priorité déclinée ni partiellement déclinée)", "",
-         "| Programme | Appels 2024-2026 | Orphelins | Part | Témoin 2023 : part d'orphelins |", "|---|---|---|---|---|---|"]
+         "| Programme | Appels 2024-2026 | Orphelins | Part | Témoin 2023 : part d'orphelins |", "|---|---|---|---|---|"]
     for prog, g in cur.groupby("programme"):
         c2 = ctl[ctl.programme == prog]
         L.append(f"| {prog} | {len(g)} | {int(g.orphan.sum())} | {_pct(g.orphan.sum(), len(g))} | "
