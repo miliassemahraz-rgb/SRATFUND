@@ -1,0 +1,42 @@
+# Paramètres du pipeline. Toute modification est enregistrée dans le journal d'exécution (empreinte du fichier).
+period:
+  start: "2024-01-01"
+  end: "2026-12-31"
+  control_group_calls_from: "2023-01-01"   # H-06 : appels 2023 analysés comme groupe témoin
+
+http:
+  user_agent: "eu-strat-research/0.1 (open data reuse; non-commercial)"
+  min_interval_seconds: 1.0      # au plus une requête par seconde et par hôte
+  timeout_seconds: 120
+  retries: 3
+
+llm:
+  # D6 validé : plafond 100 EUR. Le compteur travaille en USD (devise de facturation de l'API).
+  budget_cap_eur: 100
+  eur_to_usd: 1.10               # taux prudent ; à mettre à jour si besoin
+  models:
+    extraction: claude-haiku-5-5     # extraction des engagements (volume moyen)
+    taxonomy: claude-opus-5-5        # consolidation de la taxonomie (faible volume)
+    classification: claude-haiku-5-5 # couples priorité-appel et priorité-projet (gros volume)
+  # Tarifs en USD par million de jetons (Batch API : -50 %). Source : documentation Anthropic, novembre 2026.
+  pricing_usd_per_mtok:
+    claude-haiku-5-5: {input: 0.10, output: 0.50, cache_read: 0.01, cache_write: 0.125}
+    claude-opus-5-5: {input: 4.00, output: 20.00, cache_read: 0.20, cache_write: 5.00}
+    claude-sonnet-5-5: {input: 2.00, output: 10.00, cache_read: 0.10, cache_write: 2.50}
+  effort:
+    extraction: low
+    taxonomy: high
+    classification: low
+
+embeddings:
+  model: intfloat/multilingual-e5-base
+  batch_size: 32
+
+verdicts:                          # D7 validé, seuils réglables
+  declined: 0.70
+  partial: 0.40
+  preselection_k: 10
+
+taxonomy:
+  extraction_chunk_chars: 12000      # taille des lots de texte envoyés à l'extraction
+  min_cluster_size: 3

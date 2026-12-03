@@ -1,0 +1,25 @@
+# Documents du corpus politique hors communications CELLAR (validés le 3/12/2026, D2).
+# Les communications sont listées dans config/corpus_candidates.csv (règle d'inclusion explicite).
+documents:
+  - doc_id: PG-2024-2029
+    type: orientations_politiques
+    title: "Europe's Choice. Political Guidelines for the next European Commission 2024-2029"
+    date: "2024-07-18"
+    source: pdf
+    url: "https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf"
+  - doc_id: 52023DC0638
+    type: programme_de_travail
+    title: "Commission work programme 2024 Delivering today and preparing for tomorrow"
+    date: "2023-10-17"
+    source: cellar
+    celex: 52023DC0638
+    note: "daté d'octobre 2023 mais programme de l'année 2024 (validé, D2)"
+
+# Discours sur l'état de l'Union : recherchés dans la salle de presse (titre « State of the Union Address »)
+speeches:
+  title_pattern: "State of the Union Address"
+  search_text: "State of the Union Address by President von der Leyen"
+
+# Lettres de mission : pages d'index de la Commission non accessibles aux programmes (HTTP 429).
+# Ajouter ici les URL de PDF (commission.europa.eu/document/download/...) pour les intégrer. Voir H-12.
+mission_letters: []

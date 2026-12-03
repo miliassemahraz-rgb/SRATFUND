@@ -1,0 +1,150 @@
+"""Appels au LLM : sortie JSON validée par schéma, cache des réponses, compteur de coûts et plafond.
+
+- Cache : une même requête (modèle, prompts, schéma, effort, version de prompt) n'est jamais payée deux fois et
+  donne toujours la même réponse (reproductibilité ; la température n'est pas réglable sur les modèles utilisés).
+- Plafond : avant chaque appel, le coût cumulé + une estimation majorée de l'appel doit rester sous le plafond.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sqlite3
+import threading
+from datetime import datetime, timezone
+
+import jsonschema
+
+from .config import CACHE, settings
+
+
+class BudgetExceeded(RuntimeError):
+    pass
+
+
+class LLMRefusal(RuntimeError):
+    pass
+
+
+def _price(model: str) -> dict:
+    return settings()["llm"]["pricing_usd_per_mtok"][model]
+
+
+def cost_usd(model: str, usage: dict, batch: bool = False) -> float:
+    p = _price(model)
+    c = (usage.get("input_tokens", 0) * p["input"] + usage.get("output_tokens", 0) * p["output"]
+         + usage.get("cache_read_input_tokens", 0) * p["cache_read"]
+         + usage.get("cache_creation_input_tokens", 0) * p["cache_write"]) / 1e6
+    return c * (0.5 if batch else 1.0)
+
+
+class CostLedger:
+    """Registre persistant de tous les appels facturés (SQLite)."""
+
+    def __init__(self, path=None):
+        CACHE.mkdir(parents=True, exist_ok=True)
+        self.path = path or CACHE / "llm.sqlite"
+        self._lock = threading.Lock()
+        with self._conn() as c:
+            c.execute("""CREATE TABLE IF NOT EXISTS calls (ts TEXT, run_id TEXT, purpose TEXT, model TEXT,
+                         input_tokens INT, output_tokens INT, cache_read INT, cache_write INT, cost_usd REAL,
+                         batch INT, request_id TEXT)""")
+            c.execute("CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, response TEXT, ts TEXT)")
+
+    def _conn(self):
+        return sqlite3.connect(self.path, timeout=60)
+
+    def spent_usd(self) -> float:
+        with self._conn() as c:
+            return c.execute("SELECT COALESCE(SUM(cost_usd), 0) FROM calls").fetchone()[0]
+
+    def cap_usd(self) -> float:
+        cfg = settings()["llm"]
+        return cfg["budget_cap_eur"] * cfg["eur_to_usd"]
+
+    def check(self, estimate_usd: float):
+        spent = self.spent_usd()
+        if spent + estimate_usd > self.cap_usd():
+            raise BudgetExceeded(f"plafond atteint : dépensé {spent:.2f} USD + estimation {estimate_usd:.2f} USD "
+                                 f"> plafond {self.cap_usd():.2f} USD ({settings()['llm']['budget_cap_eur']} EUR)")
+
+    def record(self, run_id, purpose, model, usage: dict, batch=False, request_id=None):
+        with self._lock, self._conn() as c:
+            c.execute("INSERT INTO calls VALUES (?,?,?,?,?,?,?,?,?,?,?)", (
+                datetime.now(timezone.utc).isoformat(timespec="seconds"), run_id, purpose, model,
+                usage.get("input_tokens", 0), usage.get("output_tokens", 0),
+                usage.get("cache_read_input_tokens", 0), usage.get("cache_creation_input_tokens", 0),
+                cost_usd(model, usage, batch), int(batch), request_id))
+
+    def cache_get(self, key):
+        with self._conn() as c:
+            row = c.execute("SELECT response FROM cache WHERE key = ?", (key,)).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def cache_put(self, key, response):
+        with self._lock, self._conn() as c:
+            c.execute("INSERT OR REPLACE INTO cache VALUES (?,?,?)", (key, json.dumps(response, ensure_ascii=False),
+                                                                      datetime.now(timezone.utc).isoformat()))
+
+    def summary(self) -> str:
+        with self._conn() as c:
+            rows = c.execute("""SELECT purpose, model, COUNT(*), SUM(input_tokens), SUM(output_tokens), SUM(cost_usd)
+                                FROM calls GROUP BY purpose, model""").fetchall()
+        lines = [f"{p:<28} {m:<20} appels={n:<7} entrée={i:<10} sortie={o:<9} {c:.2f} USD" for p, m, n, i, o, c in rows]
+        lines.append(f"TOTAL {self.spent_usd():.2f} USD / plafond {self.cap_usd():.2f} USD")
+        return "\n".join(lines)
+
+
+def cache_key(**parts) -> str:
+    return hashlib.sha256(json.dumps(parts, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+class LLM:
+    """Client unique du pipeline. `client` est injectable (tests sans appel réseau)."""
+
+    def __init__(self, run=None, ledger: CostLedger | None = None, client=None):
+        self.run = run
+        self.ledger = ledger or CostLedger()
+        self._client = client
+
+    @property
+    def client(self):
+        if self._client is None:
+            import anthropic
+            key = os.environ.get("EUSTRAT_ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")
+            if not key:
+                raise RuntimeError("Clé d'API absente : définir ANTHROPIC_API_KEY (ou EUSTRAT_ANTHROPIC_API_KEY).")
+            # base_url explicite : le pipeline ne passe jamais par un proxy défini ailleurs dans l'environnement
+            self._client = anthropic.Anthropic(api_key=key, base_url="https://api.anthropic.com", max_retries=4)
+        return self._client
+
+    def json(self, *, purpose: str, model: str, system: str, user: str, schema: dict, effort: str,
+             prompt_version: str, max_tokens: int = 8000) -> dict:
+        key = cache_key(model=model, system=system, user=user, schema=schema, effort=effort,
+                        prompt_version=prompt_version)
+        hit = self.ledger.cache_get(key)
+        if hit is not None:
+            return hit
+        # estimation majorée : ~4 caractères par jeton en entrée, sortie au maximum autorisé
+        p = _price(model)
+        est = ((len(system) + len(user)) / 3.5 * p["input"] + max_tokens * p["output"]) / 1e6
+        self.ledger.check(est)
+        # streaming : évite les délais d'attente HTTP sur les réponses longues
+        with self.client.messages.stream(
+            model=model, max_tokens=max_tokens, system=system,
+            messages=[{"role": "user", "content": user}],
+            output_config={"effort": effort, "format": {"type": "json_schema", "schema": schema}},
+        ) as stream:
+            resp = stream.get_final_message()
+        usage = resp.usage.to_dict() if hasattr(resp.usage, "to_dict") else dict(resp.usage)
+        self.ledger.record(getattr(self.run, "id", None), purpose, model, usage,
+                           request_id=getattr(resp, "_request_id", None))
+        if resp.stop_reason == "refusal":
+            raise LLMRefusal(f"{purpose} : refus du modèle ({getattr(resp, 'stop_details', None)})")
+        if resp.stop_reason == "max_tokens":
+            raise RuntimeError(f"{purpose} : réponse tronquée (max_tokens={max_tokens})")
+        text = next(b.text for b in resp.content if b.type == "text")
+        data = json.loads(text)
+        jsonschema.validate(data, schema)
+        self.ledger.cache_put(key, data)
+        return data

@@ -1,6 +1,7 @@
-# Décisions à prendre avant le jalon J1
+# Décisions
 
-Chaque décision propose des options et une recommandation. Rien n'est appliqué avant validation.
+**Validées le 3 décembre 2026** par le commanditaire : D1 option A, D2 option A, D3 recommandation, D4 option A,
+D5 option 1, D6 plafond de 100 €, D7 propositions. Les sections ci-dessous gardent les options examinées.
 
 ## D1. Source des montants financés (bloquant)
 

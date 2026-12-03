@@ -1,19 +1,31 @@
 # Corrélation stratégie UE / appels à projets / entreprises financées
 
-État : **phase 0 terminée, en attente de validation** (jalon J0). Aucun code de pipeline n'est écrit avant validation (cahier des charges, règle 5).
+État : **J0 validé, J1 en cours** (corpus collecté ; extraction des engagements en attente de la clé d'API).
 
-- `docs/SOURCES.md` : note de faisabilité des sources (livrable J0)
+## Documentation
+- `docs/CAHIER_DES_CHARGES.md` : cahier des charges
+- `docs/SOURCES.md` : note de faisabilité des sources (J0)
+- `docs/DECISIONS.md` : décisions validées et options examinées
 - `docs/HYPOTHESES.md` : registre des hypothèses et constats
-- `docs/DECISIONS.md` : décisions à prendre, avec options et recommandations
-- `phase0/` : scripts de vérification qui reproduisent les chiffres de la note
-- `data/raw/` : téléchargements bruts (non versionnés)
 
-Reproduire les mesures (Python 3.11+, pandas, openpyxl) :
-
+## Installation
 ```bash
-python3 phase0/cordis_profile.py data/raw/cordis/he
-python3 phase0/fts_profile.py data/raw/fts/2024_en.xlsx data/raw/fts/2025_en.xlsx
-python3 phase0/fts_keys.py data/raw/fts/2024_en.xlsx data/raw/fts/2025_en.xlsx
-python3 phase0/fts_cordis_match.py phase0 data/raw/cordis/he data/raw/fts/2024_en.xlsx data/raw/fts/2025_en.xlsx
-python3 phase0/ft_probe.py data/raw/ft/sample_topic.json
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+## Chaîne J1 (corpus et taxonomie)
+```bash
+python -m eustrat corpus-candidates      # liste des communications candidates (figée dans config/)
+python -m eustrat corpus-collect         # textes : CELLAR, PDF Commission, salle de presse
+python -m eustrat corpus-segment         # découpage en unités traçables
+python -m eustrat taxonomy-extract       # engagements (LLM, citations vérifiées) ; --limit N pour tester
+python -m eustrat taxonomy-build         # taxonomie proposée : results/taxonomy/v1/REVUE.md
+python -m eustrat taxonomy-validate      # après revue : gel de la taxonomie
+python -m eustrat costs                  # compteur de coûts et plafond
+```
+Les étapes LLM lisent la clé dans `ANTHROPIC_API_KEY`. Chaque commande écrit un journal dans `data/runs/`.
+
+## Tests
+```bash
+python -m pytest -q tests
 ```

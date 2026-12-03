@@ -1,0 +1,96 @@
+"""Point d'entrée : python -m eustrat <commande>. Chaque commande crée un enregistrement dans data/runs/."""
+from __future__ import annotations
+
+import argparse
+import logging
+import os
+
+from .config import CONFIG_DIR, ensure_dirs, settings
+from .runlog import run
+
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+
+
+def cmd_corpus_candidates(args):
+    from .corpus.candidates import list_candidates
+    p = settings()["period"]
+    with run("corpus-candidates") as r:
+        df = list_candidates(p["start"], p["end"])
+        path = CONFIG_DIR / "corpus_candidates.csv"
+        if path.exists() and not args.force:
+            raise SystemExit(f"{path} existe déjà (liste figée). Utiliser --force pour la régénérer.")
+        df.to_csv(path, index=False)
+        r.output("corpus_candidates", path=str(path), rows=len(df))
+        r.count("decisions", df.decision.value_counts().to_dict())
+        print(df.decision.value_counts().to_string())
+
+
+def cmd_corpus_collect(args):
+    from .corpus.collect import collect
+    p = settings()["period"]
+    with run("corpus-collect") as r:
+        df = collect(p["start"], p["end"], r)
+        r.count("documents", df.status.eq("ok").sum())
+        r.count("failures", (~df.status.eq("ok")).sum())
+        r.output("corpus_manifest", rows=len(df))
+        print(df.groupby("type").status.value_counts().to_string())
+
+
+def cmd_corpus_segment(args):
+    from .corpus.segment import segment_all
+    with run("corpus-segment") as r:
+        df = segment_all()
+        r.count("units", len(df))
+        r.output("corpus_units", rows=len(df), docs=df.doc_id.nunique())
+        print(f"{len(df)} unités dans {df.doc_id.nunique()} documents")
+
+
+def cmd_taxonomy_extract(args):
+    from .taxonomy.extract import extract_commitments
+    with run("taxonomy-extract") as r:
+        df = extract_commitments(r, limit_docs=args.limit)
+        print(f"{len(df)} engagements extraits")
+
+
+def cmd_taxonomy_build(args):
+    from .taxonomy.build import build_taxonomy
+    with run("taxonomy-build") as r:
+        tax = build_taxonomy(r, version=args.version)
+        print(f"taxonomie {tax['version']} : {len(tax['priorities'])} priorités")
+
+
+def cmd_taxonomy_validate(args):
+    from .taxonomy.freeze import validate
+    with run("taxonomy-validate") as r:
+        tax = validate(args.version)
+        r.output("taxonomy", version=tax["version"], sha256=tax["sha256"])
+        print(f"taxonomie {tax['version']} validée et figée (empreinte {tax['sha256'][:16]})")
+
+
+def cmd_costs(args):
+    from .llm import CostLedger
+    print(CostLedger().summary())
+
+
+def main(argv=None):
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s : %(message)s")
+    ensure_dirs()
+    ap = argparse.ArgumentParser(prog="eustrat")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("corpus-candidates", help="lister les communications candidates (CELLAR)")
+    s.add_argument("--force", action="store_true")
+    s.set_defaults(func=cmd_corpus_candidates)
+    sub.add_parser("corpus-collect", help="télécharger les textes du corpus").set_defaults(func=cmd_corpus_collect)
+    sub.add_parser("corpus-segment", help="découper le corpus en unités").set_defaults(func=cmd_corpus_segment)
+    s = sub.add_parser("taxonomy-extract", help="extraire les engagements (LLM)")
+    s.add_argument("--limit", type=int, default=None, help="limiter à N documents (test de la chaîne)")
+    s.set_defaults(func=cmd_taxonomy_extract)
+    s = sub.add_parser("taxonomy-build", help="construire la taxonomie (embeddings + LLM)")
+    s.add_argument("--version", default="v1")
+    s.set_defaults(func=cmd_taxonomy_build)
+    s = sub.add_parser("taxonomy-validate", help="valider et figer une taxonomie (décision du commanditaire)")
+    s.add_argument("--version", default="v1")
+    s.set_defaults(func=cmd_taxonomy_validate)
+    sub.add_parser("costs", help="afficher le compteur de coûts d'API").set_defaults(func=cmd_costs)
+    args = ap.parse_args(argv)
+    args.func(args)

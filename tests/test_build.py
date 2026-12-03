@@ -1,0 +1,61 @@
+"""Construction de la taxonomie de bout en bout, embeddings et LLM simulés."""
+import json
+
+import numpy as np
+import pandas as pd
+
+from eustrat.taxonomy import build, freeze
+from tests.test_core import make
+
+
+def test_build_end_to_end(tmp_path, monkeypatch):
+    rng = np.random.default_rng(0)
+    centers = rng.normal(size=(3, 768))
+    stmts, vecs = [], []
+    for i in range(90):
+        stmts.append(f"statement {i % 3}-{i}")
+        v = centers[i % 3] + 0.01 * rng.normal(size=768)
+        vecs.append(v / np.linalg.norm(v))
+    c = pd.DataFrame({"commitment_id": [f"C{i:06d}" for i in range(90)], "doc_id": [f"D{i % 5}" for i in range(90)],
+                      "unit_id": "u", "kind": "measure", "statement": stmts, "theme": "t", "quote": "q"})
+    proc, res = tmp_path / "p", tmp_path / "r"
+    proc.mkdir()
+    c.to_parquet(proc / "commitments.parquet")
+    pd.DataFrame({"doc_id": [f"D{i}" for i in range(5)], "date": "2025-01-01", "title": "T", "type": "communication",
+                  "url": "http://x", "status": "ok"}).to_parquet(proc / "corpus_manifest.parquet")
+    monkeypatch.setattr(build, "PROCESSED", proc)
+    monkeypatch.setattr(build, "RESULTS", res)
+    monkeypatch.setattr(freeze, "RESULTS", res)
+    lookup = dict(zip(stmts, vecs))
+    monkeypatch.setattr(build, "embed", lambda texts, kind: np.array([lookup.get(t, vecs[0]) for t in texts]))
+    monkeypatch.setattr(build, "cluster", lambda c, v: np.array([i % 3 for i in range(len(c))]))
+
+    first = {"domains": [{"domain_id": "D01", "name_en": "Dom", "name_fr": "Dom", "priorities": [
+        {"priority_id": "P01", "name_en": "A", "name_fr": "A", "description_en": "desc a", "group_ids": ["G000"]},
+        {"priority_id": "P02", "name_en": "B", "name_fr": "B", "description_en": "desc b", "group_ids": ["G001"]}]}],
+        "excluded": []}
+    repair = {"placements": [{"group_id": "G002", "priority_id": "P02", "reason": "proche de B"}]}
+    llm, _ = make(tmp_path, [first, repair])
+
+    class R:
+        id = "test"
+        record = {"models": {}, "prompts": {}}
+        def warn(self, m): pass
+        def output(self, *a, **k): pass
+        def count(self, *a): pass
+
+    tax = build.build_taxonomy(R(), version="vt", llm=llm)
+    assert llm.client.calls == 2                       # construction + réparation du groupe oublié
+    assert {p["priority_id"]: p["n_commitments"] for p in tax["priorities"]} == {"P01": 30, "P02": 60}
+    assert (res / "taxonomy" / "vt" / "REVUE.md").exists()
+    import pytest
+    with pytest.raises(RuntimeError):
+        freeze.current()                               # non validée : refusée
+    freeze.validate("vt")
+    assert freeze.current()["status"] == "validée"
+    p = res / "taxonomy" / "vt" / "taxonomy.json"
+    t = json.loads(p.read_text())
+    t["priorities"][0]["description_en"] = "modifiée"
+    p.write_text(json.dumps(t))
+    with pytest.raises(RuntimeError):
+        freeze.current()                               # modifiée après validation : refusée
