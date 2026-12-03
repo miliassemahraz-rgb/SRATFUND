@@ -88,10 +88,20 @@ def _overview_q1(q: dict):
     n_pri, covered = len(ps), int(ps.covered.sum())
     orph = cur.orphan.mean() if len(cur) else 0
     orph_ctl = ctl.orphan.mean() if len(ctl) else None
-    ctl_txt = (f", contre {_pct(orph_ctl)} des appels témoins de 2023" if orph_ctl is not None else "")
-    ui.html(f'<p class="es-lead">Sur les <span class="n">{n_pri}</span> priorités que la Commission a déclarées, '
-            f'<span class="n">{covered}</span> se retrouvent dans au moins un appel de 2024-2026. '
-            f'<span class="n">{_pct(orph)}</span> des appels ne relèvent d\'aucune d\'elles{ctl_txt}.</p>')
+    from ..sources.ft import envelope_total
+    calls = _calls("2024-2026")
+    analysed = calls[calls.topic_id.isin(set(cur.topic_id))]
+    linked_ids = set(cur[~cur.orphan].topic_id)
+    tot = envelope_total(analysed) or 1
+    share_budget = envelope_total(analysed[analysed.topic_id.isin(linked_ids)]) / tot
+    ui.answers([
+        (covered, f"/{n_pri}", "priorités de la Commission sont déclinées par au moins un appel de 2024-2026.",
+         f"{n_pri - covered} n'en ont aucun : ce sont les écarts entre discours et appels."),
+        (round(100 * orph), " %", "des appels de 2024-2026 ne relèvent d'aucune priorité déclarée.",
+         (f"Témoin 2023 : {_pct(orph_ctl)}." if orph_ctl is not None else "")),
+        (round(100 * share_budget), " %", "du budget indicatif des appels va à des appels liés à au moins une "
+         "priorité.", f"Sur {ui.eur(tot)} d'appels analysés, enveloppes communes comptées une fois."),
+    ])
     _provisional(q)
     st.subheader("Appels qui déclinent une priorité, par domaine et par programme", anchor=False)
     st.caption("Nombre d'appels 2024-2026 classés « décliné » pour au moins une priorité du domaine. "
@@ -100,6 +110,90 @@ def _overview_q1(q: dict):
     if sel:
         _cell_detail(q, *sel)
     _gaps(q)
+    _network(q)
+
+
+def _network(q: dict):
+    st.subheader("Réseau des corrélations", anchor=False)
+    st.caption("Domaines et priorités de la Commission (bleu), programmes et appels (ambre), écarts (violet). "
+               "Ce qui flotte seul n'est relié à rien : priorité sans appel « décliné » ou appel orphelin. "
+               "Faire glisser pour tourner, molette pour zoomer, cliquer un nœud pour sa fiche.")
+    c1, c2 = st.columns([1, 1.4])
+    detail = c1.segmented_control("Niveau de détail", ["Synthèse", "Chaque appel"], default="Synthèse",
+                                  key="net_detail")
+    doms = q["ps"].drop_duplicates("domain_fr").domain_fr.tolist()
+    dom = c2.selectbox("Domaine", ["Tous les domaines"] + doms, key="net_dom")
+    g = graph_data(q, detail == "Chaque appel", None if dom == "Tous les domaines" else dom)
+    from pathlib import Path
+    import json
+    tpl = (Path(__file__).parent / "graph3d.html").read_text(encoding="utf-8")
+    hint = ("Épaisseur d'un lien priorité-programme : nombre d'appels « décliné ». Taille d'une priorité : "
+            "nombre d'engagements de la Commission." if detail != "Chaque appel" else
+            "Chaque petit point est un appel 2024-2026, relié à son programme et aux priorités qu'il décline.")
+    html = (tpl.replace("__DATA__", json.dumps(g, ensure_ascii=False)).replace("__HINT__", hint)
+            .replace("__CHARGE__", "-60" if detail == "Chaque appel" else "-140")
+            .replace("__DIST__", "1500" if detail == "Chaque appel" else "1150"))
+    import streamlit.components.v1 as components
+    components.html(html, height=640)
+    with st.expander("Voir les liens en tableau"):
+        rows = [{"De": next(n["label"] for n in g["nodes"] if n["id"] == l["source"]),
+                 "Vers": next(n["label"] for n in g["nodes"] if n["id"] == l["target"]),
+                 "Appels « décliné »": l.get("n", "")} for l in g["links"] if l["kind"] == "flow"]
+        st.dataframe(pd.DataFrame(rows).sort_values("Appels « décliné »", ascending=False) if rows else pd.DataFrame(),
+                     hide_index=True, use_container_width=True)
+
+
+def graph_data(q: dict, per_call: bool, domain: str | None) -> dict:
+    """Nœuds et liens du réseau 3D, calculés depuis les liens Q1 (2024-2026, catégorie « décliné »)."""
+    links, ps = q["links"], q["ps"]
+    tax = data.taxonomy() or {}
+    pri = {p["priority_id"]: p for p in tax.get("priorities", [])}
+    d = links[(links.window == "2024-2026") & (links.category == "décliné")]
+    ps = ps if domain is None else ps[ps.domain_fr == domain]
+    d = d[d.priority_id.isin(set(ps.priority_id))]
+    nodes, edges = [], []
+    for dom_name, g in ps.groupby("domain_fr", sort=False):
+        nodes.append({"id": f"D:{dom_name}", "label": dom_name, "group": "com", "val": 26, "kind": "Domaine",
+                      "stats": [["Priorités", len(g)], ["Couvertes", int(g.covered.sum())]]})
+    for r in ps.itertuples():
+        p = pri.get(r.priority_id, {})
+        nodes.append({"id": r.priority_id, "label": f"{r.priority_id} {r.name_fr}", "kind": "Priorité",
+                      "group": "com" if r.covered else "gap", "val": 2 + (p.get("n_commitments", 0) ** 0.5) / 3,
+                      "stats": [["Engagements", p.get("n_commitments", 0)], ["Appels « décliné »", r.n_calls_declined],
+                                ["Partiels", r.n_calls_partial], ["Budget pondéré", ui.eur(r.budget_weighted_eur)]],
+                      "href": f"priorites?priorite={r.priority_id}", "cta": "Ouvrir la fiche de la priorité"})
+        edges.append({"source": f"D:{r.domain_fr}", "target": r.priority_id, "kind": "tax", "w": 0.6})
+    progs = sorted(set(links[links.window == "2024-2026"].programme_nom))
+    cs = q["cs"][q["cs"].window == "2024-2026"].copy()
+    cs["programme_nom"] = cs.programme.map(data.PROGRAMME_NAMES).fillna(cs.programme)
+    for pn in progs:
+        c = cs[cs.programme_nom == pn]
+        nodes.append({"id": f"F:{pn}", "label": pn, "group": "fin", "val": 30, "kind": "Programme",
+                      "stats": [["Appels analysés", len(c)], ["Orphelins", int(c.orphan.sum())]]})
+    if not per_call:
+        for (pid, pn), n in d.groupby(["priority_id", "programme_nom"]).topic_id.nunique().items():
+            edges.append({"source": pid, "target": f"F:{pn}", "kind": "flow", "n": int(n), "w": 0.4 + n ** 0.5 / 2})
+        orph = cs[cs.orphan] if domain is None else cs.iloc[0:0]
+        for r in orph.itertuples():      # appels orphelins : points violets rattachés à leur seul programme
+            nodes.append({"id": r.topic_id, "label": f"{r.topic_id} (orphelin)", "group": "gap", "val": 1,
+                          "kind": "Appel orphelin", "stats": [["Programme", r.programme_nom]],
+                          "href": f"appels?appel={r.topic_id}", "cta": "Ouvrir la fiche de l'appel"})
+            edges.append({"source": r.topic_id, "target": f"F:{r.programme_nom}", "kind": "gap", "w": 0})
+    else:
+        keep = set(d.topic_id) | (set(cs[cs.orphan].topic_id) if domain is None else set())
+        titles = dict(zip(links.topic_id, links.title))
+        for r in cs[cs.topic_id.isin(keep)].itertuples():
+            nodes.append({"id": r.topic_id, "label": f"{r.topic_id} {titles.get(r.topic_id, '')}"[:140],
+                          "group": "gap" if r.orphan else "fin", "val": 1.2,
+                          "kind": "Appel orphelin" if r.orphan else "Appel",
+                          "stats": [["Programme", r.programme_nom], ["Budget", ui.eur(r.budget_eur)]],
+                          "href": f"appels?appel={r.topic_id}", "cta": "Ouvrir la fiche de l'appel"})
+            edges.append({"source": r.topic_id, "target": f"F:{r.programme_nom}", "kind": "gap" if r.orphan else "fin",
+                          "w": 0})
+        for r in d.drop_duplicates(["priority_id", "topic_id"]).itertuples():
+            edges.append({"source": r.priority_id, "target": r.topic_id, "kind": "flow", "n": 1, "w": 0.3})
+    ids = {n["id"] for n in nodes}
+    return {"nodes": nodes, "links": [e for e in edges if e["source"] in ids and e["target"] in ids]}
 
 
 def _pct(x: float) -> str:

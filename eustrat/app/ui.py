@@ -105,6 +105,25 @@ def inject_css():
     .es-pairhead {{ margin: 1.4rem 0 -.1rem; font-weight: 600; display: flex; flex-wrap: wrap; gap: .2rem 1rem;
                     align-items: baseline; }}
     .es-pairhead span {{ font-weight: 400; font-size: .82rem; color: var(--muted); }}
+    /* Trois réponses : les chiffres montent une fois à l'ouverture (CSS seul) */
+    @property --n {{ syntax: '<integer>'; inherits: false; initial-value: 0; }}
+    .es-answers {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: .4rem 0 2rem;
+                   border-top: 2px solid var(--ink); }}
+    .es-answer {{ padding: 1rem 1.4rem 0 0; }}
+    .es-answer + .es-answer {{ padding-left: 1.4rem; border-left: 1px solid var(--rule); }}
+    .es-answer .big {{ font-family: 'Source Serif 4', Georgia, serif; font-size: 3.4rem; line-height: 1;
+                       font-weight: 600; color: var(--journal); font-variant-numeric: lining-nums tabular-nums;
+                       letter-spacing: -0.02em; }}
+    .es-answer .big .c {{ counter-reset: n var(--n); animation: es-count 1.4s cubic-bezier(.16, 1, .3, 1) both; }}
+    .es-answer .big .c::after {{ content: counter(n); }}
+    .es-answer .big .u {{ font-size: 1.5rem; color: var(--muted); font-weight: 400; margin-left: .1rem; }}
+    .es-answer .s {{ font-family: 'Source Serif 4', Georgia, serif; font-size: 1.08rem; line-height: 1.4;
+                     margin: .55rem 0 .35rem; max-width: 30ch; }}
+    .es-answer .d {{ color: var(--muted); font-size: .85rem; line-height: 1.45; max-width: 34ch; }}
+    @keyframes es-count {{ from {{ --n: 0; }} }}
+    @media (prefers-reduced-motion: reduce) {{ .es-answer .big .c {{ animation: none; }} }}
+    @media (max-width: 760px) {{ .es-answers {{ grid-template-columns: 1fr; }}
+        .es-answer + .es-answer {{ padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); margin-top: 1rem; }} }}
     ::selection {{ background: var(--journal-soft); color: var(--ink); }}
     a:focus-visible, button:focus-visible {{ outline: 2px solid var(--journal); outline-offset: 2px; }}
     </style>""", unsafe_allow_html=True)
@@ -123,6 +142,15 @@ def html(s: str):
 def waiting(title: str, body: str):
     html(f'<div class="es-wait" role="note"><div class="h">{escape(title)}</div>'
          f'<div class="b">{escape(body)}</div></div>')
+
+
+def answers(items: list[tuple]):
+    """Trois réponses chiffrées : (valeur entière, unité, phrase, détail). Le chiffre monte de 0 à sa valeur."""
+    cells = "".join(
+        f'<div class="es-answer"><div class="big" aria-label="{v}{escape(u)}"><span class="c" style="--n:{int(v)}" '
+        f'aria-hidden="true"></span><span class="u">{escape(u)}</span></div><p class="s">{escape(s)}</p>'
+        f'<div class="d">{escape(d)}</div></div>' for v, u, s, d in items)
+    html(f'<div class="es-answers">{cells}</div>')
 
 
 def track(steps: list[dict]):

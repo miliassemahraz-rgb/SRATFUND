@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+  :root { --night:#0C1630; --ink:#E6E9F5; --muted:#9AA6C8; --rule:#24335E; --com:#6684F0; --fin:#C9922A; --gap:#A07EF0; }
+  html, body { margin:0; height:100%; background:var(--night); color:var(--ink);
+               font-family:'Instrument Sans', system-ui, sans-serif; overflow:hidden; }
+  #g { position:absolute; inset:0; }
+  .panel { position:absolute; z-index:2; background:rgba(12,22,48,.86); border:1px solid var(--rule);
+           border-radius:6px; padding:.75rem .9rem; font-size:13px; line-height:1.45; }
+  #legend { left:14px; top:14px; max-width:270px; }
+  #legend .row { display:flex; align-items:center; gap:.55rem; margin:.2rem 0; }
+  #legend i { width:11px; height:11px; border-radius:50%; flex:none; }
+  #legend .hint { color:var(--muted); margin-top:.5rem; font-size:12px; }
+  #card { right:14px; top:14px; width:300px; display:none; }
+  #card h3 { font-family:'Source Serif 4', Georgia, serif; font-weight:600; font-size:16px; margin:.1rem 0 .4rem; line-height:1.3; }
+  #card .k { color:var(--muted); font-size:12px; }
+  #card .stats { display:grid; grid-template-columns:auto 1fr; gap:.15rem .7rem; margin:.5rem 0; }
+  #card .stats b { font-variant-numeric:tabular-nums; text-align:right; }
+  #card a { color:#A9BBFF; text-underline-offset:3px; }
+  #card button { position:absolute; right:8px; top:6px; background:none; border:0; color:var(--muted);
+                 font-size:18px; cursor:pointer; }
+  #card button:focus-visible, #card a:focus-visible { outline:2px solid var(--com); outline-offset:2px; }
+  .scene-tooltip { font-family:'Instrument Sans', system-ui, sans-serif !important; font-size:12px !important;
+                   background:rgba(12,22,48,.92) !important; border:1px solid var(--rule); border-radius:4px; padding:4px 7px !important; }
+  .lab { position:absolute; z-index:1; pointer-events:none; transform:translate(-50%, -150%); white-space:nowrap;
+         font-size:12px; font-weight:600; color:var(--ink); text-shadow:0 1px 3px #0C1630, 0 0 6px #0C1630; }
+  .lab.fin { color:#F0C77A; }
+  #err { position:absolute; inset:0; display:none; align-items:center; justify-content:center; color:var(--muted); padding:2rem; text-align:center; }
+</style></head><body>
+<div id="g" role="img" aria-label="Réseau en trois dimensions des priorités de la Commission, des programmes et des appels"></div>
+<div id="legend" class="panel">
+  <div class="row"><i style="background:var(--com)"></i>Commission : domaines et priorités</div>
+  <div class="row"><i style="background:var(--fin)"></i>Financement : programmes et appels</div>
+  <div class="row"><i style="background:var(--gap)"></i>Écart : priorité sans appel « décliné », appel orphelin</div>
+  <div class="hint">__HINT__</div>
+</div>
+<div id="card" class="panel" aria-live="polite"><button type="button" aria-label="Fermer la fiche" onclick="closeCard()">×</button><div id="cardbody"></div></div>
+<div id="err">Le moteur 3D (WebGL) n'est pas disponible dans ce navigateur. Le tableau sous le graphe donne les mêmes liens.</div>
+<script src="/app/static/3d-force-graph.min.js"></script>
+<script>
+const DATA = __DATA__;
+const COL = { com:'#6684F0', fin:'#C9922A', gap:'#A07EF0' };
+const el = document.getElementById('g');
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function closeCard(){ document.getElementById('card').style.display='none'; }
+function show(n){
+  const rows = (n.stats||[]).map(([k,v]) => `<span class="k">${esc(k)}</span><b>${esc(v)}</b>`).join('');
+  const link = n.href ? `<a href="${n.href}" target="_top">${esc(n.cta)}</a>` : '';
+  document.getElementById('cardbody').innerHTML =
+    `<div class="k">${esc(n.kind)}</div><h3>${esc(n.label)}</h3><div class="stats">${rows}</div>${link}`;
+  document.getElementById('card').style.display='block';
+}
+try {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const G = ForceGraph3D()(el)
+    .backgroundColor('#0C1630')
+    .showNavInfo(false)
+    .graphData(DATA)
+    .nodeLabel(n => esc(n.label))
+    .nodeColor(n => COL[n.group])
+    .nodeVal(n => n.val)
+    .nodeOpacity(0.92)
+    .nodeResolution(14)
+    .linkColor(l => l.kind === 'gap' ? 'rgba(160,126,240,.35)' : (l.kind === 'tax' ? 'rgba(102,132,240,.45)' : 'rgba(201,146,42,.38)'))
+    .linkWidth(l => l.w || 0)
+    .linkOpacity(0.5)
+    .linkDirectionalParticles(l => (!reduce && l.kind === 'flow') ? Math.min(4, Math.ceil((l.n||1)/12)) : 0)
+    .linkDirectionalParticleWidth(1.6)
+    .linkDirectionalParticleSpeed(0.004)
+    .onNodeClick(n => {
+      show(n);
+      const d = 160, r = 1 + d / Math.hypot(n.x||1, n.y||1, n.z||1);
+      G.cameraPosition({x:(n.x||1)*r, y:(n.y||1)*r, z:(n.z||1)*r}, n, reduce ? 0 : 1200);
+    })
+    .onBackgroundClick(closeCard);
+  G.d3Force('charge').strength(__CHARGE__);
+  // étiquettes des grands nœuds (domaines, programmes), recalées à chaque image
+  const big = DATA.nodes.filter(n => n.kind === 'Domaine' || n.kind === 'Programme');
+  const labs = big.map(n => { const d = document.createElement('div'); d.className = 'lab' + (n.group === 'fin' ? ' fin' : '');
+                              d.textContent = n.label; document.body.appendChild(d); return [n, d]; });
+  (function tick() {
+    for (const [n, d] of labs) {
+      if (n.x === undefined) continue;
+      const c = G.graph2ScreenCoords(n.x, n.y, n.z);
+      const inside = c.x > 0 && c.y > 0 && c.x < el.clientWidth && c.y < el.clientHeight;
+      d.style.display = inside ? 'block' : 'none'; d.style.left = c.x + 'px'; d.style.top = c.y + 'px';
+    }
+    requestAnimationFrame(tick);
+  })();
+  if (!reduce) {            // une seule rotation lente, arrêtée dès la première interaction
+    let a = 0, spin = setInterval(() => { a += 0.0022; G.cameraPosition({ x: __DIST__*Math.sin(a), z: __DIST__*Math.cos(a) }); }, 30);
+    el.addEventListener('pointerdown', () => clearInterval(spin), { once:true });
+    el.addEventListener('wheel', () => clearInterval(spin), { once:true });
+  } else { G.cameraPosition({ z: __DIST__ }); }
+  new ResizeObserver(() => G.width(el.clientWidth).height(el.clientHeight)).observe(el);
+} catch (e) { document.getElementById('err').style.display='flex'; }
+</script></body></html>

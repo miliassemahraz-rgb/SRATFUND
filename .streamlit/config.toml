@@ -2,6 +2,7 @@
 # Papier froid, encre bleu-noir, bleu du Journal officiel ; citations en serif, interface en sans.
 [server]
 headless = true
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
