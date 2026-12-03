@@ -204,7 +204,8 @@ def run_q1(run, llm: LLM | None = None, stability_share: float = 0.05, allow_dra
     summary["priorities"].to_parquet(out / "priorities_summary.parquet", index=False)
     meta = {"run_id": run.id, "taxonomy": tax["version"], "prompt_version": PROMPT_VERSION, "model": model,
             "calls_analysed": len(calls), "calls_excluded_no_text": len(excluded), "calls_failed": len(failed),
-            "failures": failed[:50], "stability": stability, "thresholds": cfg["verdicts"]}
+            "failures": failed[:50], "stability": stability, "thresholds": cfg["verdicts"],
+            "sample": limit}
     (out / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
     run.count("q1", {k: v for k, v in meta.items() if k not in ("failures",)})
     return {"links": links, **summary, "meta": meta}

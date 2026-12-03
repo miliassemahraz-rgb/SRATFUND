@@ -91,6 +91,21 @@ def inject_css():
     .es-section h4 {{ font-family: 'Source Serif 4', Georgia, serif; }}
     .es-text {{ font-family: 'Source Serif 4', Georgia, serif; font-size: 1.02rem; line-height: 1.6; max-width: 70ch;
                 white-space: pre-wrap; }}
+    /* Tableaux de lecture (écarts, détail d'une case) */
+    .es-table {{ width: 100%; border-collapse: collapse; font-size: .9rem; margin: .2rem 0 .6rem; }}
+    .es-table th {{ text-align: left; font-weight: 600; font-size: .8rem; color: var(--muted);
+                    border-bottom: 1px solid var(--rule); padding: .35rem .5rem .35rem 0; }}
+    .es-table td {{ border-bottom: 1px solid var(--rule); padding: .45rem .5rem .45rem 0; vertical-align: top;
+                    line-height: 1.35; }}
+    .es-table .n {{ text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }}
+    .es-table .muted, .es-table .sub {{ color: var(--muted); }}
+    .es-table .sub {{ font-size: .8rem; margin-top: .1rem; }}
+    .es-table a, .es-pairhead a, .es-note a {{ color: var(--journal); text-decoration-thickness: 1px;
+                                             text-underline-offset: 3px; }}
+    .es-pairhead {{ margin: 1.4rem 0 -.1rem; font-weight: 600; display: flex; flex-wrap: wrap; gap: .2rem 1rem;
+                    align-items: baseline; }}
+    .es-pairhead span {{ font-weight: 400; font-size: .82rem; color: var(--muted); }}
+    ::selection {{ background: var(--journal-soft); color: var(--ink); }}
     a:focus-visible, button:focus-visible {{ outline: 2px solid var(--journal); outline-offset: 2px; }}
     </style>""", unsafe_allow_html=True)
 
@@ -155,11 +170,11 @@ def eur(x: float | None) -> str:
     if x is None or x != x:
         return "non communiqué"
     if abs(x) >= 1e9:
-        return f"{x / 1e9:,.2f} Md€".replace(",", " ").replace(".", ",")
+        return f"{x / 1e9:,.2f}\u00a0Md€".replace(",", "\u202f").replace(".", ",")
     if abs(x) >= 1e6:
-        return f"{x / 1e6:,.1f} M€".replace(",", " ").replace(".", ",")
-    return f"{x:,.0f} €".replace(",", " ")
+        return f"{x / 1e6:,.1f}\u00a0M€".replace(",", "\u202f").replace(".", ",")
+    return f"{x:,.0f}\u00a0€".replace(",", "\u202f")
 
 
 def num(x: int) -> str:
-    return f"{x:,}".replace(",", " ")
+    return f"{x:,}".replace(",", "\u202f")

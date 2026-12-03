@@ -17,6 +17,10 @@ PROGRAMME_NAMES = {"HORIZON": "Horizon Europe", "DIGITAL": "Europe numérique", 
                    "INNOVFUND": "Fonds pour l'innovation", "EDF": "Fonds européen de la défense",
                    "EDIP": "EDIP (défense)", "EDIRPA": "EDIRPA (défense)"}
 
+# libellés courts pour les en-têtes de colonnes (matrices)
+PROGRAMME_SHORT = {"Horizon Europe": "Horizon Europe", "Europe numérique": "Europe numérique", "LIFE": "LIFE",
+                   "Fonds pour l'innovation": "Fonds innovation", "Fonds européen de la défense": "Défense (FED)",
+                   "EDIP (défense)": "EDIP", "EDIRPA (défense)": "EDIRPA"}
 
 # EUSTRAT_APP_DATA : lire les tables d'un autre dossier (aperçu, tests) sans toucher aux données du pipeline
 APP_DATA = Path(os.environ.get("EUSTRAT_APP_DATA") or PROCESSED)
@@ -69,10 +73,37 @@ def taxonomy() -> dict | None:
     return json.loads(drafts[-1].read_text(encoding="utf-8")) if drafts else None
 
 
-def q1_links() -> pd.DataFrame:
+def q1_dir() -> Path | None:
+    """Résultats Q1 de la taxonomie affichée (même version), sinon les plus récents."""
     base = RESULTS / "q1"
+    tax = taxonomy()
+    if tax and (base / tax["version"] / "links.parquet").exists():
+        return base / tax["version"]
     files = sorted(base.glob("*/links.parquet")) if base.exists() else []
-    return pd.read_parquet(files[-1]) if files else pd.DataFrame()
+    return files[-1].parent if files else None
+
+
+@st.cache_data(show_spinner=False)
+def _q1(name: str, _mtime: float) -> pd.DataFrame:
+    return pd.read_parquet(q1_dir() / f"{name}.parquet")
+
+
+def q1(name: str = "links") -> pd.DataFrame:
+    """links, calls_summary ou priorities_summary ; vide si Q1 n'a pas encore tourné."""
+    d = q1_dir()
+    if not d or not (d / f"{name}.parquet").exists():
+        return pd.DataFrame()
+    return _q1(name, (d / f"{name}.parquet").stat().st_mtime)
+
+
+def q1_links() -> pd.DataFrame:
+    return q1("links")
+
+
+def q1_meta() -> dict:
+    d = q1_dir()
+    f = d / "meta.json" if d else None
+    return json.loads(f.read_text(encoding="utf-8")) if f and f.exists() else {}
 
 
 def milestones() -> list[dict]:
@@ -84,7 +115,9 @@ def milestones() -> list[dict]:
         {"code": "J0", "name": "Faisabilité des sources", "state": "fait"},
         {"code": "J1", "name": "Taxonomie des priorités",
          "state": "fait" if tax_ok else ("à valider" if tax else "en cours")},
-        {"code": "J2", "name": "Priorités et appels (Q1)", "state": "fait" if q1 else "en attente"},
+        {"code": "J2", "name": "Priorités et appels (Q1)",
+         "state": ("fait" if (q1_dir() / "VALIDATED").exists() else "à valider") if q1
+         else ("en cours" if tax_ok else "en attente")},
         {"code": "J3", "name": "Priorités et entreprises (Q2)", "state": "en attente"},
         {"code": "J4", "name": "Tableau de bord, rapport, exports", "state": "maquette"},
         {"code": "J5", "name": "Mise à jour mensuelle", "state": "en attente"},

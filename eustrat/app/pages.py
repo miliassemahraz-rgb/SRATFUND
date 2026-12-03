@@ -23,36 +23,201 @@ def _calls(window: str | None = None) -> pd.DataFrame:
 
 
 # --------------------------------------------------------------------------- vue d'ensemble
+def _q1_state() -> dict | None:
+    """Résultats Q1 joints aux noms de programmes ; None tant que Q1 n'a pas tourné."""
+    links, cs, ps = data.q1("links"), data.q1("calls_summary"), data.q1("priorities_summary")
+    if links.empty or cs.empty:
+        return None
+    meta = data.q1_meta()
+    calls = _calls()
+    analysed = meta.get("calls_analysed", cs.topic_id.nunique())
+    total = int(calls.has_text.sum()) if "has_text" in calls else len(calls)
+    for d in (links, cs):
+        d["programme_nom"] = d.programme.map(data.PROGRAMME_NAMES).fillna(d.programme)
+    return {"links": links, "cs": cs, "ps": ps, "meta": meta, "analysed": analysed, "total": total,
+            "partial_run": analysed < total}
+
+
+def _provisional(q: dict):
+    if q["partial_run"]:
+        ui.waiting(f"Résultats provisoires : {ui.num(q['analysed'])} appels analysés sur {ui.num(q['total'])}",
+                   "Le rapprochement complet est en cours. Les chiffres de cette page portent sur les appels déjà "
+                   "analysés et changeront à la fin de l'exécution.")
+
+
 def overview():
     ui.header("Stratégie de la Commission et financements européens",
-              "Ce tableau relie les priorités politiques de la Commission (2024-2026) aux appels à propositions de "
-              "cinq programmes, puis aux entreprises financées. Chaque lien affiché renvoie à ses deux citations.")
+              "Les priorités politiques de la Commission (2024-2026) face aux appels à propositions de cinq "
+              "programmes, puis aux entreprises financées. Chaque lien renvoie à ses deux citations.")
     calls = _calls()
     if calls.empty:
         ui.waiting("Les appels ne sont pas encore collectés",
                    "Lancer « python -m eustrat ingest ». Les chiffres apparaîtront ici à la fin de la collecte.")
+        ui.track(data.milestones())
+        return
+    q = _q1_state()
+    if q is None:
+        _overview_budget_lead(calls)
+        ui.waiting("Rapprochement priorités-appels en cours (J2)",
+                   "Chaque appel est comparé aux priorités de la taxonomie validée. Chaque lien sera accompagné de "
+                   "sa citation de la Commission, de sa citation de l'appel, d'un verdict et d'un indice de confiance.")
     else:
-        from ..sources.ft import envelope_total
-        cur = calls[calls.window == "2024-2026"]
-        n, budget = len(cur), envelope_total(cur)
-        shared = int(cur.budget_shared.sum())
-        ui.html(f'<p class="es-lead">De 2024 à 2026, la Commission a ouvert <span class="n">{ui.num(n)}</span> '
-                f'appels dans les cinq programmes étudiés, pour un budget indicatif de '
-                f'<span class="n">{ui.eur(budget)}</span>. Reste à savoir lesquelles de ses priorités ces '
-                f'appels servent.</p>')
-        st.subheader("Budget indicatif des appels, par programme et par année d'ouverture", anchor=False)
-        _matrix(calls)
-        ui.html(f'<p class="es-note">Budget annoncé dans la fiche de chaque appel. {ui.num(shared)} appels de '
-                f'2024-2026 partagent une enveloppe commune avec d\'autres appels : l\'enveloppe est comptée une '
-                f'seule fois dans les totaux (H-19). 2023 est le groupe témoin (H-06).</p>')
+        _overview_q1(q)
+    st.subheader("Budget indicatif des appels, par programme et par année d'ouverture", anchor=False)
+    _matrix(calls)
+    from ..sources.ft import envelope_total  # noqa: F401
+    ui.html(f'<p class="es-note">Budget annoncé dans la fiche de chaque appel. {ui.num(int(calls[calls.window == "2024-2026"].budget_shared.sum()))} '
+            f'appels de 2024-2026 partagent une enveloppe commune avec d\'autres appels : l\'enveloppe est comptée '
+            f'une seule fois dans les totaux (H-19). 2023 est le groupe témoin (H-06).</p>')
     st.subheader("Avancement", anchor=False)
     ui.track(data.milestones())
-    st.subheader("Priorités de la Commission et appels", anchor=False)
-    if data.q1_links().empty:
-        ui.waiting("Rapprochement priorités-appels en attente (J2)",
-                   "La taxonomie des priorités doit d'abord être construite puis validée. Le rapprochement sera "
-                   "ensuite lancé ; chaque lien sera accompagné de sa citation de la Commission, de sa citation de "
-                   "l'appel, d'un verdict et d'un indice de confiance.")
+
+
+def _overview_budget_lead(calls):
+    from ..sources.ft import envelope_total
+    cur = calls[calls.window == "2024-2026"]
+    ui.html(f'<p class="es-lead">De 2024 à 2026, la Commission a ouvert <span class="n">{ui.num(len(cur))}</span> '
+            f'appels dans les cinq programmes étudiés, pour un budget indicatif de '
+            f'<span class="n">{ui.eur(envelope_total(cur))}</span>. Reste à savoir lesquelles de ses priorités ces '
+            f'appels servent.</p>')
+
+
+def _overview_q1(q: dict):
+    cs, ps, links = q["cs"], q["ps"], q["links"]
+    cur, ctl = cs[cs.window == "2024-2026"], cs[cs.window == "témoin 2023"]
+    n_pri, covered = len(ps), int(ps.covered.sum())
+    orph = cur.orphan.mean() if len(cur) else 0
+    orph_ctl = ctl.orphan.mean() if len(ctl) else None
+    ctl_txt = (f", contre {_pct(orph_ctl)} des appels témoins de 2023" if orph_ctl is not None else "")
+    ui.html(f'<p class="es-lead">Sur les <span class="n">{n_pri}</span> priorités que la Commission a déclarées, '
+            f'<span class="n">{covered}</span> se retrouvent dans au moins un appel de 2024-2026. '
+            f'<span class="n">{_pct(orph)}</span> des appels ne relèvent d\'aucune d\'elles{ctl_txt}.</p>')
+    _provisional(q)
+    st.subheader("Appels qui déclinent une priorité, par domaine et par programme", anchor=False)
+    st.caption("Nombre d'appels 2024-2026 classés « décliné » pour au moins une priorité du domaine. "
+               "Cliquer une case pour voir les priorités concernées.")
+    sel = _q1_matrix(q)
+    if sel:
+        _cell_detail(q, *sel)
+    _gaps(q)
+
+
+def _pct(x: float) -> str:
+    return f"{100 * x:.0f} %"
+
+
+def _q1_matrix(q: dict):
+    links = q["links"]
+    cur = links[(links.window == "2024-2026") & (links.category == "décliné")]
+    doms = q["ps"].drop_duplicates("domain_fr").domain_fr.tolist()
+    progs = [data.PROGRAMME_NAMES.get(p, p) for p in data.EU_PROGRAMMES
+             if data.PROGRAMME_NAMES.get(p, p) in set(_calls().programme_nom)]
+    cnt = cur.groupby(["domain_fr", "programme_nom"]).topic_id.nunique()
+    part = links[(links.window == "2024-2026") & (links.category == "partiellement décliné")] \
+        .groupby(["domain_fr", "programme_nom"]).topic_id.nunique()
+    g = pd.DataFrame([{"domaine": d, "programme": data.PROGRAMME_SHORT.get(p, p), "programme_nom": p,
+                       "appels": int(cnt.get((d, p), 0)),
+                       "partiels": int(part.get((d, p), 0))} for d in doms for p in progs])
+    order = g.groupby("domaine").appels.sum().sort_values(ascending=False).index.tolist()
+    pcols = g.groupby("programme").appels.sum().sort_values(ascending=False).index.tolist()
+    dark = ui.mode() == "dark"
+    ramp = RAMP_DARK if dark else RAMP_LIGHT
+    top = g.appels.max() or 1
+    g["fort"] = g.appels / top > 0.45
+    g["libellé"] = g.appels.map(lambda n: str(n) if n else "·")
+    pick = alt.selection_point(name="case", fields=["domaine", "programme"], on="click", clear="dblclick")
+    base = alt.Chart(g).encode(
+        x=alt.X("programme:N", sort=pcols, title=None,
+                axis=alt.Axis(labelAngle=0, orient="top", domain=False, ticks=False, labelPadding=8, labelLimit=120,
+                              labelAlign="center", labelOverlap=False, labelBound=False)),
+        y=alt.Y("domaine:N", sort=order, title=None,
+                axis=alt.Axis(domain=False, ticks=False, labelPadding=10, labelLimit=300)),
+        tooltip=[alt.Tooltip("domaine:N", title="Domaine"), alt.Tooltip("programme:N", title="Programme"),
+                 alt.Tooltip("appels:Q", title="Appels « décliné »"),
+                 alt.Tooltip("partiels:Q", title="Appels « partiellement décliné »")])
+    rect = base.transform_filter("datum.appels > 0").mark_rect(
+        cornerRadius=4, stroke=ui.t("paper"), strokeWidth=2, cursor="pointer").encode(
+        color=alt.Color("appels:Q", scale=alt.Scale(range=ramp[2:], domainMin=0), legend=None),
+        opacity=alt.condition(pick, alt.value(1), alt.value(0.35))).add_params(pick)
+    on_strong = ui.t("paper") if dark else "#FFFFFF"
+    g["couleur_texte"] = [on_strong if f else (ui.t("muted") if n == 0 else ui.t("ink"))
+                          for f, n in zip(g.fort, g.appels)]
+    text = base.mark_text(fontSize=13, baseline="middle").encode(text="libellé:N",
+                                                                 color=alt.Color("couleur_texte:N", legend=None,
+                                                                     scale=alt.Scale(domain=sorted(set(g.couleur_texte)),
+                                                                                     range=sorted(set(g.couleur_texte)))))
+    chart = (rect + text).properties(height=34 * len(order)) \
+        .configure_view(stroke=None) \
+        .configure_axis(labelFont="Instrument Sans", labelFontSize=13, labelColor=ui.t("ink"), grid=False) \
+        .configure_text(font="Instrument Sans").configure(background="transparent")
+    ev = st.altair_chart(chart, use_container_width=True, on_select="rerun", key="q1_matrix")
+    with st.expander("Voir le tableau"):
+        piv = g.pivot_table(index="domaine", columns="programme", values="appels", aggfunc="sum") \
+            .reindex(index=order, columns=pcols)
+        st.dataframe(piv, use_container_width=True)
+    pts = (ev.selection.get("case") if ev and ev.selection else None) or []
+    if pts:
+        return pts[0]["domaine"], dict(zip(g.programme, g.programme_nom))[pts[0]["programme"]]
+    return None
+
+
+def _cell_detail(q: dict, domaine: str, programme: str):
+    links = q["links"]
+    l = links[(links.domain_fr == domaine) & (links.programme_nom == programme) & (links.window == "2024-2026")
+              & (links.category != "non décliné")]
+    st.markdown(f"**{domaine} × {programme}**")
+    if l.empty:
+        st.caption("Aucun appel de ce programme ne décline une priorité de ce domaine.")
+        return
+    g = l.groupby(["priority_id", "priority_name_fr"]).agg(
+        declines=("category", lambda c: int((c == "décliné").sum())),
+        partiels=("category", lambda c: int((c == "partiellement décliné").sum()))).reset_index() \
+        .sort_values(["declines", "partiels"], ascending=False)
+    rows = "".join(f'<tr><td><a href="priorites?priorite={r.priority_id}" target="_self">{r.priority_id} '
+                   f'{_h(r.priority_name_fr)}</a></td><td class="n">{r.declines}</td><td class="n">{r.partiels}</td></tr>'
+                   for r in g.itertuples())
+    ui.html('<table class="es-table"><thead><tr><th>Priorité</th><th class="n">Appels « décliné »</th>'
+            f'<th class="n">« Partiellement »</th></tr></thead><tbody>{rows}</tbody></table>')
+
+
+def _h(s) -> str:
+    from html import escape
+    return escape(str(s))
+
+
+def _gaps(q: dict):
+    st.subheader("Écarts entre discours et appels", anchor=False)
+    ps, cs = q["ps"], q["cs"]
+    tax = data.taxonomy() or {}
+    weight = {p["priority_id"]: (p.get("n_commitments", 0), p.get("n_documents", 0)) for p in tax.get("priorities", [])}
+    c1, c2 = st.columns([1.25, 1], gap="large")
+    with c1:
+        st.markdown("**Priorités déclarées sans appel « décliné »**")
+        st.caption("Classées par place dans le discours (nombre d'engagements de la Commission qui s'y rattachent).")
+        un = ps[~ps.covered].copy()
+        un["eng"] = un.priority_id.map(lambda p: weight.get(p, (0, 0))[0])
+        un["docs"] = un.priority_id.map(lambda p: weight.get(p, (0, 0))[1])
+        un = un.sort_values("eng", ascending=False).head(12)
+        rows = "".join(f'<tr><td><a href="priorites?priorite={r.priority_id}" target="_self">{r.priority_id} '
+                       f'{_h(r.name_fr)}</a><div class="sub">{_h(r.domain_fr)}</div></td>'
+                       f'<td class="n">{r.eng}</td><td class="n">{r.n_calls_partial}</td></tr>' for r in un.itertuples())
+        ui.html('<table class="es-table"><thead><tr><th>Priorité</th><th class="n">Engagements</th>'
+                f'<th class="n">Appels partiels</th></tr></thead><tbody>{rows}</tbody></table>')
+        st.caption(f"{int((~ps.covered).sum())} priorités sur {len(ps)} sont dans ce cas ; liste complète dans "
+                   "l'onglet Priorités.")
+    with c2:
+        st.markdown("**Appels orphelins, par programme**")
+        st.caption("Part des appels sans aucune priorité « déclinée » ni « partiellement déclinée ».")
+        cs = cs.assign(programme_nom=cs.programme.map(data.PROGRAMME_NAMES).fillna(cs.programme))
+        rows = ""
+        for prog, g in cs[cs.window == "2024-2026"].groupby("programme_nom"):
+            c = cs[(cs.window == "témoin 2023") & (cs.programme_nom == prog)]
+            rows += (f'<tr><td>{_h(prog)}</td><td class="n">{int(g.orphan.sum())} / {len(g)}</td>'
+                     f'<td class="n">{_pct(g.orphan.mean())}</td>'
+                     f'<td class="n muted">{_pct(c.orphan.mean()) if len(c) else "n.d."}</td></tr>')
+        ui.html('<table class="es-table"><thead><tr><th>Programme</th><th class="n">Orphelins</th>'
+                f'<th class="n">Part</th><th class="n">Témoin 2023</th></tr></thead><tbody>{rows}</tbody></table>')
+        ui.html('<p class="es-note"><a href="appels?vue=orphelins" target="_self">Voir les appels orphelins</a></p>')
 
 
 def _matrix(calls: pd.DataFrame):
@@ -95,31 +260,132 @@ def _matrix(calls: pd.DataFrame):
 
 # --------------------------------------------------------------------------- priorités
 def priorities():
-    ui.header("Priorités de la Commission",
-              "Les priorités sont extraites des textes de la Commission (orientations politiques, programmes de "
-              "travail, discours sur l'état de l'Union, communications), puis regroupées en taxonomie.")
     tax = data.taxonomy()
-    if tax:
+    pid = st.query_params.get("priorite")
+    if not (tax and pid in {p["priority_id"] for p in tax["priorities"]}):
+        ui.header("Priorités de la Commission",
+                  "Priorités extraites des textes de la Commission (orientations politiques, programmes de travail, "
+                  "discours sur l'état de l'Union, communications), et appels qui les déclinent.")
+    if not tax:
+        ui.waiting("Taxonomie en cours de construction (J1)",
+                   "Les engagements sont extraits des textes du corpus ; la taxonomie sera ensuite soumise à votre "
+                   "validation.")
+        return
+    pmap = {p["priority_id"]: p for p in tax["priorities"]}
+    q = _q1_state()
+    if pid in pmap:
+        if st.button("Toutes les priorités", icon=":material/arrow_back:", type="tertiary"):
+            del st.query_params["priorite"]
+            st.rerun()
+        _priority_sheet(pmap[pid], q)
+        return
+    if q is None:
         _taxonomy(tax)
         return
-    ui.waiting("Taxonomie en cours de construction (J1)",
-               "Les engagements sont en cours d'extraction des 155 textes du corpus. La taxonomie sera ensuite "
-               "construite et soumise à votre validation.")
-    com = data.table("commitments")
-    man = data.table("corpus_manifest")
-    if com.empty:
+    _provisional(q)
+    pr = pd.DataFrame(tax["priorities"])[["priority_id", "domain_fr", "name_fr", "name_en", "description_en",
+                                          "n_commitments", "n_documents"]]
+    pr = pr.merge(q["ps"][["priority_id", "n_calls_declined", "n_calls_partial", "budget_weighted_eur", "covered"]],
+                  on="priority_id", how="left")
+    c1, c2, c3 = st.columns([1.4, 1.2, 1])
+    doms = c1.multiselect("Domaine", pr.domain_fr.drop_duplicates().tolist(), placeholder="Tous")
+    text = c2.text_input("Rechercher", placeholder="ex. hydrogène, compétitivité, défense")
+    vue = c3.segmented_control("Appels", ["Toutes", "Avec appels", "Sans appel"], default="Toutes")
+    v = pr
+    if doms:
+        v = v[v.domain_fr.isin(doms)]
+    if text:
+        v = v[v.name_fr.str.contains(text, case=False, na=False) | v.name_en.str.contains(text, case=False, na=False)
+              | v.description_en.str.contains(text, case=False, na=False)]
+    if vue == "Avec appels":
+        v = v[v.covered.fillna(False)]
+    elif vue == "Sans appel":
+        v = v[~v.covered.fillna(False)]
+    st.caption(f"{len(v)} priorités sur {len(pr)}. Sélectionner une ligne pour ouvrir la fiche de la priorité.")
+    show = v[["priority_id", "name_fr", "domain_fr", "n_commitments", "n_calls_declined", "n_calls_partial",
+              "budget_weighted_eur"]].sort_values(["n_calls_declined", "n_commitments"], ascending=False)
+    top = max(1, int(pr.n_calls_declined.max() or 1))
+    ev = st.dataframe(show, hide_index=True, use_container_width=True, on_select="rerun",
+                      selection_mode="single-row", height=520, key="pri_table",
+                      column_config={
+                          "priority_id": st.column_config.TextColumn("Id", width="small"),
+                          "name_fr": st.column_config.TextColumn("Priorité", width="medium"),
+                          "domain_fr": st.column_config.TextColumn("Domaine", width="small"),
+                          "n_commitments": st.column_config.NumberColumn("Engagements", width="small", help="Engagements de la Commission rattachés à la priorité"),
+                          "n_calls_declined": st.column_config.ProgressColumn("Appels « décliné »", format="%d",
+                                                                              min_value=0, max_value=top),
+                          "n_calls_partial": st.column_config.NumberColumn("Partiels"),
+                          "budget_weighted_eur": st.column_config.NumberColumn(
+                              "Budget pondéré (€)", format="localized",
+                              help="Budget des appels réparti entre leurs priorités au prorata des scores")})
+    rows = ev.selection.rows if ev and ev.selection else []
+    if rows:
+        st.query_params["priorite"] = show.iloc[rows[0]].priority_id
+        st.rerun()
+
+
+def _priority_sheet(p: dict, q: dict | None):
+    from html import escape
+    st.title(f"{p['priority_id']} {p['name_fr']}", anchor=False)
+    ui.html(f'<p class="es-intro">{escape(p["name_en"])} : {escape(p["description_en"])}</p>')
+    ps = q["ps"].set_index("priority_id").loc[p["priority_id"]] if q is not None else None
+    ui.meta([("Domaine", p.get("domain_fr", "")), ("Engagements", ui.num(p.get("n_commitments", 0))),
+             ("Documents", ui.num(p.get("n_documents", 0))), ("Première mention", str(p.get("first_declared", ""))),
+             ("Appels « décliné »", ui.num(int(ps.n_calls_declined)) if ps is not None else ""),
+             ("Partiels", ui.num(int(ps.n_calls_partial)) if ps is not None else ""),
+             ("Budget pondéré", ui.eur(ps.budget_weighted_eur) if ps is not None else "")])
+    if q is not None:
+        _provisional(q)
+    st.subheader("Ce que dit la Commission", anchor=False)
+    for e in p.get("evidence", [])[:3]:
+        url = escape(e.get("url") or "")
+        src = escape(f'{e.get("doc_title", "")}, {e.get("date", "")}')
+        ui.html(f'<div class="es-side" style="margin:.5rem 0;max-width:72ch"><blockquote>{escape(e["quote"])}</blockquote>'
+                f'<div class="src"><a href="{url}" target="_blank" rel="noopener">{src}</a></div></div>')
+    rest = p.get("evidence", [])[3:]
+    if rest:
+        with st.expander(f"{len(rest)} autres citations"):
+            for e in rest:
+                st.markdown(f"> {e['quote']}\n\n{e.get('doc_title', '')}, {e.get('date', '')}")
+    st.subheader("Appels qui la déclinent", anchor=False)
+    if q is None:
+        ui.waiting("Rapprochement priorités-appels en cours (J2)",
+                   "Les appels liés à cette priorité apparaîtront ici avec leurs citations.")
         return
-    st.subheader("Engagements déjà extraits", anchor=False)
-    st.caption("Chaque engagement est une citation exacte, vérifiée mot à mot dans le texte source.")
-    if not man.empty:
-        com = com.merge(man[["doc_id", "title", "date", "url"]], on="doc_id", how="left")
-    cols = [c for c in ["quote", "title", "date", "url"] if c in com.columns]
-    st.dataframe(com[cols].rename(columns={"quote": "Citation", "title": "Document", "date": "Date",
-                                           "url": "Source"}),
-                 use_container_width=True, hide_index=True,
-                 column_config={"Citation": st.column_config.TextColumn(width="large"),
-                                "Document": st.column_config.TextColumn(width="medium"),
-                                "Source": st.column_config.LinkColumn(display_text="ouvrir", width="small")})
+    l = q["links"]
+    l = l[(l.priority_id == p["priority_id"]) & (l.category != "non décliné")]
+    win = st.segmented_control("Période", ["2024-2026", "témoin 2023"], default="2024-2026", key="pri_win")
+    if win:
+        l = l[l.window == win]
+    if l.empty:
+        ui.waiting("Aucun appel ne décline cette priorité",
+                   "Parmi les appels analysés, aucun n'atteint le seuil « partiellement décliné » pour cette "
+                   "priorité. C'est un écart entre le discours et les appels, à lire avec la couverture de l'analyse.")
+        return
+    l = l.sort_values(["category", "score"], ascending=[True, False])
+    st.caption(f"{len(l)} appels : {int((l.category == 'décliné').sum())} « décliné », "
+               f"{int((l.category == 'partiellement décliné').sum())} « partiellement décliné ». "
+               "Les dix premiers avec leurs deux citations, la liste complète dessous.")
+    man = data.table("corpus_manifest")
+    titles = dict(zip(man.doc_id, man.title)) if not man.empty else {}
+    for r in l.head(10).itertuples():
+        ui.html(f'<p class="es-pairhead"><a href="appels?appel={escape(r.topic_id)}" target="_self">'
+                f'{escape(r.title)}</a><span>{escape(r.topic_id)}</span><span>{escape(r.programme_nom)}</span>'
+                f'<span>{escape(str(r.opening_date))}</span></p>')
+        ui.evidence_pair({"who": "Commission européenne", "quote": r.priority_quote,
+                          "source": f"{titles.get(r.priority_doc, r.priority_doc)}, {r.priority_doc_date}",
+                          "url": r.priority_doc_url},
+                         {"who": "Texte de l'appel", "quote": r.call_quote,
+                          "source": f"{r.topic_id}, portail Funding & Tenders", "url": r.url},
+                         {"label": r.category.capitalize(), "kind": "linked" if r.category == "décliné" else "partial",
+                          "why": f"score {r.score:.2f}, confiance {r.confidence:.2f}"})
+    st.dataframe(l[["topic_id", "title", "programme_nom", "opening_date", "category", "score", "confidence",
+                    "budget_eur"]], hide_index=True, use_container_width=True,
+                 column_config={"topic_id": "Appel", "title": st.column_config.TextColumn("Titre", width="large"),
+                                "programme_nom": "Programme", "opening_date": "Ouverture", "category": "Catégorie",
+                                "score": st.column_config.NumberColumn("Score", format="%.2f"),
+                                "confidence": st.column_config.NumberColumn("Confiance", format="%.2f"),
+                                "budget_eur": st.column_config.NumberColumn("Budget (€)", format="localized")})
 
 
 def _taxonomy(tax: dict):
@@ -166,28 +432,54 @@ def calls_page():
     if calls.empty:
         ui.waiting("Les appels ne sont pas encore collectés", "Lancer « python -m eustrat ingest ».")
         return
+    q = _q1_state()
+    if q is not None:
+        best = q["links"].sort_values("score", ascending=False).drop_duplicates("topic_id")
+        verdict = q["cs"].set_index("topic_id")
+        v_ = calls.topic_id.map(verdict.category).where(~calls.topic_id.map(verdict.orphan).fillna(False).astype(bool),
+                                                         "orphelin")
+        v_ = v_.fillna(pd.Series("non analysé", index=calls.index).where(calls.has_text, "sans texte"))
+        calls = calls.assign(
+            verdict=v_,
+            priorite=calls.topic_id.map(dict(zip(best.topic_id, best.priority_id + " " + best.priority_name_fr))))
     c1, c2, c3 = st.columns([1.2, 1, 1.6])
     progs = c1.multiselect("Programme", sorted(calls.programme_nom.unique()), placeholder="Tous")
     window = c2.segmented_control("Période", ["2024-2026", "témoin 2023"], default="2024-2026")
-    q = c3.text_input("Rechercher dans le titre ou l'identifiant", placeholder="ex. hydrogène, CL5-2025")
+    q_txt = c3.text_input("Rechercher dans le titre ou l'identifiant", placeholder="ex. hydrogène, CL5-2025")
+    vue = None
+    if q is not None:
+        opts = ["Tous", "Liés à une priorité", "Orphelins"]
+        pre = "Orphelins" if st.query_params.get("vue") == "orphelins" else "Tous"
+        vue = st.segmented_control("Rapprochement", opts, default=pre, key="call_vue")
     v = calls
     if progs:
         v = v[v.programme_nom.isin(progs)]
     if window:
         v = v[v.window == window]
-    if q:
-        v = v[v.title.str.contains(q, case=False, na=False) | v.topic_id.str.contains(q, case=False, na=False)]
+    if q_txt:
+        v = v[v.title.str.contains(q_txt, case=False, na=False) | v.topic_id.str.contains(q_txt, case=False, na=False)]
+    if vue == "Liés à une priorité":
+        v = v[v.verdict.isin(["décliné", "partiellement décliné"])]
+    elif vue == "Orphelins":
+        v = v[v.verdict == "orphelin"]
     from ..sources.ft import envelope_total
     st.caption(f"{ui.num(len(v))} appels, budget indicatif {ui.eur(envelope_total(v))} (enveloppes communes "
                f"comptées une fois)")
-    show = v[["topic_id", "title", "programme_nom", "opening_date", "deadline_date", "budget_eur", "url"]] \
-        .sort_values("opening_date", ascending=False)
+    cols = ["topic_id", "title", "programme_nom", "opening_date", "budget_eur"] + \
+        (["verdict", "priorite"] if q is not None else []) + ["url"]
+    show = v[cols].sort_values("opening_date", ascending=False)
+    if show.empty:
+        ui.waiting("Aucun appel ne correspond à ces filtres",
+                   "Élargir la période, le programme ou le rapprochement. Pendant une exécution partielle de Q1, "
+                   "les appels pas encore analysés ne sont ni « liés » ni « orphelins ».")
+        return
     ev = st.dataframe(show, hide_index=True, use_container_width=True, on_select="rerun", selection_mode="single-row",
                       height=360,
                       column_config={"topic_id": "Identifiant", "title": st.column_config.TextColumn("Titre", width="large"),
                                      "programme_nom": "Programme", "opening_date": "Ouverture",
-                                     "deadline_date": "Clôture",
                                      "budget_eur": st.column_config.NumberColumn("Budget (€)", format="localized"),
+                                     "verdict": "Rapprochement",
+                                     "priorite": st.column_config.TextColumn("Priorité la plus proche", width="medium"),
                                      "url": st.column_config.LinkColumn("Portail", display_text="ouvrir")})
     rows = ev.selection.rows if ev and ev.selection else []
     if rows:
