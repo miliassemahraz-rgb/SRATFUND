@@ -120,7 +120,8 @@ def category(score: float, has_quote: bool) -> str:
     return "non décliné"
 
 
-def run_q1(run, llm: LLM | None = None, stability_share: float = 0.05, allow_draft: bool = False) -> dict:
+def run_q1(run, llm: LLM | None = None, stability_share: float = 0.05, allow_draft: bool = False,
+           limit: int | None = None) -> dict:
     cfg = settings()
     llm = llm or LLM(run)
     model, effort = cfg["llm"]["models"]["classification"], cfg["llm"]["effort"]["classification"]
@@ -134,6 +135,8 @@ def run_q1(run, llm: LLM | None = None, stability_share: float = 0.05, allow_dra
     calls = pd.read_parquet(PROCESSED / "calls.parquet")
     excluded = calls[~calls.has_text]
     calls = calls[calls.has_text].reset_index(drop=True)
+    if limit:          # essai de la chaîne sur un échantillon fixe
+        calls = calls.sample(n=min(limit, len(calls)), random_state=0).reset_index(drop=True)
     cands = preselect(calls, priorities, cfg["verdicts"]["preselection_k"])
 
     items, evid = _requests(calls, cands, pmap)
