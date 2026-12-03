@@ -69,6 +69,8 @@ def _budget(m: dict, topic_id: str) -> tuple[float | None, bool]:
         return None, False
     total, shared, found = 0.0, False, False
     for actions in (bo.get("budgetTopicActionMap") or {}).values():
+        # les fiches détaillées donnent tantôt une liste d'actions, tantôt une action seule
+        actions = [actions] if isinstance(actions, dict) else [a for a in (actions or []) if isinstance(a, dict)]
         mine = [a for a in actions if str(a.get("action", "")).startswith(topic_id)]
         if mine and len(mine) < len(actions):
             shared = True

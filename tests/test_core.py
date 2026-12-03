@@ -84,3 +84,32 @@ def test_segment_offsets():
     for u in units:
         assert " ".join(text[u["start"]:u["end"]].split()) == u["text"]
     assert units[1]["section"] == "Short"
+
+
+def test_relay_backend_caches_and_records(tmp_path):
+    from eustrat_relay import RelayResult
+    from eustrat import llm as llm_mod
+
+    class FakeRelay:
+        n = 0
+
+        def complete(self, model, system, user, schema, effort):
+            FakeRelay.n += 1
+            return RelayResult(data={"ok": True}, model=model, usage={"input_tokens": 10, "output_tokens": 5},
+                               equivalent_cost_usd=0.01, duration_ms=1)
+
+        def map(self, reqs, concurrency, on_result):
+            for r in reqs:
+                on_result(r, self.complete(r.model, r.system, r.user, r.schema, r.effort))
+
+    ledger = llm_mod.CostLedger(tmp_path / "l.sqlite")
+    l = llm_mod.LLM(ledger=ledger, backend="claude-code", relay=FakeRelay())
+    schema = {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]}
+    kw = dict(purpose="t", model="claude-haiku-5-5", system="s", user="u", schema=schema, effort="low",
+              prompt_version="v")
+    assert l.json(**kw) == {"ok": True} and l.json(**kw) == {"ok": True}
+    assert FakeRelay.n == 1                                  # deuxième appel servi par le cache
+    out = llm_mod.json_batch(l, purpose="b", model="claude-haiku-5-5", effort="low", prompt_version="v",
+                             schema=schema, items=[("a", "s", "x"), ("b", "s", "y")])
+    assert out == {"a": {"ok": True}, "b": {"ok": True}}
+    assert ledger.spent_usd() == 0 and abs(ledger.equivalent_usd() - 0.03) < 1e-9

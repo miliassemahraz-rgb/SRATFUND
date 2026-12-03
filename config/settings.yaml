@@ -11,7 +11,16 @@ http:
   retries: 5
 
 llm:
-  # D6 validé : plafond 100 EUR. Le compteur travaille en USD (devise de facturation de l'API).
+  # Moteur des appels LLM (H-18) :
+  #   claude-code : via le relais eustrat-relay, sur la connexion Claude Code de l'utilisateur (sans clé d'API)
+  #   api         : API Anthropic directe (clé ANTHROPIC_API_KEY, Batch API, plafond ci-dessous)
+  backend: claude-code
+  relay:
+    concurrency: 4                 # processus Claude Code simultanés
+    timeout_seconds: 600
+    rate_limit_wait_seconds: 300   # limite d'usage atteinte : pause puis nouvel essai
+    rate_limit_max_wait_seconds: 18000
+  # D6 validé : plafond 100 EUR, appliqué aux appels facturés à l'API (moteur « api »). En USD.
   budget_cap_eur: 100
   eur_to_usd: 1.10               # taux prudent ; à mettre à jour si besoin
   models:

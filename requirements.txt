@@ -13,3 +13,4 @@ scikit-learn
 sentence-transformers>=6.3
 streamlit
 pytest
+-e ./relay

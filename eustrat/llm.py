@@ -50,13 +50,23 @@ class CostLedger:
                          input_tokens INT, output_tokens INT, cache_read INT, cache_write INT, cost_usd REAL,
                          batch INT, request_id TEXT)""")
             c.execute("CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, response TEXT, ts TEXT)")
+            cols = {r[1] for r in c.execute("PRAGMA table_info(calls)")}
+            if "backend" not in cols:     # registres antérieurs au relais Claude Code
+                c.execute("ALTER TABLE calls ADD COLUMN backend TEXT DEFAULT 'api'")
+                c.execute("ALTER TABLE calls ADD COLUMN equivalent_usd REAL")
 
     def _conn(self):
         return sqlite3.connect(self.path, timeout=60)
 
     def spent_usd(self) -> float:
+        """Dépense facturée à l'API (les appels via Claude Code ne sont pas facturés à l'API)."""
         with self._conn() as c:
             return c.execute("SELECT COALESCE(SUM(cost_usd), 0) FROM calls").fetchone()[0]
+
+    def equivalent_usd(self) -> float:
+        with self._conn() as c:
+            return c.execute("SELECT COALESCE(SUM(equivalent_usd), 0) FROM calls WHERE backend = 'claude-code'"
+                             ).fetchone()[0]
 
     def cap_usd(self) -> float:
         cfg = settings()["llm"]
@@ -68,13 +78,16 @@ class CostLedger:
             raise BudgetExceeded(f"plafond atteint : dépensé {spent:.2f} USD + estimation {estimate_usd:.2f} USD "
                                  f"> plafond {self.cap_usd():.2f} USD ({settings()['llm']['budget_cap_eur']} EUR)")
 
-    def record(self, run_id, purpose, model, usage: dict, batch=False, request_id=None):
+    def record(self, run_id, purpose, model, usage: dict, batch=False, request_id=None, backend="api",
+               equivalent_usd=None):
+        billed = cost_usd(model, usage, batch) if backend == "api" else 0.0
         with self._lock, self._conn() as c:
-            c.execute("INSERT INTO calls VALUES (?,?,?,?,?,?,?,?,?,?,?)", (
+            c.execute("INSERT INTO calls VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", (
                 datetime.now(timezone.utc).isoformat(timespec="seconds"), run_id, purpose, model,
                 usage.get("input_tokens", 0), usage.get("output_tokens", 0),
                 usage.get("cache_read_input_tokens", 0), usage.get("cache_creation_input_tokens", 0),
-                cost_usd(model, usage, batch), int(batch), request_id))
+                billed, int(batch), request_id, backend,
+                equivalent_usd if equivalent_usd is not None else cost_usd(model, usage, batch)))
 
     def cache_get(self, key):
         with self._conn() as c:
@@ -88,10 +101,12 @@ class CostLedger:
 
     def summary(self) -> str:
         with self._conn() as c:
-            rows = c.execute("""SELECT purpose, model, COUNT(*), SUM(input_tokens), SUM(output_tokens), SUM(cost_usd)
-                                FROM calls GROUP BY purpose, model""").fetchall()
-        lines = [f"{p:<28} {m:<20} appels={n:<7} entrée={i:<10} sortie={o:<9} {c:.2f} USD" for p, m, n, i, o, c in rows]
-        lines.append(f"TOTAL {self.spent_usd():.2f} USD / plafond {self.cap_usd():.2f} USD")
+            rows = c.execute("""SELECT purpose, model, backend, COUNT(*), SUM(input_tokens), SUM(output_tokens),
+                                SUM(cost_usd), SUM(equivalent_usd) FROM calls GROUP BY purpose, model, backend""").fetchall()
+        lines = [f"{p:<22} {m:<18} {b:<11} appels={n:<6} entrée={i:<10} sortie={o:<9} facturé {c:.2f} USD"
+                 f"  (équivalent API {e or 0:.2f})" for p, m, b, n, i, o, c, e in rows]
+        lines.append(f"TOTAL facturé à l'API {self.spent_usd():.2f} USD / plafond {self.cap_usd():.2f} USD")
+        lines.append(f"Via Claude Code (abonnement, non facturé à l'API) : équivalent {self.equivalent_usd():.2f} USD")
         return "\n".join(lines)
 
 
@@ -102,10 +117,39 @@ def cache_key(**parts) -> str:
 class LLM:
     """Client unique du pipeline. `client` est injectable (tests sans appel réseau)."""
 
-    def __init__(self, run=None, ledger: CostLedger | None = None, client=None):
+    def __init__(self, run=None, ledger: CostLedger | None = None, client=None, backend: str | None = None,
+                 relay=None):
         self.run = run
         self.ledger = ledger or CostLedger()
         self._client = client
+        self.backend = backend or ("api" if client is not None else settings()["llm"].get("backend", "api"))
+        self._relay = relay
+        if run is not None and hasattr(run, "record"):
+            run.record.setdefault("models", {})["backend"] = self.backend
+
+    @property
+    def relay(self):
+        """Relais Claude Code (paquet eustrat-relay) : appels sur la connexion Claude Code de l'utilisateur."""
+        if self._relay is None:
+            try:
+                from eustrat_relay import ClaudeCodeRelay
+            except ImportError as e:
+                raise RuntimeError("Relais absent : uv pip install -e ./relay --python .venv/bin/python") from e
+            rc = settings()["llm"].get("relay", {})
+            self._relay = ClaudeCodeRelay(timeout_seconds=rc.get("timeout_seconds", 600),
+                                          rate_limit_wait_seconds=rc.get("rate_limit_wait_seconds", 300),
+                                          rate_limit_max_wait_seconds=rc.get("rate_limit_max_wait_seconds", 18000))
+        return self._relay
+
+    def _relay_call(self, purpose, model, system, user, schema, effort) -> dict:
+        from eustrat_relay import RelayRefusal
+        try:
+            res = self.relay.complete(model, system, user, schema, effort)
+        except RelayRefusal as e:
+            raise LLMRefusal(f"{purpose} : refus du modèle ({e})") from e
+        self.ledger.record(getattr(self.run, "id", None), purpose, res.model, res.usage, backend="claude-code",
+                           equivalent_usd=res.equivalent_cost_usd, request_id=res.session_id)
+        return res.data
 
     @property
     def client(self):
@@ -125,6 +169,11 @@ class LLM:
         hit = self.ledger.cache_get(key)
         if hit is not None:
             return hit
+        if self.backend == "claude-code":
+            data = self._relay_call(purpose, model, system, user, schema, effort)
+            jsonschema.validate(data, schema)
+            self.ledger.cache_put(key, data)
+            return data
         # estimation majorée : ~4 caractères par jeton en entrée, sortie au maximum autorisé
         p = _price(model)
         est = ((len(system) + len(user)) / 3.5 * p["input"] + max_tokens * p["output"]) / 1e6
@@ -178,6 +227,8 @@ def json_batch(llm: "LLM", *, purpose: str, model: str, effort: str, prompt_vers
             todo.append((cid, system, user, key))
     if not todo:
         return results
+    if llm.backend == "claude-code":
+        return _relay_batch(llm, purpose, model, effort, schema, todo, results)
     p = _price(model)
     est = sum(((len(s) + len(u)) / 3.5 * p["input"] + max_tokens * 0.5 * p["output"]) / 1e6 for _, s, u, _ in todo) * 0.5
     llm.ledger.check(est)
@@ -217,4 +268,30 @@ def json_batch(llm: "LLM", *, purpose: str, model: str, effort: str, prompt_vers
                 results[cid] = e
     pending.pop(sig, None)
     pending_file.write_text(json.dumps(pending))
+    return results
+
+
+def _relay_batch(llm, purpose, model, effort, schema, todo, results) -> dict:
+    """Équivalent de la Batch API via Claude Code : requêtes en parallèle, chaque réponse mise en cache dès
+    réception (une interruption ne perd que les requêtes en cours)."""
+    from eustrat_relay import Request
+
+    keys = {cid: key for cid, _, _, key in todo}
+    conc = settings()["llm"].get("relay", {}).get("concurrency", 4)
+
+    def done(req, res):
+        if isinstance(res, Exception):
+            results[req.id] = res
+            return
+        llm.ledger.record(getattr(llm.run, "id", None), purpose, res.model, res.usage, backend="claude-code",
+                          equivalent_usd=res.equivalent_cost_usd, request_id=res.session_id)
+        try:
+            jsonschema.validate(res.data, schema)
+            llm.ledger.cache_put(keys[req.id], res.data)
+            results[req.id] = res.data
+        except jsonschema.ValidationError as e:
+            results[req.id] = e
+
+    llm.relay.map([Request(cid, model, s, u, schema, effort) for cid, s, u, _ in todo], concurrency=conc,
+                  on_result=done)
     return results

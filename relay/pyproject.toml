@@ -1,0 +1,20 @@
+[project]
+name = "eustrat-relay"
+version = "0.1.0"
+description = "Relais : les appels LLM d'eu-strat sont traités par Claude Code, sur la connexion de l'utilisateur."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+eustrat-relay = "eustrat_relay.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/eustrat_relay"]

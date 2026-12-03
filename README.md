@@ -29,3 +29,15 @@ Les étapes LLM lisent la clé dans `ANTHROPIC_API_KEY`. Chaque commande écrit 
 ```bash
 python -m pytest -q tests
 ```
+
+## Moteur LLM : Claude Code (relais)
+
+Les appels LLM passent par Claude Code, sur votre connexion (abonnement), sans clé d'API (H-18).
+
+```bash
+uv pip install -e ./relay --python .venv/bin/python
+.venv/bin/eustrat-relay check
+```
+
+Détails : `relay/README.md`. Pour revenir à l'API directe : `llm.backend: api` dans `config/settings.yaml`.
+`python -m eustrat costs` affiche la dépense facturée à l'API et l'équivalent consommé via Claude Code.

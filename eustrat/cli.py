@@ -99,6 +99,11 @@ def cmd_ingest(args):
         print(t["coverage"].to_string(index=False))
 
 
+def cmd_estimate(args):
+    from .estimate import report
+    print(report())
+
+
 def cmd_costs(args):
     from .llm import CostLedger
     print(CostLedger().summary())
@@ -126,6 +131,7 @@ def main(argv=None):
     s = sub.add_parser("ingest", help="collecter appels, projets, participants et FTS")
     s.add_argument("--refresh", action="store_true", help="tout recollecter (sinon reprise des étapes acquises)")
     s.set_defaults(func=cmd_ingest)
+    sub.add_parser("estimate", help="prévoir le coût d'API des étapes (sans appel)").set_defaults(func=cmd_estimate)
     sub.add_parser("costs", help="afficher le compteur de coûts d'API").set_defaults(func=cmd_costs)
     args = ap.parse_args(argv)
     args.func(args)

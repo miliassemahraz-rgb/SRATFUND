@@ -12,7 +12,7 @@ import unicodedata
 import pandas as pd
 
 from ..config import PROCESSED, settings
-from ..llm import LLM, LLMRefusal
+from ..llm import LLM, json_batch
 
 SYSTEM = """You analyse official policy documents of the European Commission to extract the policy priorities it declares.
 You extract only what the Commission itself states it will pursue: objectives (a target state or result), measures
@@ -91,32 +91,39 @@ def extract_commitments(run, limit_docs: int | None = None, llm: LLM | None = No
     run.record["models"]["extraction"] = {"model": model, "effort": effort}
     run.record["prompts"]["extraction"] = PROMPT_VERSION
     rows, rejected, refused = [], 0, 0
+    # toutes les requêtes d'abord, puis traitement groupé (Batch API ou relais Claude Code en parallèle)
+    items, ctx = [], {}
     for doc_id in doc_ids:
         meta = manifest.loc[doc_id]
         du = units[units.doc_id == doc_id]
         texts = dict(zip(du.unit_id, du.text))
-        for part in chunks(du, cfg["taxonomy"]["extraction_chunk_chars"]):
+        for i, part in enumerate(chunks(du, cfg["taxonomy"]["extraction_chunk_chars"])):
             passages = "\n".join(f"[{u.unit_id}] {u.text}" for u in part)
-            try:
-                out = llm.json(purpose="taxonomy-extract", model=model, effort=effort, prompt_version=PROMPT_VERSION,
-                               system=SYSTEM, user=USER.format(title=meta.title, doctype=meta.type, date=meta.date,
-                                                               doc_id=doc_id, passages=passages), schema=SCHEMA)
-            except LLMRefusal as e:
-                refused += 1
-                run.warn(str(e))
+            cid = f"{doc_id}|{i}"
+            items.append((cid, SYSTEM, USER.format(title=meta.title, doctype=meta.type, date=meta.date,
+                                                  doc_id=doc_id, passages=passages)))
+            ctx[cid] = (doc_id, texts)
+    out = json_batch(llm, purpose="taxonomy-extract", model=model, effort=effort, prompt_version=PROMPT_VERSION,
+                     schema=SCHEMA, items=items, max_tokens=8000)
+    for cid, _, _ in items:          # ordre des documents conservé : identifiants stables d'une exécution à l'autre
+        doc_id, texts = ctx[cid]
+        res = out.get(cid)
+        if not isinstance(res, dict):
+            refused += 1
+            run.warn(f"{cid} : {res}")
+            continue
+        for it in res["items"]:
+            if it["unit_id"] not in texts or not quote_ok(it["quote"], texts[it["unit_id"]]):
+                rejected += 1
                 continue
-            for it in out["items"]:
-                if it["unit_id"] not in texts or not quote_ok(it["quote"], texts[it["unit_id"]]):
-                    rejected += 1
-                    continue
-                rows.append({"doc_id": doc_id, **it, "model": model, "prompt_version": PROMPT_VERSION,
-                             "run_id": run.id})
+            rows.append({"doc_id": doc_id, **it, "model": model, "prompt_version": PROMPT_VERSION,
+                         "run_id": run.id})
     df = pd.DataFrame(rows)
     if not df.empty:
         df.insert(0, "commitment_id", [f"C{i:06d}" for i in range(1, len(df) + 1)])
     df.to_parquet(PROCESSED / "commitments.parquet", index=False)
     run.count("commitments", len(df))
     run.count("rejected_bad_quote", rejected)
-    run.count("refused_chunks", refused)
+    run.count("failed_chunks", refused)
     run.count("documents", len(doc_ids))
     return df
