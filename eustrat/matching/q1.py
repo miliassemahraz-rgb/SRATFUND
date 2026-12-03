@@ -225,13 +225,16 @@ def summarise(links: pd.DataFrame, calls: pd.DataFrame, priorities: list[dict], 
     cs["orphan"] = ~cs.topic_id.isin(set(linked.topic_id))
     pr = []
     for p in priorities:
-        l = linked[linked.priority_id == p["priority_id"]]
+        lp = linked[linked.priority_id == p["priority_id"]]
+        l = lp[lp.window == "2024-2026"]          # période étudiée ; le témoin 2023 est compté à part
+        c = lp[lp.window == "témoin 2023"]
         pr.append({"priority_id": p["priority_id"], "domain_fr": p["domain_fr"], "name_fr": p["name_fr"],
                    "first_declared": p["first_declared"],
                    "n_calls_declined": int((l.category == "décliné").sum()),
                    "n_calls_partial": int((l.category == "partiellement décliné").sum()),
-                   "n_calls_2024_2026": int((l.window == "2024-2026").sum()),
-                   "n_calls_control_2023": int((l.window == "témoin 2023").sum()),
+                   "n_calls_2024_2026": len(l),
+                   "n_calls_control_2023": len(c),
+                   "n_calls_control_2023_declined": int((c.category == "décliné").sum()),
                    "budget_weighted_eur": float(l.budget_weighted_eur.sum(skipna=True)),
                    "budget_linked_calls_eur_non_additive": float(l.budget_eur.sum(skipna=True)),
                    "covered": bool((l.category == "décliné").any())})
