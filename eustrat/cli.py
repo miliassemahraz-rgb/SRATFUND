@@ -122,6 +122,14 @@ def cmd_q1(args):
               f"{m['calls_excluded_no_text']} sans texte")
 
 
+def cmd_q1_review(args):
+    from .matching.review_q1 import build_review
+    with run("q1-review") as r:
+        res = build_review(r)
+        print(f"{res['path']} ; cas évidents {res['evident']} ; orphelins 2024-2026 {res['orphans_2024_2026']} ; "
+              f"priorités couvertes {res['covered']}")
+
+
 def cmd_update(args):
     """Mise à jour périodique : collecte incrémentale, puis Q1 si la taxonomie est validée, puis exports.
     La taxonomie n'est jamais reconstruite ici : toute évolution passe par une nouvelle validation."""
@@ -184,6 +192,7 @@ def main(argv=None):
     s = sub.add_parser("q1", help="rapprocher priorités et appels (taxonomie validée requise)")
     s.add_argument("--limit", type=int, default=None, help="essai sur N appels")
     s.set_defaults(func=cmd_q1)
+    sub.add_parser("q1-review", help="document de revue de Q1 (avec test des cas évidents)").set_defaults(func=cmd_q1_review)
     sub.add_parser("update", help="mise à jour périodique (collecte, Q1, exports)").set_defaults(func=cmd_update)
     sub.add_parser("export", help="exporter les résultats en Excel et CSV").set_defaults(func=cmd_export)
     sub.add_parser("estimate", help="prévoir le coût d'API des étapes (sans appel)").set_defaults(func=cmd_estimate)

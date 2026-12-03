@@ -217,13 +217,24 @@ def _call_sheet(topic_id: str, calls: pd.DataFrame):
     if mine.empty:
         ui.evidence_pair(None, call_side, None)
     else:
-        for l in mine.sort_values("score", ascending=False).itertuples():
-            kind = "linked" if l.category == "décliné" else ("partial" if l.category == "partiel" else "none")
-            ui.evidence_pair({"who": f"Priorité {l.priority_id}", "quote": l.priority_quote,
-                              "source": l.priority_source, "url": getattr(l, "priority_url", None)},
+        pmap = {p["priority_id"]: p for p in (data.taxonomy() or {}).get("priorities", [])}
+        man = data.table("corpus_manifest")
+        titles = dict(zip(man.doc_id, man.title)) if not man.empty else {}
+        shown = mine[mine.category != "non décliné"].sort_values("score", ascending=False)
+        if shown.empty:
+            ui.waiting("Aucune priorité déclinée par cet appel",
+                       f"{len(mine)} priorités candidates ont été évaluées ; aucune n'atteint le seuil « partiellement "
+                       "décliné ». L'appel est compté parmi les appels orphelins.")
+        for l in shown.itertuples():
+            kind = "linked" if l.category == "décliné" else "partial"
+            ui.evidence_pair({"who": f"{l.priority_id} {pmap.get(l.priority_id, {}).get('name_fr', '')}",
+                              "quote": l.priority_quote,
+                              "source": f"{titles.get(l.priority_doc, l.priority_doc)}, {l.priority_doc_date}", "url": l.priority_doc_url},
                              {**call_side, "quote": l.call_quote},
                              {"label": l.category.capitalize(), "kind": kind,
                               "why": f"score {l.score:.2f}, confiance {l.confidence:.2f}"})
+            if l.justification:
+                st.caption(l.justification)
     for name, label in [("expected_outcome", "Résultats attendus"), ("objective", "Objectif"), ("scope", "Portée")]:
         txt = getattr(r, name, "")
         if txt:
