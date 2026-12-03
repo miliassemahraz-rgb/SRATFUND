@@ -100,19 +100,7 @@ def priorities():
               "travail, discours sur l'état de l'Union, communications), puis regroupées en taxonomie.")
     tax = data.taxonomy()
     if tax:
-        status = tax.get("status")
-        if status != "validée":
-            ui.waiting("Taxonomie proposée, non validée",
-                       "Cette version attend votre validation (results/taxonomy/…/REVUE.md). Aucun rapprochement "
-                       "n'est lancé avant.")
-        for d in tax.get("domains", []):
-            st.subheader(d.get("name_fr") or d.get("name_en"), anchor=False)
-            for p in [p for p in tax["priorities"] if p.get("domain_id") == d.get("domain_id")]:
-                with st.expander(f"{p['priority_id']}  {p.get('name_fr') or p['name_en']}"):
-                    st.write(p.get("description_fr") or p.get("description_en"))
-                    for e in p.get("evidence", [])[:5]:
-                        ui.html(f'<div class="es-side"><blockquote>{e["quote"]}</blockquote>'
-                                f'<div class="src">{e.get("doc_title", "")}, {e.get("date", "")}</div></div>')
+        _taxonomy(tax)
         return
     ui.waiting("Taxonomie en cours de construction (J1)",
                "Les engagements sont en cours d'extraction des 155 textes du corpus. La taxonomie sera ensuite "
@@ -132,6 +120,41 @@ def priorities():
                  column_config={"Citation": st.column_config.TextColumn(width="large"),
                                 "Document": st.column_config.TextColumn(width="medium"),
                                 "Source": st.column_config.LinkColumn(display_text="ouvrir", width="small")})
+
+
+def _taxonomy(tax: dict):
+    from html import escape
+    c = tax.get("corpus", {})
+    if tax.get("status") != "validée":
+        ui.waiting(f"Taxonomie {tax['version']} proposée, en attente de validation",
+                   "Relire la liste ci-dessous (ou REVUE.md), puis valider avec « python -m eustrat taxonomy-validate "
+                   f"--version {tax['version']} ». Aucun rapprochement avec les appels n'est lancé avant.")
+    ui.meta([("Priorités", ui.num(len(tax["priorities"]))), ("Engagements", ui.num(c.get("commitments", 0))),
+             ("Rattachés à une priorité", ui.num(c.get("commitments_in_priorities", 0))),
+             ("Documents", ui.num(c.get("documents", 0))), ("Statut", tax.get("status", ""))])
+    pr = pd.DataFrame(tax["priorities"])
+    q = st.text_input("Rechercher une priorité", placeholder="ex. hydrogène, compétitivité, défense")
+    if q:
+        pr = pr[pr.name_fr.str.contains(q, case=False, na=False) | pr.name_en.str.contains(q, case=False, na=False)
+                | pr.description_en.str.contains(q, case=False, na=False)]
+    for (dom_id, dom), g in pr.groupby(["domain_id", "domain_fr"], sort=False):
+        st.subheader(f"{dom_id} {dom}", anchor=False)
+        for p in g.sort_values("n_commitments", ascending=False).itertuples():
+            with st.expander(f"{p.priority_id}  {p.name_fr}  ({p.n_commitments} engagements, {p.n_documents} documents)"):
+                ui.html(f'<p class="es-note">{escape(p.name_en)} : {escape(p.description_en)}<br>'
+                        f'Première mention : {escape(str(p.first_declared))}</p>')
+                for e in p.evidence[:5]:
+                    url = escape(e.get("url") or "")
+                    src = escape(f'{e.get("doc_title", "")}, {e.get("date", "")}')
+                    ui.html(f'<div class="es-side" style="margin:.5rem 0"><blockquote>{escape(e["quote"])}</blockquote>'
+                            f'<div class="src"><a href="{url}" target="_blank" rel="noopener">{src}</a></div></div>')
+    ex = tax.get("excluded_groups", [])
+    if ex:
+        with st.expander(f"Groupes d'engagements exclus de la taxonomie ({len(ex)})"):
+            st.dataframe(pd.DataFrame(ex)[["group_id", "size", "reason", "examples"]], hide_index=True,
+                         use_container_width=True,
+                         column_config={"group_id": "Groupe", "size": "Engagements", "reason": "Motif",
+                                        "examples": "Exemples"})
 
 
 # --------------------------------------------------------------------------- appels
