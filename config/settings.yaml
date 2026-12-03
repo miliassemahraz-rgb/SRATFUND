@@ -44,7 +44,7 @@ embeddings:
 verdicts:                          # D7 validé, seuils réglables
   declined: 0.70
   partial: 0.40
-  preselection_k: 10
+  preselection_k: 15        # 10 jusqu au 3/12/2026 ; élargi à la demande du commanditaire (revue J2)
 
 taxonomy:
   extraction_chunk_chars: 12000      # taille des lots de texte envoyés à l'extraction

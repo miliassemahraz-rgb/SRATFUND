@@ -106,6 +106,61 @@ def budget_envelopes(m: dict, topic_id: str) -> tuple[float | None, bool, list[d
     return (total if found else None), shared, envs
 
 
+CALL_DOC_LINK = re.compile(r'href="([^"]+\.pdf)"[^>]*>\s*Call document', re.I)
+_call_docs: dict = {}
+
+
+def call_document_text(td: dict, topic_id: str, run=None) -> tuple[dict, str | None]:
+    """H-20 : fiche sans description (Fonds pour l'innovation depuis 2024). Le texte vient du document d'appel PDF
+    lié dans la fiche : section 2 (objectifs, activités, impact attendu), bloc propre au topic quand le document en a
+    un, sinon la section entière. Renvoie ({objective, scope, expected outcome}, url du PDF)."""
+    from ..corpus.collect import pdf_to_text
+    m = CALL_DOC_LINK.search(td.get("conditions") or "")
+    if not m:
+        return {}, None
+    url = m.group(1)
+    if url not in _call_docs:
+        d = RAW / "ft" / "call_docs"
+        d.mkdir(parents=True, exist_ok=True)
+        cache = d / url.rsplit("/", 1)[1]
+        try:
+            data = cache.read_bytes() if cache.exists() else fetch(url, save_to=cache).content
+            _call_docs[url] = pdf_to_text(data)
+        except SourceError as e:
+            if run is not None:
+                run.warn(f"topic {topic_id} : document d'appel indisponible ({e})")
+            _call_docs[url] = ""
+        if run is not None and _call_docs[url]:
+            run.input(f"call_doc {cache.name}", url=url)
+    text = _call_docs[url]
+    # dernière occurrence : la première est la table des matières
+    a = ([m for m in re.finditer(r"\n\s*2\.\s+Objectives", text)] or [None])[-1]
+    if not a:
+        return {}, url
+    b = re.search(r"\n\s*3\.\s+Available budget", text[a.end():])
+    sec2 = text[a.start():a.end() + b.start() if b else a.start() + 20000]
+    # en-têtes de blocs : identifiants de topics en début de ligne suivis d'un tiret
+    heads = [(h.start(), h.group(1)) for h in re.finditer(r"(?m)^\s*(INNOVFUND-\d{4}-[A-Z0-9-]+?)\s*[–-]\s", sec2)]
+    blocks, i = [], 0
+    while i < len(heads):
+        j = i
+        while j + 1 < len(heads) and heads[j + 1][0] - heads[j][0] < 400:
+            j += 1
+        end = heads[j + 1][0] if j + 1 < len(heads) else len(sec2)
+        blocks.append(({h[1].upper() for h in heads[i:j + 1]}, sec2[heads[i][0]:end]))
+        i = j + 1
+    own = next((body for ids, body in blocks if topic_id.upper() in ids), None) or sec2
+    def part(name, stop):
+        mm = re.search(name + r"(.*?)(?=" + stop + r"|$)", own, re.S | re.I)
+        return re.sub(r"[ \t]+", " ", mm.group(1)).strip() if mm else ""
+    out = {"objective": part(r"\nObjectives?\s*\n", r"\nActivities that can be funded|\nExpected impact"),
+           "scope": part(r"\nActivities that can be funded[^\n]*\n", r"\nExpected impact"),
+           "expected outcome": part(r"\nExpected impact\s*\n", r"\nINNOVFUND-|\Z")}
+    if not any(out.values()):
+        out = {"scope": re.sub(r"[ \t]+", " ", own).strip()}
+    return out, url
+
+
 LIST_URL = "https://ec.europa.eu/info/funding-tenders/opportunities/data/referenceData/grantsTenders.json"
 DETAIL_URL = "https://ec.europa.eu/info/funding-tenders/opportunities/data/topicDetails/{id}.json"
 LIST_PROGRAMMES = {"HORIZON": "HORIZON", "DIGITAL": "DIGITAL", "LIFE2027": "LIFE", "INNOVFUND": "INNOVFUND",
@@ -176,6 +231,11 @@ def collect_calls(since: str, run=None) -> pd.DataFrame:
                 continue
         td = td.get("TopicDetails", td)
         sec = _sections(td.get("description") or "")
+        text_source = "fiche"
+        if not td.get("description"):
+            doc, doc_url = call_document_text(td, tid, run)
+            if doc:
+                sec, text_source = doc, doc_url
         budget, shared, envs = _budget_detail(td.get("budgetOverviewJSONItem"), tid)
         dl = _lit(it.get("deadlineDatesLong")) or []
         status = _lit(it.get("status")) or {}
@@ -189,7 +249,7 @@ def collect_calls(since: str, run=None) -> pd.DataFrame:
             "status": status.get("abbreviation") if isinstance(status, dict) else None,
             "budget_eur": budget, "budget_shared": shared, "budget_envelopes": json.dumps(envs),
             "keywords": _lit(it.get("keywords")) or [], "tags": _lit(it.get("tags")) or [],
-            "url": TOPIC_URL.format(id=tid.lower()),
+            "url": TOPIC_URL.format(id=tid.lower()), "text_source": text_source,
         })
     if run is not None:
         run.count("calls_detail_failures", failed)

@@ -383,7 +383,7 @@ def _priority_sheet(p: dict, q: dict | None):
                           "source": f"{titles.get(r.priority_doc, r.priority_doc)}, {r.priority_doc_date}",
                           "url": r.priority_doc_url},
                          {"who": "Texte de l'appel", "quote": r.call_quote,
-                          "source": f"{r.topic_id}, portail Funding & Tenders", "url": r.url},
+                          **_call_source(r)},
                          {"label": r.category.capitalize(), "kind": "linked" if r.category == "décliné" else "partial",
                           "why": f"score {r.score:.2f}, confiance {r.confidence:.2f}"})
     st.dataframe(l[["topic_id", "title", "programme_nom", "opening_date", "category", "score", "confidence",
@@ -511,8 +511,7 @@ def _call_sheet(topic_id: str, calls: pd.DataFrame):
     sentence = _excerpt(r.expected_outcome or r.scope or r.description or "") or (
         "La fiche de cet appel ne contient pas de texte de description : il ne peut pas être rapproché des "
         "priorités et figure parmi les exclusions (Méthode et sources).")
-    call_side = {"who": "Texte de l'appel", "quote": sentence, "source": f"{r.topic_id}, portail Funding & Tenders",
-                 "url": r.url}
+    call_side = {"who": "Texte de l'appel", "quote": sentence, **_call_source(r)}
     if mine.empty:
         ui.evidence_pair(None, call_side, None)
     else:
@@ -539,6 +538,16 @@ def _call_sheet(topic_id: str, calls: pd.DataFrame):
         if txt:
             with st.expander(label, expanded=name == "expected_outcome"):
                 ui.html(f'<div class="es-text">{_esc(txt)}</div>')
+
+
+def _call_source(r) -> dict:
+    """Source de la citation de l'appel : la fiche du portail, ou le document d'appel PDF (H-20)."""
+    src = getattr(r, "text_source", None)
+    if not src:
+        src = dict(zip(_calls().topic_id, _calls().get("text_source", pd.Series(dtype=str)))).get(r.topic_id)
+    if src and src != "fiche":
+        return {"source": f"{r.topic_id}, document d'appel (PDF)", "url": src}
+    return {"source": f"{r.topic_id}, portail Funding & Tenders", "url": r.url}
 
 
 def _esc(s: str) -> str:
