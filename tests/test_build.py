@@ -59,3 +59,21 @@ def test_build_end_to_end(tmp_path, monkeypatch):
     p.write_text(json.dumps(t))
     with pytest.raises(RuntimeError):
         freeze.current()                               # modifiée après validation : refusée
+
+
+def test_shared_envelope_counted_once():
+    import json
+    import pandas as pd
+    from eustrat.sources.ft import budget_envelopes, envelope_total
+    acts = [{"action": f"IF-{x} - Lump sum", "budgetYearMap": {"2023": "4000000000"}} for x in "ABCDE"]
+    own = [{"action": "IF-F - Grants", "budgetYearMap": {"2023": "100000000"}}]
+    m = {"budgetOverview": [json.dumps({"budgetTopicActionMap": {"1": acts, "2": own}})]}
+    b, shared, envs = budget_envelopes(m, "IF-A")
+    assert shared and b == 800_000_000
+    rows = []
+    for t in "ABCDEF":
+        b, s, e = budget_envelopes(m, f"IF-{t}")
+        rows.append({"topic_id": t, "budget_eur": b, "budget_envelopes": json.dumps(e)})
+    df = pd.DataFrame(rows)
+    assert envelope_total(df) == 4_100_000_000           # et non 5 x 4 Md€ + 0,1
+    assert envelope_total(df.iloc[:2]) == 1_600_000_000  # deux topics sur cinq : leur part

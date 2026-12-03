@@ -1,0 +1,39 @@
+# Thème du tableau de bord eu-strat.
+# Papier froid, encre bleu-noir, bleu du Journal officiel ; citations en serif, interface en sans.
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+font = "'Instrument Sans':https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap, sans-serif"
+headingFont = "'Source Serif 4':https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap, serif"
+headingFontWeights = [600, 600, 600, 600, 500, 500]
+headingFontSizes = ["2.1rem", "1.55rem", "1.2rem", "1.05rem", "1rem", "0.95rem"]
+baseFontSize = 15
+baseRadius = "4px"
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#1F3A93"
+backgroundColor = "#F6F7F9"
+secondaryBackgroundColor = "#ECEEF2"
+textColor = "#1B2333"
+linkColor = "#1F3A93"
+borderColor = "#D5D9E2"
+dataframeBorderColor = "#E1E4EB"
+chartSequentialColors = ["#E3E8F6", "#C9D3EF", "#A9B9E5", "#8199D9", "#5E7CCB", "#4A68C0", "#3753AA", "#1F3A93", "#172C70", "#101F52"]
+
+[theme.dark]
+primaryColor = "#8FA6E8"
+backgroundColor = "#12161F"
+secondaryBackgroundColor = "#1A202B"
+textColor = "#E6E9EF"
+linkColor = "#A9BBEE"
+borderColor = "#2C3445"
+dataframeBorderColor = "#262D3B"
+chartSequentialColors = ["#1A2340", "#1F2D55", "#26386B", "#2E4582", "#3A5399", "#4C66B0", "#6680C4", "#8399D3", "#A3B4E1", "#C4D0EE"]
+
+[client]
+toolbarMode = "minimal"

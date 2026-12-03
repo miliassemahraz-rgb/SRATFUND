@@ -41,3 +41,13 @@ uv pip install -e ./relay --python .venv/bin/python
 
 Détails : `relay/README.md`. Pour revenir à l'API directe : `llm.backend: api` dans `config/settings.yaml`.
 `python -m eustrat costs` affiche la dépense facturée à l'API et l'équivalent consommé via Claude Code.
+
+## Tableau de bord (maquette J4)
+
+```bash
+.venv/bin/streamlit run eustrat/app/main.py
+```
+
+Pages : vue d'ensemble, priorités, appels (fiche d'un appel : `?appel=ID`), entreprises, méthode et sources.
+Les zones qui dépendent de J2 et J3 sont affichées « en attente » : aucun lien n'est inventé.
+Thème : `.streamlit/config.toml` (clair et sombre).

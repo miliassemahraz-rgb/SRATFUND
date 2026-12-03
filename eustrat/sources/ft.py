@@ -59,29 +59,51 @@ def _sections(html: str) -> dict:
 
 
 def _budget(m: dict, topic_id: str) -> tuple[float | None, bool]:
-    """Budget indicatif du topic (somme des années). Renvoie aussi un drapeau « budget partagé entre topics »."""
+    """Budget indicatif du topic et drapeau « enveloppe partagée » (voir budget_envelopes)."""
+    b, shared, _ = budget_envelopes(m, topic_id)
+    return b, shared
+
+
+def budget_envelopes(m: dict, topic_id: str) -> tuple[float | None, bool, list[dict]]:
+    """Lecture du budget d'un topic dans `budgetTopicActionMap` (clé = ligne budgétaire).
+
+    Quand plusieurs topics d'une même ligne portent le même montant, ce montant est une enveloppe commune
+    (ex. Fonds pour l'innovation 2023 : 4 Md€ pour cinq topics), pas un budget par topic. Dans ce cas :
+    - budget du topic = part égale de l'enveloppe (estimation, H-19), drapeau `shared` ;
+    - l'enveloppe est renvoyée avec son identifiant pour que les totaux la comptent une seule fois.
+    """
     raw = _first(m, "budgetOverview")
     if not raw:
-        return None, False
+        return None, False, []
     try:
         bo = json.loads(raw)
     except json.JSONDecodeError:
-        return None, False
-    total, shared, found = 0.0, False, False
-    for actions in (bo.get("budgetTopicActionMap") or {}).values():
-        # les fiches détaillées donnent tantôt une liste d'actions, tantôt une action seule
+        return None, False, []
+    total, shared, found, envs = 0.0, False, False, []
+    for key, actions in (bo.get("budgetTopicActionMap") or {}).items():
+        # les fiches donnent tantôt une liste d'actions, tantôt une action seule
         actions = [actions] if isinstance(actions, dict) else [a for a in (actions or []) if isinstance(a, dict)]
-        mine = [a for a in actions if str(a.get("action", "")).startswith(topic_id)]
-        if mine and len(mine) < len(actions):
-            shared = True
-        for a in mine:
-            for v in (a.get("budgetYearMap") or {}).values():
-                try:
-                    total += float(v)
-                    found = True
-                except (TypeError, ValueError):
-                    pass
-    return (total if found else None), shared
+        tid = lambda a: str(a.get("action", "")).split(" - ")[0].strip().upper()
+        mine = [a for a in actions if tid(a) == topic_id.upper()]
+        if not mine:
+            continue
+        topics = {tid(a) for a in actions}
+        maps = {json.dumps(a.get("budgetYearMap") or {}, sort_keys=True) for a in actions}
+        common = len(topics) > 1 and len(maps) == 1
+        for year, v in (mine[0].get("budgetYearMap") or {}).items():
+            try:
+                amount = float(v)
+            except (TypeError, ValueError):
+                continue
+            found = True
+            if common:
+                shared = True
+                total += amount / len(topics)
+                envs.append({"envelope": f"{key}:{year}", "amount": amount, "topics": len(topics)})
+            else:
+                total += amount
+                envs.append({"envelope": f"{key}:{year}:{topic_id.upper()}", "amount": amount, "topics": 1})
+    return (total if found else None), shared, envs
 
 
 LIST_URL = "https://ec.europa.eu/info/funding-tenders/opportunities/data/referenceData/grantsTenders.json"
@@ -110,10 +132,10 @@ def _programme(item) -> str | None:
     return prog
 
 
-def _budget_detail(bo: dict | None, topic_id: str) -> tuple[float | None, bool]:
+def _budget_detail(bo: dict | None, topic_id: str) -> tuple[float | None, bool, list[dict]]:
     if not bo:
-        return None, False
-    return _budget({"budgetOverview": [json.dumps(bo)]}, topic_id)
+        return None, False, []
+    return budget_envelopes({"budgetOverview": [json.dumps(bo)]}, topic_id)
 
 
 def collect_calls(since: str, run=None) -> pd.DataFrame:
@@ -154,7 +176,7 @@ def collect_calls(since: str, run=None) -> pd.DataFrame:
                 continue
         td = td.get("TopicDetails", td)
         sec = _sections(td.get("description") or "")
-        budget, shared = _budget_detail(td.get("budgetOverviewJSONItem"), tid)
+        budget, shared, envs = _budget_detail(td.get("budgetOverviewJSONItem"), tid)
         dl = _lit(it.get("deadlineDatesLong")) or []
         status = _lit(it.get("status")) or {}
         rows.append({
@@ -165,7 +187,7 @@ def collect_calls(since: str, run=None) -> pd.DataFrame:
             "opening_date": start,
             "deadline_date": datetime.fromtimestamp(int(dl[0]) / 1000, timezone.utc).date().isoformat() if dl else "",
             "status": status.get("abbreviation") if isinstance(status, dict) else None,
-            "budget_eur": budget, "budget_shared": shared,
+            "budget_eur": budget, "budget_shared": shared, "budget_envelopes": json.dumps(envs),
             "keywords": _lit(it.get("keywords")) or [], "tags": _lit(it.get("tags")) or [],
             "url": TOPIC_URL.format(id=tid.lower()),
         })
@@ -214,3 +236,17 @@ def collect_projects() -> tuple[pd.DataFrame, pd.DataFrame]:
                 })
     _projects_memo["r"] = (pd.DataFrame(projects).drop_duplicates("project_id"), pd.DataFrame(parts))
     return _projects_memo["r"]
+
+
+def envelope_total(calls: pd.DataFrame) -> float:
+    """Budget total d'un ensemble d'appels : chaque enveloppe commune n'est comptée qu'une fois (H-19).
+    Une enveloppe partagée avec des topics hors de l'ensemble est comptée pour la part de ces topics présents."""
+    if calls.empty or "budget_envelopes" not in calls:
+        return float(calls.get("budget_eur", pd.Series(dtype=float)).sum())
+    rows = [e for v in calls.budget_envelopes.dropna() for e in json.loads(v)]
+    if not rows:
+        return 0.0
+    e = pd.DataFrame(rows)
+    present = e.groupby("envelope").size()            # topics de l'ensemble qui partagent l'enveloppe
+    first = e.drop_duplicates("envelope").set_index("envelope")
+    return float((first.amount * (present / first.topics).clip(upper=1)).sum())
