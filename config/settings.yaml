@@ -17,7 +17,7 @@ llm:
   backend: claude-code
   relay:
     concurrency: 4                 # processus Claude Code simultanés
-    timeout_seconds: 600
+    timeout_seconds: 1800           # la construction de la taxonomie (Opus, effort élevé) peut être longue
     rate_limit_wait_seconds: 300   # limite d'usage atteinte : pause puis nouvel essai
     rate_limit_max_wait_seconds: 18000
   # D6 validé : plafond 100 EUR, appliqué aux appels facturés à l'API (moteur « api »). En USD.
