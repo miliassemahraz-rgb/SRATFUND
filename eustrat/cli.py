@@ -67,6 +67,38 @@ def cmd_taxonomy_validate(args):
         print(f"taxonomie {tax['version']} validée et figée (empreinte {tax['sha256'][:16]})")
 
 
+def cmd_ingest(args):
+    import pandas as pd
+    from . import dataset
+    from .config import PROCESSED
+    from .sources import cordis, fts, ft
+    p = settings()["period"]
+    stage = PROCESSED / "stage"
+    stage.mkdir(parents=True, exist_ok=True)
+
+    def cached(name, fn):
+        """Étapes intermédiaires conservées : une reprise après échec ne recollecte pas ce qui est acquis."""
+        f = stage / f"{name}.parquet"
+        if f.exists() and not args.refresh:
+            return pd.read_parquet(f)
+        df = fn()
+        df.to_parquet(f, index=False)
+        return df
+
+    with run("ingest") as r:
+        calls = cached("calls", lambda: ft.collect_calls(since=p["control_group_calls_from"], run=r))
+        r.count("calls", len(calls))
+        ftp = cached("ft_projects", lambda: ft.collect_projects()[0])
+        ftparts = cached("ft_participants", lambda: ft.collect_projects()[1])
+        cp = cached("cordis_projects", lambda: cordis.collect(r)[0])
+        cparts = cached("cordis_participants", lambda: cordis.collect(r)[1])
+        f = cached("fts", lambda: fts.collect([2024, 2025, 2026], r))
+        projects = pd.concat([cp, ftp], ignore_index=True)
+        parts = pd.concat([cparts, ftparts], ignore_index=True)
+        t = dataset.build(calls, projects, parts, f, r)
+        print(t["coverage"].to_string(index=False))
+
+
 def cmd_costs(args):
     from .llm import CostLedger
     print(CostLedger().summary())
@@ -91,6 +123,9 @@ def main(argv=None):
     s = sub.add_parser("taxonomy-validate", help="valider et figer une taxonomie (décision du commanditaire)")
     s.add_argument("--version", default="v1")
     s.set_defaults(func=cmd_taxonomy_validate)
+    s = sub.add_parser("ingest", help="collecter appels, projets, participants et FTS")
+    s.add_argument("--refresh", action="store_true", help="tout recollecter (sinon reprise des étapes acquises)")
+    s.set_defaults(func=cmd_ingest)
     sub.add_parser("costs", help="afficher le compteur de coûts d'API").set_defaults(func=cmd_costs)
     args = ap.parse_args(argv)
     args.func(args)

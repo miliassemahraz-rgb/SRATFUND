@@ -148,3 +148,73 @@ class LLM:
         jsonschema.validate(data, schema)
         self.ledger.cache_put(key, data)
         return data
+
+
+def _parse(msg, schema) -> dict:
+    if msg.stop_reason == "refusal":
+        raise LLMRefusal(f"refus du modèle ({getattr(msg, 'stop_details', None)})")
+    if msg.stop_reason == "max_tokens":
+        raise RuntimeError("réponse tronquée (max_tokens)")
+    data = json.loads(next(b.text for b in msg.content if b.type == "text"))
+    jsonschema.validate(data, schema)
+    return data
+
+
+def json_batch(llm: "LLM", *, purpose: str, model: str, effort: str, prompt_version: str, schema: dict,
+               items: list[tuple[str, str, str]], max_tokens: int = 4000, poll_seconds: int = 60) -> dict:
+    """Traitement par lots (Batch API, -50 %). items : (custom_id, system, user).
+    Renvoie {custom_id: dict | Exception}. Les réponses déjà en cache ne sont pas renvoyées à l'API.
+    L'identifiant du lot est conservé : une exécution interrompue reprend le même lot au lieu d'en payer un autre."""
+    import time
+
+    results, todo = {}, []
+    for cid, system, user in items:
+        key = cache_key(model=model, system=system, user=user, schema=schema, effort=effort,
+                        prompt_version=prompt_version)
+        hit = llm.ledger.cache_get(key)
+        if hit is not None:
+            results[cid] = hit
+        else:
+            todo.append((cid, system, user, key))
+    if not todo:
+        return results
+    p = _price(model)
+    est = sum(((len(s) + len(u)) / 3.5 * p["input"] + max_tokens * 0.5 * p["output"]) / 1e6 for _, s, u, _ in todo) * 0.5
+    llm.ledger.check(est)
+
+    pending_file = CACHE / "pending_batches.json"
+    pending = json.loads(pending_file.read_text()) if pending_file.exists() else {}
+    sig = cache_key(purpose=purpose, keys=sorted(k for *_, k in todo))
+    batch_ids = pending.get(sig)
+    by_cid = {cid: (key, len(s) + len(u)) for cid, s, u, key in todo}
+    if not batch_ids:
+        batch_ids = []
+        for i in range(0, len(todo), 10000):     # lots de 10 000 requêtes au plus
+            reqs = [{"custom_id": cid, "params": {
+                "model": model, "max_tokens": max_tokens, "system": system,
+                "messages": [{"role": "user", "content": user}],
+                "output_config": {"effort": effort, "format": {"type": "json_schema", "schema": schema}}}}
+                for cid, system, user, _ in todo[i:i + 10000]]
+            batch_ids.append(llm.client.messages.batches.create(requests=reqs).id)
+        pending[sig] = batch_ids
+        pending_file.write_text(json.dumps(pending))
+    for bid in batch_ids:
+        while llm.client.messages.batches.retrieve(bid).processing_status != "ended":
+            time.sleep(poll_seconds)
+        for r in llm.client.messages.batches.results(bid):
+            cid = r.custom_id
+            if r.result.type != "succeeded":
+                results[cid] = RuntimeError(f"lot {bid} : {r.result.type}")
+                continue
+            msg = r.result.message
+            usage = msg.usage.to_dict() if hasattr(msg.usage, "to_dict") else dict(msg.usage)
+            llm.ledger.record(getattr(llm.run, "id", None), purpose, model, usage, batch=True)
+            try:
+                data = _parse(msg, schema)
+                llm.ledger.cache_put(by_cid[cid][0], data)
+                results[cid] = data
+            except Exception as e:      # refus, troncature ou schéma invalide : l'élément est exclu et compté
+                results[cid] = e
+    pending.pop(sig, None)
+    pending_file.write_text(json.dumps(pending))
+    return results

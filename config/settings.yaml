@@ -8,7 +8,7 @@ http:
   user_agent: "eu-strat-research/0.1 (open data reuse; non-commercial)"
   min_interval_seconds: 1.0      # au plus une requête par seconde et par hôte
   timeout_seconds: 120
-  retries: 3
+  retries: 5
 
 llm:
   # D6 validé : plafond 100 EUR. Le compteur travaille en USD (devise de facturation de l'API).
