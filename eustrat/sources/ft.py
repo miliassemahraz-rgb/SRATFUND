@@ -201,15 +201,60 @@ def collect_calls(since: str, run=None) -> pd.DataFrame:
 
 
 _projects_memo: dict = {}
+PROJECT_PAGE = 20          # pages courtes : l'API renvoie des 504 sur les pages lourdes (participants inclus)
+PROJECT_RETRIES = 4       # ~7 min d attente cumulée par page avant de déclarer la source indisponible
 
 
-def collect_projects() -> tuple[pd.DataFrame, pd.DataFrame]:
+def _search_cached(abbr: str, run=None) -> list[dict]:
+    """Recherche paginée des projets d'un programme, chaque page mise en cache sur disque.
+    Une interruption (504, coupure) ne fait perdre que la page en cours : la reprise relit les pages acquises."""
+    import time
+    d = RAW / "ft" / "projects" / abbr
+    d.mkdir(parents=True, exist_ok=True)
+    query = json.dumps({"bool": {"must": [{"terms": {"programAbbreviation": [abbr]}}]}})
+    out, page, total = [], 1, None
+    while True:
+        f = d / f"p{page:04d}.json"
+        if f.exists():
+            body = json.loads(f.read_text(encoding="utf-8"))
+        else:
+            body = None
+            for attempt in range(PROJECT_RETRIES):
+                try:
+                    files = {"query": (None, query, "application/json"),
+                             "languages": (None, '["en"]', "application/json")}
+                    r = fetch(API, method="POST", files=files, params={
+                        "apiKey": "SEDIA_NONH2020_PROD", "text": "***", "pageSize": PROJECT_PAGE, "pageNumber": page})
+                    body = json.loads(r.content)
+                    break
+                except (SourceError, json.JSONDecodeError) as e:
+                    wait = min(600, 30 * 2 ** attempt)
+                    if run is not None:
+                        run.warn(f"projets {abbr} page {page} : {e} ; nouvel essai dans {wait} s")
+                    time.sleep(wait)
+            if body is None:
+                raise SourceError(f"projets {abbr} : page {page} indisponible après {PROJECT_RETRIES} essais (reprise possible)")
+            f.write_text(json.dumps(body), encoding="utf-8")
+        res = body.get("results", [])
+        total = body.get("totalResults", total or 0)
+        out += res
+        if not res or page * PROJECT_PAGE >= total:
+            break
+        page += 1
+    ids = {_first(x["metadata"], "projectId") for x in out}
+    if run is not None:
+        run.count(f"projets_{abbr}", {"annoncés": total, "reçus": len(out), "distincts": len(ids)})
+        if total and len(ids) < total:
+            run.warn(f"projets {abbr} : {len(ids)} distincts pour {total} annoncés (pagination instable)")
+    return out
+
+
+def collect_projects(run=None) -> tuple[pd.DataFrame, pd.DataFrame]:
     if "r" in _projects_memo:
         return _projects_memo["r"]
     projects, parts = [], []
     for prog, abbr in PROJECT_PROGRAMMES.items():
-        res = search({"bool": {"must": [{"terms": {"programAbbreviation": [abbr]}}]}}, api_key="SEDIA_NONH2020_PROD")
-        (RAW / "ft" / f"projects_{prog}.json").write_text(json.dumps(res), encoding="utf-8")
+        res = _search_cached(abbr, run)
         for x in res:
             m = x["metadata"]
             pid = _first(m, "projectId")
@@ -234,7 +279,8 @@ def collect_projects() -> tuple[pd.DataFrame, pd.DataFrame]:
                     "role": p.get("role"), "eu_contribution_eur": pd.to_numeric(p.get("eucontribution"), errors="coerce"),
                     "status": p.get("status"), "source": "F&T",
                 })
-    _projects_memo["r"] = (pd.DataFrame(projects).drop_duplicates("project_id"), pd.DataFrame(parts))
+    parts_df = pd.DataFrame(parts).drop_duplicates(["project_id", "pic", "role"]) if parts else pd.DataFrame()
+    _projects_memo["r"] = (pd.DataFrame(projects).drop_duplicates("project_id"), parts_df)
     return _projects_memo["r"]
 
 

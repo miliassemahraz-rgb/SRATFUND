@@ -71,6 +71,7 @@ def cmd_ingest(args):
     import pandas as pd
     from . import dataset
     from .config import PROCESSED
+    from .http import SourceError
     from .sources import cordis, fts, ft
     p = settings()["period"]
     stage = PROCESSED / "stage"
@@ -88,8 +89,14 @@ def cmd_ingest(args):
     with run("ingest") as r:
         calls = cached("calls", lambda: ft.collect_calls(since=p["control_group_calls_from"], run=r))
         r.count("calls", len(calls))
-        ftp = cached("ft_projects", lambda: ft.collect_projects()[0])
-        ftparts = cached("ft_participants", lambda: ft.collect_projects()[1])
+        try:
+            ftp = cached("ft_projects", lambda: ft.collect_projects(r)[0])
+            ftparts = cached("ft_participants", lambda: ft.collect_projects(r)[1])
+        except SourceError as e:
+            # source indisponible : on continue sans elle, l'absence est tracée et la prochaine exécution reprend
+            r.warn(f"projets hors Horizon Europe non collectés : {e}")
+            r.count("ft_projects_missing", True)
+            ftp, ftparts = pd.DataFrame(), pd.DataFrame()
         cp = cached("cordis_projects", lambda: cordis.collect(r)[0])
         cparts = cached("cordis_participants", lambda: cordis.collect(r)[1])
         f = cached("fts", lambda: fts.collect([2024, 2025, 2026], r))

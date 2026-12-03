@@ -29,7 +29,12 @@ def build(calls: pd.DataFrame, projects: pd.DataFrame, parts: pd.DataFrame, fts:
          "description absente ou trop courte (< 200 caractères) : non classables")
     calls["has_text"] = calls.description.str.len() > 200
 
-    # Projets signés dans la période
+    # Projets signés dans la période ; programmes sans aucun projet collecté signalés explicitement
+    for prog in ["HORIZON", "DIGITAL", "LIFE", "INNOVFUND", "EDF"]:
+        if projects.empty or not (projects.programme == prog).any():
+            cov.append({"étape": f"projets {prog}", "total": 0, "retenus": 0, "exclus": 0,
+                        "raison de l'exclusion": "aucun projet collecté : source indisponible lors de la collecte "
+                                                 "(voir le journal d'exécution) ; Q2 incomplet pour ce programme"})
     projects = projects.copy()
     projects["signature_date"] = projects.signature_date.fillna("").str[:10]
     in_p = projects.signature_date.between(start, end)
