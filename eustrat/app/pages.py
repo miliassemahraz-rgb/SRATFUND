@@ -675,6 +675,12 @@ def companies():
                    "La collecte (CORDIS, Funding & Tenders, FTS) est en cours. Les entreprises apparaîtront ici à "
                    "la fin de « python -m eustrat ingest ».")
         return
+    from ..matching.persons import mask
+    comp = mask(comp)
+    q2c = data.q2()
+    if not q2c.empty:
+        comp = comp.merge(q2c[["pic", "share_activity_aligned", "share_concordant", "profile"]].assign(
+            pic=q2c.pic.astype(comp.pic.dtype)), on="pic", how="left")
     c1, c2 = st.columns([1, 2])
     countries = c1.multiselect("Pays", sorted(comp.country.dropna().unique()), placeholder="UE-27")
     q = c2.text_input("Rechercher une entreprise", placeholder="nom ou PIC")
@@ -683,15 +689,29 @@ def companies():
         v = v[v.country.isin(countries)]
     if q:
         v = v[v.name.str.contains(q, case=False, na=False) | v.pic.astype(str).str.contains(q)]
-    st.caption(f"{ui.num(len(v))} entreprises, {ui.eur(v.eu_contribution_eur.sum())} de contribution de l'UE")
+    st.caption(f"{ui.num(len(v))} entreprises, {ui.eur(v.eu_contribution_eur.sum())} de contribution de l'UE. "
+               "Les entrepreneurs individuels enregistrés sous leur propre nom apparaissent sous leur PIC.")
+    meta = data.q2_meta()
+    if not q2c.empty and not (data.q2_dir() / "VALIDATED").exists():
+        st.info(("Essai sur un échantillon de projets : colonnes de priorités partielles. " if meta.get("sample")
+                 else "") + "Rattachement aux priorités provisoire, en attente de validation (J3).", icon=":material/info:")
     st.dataframe(v.sort_values("eu_contribution_eur", ascending=False), hide_index=True, use_container_width=True,
                  column_config={"pic": "PIC", "name": st.column_config.TextColumn("Entreprise", width="large"),
                                 "country": "Pays", "sme": st.column_config.CheckboxColumn("PME"),
                                 "n_projects": "Projets",
                                 "eu_contribution_eur": st.column_config.NumberColumn("Contribution UE (€)",
-                                                                                     format="localized")})
-    ui.waiting("Priorités financées par entreprise en attente (J3)",
-               "Le rattachement de chaque projet aux priorités de la Commission sera calculé après J2.")
+                                                                                     format="localized"),
+                                "share_activity_aligned": st.column_config.ProgressColumn(
+                                    "Activité alignée", help="Part de la contribution UE dont les projets servent au "
+                                    "moins une priorité, d'après leur description", min_value=0, max_value=1,
+                                    format="percent"),
+                                "share_concordant": st.column_config.ProgressColumn(
+                                    "Concordante", help="Part où l'activité sert une priorité de l'appel d'origine",
+                                    min_value=0, max_value=1, format="percent"),
+                                "profile": "Profil"})
+    if q2c.empty:
+        ui.waiting("Priorités financées par entreprise en cours de calcul (J3)",
+                   "Chaque projet est rattaché aux priorités d'après sa description, puis comparé à son appel.")
 
 
 # --------------------------------------------------------------------------- méthode

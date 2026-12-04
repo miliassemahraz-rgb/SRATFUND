@@ -106,6 +106,31 @@ def q1_meta() -> dict:
     return json.loads(f.read_text(encoding="utf-8")) if f and f.exists() else {}
 
 
+def q2_dir() -> Path | None:
+    tax = taxonomy()
+    d = RESULTS / "q2" / tax["version"] if tax else None
+    return d if d and (d / "companies_summary.parquet").exists() else None
+
+
+def q2(name: str = "companies_summary") -> pd.DataFrame:
+    """activity_links, projects_summary, companies_summary ou company_priorities ; vide avant Q2."""
+    d = q2_dir()
+    if not d or not (d / f"{name}.parquet").exists():
+        return pd.DataFrame()
+    return _q2(name, (d / f"{name}.parquet").stat().st_mtime)
+
+
+@st.cache_data(show_spinner=False)
+def _q2(name: str, _mtime: float) -> pd.DataFrame:
+    return pd.read_parquet(q2_dir() / f"{name}.parquet")
+
+
+def q2_meta() -> dict:
+    d = q2_dir()
+    f = d / "meta.json" if d else None
+    return json.loads(f.read_text(encoding="utf-8")) if f and f.exists() else {}
+
+
 def milestones() -> list[dict]:
     """État d'avancement J0 à J5, déduit des fichiers produits (aucune saisie manuelle)."""
     tax = taxonomy()
@@ -118,7 +143,10 @@ def milestones() -> list[dict]:
         {"code": "J2", "name": "Priorités et appels (Q1)",
          "state": ("fait" if (q1_dir() / "VALIDATED").exists() else "à valider") if q1
          else ("en cours" if tax_ok else "en attente")},
-        {"code": "J3", "name": "Priorités et entreprises (Q2)", "state": "en attente"},
+        {"code": "J3", "name": "Priorités et entreprises (Q2)",
+         "state": ("fait" if (q2_dir() / "VALIDATED").exists() else
+                   ("en cours" if q2_meta().get("sample") else "à valider")) if q2_dir()
+         else ("en cours" if q1 and (q1_dir() / "VALIDATED").exists() else "en attente")},
         {"code": "J4", "name": "Tableau de bord, rapport, exports", "state": "maquette"},
         {"code": "J5", "name": "Mise à jour mensuelle", "state": "en attente"},
     ]

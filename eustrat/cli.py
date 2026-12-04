@@ -130,6 +130,31 @@ def cmd_q1_review(args):
               f"priorités couvertes {res['covered']}")
 
 
+def cmd_q2(args):
+    from .matching.q2 import run_q2
+    with run("q2") as r:
+        res = run_q2(r, limit=getattr(args, "limit", None))  # exige Q1 validé (J2)
+        m = res["meta"]
+        print(f"Q2 : {m['projects_analysed']} projets analysés, {m['projects_failed']} en échec, "
+              f"{m['projects_excluded_no_text']} sans description")
+        print(res["projects_summary"].status.value_counts().to_string())
+
+
+def cmd_q2_review(args):
+    from .matching.review_q2 import build_review
+    with run("q2-review") as r:
+        res = build_review(r)
+        print(f"{res['path']} ; {res['projects']} projets ; {res['companies']} entreprises ; {res['statuses']}")
+
+
+def cmd_persons(args):
+    from .matching.persons import detect
+    with run("persons") as r:
+        d = detect(r)
+        print(f"{len(d)} entreprises ; {int(d.natural_person.sum())} au nom d'une personne ; "
+              f"{int((~d.checked).sum())} non vérifiées")
+
+
 def cmd_update(args):
     """Mise à jour périodique : collecte incrémentale, puis Q1 si la taxonomie est validée, puis exports.
     La taxonomie n'est jamais reconstruite ici : toute évolution passe par une nouvelle validation."""
@@ -193,6 +218,12 @@ def main(argv=None):
     s.add_argument("--limit", type=int, default=None, help="essai sur N appels")
     s.set_defaults(func=cmd_q1)
     sub.add_parser("q1-review", help="document de revue de Q1 (avec test des cas évidents)").set_defaults(func=cmd_q1_review)
+    s = sub.add_parser("q2", help="rapprocher priorités et entreprises financées (Q1 validé requis)")
+    s.add_argument("--limit", type=int, default=None, help="essai sur N projets")
+    s.set_defaults(func=cmd_q2)
+    sub.add_parser("q2-review", help="document de revue de Q2 (J3)").set_defaults(func=cmd_q2_review)
+    sub.add_parser("persons", help="repérer les entreprises individuelles au nom d'une personne (H-22)").set_defaults(
+        func=cmd_persons)
     sub.add_parser("update", help="mise à jour périodique (collecte, Q1, exports)").set_defaults(func=cmd_update)
     sub.add_parser("export", help="exporter les résultats en Excel et CSV").set_defaults(func=cmd_export)
     sub.add_parser("estimate", help="prévoir le coût d'API des étapes (sans appel)").set_defaults(func=cmd_estimate)

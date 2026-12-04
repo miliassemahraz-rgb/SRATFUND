@@ -49,7 +49,11 @@ def _load(name: str) -> pd.DataFrame:
         tax = taxonomy()
         return pd.DataFrame(tax["priorities"]).assign(statut=tax["status"]) if tax else pd.DataFrame()
     p = PROCESSED / f"{name}.parquet"
-    return pd.read_parquet(p) if p.exists() else pd.DataFrame()
+    df = pd.read_parquet(p) if p.exists() else pd.DataFrame()
+    if "pic" in df.columns and "name" in df.columns:   # H-22 : pas de nom de personne physique
+        from .matching.persons import mask
+        df = mask(df)
+    return df
 
 
 def _frame(src: pd.DataFrame, cols: dict | None) -> pd.DataFrame:
