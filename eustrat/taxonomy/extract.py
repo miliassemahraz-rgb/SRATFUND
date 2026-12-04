@@ -81,12 +81,15 @@ def chunks(units: pd.DataFrame, max_chars: int):
         yield buf
 
 
-def extract_commitments(run, limit_docs: int | None = None, llm: LLM | None = None) -> pd.DataFrame:
+def extract_commitments(run, limit_docs: int | None = None, llm: LLM | None = None,
+                        units_path=PROCESSED / "corpus_units.parquet",
+                        manifest_path=PROCESSED / "corpus_manifest.parquet",
+                        out_path=PROCESSED / "commitments.parquet") -> pd.DataFrame:
     cfg = settings()
     llm = llm or LLM(run)
     model, effort = cfg["llm"]["models"]["extraction"], cfg["llm"]["effort"]["extraction"]
-    units = pd.read_parquet(PROCESSED / "corpus_units.parquet")
-    manifest = pd.read_parquet(PROCESSED / "corpus_manifest.parquet").set_index("doc_id")
+    units = pd.read_parquet(units_path)
+    manifest = pd.read_parquet(manifest_path).set_index("doc_id")
     doc_ids = list(units.doc_id.unique())[:limit_docs] if limit_docs else list(units.doc_id.unique())
     run.record["models"]["extraction"] = {"model": model, "effort": effort}
     run.record["prompts"]["extraction"] = PROMPT_VERSION
@@ -121,7 +124,7 @@ def extract_commitments(run, limit_docs: int | None = None, llm: LLM | None = No
     df = pd.DataFrame(rows)
     if not df.empty:
         df.insert(0, "commitment_id", [f"C{i:06d}" for i in range(1, len(df) + 1)])
-    df.to_parquet(PROCESSED / "commitments.parquet", index=False)
+    df.to_parquet(out_path, index=False)
     run.count("commitments", len(df))
     run.count("rejected_bad_quote", rejected)
     run.count("failed_chunks", refused)

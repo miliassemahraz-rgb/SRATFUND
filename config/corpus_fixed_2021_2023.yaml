@@ -1,0 +1,28 @@
+# Historique J6 (H-27) : documents 2021-2023 hors communications CELLAR, même logique que corpus_fixed.yaml.
+# Les communications sont listées dans config/corpus_candidates_2021_2023.csv (même règle d'inclusion que D2).
+documents:
+  - doc_id: 52021DC0645
+    type: programme_de_travail
+    title: "Commission work programme 2022 Making Europe stronger together"
+    date: "2021-10-19"
+    source: cellar
+    celex: 52021DC0645
+  - doc_id: 52022DC0548
+    type: programme_de_travail
+    title: "Commission work programme 2023 A Union standing firm and united"
+    date: "2022-10-18"
+    source: cellar
+    celex: 52022DC0548
+  - doc_id: PG-2019-2024
+    type: orientations_politiques
+    title: "A Union that strives for more. Political guidelines for the next European Commission 2019-2024"
+    date: "2019-07-16"
+    source: pdf
+    url: "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf"
+    note: "hôte commission.europa.eu parfois en 429 : en cas de refus, document noté en échec, sans contournement"
+
+speeches:
+  title_pattern: "State of the Union Address"
+  search_text: "State of the Union Address by President von der Leyen"
+
+mission_letters: []

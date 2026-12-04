@@ -117,10 +117,12 @@ def fetch_speech(ref: str) -> tuple[str, dict]:
         ref=ref.lower().replace("/", "_"))}
 
 
-def collect(start: str, end: str, run) -> pd.DataFrame:
+def collect(start: str, end: str, run, candidates_csv: Path = CONFIG_DIR / "corpus_candidates.csv",
+            fixed_yaml: Path = CONFIG_DIR / "corpus_fixed.yaml",
+            manifest_path: Path = PROCESSED / "corpus_manifest.parquet") -> pd.DataFrame:
     TEXT_DIR.mkdir(parents=True, exist_ok=True)
-    fixed = yaml.safe_load((CONFIG_DIR / "corpus_fixed.yaml").read_text(encoding="utf-8"))
-    cand = pd.read_csv(CONFIG_DIR / "corpus_candidates.csv", dtype=str)
+    fixed = yaml.safe_load(Path(fixed_yaml).read_text(encoding="utf-8"))
+    cand = pd.read_csv(candidates_csv, dtype=str)
     docs = []
     for d in fixed["documents"]:
         docs.append({**d})
@@ -157,5 +159,5 @@ def collect(start: str, end: str, run) -> pd.DataFrame:
             rows.append({**{k: d.get(k) for k in ("doc_id", "type", "title", "date")}, "url": d.get("url"),
                          "status": f"échec : {e}"})
     df = pd.DataFrame(rows)
-    df.to_parquet(PROCESSED / "corpus_manifest.parquet", index=False)
+    df.to_parquet(manifest_path, index=False)
     return df

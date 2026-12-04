@@ -207,6 +207,19 @@ def cmd_history_calls(args):
         print(f"{len(c)} appels 2021-2022 classés dans results/q1/historique")
 
 
+def cmd_history_texts_candidates(args):
+    from .forecast.history import history_candidates
+    df = history_candidates(force=args.force)
+    print(df.decision.value_counts().to_string())
+
+
+def cmd_history_texts(args):
+    from .forecast.history import history_texts
+    with run("history-texts") as r:
+        out = history_texts(r)
+        print(f"{len(out)} engagements 2021-2023 ; {int(out.priority_id.notna().sum())} rattachés aux priorités v1")
+
+
 def cmd_monthly(args):
     """Mise à jour mensuelle (J5) : voir eustrat/update/monthly.py. Code de sortie 1 en cas d'échec."""
     from datetime import date
@@ -280,6 +293,11 @@ def main(argv=None):
         func=cmd_persons)
     sub.add_parser("history-calls", help="J6 : appels 2021-2022 classés (taxonomie v1)").set_defaults(
         func=cmd_history_calls)
+    s = sub.add_parser("history-texts-candidates", help="J6 : communications 2021-2023 candidates (liste à figer)")
+    s.add_argument("--force", action="store_true")
+    s.set_defaults(func=cmd_history_texts_candidates)
+    sub.add_parser("history-texts", help="J6 : textes 2021-2023 rattachés aux priorités v1").set_defaults(
+        func=cmd_history_texts)
     s = sub.add_parser("monthly", help="mise à jour mensuelle (J5) : état, collecte, contrôles, Q1, Q2, publication")
     s.add_argument("--etat", default="data/etat", help="worktree de la branche etat")
     s.add_argument("--simulate-format-change", action="store_true", help="test de l'alerte (colonne retirée)")

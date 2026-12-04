@@ -17,3 +17,50 @@ def history_calls(run, since: str = "2021-01-01", until: str = "2022-12-31") -> 
     calls.to_parquet(PROCESSED / "calls_2021_2022.parquet", index=False)
     run_q1(run, calls=calls, out_dir=HIST, tag="q1-historique")
     return calls
+
+
+def history_candidates(force: bool = False):
+    """Liste des communications 2021-2023 (même règle d'inclusion que le corpus v1), à relire puis figer."""
+    from ..config import CONFIG_DIR
+    from ..corpus.candidates import list_candidates
+    path = CONFIG_DIR / "corpus_candidates_2021_2023.csv"
+    if path.exists() and not force:
+        raise SystemExit(f"{path} existe déjà (liste figée). Utiliser --force pour la régénérer.")
+    df = list_candidates("2021-01-01", "2023-12-31")
+    df.to_csv(path, index=False)
+    return df
+
+
+def history_texts(run) -> pd.DataFrame:
+    """Textes 2021-2023 : collecte, segmentation, extraction, rattachement aux priorités v1 (sans en créer)."""
+    import json
+    from ..config import CONFIG_DIR
+    from ..corpus.collect import collect
+    from ..corpus.segment import segment_all
+    from ..taxonomy.extract import extract_commitments
+    from ..taxonomy.freeze import current
+    from .assign import HIST_PROCESSED, HIST_RESULTS, assign
+    HIST_PROCESSED.mkdir(parents=True, exist_ok=True)
+    HIST_RESULTS.mkdir(parents=True, exist_ok=True)
+    man_p, units_p, com_p = (HIST_PROCESSED / f for f in ("corpus_manifest.parquet", "corpus_units.parquet",
+                                                           "commitments.parquet"))
+    man = collect("2021-01-01", "2023-12-31", run, candidates_csv=CONFIG_DIR / "corpus_candidates_2021_2023.csv",
+                  fixed_yaml=CONFIG_DIR / "corpus_fixed_2021_2023.yaml", manifest_path=man_p)
+    v1 = set(pd.read_parquet(PROCESSED / "corpus_manifest.parquet").doc_id)
+    man = man[~man.doc_id.isin(v1) & (man.date.astype(str) <= "2023-12-31")]   # déjà dans le corpus v1 : écarté
+    man.to_parquet(man_p, index=False)
+    segment_all(manifest_path=man_p, units_path=units_p)
+    com = extract_commitments(run, units_path=units_p, manifest_path=man_p, out_path=com_p)
+    com["commitment_id"] = "H" + com.commitment_id.astype(str)   # identifiants distincts de ceux de la v1
+    m = man.set_index("doc_id")
+    com["date"], com["doc_type"], com["url"] = (com.doc_id.map(m.date), com.doc_id.map(m.type),
+                                                com.doc_id.map(m.url))
+    out = assign(com, current(), run, purpose="historique-assign")
+    out.to_parquet(HIST_RESULTS / "commitments_assigned.parquet", index=False)
+    meta = {"run_id": run.id, "documents": int((man.status == "ok").sum()),
+            "documents_echec": int((man.status != "ok").sum()), "engagements": len(out),
+            "rattaches": int(out.priority_id.notna().sum()), "hors_taxonomie": int(out.priority_id.isna().sum()),
+            "par_type": man[man.status == "ok"].type.value_counts().to_dict()}
+    (HIST_RESULTS / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
+    run.count("historique_textes", meta)
+    return out

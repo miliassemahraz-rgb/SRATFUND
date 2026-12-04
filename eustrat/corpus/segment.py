@@ -83,12 +83,13 @@ def segment_text(doc_id: str, text: str, is_pdf: bool) -> list[dict]:
     return units
 
 
-def segment_all() -> pd.DataFrame:
-    manifest = pd.read_parquet(PROCESSED / "corpus_manifest.parquet")
+def segment_all(manifest_path=PROCESSED / "corpus_manifest.parquet",
+                units_path=PROCESSED / "corpus_units.parquet") -> pd.DataFrame:
+    manifest = pd.read_parquet(manifest_path)
     rows = []
     for d in manifest[manifest.status == "ok"].itertuples():
         text = (TEXT_DIR / f"{d.doc_id}.txt").read_text(encoding="utf-8")
         rows += segment_text(d.doc_id, text, is_pdf=(d.format == "pdf"))
     df = pd.DataFrame(rows)
-    df.to_parquet(PROCESSED / "corpus_units.parquet", index=False)
+    df.to_parquet(units_path, index=False)
     return df
