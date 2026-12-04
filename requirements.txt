@@ -14,3 +14,4 @@ sentence-transformers>=6.3
 streamlit
 pytest
 -e ./relay
+vl-convert-python>=1.7          # graphiques du rapport (PNG)

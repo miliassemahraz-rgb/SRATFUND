@@ -167,6 +167,13 @@ def cmd_ask(args):
         print("Réponse :", res["reponse"] or res["erreur"])
 
 
+def cmd_report(args):
+    from .report.write import build_report
+    with run("report") as r:
+        res = build_report(r)
+        print(f"{res['docx']}\n{res['pdf']}\n{res['faits']} faits")
+
+
 def cmd_persons(args):
     from .matching.persons import detect
     with run("persons") as r:
@@ -247,6 +254,7 @@ def main(argv=None):
     s = sub.add_parser("ask", help="poser une question en langage naturel sur les résultats (H-24)")
     s.add_argument("question")
     s.set_defaults(func=cmd_ask)
+    sub.add_parser("report", help="rapport de synthèse Word et PDF (H-25)").set_defaults(func=cmd_report)
     sub.add_parser("persons", help="repérer les entreprises individuelles au nom d'une personne (H-22)").set_defaults(
         func=cmd_persons)
     sub.add_parser("update", help="mise à jour périodique (collecte, Q1, exports)").set_defaults(func=cmd_update)

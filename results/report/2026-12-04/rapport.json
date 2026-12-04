@@ -1,0 +1,1315 @@
+{
+ "titre": "Priorités de la Commission européenne et financements de l'UE, 2024-2026",
+ "sous_titre": "Rapport de synthèse : appels à propositions (Q1) et entreprises financées (Q2)",
+ "date": "04/12/2026",
+ "faits_ref": "Exécutions validées : Q1 20261203T205922Z-92a716, Q2 20261204T133308Z-96d288. Taxonomie v1.",
+ "blocs": [
+  {
+   "type": "h1",
+   "texte": "Constats clés"
+  },
+  {
+   "type": "puces",
+   "items": [
+    "88 des 117 priorités déclarées par la Commission sont déclinées par au moins un appel 2024-2026, soit 75,2 %.",
+    "29 priorités n'ont aucun appel « décliné » ; le domaine le plus touché est Économie, finances et budget de l'UE.",
+    "La part d'appels qui ne déclinent aucune priorité reste faible, à 5,5 %, proche du témoin 2023 (5,7 %).",
+    "Les 12 399 entreprises de l'Union financées ont reçu 18,60 Md€, dont 97,4 % vont à des entreprises dont l'activité sert au moins une priorité.",
+    "68,0 % des projets montrent une concordance entre l'appel et l'activité de l'entreprise, mais 20,3 % sont « réorientés » vers d'autres priorités.",
+    "Les écarts les plus nets concernent P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics, servie au-delà des appels, et P11 Décarbonation industrielle, servie en deçà."
+   ]
+  },
+  {
+   "type": "h1",
+   "texte": "Question et périmètre"
+  },
+  {
+   "type": "p",
+   "texte": "L'étude répond à deux questions. Q1 : les priorités que la Commission européenne déclare pour 2024-2029 sont-elles reprises dans les appels à propositions des programmes Horizon Europe, Europe numérique, LIFE, Fonds pour l'innovation et Fonds européen de la défense (avec EDIP et EDIRPA) ? Q2 : les entreprises de l'UE-27 financées par ces programmes servent-elles ces priorités ?"
+  },
+  {
+   "type": "p",
+   "texte": "Les priorités ont été extraites de 155 textes de la Commission (orientations politiques, programmes de travail, discours sur l'état de l'Union, communications), puis regroupées en une taxonomie de 117 priorités dans 15 domaines, validée par le commanditaire. Q1 porte sur 1 721 appels ouverts en 2024-2026 (budget indicatif de 55,54 Md€), avec les appels de 2023 comme témoin. Q2 porte sur 5 161 projets signés en 2024-2026 et 12 399 entreprises, qui ont reçu 18,60 Md€ de contribution de l'UE."
+  },
+  {
+   "type": "h1",
+   "texte": "Q1 : les priorités dans les appels"
+  },
+  {
+   "type": "p",
+   "texte": "La première question porte sur la reprise des priorités déclarées dans les appels. L'étude rapproche 1 721 appels 2024-2026, pour un budget indicatif de 55,54 Md€, des 117 priorités d'une taxonomie validée. Ces priorités se répartissent en 15 domaines et proviennent de 155 documents de la Commission. Au total, 25 786 couples priorité-appel ont été évalués. Les seuils de catégorie sont 0,70 / 0,40 pour « décliné » et « partiellement décliné ». 22 appels sans texte exploitable ont été exclus. Un témoin de 653 appels 2023 sert de comparaison. La mesure est stable : la catégorie est identique d'un passage à l'autre dans 95,7 % des cas."
+  },
+  {
+   "type": "p",
+   "texte": "La couverture est large. 88 priorités sont déclinées par au moins un appel, soit 75,2 %. On compte 1 207 couples « décliné » et 3 495 couples « partiellement décliné ». La reprise reste concentrée sur quelques thèmes. P84 Base industrielle et technologique de défense européenne arrive en tête avec 85 appels. Suivent P45 Espace européen de la recherche et excellence scientifique avec 82 appels et P44 Bioéconomie et produits biosourcés avec 53 appels. Viennent ensuite P08 Économie circulaire et matières premières secondaires (52) et P16 Adaptation et résilience climatiques (50). Le tableau « Priorités les plus déclinées par les appels 2024-2026 » détaille ce classement."
+  },
+  {
+   "type": "p",
+   "texte": "Peu d'appels restent sans lien avec les priorités. 94 appels n'en déclinent aucune, soit 5,5 %. Le témoin 2023 donne une part voisine de 5,7 %. La correspondance globale a donc peu évolué. Les écarts entre programmes sont modestes. Horizon Europe, avec 1 381 appels, compte 5,8 % d'appels orphelins. LIFE présente la part la plus élevée, 8,5 %. Le Fonds européen de la défense est à 1,1 %. EDIP, EDIRPA et le Fonds pour l'innovation n'ont aucun appel orphelin, mais leurs effectifs sont réduits. Le tableau « Appels 2024-2026 par programme » donne le détail."
+  },
+  {
+   "type": "p",
+   "texte": "29 priorités n'ont aucun appel « décliné ». Parmi elles, 8 n'ont même aucun lien partiel. Le domaine Économie, finances et budget de l'UE en concentre le plus, avec 5 priorités. Beaucoup de ces priorités relèvent de la législation, de la fiscalité, de la coordination ou du budget : marché unique, union bancaire, gouvernance budgétaire, migrations. Elles se prêtent moins à un financement par appel à projets. Leur absence ne signale donc pas forcément un abandon. La liste complète figure dans le tableau « Priorités déclarées sans appel « décliné » en 2024-2026 »."
+  },
+  {
+   "type": "table",
+   "titre": "Appels 2024-2026 par programme",
+   "colonnes": [
+    "Programme",
+    "Appels analysés",
+    "Orphelins",
+    "Part orphelins",
+    "Budget indicatif"
+   ],
+   "lignes": [
+    [
+     "Europe numérique",
+     "122",
+     "5",
+     "4,1 %",
+     "1,87 Md€"
+    ],
+    [
+     "Fonds européen de la défense",
+     "90",
+     "1",
+     "1,1 %",
+     "2,84 Md€"
+    ],
+    [
+     "EDIP",
+     "12",
+     "0",
+     "0,0 %",
+     "958,5 M€"
+    ],
+    [
+     "EDIRPA",
+     "3",
+     "0",
+     "0,0 %",
+     "309,6 M€"
+    ],
+    [
+     "Horizon Europe",
+     "1 381",
+     "80",
+     "5,8 %",
+     "36,75 Md€"
+    ],
+    [
+     "Fonds pour l'innovation",
+     "19",
+     "0",
+     "0,0 %",
+     "9,80 Md€"
+    ],
+    [
+     "LIFE",
+     "94",
+     "8",
+     "8,5 %",
+     "1,76 Md€"
+    ]
+   ],
+   "source": "results/q1/v1/calls_summary"
+  },
+  {
+   "type": "table",
+   "titre": "Priorités les plus déclinées par les appels 2024-2026",
+   "colonnes": [
+    "Priorité",
+    "Domaine",
+    "Appels « décliné »",
+    "Partiels",
+    "Budget pondéré"
+   ],
+   "lignes": [
+    [
+     "P84 Base industrielle et technologique de défense européenne",
+     "Sécurité, défense et justice",
+     "85",
+     "2",
+     "1,60 Md€"
+    ],
+    [
+     "P45 Espace européen de la recherche et excellence scientifique",
+     "Recherche et innovation",
+     "82",
+     "258",
+     "11,37 Md€"
+    ],
+    [
+     "P44 Bioéconomie et produits biosourcés",
+     "Agriculture, alimentation, pêche et bioéconomie",
+     "53",
+     "44",
+     "367,3 M€"
+    ],
+    [
+     "P08 Économie circulaire et matières premières secondaires",
+     "Compétitivité, industrie et marché unique",
+     "52",
+     "89",
+     "1,14 Md€"
+    ],
+    [
+     "P16 Adaptation et résilience climatiques",
+     "Climat, environnement et océans",
+     "50",
+     "117",
+     "997,3 M€"
+    ],
+    [
+     "P26 Électrification et déploiement des énergies propres",
+     "Énergie",
+     "47",
+     "94",
+     "1,90 Md€"
+    ],
+    [
+     "P52 Adoption de l'IA dans l'industrie, les PME et le secteur public",
+     "Transformation numérique",
+     "44",
+     "130",
+     "1,26 Md€"
+    ],
+    [
+     "P04 Sécurité économique et résilience des chaînes d'approvisionnement",
+     "Compétitivité, industrie et marché unique",
+     "40",
+     "91",
+     "847,8 M€"
+    ],
+    [
+     "P11 Décarbonation industrielle",
+     "Climat, environnement et océans",
+     "36",
+     "34",
+     "2,75 Md€"
+    ],
+    [
+     "P50 Technologies quantiques",
+     "Recherche et innovation",
+     "32",
+     "6",
+     "231,6 M€"
+    ],
+    [
+     "P46 Valorisation des connaissances et passage de l'innovation à l'investissement",
+     "Recherche et innovation",
+     "31",
+     "58",
+     "2,56 Md€"
+    ],
+    [
+     "P55 Cybersécurité et cyberrésilience fondée sur l'IA",
+     "Transformation numérique",
+     "31",
+     "65",
+     "840,5 M€"
+    ]
+   ],
+   "source": "results/q1/v1/priorities_summary"
+  },
+  {
+   "type": "h1",
+   "texte": "Q2 : les entreprises financées"
+  },
+  {
+   "type": "p",
+   "texte": "La seconde question porte sur l'activité réelle des entreprises financées. 5 192 projets 2024-2026 comptent au moins une entreprise établie dans l'Union ; 5 161 ont été analysés. Ils concernent 12 399 entreprises, qui ont reçu 18,60 Md€ de contribution européenne. Les noms des 146 entrepreneurs individuels sont masqués. 106 appels d'origine antérieurs ou issus de l'EIC Accelerator ont été ajoutés au périmètre. Les citations des projets ont été vérifiées mot à mot à 100,0 %. La catégorie reste identique d'un passage à l'autre dans 96,6 % des cas."
+  },
+  {
+   "type": "p",
+   "texte": "Le résultat global est net. 97,4 % de la contribution va à des entreprises dont l'activité sert au moins une priorité. 3 511 projets sont « concordants », soit 68,0 % des projets et 15,01 Md€ (80,7 % de la contribution). Les cas sans lien sont rares. 187 projets sont « hors priorités », pour 218,7 M€. 65 projets sont « sans priorité », pour 256,4 M€. S'y ajoutent 293 projets issus d'un appel orphelin mais à l'activité alignée (707,7 M€) et 57 attributions directes (655,4 M€)."
+  },
+  {
+   "type": "p",
+   "texte": "Les programmes diffèrent. La concordance est la plus forte pour le Fonds européen de la défense (94,4 %) et Europe numérique (92,7 %). Le Fonds pour l'innovation suit avec 89,2 %, puis LIFE avec 79,9 %. Horizon Europe est en retrait, à 62,7 %. Ce programme de recherche, plus ouvert, finance des entreprises dont l'activité déborde souvent l'objet précis de l'appel. Le tableau « Statut des projets par programme (part des projets) » présente ces résultats."
+  },
+  {
+   "type": "p",
+   "texte": "Selon l'activité des entreprises, la contribution se concentre sur le climat et l'énergie. P15 Objectif climatique 2040 et gestion du carbone arrive en tête avec 1,82 Md€, contre 1,55 Md€ selon l'appel. Suivent P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2, avec 1,64 Md€ contre 1,96 Md€, et P26 Électrification et déploiement des énergies propres, avec 1,16 Md€ contre 993,3 M€. Ce classement diffère de celui des appels, dominé par la défense. Les deux mesures ne sont pas comparables : l'une compte des appels, l'autre des montants versés aux entreprises. Voir le tableau « Contribution des entreprises rattachée aux priorités : activité et appel »."
+  },
+  {
+   "type": "table",
+   "titre": "Projets selon la comparaison appel / activité",
+   "colonnes": [
+    "Statut",
+    "Projets",
+    "Part des projets",
+    "Contribution des entreprises",
+    "Part de la contribution"
+   ],
+   "lignes": [
+    [
+     "concordant",
+     "3 511",
+     "68,0 %",
+     "15,01 Md€",
+     "80,7 %"
+    ],
+    [
+     "réorienté",
+     "1 046",
+     "20,3 %",
+     "1,75 Md€",
+     "9,4 %"
+    ],
+    [
+     "hors priorités",
+     "187",
+     "3,6 %",
+     "218,7 M€",
+     "1,2 %"
+    ],
+    [
+     "appel orphelin, activité alignée",
+     "293",
+     "5,7 %",
+     "707,7 M€",
+     "3,8 %"
+    ],
+    [
+     "sans priorité",
+     "65",
+     "1,3 %",
+     "256,4 M€",
+     "1,4 %"
+    ],
+    [
+     "attribution directe",
+     "57",
+     "1,1 %",
+     "655,4 M€",
+     "3,5 %"
+    ],
+    [
+     "appel non analysé",
+     "2",
+     "0,0 %",
+     "647 091 €",
+     "0,0 %"
+    ]
+   ],
+   "source": "results/q2/v1/projects_summary"
+  },
+  {
+   "type": "image",
+   "chemin": "/home/user/eu-strat/results/report/2026-12-04/statuts_programmes.png",
+   "largeur": 620,
+   "hauteur": 330,
+   "legende": "Statut des projets par programme : comparaison entre les priorités de l'appel d'origine et celles que sert l'activité décrite du projet.",
+   "source": "results/q2/v1/projects_summary"
+  },
+  {
+   "type": "table",
+   "titre": "Statut des projets par programme (part des projets)",
+   "colonnes": [
+    "Programme",
+    "Projets",
+    "Concordant",
+    "Réorienté",
+    "Appel sans priorité, activité alignée",
+    "Hors priorités"
+   ],
+   "lignes": [
+    [
+     "Europe numérique",
+     "315",
+     "92,7 %",
+     "2,2 %",
+     "2,9 %",
+     "0,6 %"
+    ],
+    [
+     "Fonds européen de la défense",
+     "178",
+     "94,4 %",
+     "2,2 %",
+     "0,6 %",
+     "0,0 %"
+    ],
+    [
+     "Horizon Europe",
+     "4 067",
+     "62,7 %",
+     "23,5 %",
+     "6,8 %",
+     "4,3 %"
+    ],
+    [
+     "Fonds pour l'innovation",
+     "212",
+     "89,2 %",
+     "10,4 %",
+     "0,0 %",
+     "0,5 %"
+    ],
+    [
+     "LIFE",
+     "389",
+     "79,9 %",
+     "15,2 %",
+     "1,8 %",
+     "2,6 %"
+    ]
+   ],
+   "source": "results/q2/v1/projects_summary"
+  },
+  {
+   "type": "table",
+   "titre": "Quinze premières entreprises par contribution UE",
+   "colonnes": [
+    "Entreprise",
+    "Pays",
+    "Projets",
+    "Contribution",
+    "Activité alignée",
+    "Profil"
+   ],
+   "lignes": [
+    [
+     "ARCELORMITTAL BELGIUM NV",
+     "BE",
+     "1",
+     "247,0 M€",
+     "100 %",
+     "concordant"
+    ],
+    [
+     "EIT KIC URBAN MOBILITY SL",
+     "ES",
+     "7",
+     "247,0 M€",
+     "100 %",
+     "attribution directe"
+    ],
+    [
+     "MADOQUAPOWER2X S.A.",
+     "PT",
+     "1",
+     "245,2 M€",
+     "100 %",
+     "concordant"
+    ],
+    [
+     "IBERDROLA CLIENTES SOCIEDAD ANONIMA",
+     "ES",
+     "10",
+     "241,0 M€",
+     "100 %",
+     "concordant"
+    ],
+    [
+     "TOTALENERGIES REFINERY ANTWERP",
+     "BE",
+     "2",
+     "233,0 M€",
+     "100 %",
+     "concordant"
+    ],
+    [
+     "CI ETF I RENATO PTX HOLDCO SL",
+     "ES",
+     "1",
+     "230,5 M€",
+     "100 %",
+     "concordant"
+    ],
+    [
+     "HEIDELBERG MATERIALS ITALIA CEMENTI SPA",
+     "IT",
+     "1",
+     "216,0 M€",
+     "100 %",
+     "concordant"
+    ],
+    [
+     "REPSOL EXPLORACION SA",
+     "ES",
+     "3",
+     "205,3 M€",
+     "100 %",
+     "concordant"
+    ],
+    [
+     "LEONARDO - SOCIETA PER  AZIONI",
+     "IT",
+     "63",
+     "203,1 M€",
+     "98 %",
+     "concordant"
+    ],
+    [
+     "MOEVE SA",
+     "ES",
+     "1",
+     "203,0 M€",
+     "100 %",
+     "concordant"
+    ],
+    [
+     "NOVO ENERGY PRODUCTION AB",
+     "SE",
+     "1",
+     "201,4 M€",
+     "100 %",
+     "concordant"
+    ],
+    [
+     "AUTOMOTIVE CELLS COMPANY SE",
+     "FR",
+     "2",
+     "200,0 M€",
+     "100 %",
+     "concordant"
+    ],
+    [
+     "AIR LIQUIDE GLOBAL E&C SOLUTIONS FRANCE",
+     "FR",
+     "4",
+     "173,8 M€",
+     "100 %",
+     "concordant"
+    ],
+    [
+     "LINDE GMBH",
+     "DE",
+     "3",
+     "172,5 M€",
+     "100 %",
+     "concordant"
+    ],
+    [
+     "DIAXIRISTIS ETHNIKOU SISTIMATOS FISIKOU AERIOU ANONIMI ETERIA. HELLENIC GAS TRANSMISSION SYSTEM OPERATOR",
+     "EL",
+     "4",
+     "170,0 M€",
+     "100 %",
+     "concordant"
+    ]
+   ],
+   "source": "results/q2/v1/companies_summary (noms des personnes masqués)"
+  },
+  {
+   "type": "h1",
+   "texte": "Écarts entre discours et financements"
+  },
+  {
+   "type": "p",
+   "texte": "Une priorité sans appel n'est pas forcément absente des financements. Sur les 29 priorités sans appel « décliné », 25 sont tout de même servies par l'activité d'entreprises financées. La plus servie est P39 Disponibilité et accessibilité des engrais, avec 181,0 M€. À l'inverse, 4 priorités ne sont servies par aucune activité d'entreprise : P01 Approfondissement et application du marché unique, P14 Protection contre les fuites de carbone et MACF, P97 Retours effectifs et réintégration durable, P112 Prochain budget à long terme de l'UE (CFP 2028-2034). Ce sont surtout des priorités de nature réglementaire ou budgétaire. Leur absence des financements aux entreprises paraît donc attendue."
+  },
+  {
+   "type": "p",
+   "texte": "Certaines priorités reçoivent davantage par l'activité des entreprises que par l'objet des appels. L'écart le plus fort concerne P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics, avec 682,6 M€. Viennent ensuite P52 Adoption de l'IA dans l'industrie, les PME et le secteur public (302,1 M€) et P05 Approvisionnement sûr en matières premières critiques (298,5 M€). Dans l'autre sens, P11 Décarbonation industrielle est servie en deçà des appels, avec un écart de 1,35 Md€. Suivent P109 Fonds européen pour la compétitivité (536,0 M€) et P13 Fabrication de technologies net zéro (371,5 M€). Ces écarts traduisent une correspondance imparfaite, sans établir de lien de cause. Voir le tableau « Plus forts écarts entre activité et appel (au-delà, puis en deçà) »."
+  },
+  {
+   "type": "p",
+   "texte": "Les projets « réorientés » sont ceux où l'activité de l'entreprise correspond à d'autres priorités que celles reprises par l'appel. Ils sont 1 046, soit 20,3 % des projets, pour 1,75 Md€ (9,4 % de la contribution). Ils se concentrent dans Horizon Europe (23,5 %), puis LIFE (15,2 %) et le Fonds pour l'innovation (10,4 %). Ils restent rares pour la défense (2,2 %) et Europe numérique (2,2 %). Ce décalage ne signifie pas un financement hors priorités. Il montre que les entreprises inscrivent souvent leur projet dans un champ plus large que l'appel."
+  },
+  {
+   "type": "image",
+   "chemin": "/home/user/eu-strat/results/report/2026-12-04/priorites_activite_appel.png",
+   "largeur": 620,
+   "hauteur": 400,
+   "legende": "Dix priorités les plus servies par l'activité des entreprises, comparées au montant que leur rattachent les appels d'origine.",
+   "source": "results/q2/v1/company_priorities"
+  },
+  {
+   "type": "table",
+   "titre": "Plus forts écarts entre activité et appel (au-delà, puis en deçà)",
+   "colonnes": [
+    "Priorité",
+    "Selon l'activité",
+    "Selon l'appel",
+    "Écart"
+   ],
+   "lignes": [
+    [
+     "P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics",
+     "765,8 M€",
+     "83,1 M€",
+     "682,6 M€"
+    ],
+    [
+     "P52 Adoption de l'IA dans l'industrie, les PME et le secteur public",
+     "634,6 M€",
+     "332,4 M€",
+     "302,1 M€"
+    ],
+    [
+     "P05 Approvisionnement sûr en matières premières critiques",
+     "360,8 M€",
+     "62,3 M€",
+     "298,5 M€"
+    ],
+    [
+     "P15 Objectif climatique 2040 et gestion du carbone",
+     "1,82 Md€",
+     "1,55 Md€",
+     "267,3 M€"
+    ],
+    [
+     "P06 Matériaux avancés pour le leadership industriel",
+     "394,9 M€",
+     "144,4 M€",
+     "250,5 M€"
+    ],
+    [
+     "P11 Décarbonation industrielle",
+     "668,3 M€",
+     "2,02 Md€",
+     "-1,35 Md€"
+    ],
+    [
+     "P109 Fonds européen pour la compétitivité",
+     "568,3 M€",
+     "1,10 Md€",
+     "-536,0 M€"
+    ],
+    [
+     "P13 Fabrication de technologies net zéro",
+     "673,2 M€",
+     "1,04 Md€",
+     "-371,5 M€"
+    ],
+    [
+     "P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2",
+     "1,64 Md€",
+     "1,96 Md€",
+     "-321,3 M€"
+    ],
+    [
+     "P46 Valorisation des connaissances et passage de l'innovation à l'investissement",
+     "76,0 M€",
+     "331,3 M€",
+     "-255,2 M€"
+    ]
+   ],
+   "source": "results/q2/v1/company_priorities"
+  },
+  {
+   "type": "table",
+   "titre": "Priorités déclarées sans appel « décliné » en 2024-2026",
+   "colonnes": [
+    "Priorité",
+    "Domaine",
+    "Partiels",
+    "Première mention"
+   ],
+   "lignes": [
+    [
+     "P37 Soutien ciblé de la PAC et gestion des risques agricoles",
+     "Agriculture, alimentation, pêche et bioéconomie",
+     "20",
+     "2023-10-17"
+    ],
+    [
+     "P39 Disponibilité et accessibilité des engrais",
+     "Agriculture, alimentation, pêche et bioéconomie",
+     "4",
+     "2025-02-19"
+    ],
+    [
+     "P41 Matériel de reproduction des végétaux et nouvelles techniques génomiques",
+     "Agriculture, alimentation, pêche et bioéconomie",
+     "6",
+     "2023-10-17"
+    ],
+    [
+     "P14 Protection contre les fuites de carbone et MACF",
+     "Climat, environnement et océans",
+     "0",
+     "2024-03-20"
+    ],
+    [
+     "P17 Gestion intégrée du risque d'incendies de forêt",
+     "Climat, environnement et océans",
+     "15",
+     "2023-10-17"
+    ],
+    [
+     "P01 Approfondissement et application du marché unique",
+     "Compétitivité, industrie et marché unique",
+     "0",
+     "2023-10-17"
+    ],
+    [
+     "P10 Protection des consommateurs et contrôle de la conformité des produits",
+     "Compétitivité, industrie et marché unique",
+     "4",
+     "2023-10-17"
+    ],
+    [
+     "P75 Pensions adéquates et culture financière",
+     "Emploi, droits sociaux, égalité et démocratie",
+     "0",
+     "2024-01-24"
+    ],
+    [
+     "P80 Égalité des personnes LGBTIQ",
+     "Emploi, droits sociaux, égalité et démocratie",
+     "12",
+     "2024-03-20"
+    ],
+    [
+     "P97 Retours effectifs et réintégration durable",
+     "Migration, asile et frontières",
+     "0",
+     "2024-02-21"
+    ],
+    [
+     "P98 Partenariats migratoires avec les pays tiers",
+     "Migration, asile et frontières",
+     "2",
+     "2023-10-17"
+    ],
+    [
+     "P116 Pacte pour la Méditerranée",
+     "Relations extérieures, élargissement et commerce",
+     "0",
+     "2024-03-12"
+    ],
+    [
+     "P117 Accords commerciaux et partenariats pour un commerce propre",
+     "Relations extérieures, élargissement et commerce",
+     "6",
+     "2023-10-17"
+    ],
+    [
+     "P102 Régions frontalières orientales résilientes",
+     "Régions, cohésion et logement",
+     "6",
+     "2024-12-11"
+    ],
+    [
+     "P104 Cadre d'action pour un logement abordable",
+     "Régions, cohésion et logement",
+     "2",
+     "2024-07-18"
+    ],
+    [
+     "P90 Lutte contre la traite des êtres humains et le trafic de migrants",
+     "Sécurité, défense et justice",
+     "6",
+     "2023-10-17"
+    ],
+    [
+     "P91 Lutte contre le terrorisme et les contenus terroristes en ligne",
+     "Sécurité, défense et justice",
+     "7",
+     "2024-03-12"
+    ],
+    [
+     "P94 Justice numérique et formation judiciaire",
+     "Sécurité, défense et justice",
+     "1",
+     "2024-02-21"
+    ],
+    [
+     "P58 Plateformes en ligne équitables et sûres (DSA, DMA, Digital Fairness Act)",
+     "Transformation numérique",
+     "7",
+     "2023-10-17"
+    ],
+    [
+     "P32 Rail à grande vitesse et connectivité transfrontalière",
+     "Transports et mobilité",
+     "12",
+     "2024-02-06"
+    ],
+    [
+     "P34 Droits des passagers et voyages accessibles",
+     "Transports et mobilité",
+     "2",
+     "2023-10-17"
+    ],
+    [
+     "P106 Union de l'épargne et de l'investissement et intégration des marchés des capitaux",
+     "Économie, finances et budget de l'UE",
+     "5",
+     "2023-10-17"
+    ],
+    [
+     "P107 Union bancaire, paiements et euro numérique",
+     "Économie, finances et budget de l'UE",
+     "0",
+     "2023-10-17"
+    ],
+    [
+     "P110 Finances publiques saines et gouvernance budgétaire",
+     "Économie, finances et budget de l'UE",
+     "0",
+     "2023-10-17"
+    ],
+    [
+     "P111 Réforme de la fiscalité et des douanes",
+     "Économie, finances et budget de l'UE",
+     "0",
+     "2023-10-17"
+    ],
+    [
+     "P112 Prochain budget à long terme de l'UE (CFP 2028-2034)",
+     "Économie, finances et budget de l'UE",
+     "1",
+     "2023-10-17"
+    ],
+    [
+     "P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage",
+     "Éducation, compétences et culture",
+     "24",
+     "2023-10-17"
+    ],
+    [
+     "P23 Sécurité énergétique et fin des importations d'énergie russe",
+     "Énergie",
+     "9",
+     "2023-10-17"
+    ],
+    [
+     "P29 Fonds social pour le climat et transition énergétique juste",
+     "Énergie",
+     "23",
+     "2023-10-17"
+    ]
+   ],
+   "source": "results/q1/v1/priorities_summary"
+  },
+  {
+   "type": "h1",
+   "texte": "Méthode"
+  },
+  {
+   "type": "puces",
+   "items": [
+    "Taxonomie : engagements extraits mot à mot des textes de la Commission, regroupés en priorités ; validée et figée avant tout rapprochement.",
+    "Rapprochement : pour chaque appel (Q1) ou chaque projet (Q2), présélection des priorités les plus proches par similarité de texte, puis verdict d'un modèle de langue avec score, justification et citation. Seuils : 0,70 / 0,40. Une citation non retrouvée mot à mot dans le texte source déclasse le lien.",
+    "Q2 compare deux signaux par projet : les priorités que l'appel d'origine décline, et celles que sert l'activité décrite du projet. Les montants sont la contribution de l'UE reçue par chaque entreprise.",
+    "Contrôles automatiques : stabilité mesurée en reclassant un échantillon (écart moyen de score 0,028 en Q1, 0,028 en Q2 ; même catégorie dans 95,7 % et 96,6 % des cas) ; citations des projets vérifiées à 100,0 % ; en Q1, cas évidents construits et testés.",
+    "Données personnelles : les noms de 146 entrepreneurs individuels enregistrés sous leur propre nom sont masqués.",
+    "Hypothèses et décisions : docs/HYPOTHESES.md ; chaque chiffre de ce rapport vient de la fiche de faits en annexe, avec sa table source."
+   ]
+  },
+  {
+   "type": "h1",
+   "texte": "Limites"
+  },
+  {
+   "type": "puces",
+   "items": [
+    "Un rapprochement n'établit pas une causalité : qu'un appel reprenne une priorité ne prouve pas que la priorité l'a fait naître, et l'activité d'un projet peut servir une priorité sans en découler.",
+    "La fiabilité réelle n'est pas mesurée par un contrôle humain : le commanditaire a écarté l'échantillon d'annotation. Les contrôles automatiques réduisent ce risque sans le lever.",
+    "Décalage dans le temps : une priorité annoncée en 2025 ne peut se retrouver que dans des appels ultérieurs ; une partie des projets 2024-2026 vient d'appels plus anciens.",
+    "L'activité d'une entreprise est lue dans la description de ses projets financés, pas dans ses autres activités. L'unité est l'entité juridique, sans regroupement par groupe.",
+    "Le Fonds pour l'innovation 2024-2026 et l'EIC Accelerator sont analysés à partir des documents d'appel et programmes de travail, faute de texte sur les fiches.",
+    "Les montants de 2026 sont partiels (projets signés à la date de collecte)."
+   ]
+  },
+  {
+   "type": "saut"
+  },
+  {
+   "type": "h1",
+   "texte": "Annexe : fiche de faits"
+  },
+  {
+   "type": "p",
+   "texte": "Les faits cités dans le commentaire, avec leur valeur et leur table source. Les tableaux du rapport portent leur propre source. La fiche complète (129 faits) est dans faits.json, à côté de ce document."
+  },
+  {
+   "type": "table",
+   "titre": "Faits cités",
+   "colonnes": [
+    "Libellé",
+    "Valeur",
+    "Source"
+   ],
+   "lignes": [
+    [
+     "Documents de la Commission dans le corpus",
+     "155",
+     "data/processed/corpus_manifest.parquet"
+    ],
+    [
+     "La plus servie de ces priorités",
+     "P39 Disponibilité et accessibilité des engrais",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Contribution rattachée par l'activité à cette priorité",
+     "181,0 M€",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Priorités sans appel « décliné » mais servies par l'activité d'entreprises",
+     "25",
+     "results/q1/v1/priorities_summary × results/q2/v1/company_priorities"
+    ],
+    [
+     "Appels 2024-2026 analysés",
+     "1 721",
+     "results/q1/v1/calls_summary"
+    ],
+    [
+     "Appels 2024-2026 analysés, Horizon Europe",
+     "1 381",
+     "results/q1/v1/calls_summary"
+    ],
+    [
+     "Appels sans texte exploitable (exclus)",
+     "22",
+     "results/q1/v1/meta.json"
+    ],
+    [
+     "Appels témoins 2023 analysés",
+     "653",
+     "results/q1/v1/calls_summary"
+    ],
+    [
+     "Budget indicatif des appels 2024-2026 (enveloppes communes comptées une fois)",
+     "55,54 Md€",
+     "data/processed/calls.parquet"
+    ],
+    [
+     "Couples priorité-appel évalués (2024-2026)",
+     "25 786",
+     "results/q1/v1/links"
+    ],
+    [
+     "Couples « décliné »",
+     "1 207",
+     "results/q1/v1/links"
+    ],
+    [
+     "Couples « partiellement décliné »",
+     "3 495",
+     "results/q1/v1/links"
+    ],
+    [
+     "Priorités déclinées par au moins un appel 2024-2026",
+     "88",
+     "results/q1/v1/priorities_summary"
+    ],
+    [
+     "Part des priorités déclinées",
+     "75,2 %",
+     "results/q1/v1/priorities_summary"
+    ],
+    [
+     "Priorités sans aucun appel « décliné » en 2024-2026",
+     "29",
+     "results/q1/v1/priorities_summary"
+    ],
+    [
+     "Part d'appels orphelins, Fonds européen de la défense",
+     "1,1 %",
+     "results/q1/v1/calls_summary"
+    ],
+    [
+     "Part d'appels orphelins, Horizon Europe",
+     "5,8 %",
+     "results/q1/v1/calls_summary"
+    ],
+    [
+     "Part d'appels orphelins, LIFE",
+     "8,5 %",
+     "results/q1/v1/calls_summary"
+    ],
+    [
+     "Appels 2024-2026 ne déclinant aucune priorité",
+     "94",
+     "results/q1/v1/calls_summary"
+    ],
+    [
+     "Part d'appels orphelins 2024-2026",
+     "5,5 %",
+     "results/q1/v1/calls_summary"
+    ],
+    [
+     "Part d'appels orphelins, témoin 2023",
+     "5,7 %",
+     "results/q1/v1/calls_summary"
+    ],
+    [
+     "Domaine comptant le plus de priorités sans appel",
+     "Économie, finances et budget de l'UE",
+     "results/q1/v1/priorities_summary"
+    ],
+    [
+     "Priorités sans appel dans ce domaine",
+     "5",
+     "results/q1/v1/priorities_summary"
+    ],
+    [
+     "Priorités sans appel ni décliné ni partiel",
+     "8",
+     "results/q1/v1/priorities_summary"
+    ],
+    [
+     "Même catégorie entre deux passages",
+     "95,7 %",
+     "results/q1/v1/meta.json"
+    ],
+    [
+     "Appels « décliné », priorité n° 1",
+     "85",
+     "results/q1/v1/priorities_summary"
+    ],
+    [
+     "Priorité n° 1 par appels « décliné »",
+     "P84 Base industrielle et technologique de défense européenne",
+     "results/q1/v1/priorities_summary"
+    ],
+    [
+     "Appels « décliné », priorité n° 2",
+     "82",
+     "results/q1/v1/priorities_summary"
+    ],
+    [
+     "Priorité n° 2 par appels « décliné »",
+     "P45 Espace européen de la recherche et excellence scientifique",
+     "results/q1/v1/priorities_summary"
+    ],
+    [
+     "Appels « décliné », priorité n° 3",
+     "53",
+     "results/q1/v1/priorities_summary"
+    ],
+    [
+     "Priorité n° 3 par appels « décliné »",
+     "P44 Bioéconomie et produits biosourcés",
+     "results/q1/v1/priorities_summary"
+    ],
+    [
+     "Appels « décliné », priorité n° 4",
+     "52",
+     "results/q1/v1/priorities_summary"
+    ],
+    [
+     "Priorité n° 4 par appels « décliné »",
+     "P08 Économie circulaire et matières premières secondaires",
+     "results/q1/v1/priorities_summary"
+    ],
+    [
+     "Appels « décliné », priorité n° 5",
+     "50",
+     "results/q1/v1/priorities_summary"
+    ],
+    [
+     "Priorité n° 5 par appels « décliné »",
+     "P16 Adaptation et résilience climatiques",
+     "results/q1/v1/priorities_summary"
+    ],
+    [
+     "Part de la contribution des entreprises dont l'activité sert au moins une priorité",
+     "97,4 %",
+     "results/q2/v1/companies_summary"
+    ],
+    [
+     "Citations des projets vérifiées mot à mot",
+     "100,0 %",
+     "results/q2/v1/activity_links"
+    ],
+    [
+     "Part de projets concordants, Europe numérique",
+     "92,7 %",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Part de projets concordants, Fonds européen de la défense",
+     "94,4 %",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Part de projets concordants, Horizon Europe",
+     "62,7 %",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Part de projets concordants, Fonds pour l'innovation",
+     "89,2 %",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Part de projets concordants, LIFE",
+     "79,9 %",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Contribution UE reçue par ces entreprises",
+     "18,60 Md€",
+     "results/q2/v1/companies_summary"
+    ],
+    [
+     "Entreprises UE-27 financées",
+     "12 399",
+     "results/q2/v1/companies_summary"
+    ],
+    [
+     "Contribution des entreprises, projets « concordant »",
+     "15,01 Md€",
+     "results/q2/v1/companies_summary"
+    ],
+    [
+     "Contribution des entreprises, projets « attribution directe »",
+     "655,4 M€",
+     "results/q2/v1/companies_summary"
+    ],
+    [
+     "Contribution des entreprises, projets « hors priorités »",
+     "218,7 M€",
+     "results/q2/v1/companies_summary"
+    ],
+    [
+     "Contribution des entreprises, projets « appel orphelin, activité alignée »",
+     "707,7 M€",
+     "results/q2/v1/companies_summary"
+    ],
+    [
+     "Contribution des entreprises, projets « réorienté »",
+     "1,75 Md€",
+     "results/q2/v1/companies_summary"
+    ],
+    [
+     "Contribution des entreprises, projets « sans priorité »",
+     "256,4 M€",
+     "results/q2/v1/companies_summary"
+    ],
+    [
+     "Priorités servies par aucune activité d'entreprise",
+     "4",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Priorités servies par aucune activité d'entreprise",
+     "P01 Approfondissement et application du marché unique, P14 Protection contre les fuites de carbone et MACF, P97 Retours ",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Écart appel − activité, priorité n° 1 (en deçà)",
+     "1,35 Md€",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Priorité n° 1 servie par l'activité en deçà des appels",
+     "P11 Décarbonation industrielle",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Écart appel − activité, priorité n° 2 (en deçà)",
+     "536,0 M€",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Priorité n° 2 servie par l'activité en deçà des appels",
+     "P109 Fonds européen pour la compétitivité",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Écart appel − activité, priorité n° 3 (en deçà)",
+     "371,5 M€",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Priorité n° 3 servie par l'activité en deçà des appels",
+     "P13 Fabrication de technologies net zéro",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Projets « concordant »",
+     "3 511",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Projets « attribution directe »",
+     "57",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Projets « hors priorités »",
+     "187",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Projets « appel orphelin, activité alignée »",
+     "293",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Projets « réorienté »",
+     "1 046",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Projets « sans priorité »",
+     "65",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Appels d'origine ajoutés hors Q1 (avant 2023, EIC Accelerator)",
+     "106",
+     "results/q2/v1/origin/missing_topics"
+    ],
+    [
+     "Part de la contribution, projets « concordant »",
+     "80,7 %",
+     "results/q2/v1/companies_summary"
+    ],
+    [
+     "Part de la contribution, projets « réorienté »",
+     "9,4 %",
+     "results/q2/v1/companies_summary"
+    ],
+    [
+     "Entrepreneurs individuels au nom d'une personne (noms masqués)",
+     "146",
+     "results/q2/v1/companies_summary"
+    ],
+    [
+     "Écart activité − appel, priorité n° 1 (au-delà)",
+     "682,6 M€",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Priorité n° 1 servie par l'activité au-delà des appels",
+     "P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Écart activité − appel, priorité n° 2 (au-delà)",
+     "302,1 M€",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Priorité n° 2 servie par l'activité au-delà des appels",
+     "P52 Adoption de l'IA dans l'industrie, les PME et le secteur public",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Écart activité − appel, priorité n° 3 (au-delà)",
+     "298,5 M€",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Priorité n° 3 servie par l'activité au-delà des appels",
+     "P05 Approvisionnement sûr en matières premières critiques",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Part des projets « concordant »",
+     "68,0 %",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Part des projets « réorienté »",
+     "20,3 %",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Projets analysés (Q2)",
+     "5 161",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Projets 2024-2026 avec au moins une entreprise UE-27",
+     "5 192",
+     "results/q2/v1/meta.json"
+    ],
+    [
+     "Part de projets réorientés, Europe numérique",
+     "2,2 %",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Part de projets réorientés, Fonds européen de la défense",
+     "2,2 %",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Part de projets réorientés, Horizon Europe",
+     "23,5 %",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Part de projets réorientés, Fonds pour l'innovation",
+     "10,4 %",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Part de projets réorientés, LIFE",
+     "15,2 %",
+     "results/q2/v1/projects_summary"
+    ],
+    [
+     "Même catégorie entre deux passages (Q2)",
+     "96,6 %",
+     "results/q2/v1/meta.json"
+    ],
+    [
+     "Contribution rattachée par l'activité, priorité n° 1",
+     "1,82 Md€",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Contribution rattachée par l'appel, priorité n° 1",
+     "1,55 Md€",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Priorité n° 1 selon l'activité des entreprises",
+     "P15 Objectif climatique 2040 et gestion du carbone",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Contribution rattachée par l'activité, priorité n° 2",
+     "1,64 Md€",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Contribution rattachée par l'appel, priorité n° 2",
+     "1,96 Md€",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Priorité n° 2 selon l'activité des entreprises",
+     "P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Contribution rattachée par l'activité, priorité n° 3",
+     "1,16 Md€",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Contribution rattachée par l'appel, priorité n° 3",
+     "993,3 M€",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Priorité n° 3 selon l'activité des entreprises",
+     "P26 Électrification et déploiement des énergies propres",
+     "results/q2/v1/company_priorities"
+    ],
+    [
+     "Seuils de catégorie (décliné / partiel)",
+     "0,70 / 0,40",
+     "results/q1/v1/meta.json"
+    ],
+    [
+     "Domaines",
+     "15",
+     "taxonomie v1"
+    ],
+    [
+     "Priorités de la taxonomie validée",
+     "117",
+     "taxonomie v1"
+    ]
+   ],
+   "source": "eustrat/report/facts.py",
+   "petit": true
+  }
+ ]
+}

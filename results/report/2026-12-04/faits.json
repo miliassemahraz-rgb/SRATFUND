@@ -1,0 +1,905 @@
+{
+ "tax_priorites": {
+  "id": "tax_priorites",
+  "libelle": "Priorités de la taxonomie validée",
+  "valeur": 117,
+  "texte": "117",
+  "source": "taxonomie v1"
+ },
+ "tax_domaines": {
+  "id": "tax_domaines",
+  "libelle": "Domaines",
+  "valeur": 15,
+  "texte": "15",
+  "source": "taxonomie v1"
+ },
+ "corpus_docs": {
+  "id": "corpus_docs",
+  "libelle": "Documents de la Commission dans le corpus",
+  "valeur": 155,
+  "texte": "155",
+  "source": "data/processed/corpus_manifest.parquet"
+ },
+ "q1_appels": {
+  "id": "q1_appels",
+  "libelle": "Appels 2024-2026 analysés",
+  "valeur": 1721,
+  "texte": "1 721",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_appels_temoin": {
+  "id": "q1_appels_temoin",
+  "libelle": "Appels témoins 2023 analysés",
+  "valeur": 653,
+  "texte": "653",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_appels_sans_texte": {
+  "id": "q1_appels_sans_texte",
+  "libelle": "Appels sans texte exploitable (exclus)",
+  "valeur": 22,
+  "texte": "22",
+  "source": "results/q1/v1/meta.json"
+ },
+ "q1_budget": {
+  "id": "q1_budget",
+  "libelle": "Budget indicatif des appels 2024-2026 (enveloppes communes comptées une fois)",
+  "valeur": 55544403492.97,
+  "texte": "55,54 Md€",
+  "source": "data/processed/calls.parquet"
+ },
+ "q1_orphelins": {
+  "id": "q1_orphelins",
+  "libelle": "Appels 2024-2026 ne déclinant aucune priorité",
+  "valeur": 94,
+  "texte": "94",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_orphelins_pct": {
+  "id": "q1_orphelins_pct",
+  "libelle": "Part d'appels orphelins 2024-2026",
+  "valeur": 0.05461940732132481,
+  "texte": "5,5 %",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_orphelins_pct_2023": {
+  "id": "q1_orphelins_pct_2023",
+  "libelle": "Part d'appels orphelins, témoin 2023",
+  "valeur": 0.05666156202143951,
+  "texte": "5,7 %",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_couvertes": {
+  "id": "q1_couvertes",
+  "libelle": "Priorités déclinées par au moins un appel 2024-2026",
+  "valeur": 88,
+  "texte": "88",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q1_non_couvertes": {
+  "id": "q1_non_couvertes",
+  "libelle": "Priorités sans aucun appel « décliné » en 2024-2026",
+  "valeur": 29,
+  "texte": "29",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q1_couvertes_pct": {
+  "id": "q1_couvertes_pct",
+  "libelle": "Part des priorités déclinées",
+  "valeur": 0.7521367521367521,
+  "texte": "75,2 %",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q1_couples": {
+  "id": "q1_couples",
+  "libelle": "Couples priorité-appel évalués (2024-2026)",
+  "valeur": 25786,
+  "texte": "25 786",
+  "source": "results/q1/v1/links"
+ },
+ "q1_couples_declines": {
+  "id": "q1_couples_declines",
+  "libelle": "Couples « décliné »",
+  "valeur": 1207,
+  "texte": "1 207",
+  "source": "results/q1/v1/links"
+ },
+ "q1_couples_partiels": {
+  "id": "q1_couples_partiels",
+  "libelle": "Couples « partiellement décliné »",
+  "valeur": 3495,
+  "texte": "3 495",
+  "source": "results/q1/v1/links"
+ },
+ "q1_stab_ecart": {
+  "id": "q1_stab_ecart",
+  "libelle": "Écart moyen de score entre deux passages (stabilité)",
+  "valeur": 0.028072153325817365,
+  "texte": "0,028",
+  "source": "results/q1/v1/meta.json"
+ },
+ "q1_stab_accord": {
+  "id": "q1_stab_accord",
+  "libelle": "Même catégorie entre deux passages",
+  "valeur": 0.9565952649379932,
+  "texte": "95,7 %",
+  "source": "results/q1/v1/meta.json"
+ },
+ "q1_run": {
+  "id": "q1_run",
+  "libelle": "Exécution Q1 validée",
+  "valeur": "20261203T205922Z-92a716",
+  "texte": "20261203T205922Z-92a716",
+  "source": "results/q1/v1/VALIDATED"
+ },
+ "q1_appels_digital": {
+  "id": "q1_appels_digital",
+  "libelle": "Appels 2024-2026 analysés, Europe numérique",
+  "valeur": 122,
+  "texte": "122",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_orph_digital": {
+  "id": "q1_orph_digital",
+  "libelle": "Part d'appels orphelins, Europe numérique",
+  "valeur": 0.040983606557377046,
+  "texte": "4,1 %",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_appels_edf": {
+  "id": "q1_appels_edf",
+  "libelle": "Appels 2024-2026 analysés, Fonds européen de la défense",
+  "valeur": 90,
+  "texte": "90",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_orph_edf": {
+  "id": "q1_orph_edf",
+  "libelle": "Part d'appels orphelins, Fonds européen de la défense",
+  "valeur": 0.011111111111111112,
+  "texte": "1,1 %",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_appels_edip": {
+  "id": "q1_appels_edip",
+  "libelle": "Appels 2024-2026 analysés, EDIP",
+  "valeur": 12,
+  "texte": "12",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_orph_edip": {
+  "id": "q1_orph_edip",
+  "libelle": "Part d'appels orphelins, EDIP",
+  "valeur": 0.0,
+  "texte": "0,0 %",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_appels_edirpa": {
+  "id": "q1_appels_edirpa",
+  "libelle": "Appels 2024-2026 analysés, EDIRPA",
+  "valeur": 3,
+  "texte": "3",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_orph_edirpa": {
+  "id": "q1_orph_edirpa",
+  "libelle": "Part d'appels orphelins, EDIRPA",
+  "valeur": 0.0,
+  "texte": "0,0 %",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_appels_horizon": {
+  "id": "q1_appels_horizon",
+  "libelle": "Appels 2024-2026 analysés, Horizon Europe",
+  "valeur": 1381,
+  "texte": "1 381",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_orph_horizon": {
+  "id": "q1_orph_horizon",
+  "libelle": "Part d'appels orphelins, Horizon Europe",
+  "valeur": 0.05792903692976104,
+  "texte": "5,8 %",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_appels_innovfund": {
+  "id": "q1_appels_innovfund",
+  "libelle": "Appels 2024-2026 analysés, Fonds pour l'innovation",
+  "valeur": 19,
+  "texte": "19",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_orph_innovfund": {
+  "id": "q1_orph_innovfund",
+  "libelle": "Part d'appels orphelins, Fonds pour l'innovation",
+  "valeur": 0.0,
+  "texte": "0,0 %",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_appels_life": {
+  "id": "q1_appels_life",
+  "libelle": "Appels 2024-2026 analysés, LIFE",
+  "valeur": 94,
+  "texte": "94",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_orph_life": {
+  "id": "q1_orph_life",
+  "libelle": "Part d'appels orphelins, LIFE",
+  "valeur": 0.0851063829787234,
+  "texte": "8,5 %",
+  "source": "results/q1/v1/calls_summary"
+ },
+ "q1_top1_nom": {
+  "id": "q1_top1_nom",
+  "libelle": "Priorité n° 1 par appels « décliné »",
+  "valeur": "P84 Base industrielle et technologique de défense européenne",
+  "texte": "P84 Base industrielle et technologique de défense européenne",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q1_top1_n": {
+  "id": "q1_top1_n",
+  "libelle": "Appels « décliné », priorité n° 1",
+  "valeur": 85,
+  "texte": "85",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q1_top2_nom": {
+  "id": "q1_top2_nom",
+  "libelle": "Priorité n° 2 par appels « décliné »",
+  "valeur": "P45 Espace européen de la recherche et excellence scientifique",
+  "texte": "P45 Espace européen de la recherche et excellence scientifique",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q1_top2_n": {
+  "id": "q1_top2_n",
+  "libelle": "Appels « décliné », priorité n° 2",
+  "valeur": 82,
+  "texte": "82",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q1_top3_nom": {
+  "id": "q1_top3_nom",
+  "libelle": "Priorité n° 3 par appels « décliné »",
+  "valeur": "P44 Bioéconomie et produits biosourcés",
+  "texte": "P44 Bioéconomie et produits biosourcés",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q1_top3_n": {
+  "id": "q1_top3_n",
+  "libelle": "Appels « décliné », priorité n° 3",
+  "valeur": 53,
+  "texte": "53",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q1_top4_nom": {
+  "id": "q1_top4_nom",
+  "libelle": "Priorité n° 4 par appels « décliné »",
+  "valeur": "P08 Économie circulaire et matières premières secondaires",
+  "texte": "P08 Économie circulaire et matières premières secondaires",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q1_top4_n": {
+  "id": "q1_top4_n",
+  "libelle": "Appels « décliné », priorité n° 4",
+  "valeur": 52,
+  "texte": "52",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q1_top5_nom": {
+  "id": "q1_top5_nom",
+  "libelle": "Priorité n° 5 par appels « décliné »",
+  "valeur": "P16 Adaptation et résilience climatiques",
+  "texte": "P16 Adaptation et résilience climatiques",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q1_top5_n": {
+  "id": "q1_top5_n",
+  "libelle": "Appels « décliné », priorité n° 5",
+  "valeur": 50,
+  "texte": "50",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q1_sans_appel_domaine": {
+  "id": "q1_sans_appel_domaine",
+  "libelle": "Domaine comptant le plus de priorités sans appel",
+  "valeur": "Économie, finances et budget de l'UE",
+  "texte": "Économie, finances et budget de l'UE",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q1_sans_appel_domaine_n": {
+  "id": "q1_sans_appel_domaine_n",
+  "libelle": "Priorités sans appel dans ce domaine",
+  "valeur": 5,
+  "texte": "5",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q1_sans_appel_liste": {
+  "id": "q1_sans_appel_liste",
+  "libelle": "Priorités sans appel « décliné »",
+  "valeur": "P37 Soutien ciblé de la PAC et gestion des risques agricoles, P39 Disponibilité et accessibilité des engrais, P41 Matériel de reproduction des végétaux et nouvelles techniques génomiques, P14 Protection contre les fuites de carbone et MACF, P17 Gestion intégrée du risque d'incendies de forêt, P01 Approfondissement et application du marché unique, P10 Protection des consommateurs et contrôle de la conformité des produits, P75 Pensions adéquates et culture financière, P80 Égalité des personnes LGBTIQ, P97 Retours effectifs et réintégration durable, P98 Partenariats migratoires avec les pays tiers, P116 Pacte pour la Méditerranée, P117 Accords commerciaux et partenariats pour un commerce propre, P102 Régions frontalières orientales résilientes, P104 Cadre d'action pour un logement abordable, P90 Lutte contre la traite des êtres humains et le trafic de migrants, P91 Lutte contre le terrorisme et les contenus terroristes en ligne, P94 Justice numérique et formation judiciaire, P58 Plateformes en ligne équitables et sûres (DSA, DMA, Digital Fairness Act), P32 Rail à grande vitesse et connectivité transfrontalière, P34 Droits des passagers et voyages accessibles, P106 Union de l'épargne et de l'investissement et intégration des marchés des capitaux, P107 Union bancaire, paiements et euro numérique, P110 Finances publiques saines et gouvernance budgétaire, P111 Réforme de la fiscalité et des douanes, P112 Prochain budget à long terme de l'UE (CFP 2028-2034), P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage, P23 Sécurité énergétique et fin des importations d'énergie russe, P29 Fonds social pour le climat et transition énergétique juste",
+  "texte": "P37 Soutien ciblé de la PAC et gestion des risques agricoles, P39 Disponibilité et accessibilité des engrais, P41 Matériel de reproduction des végétaux et nouvelles techniques génomiques, P14 Protection contre les fuites de carbone et MACF, P17 Gestion intégrée du risque d'incendies de forêt, P01 Approfondissement et application du marché unique, P10 Protection des consommateurs et contrôle de la conformité des produits, P75 Pensions adéquates et culture financière, P80 Égalité des personnes LGBTIQ, P97 Retours effectifs et réintégration durable, P98 Partenariats migratoires avec les pays tiers, P116 Pacte pour la Méditerranée, P117 Accords commerciaux et partenariats pour un commerce propre, P102 Régions frontalières orientales résilientes, P104 Cadre d'action pour un logement abordable, P90 Lutte contre la traite des êtres humains et le trafic de migrants, P91 Lutte contre le terrorisme et les contenus terroristes en ligne, P94 Justice numérique et formation judiciaire, P58 Plateformes en ligne équitables et sûres (DSA, DMA, Digital Fairness Act), P32 Rail à grande vitesse et connectivité transfrontalière, P34 Droits des passagers et voyages accessibles, P106 Union de l'épargne et de l'investissement et intégration des marchés des capitaux, P107 Union bancaire, paiements et euro numérique, P110 Finances publiques saines et gouvernance budgétaire, P111 Réforme de la fiscalité et des douanes, P112 Prochain budget à long terme de l'UE (CFP 2028-2034), P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage, P23 Sécurité énergétique et fin des importations d'énergie russe, P29 Fonds social pour le climat et transition énergétique juste",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q1_sans_aucun_lien": {
+  "id": "q1_sans_aucun_lien",
+  "libelle": "Priorités sans appel ni décliné ni partiel",
+  "valeur": 8,
+  "texte": "8",
+  "source": "results/q1/v1/priorities_summary"
+ },
+ "q2_projets_perimetre": {
+  "id": "q2_projets_perimetre",
+  "libelle": "Projets 2024-2026 avec au moins une entreprise UE-27",
+  "valeur": 5192,
+  "texte": "5 192",
+  "source": "results/q2/v1/meta.json"
+ },
+ "q2_projets": {
+  "id": "q2_projets",
+  "libelle": "Projets analysés (Q2)",
+  "valeur": 5161,
+  "texte": "5 161",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_entreprises": {
+  "id": "q2_entreprises",
+  "libelle": "Entreprises UE-27 financées",
+  "valeur": 12399,
+  "texte": "12 399",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_contribution": {
+  "id": "q2_contribution",
+  "libelle": "Contribution UE reçue par ces entreprises",
+  "valeur": 18601033744.99,
+  "texte": "18,60 Md€",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_personnes": {
+  "id": "q2_personnes",
+  "libelle": "Entrepreneurs individuels au nom d'une personne (noms masqués)",
+  "valeur": 146,
+  "texte": "146",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_citations": {
+  "id": "q2_citations",
+  "libelle": "Citations des projets vérifiées mot à mot",
+  "valeur": 1.0,
+  "texte": "100,0 %",
+  "source": "results/q2/v1/activity_links"
+ },
+ "q2_stab_ecart": {
+  "id": "q2_stab_ecart",
+  "libelle": "Écart moyen de score entre deux passages (Q2)",
+  "valeur": 0.02771893567553604,
+  "texte": "0,028",
+  "source": "results/q2/v1/meta.json"
+ },
+ "q2_stab_accord": {
+  "id": "q2_stab_accord",
+  "libelle": "Même catégorie entre deux passages (Q2)",
+  "valeur": 0.9656419529837251,
+  "texte": "96,6 %",
+  "source": "results/q2/v1/meta.json"
+ },
+ "q2_alignee": {
+  "id": "q2_alignee",
+  "libelle": "Part de la contribution des entreprises dont l'activité sert au moins une priorité",
+  "valeur": 0.9742544923467124,
+  "texte": "97,4 %",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_n_concordant": {
+  "id": "q2_n_concordant",
+  "libelle": "Projets « concordant »",
+  "valeur": 3511,
+  "texte": "3 511",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_pp_concordant": {
+  "id": "q2_pp_concordant",
+  "libelle": "Part des projets « concordant »",
+  "valeur": 0.6802945165665568,
+  "texte": "68,0 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_eur_concordant": {
+  "id": "q2_eur_concordant",
+  "libelle": "Contribution des entreprises, projets « concordant »",
+  "valeur": 15011357596.54,
+  "texte": "15,01 Md€",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_pe_concordant": {
+  "id": "q2_pe_concordant",
+  "libelle": "Part de la contribution, projets « concordant »",
+  "valeur": 0.8070173842130229,
+  "texte": "80,7 %",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_n_reoriente": {
+  "id": "q2_n_reoriente",
+  "libelle": "Projets « réorienté »",
+  "valeur": 1046,
+  "texte": "1 046",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_pp_reoriente": {
+  "id": "q2_pp_reoriente",
+  "libelle": "Part des projets « réorienté »",
+  "valeur": 0.2026739004068979,
+  "texte": "20,3 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_eur_reoriente": {
+  "id": "q2_eur_reoriente",
+  "libelle": "Contribution des entreprises, projets « réorienté »",
+  "valeur": 1750890800.06,
+  "texte": "1,75 Md€",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_pe_reoriente": {
+  "id": "q2_pe_reoriente",
+  "libelle": "Part de la contribution, projets « réorienté »",
+  "valeur": 0.09412868252720548,
+  "texte": "9,4 %",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_n_hors": {
+  "id": "q2_n_hors",
+  "libelle": "Projets « hors priorités »",
+  "valeur": 187,
+  "texte": "187",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_pp_hors": {
+  "id": "q2_pp_hors",
+  "libelle": "Part des projets « hors priorités »",
+  "valeur": 0.03623328812245689,
+  "texte": "3,6 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_eur_hors": {
+  "id": "q2_eur_hors",
+  "libelle": "Contribution des entreprises, projets « hors priorités »",
+  "valeur": 218727465.4,
+  "texte": "218,7 M€",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_pe_hors": {
+  "id": "q2_pe_hors",
+  "libelle": "Part de la contribution, projets « hors priorités »",
+  "valeur": 0.01175888761875463,
+  "texte": "1,2 %",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_n_orphelin_aligne": {
+  "id": "q2_n_orphelin_aligne",
+  "libelle": "Projets « appel orphelin, activité alignée »",
+  "valeur": 293,
+  "texte": "293",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_pp_orphelin_aligne": {
+  "id": "q2_pp_orphelin_aligne",
+  "libelle": "Part des projets « appel orphelin, activité alignée »",
+  "valeur": 0.056771943421817475,
+  "texte": "5,7 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_eur_orphelin_aligne": {
+  "id": "q2_eur_orphelin_aligne",
+  "libelle": "Contribution des entreprises, projets « appel orphelin, activité alignée »",
+  "valeur": 707655682.11,
+  "texte": "707,7 M€",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_pe_orphelin_aligne": {
+  "id": "q2_pe_orphelin_aligne",
+  "libelle": "Part de la contribution, projets « appel orphelin, activité alignée »",
+  "valeur": 0.03804389002308003,
+  "texte": "3,8 %",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_n_sans": {
+  "id": "q2_n_sans",
+  "libelle": "Projets « sans priorité »",
+  "valeur": 65,
+  "texte": "65",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_pp_sans": {
+  "id": "q2_pp_sans",
+  "libelle": "Part des projets « sans priorité »",
+  "valeur": 0.012594458438287154,
+  "texte": "1,3 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_eur_sans": {
+  "id": "q2_eur_sans",
+  "libelle": "Contribution des entreprises, projets « sans priorité »",
+  "valeur": 256392079.91,
+  "texte": "256,4 M€",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_pe_sans": {
+  "id": "q2_pe_sans",
+  "libelle": "Part de la contribution, projets « sans priorité »",
+  "valeur": 0.013783754356074785,
+  "texte": "1,4 %",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_n_directe": {
+  "id": "q2_n_directe",
+  "libelle": "Projets « attribution directe »",
+  "valeur": 57,
+  "texte": "57",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_pp_directe": {
+  "id": "q2_pp_directe",
+  "libelle": "Part des projets « attribution directe »",
+  "valeur": 0.01104437124588258,
+  "texte": "1,1 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_eur_directe": {
+  "id": "q2_eur_directe",
+  "libelle": "Contribution des entreprises, projets « attribution directe »",
+  "valeur": 655363029.72,
+  "texte": "655,4 M€",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_pe_directe": {
+  "id": "q2_pe_directe",
+  "libelle": "Part de la contribution, projets « attribution directe »",
+  "valeur": 0.03523261334314365,
+  "texte": "3,5 %",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_n_non_analyse": {
+  "id": "q2_n_non_analyse",
+  "libelle": "Projets « appel non analysé »",
+  "valeur": 2,
+  "texte": "2",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_pp_non_analyse": {
+  "id": "q2_pp_non_analyse",
+  "libelle": "Part des projets « appel non analysé »",
+  "valeur": 0.00038752179810114316,
+  "texte": "0,0 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_eur_non_analyse": {
+  "id": "q2_eur_non_analyse",
+  "libelle": "Contribution des entreprises, projets « appel non analysé »",
+  "valeur": 647091.25,
+  "texte": "647 091 €",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_pe_non_analyse": {
+  "id": "q2_pe_non_analyse",
+  "libelle": "Part de la contribution, projets « appel non analysé »",
+  "valeur": 3.4787918718457644e-05,
+  "texte": "0,0 %",
+  "source": "results/q2/v1/companies_summary"
+ },
+ "q2_conc_digital": {
+  "id": "q2_conc_digital",
+  "libelle": "Part de projets concordants, Europe numérique",
+  "valeur": 0.926984126984127,
+  "texte": "92,7 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_reo_digital": {
+  "id": "q2_reo_digital",
+  "libelle": "Part de projets réorientés, Europe numérique",
+  "valeur": 0.022222222222222223,
+  "texte": "2,2 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_conc_edf": {
+  "id": "q2_conc_edf",
+  "libelle": "Part de projets concordants, Fonds européen de la défense",
+  "valeur": 0.9438202247191011,
+  "texte": "94,4 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_reo_edf": {
+  "id": "q2_reo_edf",
+  "libelle": "Part de projets réorientés, Fonds européen de la défense",
+  "valeur": 0.02247191011235955,
+  "texte": "2,2 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_conc_horizon": {
+  "id": "q2_conc_horizon",
+  "libelle": "Part de projets concordants, Horizon Europe",
+  "valeur": 0.6272436685517581,
+  "texte": "62,7 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_reo_horizon": {
+  "id": "q2_reo_horizon",
+  "libelle": "Part de projets réorientés, Horizon Europe",
+  "valeur": 0.23457093680845834,
+  "texte": "23,5 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_conc_innovfund": {
+  "id": "q2_conc_innovfund",
+  "libelle": "Part de projets concordants, Fonds pour l'innovation",
+  "valeur": 0.8915094339622641,
+  "texte": "89,2 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_reo_innovfund": {
+  "id": "q2_reo_innovfund",
+  "libelle": "Part de projets réorientés, Fonds pour l'innovation",
+  "valeur": 0.10377358490566038,
+  "texte": "10,4 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_conc_life": {
+  "id": "q2_conc_life",
+  "libelle": "Part de projets concordants, LIFE",
+  "valeur": 0.7994858611825193,
+  "texte": "79,9 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_reo_life": {
+  "id": "q2_reo_life",
+  "libelle": "Part de projets réorientés, LIFE",
+  "valeur": 0.15167095115681234,
+  "texte": "15,2 %",
+  "source": "results/q2/v1/projects_summary"
+ },
+ "q2_top1_nom": {
+  "id": "q2_top1_nom",
+  "libelle": "Priorité n° 1 selon l'activité des entreprises",
+  "valeur": "P15 Objectif climatique 2040 et gestion du carbone",
+  "texte": "P15 Objectif climatique 2040 et gestion du carbone",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_top1_act": {
+  "id": "q2_top1_act",
+  "libelle": "Contribution rattachée par l'activité, priorité n° 1",
+  "valeur": 1816368736.5797737,
+  "texte": "1,82 Md€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_top1_app": {
+  "id": "q2_top1_app",
+  "libelle": "Contribution rattachée par l'appel, priorité n° 1",
+  "valeur": 1549116432.7471309,
+  "texte": "1,55 Md€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_top2_nom": {
+  "id": "q2_top2_nom",
+  "libelle": "Priorité n° 2 selon l'activité des entreprises",
+  "valeur": "P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2",
+  "texte": "P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_top2_act": {
+  "id": "q2_top2_act",
+  "libelle": "Contribution rattachée par l'activité, priorité n° 2",
+  "valeur": 1642262101.5126905,
+  "texte": "1,64 Md€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_top2_app": {
+  "id": "q2_top2_app",
+  "libelle": "Contribution rattachée par l'appel, priorité n° 2",
+  "valeur": 1963592907.1690595,
+  "texte": "1,96 Md€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_top3_nom": {
+  "id": "q2_top3_nom",
+  "libelle": "Priorité n° 3 selon l'activité des entreprises",
+  "valeur": "P26 Électrification et déploiement des énergies propres",
+  "texte": "P26 Électrification et déploiement des énergies propres",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_top3_act": {
+  "id": "q2_top3_act",
+  "libelle": "Contribution rattachée par l'activité, priorité n° 3",
+  "valeur": 1160383590.004262,
+  "texte": "1,16 Md€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_top3_app": {
+  "id": "q2_top3_app",
+  "libelle": "Contribution rattachée par l'appel, priorité n° 3",
+  "valeur": 993283684.6790595,
+  "texte": "993,3 M€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_top4_nom": {
+  "id": "q2_top4_nom",
+  "libelle": "Priorité n° 4 selon l'activité des entreprises",
+  "valeur": "P30 Carburants renouvelables et bas carbone pour les transports et biométhane",
+  "texte": "P30 Carburants renouvelables et bas carbone pour les transports et biométhane",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_top4_act": {
+  "id": "q2_top4_act",
+  "libelle": "Contribution rattachée par l'activité, priorité n° 4",
+  "valeur": 921571138.8477976,
+  "texte": "921,6 M€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_top4_app": {
+  "id": "q2_top4_app",
+  "libelle": "Contribution rattachée par l'appel, priorité n° 4",
+  "valeur": 986284665.2756666,
+  "texte": "986,3 M€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_top5_nom": {
+  "id": "q2_top5_nom",
+  "libelle": "Priorité n° 5 selon l'activité des entreprises",
+  "valeur": "P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics",
+  "texte": "P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_top5_act": {
+  "id": "q2_top5_act",
+  "libelle": "Contribution rattachée par l'activité, priorité n° 5",
+  "valeur": 765766557.0457103,
+  "texte": "765,8 M€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_top5_app": {
+  "id": "q2_top5_app",
+  "libelle": "Contribution rattachée par l'appel, priorité n° 5",
+  "valeur": 83148730.91845238,
+  "texte": "83,1 M€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_plus1_nom": {
+  "id": "q2_plus1_nom",
+  "libelle": "Priorité n° 1 servie par l'activité au-delà des appels",
+  "valeur": "P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics",
+  "texte": "P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_plus1_ecart": {
+  "id": "q2_plus1_ecart",
+  "libelle": "Écart activité − appel, priorité n° 1 (au-delà)",
+  "valeur": 682617826.127258,
+  "texte": "682,6 M€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_plus2_nom": {
+  "id": "q2_plus2_nom",
+  "libelle": "Priorité n° 2 servie par l'activité au-delà des appels",
+  "valeur": "P52 Adoption de l'IA dans l'industrie, les PME et le secteur public",
+  "texte": "P52 Adoption de l'IA dans l'industrie, les PME et le secteur public",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_plus2_ecart": {
+  "id": "q2_plus2_ecart",
+  "libelle": "Écart activité − appel, priorité n° 2 (au-delà)",
+  "valeur": 302142914.75856346,
+  "texte": "302,1 M€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_plus3_nom": {
+  "id": "q2_plus3_nom",
+  "libelle": "Priorité n° 3 servie par l'activité au-delà des appels",
+  "valeur": "P05 Approvisionnement sûr en matières premières critiques",
+  "texte": "P05 Approvisionnement sûr en matières premières critiques",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_plus3_ecart": {
+  "id": "q2_plus3_ecart",
+  "libelle": "Écart activité − appel, priorité n° 3 (au-delà)",
+  "valeur": 298517785.89323807,
+  "texte": "298,5 M€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_moins1_nom": {
+  "id": "q2_moins1_nom",
+  "libelle": "Priorité n° 1 servie par l'activité en deçà des appels",
+  "valeur": "P11 Décarbonation industrielle",
+  "texte": "P11 Décarbonation industrielle",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_moins1_ecart": {
+  "id": "q2_moins1_ecart",
+  "libelle": "Écart appel − activité, priorité n° 1 (en deçà)",
+  "valeur": 1350343017.97325,
+  "texte": "1,35 Md€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_moins2_nom": {
+  "id": "q2_moins2_nom",
+  "libelle": "Priorité n° 2 servie par l'activité en deçà des appels",
+  "valeur": "P109 Fonds européen pour la compétitivité",
+  "texte": "P109 Fonds européen pour la compétitivité",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_moins2_ecart": {
+  "id": "q2_moins2_ecart",
+  "libelle": "Écart appel − activité, priorité n° 2 (en deçà)",
+  "valeur": 535988525.760357,
+  "texte": "536,0 M€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_moins3_nom": {
+  "id": "q2_moins3_nom",
+  "libelle": "Priorité n° 3 servie par l'activité en deçà des appels",
+  "valeur": "P13 Fabrication de technologies net zéro",
+  "texte": "P13 Fabrication de technologies net zéro",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_moins3_ecart": {
+  "id": "q2_moins3_ecart",
+  "libelle": "Écart appel − activité, priorité n° 3 (en deçà)",
+  "valeur": 371477292.07852376,
+  "texte": "371,5 M€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_jamais": {
+  "id": "q2_jamais",
+  "libelle": "Priorités servies par aucune activité d'entreprise",
+  "valeur": 4,
+  "texte": "4",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_jamais_liste": {
+  "id": "q2_jamais_liste",
+  "libelle": "Priorités servies par aucune activité d'entreprise",
+  "valeur": "P01 Approfondissement et application du marché unique, P14 Protection contre les fuites de carbone et MACF, P97 Retours effectifs et réintégration durable, P112 Prochain budget à long terme de l'UE (CFP 2028-2034)",
+  "texte": "P01 Approfondissement et application du marché unique, P14 Protection contre les fuites de carbone et MACF, P97 Retours effectifs et réintégration durable, P112 Prochain budget à long terme de l'UE (CFP 2028-2034)",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "ecart_sans_appel_servies": {
+  "id": "ecart_sans_appel_servies",
+  "libelle": "Priorités sans appel « décliné » mais servies par l'activité d'entreprises",
+  "valeur": 25,
+  "texte": "25",
+  "source": "results/q1/v1/priorities_summary × results/q2/v1/company_priorities"
+ },
+ "ecart_sans_appel_servie1": {
+  "id": "ecart_sans_appel_servie1",
+  "libelle": "La plus servie de ces priorités",
+  "valeur": "P39 Disponibilité et accessibilité des engrais",
+  "texte": "P39 Disponibilité et accessibilité des engrais",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "ecart_sans_appel_servie1_eur": {
+  "id": "ecart_sans_appel_servie1_eur",
+  "libelle": "Contribution rattachée par l'activité à cette priorité",
+  "valeur": 180975525.83315873,
+  "texte": "181,0 M€",
+  "source": "results/q2/v1/company_priorities"
+ },
+ "q2_origine_topics": {
+  "id": "q2_origine_topics",
+  "libelle": "Appels d'origine ajoutés hors Q1 (avant 2023, EIC Accelerator)",
+  "valeur": 106,
+  "texte": "106",
+  "source": "results/q2/v1/origin/missing_topics"
+ },
+ "q2_run": {
+  "id": "q2_run",
+  "libelle": "Exécution Q2 validée",
+  "valeur": "20261204T133308Z-96d288",
+  "texte": "20261204T133308Z-96d288",
+  "source": "results/q2/v1/VALIDATED"
+ },
+ "seuils": {
+  "id": "seuils",
+  "libelle": "Seuils de catégorie (décliné / partiel)",
+  "valeur": "0,70 / 0,40",
+  "texte": "0,70 / 0,40",
+  "source": "results/q1/v1/meta.json"
+ }
+}
