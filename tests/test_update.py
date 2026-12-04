@@ -37,3 +37,45 @@ def test_q2_accepts_same_month_q1(tmp_path, monkeypatch):
         q2.run_q2(run, llm=object(), version="2027-01", q1_version="2027-01")
     with pytest.raises(RuntimeError, match="Q1 doit être validé"):
         q2.run_q2(run, llm=object(), version="2027-01", q1_version="2026-12")
+
+
+def _cache(path, entries, calls):
+    import sqlite3
+    path.mkdir(parents=True, exist_ok=True)
+    c = sqlite3.connect(path / "llm.sqlite")
+    from eustrat.update.state import _ensure
+    _ensure(c)
+    c.executemany("INSERT INTO cache VALUES (?, ?, ?)", entries)
+    c.executemany("INSERT INTO calls (ts, run_id, purpose, model, request_id) VALUES (?, ?, ?, ?, ?)", calls)
+    c.commit(); c.close()
+
+
+def test_snapshot_restore_roundtrip(tmp_path):
+    import sqlite3
+    import numpy as np
+    from eustrat.update.state import restore, snapshot
+    src = tmp_path / "src"
+    _cache(src, [("k1", '{"a": 1}', "t1"), ("k2", '{"b": 2}', "t2")], [("t1", "r1", "q1", "m", "req1")])
+    (src / "emb" / "m1").mkdir(parents=True)
+    np.save(src / "emb" / "m1" / "h1.npy", np.arange(3.0))
+    etat = tmp_path / "etat"
+    assert snapshot(etat, "2027-01-02", cache=src) == {"llm": 3, "emb": 1}
+    assert snapshot(etat, "2027-01-02", cache=src) == {"llm": 0, "emb": 0}
+    dst = tmp_path / "dst"
+    assert restore(etat, cache=dst) == {"llm": 3, "emb": 1}
+    c = sqlite3.connect(dst / "llm.sqlite")
+    assert dict(c.execute("SELECT key, response FROM cache")) == {"k1": '{"a": 1}', "k2": '{"b": 2}'}
+    assert (dst / "emb" / "m1" / "h1.npy").exists()
+
+
+def test_restore_missing_branch(tmp_path):
+    from eustrat.update.state import restore
+    assert restore(tmp_path / "absent", cache=tmp_path / "c") == {"llm": 0, "emb": 0}
+
+
+def test_snapshot_refuses_raw(tmp_path):
+    from eustrat.update.state import snapshot
+    (tmp_path / "etat" / "raw").mkdir(parents=True)
+    (tmp_path / "etat" / "raw" / "x").write_text("x")
+    with pytest.raises(ValueError):
+        snapshot(tmp_path / "etat", "2027-01-02", cache=tmp_path / "c")
