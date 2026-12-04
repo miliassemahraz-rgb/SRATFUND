@@ -230,6 +230,15 @@ def cmd_forecast_sources(args):
             print(f"{len(m)} engagements du budget 2028-2034 ; {int(m.priority_id.notna().sum())} rattachés")
 
 
+def cmd_forecast_backtest(args):
+    from .forecast.backtest import run_backtest
+    with run("forecast-backtest") as r:
+        res = run_backtest(r)
+        for k, m in res["mesure_2026"].items():
+            print(k, {a: round(b, 3) for a, b in m.items()})
+        print("modèle retenu :", res["modele_retenu"])
+
+
 def cmd_monthly(args):
     """Mise à jour mensuelle (J5) : voir eustrat/update/monthly.py. Code de sortie 1 en cas d'échec."""
     from datetime import date
@@ -311,6 +320,8 @@ def main(argv=None):
     s = sub.add_parser("forecast-sources", help="J6 : appels programmés 2027-2028 et budget 2028-2034")
     s.add_argument("--calls-only", action="store_true")
     s.set_defaults(func=cmd_forecast_sources)
+    sub.add_parser("forecast-backtest", help="J6 : test sur le passé (réglage 2025, mesure 2026)").set_defaults(
+        func=cmd_forecast_backtest)
     s = sub.add_parser("monthly", help="mise à jour mensuelle (J5) : état, collecte, contrôles, Q1, Q2, publication")
     s.add_argument("--etat", default="data/etat", help="worktree de la branche etat")
     s.add_argument("--simulate-format-change", action="store_true", help="test de l'alerte (colonne retirée)")

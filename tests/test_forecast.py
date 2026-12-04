@@ -162,3 +162,76 @@ def test_context_missing_year():
     v, used = context_signal(raw["context"], raw["config"], "2023-12-31")
     assert used["chomage"] == "2022-12-31"          # pas de valeur 2023 : 2022 est la dernière connue
     assert v["chomage"] < 0                          # 6.2 sous la moyenne 2019-2021
+
+
+def test_metrics_known():
+    from eustrat.forecast.models import metrics
+    y = pd.Series(range(1, 41), index=[f"P{i}" for i in range(40)], dtype=float)
+    m = metrics(y, y)
+    assert m["spearman"] == pytest.approx(1) and m["precision_top20"] == 1
+    assert metrics(-y, y)["spearman"] == pytest.approx(-1)
+
+
+def test_tune_respects_constraints():
+    import numpy as np
+    from eustrat.forecast.models import FAMILIES, tune_a
+    rng = np.random.default_rng(0)
+    cols = [c for f in FAMILIES.values() for c in f]
+    sig = pd.DataFrame(rng.random((30, len(cols))), columns=cols, index=[f"P{i}" for i in range(30)])
+    y = sig["pol_n"] * 3 + rng.random(30)           # la politique seule explique y : la contrainte doit tenir
+    w = tune_a(sig, y)
+    assert abs(sum(w.values()) - 1) < 1e-9 and min(w.values()) >= 0.05 - 1e-12
+    assert w["programmation"] >= w["politique"]
+
+
+def test_combination_rule():
+    from eustrat.forecast.backtest import keep_combination
+    a = {"spearman": 0.5, "precision_top20": 0.4}
+    assert keep_combination({"spearman": 0.6, "precision_top20": 0.5}, a) is True
+    assert keep_combination({"spearman": 0.6, "precision_top20": 0.35}, a) is False
+    assert keep_combination({"spearman": 0.4, "precision_top20": 0.5}, a) is False
+
+
+def test_tuning_never_sees_2026(monkeypatch, tmp_path):
+    import numpy as np
+    from eustrat.forecast import backtest as B
+    from eustrat.forecast.models import FAMILIES
+    cols = [c for f in FAMILIES.values() for c in f]
+    idx = [f"P{i:02d}" for i in range(30)]
+    rng = np.random.default_rng(1)
+    events, state = [], {"tuning": False}
+    pri = pd.DataFrame({"priority_id": idx, "domain_fr": [f"D{i % 5}" for i in range(30)]})
+    monkeypatch.setattr(B, "signals", lambda asof, horizon="court", raw=None: pd.DataFrame(
+        rng.random((30, len(cols))), columns=cols).assign(priority_id=idx, sources=[{}] * 30))
+    monkeypatch.setattr(B, "_priorities", lambda: pri)
+
+    def target(year):
+        events.append(("target", year))
+        if year == 2026 and state["tuning"]:
+            raise AssertionError("2026 lu pendant le réglage")
+        return pd.Series(rng.random(30) * 1e7, index=idx)
+    monkeypatch.setattr(B, "target", target)
+    real_tune, real_fit = B.tune_a, B.fit_b
+
+    def tune(*a, **k):
+        state["tuning"] = True
+        events.append(("tune",))
+        try:
+            return real_tune(*a, **k)
+        finally:
+            state["tuning"] = False
+
+    def fit(*a, **k):
+        state["tuning"] = True
+        events.append(("fit",))
+        try:
+            return real_fit(*a, **k)
+        finally:
+            state["tuning"] = False
+    monkeypatch.setattr(B, "tune_a", tune)
+    monkeypatch.setattr(B, "fit_b", fit)
+    monkeypatch.setattr(B, "OUT", tmp_path / "backtest.json")
+    res = B.run_backtest(SimpleNamespace(id="t"))
+    last_tuning = max(i for i, e in enumerate(events) if e[0] in ("tune", "fit"))
+    assert events.index(("target", 2026)) > last_tuning
+    assert set(res["mesure_2026"]) >= {"A", "B", "A+B"} and (tmp_path / "backtest.json").exists()
