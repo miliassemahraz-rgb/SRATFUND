@@ -249,6 +249,14 @@ def cmd_forecast(args):
         print(res["opportunities"].quadrant.value_counts().to_string())
 
 
+def cmd_forecast_note(args):
+    from .forecast.note import build_note
+    from .versions import results_version
+    with run("forecast-note") as r:
+        out = build_note(r, args.version or results_version())
+        print(out["docx"], out["pdf"], f"{out['faits']} faits")
+
+
 def cmd_monthly(args):
     """Mise à jour mensuelle (J5) : voir eustrat/update/monthly.py. Code de sortie 1 en cas d'échec."""
     from datetime import date
@@ -335,6 +343,9 @@ def main(argv=None):
     s = sub.add_parser("forecast", help="J6 : prévisions, segments et opportunités (version publiée)")
     s.add_argument("--version", default=None)
     s.set_defaults(func=cmd_forecast)
+    s = sub.add_parser("forecast-note", help="J6 : note stratégique (Word et PDF)")
+    s.add_argument("--version", default=None)
+    s.set_defaults(func=cmd_forecast_note)
     s = sub.add_parser("monthly", help="mise à jour mensuelle (J5) : état, collecte, contrôles, Q1, Q2, publication")
     s.add_argument("--etat", default="data/etat", help="worktree de la branche etat")
     s.add_argument("--simulate-format-change", action="store_true", help="test de l'alerte (colonne retirée)")

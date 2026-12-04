@@ -46,7 +46,7 @@ def inject_css():
     .es-note {{ color: var(--muted); font-size: .9rem; line-height: 1.5; max-width: 70ch; }}
 
     /* Avancement : séquence réelle J0 → J5 */
-    .es-track {{ display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin: .4rem 0 2rem;
+    .es-track {{ display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin: .4rem 0 2rem;
                  border-top: 2px solid var(--rule); }}
     .es-step {{ padding: 1.05rem .8rem 0 0; position: relative; }}
     .es-step::before {{ content: ""; position: absolute; top: -7px; left: 0; width: 12px; height: 12px;

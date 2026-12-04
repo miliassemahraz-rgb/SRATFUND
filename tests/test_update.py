@@ -173,7 +173,7 @@ def monthly_env(tmp_path, monkeypatch):
     monkeypatch.setattr(monthly, "_build", rec("build"))
     monkeypatch.setattr(monthly, "_q1", rec("q1", q_out))
     monkeypatch.setattr(monthly, "_persons", lambda r: __import__("pandas").DataFrame({"checked": [True]}))
-    for n in ("_q2", "_origin", "_resummarise", "_export", "_report"):
+    for n in ("_q2", "_origin", "_resummarise", "_forecast", "_export", "_report", "_note"):
         monkeypatch.setattr(monthly, n, rec(n.strip("_")))
     monkeypatch.setattr(monthly, "_candidates", lambda: __import__("pandas").DataFrame({"celex": []}))
     monkeypatch.setattr(monthly, "_diff", lambda a, b: {})
@@ -326,3 +326,11 @@ def test_same_month_failure_keeps_shown_version(monthly_env):
     out = e.monthly.run_monthly(e.etat, date(2027, 1, 20), simulate_format_change=True)
     assert not out["ok"]
     assert (e.res / "CURRENT").read_text().strip() == "2027-01"
+
+
+def test_monthly_runs_forecast(monthly_env):
+    e = monthly_env
+    out = e.monthly.run_monthly(e.etat, date(2027, 1, 2))
+    assert out["ok"], out["steps"]
+    c = e.calls
+    assert c.index("forecast") > c.index("resummarise") and c.index("note") > c.index("report")

@@ -147,7 +147,7 @@ def q2_meta() -> dict:
 
 
 def milestones() -> list[dict]:
-    """État d'avancement J0 à J5, déduit des fichiers produits (aucune saisie manuelle)."""
+    """État d'avancement J0 à J6, déduit des fichiers produits (aucune saisie manuelle)."""
     tax = taxonomy()
     tax_ok = bool(tax) and tax.get("status") == "validée"
     q1 = not q1_links().empty
@@ -165,6 +165,7 @@ def milestones() -> list[dict]:
         {"code": "J4", "name": "Tableau de bord, rapport, exports", "state": "fait"},
         {"code": "J5", "name": "Mise à jour mensuelle",
          "state": "fait" if any((RESULTS / "updates").glob("*-*/journal.json")) else "en attente"},
+        {"code": "J6", "name": "Prévisions et stratégie", "state": "à valider" if forecast_dir() else "en cours"},
     ]
     return out
 
@@ -174,3 +175,31 @@ def freshness() -> str | None:
     if not r:
         return None
     return (r.get("ended_at") or r.get("started_at") or "")[:10]
+
+
+def forecast_dir() -> Path | None:
+    """Prévisions J6 de la version publiée (results/forecast/<version>), sinon None."""
+    v = _version()
+    d = RESULTS / "forecast" / v if v else None
+    return d if d and (d / "forecast.parquet").exists() else None
+
+
+@st.cache_data(show_spinner=False)
+def _fc(path: str, _mtime: float) -> pd.DataFrame:
+    return pd.read_parquet(path)
+
+
+def forecast(name: str = "forecast") -> pd.DataFrame:
+    """forecast, forecast_a, forecast_b, signals, segments ou opportunities ; vide avant la prévision."""
+    d = forecast_dir()
+    p = d / f"{name}.parquet" if d else None
+    return _fc(str(p), p.stat().st_mtime) if p and p.exists() else pd.DataFrame()
+
+
+def forecast_meta() -> dict:
+    d = forecast_dir()
+    out = json.loads((d / "meta.json").read_text(encoding="utf-8")) if d and (d / "meta.json").exists() else {}
+    bt = RESULTS / "forecast" / "backtest.json"
+    if bt.exists():
+        out["backtest"] = json.loads(bt.read_text(encoding="utf-8"))
+    return out

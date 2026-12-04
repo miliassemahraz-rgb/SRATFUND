@@ -302,3 +302,46 @@ def test_no_names_in_outputs():
     opp = opportunities(fc, seg, programmed=pd.DataFrame(columns=["priority_id", "topic_id"]))
     for df in (seg, opp):
         assert not {"name", "pic"} & set(df.columns)
+
+
+def test_export_forecast_sheets(tmp_path, monkeypatch):
+    import json
+    from eustrat import export
+    res = tmp_path / "results"
+    d = res / "forecast" / "vX"
+    d.mkdir(parents=True)
+    pd.DataFrame({"priority_id": ["P1"], "horizon": ["2027-2028"], "rang": [1]}).to_parquet(d / "forecast.parquet")
+    pd.DataFrame({"priority_id": ["P1"], "segment": ["pme"]}).to_parquet(d / "segments.parquet")
+    pd.DataFrame({"priority_id": ["P1"], "segment": ["pme"], "quadrant": ["secondaire"]}).to_parquet(
+        d / "opportunities.parquet")
+    (res / "forecast" / "backtest.json").write_text(json.dumps({
+        "modele_retenu": "A", "reglage_2025": {"A": {"spearman": .7}}, "mesure_2026": {"A": {"spearman": .6}}}))
+    monkeypatch.setattr(export, "RESULTS", res)
+    monkeypatch.setattr(export, "_version", lambda: "vX")
+    real = export._load
+    monkeypatch.setattr(export, "_load", lambda n: real(n) if n.startswith("prev:") else pd.DataFrame())
+    out = export.build(tmp_path / "out")
+    assert {"Prévisions priorités", "Prévisions segments", "Prévisions opportunités",
+            "Prévisions fiabilité"} <= set(out["sheets"])
+
+
+def test_note_rejects_digits():
+    from eustrat.forecast.note import SEGS, note_commentary
+    from eustrat.report.facts import Facts
+    F = Facts()
+    F.pct("part", "Part", 0.42, "x")
+    bad = {"resume": ["Les PME captent 42 % des aides."], "priorites": [], "aides": [],
+           "recommandations": {k: {"court": "{F:part}", "moyen": "{F:part}"} for k in SEGS}}
+
+    class Fake:
+        calls = 0
+
+        def json(self, **k):
+            Fake.calls += 1
+            return bad
+    with pytest.raises(RuntimeError, match="42"):
+        note_commentary(F, Fake())
+    assert Fake.calls == 3
+    good = {**bad, "resume": ["Les PME captent {F:part} des aides."]}
+    Fake.json = lambda self, **k: good
+    assert note_commentary(F, Fake())["resume"] == ["Les PME captent 42,0\xa0% des aides."]

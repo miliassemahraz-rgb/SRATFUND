@@ -1,0 +1,159 @@
+"""Page « Prévisions et stratégie » (J6) : quelles priorités et quelles aides monteront, et quelles entreprises
+un cabinet de conseil devrait viser en priorité.
+
+Tout est lu dans results/forecast/<version> (rien n'est recalculé ici). La fiabilité mesurée sur le passé est
+affichée avant les résultats, avec la mention obligatoire : un score n'établit pas de lien de cause à effet.
+"""
+from __future__ import annotations
+
+import json
+from html import escape
+
+import altair as alt
+import pandas as pd
+import streamlit as st
+
+from . import data, ui
+from .pages_q2 import PAYS
+
+HORIZONS = {"2027-2028": "Court terme, 2027-2028 (testé sur le passé)",
+            "2028-2034": "Moyen terme, 2028-2034 (non testé)"}
+SEGMENTS = {"pme": "PME", "non_pme": "Grandes entreprises et ETI (non PME)", "ue13": "Entreprises de l'UE-13",
+            "ue15": "Entreprises de l'UE-15", "nouvel_entrant": "Nouveaux entrants (aucun projet signé avant 2024)",
+            "habitue": "Habitués (projet signé avant 2024)"}
+QUADRANTS = ["priorité d'action", "à surveiller", "niche accessible", "secondaire"]
+QCOLORS = {"light": ["#1F8A5B", "#C08A1E", "#2A5FC0", "#9CA1AE"], "dark": ["#3FA875", "#C28E2C", "#4A86F0", "#6E7382"]}
+SIGNAL_LABELS = {"pol_n": "engagements récents", "pol_docs": "textes récents", "pol_pente": "rythme des annonces",
+                 "pol_poids": "poids des textes", "aide_budget": "aides des 12 derniers mois",
+                 "aide_croissance": "croissance des aides", "aide_ecart": "annonce peu financée",
+                 "prog_budget": "appels déjà programmés", "mff_poids": "proposition de budget 2028-2034",
+                 "eco": "contexte économique", "soc": "contexte social", "geo": "contexte géopolitique"}
+CAUSE = ("Un score de prévision n'établit pas de lien de cause à effet ; sa fiabilité n'a pas été vérifiée par "
+         "des humains.")
+
+
+def _segment_label(s: str) -> str:
+    return SEGMENTS.get(s) or f"Entreprises de {PAYS.get(s, s)}"
+
+
+def reliability(meta: dict):
+    bt = meta.get("backtest") or {}
+    m = (bt.get("mesure_2026") or {}).get(bt.get("modele_retenu", "A"), {})
+    if not m:
+        ui.waiting("Fiabilité non mesurée", "Le test sur le passé n'a pas encore tourné. " + CAUSE)
+        return
+    pct = lambda x: f"{100 * x:.0f} %"
+    body = (f"Fiabilité mesurée sur 2026, avec l'information disponible au 31/12/2023 : modèle retenu "
+            f"{bt.get('modele_retenu')}, corrélation de rang {m['spearman']:.2f}, {pct(m['precision_top20'])} des "
+            f"20 priorités annoncées en tête y étaient réellement, tendance exacte pour {pct(m.get('tendance_exacte', 0))} "
+            f"des priorités, montant réel dans la fourchette pour {pct(m.get('couverture', 0))}. "
+            "Le moyen terme (2028-2034) n'a pas pu être testé. " + CAUSE)
+    ui.html(f'<div class="es-wait" role="note"><div class="h">Lire avant d\'utiliser</div>'
+            f'<div class="b">{escape(body, quote=False)}</div></div>')
+
+
+def _signals_text(js: str) -> str:
+    try:
+        items = json.loads(js)
+    except (TypeError, ValueError):
+        return ""
+    return " ; ".join(f"{SIGNAL_LABELS.get(i['signal'], i['signal'])} (données au {i['source'] or 'n.d.'})"
+                      for i in items)
+
+
+def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None):
+    names = {p["priority_id"]: p["name_fr"] for p in (tax or {}).get("priorities", [])}
+    domains = {p["priority_id"]: p["domain_fr"] for p in (tax or {}).get("priorities", [])}
+    evidence = {p["priority_id"]: p.get("evidence") for p in (tax or {}).get("priorities", [])}
+    reliability(meta)
+    c1, c2 = st.columns(2)
+    horizon = c1.radio("Horizon", list(HORIZONS), format_func=HORIZONS.get, horizontal=False)
+    segs = sorted(opp.segment.unique(), key=lambda s: (s not in SEGMENTS, list(SEGMENTS).index(s) if s in SEGMENTS
+                                                       else 0, _segment_label(s))) if not opp.empty else ["pme"]
+    segment = c2.selectbox("Entreprises visées", segs, format_func=_segment_label)
+    f = fc[fc.horizon == horizon].sort_values("rang")
+    if not HORIZONS[horizon].endswith("(testé sur le passé)"):
+        st.caption("Non testé : la proposition de budget 2028-2034 est en négociation ; ce classement est un "
+                   "scénario, pas une prévision mesurée.")
+
+    st.subheader("Priorités les plus porteuses", anchor=False)
+    t = pd.DataFrame({
+        "Rang": f.rang, "Priorité": f.priority_id.map(lambda p: f"{p} {names.get(p, '')}"),
+        "Tendance": f.tendance, "Confiance": f.confiance,
+        "Aides prévues par an": f.budget_central.map(ui.eur), "Haut de fourchette": f.budget_haut.map(ui.eur)})
+    st.dataframe(t.head(30), hide_index=True, use_container_width=True)
+    st.caption("Montants : aides par an des appels qui déclinent la priorité. Le bas de fourchette est nul : une "
+               "priorité sur dix a perdu tout financement d'une année à l'autre dans le passé.")
+    for r in f.head(10).itertuples():
+        with st.expander(f"{r.rang}. {r.priority_id} {names.get(r.priority_id, '')} : {r.tendance}"):
+            st.markdown(f"**Domaine** : {domains.get(r.priority_id, '')}  \n"
+                        f"**Signaux principaux** : {_signals_text(r.signaux_principaux)}")
+            ev = evidence.get(r.priority_id)
+            if isinstance(ev, str):
+                try:
+                    import ast
+                    ev = ast.literal_eval(ev)
+                except (ValueError, SyntaxError):
+                    ev = None
+            for e in (ev or [])[:2]:
+                st.markdown(f"> {e.get('quote', '')}\n\n{e.get('doc_title', '')}, {e.get('date', '')}")
+
+    st.subheader("Modèle A et modèle B", anchor=False)
+    st.caption("A : grille de signaux pondérée (poids réglés sur 2025). B : régression sur les mêmes signaux. "
+               "Quand ils divergent, la prévision est fragile.")
+    ca, cb = st.columns(2)
+    for col, df, lab in ((ca, fa, "Modèle A"), (cb, fb, "Modèle B")):
+        d = df[df.horizon == horizon].sort_values("score", ascending=False).head(15)
+        col.markdown(f"**{lab}**")
+        col.dataframe(pd.DataFrame({"Rang": range(1, len(d) + 1),
+                                    "Priorité": d.priority_id.map(lambda p: f"{p} {names.get(p, '')}")}),
+                      hide_index=True, use_container_width=True)
+
+    st.subheader(f"Opportunités : {_segment_label(segment)}", anchor=False)
+    o = opp[(opp.horizon == horizon) & (opp.segment == segment)].copy()
+    if o.empty:
+        ui.waiting("Aucune entreprise de ce segment", "Ce segment n'a aucune entreprise financée sur ces priorités.")
+        return
+    o["priorite"] = o.priority_id.map(lambda p: f"{p} {names.get(p, '')}")
+    ch = alt.Chart(o).mark_point(filled=True, size=90, opacity=.85, stroke=ui.t("surface"), strokeWidth=1.5).encode(
+        x=alt.X("score:Q", title="Perspective des aides (score du modèle)", scale=alt.Scale(zero=False),
+                axis=alt.Axis(grid=False)),
+        y=alt.Y("accessibilite:Q", title="Accessibilité pour ce segment", scale=alt.Scale(domain=[0, 1]),
+                axis=alt.Axis(grid=False, format=".1f")),
+        color=alt.Color("quadrant:N", scale=alt.Scale(domain=QUADRANTS, range=QCOLORS[ui.mode()]),
+                        legend=alt.Legend(orient="bottom", title=None)),
+        tooltip=[alt.Tooltip("priorite:N", title="Priorité"), alt.Tooltip("quadrant:N", title="Quadrant"),
+                 alt.Tooltip("part_contribution:Q", title="Part du segment", format=".0%"),
+                 alt.Tooltip("concentration_top10:Q", title="Part des 10 premiers", format=".0%"),
+                 alt.Tooltip("part_nouveaux:Q", title="Part de nouveaux entrants", format=".0%"),
+                 alt.Tooltip("n_entreprises:Q", title="Entreprises")])
+    st.altair_chart(ch.properties(height=380), use_container_width=True)
+    st.caption("Accessibilité : place du segment dans les aides de la priorité, faible concentration sur les dix "
+               "premières entreprises, part de nouveaux entrants (moyenne de rangs entre priorités). Les quadrants "
+               "coupent chaque axe à sa médiane.")
+    st.dataframe(pd.DataFrame({"Priorité": o.priorite, "Quadrant": o.quadrant,
+                               "Part du segment": o.part_contribution.map(lambda x: f"{100 * x:.0f} %"),
+                               "Entreprises": o.n_entreprises,
+                               "_o": o.quadrant.map(QUADRANTS.index), "_s": -o.score}
+                              ).sort_values(["_o", "_s"]).drop(columns=["_o", "_s"]),
+                 hide_index=True, use_container_width=True)
+
+    act = o[o.quadrant == "priorité d'action"]
+    st.subheader("Appels déjà programmés pour 2027-2028 sur les priorités d'action", anchor=False)
+    calls = sorted({c for v in act.appels_programmes for c in str(v).split(", ") if c})
+    if calls:
+        st.markdown("\n".join(f"- {c}" for c in calls[:40]))
+    else:
+        st.caption("Aucun appel 2027-2028 déjà publié sur le portail pour ces priorités.")
+
+
+def forecast():
+    ui.header("Prévisions et stratégie",
+              "Quelles priorités de la Commission et quelles aides devraient monter, et quels types d'entreprises "
+              "viser en priorité. À lire comme une aide à la décision, pas comme une certitude.")
+    fc = data.forecast("forecast")
+    if fc.empty:
+        ui.waiting("Prévisions pas encore calculées", "Lancer python -m eustrat forecast-backtest puis forecast.")
+        return
+    view(fc, data.forecast("forecast_a"), data.forecast("forecast_b"), data.forecast("opportunities"),
+         data.forecast_meta(), data.taxonomy())

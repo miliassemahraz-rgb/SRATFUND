@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import streamlit as st  # noqa: E402
 
-from eustrat.app import data, pages, pages_q2, ui  # noqa: E402
+from eustrat.app import data, pages, pages_forecast, pages_q2, ui  # noqa: E402
 
 st.set_page_config(page_title="eu-strat", page_icon=":material/account_balance:", layout="wide")
 ui.inject_css()
@@ -17,6 +17,8 @@ nav = st.navigation([
     st.Page(pages.calls_page, title="Appels", icon=":material/description:", url_path="appels"),
     st.Page(pages_q2.companies, title="Entreprises", icon=":material/apartment:", url_path="entreprises"),
     st.Page(pages_q2.questions, title="Questions", icon=":material/forum:", url_path="questions"),
+    st.Page(pages_forecast.forecast, title="Prévisions et stratégie", icon=":material/trending_up:",
+            url_path="previsions"),
     st.Page(pages.method, title="Méthode et sources", icon=":material/fact_check:", url_path="methode"),
 ])
 with st.sidebar:

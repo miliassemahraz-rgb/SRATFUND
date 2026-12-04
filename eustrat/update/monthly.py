@@ -77,6 +77,27 @@ def _candidates():
 def _diff(prev, new): return journal.diff(prev, new)
 
 
+def _forecast(r, v):
+    """Prévision J6 : indicateurs Eurostat recollectés (sinon la dernière copie), puis prévisions de la version."""
+    import shutil
+    from ..config import PROCESSED
+    from ..forecast.run import forecast
+    from ..sources.eurostat import fetch_indicators
+    keep = RESULTS / "forecast" / "context.parquet"
+    try:
+        fetch_indicators(r)
+        keep.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(PROCESSED / "context.parquet", keep)
+    except (SourceError, OSError) as e:
+        r.warn(f"Eurostat indisponible, dernière copie du contexte utilisée : {e}")
+    return forecast(r, v)["meta"]["asof"]
+
+
+def _note(r, v):
+    from ..forecast.note import build_note
+    return build_note(r, v)
+
+
 def _export(r):
     from ..export import build
     return build()
@@ -218,6 +239,7 @@ def run_monthly(etat: Path, today: date, simulate_format_change: bool = False) -
             step("appels d'origine", lambda: _origin(r, v))
             step("entrepreneurs individuels", lambda: _persons_checked(r))
             step("synthèses Q2", lambda: _resummarise(r, v))
+            step("prévision", lambda: _forecast(r, v))
             cands = step("textes en file", _candidates, soft=(SourceError, OSError))
             if cands is not None:
                 known = pd.read_csv(CONFIG_DIR / "corpus_candidates.csv") if (CONFIG_DIR / "corpus_candidates.csv"
@@ -240,6 +262,7 @@ def run_monthly(etat: Path, today: date, simulate_format_change: bool = False) -
             steps.append({"step": "publication", "status": "fait", "detail": v})
             step("exports", lambda: _export(r))
             step("rapport", lambda: _report(r, v))
+            step("note stratégique", lambda: _note(r, v))
             data["ok"] = True
     except _Abort:
         pass

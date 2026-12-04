@@ -14,6 +14,7 @@ Une tâche planifiée Claude Code lance chaque mois une session cloud neuve sur 
 4. **Calculs.**
    - Q1, Q2, appels d'origine, entrepreneurs individuels et synthèses sont recalculés avec la taxonomie figée (v1) et les mêmes seuils.
    - Les éléments déjà classés viennent du cache. Seuls les appels et projets nouveaux ou modifiés appellent le modèle.
+   - **Prévision (J6).** Les indicateurs Eurostat sont recollectés (sinon la dernière copie, `results/forecast/context.parquet`), puis les prévisions, segments et opportunités sont recalculés dans `results/forecast/AAAA-MM`, avec les poids figés du test sur le passé (`results/forecast/backtest.json`, hypothèses H-27 à H-30).
 5. **Textes en file.** Les nouvelles communications de la Commission sont listées dans `results/updates/AAAA-MM/textes_en_file.md`. La taxonomie n'est pas modifiée.
    - Si un site refuse l'accès, l'étape est notée « non faite ».
 6. **Publication.**
@@ -28,7 +29,7 @@ Une tâche planifiée Claude Code lance chaque mois une session cloud neuve sur 
    - les priorités qui changent de catégorie.
 8. **Push.**
    - Le cache ajouté est poussé sur `etat`, que l'exécution réussisse ou échoue.
-   - En cas de succès, les résultats, le journal et le rapport sont poussés sur `main`.
+   - En cas de succès, les résultats, le journal, le rapport et la note stratégique (`results/forecast/AAAA-MM/note_strategique.pdf`, étape « note stratégique » après le rapport) sont poussés sur `main`.
 
 ## Alertes
 

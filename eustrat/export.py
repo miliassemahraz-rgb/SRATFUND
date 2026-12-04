@@ -56,6 +56,22 @@ SHEETS = [
         "score": "Score", "category": "Catégorie", "confidence": "Confiance", "call_quote": "Citation de l'appel",
         "url": "Source du texte"}),
     ("Couverture", "coverage", None),
+    # J6 : prévisions (aucun nom d'entreprise, seulement des parts et des comptes par segment)
+    ("Prévisions priorités", "prev:priorites", {
+        "priority_id": "Priorité", "priority_name_fr": "Nom de la priorité", "horizon": "Horizon", "rang": "Rang",
+        "tendance": "Tendance", "confiance": "Confiance", "budget_bas": "Aides par an, bas (€)",
+        "budget_central": "Aides par an, central (€)", "budget_haut": "Aides par an, haut (€)", "modele": "Modèle",
+        "teste": "Testé sur le passé", "signaux_principaux": "Signaux principaux"}),
+    ("Prévisions segments", "prev:segments", {
+        "priority_id": "Priorité", "priority_name_fr": "Nom de la priorité", "segment": "Segment",
+        "part_contribution": "Part de la contribution", "part_projets": "Part des projets",
+        "n_entreprises": "Entreprises", "concentration_top10": "Part des 10 premières",
+        "part_nouveaux": "Part de nouveaux entrants", "part_concordant": "Part concordante"}),
+    ("Prévisions opportunités", "prev:opportunites", {
+        "horizon": "Horizon", "segment": "Segment", "priority_id": "Priorité", "priority_name_fr": "Nom de la priorité",
+        "quadrant": "Quadrant", "score": "Score", "accessibilite": "Accessibilité",
+        "appels_programmes": "Appels programmés 2027-2028"}),
+    ("Prévisions fiabilité", "prev:fiabilite", None),
 ]
 
 WIDTHS = {"Citation du projet": 70, "Justification": 50, "Priorités de l'appel": 30,
@@ -91,6 +107,8 @@ def _load(name: str) -> pd.DataFrame:
             from .matching.persons import mask
             df = mask(df)
         return df
+    if name.startswith("prev:"):
+        return _forecast(name[5:])
     if name == "priorities":
         from .app.data import taxonomy
         tax = taxonomy()
@@ -100,6 +118,30 @@ def _load(name: str) -> pd.DataFrame:
     if "pic" in df.columns and "name" in df.columns:   # H-22 : pas de nom de personne physique
         from .matching.persons import mask
         df = mask(df)
+    return df
+
+
+def _forecast(name: str) -> pd.DataFrame:
+    d = RESULTS / "forecast" / str(_version())
+    if name == "fiabilite":
+        p = RESULTS / "forecast" / "backtest.json"
+        if not p.exists() or not d.exists():
+            return pd.DataFrame()
+        bt = json.loads(p.read_text(encoding="utf-8"))
+        rows = [{"Modèle": m, "Année": an, "Usage": usage, "Métrique": k, "Valeur": v,
+                 "Retenu": m == bt["modele_retenu"]}
+                for an, usage, key in ((2025, "réglage", "reglage_2025"), (2026, "mesure", "mesure_2026"))
+                for m, ms in bt[key].items() for k, v in ms.items()]
+        return pd.DataFrame(rows)
+    f = {"priorites": "forecast", "segments": "segments", "opportunites": "opportunities"}[name]
+    p = d / f"{f}.parquet"
+    if not p.exists():
+        return pd.DataFrame()
+    df = pd.read_parquet(p)
+    from .app.data import taxonomy
+    tax = taxonomy()
+    if tax:
+        df["priority_name_fr"] = df.priority_id.map({x["priority_id"]: x["name_fr"] for x in tax["priorities"]})
     return df
 
 
@@ -120,7 +162,7 @@ def build(out_dir=None) -> dict:
             missing.append(sheet)
             continue
         frames[sheet] = df
-        df.to_csv(out_dir / f"{src}.csv", index=False, encoding="utf-8-sig")
+        df.to_csv(out_dir / f"{src.replace(':', '_')}.csv", index=False, encoding="utf-8-sig")
     readme = _readme(frames, missing)
     xlsx = out_dir / f"eu-strat_{date.today().isoformat()}.xlsx"
     with pd.ExcelWriter(xlsx, engine="openpyxl") as w:

@@ -36,8 +36,9 @@ def _read(p, cols=None):
     return pd.read_parquet(p, columns=cols) if p.exists() else pd.DataFrame(columns=cols or [])
 
 
-def raw_sources() -> dict:
-    """Toutes les sources, sans filtre de date (le filtre est fait par `_load`)."""
+def raw_sources(version: str | None = None) -> dict:
+    """Toutes les sources, sans filtre de date (le filtre est fait par `_load`). `version` : résultats Q1 à lire
+    (par défaut la version publiée ; la mise à jour mensuelle passe la version en cours, pas encore publiée)."""
     from ..sources.eurostat import config
     from ..versions import results_version
     from .assign import HIST_RESULTS
@@ -47,7 +48,7 @@ def raw_sources() -> dict:
                      _read(HIST_RESULTS / "commitments_assigned.parquet", ccols)], ignore_index=True)
     lcols = ["topic_id", "priority_id", "score", "category", "opening_date", "budget_eur", "programme"]
     parts = []
-    for src, p in (("publiée", RESULTS / "q1" / results_version()), ("v1", RESULTS / "q1" / "v1"),
+    for src, p in (("publiée", RESULTS / "q1" / (version or results_version())), ("v1", RESULTS / "q1" / "v1"),
                    ("historique", HIST), ("programmation", PROG_DIR)):
         d = _read(p / "links.parquet", lcols)
         parts.append(d.assign(source=src))

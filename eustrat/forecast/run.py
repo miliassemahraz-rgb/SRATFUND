@@ -15,7 +15,7 @@ import pandas as pd
 from ..config import RESULTS
 from .models import FAMILIES, FEATURES, growth_ref, predict_budget, target
 from .programme import PROG_DIR
-from .signals import normalise, signals
+from .signals import normalise, raw_sources, signals
 
 UP = {"forte hausse": 1, "hausse": 1, "stable": 0, "baisse": -1}
 FAMILY_SOURCE = {"politique": "politique", "aides": "aides", "programmation": "programmation", "contexte": "contexte"}
@@ -126,8 +126,9 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
     pan = panel()
     model = Ridge(alpha=alpha).fit(pan[FEATURES].to_numpy(float), pan.y.to_numpy(float))
     frames, sig_all, fa, fb = [], [], [], []
+    sources = raw_sources(version)
     for horizon, kind, teste in (("2027-2028", "court", True), ("2028-2034", "moyen", False)):
-        raw = signals(asof, kind).set_index("priority_id")
+        raw = signals(asof, kind, raw=sources).set_index("priority_id")
         norm = normalise(raw.reset_index()).set_index("priority_id")
         fams = _families(horizon)
         a = sum(pd.DataFrame({f: norm[c].mean(axis=1) for f, c in fams.items()})[f] * v for f, v in w.items())

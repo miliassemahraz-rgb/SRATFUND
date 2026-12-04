@@ -63,9 +63,9 @@ const children = [
                   spacing: { after: 120 },
                   children: [new TextRun({ text: `Version du ${spec.date}`, font: BODY, size: 22, color: INK })] }),
   p(spec.faits_ref, { size: 18, color: MUTED }),
-  p("Chaque chiffre de ce rapport est calculé à partir des résultats validés et renvoie à sa table source "
-    + "(annexe). Le commentaire a été rédigé avec l'aide d'un modèle de langue, sans qu'il puisse écrire de chiffre "
-    + "lui-même.", { size: 18, color: MUTED }),
+  p(spec.mention || ("Chaque chiffre de ce rapport est calculé à partir des résultats validés et renvoie à sa table "
+    + "source (annexe). Le commentaire a été rédigé avec l'aide d'un modèle de langue, sans qu'il puisse écrire de "
+    + "chiffre lui-même."), { size: 18, color: MUTED }),
   new Paragraph({ children: [new PageBreak()] }),
   // sommaire statique : un champ TOC reste vide à la conversion PDF (LibreOffice ne le recalcule pas)
   new Paragraph({ spacing: { after: 160 },
