@@ -110,3 +110,55 @@ def test_envelope_requires_quote(monkeypatch):
     assert out.loc["ECF", "amount_eur"] == 409e9 and out.loc["ECF", "statut"] == "chiffrée"
     assert out.loc["Horizon Europe", "amount_eur"] is None or pd.isna(out.loc["Horizon Europe", "amount_eur"])
     assert out.loc["Horizon Europe", "statut"] == "non chiffrée"
+
+
+def _raw(asof_extra=True):
+    from eustrat.forecast.signals import WEIGHTS  # noqa: F401  (module présent)
+    com = pd.DataFrame({"priority_id": ["P1", "P1", "P2", "P1"], "doc_id": ["a", "b", "c", "z"],
+                        "date": ["2023-03-01", "2023-09-01", "2022-06-01", "2024-05-01"],
+                        "doc_type": ["communication", "programme_de_travail", "discours", "communication"]})
+    links = pd.DataFrame({"topic_id": ["t1", "t2", "t3", "t9"], "priority_id": ["P1", "P2", "P1", "P2"],
+                          "score": [0.8, 0.7, 0.9, 0.9], "category": ["décliné"] * 4,
+                          "opening_date": ["2023-02-01", "2022-05-01", "2023-11-01", "2025-03-01"],
+                          "budget_eur": [10e6, 5e6, 20e6, 99e6], "programme": ["HORIZON", "LIFE", "HORIZON", "EDF"],
+                          "source": ["v1"] * 4})
+    ctx = pd.DataFrame({"indicator": ["chomage"] * 6, "famille": ["social"] * 6,
+                        "year": [2018, 2019, 2020, 2021, 2022, 2024], "value": [7.0, 6.8, 7.2, 7.0, 6.2, 5.9]})
+    pri = pd.DataFrame({"priority_id": ["P1", "P2", "P3"],
+                        "domain_fr": ["Emploi, droits sociaux, égalité et démocratie", "Énergie", "Énergie"]})
+    cfg = {"indicateurs": [{"id": "chomage", "famille": "social", "sens": 1,
+                            "domaines": ["Emploi, droits sociaux, égalité et démocratie"]}],
+           "programmes_de_travail": {"EDF": [{"nom": "FED 2025", "adopte": "2025-04-01", "annees": [2025]}]}}
+    raw = {"commitments": com, "links": links, "context": ctx, "priorities": pri, "config": cfg,
+           "mff": pd.DataFrame(columns=["priority_id", "date"])}
+    if not asof_extra:
+        raw["commitments"] = com[com.date <= "2023-12-31"]
+        raw["links"] = links[links.opening_date <= "2023-12-31"]
+        raw["context"] = ctx[ctx.year <= 2023]
+    return raw
+
+
+def test_signals_no_leakage():
+    from eustrat.forecast.signals import signals
+    a = signals("2023-12-31", raw=_raw(True))
+    b = signals("2023-12-31", raw=_raw(False))
+    cols = [c for c in a.columns if c != "sources"]
+    pd.testing.assert_frame_equal(a[cols], b[cols])
+    for d in a.sources.iloc[0].values():
+        assert d is None or d <= "2023-12-31"
+
+
+def test_signals_empty_priority():
+    from eustrat.forecast.signals import signals
+    s = signals("2023-12-31", raw=_raw()).set_index("priority_id")
+    num = s.drop(columns="sources")
+    assert not num.isna().any().any()
+    assert (num.loc["P3"] == 0).all()
+
+
+def test_context_missing_year():
+    from eustrat.forecast.signals import context_signal
+    raw = _raw()
+    v, used = context_signal(raw["context"], raw["config"], "2023-12-31")
+    assert used["chomage"] == "2022-12-31"          # pas de valeur 2023 : 2022 est la dernière connue
+    assert v["chomage"] < 0                          # 6.2 sous la moyenne 2019-2021

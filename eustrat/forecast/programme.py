@@ -77,7 +77,7 @@ SCHEMA = {
     "required": ["envelopes"], "additionalProperties": False,
 }
 PROMPT_VERSION = hashlib.sha256((SYSTEM + USER + str(SCHEMA)).encode()).hexdigest()[:12]
-MONEY = re.compile(r"(EUR|€)\s*\d|\d\s*(billion|million)", re.I)
+MONEY = re.compile(r"(?:EUR|€)\s*\d|\d\s*(?:billion|million)", re.I)
 
 
 def extract_envelopes(units: pd.DataFrame, titles: dict, run, llm: LLM | None = None,
