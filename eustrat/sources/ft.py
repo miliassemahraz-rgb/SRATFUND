@@ -193,10 +193,11 @@ def _budget_detail(bo: dict | None, topic_id: str) -> tuple[float | None, bool, 
     return budget_envelopes({"budgetOverview": [json.dumps(bo)]}, topic_id)
 
 
-def collect_calls(since: str, run=None) -> pd.DataFrame:
+def collect_calls(since: str, run=None, only: set | None = None) -> pd.DataFrame:
     """Appels de la Commission (type 1) des 5 programmes ouverts depuis `since`.
     Liste : fichier statique du portail. Texte et budget : fiche détaillée de chaque topic, mise en cache
-    (seuls les nouveaux topics sont téléchargés lors des mises à jour)."""
+    (seuls les nouveaux topics sont téléchargés lors des mises à jour).
+    `only` : identifiants à retenir quelle que soit leur date d'ouverture (appels d'origine des projets, H-23)."""
     from datetime import datetime, timezone
     f = fetch(LIST_URL, save_to=RAW / "ft" / "grantsTenders.json")
     if run is not None:
@@ -214,7 +215,10 @@ def collect_calls(since: str, run=None) -> pd.DataFrame:
         if not prog or not tid or tid in seen or not ms:
             continue
         start = datetime.fromtimestamp(int(ms) / 1000, timezone.utc).date().isoformat()
-        if start < since:
+        if only is not None:
+            if tid.upper() not in only:
+                continue
+        elif start < since:
             continue
         seen.add(tid)
         cache = detail_dir / f"{tid}.json"
@@ -254,6 +258,8 @@ def collect_calls(since: str, run=None) -> pd.DataFrame:
     if run is not None:
         run.count("calls_detail_failures", failed)
     df = pd.DataFrame(rows)
+    if df.empty:
+        return df
     df["opening_year"] = df.opening_date.str[:4].astype(int)
     df["programme"] = df.apply(lambda r: "EDIP" if str(r.topic_id).startswith("EDF-EDIP")
                                else ("EDIRPA" if str(r.topic_id).startswith("EDF-EDIRPA") else r.programme), axis=1)

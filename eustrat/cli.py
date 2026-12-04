@@ -140,6 +140,16 @@ def cmd_q2(args):
         print(res["projects_summary"].status.value_counts().to_string())
 
 
+def cmd_q2_origin(args):
+    from .matching.origin import run_origin
+    with run("q2-origin") as r:
+        res = run_origin(r)
+        m = res["missing"]
+        print(m.groupby("kind").agg(topics=("topic_id", "count"), projets=("projets", "sum"),
+                                    collectés=("collected", "sum")).to_string())
+        print({k: res["meta"].get(k) for k in ("calls_analysed", "calls_excluded_no_text", "calls_failed")})
+
+
 def cmd_q2_review(args):
     from .matching.review_q2 import build_review
     with run("q2-review") as r:
@@ -221,6 +231,8 @@ def main(argv=None):
     s = sub.add_parser("q2", help="rapprocher priorités et entreprises financées (Q1 validé requis)")
     s.add_argument("--limit", type=int, default=None, help="essai sur N projets")
     s.set_defaults(func=cmd_q2)
+    sub.add_parser("q2-origin", help="classer les appels d'origine des projets absents de Q1 (H-23)").set_defaults(
+        func=cmd_q2_origin)
     sub.add_parser("q2-review", help="document de revue de Q2 (J3)").set_defaults(func=cmd_q2_review)
     sub.add_parser("persons", help="repérer les entreprises individuelles au nom d'une personne (H-22)").set_defaults(
         func=cmd_persons)

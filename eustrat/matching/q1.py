@@ -121,7 +121,9 @@ def category(score: float, has_quote: bool) -> str:
 
 
 def run_q1(run, llm: LLM | None = None, stability_share: float = 0.05, allow_draft: bool = False,
-           limit: int | None = None) -> dict:
+           limit: int | None = None, calls: pd.DataFrame | None = None, out_dir=None, tag: str = "q1") -> dict:
+    """`calls`, `out_dir`, `tag` : classer d'autres appels (appels d'origine de Q2, H-23) avec la même méthode,
+    sans toucher aux résultats Q1 validés."""
     cfg = settings()
     llm = llm or LLM(run)
     model, effort = cfg["llm"]["models"]["classification"], cfg["llm"]["effort"]["classification"]
@@ -132,7 +134,7 @@ def run_q1(run, llm: LLM | None = None, stability_share: float = 0.05, allow_dra
     priorities = tax["priorities"]
     pmap = {p["priority_id"]: p for p in priorities}
 
-    calls = pd.read_parquet(PROCESSED / "calls.parquet")
+    calls = pd.read_parquet(PROCESSED / "calls.parquet") if calls is None else calls
     excluded = calls[~calls.has_text]
     calls = calls[calls.has_text].reset_index(drop=True)
     if limit:          # essai de la chaîne sur un échantillon fixe
@@ -140,13 +142,13 @@ def run_q1(run, llm: LLM | None = None, stability_share: float = 0.05, allow_dra
     cands = preselect(calls, priorities, cfg["verdicts"]["preselection_k"])
 
     items, evid = _requests(calls, cands, pmap)
-    res = json_batch(llm, purpose="q1-classify", model=model, effort=effort, prompt_version=PROMPT_VERSION,
+    res = json_batch(llm, purpose=f"{tag}-classify", model=model, effort=effort, prompt_version=PROMPT_VERSION,
                      schema=SCHEMA, items=items)
 
     # Répétition sur un échantillon (ordre des candidats permuté) pour mesurer la stabilité
     sample = calls.sample(frac=stability_share, random_state=0) if stability_share else calls.iloc[:0]
     rep_items, _ = _requests(sample, cands, pmap, variant=1)
-    rep = json_batch(llm, purpose="q1-stability", model=model, effort=effort, prompt_version=PROMPT_VERSION,
+    rep = json_batch(llm, purpose=f"{tag}-stability", model=model, effort=effort, prompt_version=PROMPT_VERSION,
                      schema=SCHEMA, items=rep_items) if rep_items else {}
 
     texts = {r.topic_id: f"{r.title}\n{call_text(r)}" for r in calls.itertuples()}
@@ -197,7 +199,7 @@ def run_q1(run, llm: LLM | None = None, stability_share: float = 0.05, allow_dra
                  "accord_catégorie": float((links.dropna(subset=["repeat_score"]).apply(
                      lambda r: category(r.score, r.call_quote_verified) == category(r.repeat_score, r.call_quote_verified),
                      axis=1)).mean()) if links.repeat_score.notna().any() else None}
-    out = RESULTS / "q1" / tax["version"]
+    out = out_dir or RESULTS / "q1" / tax["version"]
     out.mkdir(parents=True, exist_ok=True)
     links.to_parquet(out / "links.parquet", index=False)
     summary["calls"].to_parquet(out / "calls_summary.parquet", index=False)
@@ -207,7 +209,7 @@ def run_q1(run, llm: LLM | None = None, stability_share: float = 0.05, allow_dra
             "failures": failed[:50], "stability": stability, "thresholds": cfg["verdicts"],
             "sample": limit}
     (out / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
-    run.count("q1", {k: v for k, v in meta.items() if k not in ("failures",)})
+    run.count(tag, {k: v for k, v in meta.items() if k not in ("failures",)})
     return {"links": links, **summary, "meta": meta}
 
 

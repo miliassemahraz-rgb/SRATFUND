@@ -21,6 +21,7 @@ from ..embed import embed
 from ..llm import LLM, json_batch
 from ..taxonomy.extract import quote_ok
 from ..taxonomy.freeze import current
+from .origin import DIRECT
 from .q1 import category, priority_block
 
 SYSTEM = """You assess whether an EU-funded research or innovation project serves policy priorities declared by the
@@ -71,7 +72,8 @@ STATUS = {
     "hors priorités": "l'appel décline des priorités, l'activité n'en sert aucune",
     "appel orphelin, activité alignée": "l'appel ne décline aucune priorité, l'activité en sert",
     "sans priorité": "ni l'appel ni l'activité ne relèvent d'une priorité",
-    "appel non analysé": "l'appel d'origine n'est pas dans les appels collectés ou analysés (signal absent)",
+    "attribution directe": "bénéficiaire désigné ou convention spécifique (IBA, SGA) : pas d'appel ouvert",
+    "appel non analysé": "l'appel d'origine n'a pas pu être analysé (texte absent ou échec ; signal absent)",
 }
 
 
@@ -181,8 +183,7 @@ def run_q2(run, llm: LLM | None = None, stability_share: float = 0.05, limit: in
     out = RESULTS / "q2" / tax["version"]
     out.mkdir(parents=True, exist_ok=True)
     act.to_parquet(out / "activity_links.parquet", index=False)  # écrit avant les synthèses
-    q1 = pd.read_parquet(q1_dir / "links.parquet")
-    q1_calls = set(pd.read_parquet(q1_dir / "calls_summary.parquet").topic_id)
+    q1, q1_calls = call_signal(tax["version"])
     summary = summarise(projects, parts, act, q1, q1_calls)
     for name, df in summary.items():
         df.to_parquet(out / f"{name}.parquet", index=False)
@@ -203,16 +204,32 @@ def run_q2(run, llm: LLM | None = None, stability_share: float = 0.05, limit: in
     return {"activity": act, **summary, "meta": meta}
 
 
+def call_signal(version: str) -> tuple[pd.DataFrame, set]:
+    """Liens appel-priorité : Q1 validé, plus les appels d'origine classés en complément (H-23, colonne origin)."""
+    from .origin import OUT
+    d = RESULTS / "q1" / version
+    links = pd.read_parquet(d / "links.parquet").assign(origin=False)
+    calls = set(pd.read_parquet(d / "calls_summary.parquet").topic_id)
+    o = OUT(version)
+    if (o / "links.parquet").exists():
+        links = pd.concat([links, pd.read_parquet(o / "links.parquet").assign(origin=True)], ignore_index=True)
+        calls |= set(pd.read_parquet(o / "calls_summary.parquet").topic_id)
+    return links, calls
+
+
 def summarise(projects: pd.DataFrame, parts: pd.DataFrame, act: pd.DataFrame, q1: pd.DataFrame,
               q1_calls: set) -> dict:
     """Comparaison des signaux par projet, puis agrégation par entreprise (pondérée par sa contribution UE)."""
+    q1_only = set(q1.topic_id[~q1.origin]) if "origin" in q1 else set(q1.topic_id)
     call_sig = q1[q1.category.isin(LINKED)].groupby("topic_id").priority_id.apply(set).to_dict()
     act_sig = act[act.category.isin(LINKED)].groupby("project_id").priority_id.apply(set).to_dict()
     analysed = set(act.project_id)
     rows = []
     for r in projects[projects.project_id.isin(analysed)].itertuples():
         a, c = act_sig.get(r.project_id, set()), call_sig.get(r.topic_id, set())
-        if r.topic_id not in q1_calls:
+        if DIRECT.search(str(r.topic_id)):
+            status = "attribution directe"
+        elif r.topic_id not in q1_calls:
             status = "appel non analysé"
         elif c and a & c:
             status = "concordant"
@@ -227,6 +244,8 @@ def summarise(projects: pd.DataFrame, parts: pd.DataFrame, act: pd.DataFrame, q1
         rows.append({"project_id": r.project_id, "acronym": r.acronym, "title": r.title, "programme": r.programme,
                      "topic_id": r.topic_id, "signature_date": r.signature_date,
                      "eu_contribution_eur": r.eu_contribution_eur, "status": status,
+                     "call_source": "Q1" if r.topic_id in q1_only else ("complément" if r.topic_id in q1_calls
+                                                                         else None),
                      "activity_priorities": sorted(a), "call_priorities": sorted(c),
                      "shared_priorities": sorted(a & c), "url": r.url})
     ps = pd.DataFrame(rows)

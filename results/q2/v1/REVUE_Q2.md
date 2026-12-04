@@ -17,37 +17,38 @@ Exécution 20261204T133308Z-96d288, modèle claude-haiku-5-5, prompt fb6649de900
 
 | Statut | Signification | Projets | Contribution UE des entreprises |
 |---|---|---|---|
-| concordant | l'activité du projet sert au moins une des priorités de son appel | 3360 (65,1 %) | 14,64 Md€ (78,7 %) |
-| réorienté | l'activité sert d'autres priorités que celles de l'appel | 997 (19,3 %) | 1,66 Md€ (8,9 %) |
-| hors priorités | l'appel décline des priorités, l'activité n'en sert aucune | 180 (3,5 %) | 207,4 M€ (1,1 %) |
-| appel orphelin, activité alignée | l'appel ne décline aucune priorité, l'activité en sert | 101 (2 %) | 245,4 M€ (1,3 %) |
+| concordant | l'activité du projet sert au moins une des priorités de son appel | 3549 (68,8 %) | 15,10 Md€ (81,2 %) |
+| réorienté | l'activité sert d'autres priorités que celles de l'appel | 1199 (23,2 %) | 2,12 Md€ (11,4 %) |
+| hors priorités | l'appel décline des priorités, l'activité n'en sert aucune | 216 (4,2 %) | 288,1 M€ (1,5 %) |
+| appel orphelin, activité alignée | l'appel ne décline aucune priorité, l'activité en sert | 102 (2 %) | 246,0 M€ (1,3 %) |
 | sans priorité | ni l'appel ni l'activité ne relèvent d'une priorité | 36 (0,7 %) | 187,0 M€ (1 %) |
-| appel non analysé | l'appel d'origine n'est pas dans les appels collectés ou analysés (signal absent) | 487 (9,4 %) | 1,66 Md€ (8,9 %) |
+| attribution directe | bénéficiaire désigné ou convention spécifique (IBA, SGA) : pas d'appel ouvert | 57 (1,1 %) | 655,4 M€ (3,5 %) |
+| appel non analysé | l'appel d'origine n'a pas pu être analysé (texte absent ou échec ; signal absent) | 2 (0 %) | 0,6 M€ (0 %) |
 
 Par programme (part des projets) :
 
-| programme | projets | appel non analysé | appel orphelin, activité alignée | concordant | hors priorités | réorienté | sans priorité |
-|---|---|---|---|---|---|---|---|
-| DIGITAL | 315 | 1,3 % | 2,9 % | 92,7 % | 0,6 % | 2,2 % | 0,3 % |
-| EDF | 178 | 3,4 % | 0,6 % | 93,8 % | 0,0 % | 2,2 % | 0,0 % |
-| HORIZON | 4067 | 11,6 % | 2,1 % | 59,1 % | 4,1 % | 22,3 % | 0,8 % |
-| INNOVFUND | 212 | 1,4 % | 0,0 % | 87,7 % | 0,5 % | 10,4 % | 0,0 % |
-| LIFE | 389 | 0,3 % | 1,8 % | 79,9 % | 2,6 % | 15,2 % | 0,3 % |
+| programme | projets | appel non analysé | appel orphelin, activité alignée | attribution directe | concordant | hors priorités | réorienté | sans priorité |
+|---|---|---|---|---|---|---|---|---|
+| DIGITAL | 315 | 0,0 % | 2,9 % | 1,3 % | 92,7 % | 0,6 % | 2,2 % | 0,3 % |
+| EDF | 178 | 0,0 % | 0,6 % | 2,8 % | 94,4 % | 0,0 % | 2,2 % | 0,0 % |
+| HORIZON | 4067 | 0,0 % | 2,1 % | 1,2 % | 63,7 % | 5,0 % | 27,2 % | 0,8 % |
+| INNOVFUND | 212 | 0,0 % | 0,0 % | 0,0 % | 89,2 % | 0,5 % | 10,4 % | 0,0 % |
+| LIFE | 389 | 0,0 % | 1,8 % | 0,3 % | 79,9 % | 2,6 % | 15,2 % | 0,3 % |
 
 ## Entreprises
 
-- Part de la contribution UE dont l'activité sert au moins une priorité : 89 %.
-- Part concordante (activité et appel d'accord) : 78,7 %.
+- Part de la contribution UE dont l'activité sert au moins une priorité : 93,9 %.
+- Part concordante (activité et appel d'accord) : 81,2 %.
 
 Profil dominant (statut qui porte le plus de contribution) :
 
 | profile | entreprises | contribution |
 |---|---|---|
-| appel non analysé | 733 | 1,62 Md€ |
-| appel orphelin, activité alignée | 205 | 145,7 M€ |
-| concordant | 9413 | 15,06 Md€ |
-| hors priorités | 238 | 129,3 M€ |
-| réorienté | 1731 | 1,47 Md€ |
+| appel orphelin, activité alignée | 207 | 145,8 M€ |
+| attribution directe | 115 | 678,9 M€ |
+| concordant | 9781 | 15,47 Md€ |
+| hors priorités | 275 | 218,1 M€ |
+| réorienté | 1942 | 1,91 Md€ |
 | sans priorité | 79 | 177,9 M€ |
 
 Vingt premières entreprises par contribution UE :
@@ -55,14 +56,14 @@ Vingt premières entreprises par contribution UE :
 | entreprise | pays | projets | contribution | part alignée | profil |
 |---|---|---|---|---|---|
 | ARCELORMITTAL BELGIUM NV | BE | 1 | 247,0 M€ | 100 % | concordant |
-| EIT KIC URBAN MOBILITY SL | ES | 7 | 247,0 M€ | 0 % | appel non analysé |
+| EIT KIC URBAN MOBILITY SL | ES | 7 | 247,0 M€ | 0 % | attribution directe |
 | MADOQUAPOWER2X S.A. | PT | 1 | 245,2 M€ | 100 % | concordant |
 | IBERDROLA CLIENTES SOCIEDAD ANONIMA | ES | 10 | 241,0 M€ | 100 % | concordant |
 | TOTALENERGIES REFINERY ANTWERP | BE | 2 | 233,0 M€ | 100 % | concordant |
 | CI ETF I RENATO PTX HOLDCO SL | ES | 1 | 230,5 M€ | 100 % | concordant |
 | HEIDELBERG MATERIALS ITALIA CEMENTI SPA | IT | 1 | 216,0 M€ | 100 % | concordant |
 | REPSOL EXPLORACION SA | ES | 3 | 205,3 M€ | 100 % | concordant |
-| LEONARDO - SOCIETA PER  AZIONI | IT | 63 | 203,1 M€ | 94,4 % | concordant |
+| LEONARDO - SOCIETA PER  AZIONI | IT | 63 | 203,1 M€ | 97,2 % | concordant |
 | MOEVE SA | ES | 1 | 203,0 M€ | 100 % | concordant |
 | NOVO ENERGY PRODUCTION AB | SE | 1 | 201,4 M€ | 100 % | concordant |
 | AUTOMOTIVE CELLS COMPANY SE | FR | 2 | 200,0 M€ | 100 % | concordant |
@@ -71,7 +72,7 @@ Vingt premières entreprises par contribution UE :
 | DIAXIRISTIS ETHNIKOU SISTIMATOS FISIKOU AERIOU ANONIMI ETERIA. HELLENIC GAS TRANSMISSION SYSTEM OPERATOR | EL | 4 | 170,0 M€ | 100 % | concordant |
 | Elemental Battery Metals Spolka z ograniczona odpowiedzialnoscia | PL | 1 | 150,7 M€ | 100 % | concordant |
 | VICAT | FR | 1 | 150,0 M€ | 100 % | concordant |
-| EIT RAW MATERIALS GMBH | DE | 12 | 148,1 M€ | 0,5 % | appel non analysé |
+| EIT RAW MATERIALS GMBH | DE | 12 | 148,1 M€ | 0,6 % | attribution directe |
 | HOLCIM (ROMANIA) SA | RO | 1 | 143,5 M€ | 100 % | concordant |
 | SIBANYE-STILLWATER SANDOUVILLE REFINERY | FR | 1 | 143,3 M€ | 100 % | réorienté |
 
@@ -81,41 +82,41 @@ Contribution UE des entreprises rattachée à chaque priorité par chaque signal
 
 | priorité | activité | appel | écart |
 |---|---|---|---|
-| P15 Objectif climatique 2040 et gestion du carbone | 1,82 Md€ | 1,54 Md€ | 274,3 M€ |
-| P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2 | 1,64 Md€ | 1,92 Md€ | -281,2 M€ |
-| P26 Électrification et déploiement des énergies propres | 1,16 Md€ | 953,0 M€ | 207,4 M€ |
-| P30 Carburants renouvelables et bas carbone pour les transports et biométhane | 921,6 M€ | 950,1 M€ | -28,5 M€ |
-| P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics | 765,8 M€ | 82,5 M€ | 683,2 M€ |
-| P85 Préparation de la défense à l'horizon 2030 et Union européenne de la défense | 687,6 M€ | 692,7 M€ | -5,2 M€ |
-| P13 Fabrication de technologies net zéro | 673,2 M€ | 1,03 Md€ | -361,5 M€ |
-| P11 Décarbonation industrielle | 668,3 M€ | 1,99 Md€ | -1,32 Md€ |
-| P52 Adoption de l'IA dans l'industrie, les PME et le secteur public | 634,6 M€ | 316,2 M€ | 318,4 M€ |
-| P08 Économie circulaire et matières premières secondaires | 624,1 M€ | 528,2 M€ | 95,9 M€ |
-| P109 Fonds européen pour la compétitivité | 568,3 M€ | 1,07 Md€ | -504,7 M€ |
-| P04 Sécurité économique et résilience des chaînes d'approvisionnement | 507,5 M€ | 290,1 M€ | 217,4 M€ |
-| P84 Base industrielle et technologique de défense européenne | 504,8 M€ | 564,8 M€ | -60,0 M€ |
-| P06 Matériaux avancés pour le leadership industriel | 394,9 M€ | 129,2 M€ | 265,7 M€ |
-| P05 Approvisionnement sûr en matières premières critiques | 360,8 M€ | 52,2 M€ | 308,6 M€ |
-| P48 Biotechnologie et biofabrication | 360,8 M€ | 162,2 M€ | 198,6 M€ |
-| P31 Transport routier zéro émission, connecté et automatisé | 357,7 M€ | 196,3 M€ | 161,4 M€ |
-| P55 Cybersécurité et cyberrésilience fondée sur l'IA | 352,2 M€ | 362,2 M€ | -10,0 M€ |
-| P44 Bioéconomie et produits biosourcés | 349,6 M€ | 146,9 M€ | 202,7 M€ |
-| P33 Ports et industrie maritime | 306,6 M€ | 111,2 M€ | 195,4 M€ |
+| P15 Objectif climatique 2040 et gestion du carbone | 1,82 Md€ | 1,55 Md€ | 267,3 M€ |
+| P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2 | 1,64 Md€ | 1,96 Md€ | -321,3 M€ |
+| P26 Électrification et déploiement des énergies propres | 1,16 Md€ | 993,3 M€ | 167,1 M€ |
+| P30 Carburants renouvelables et bas carbone pour les transports et biométhane | 921,6 M€ | 986,3 M€ | -64,7 M€ |
+| P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics | 765,8 M€ | 83,1 M€ | 682,6 M€ |
+| P85 Préparation de la défense à l'horizon 2030 et Union européenne de la défense | 687,6 M€ | 703,9 M€ | -16,3 M€ |
+| P13 Fabrication de technologies net zéro | 673,2 M€ | 1,04 Md€ | -371,5 M€ |
+| P11 Décarbonation industrielle | 668,3 M€ | 2,02 Md€ | -1,35 Md€ |
+| P52 Adoption de l'IA dans l'industrie, les PME et le secteur public | 634,6 M€ | 475,9 M€ | 158,7 M€ |
+| P08 Économie circulaire et matières premières secondaires | 624,1 M€ | 566,3 M€ | 57,8 M€ |
+| P109 Fonds européen pour la compétitivité | 568,3 M€ | 1,21 Md€ | -636,9 M€ |
+| P04 Sécurité économique et résilience des chaînes d'approvisionnement | 507,5 M€ | 338,1 M€ | 169,4 M€ |
+| P84 Base industrielle et technologique de défense européenne | 504,8 M€ | 574,0 M€ | -69,1 M€ |
+| P06 Matériaux avancés pour le leadership industriel | 394,9 M€ | 144,4 M€ | 250,5 M€ |
+| P05 Approvisionnement sûr en matières premières critiques | 360,8 M€ | 88,1 M€ | 272,7 M€ |
+| P48 Biotechnologie et biofabrication | 360,8 M€ | 174,4 M€ | 186,3 M€ |
+| P31 Transport routier zéro émission, connecté et automatisé | 357,7 M€ | 202,0 M€ | 155,8 M€ |
+| P55 Cybersécurité et cyberrésilience fondée sur l'IA | 352,2 M€ | 372,2 M€ | -20,0 M€ |
+| P44 Bioéconomie et produits biosourcés | 349,6 M€ | 170,0 M€ | 179,5 M€ |
+| P33 Ports et industrie maritime | 306,6 M€ | 113,1 M€ | 193,5 M€ |
 
 Plus forts écarts (activité au-delà des appels, puis l'inverse) :
 
 | priorité | activité | appel | écart |
 |---|---|---|---|
-| P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics | 765,8 M€ | 82,5 M€ | 683,2 M€ |
-| P52 Adoption de l'IA dans l'industrie, les PME et le secteur public | 634,6 M€ | 316,2 M€ | 318,4 M€ |
-| P05 Approvisionnement sûr en matières premières critiques | 360,8 M€ | 52,2 M€ | 308,6 M€ |
-| P15 Objectif climatique 2040 et gestion du carbone | 1,82 Md€ | 1,54 Md€ | 274,3 M€ |
-| P06 Matériaux avancés pour le leadership industriel | 394,9 M€ | 129,2 M€ | 265,7 M€ |
-| P11 Décarbonation industrielle | 668,3 M€ | 1,99 Md€ | -1,32 Md€ |
-| P109 Fonds européen pour la compétitivité | 568,3 M€ | 1,07 Md€ | -504,7 M€ |
-| P13 Fabrication de technologies net zéro | 673,2 M€ | 1,03 Md€ | -361,5 M€ |
-| P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2 | 1,64 Md€ | 1,92 Md€ | -281,2 M€ |
-| P46 Valorisation des connaissances et passage de l'innovation à l'investissement | 76,0 M€ | 330,5 M€ | -254,5 M€ |
+| P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics | 765,8 M€ | 83,1 M€ | 682,6 M€ |
+| P05 Approvisionnement sûr en matières premières critiques | 360,8 M€ | 88,1 M€ | 272,7 M€ |
+| P15 Objectif climatique 2040 et gestion du carbone | 1,82 Md€ | 1,55 Md€ | 267,3 M€ |
+| P06 Matériaux avancés pour le leadership industriel | 394,9 M€ | 144,4 M€ | 250,5 M€ |
+| P33 Ports et industrie maritime | 306,6 M€ | 113,1 M€ | 193,5 M€ |
+| P11 Décarbonation industrielle | 668,3 M€ | 2,02 Md€ | -1,35 Md€ |
+| P109 Fonds européen pour la compétitivité | 568,3 M€ | 1,21 Md€ | -636,9 M€ |
+| P13 Fabrication de technologies net zéro | 673,2 M€ | 1,04 Md€ | -371,5 M€ |
+| P46 Valorisation des connaissances et passage de l'innovation à l'investissement | 76,0 M€ | 432,2 M€ | -356,2 M€ |
+| P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2 | 1,64 Md€ | 1,96 Md€ | -321,3 M€ |
 
 Priorités servies par aucune activité d'entreprise : 4 sur 117 (P01, P14, P97, P112).
 

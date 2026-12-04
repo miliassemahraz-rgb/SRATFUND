@@ -8,7 +8,7 @@ import pandas as pd
 from ..config import RESULTS
 from ..taxonomy.freeze import current
 from . import persons
-from .q2 import LINKED, STATUS, scope, summarise
+from .q2 import LINKED, STATUS, call_signal, scope, summarise
 from .review_q1 import _eur
 
 
@@ -22,9 +22,7 @@ def resummarise(d) -> dict:
     act = pd.read_parquet(d / "activity_links.parquet")
     allp, parts = scope()
     projects = allp[allp.project_id.isin(set(act.project_id))]
-    q1_dir = RESULTS / "q1" / tax["version"]
-    q1 = pd.read_parquet(q1_dir / "links.parquet")
-    q1_calls = set(pd.read_parquet(q1_dir / "calls_summary.parquet").topic_id)
+    q1, q1_calls = call_signal(tax["version"])
     out = summarise(projects, parts, act, q1, q1_calls)
     out["companies_summary"] = persons.mask(out["companies_summary"])
     out["companies_summary"]["natural_person"] = out["companies_summary"].pic.astype(str).isin(persons.flags())
