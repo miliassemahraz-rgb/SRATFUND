@@ -53,3 +53,27 @@ def test_history_paths_isolated():
     assert inspect.signature(extract.extract_commitments).parameters["out_path"].default == PROCESSED / "commitments.parquet"
     for p in (A.HIST_PROCESSED, A.HIST_RESULTS):
         assert "historique" in p.parts
+
+
+def test_parse_jsonstat():
+    from eustrat.sources.eurostat import parse_jsonstat
+    payload = {"id": ["geo", "time"], "size": [1, 3],
+               "dimension": {"geo": {"category": {"index": {"EU27_2020": 0}}},
+                             "time": {"category": {"index": {"2021": 0, "2022": 1, "2023": 2}}}},
+               "value": {"0": 1.5, "1": 2.0}}
+    assert list(parse_jsonstat(payload).itertuples(index=False, name=None)) == [(2021, 1.5), (2022, 2.0)]
+
+
+def test_indicator_config():
+    import json
+    import yaml
+    from eustrat.config import CONFIG_DIR, RESULTS
+    cfg = yaml.safe_load((CONFIG_DIR / "forecast_indicators.yaml").read_text(encoding="utf-8"))
+    domains = {p["domain_fr"] for p in json.loads((RESULTS / "taxonomy/v1/taxonomy.json").read_text())["priorities"]}
+    ind = cfg["indicateurs"]
+    assert {i["id"] for i in ind} == {"pib", "production_industrielle", "prix_electricite_industrie", "rd_pib",
+                                      "chomage", "chomage_jeunes", "defense_pib", "dependance_energetique"}
+    for i in ind:
+        assert i["sens"] in (1, -1) and i["famille"] in ("économique", "social", "géopolitique")
+        assert set(i["domaines"]) <= domains and i["domaines"]
+    assert cfg["programmes_de_travail"]

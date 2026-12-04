@@ -1,0 +1,76 @@
+# J6 (H-28) : indicateurs de contexte Eurostat (UE-27, séries annuelles) et rattachement aux domaines de la taxonomie.
+# sens : +1 si une hausse de l'indicateur est supposée renforcer les priorités du domaine, -1 si c'est une baisse
+# (logique contracyclique : un recul industriel appelle davantage de politique industrielle). Ce sont des
+# hypothèses, à valider avec le jalon J6 ; un indicateur ne module que les priorités de ses domaines.
+indicateurs:
+  - id: pib
+    famille: économique
+    dataset: nama_10_gdp
+    filters: {unit: CLV_PCH_PRE, na_item: B1GQ}
+    sens: -1
+    domaines: ["Compétitivité, industrie et marché unique", "Économie, finances et budget de l'UE"]
+  - id: production_industrielle
+    famille: économique
+    dataset: sts_inpr_a
+    filters: {unit: PCH_SM, nace_r2: B-D, s_adj: CA, indic_bt: PRD}
+    sens: -1
+    domaines: ["Compétitivité, industrie et marché unique"]
+  - id: prix_electricite_industrie
+    famille: économique
+    dataset: nrg_pc_205
+    filters: {nrg_cons: MWH2000-19999, tax: X_TAX, currency: EUR, unit: KWH}
+    sens: 1
+    domaines: ["Énergie", "Climat, environnement et océans", "Compétitivité, industrie et marché unique"]
+  - id: rd_pib
+    famille: économique
+    dataset: rd_e_gerdtot
+    filters: {sectperf: TOTAL, unit: PC_GDP}
+    sens: -1
+    domaines: ["Recherche et innovation"]
+  - id: chomage
+    famille: social
+    dataset: une_rt_a
+    filters: {age: Y15-74, unit: PC_ACT, sex: T}
+    sens: 1
+    domaines: ["Emploi, droits sociaux, égalité et démocratie", "Régions, cohésion et logement"]
+  - id: chomage_jeunes
+    famille: social
+    dataset: une_rt_a
+    filters: {age: Y15-24, unit: PC_ACT, sex: T}
+    sens: 1
+    domaines: ["Éducation, compétences et culture", "Emploi, droits sociaux, égalité et démocratie"]
+  - id: defense_pib
+    famille: géopolitique
+    dataset: gov_10a_exp
+    filters: {cofog99: GF02, na_item: TE, sector: S13, unit: PC_GDP}
+    sens: 1
+    domaines: ["Sécurité, défense et justice"]
+  - id: dependance_energetique
+    famille: géopolitique
+    dataset: nrg_ind_id
+    filters: {siec: TOTAL, unit: PC}
+    sens: 1
+    domaines: ["Énergie", "Relations extérieures, élargissement et commerce"]
+
+# Programmes de travail : date d'adoption et années d'appels couvertes. Sert à savoir quels appels futurs étaient
+# déjà connus à une date de coupure (signal de programmation, sans fuite d'information).
+programmes_de_travail:
+  HORIZON:
+    - {nom: "Horizon Europe 2021-2022", adopte: "2021-06-15", annees: [2021, 2022]}
+    - {nom: "Horizon Europe 2023-2024", adopte: "2022-12-06", annees: [2023, 2024]}
+    - {nom: "Horizon Europe 2025", adopte: "2025-05-14", annees: [2025]}
+    - {nom: "Horizon Europe 2026-2027", adopte: "2025-12-10", annees: [2026, 2027]}
+  DIGITAL:
+    - {nom: "Europe numérique 2021-2022", adopte: "2021-11-10", annees: [2021, 2022]}
+    - {nom: "Europe numérique 2023-2024", adopte: "2023-03-24", annees: [2023, 2024]}
+    - {nom: "Europe numérique 2025-2027", adopte: "2025-03-28", annees: [2025, 2026, 2027]}
+  LIFE:
+    - {nom: "LIFE 2021-2024 (pluriannuel)", adopte: "2021-04-26", annees: [2021, 2022, 2023, 2024]}
+    - {nom: "LIFE 2025-2027 (pluriannuel)", adopte: "2024-12-17", annees: [2025, 2026, 2027]}
+  EDF:
+    - {nom: "FED 2023", adopte: "2023-03-30", annees: [2023]}
+    - {nom: "FED 2024", adopte: "2024-03-28", annees: [2024]}
+    - {nom: "FED 2025", adopte: "2025-04-01", annees: [2025]}
+  INNOVFUND:
+    - {nom: "Fonds pour l'innovation IF23", adopte: "2023-11-23", annees: [2023, 2024]}
+    - {nom: "Fonds pour l'innovation IF24", adopte: "2024-12-03", annees: [2024, 2025]}
