@@ -32,18 +32,66 @@ SHEETS = [
     ("Entreprises", "companies", {
         "pic": "PIC", "name": "Entreprise", "country": "Pays", "sme": "PME", "n_projects": "Projets",
         "eu_contribution_eur": "Contribution UE (€)"}),
+    ("Liens priorité-projet (Q2)", "q2:activity_links", {
+        "project_id": "Projet", "priority_id": "Priorité", "priority_name_fr": "Nom de la priorité",
+        "domain_fr": "Domaine", "score": "Score", "category": "Catégorie", "confidence": "Confiance",
+        "justification": "Justification", "project_quote": "Citation du projet",
+        "project_quote_verified": "Citation vérifiée", "priority_quote": "Citation de la Commission",
+        "priority_doc_url": "Source de la citation"}),
+    ("Projets (Q2)", "q2:projects_summary", {
+        "project_id": "Projet", "acronym": "Acronyme", "title": "Titre", "programme": "Programme",
+        "topic_id": "Appel (topic)", "signature_date": "Signature", "eu_contribution_eur": "Contribution UE (€)",
+        "status": "Statut appel / activité", "call_priorities": "Priorités de l'appel",
+        "activity_priorities": "Priorités de l'activité", "shared_priorities": "Priorités communes",
+        "call_source": "Source du signal appel", "url": "Lien"}),
+    ("Entreprises (Q2)", "q2:companies_summary", {
+        "pic": "PIC", "name": "Entreprise", "country": "Pays", "sme": "PME", "n_projects": "Projets",
+        "eu_contribution_eur": "Contribution UE (€)", "share_activity_aligned": "Part alignée (activité)",
+        "share_concordant": "Part concordante", "profile": "Profil dominant"}),
+    ("Entreprise × priorité (Q2)", "q2:company_priorities", {
+        "pic": "PIC", "name": "Entreprise", "priority_id": "Priorité", "priority_name_fr": "Nom de la priorité",
+        "signal": "Signal", "eur": "Montant attribué (€)", "n_projects": "Projets"}),
+    ("Appels d'origine (Q2)", "q2:origin_links", {
+        "topic_id": "Appel (topic)", "priority_id": "Priorité", "priority_name_fr": "Nom de la priorité",
+        "score": "Score", "category": "Catégorie", "confidence": "Confiance", "call_quote": "Citation de l'appel",
+        "url": "Source du texte"}),
     ("Couverture", "coverage", None),
 ]
 
-WIDTHS = {"Citation de la Commission": 70, "Citation de l'appel": 70, "Titre de l'appel": 50, "Titre": 60,
+WIDTHS = {"Citation du projet": 70, "Justification": 50, "Priorités de l'appel": 30,
+          "Priorités de l'activité": 30, "Citation de la Commission": 70, "Citation de l'appel": 70, "Titre de l'appel": 50, "Titre": 60,
           "Description (anglais)": 70, "Nom": 45, "Nom de la priorité": 40, "Entreprise": 45, "Lien": 30,
           "Lien de l'appel": 30}
 
 
+def _version() -> str | None:
+    from .app.data import taxonomy
+    tax = taxonomy()
+    return tax["version"] if tax else None
+
+
 def _load(name: str) -> pd.DataFrame:
     if name == "q1_links":
-        files = sorted((RESULTS / "q1").glob("*/links.parquet")) if (RESULTS / "q1").exists() else []
-        return pd.read_parquet(files[-1]) if files else pd.DataFrame()
+        p = RESULTS / "q1" / str(_version()) / "links.parquet"
+        return pd.read_parquet(p) if p.exists() else pd.DataFrame()
+    if name.startswith("q2:"):
+        d = RESULTS / "q2" / str(_version())
+        p = d / "origin" / "links.parquet" if name == "q2:origin_links" else d / f"{name[3:]}.parquet"
+        if not p.exists():
+            return pd.DataFrame()
+        df = pd.read_parquet(p)
+        for c in df.columns:                      # listes de priorités -> texte
+            if df[c].map(lambda x: hasattr(x, "__len__") and not isinstance(x, str)).any():
+                df[c] = df[c].map(lambda x: "; ".join(x) if x is not None and not isinstance(x, str) else x)
+        if name == "q2:company_priorities":
+            from .app.data import taxonomy
+            pm = {p["priority_id"]: p["name_fr"] for p in taxonomy()["priorities"]}
+            comp = pd.read_parquet(d / "companies_summary.parquet")[["pic", "name"]]
+            df = df.merge(comp, on="pic", how="left").assign(priority_name_fr=lambda x: x.priority_id.map(pm))
+        if "pic" in df.columns and "name" in df.columns:
+            from .matching.persons import mask
+            df = mask(df)
+        return df
     if name == "priorities":
         from .app.data import taxonomy
         tax = taxonomy()

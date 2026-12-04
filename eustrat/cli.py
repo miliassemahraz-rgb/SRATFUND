@@ -157,6 +157,16 @@ def cmd_q2_review(args):
         print(f"{res['path']} ; {res['projects']} projets ; {res['companies']} entreprises ; {res['statuses']}")
 
 
+def cmd_ask(args):
+    from .ask import ask
+    with run("ask") as r:
+        from .llm import LLM
+        res = ask(args.question, llm=LLM(r))
+        print("SQL :", res["sql"])
+        print(res["result"].head(15).to_string() if not res["result"].empty else "(aucune ligne)")
+        print("Réponse :", res["reponse"] or res["erreur"])
+
+
 def cmd_persons(args):
     from .matching.persons import detect
     with run("persons") as r:
@@ -234,6 +244,9 @@ def main(argv=None):
     sub.add_parser("q2-origin", help="classer les appels d'origine des projets absents de Q1 (H-23)").set_defaults(
         func=cmd_q2_origin)
     sub.add_parser("q2-review", help="document de revue de Q2 (J3)").set_defaults(func=cmd_q2_review)
+    s = sub.add_parser("ask", help="poser une question en langage naturel sur les résultats (H-24)")
+    s.add_argument("question")
+    s.set_defaults(func=cmd_ask)
     sub.add_parser("persons", help="repérer les entreprises individuelles au nom d'une personne (H-22)").set_defaults(
         func=cmd_persons)
     sub.add_parser("update", help="mise à jour périodique (collecte, Q1, exports)").set_defaults(func=cmd_update)

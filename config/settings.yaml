@@ -27,6 +27,7 @@ llm:
     extraction: claude-haiku-5-5     # extraction des engagements (volume moyen)
     taxonomy: claude-opus-5-5        # consolidation de la taxonomie (faible volume)
     classification: claude-haiku-5-5 # couples priorité-appel et priorité-projet (gros volume)
+    query: claude-sonnet-5-5         # questions en langage naturel : requête SQL et réponse (H-24)
   # Tarifs en USD par million de jetons (Batch API : -50 %). Source : documentation Anthropic, novembre 2026.
   pricing_usd_per_mtok:
     claude-haiku-5-5: {input: 0.10, output: 0.50, cache_read: 0.01, cache_write: 0.125}
@@ -36,6 +37,7 @@ llm:
     extraction: low
     taxonomy: high
     classification: low
+    query: medium
 
 embeddings:
   model: intfloat/multilingual-e5-base
