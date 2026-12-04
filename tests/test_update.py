@@ -315,3 +315,14 @@ def test_journal_counts_model_calls(monthly_env):
     out = e.monthly.run_monthly(e.etat, date(2027, 1, 2))
     j = json.loads(out["journal"].read_text(encoding="utf-8"))
     assert "appels_modele" in j and "sources_dates" in j
+
+
+def test_same_month_failure_keeps_shown_version(monthly_env):
+    import json
+    e = monthly_env
+    (e.res / "updates" / "2027-01").mkdir(parents=True)
+    (e.res / "updates" / "2027-01" / "journal.json").write_text(json.dumps({"avant": "v1"}))
+    e.monthly.publish("2027-01")
+    out = e.monthly.run_monthly(e.etat, date(2027, 1, 20), simulate_format_change=True)
+    assert not out["ok"]
+    assert (e.res / "CURRENT").read_text().strip() == "2027-01"

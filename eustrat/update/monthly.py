@@ -178,7 +178,8 @@ def _etat_journal(etat: Path, data: dict) -> None:
 
 def run_monthly(etat: Path, today: date, simulate_format_change: bool = False) -> dict:
     v = monthly_version(today)
-    prev = _previous(v)
+    shown = results_version()   # version affichée au départ : c'est elle qu'un échec doit laisser en place
+    prev = _previous(v)         # version de comparaison du journal (diffère de `shown` en relance du même mois)
     data = {"version": v, "avant": prev, "date": today.isoformat(),
             "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "steps": [], "ok": False}
     steps = data["steps"]
@@ -247,9 +248,9 @@ def run_monthly(etat: Path, today: date, simulate_format_change: bool = False) -
         data["traceback"] = traceback.format_exc()[-4000:]
     data["appels_modele"] = _model_calls(data["run_id"]) if data.get("run_id") else None
     data["sources_dates"] = _inputs.get("inputs", {})
-    if not data["ok"] and results_version() == v and prev != v:
-        publish(prev)  # échec après publication (exports, rapport) : on revient à la version précédente
-        steps.append({"step": "publication annulée", "status": "fait", "detail": f"retour à {prev}"})
+    if not data["ok"] and results_version() != shown:
+        publish(shown)  # échec après publication (exports, rapport) : on rétablit la version affichée au départ
+        steps.append({"step": "publication annulée", "status": "fait", "detail": f"retour à {shown}"})
     try:
         data["etat"] = _snapshot(etat, today.isoformat())
     except Exception as e:
