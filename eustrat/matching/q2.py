@@ -22,6 +22,8 @@ from ..llm import LLM, json_batch
 from ..taxonomy.extract import quote_ok
 from ..taxonomy.freeze import current
 from .origin import DIRECT
+
+EIC_OPEN = r"^HORIZON-EIC-20\d\d-ACCELERATOR(?:-\d+-)?OPEN"
 from .q1 import category, priority_block
 
 SYSTEM = """You assess whether an EU-funded research or innovation project serves policy priorities declared by the
@@ -214,6 +216,10 @@ def call_signal(version: str) -> tuple[pd.DataFrame, set]:
     if (o / "links.parquet").exists():
         links = pd.concat([links, pd.read_parquet(o / "links.parquet").assign(origin=True)], ignore_index=True)
         calls |= set(pd.read_parquet(o / "calls_summary.parquet").topic_id)
+    # EIC Accelerator Open : « aucune priorité thématique prédéfinie » (programme de travail) ; appel sans thème,
+    # ses liens partiels (issus de la liste des défis citée pour l'éligibilité) sont écartés (H-23, 4/12/2026)
+    open_eic = links.topic_id.str.match(EIC_OPEN)
+    links.loc[open_eic, "category"] = "non décliné"
     return links, calls
 
 
@@ -243,7 +249,7 @@ def summarise(projects: pd.DataFrame, parts: pd.DataFrame, act: pd.DataFrame, q1
             status = "sans priorité"
         rows.append({"project_id": r.project_id, "acronym": r.acronym, "title": r.title, "programme": r.programme,
                      "topic_id": r.topic_id, "signature_date": r.signature_date,
-                     "eu_contribution_eur": r.eu_contribution_eur, "status": status,
+                     "eu_contribution_eur": r.eu_contribution_eur, "status": status, "activity_aligned": bool(a),
                      "call_source": "Q1" if r.topic_id in q1_only else ("complément" if r.topic_id in q1_calls
                                                                          else None),
                      "activity_priorities": sorted(a), "call_priorities": sorted(c),
@@ -252,7 +258,7 @@ def summarise(projects: pd.DataFrame, parts: pd.DataFrame, act: pd.DataFrame, q1
 
     # entreprises : chaque participation porte la contribution UE de l'entreprise sur le projet
     cp = parts[parts.project_id.isin(set(ps.project_id))].drop(columns=["status"], errors="ignore").merge(
-        ps[["project_id", "status"]], on="project_id")
+        ps[["project_id", "status", "activity_aligned"]], on="project_id")
     cp["amount"] = cp.eu_contribution_eur.fillna(0)
     comp = cp.groupby(["pic"]).agg(name=("name", "first"), country=("country", "first"), sme=("sme", "first"),
                                    n_projects=("project_id", "nunique"), eu_contribution_eur=("amount", "sum"))
@@ -264,7 +270,8 @@ def summarise(projects: pd.DataFrame, parts: pd.DataFrame, act: pd.DataFrame, q1
     comp["sme"] = comp.sme.map(lambda x: None if pd.isna(x) else bool(x)).astype("boolean")
     comp = comp.reset_index()
     tot = comp.eu_contribution_eur.where(comp.eu_contribution_eur > 0)
-    covered = comp[["eur_concordant", "eur_réorienté", "eur_appel orphelin, activité alignée"]].sum(axis=1)
+    # part alignée : signal « activité » seul, quel que soit le statut de l'appel (attributions directes comprises)
+    covered = cp[cp.activity_aligned].groupby("pic").amount.sum().reindex(comp.pic).fillna(0).to_numpy()
     comp["share_activity_aligned"] = (covered / tot).round(3)
     comp["share_concordant"] = (comp.eur_concordant / tot).round(3)
     # profil dominant : le statut qui porte le plus de contribution (à défaut, le plus de projets)

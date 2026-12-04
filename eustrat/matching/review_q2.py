@@ -91,6 +91,17 @@ def build_review(run) -> dict:
     if meta["failures"]:
         L += ["Échecs : " + "; ".join(f"{f['project_id']} ({f['raison'][:80]})" for f in meta["failures"]), ""]
 
+    od = d / "origin"
+    if (od / "missing_topics.parquet").exists():
+        mt = pd.read_parquet(od / "missing_topics.parquet")
+        om = json.loads((od / "meta.json").read_text(encoding="utf-8"))
+        g = mt.groupby("kind").agg(t=("topic_id", "count"), p=("projets", "sum"))
+        L += ["### Appels d'origine hors Q1 (H-23)", "",
+              "Appels d'origine des projets absents de Q1, classés avec la même méthode sans modifier Q1 validé : "
+              + "; ".join(f"{k} {int(r.t)} topics ({int(r.p)} projets)" for k, r in g.iterrows())
+              + f". Classés : {om.get('calls_analysed')}, sans texte : {om.get('calls_excluded_no_text')}. "
+              "EIC Accelerator : texte du programme de travail EIC de l'année. EIC Accelerator Open n'a « aucune "
+              "priorité thématique prédéfinie » : traité comme appel sans thème (décision du 4/12/2026).", ""]
     L += ["## Les deux signaux, projet par projet", "",
           "| Statut | Signification | Projets | Contribution UE des entreprises |", "|---|---|---|---|"]
     eur_by = {s: comp[f"eur_{s}"].sum() for s in STATUS}
@@ -105,7 +116,7 @@ def build_review(run) -> dict:
 
     L += ["## Entreprises", "",
           f"- Part de la contribution UE dont l'activité sert au moins une priorité : "
-          f"{_pct(comp[['eur_concordant', 'eur_réorienté', 'eur_appel orphelin, activité alignée']].sum().sum(), tot_eur)}.",
+          f"{_pct((comp.share_activity_aligned.fillna(0) * comp.eu_contribution_eur).sum(), tot_eur)}.",
           f"- Part concordante (activité et appel d'accord) : {_pct(eur_by['concordant'], tot_eur)}.",
           "", "Profil dominant (statut qui porte le plus de contribution) :", ""]
     prof = comp.groupby("profile").agg(entreprises=("pic", "count"), contribution=("eu_contribution_eur", "sum"))

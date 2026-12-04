@@ -13,15 +13,19 @@ Exécution 20261204T133308Z-96d288, modèle claude-haiku-5-5, prompt fb6649de900
 
 Échecs : 101191739 (erreur Claude Code (success, None) : API Error: Haiku 5.5 can't help with this. )
 
+### Appels d'origine hors Q1 (H-23)
+
+Appels d'origine des projets absents de Q1, classés avec la même méthode sans modifier Q1 validé : EIC Accelerator 25 topics (303 projets); attribution directe 43 topics (56 projets); portail 81 topics (128 projets). Classés : 105, sans texte : 1. EIC Accelerator : texte du programme de travail EIC de l'année. EIC Accelerator Open n'a « aucune priorité thématique prédéfinie » : traité comme appel sans thème (décision du 4/12/2026).
+
 ## Les deux signaux, projet par projet
 
 | Statut | Signification | Projets | Contribution UE des entreprises |
 |---|---|---|---|
-| concordant | l'activité du projet sert au moins une des priorités de son appel | 3549 (68,8 %) | 15,10 Md€ (81,2 %) |
-| réorienté | l'activité sert d'autres priorités que celles de l'appel | 1199 (23,2 %) | 2,12 Md€ (11,4 %) |
-| hors priorités | l'appel décline des priorités, l'activité n'en sert aucune | 216 (4,2 %) | 288,1 M€ (1,5 %) |
-| appel orphelin, activité alignée | l'appel ne décline aucune priorité, l'activité en sert | 102 (2 %) | 246,0 M€ (1,3 %) |
-| sans priorité | ni l'appel ni l'activité ne relèvent d'une priorité | 36 (0,7 %) | 187,0 M€ (1 %) |
+| concordant | l'activité du projet sert au moins une des priorités de son appel | 3511 (68 %) | 15,01 Md€ (80,7 %) |
+| réorienté | l'activité sert d'autres priorités que celles de l'appel | 1046 (20,3 %) | 1,75 Md€ (9,4 %) |
+| hors priorités | l'appel décline des priorités, l'activité n'en sert aucune | 187 (3,6 %) | 218,7 M€ (1,2 %) |
+| appel orphelin, activité alignée | l'appel ne décline aucune priorité, l'activité en sert | 293 (5,7 %) | 707,7 M€ (3,8 %) |
+| sans priorité | ni l'appel ni l'activité ne relèvent d'une priorité | 65 (1,3 %) | 256,4 M€ (1,4 %) |
 | attribution directe | bénéficiaire désigné ou convention spécifique (IBA, SGA) : pas d'appel ouvert | 57 (1,1 %) | 655,4 M€ (3,5 %) |
 | appel non analysé | l'appel d'origine n'a pas pu être analysé (texte absent ou échec ; signal absent) | 2 (0 %) | 0,6 M€ (0 %) |
 
@@ -31,39 +35,39 @@ Par programme (part des projets) :
 |---|---|---|---|---|---|---|---|---|
 | DIGITAL | 315 | 0,0 % | 2,9 % | 1,3 % | 92,7 % | 0,6 % | 2,2 % | 0,3 % |
 | EDF | 178 | 0,0 % | 0,6 % | 2,8 % | 94,4 % | 0,0 % | 2,2 % | 0,0 % |
-| HORIZON | 4067 | 0,0 % | 2,1 % | 1,2 % | 63,7 % | 5,0 % | 27,2 % | 0,8 % |
+| HORIZON | 4067 | 0,0 % | 6,8 % | 1,2 % | 62,7 % | 4,3 % | 23,5 % | 1,5 % |
 | INNOVFUND | 212 | 0,0 % | 0,0 % | 0,0 % | 89,2 % | 0,5 % | 10,4 % | 0,0 % |
 | LIFE | 389 | 0,0 % | 1,8 % | 0,3 % | 79,9 % | 2,6 % | 15,2 % | 0,3 % |
 
 ## Entreprises
 
-- Part de la contribution UE dont l'activité sert au moins une priorité : 93,9 %.
-- Part concordante (activité et appel d'accord) : 81,2 %.
+- Part de la contribution UE dont l'activité sert au moins une priorité : 97,4 %.
+- Part concordante (activité et appel d'accord) : 80,7 %.
 
 Profil dominant (statut qui porte le plus de contribution) :
 
 | profile | entreprises | contribution |
 |---|---|---|
-| appel orphelin, activité alignée | 207 | 145,8 M€ |
+| appel orphelin, activité alignée | 396 | 605,9 M€ |
 | attribution directe | 115 | 678,9 M€ |
-| concordant | 9781 | 15,47 Md€ |
-| hors priorités | 275 | 218,1 M€ |
-| réorienté | 1942 | 1,91 Md€ |
-| sans priorité | 79 | 177,9 M€ |
+| concordant | 9744 | 15,38 Md€ |
+| hors priorités | 246 | 146,8 M€ |
+| réorienté | 1790 | 1,54 Md€ |
+| sans priorité | 108 | 249,2 M€ |
 
 Vingt premières entreprises par contribution UE :
 
 | entreprise | pays | projets | contribution | part alignée | profil |
 |---|---|---|---|---|---|
 | ARCELORMITTAL BELGIUM NV | BE | 1 | 247,0 M€ | 100 % | concordant |
-| EIT KIC URBAN MOBILITY SL | ES | 7 | 247,0 M€ | 0 % | attribution directe |
+| EIT KIC URBAN MOBILITY SL | ES | 7 | 247,0 M€ | 100 % | attribution directe |
 | MADOQUAPOWER2X S.A. | PT | 1 | 245,2 M€ | 100 % | concordant |
 | IBERDROLA CLIENTES SOCIEDAD ANONIMA | ES | 10 | 241,0 M€ | 100 % | concordant |
 | TOTALENERGIES REFINERY ANTWERP | BE | 2 | 233,0 M€ | 100 % | concordant |
 | CI ETF I RENATO PTX HOLDCO SL | ES | 1 | 230,5 M€ | 100 % | concordant |
 | HEIDELBERG MATERIALS ITALIA CEMENTI SPA | IT | 1 | 216,0 M€ | 100 % | concordant |
 | REPSOL EXPLORACION SA | ES | 3 | 205,3 M€ | 100 % | concordant |
-| LEONARDO - SOCIETA PER  AZIONI | IT | 63 | 203,1 M€ | 97,2 % | concordant |
+| LEONARDO - SOCIETA PER  AZIONI | IT | 63 | 203,1 M€ | 97,7 % | concordant |
 | MOEVE SA | ES | 1 | 203,0 M€ | 100 % | concordant |
 | NOVO ENERGY PRODUCTION AB | SE | 1 | 201,4 M€ | 100 % | concordant |
 | AUTOMOTIVE CELLS COMPANY SE | FR | 2 | 200,0 M€ | 100 % | concordant |
@@ -72,7 +76,7 @@ Vingt premières entreprises par contribution UE :
 | DIAXIRISTIS ETHNIKOU SISTIMATOS FISIKOU AERIOU ANONIMI ETERIA. HELLENIC GAS TRANSMISSION SYSTEM OPERATOR | EL | 4 | 170,0 M€ | 100 % | concordant |
 | Elemental Battery Metals Spolka z ograniczona odpowiedzialnoscia | PL | 1 | 150,7 M€ | 100 % | concordant |
 | VICAT | FR | 1 | 150,0 M€ | 100 % | concordant |
-| EIT RAW MATERIALS GMBH | DE | 12 | 148,1 M€ | 0,6 % | attribution directe |
+| EIT RAW MATERIALS GMBH | DE | 12 | 148,1 M€ | 100 % | attribution directe |
 | HOLCIM (ROMANIA) SA | RO | 1 | 143,5 M€ | 100 % | concordant |
 | SIBANYE-STILLWATER SANDOUVILLE REFINERY | FR | 1 | 143,3 M€ | 100 % | réorienté |
 
@@ -90,13 +94,13 @@ Contribution UE des entreprises rattachée à chaque priorité par chaque signal
 | P85 Préparation de la défense à l'horizon 2030 et Union européenne de la défense | 687,6 M€ | 703,9 M€ | -16,3 M€ |
 | P13 Fabrication de technologies net zéro | 673,2 M€ | 1,04 Md€ | -371,5 M€ |
 | P11 Décarbonation industrielle | 668,3 M€ | 2,02 Md€ | -1,35 Md€ |
-| P52 Adoption de l'IA dans l'industrie, les PME et le secteur public | 634,6 M€ | 475,9 M€ | 158,7 M€ |
+| P52 Adoption de l'IA dans l'industrie, les PME et le secteur public | 634,6 M€ | 332,4 M€ | 302,1 M€ |
 | P08 Économie circulaire et matières premières secondaires | 624,1 M€ | 566,3 M€ | 57,8 M€ |
-| P109 Fonds européen pour la compétitivité | 568,3 M€ | 1,21 Md€ | -636,9 M€ |
-| P04 Sécurité économique et résilience des chaînes d'approvisionnement | 507,5 M€ | 338,1 M€ | 169,4 M€ |
+| P109 Fonds européen pour la compétitivité | 568,3 M€ | 1,10 Md€ | -536,0 M€ |
+| P04 Sécurité économique et résilience des chaînes d'approvisionnement | 507,5 M€ | 312,3 M€ | 195,2 M€ |
 | P84 Base industrielle et technologique de défense européenne | 504,8 M€ | 574,0 M€ | -69,1 M€ |
 | P06 Matériaux avancés pour le leadership industriel | 394,9 M€ | 144,4 M€ | 250,5 M€ |
-| P05 Approvisionnement sûr en matières premières critiques | 360,8 M€ | 88,1 M€ | 272,7 M€ |
+| P05 Approvisionnement sûr en matières premières critiques | 360,8 M€ | 62,3 M€ | 298,5 M€ |
 | P48 Biotechnologie et biofabrication | 360,8 M€ | 174,4 M€ | 186,3 M€ |
 | P31 Transport routier zéro émission, connecté et automatisé | 357,7 M€ | 202,0 M€ | 155,8 M€ |
 | P55 Cybersécurité et cyberrésilience fondée sur l'IA | 352,2 M€ | 372,2 M€ | -20,0 M€ |
@@ -108,15 +112,15 @@ Plus forts écarts (activité au-delà des appels, puis l'inverse) :
 | priorité | activité | appel | écart |
 |---|---|---|---|
 | P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics | 765,8 M€ | 83,1 M€ | 682,6 M€ |
-| P05 Approvisionnement sûr en matières premières critiques | 360,8 M€ | 88,1 M€ | 272,7 M€ |
+| P52 Adoption de l'IA dans l'industrie, les PME et le secteur public | 634,6 M€ | 332,4 M€ | 302,1 M€ |
+| P05 Approvisionnement sûr en matières premières critiques | 360,8 M€ | 62,3 M€ | 298,5 M€ |
 | P15 Objectif climatique 2040 et gestion du carbone | 1,82 Md€ | 1,55 Md€ | 267,3 M€ |
 | P06 Matériaux avancés pour le leadership industriel | 394,9 M€ | 144,4 M€ | 250,5 M€ |
-| P33 Ports et industrie maritime | 306,6 M€ | 113,1 M€ | 193,5 M€ |
 | P11 Décarbonation industrielle | 668,3 M€ | 2,02 Md€ | -1,35 Md€ |
-| P109 Fonds européen pour la compétitivité | 568,3 M€ | 1,21 Md€ | -636,9 M€ |
+| P109 Fonds européen pour la compétitivité | 568,3 M€ | 1,10 Md€ | -536,0 M€ |
 | P13 Fabrication de technologies net zéro | 673,2 M€ | 1,04 Md€ | -371,5 M€ |
-| P46 Valorisation des connaissances et passage de l'innovation à l'investissement | 76,0 M€ | 432,2 M€ | -356,2 M€ |
 | P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2 | 1,64 Md€ | 1,96 Md€ | -321,3 M€ |
+| P46 Valorisation des connaissances et passage de l'innovation à l'investissement | 76,0 M€ | 331,3 M€ | -255,2 M€ |
 
 Priorités servies par aucune activité d'entreprise : 4 sur 117 (P01, P14, P97, P112).
 
@@ -174,14 +178,14 @@ Les plus gros projets de chaque statut de désaccord, avec les citations. À rel
   - appel : aucune priorité
   - activité : Base industrielle et technologique de défense européenne (1.00) « Further contribute to the integration of the European defence market »
   - activité : Préparation de la défense à l'horizon 2030 et Union européenne de la défense (0.40) « Develop an integrated BLOS system in conditions representative of an operational use »
-- **CHASSIS** (HORIZON, HORIZON-JU-CHIPS-2025-IA-HPA, 20,0 M€) [101252788](https://cordis.europa.eu/project/id/101252788)
-  - appel : aucune priorité
-  - activité : Sécurité économique et résilience des chaînes d'approvisionnement (0.70) « reducing reliance on non-European suppliers »
-  - activité : Fonds européen pour la compétitivité (0.40) « fostering innovation, competitiveness, and strategic autonomy in semiconductor manufacturing »
 - **GoE** (DIGITAL, DIGITAL-2023-CLOUD-AI-04-GENOME, 20,0 M€) [101168231](https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/projects-details/DIGITAL/DIGITAL-2023-CLOUD-AI-04/101168231)
   - appel : aucune priorité
   - activité : Espace européen de la recherche et excellence scientifique (0.70) « implementing a pan-European community of practice that will generate the reference genome through integration of existing genome datasets »
   - activité : Biotechnologie et biofabrication (0.40) « aligns with broader scientific and healthcare goals including the European competitiveness in genomic research and innovation »
+- **CHASSIS** (HORIZON, HORIZON-JU-CHIPS-2025-IA-HPA, 20,0 M€) [101252788](https://cordis.europa.eu/project/id/101252788)
+  - appel : aucune priorité
+  - activité : Sécurité économique et résilience des chaînes d'approvisionnement (0.70) « reducing reliance on non-European suppliers »
+  - activité : Fonds européen pour la compétitivité (0.40) « fostering innovation, competitiveness, and strategic autonomy in semiconductor manufacturing »
 - **MultiX** (HORIZON, HORIZON-JU-SNS-2024-STREAM-B-01-02, 8,0 M€) [101192521](https://cordis.europa.eu/project/id/101192521)
   - appel : aucune priorité
   - activité : Cybersécurité et cyberrésilience fondée sur l'IA (0.40) « providing secure data access, processing, storage, and exposure, ensuring data privacy and trustworthiness »
