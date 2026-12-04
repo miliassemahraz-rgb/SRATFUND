@@ -22,4 +22,8 @@ nav = st.navigation([
 with st.sidebar:
     f = data.freshness()
     st.caption(f"Données collectées le {f}" if f else "Collecte des données en cours")
+    s = data.stamp(data.q2_dir())
+    if s and s["kind"] != "validée":
+        st.caption(f"Résultats {data._version()} publiés automatiquement le {s.get('date', '')}, "
+                   "non revus par le commanditaire (mise à jour mensuelle). Version validée de référence : v1.")
 nav.run()
