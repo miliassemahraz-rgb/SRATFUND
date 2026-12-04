@@ -200,6 +200,13 @@ def cmd_persons(args):
               f"{int((~d.checked).sum())} non vérifiées")
 
 
+def cmd_history_calls(args):
+    from .forecast.history import history_calls
+    with run("history-calls") as r:
+        c = history_calls(r)
+        print(f"{len(c)} appels 2021-2022 classés dans results/q1/historique")
+
+
 def cmd_monthly(args):
     """Mise à jour mensuelle (J5) : voir eustrat/update/monthly.py. Code de sortie 1 en cas d'échec."""
     from datetime import date
@@ -271,6 +278,8 @@ def main(argv=None):
     sub.add_parser("report", help="rapport de synthèse Word et PDF (H-25)").set_defaults(func=cmd_report)
     sub.add_parser("persons", help="repérer les entreprises individuelles au nom d'une personne (H-22)").set_defaults(
         func=cmd_persons)
+    sub.add_parser("history-calls", help="J6 : appels 2021-2022 classés (taxonomie v1)").set_defaults(
+        func=cmd_history_calls)
     s = sub.add_parser("monthly", help="mise à jour mensuelle (J5) : état, collecte, contrôles, Q1, Q2, publication")
     s.add_argument("--etat", default="data/etat", help="worktree de la branche etat")
     s.add_argument("--simulate-format-change", action="store_true", help="test de l'alerte (colonne retirée)")
