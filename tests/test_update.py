@@ -79,3 +79,29 @@ def test_snapshot_refuses_raw(tmp_path):
     (tmp_path / "etat" / "raw" / "x").write_text("x")
     with pytest.raises(ValueError):
         snapshot(tmp_path / "etat", "2027-01-02", cache=tmp_path / "c")
+
+
+def _stage(d, n=100, drop=None):
+    import pandas as pd
+    from eustrat.update.checks import EXPECTED
+    d.mkdir(parents=True, exist_ok=True)
+    for name, cols in EXPECTED.items():
+        df = pd.DataFrame({c: ["x"] * n for c in cols if c != drop})
+        df.to_parquet(d / f"{name}.parquet", index=False)
+
+
+def test_check_sources(tmp_path):
+    from eustrat.update.checks import EXPECTED, check, volumes
+    assert set(EXPECTED) == {"calls", "ft_projects", "ft_participants", "cordis_projects", "cordis_participants",
+                             "fts"}
+    _stage(tmp_path / "ok")
+    assert check(tmp_path / "ok", None) == []
+    _stage(tmp_path / "bad", drop="description")
+    assert any("colonne absente" in m for m in check(tmp_path / "bad", None))
+    prev = {k: 100 for k in volumes(tmp_path / "ok")}
+    _stage(tmp_path / "low", n=79)
+    assert any("seuil 80 %" in m for m in check(tmp_path / "low", prev))
+    _stage(tmp_path / "edge", n=80)
+    assert check(tmp_path / "edge", prev) == []
+    (tmp_path / "edge" / "fts.parquet").unlink()
+    assert any("fichier absent" in m for m in check(tmp_path / "edge", prev))
