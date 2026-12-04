@@ -102,7 +102,8 @@ def _load(asof: str, raw: dict) -> dict:
 def _weighted(links: pd.DataFrame) -> pd.DataFrame:
     """Budget d'un appel réparti entre ses priorités liées au prorata des scores (comme Q1), liens déclinés."""
     l = links[links.category != "non décliné"].copy()
-    l["w"] = l.budget_eur.fillna(0) * l.score / l.groupby("topic_id").score.transform("sum")
+    l["w"] = (l.budget_eur.astype(float).fillna(0) * l.score.astype(float)
+              / l.groupby("topic_id").score.transform("sum").astype(float))
     return l[l.category == "décliné"]
 
 

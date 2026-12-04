@@ -235,3 +235,70 @@ def test_tuning_never_sees_2026(monkeypatch, tmp_path):
     last_tuning = max(i for i, e in enumerate(events) if e[0] in ("tune", "fit"))
     assert events.index(("target", 2026)) > last_tuning
     assert set(res["mesure_2026"]) >= {"A", "B", "A+B"} and (tmp_path / "backtest.json").exists()
+
+
+def _fc_inputs():
+    from eustrat.forecast.models import FEATURES
+    idx = ["P1", "P2", "P3", "P4"]
+    raw = pd.DataFrame({c: [0.0] * 4 for c in FEATURES}, index=idx)
+    raw.loc[:, "aide_budget"] = [0.0, 10e6, 20e6, 40e6]
+    raw.loc[:, "aide_croissance"] = [0.0, 0.1, 0.2, 0.3]
+    raw["sources"] = [{"politique": "2026-11-01"}] * 4
+    norm = raw.drop(columns="sources").rank(pct=True)
+    score = pd.Series([0.1, 0.2, 0.3, 0.9], index=idx)
+    ref = pd.Series([-0.5, 0.0, 0.3, 0.8])          # croissances observées (log, millions)
+    return raw, norm, score, ref
+
+
+def test_trend_and_range():
+    from eustrat.forecast.run import assemble
+    raw, norm, score, ref = _fc_inputs()
+    w = {"politique": 0.25, "aides": 0.25, "programmation": 0.25, "contexte": 0.25}
+    fc = assemble(raw, norm, score, ref, (-0.5, 0.5), w, horizon="2027-2028", modele="A", teste=True).set_index("priority_id")
+    p = fc.loc["P1"]
+    assert (p.budget_bas, p.budget_central, p.budget_haut) == (0, 0, 0)
+    assert p.tendance == "stable" and p.confiance == "basse"
+    assert fc.loc["P4", "tendance"] in ("hausse", "forte hausse")
+    assert (fc.budget_bas <= fc.budget_central).all() and (fc.budget_central <= fc.budget_haut).all()
+
+
+def test_medium_term_untested():
+    from eustrat.forecast.run import assemble
+    raw, norm, score, ref = _fc_inputs()
+    w = {"politique": 0.25, "aides": 0.25, "programmation": 0.25, "contexte": 0.25}
+    fc = assemble(raw, norm, score, ref, (-0.5, 0.5), w, horizon="2028-2034", modele="A", teste=False)
+    assert not fc.teste.any() and set(fc.horizon) == {"2028-2034"}
+
+
+def _seg_inputs():
+    cp = pd.DataFrame({"pic": ["1", "2", "3", "1"], "priority_id": ["P1", "P1", "P2", "P2"],
+                       "signal": ["activité"] * 4, "eur": [5.0, 3.0, 2.0, 1.0], "n_projects": [1, 1, 1, 1]})
+    co = pd.DataFrame({"pic": ["1", "2", "3"], "country": ["FR", "PL", "DE"], "sme": [False, False, True],
+                       "natural_person": [False, False, False]})
+    return cp, co, {"2"}
+
+
+def test_segment_empty_excluded():
+    from eustrat.forecast.segments import build_segments
+    from eustrat.forecast.run import opportunities
+    cp, co, habitues = _seg_inputs()
+    seg = build_segments(cp, co, habitues)
+    assert not ((seg.priority_id == "P1") & (seg.segment == "pme")).any()      # aucune PME sur P1
+    fc = pd.DataFrame({"priority_id": ["P1", "P2"], "horizon": "2027-2028", "croissance": [0.3, 0.1],
+                       "score": [0.9, 0.2]})
+    opp = opportunities(fc, seg, programmed=pd.DataFrame(columns=["priority_id", "topic_id"]))
+    assert not ((opp.priority_id == "P1") & (opp.segment == "pme")).any()
+    assert opp.accessibilite.notna().all()
+
+
+def test_no_names_in_outputs():
+    from eustrat.forecast.segments import build_segments
+    from eustrat.forecast.run import opportunities
+    cp, co, habitues = _seg_inputs()
+    co["name"] = ["A", "B", "C"]
+    seg = build_segments(cp, co, habitues)
+    fc = pd.DataFrame({"priority_id": ["P1", "P2"], "horizon": "2027-2028", "croissance": [0.3, 0.1],
+                       "score": [0.9, 0.2]})
+    opp = opportunities(fc, seg, programmed=pd.DataFrame(columns=["priority_id", "topic_id"]))
+    for df in (seg, opp):
+        assert not {"name", "pic"} & set(df.columns)

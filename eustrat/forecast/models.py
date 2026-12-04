@@ -84,36 +84,57 @@ def fit_b(panel: pd.DataFrame):
     return Ridge(alpha=best).fit(X, y), best
 
 
-def to_budget(score: pd.Series, reference: pd.Series) -> pd.Series:
-    """Montant prévu : la k-ième priorité du classement reçoit la k-ième valeur de la distribution de référence
-    (budgets de la dernière année connue). Le modèle classe, il ne chiffre pas seul."""
-    ref = np.sort(reference.reindex(score.index).fillna(0.0).to_numpy())[::-1]
-    order = score.rank(ascending=False, method="first").astype(int) - 1
-    return pd.Series(ref[order.to_numpy()], index=score.index)
+def growth_ref(before: pd.Series, after: pd.Series) -> pd.Series:
+    """Croissances observées (log du rapport) entre deux années, sur les priorités financées les deux années et
+    dont le budget de départ dépasse la médiane (les petits budgets donnent des rapports extrêmes), bornées aux
+    quantiles 10 % et 90 % : les budgets annuels par priorité sont très volatils."""
+    b, a = before.astype(float).align(after.astype(float), join="outer", fill_value=0.0)
+    f = (b > 0) & (a > 0)
+    f &= b >= (b[f].median() if f.any() else 0)
+    r = np.log(a[f] / b[f])
+    return r.clip(*np.quantile(r, [0.1, 0.9])) if len(r) else r
+
+
+def predict_budget(score: pd.Series, current: pd.Series, ref: pd.Series, shrink: float = 1.0) -> pd.Series:
+    """Montant prévu : la k-ième priorité du classement reçoit la k-ième croissance observée (ref), ramenée vers
+    la médiane en proportion de `shrink` (la corrélation de rang obtenue au réglage : un classement imparfait
+    ne justifie pas les croissances extrêmes), appliquée à son propre budget actuel."""
+    g = np.sort(ref.dropna().to_numpy(float))[::-1]
+    if len(g) == 0:
+        g = np.zeros(1)
+    k = (score.rank(ascending=False, method="first").to_numpy() - 1) / max(1, len(score) - 1)
+    lg = g[np.clip(np.round(k * (len(g) - 1)).astype(int), 0, len(g) - 1)]
+    lg = np.median(g) + max(0.0, min(1.0, shrink)) * (lg - np.median(g))
+    cur = current.reindex(score.index).astype(float).fillna(0.0)
+    return pd.Series(cur.to_numpy() * np.exp(lg), index=score.index)
 
 
 def classes(g: pd.Series) -> pd.Series:
     return pd.qcut(g.rank(method="first"), 4, labels=False)
 
 
-def metrics(pred: pd.Series, y: pd.Series, base: pd.Series | None = None, band: tuple | None = None) -> dict:
+def metrics(pred: pd.Series, y: pd.Series, base: pd.Series | None = None, band: tuple | None = None,
+            ref: pd.Series | None = None, shrink: float = 1.0) -> dict:
     """pred : score (plus haut = plus de budget) ; y : budget réel ; base : budget de l'année de référence ;
-    band : quantiles (q10, q90) de l'erreur en log, pour la fourchette."""
+    ref : croissances observées (growth_ref) ; band : quantiles (q10, q90) de l'erreur relative."""
     y = y.reindex(pred.index).astype(float).fillna(0.0)
     top_p = set(pred.sort_values(ascending=False).index[:20])
     top_y = set(y.sort_values(ascending=False).index[:20])
     out = {"spearman": _spearman(pred, y), "precision_top20": len(top_p & top_y) / max(1, min(20, len(pred)))}
-    if base is not None:
+    if base is not None and ref is not None:
         b = base.reindex(pred.index).astype(float).fillna(0.0)
-        pb = to_budget(pred, b)
-        real_g, pred_g = np.log1p(y) - np.log1p(b), np.log1p(pb) - np.log1p(b)
-        out["tendance_exacte"] = float((classes(real_g) == classes(pred_g)).mean())
+        pb = predict_budget(pred, b, ref, shrink)
+        f = b > 0
+        real_g, pred_g = np.log1p(y / 1e6) - np.log1p(b / 1e6), np.log1p(pb / 1e6) - np.log1p(b / 1e6)
+        out["tendance_exacte"] = float((classes(real_g[f]) == classes(pred_g[f])).mean()) if f.sum() >= 4 else 0.0
         if band is not None:
-            lo, hi = np.expm1(np.log1p(pb) + band[0]), np.expm1(np.log1p(pb) + band[1])
-            out["couverture"] = float(((y >= lo) & (y <= hi)).mean())
+            lo, hi = pb * (1 + band[0]), pb * (1 + band[1])
+            out["couverture"] = float(((y[f] >= lo[f]) & (y[f] <= hi[f])).mean()) if f.any() else 0.0
     return out
 
 
-def log_errors(pred: pd.Series, y: pd.Series, base: pd.Series) -> pd.Series:
-    pb = to_budget(pred, base.reindex(pred.index).fillna(0.0))
-    return np.log1p(y.reindex(pred.index).fillna(0.0)) - np.log1p(pb)
+def relative_errors(pred: pd.Series, y: pd.Series, base: pd.Series, ref: pd.Series, shrink: float = 1.0
+                    ) -> pd.Series:
+    pb = predict_budget(pred, base, ref, shrink)
+    f = pb > 0
+    return (y.reindex(pred.index).astype(float).fillna(0.0)[f] - pb[f]) / pb[f]

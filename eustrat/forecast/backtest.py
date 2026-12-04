@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 from ..config import RESULTS
-from .models import FEATURES, fit_b, log_errors, metrics, score_a, target, tune_a
+from .models import FEATURES, fit_b, growth_ref, metrics, relative_errors, score_a, target, tune_a
 from .signals import normalise, signals
 
 ASOF = "2023-12-31"
@@ -54,12 +54,17 @@ def run_backtest(run) -> dict:
     b25 = pd.Series(model.predict(sig[FEATURES].to_numpy(float)), index=sig.index)
     comb = lambda a, b: (a.rank(pct=True) + b.rank(pct=True)) / 2
     preds = {"A": a25, "B": b25, "A+B": comb(a25, b25)}
-    band = {k: tuple(float(x) for x in np.quantile(log_errors(p, y25, base), [0.1, 0.9])) for k, p in preds.items()}
-    m25 = {k: metrics(p, y25, base, band[k]) for k, p in preds.items()}
-    frozen = {"poids_A": w, "alpha_B": alpha, "fourchettes_log": band}
+    ref = growth_ref(base, y25)          # croissances observées 2023 → 2025 (année de réglage)
+    shrink = {k: max(0.0, metrics(p, y25)["spearman"]) for k, p in preds.items()}
+    band = {}
+    for k, p in preds.items():
+        e = relative_errors(p, y25, base, ref, shrink[k])
+        band[k] = tuple(float(x) for x in np.quantile(e, [0.1, 0.9])) if len(e) else (0.0, 0.0)
+    m25 = {k: metrics(p, y25, base, band[k], ref, shrink[k]) for k, p in preds.items()}
+    frozen = {"poids_A": w, "alpha_B": alpha, "fourchettes_relatives": band, "retrait_vers_mediane": shrink}
     # --- mesure (2026, lue après le réglage) ---
     y26 = target(2026).reindex(sig.index).fillna(0.0)
-    m26 = {k: metrics(p, y26, base, band[k]) for k, p in preds.items()}
+    m26 = {k: metrics(p, y26, base, band[k], ref, shrink[k]) for k, p in preds.items()}
     retained = keep_combination(m26["A+B"], m26["A"])
     res = {"asof": ASOF, "reglage": 2025, "mesure": 2026, **frozen,
            "coefficients_B": dict(zip(FEATURES, map(float, model.coef_))),

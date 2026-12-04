@@ -239,6 +239,16 @@ def cmd_forecast_backtest(args):
         print("modèle retenu :", res["modele_retenu"])
 
 
+def cmd_forecast(args):
+    from .forecast.run import forecast
+    from .versions import results_version
+    with run("forecast") as r:
+        res = forecast(r, args.version or results_version())
+        fc = res["forecast"]
+        print(fc[fc.horizon == "2027-2028"].head(10)[["priority_id", "rang", "tendance", "confiance"]].to_string())
+        print(res["opportunities"].quadrant.value_counts().to_string())
+
+
 def cmd_monthly(args):
     """Mise à jour mensuelle (J5) : voir eustrat/update/monthly.py. Code de sortie 1 en cas d'échec."""
     from datetime import date
@@ -322,6 +332,9 @@ def main(argv=None):
     s.set_defaults(func=cmd_forecast_sources)
     sub.add_parser("forecast-backtest", help="J6 : test sur le passé (réglage 2025, mesure 2026)").set_defaults(
         func=cmd_forecast_backtest)
+    s = sub.add_parser("forecast", help="J6 : prévisions, segments et opportunités (version publiée)")
+    s.add_argument("--version", default=None)
+    s.set_defaults(func=cmd_forecast)
     s = sub.add_parser("monthly", help="mise à jour mensuelle (J5) : état, collecte, contrôles, Q1, Q2, publication")
     s.add_argument("--etat", default="data/etat", help="worktree de la branche etat")
     s.add_argument("--simulate-format-change", action="store_true", help="test de l'alerte (colonne retirée)")
