@@ -1,0 +1,85 @@
+{
+ "version": "2026-12",
+ "avant": "v1",
+ "date": "2026-12-04",
+ "ok": true,
+ "steps": [
+  {
+   "step": "restauration de l'état",
+   "status": "fait",
+   "detail": {
+    "llm": 0,
+    "emb": 0
+   }
+  },
+  {
+   "step": "collecte",
+   "status": "fait"
+  },
+  {
+   "step": "contrôle des sources",
+   "status": "fait"
+  },
+  {
+   "step": "préparation de la version",
+   "status": "fait"
+  },
+  {
+   "step": "tables analytiques",
+   "status": "fait"
+  },
+  {
+   "step": "Q1",
+   "status": "fait"
+  },
+  {
+   "step": "Q2",
+   "status": "fait"
+  },
+  {
+   "step": "appels d'origine",
+   "status": "fait"
+  },
+  {
+   "step": "entrepreneurs individuels",
+   "status": "fait"
+  },
+  {
+   "step": "synthèses Q2",
+   "status": "fait"
+  },
+  {
+   "step": "textes en file",
+   "status": "fait"
+  },
+  {
+   "step": "écarts",
+   "status": "fait"
+  },
+  {
+   "step": "publication",
+   "status": "fait",
+   "detail": "2026-12"
+  },
+  {
+   "step": "exports",
+   "status": "fait"
+  },
+  {
+   "step": "rapport",
+   "status": "fait"
+  }
+ ],
+ "sources": {
+  "calls": 2594,
+  "ft_projects": 2676,
+  "ft_participants": 24008,
+  "cordis_projects": 24419,
+  "cordis_participants": 151382,
+  "fts": 70844
+ },
+ "issue": null,
+ "started_at": "2026-12-04T14:32:53+00:00",
+ "ended_at": "2026-12-04T14:44:02+00:00",
+ "appels_modele": 3
+}
