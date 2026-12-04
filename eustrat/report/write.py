@@ -146,8 +146,8 @@ def charts(out: Path, version: str) -> dict:
 
 
 def build_report(run, version: str | None = None, llm: LLM | None = None) -> dict:
-    from ..taxonomy.freeze import current
-    version = version or current()["version"]
+    from ..versions import results_version
+    version = version or results_version()
     F, T = build(version)
     out = RESULTS / "report" / date.today().isoformat()
     out.mkdir(parents=True, exist_ok=True)
@@ -159,7 +159,10 @@ def build_report(run, version: str | None = None, llm: LLM | None = None) -> dic
         "titre": "Priorités de la Commission européenne et financements de l'UE, 2024-2026",
         "sous_titre": "Rapport de synthèse : appels à propositions (Q1) et entreprises financées (Q2)",
         "date": date.today().strftime("%d/%m/%Y"),
-        "faits_ref": f"Exécutions validées : Q1 {f('q1_run')}, Q2 {f('q2_run')}. Taxonomie {version}.",
+        "faits_ref": f"Résultats : version {f('version_statut')}"
+                     + ("" if F.items["version_statut"]["texte"].endswith("validée")
+                        else " (non revue par le commanditaire)")
+                     + f". Exécutions Q1 {f('q1_run')}, Q2 {f('q2_run')}.",
         "blocs": [
             {"type": "h1", "texte": "Constats clés"},
             {"type": "puces", "items": text["resume"]},

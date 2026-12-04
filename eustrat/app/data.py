@@ -74,11 +74,11 @@ def taxonomy() -> dict | None:
 
 
 def q1_dir() -> Path | None:
-    """Résultats Q1 de la taxonomie affichée (même version), sinon les plus récents."""
+    """Résultats Q1 de la version publiée (results/CURRENT, sinon celle de la taxonomie), sinon les plus récents."""
     base = RESULTS / "q1"
-    tax = taxonomy()
-    if tax and (base / tax["version"] / "links.parquet").exists():
-        return base / tax["version"]
+    v = _version()
+    if v and (base / v / "links.parquet").exists():
+        return base / v
     files = sorted(base.glob("*/links.parquet")) if base.exists() else []
     return files[-1].parent if files else None
 
@@ -106,9 +106,24 @@ def q1_meta() -> dict:
     return json.loads(f.read_text(encoding="utf-8")) if f and f.exists() else {}
 
 
+def _version() -> str | None:
+    """Version de résultats affichée ; None tant qu'aucune taxonomie n'est validée ni aucune version publiée."""
+    from ..versions import results_version
+    try:
+        return results_version()
+    except RuntimeError:
+        tax = taxonomy()
+        return tax["version"] if tax else None
+
+
+def stamp(d: Path | None) -> dict | None:
+    from ..versions import stamp as _stamp
+    return _stamp(d) if d else None
+
+
 def q2_dir() -> Path | None:
-    tax = taxonomy()
-    d = RESULTS / "q2" / tax["version"] if tax else None
+    v = _version()
+    d = RESULTS / "q2" / v if v else None
     return d if d and (d / "companies_summary.parquet").exists() else None
 
 
@@ -141,14 +156,15 @@ def milestones() -> list[dict]:
         {"code": "J1", "name": "Taxonomie des priorités",
          "state": "fait" if tax_ok else ("à valider" if tax else "en cours")},
         {"code": "J2", "name": "Priorités et appels (Q1)",
-         "state": ("fait" if (q1_dir() / "VALIDATED").exists() else "à valider") if q1
+         "state": ("fait" if stamp(q1_dir()) else "à valider") if q1
          else ("en cours" if tax_ok else "en attente")},
         {"code": "J3", "name": "Priorités et entreprises (Q2)",
-         "state": ("fait" if (q2_dir() / "VALIDATED").exists() else
+         "state": ("fait" if stamp(q2_dir()) else
                    ("en cours" if q2_meta().get("sample") else "à valider")) if q2_dir()
-         else ("en cours" if q1 and (q1_dir() / "VALIDATED").exists() else "en attente")},
-        {"code": "J4", "name": "Tableau de bord, rapport, exports", "state": "maquette"},
-        {"code": "J5", "name": "Mise à jour mensuelle", "state": "en attente"},
+         else ("en cours" if q1 and stamp(q1_dir()) else "en attente")},
+        {"code": "J4", "name": "Tableau de bord, rapport, exports", "state": "fait"},
+        {"code": "J5", "name": "Mise à jour mensuelle",
+         "state": "fait" if any((RESULTS / "updates").glob("*/journal.json")) else "en attente"},
     ]
     return out
 

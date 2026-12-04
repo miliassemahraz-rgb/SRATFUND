@@ -57,20 +57,23 @@ class Facts:
 
 def build(version: str | None = None) -> tuple[Facts, dict]:
     tax = current()
-    version = version or tax["version"]
+    from ..versions import results_version, stamp
+    version = version or results_version()
     pmap = {p["priority_id"]: p for p in tax["priorities"]}
     F, T = Facts(), {}
     q1d, q2d = RESULTS / "q1" / version, RESULTS / "q2" / version
     S1 = f"results/q1/{version}"
     S2 = f"results/q2/{version}"
     m1 = json.loads((q1d / "meta.json").read_text(encoding="utf-8"))
-    v1 = json.loads((q1d / "VALIDATED").read_text(encoding="utf-8"))
+    v1 = stamp(q1d)
     m2 = json.loads((q2d / "meta.json").read_text(encoding="utf-8"))
-    v2 = json.loads((q2d / "VALIDATED").read_text(encoding="utf-8"))
+    v2 = stamp(q2d)
+    if not v1 or not v2:
+        raise RuntimeError(f"version {version} ni validée ni publiée : rapport refusé")
 
     # --- taxonomie
-    F.n("tax_priorites", "Priorités de la taxonomie validée", len(pmap), "taxonomie " + version)
-    F.n("tax_domaines", "Domaines", len({p["domain_fr"] for p in pmap.values()}), "taxonomie " + version)
+    F.n("tax_priorites", "Priorités de la taxonomie validée", len(pmap), "taxonomie " + tax["version"])
+    F.n("tax_domaines", "Domaines", len({p["domain_fr"] for p in pmap.values()}), "taxonomie " + tax["version"])
     man = pd.read_parquet(PROCESSED / "corpus_manifest.parquet")
     F.n("corpus_docs", "Documents de la Commission dans le corpus", int((man.status == "ok").sum()),
         "data/processed/corpus_manifest.parquet")
@@ -105,7 +108,10 @@ def build(version: str | None = None) -> tuple[Facts, dict]:
           fnum(m1["stability"]["écart_moyen"], 3), f"{S1}/meta.json")
     F.pct("q1_stab_accord", "Même catégorie entre deux passages", m1["stability"]["accord_catégorie"],
           f"{S1}/meta.json")
-    F.txt("q1_run", "Exécution Q1 validée", v1["run_id"], f"{S1}/VALIDATED")
+    F.txt("version_statut", "Statut de la version des résultats", f"{version}, {v1['kind']}",
+          f"{S1}/{'VALIDATED' if v1['kind'] == 'validée' else 'PUBLISHED'}")
+    F.txt("q1_run", f"Exécution Q1 {v1['kind']}", v1["run_id"],
+          f"{S1}/{'VALIDATED' if v1['kind'] == 'validée' else 'PUBLISHED'}")
     # par programme
     rows = []
     for prog, g in w.groupby("programme"):
@@ -253,7 +259,8 @@ def build(version: str | None = None) -> tuple[Facts, dict]:
         mt = pd.read_parquet(om)
         F.n("q2_origine_topics", "Appels d'origine ajoutés hors Q1 (avant 2023, EIC Accelerator)",
             int((mt.kind != "attribution directe").sum()), f"{S2}/origin/missing_topics")
-    F.txt("q2_run", "Exécution Q2 validée", v2["run_id"], f"{S2}/VALIDATED")
+    F.txt("q2_run", f"Exécution Q2 {v2['kind']}", v2["run_id"],
+          f"{S2}/{'VALIDATED' if v2['kind'] == 'validée' else 'PUBLISHED'}")
     F.txt("seuils", "Seuils de catégorie (décliné / partiel)",
           f"{fnum(m1['thresholds']['declined'], 2)} / {fnum(m1['thresholds']['partial'], 2)}", f"{S1}/meta.json")
     return F, T

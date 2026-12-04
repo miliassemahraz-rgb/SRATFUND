@@ -125,6 +125,13 @@
   "texte": "95,7 %",
   "source": "results/q1/v1/meta.json"
  },
+ "version_statut": {
+  "id": "version_statut",
+  "libelle": "Statut de la version des résultats",
+  "valeur": "v1, validée",
+  "texte": "v1, validée",
+  "source": "results/q1/v1/VALIDATED"
+ },
  "q1_run": {
   "id": "q1_run",
   "libelle": "Exécution Q1 validée",

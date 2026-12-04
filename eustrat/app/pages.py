@@ -692,7 +692,7 @@ def companies():
     st.caption(f"{ui.num(len(v))} entreprises, {ui.eur(v.eu_contribution_eur.sum())} de contribution de l'UE. "
                "Les entrepreneurs individuels enregistrés sous leur propre nom apparaissent sous leur PIC.")
     meta = data.q2_meta()
-    if not q2c.empty and not (data.q2_dir() / "VALIDATED").exists():
+    if not q2c.empty and not data.stamp(data.q2_dir()):
         st.info(("Essai sur un échantillon de projets : colonnes de priorités partielles. " if meta.get("sample")
                  else "") + "Rattachement aux priorités provisoire, en attente de validation (J3).", icon=":material/info:")
     st.dataframe(v.sort_values("eu_contribution_eur", ascending=False), hide_index=True, use_container_width=True,

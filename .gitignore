@@ -6,3 +6,4 @@ __pycache__/
 *.bundle
 results/exports/
 .impeccable/review/
+.superpowers/

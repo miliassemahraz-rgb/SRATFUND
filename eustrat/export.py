@@ -65,9 +65,8 @@ WIDTHS = {"Citation du projet": 70, "Justification": 50, "Priorités de l'appel"
 
 
 def _version() -> str | None:
-    from .app.data import taxonomy
-    tax = taxonomy()
-    return tax["version"] if tax else None
+    from .app.data import _version as v
+    return v()
 
 
 def _load(name: str) -> pd.DataFrame:

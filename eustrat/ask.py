@@ -98,7 +98,7 @@ def _lists_to_arrays(df: pd.DataFrame) -> pd.DataFrame:
 
 
 @lru_cache(maxsize=1)
-def tables(version: str = "v1") -> dict[str, pd.DataFrame]:
+def tables(version: str) -> dict[str, pd.DataFrame]:
     from .matching.persons import mask
     from .matching.q2 import call_signal
     from .taxonomy.freeze import current
@@ -172,7 +172,8 @@ def tables(version: str = "v1") -> dict[str, pd.DataFrame]:
 
 def connect() -> duckdb.DuckDBPyConnection:
     con = duckdb.connect(":memory:")
-    for name, df in tables().items():
+    from .versions import results_version
+    for name, df in tables(results_version()).items():
         con.register(f"_{name}", df)
         con.execute(f"CREATE TABLE {name} AS SELECT * FROM _{name}")
         con.unregister(f"_{name}")
