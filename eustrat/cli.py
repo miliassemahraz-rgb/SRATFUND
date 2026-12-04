@@ -220,6 +220,16 @@ def cmd_history_texts(args):
         print(f"{len(out)} engagements 2021-2023 ; {int(out.priority_id.notna().sum())} rattachés aux priorités v1")
 
 
+def cmd_forecast_sources(args):
+    from .forecast.programme import mff_signals, programmed_calls
+    with run("forecast-sources") as r:
+        c = programmed_calls(r)
+        print(f"{len(c)} appels programmés 2027-2028 classés dans results/forecast/programmation")
+        if not args.calls_only:
+            m = mff_signals(r)
+            print(f"{len(m)} engagements du budget 2028-2034 ; {int(m.priority_id.notna().sum())} rattachés")
+
+
 def cmd_monthly(args):
     """Mise à jour mensuelle (J5) : voir eustrat/update/monthly.py. Code de sortie 1 en cas d'échec."""
     from datetime import date
@@ -298,6 +308,9 @@ def main(argv=None):
     s.set_defaults(func=cmd_history_texts_candidates)
     sub.add_parser("history-texts", help="J6 : textes 2021-2023 rattachés aux priorités v1").set_defaults(
         func=cmd_history_texts)
+    s = sub.add_parser("forecast-sources", help="J6 : appels programmés 2027-2028 et budget 2028-2034")
+    s.add_argument("--calls-only", action="store_true")
+    s.set_defaults(func=cmd_forecast_sources)
     s = sub.add_parser("monthly", help="mise à jour mensuelle (J5) : état, collecte, contrôles, Q1, Q2, publication")
     s.add_argument("--etat", default="data/etat", help="worktree de la branche etat")
     s.add_argument("--simulate-format-change", action="store_true", help="test de l'alerte (colonne retirée)")

@@ -77,3 +77,36 @@ def test_indicator_config():
         assert i["sens"] in (1, -1) and i["famille"] in ("économique", "social", "géopolitique")
         assert set(i["domaines"]) <= domains and i["domaines"]
     assert cfg["programmes_de_travail"]
+
+
+def test_programmed_calls_window(monkeypatch):
+    from eustrat.forecast import programme as P
+    calls = pd.DataFrame({"topic_id": list("abcd"), "programme": ["HORIZON"] * 4,
+                          "opening_date": ["2026-06-01", "2027-01-15", "2028-02-01", "2029-01-01"],
+                          "budget_eur": [1.0, 2.0, 3.0, 4.0]})
+    monkeypatch.setattr(P.ft, "collect_calls", lambda since, run=None: calls)
+    seen = {}
+    monkeypatch.setattr(P, "run_q1", lambda run, calls=None, **k: seen.setdefault("ids", list(calls.topic_id)))
+    monkeypatch.setattr(P, "_save", lambda df: None)
+    out = P.programmed_calls(SimpleNamespace(id="t"))
+    assert list(out.topic_id) == ["b", "c"] == seen["ids"]
+    assert list(out.columns) == ["topic_id", "programme", "opening_date", "budget_eur"]
+
+
+def test_envelope_requires_quote(monkeypatch):
+    from eustrat.forecast import programme as P
+    units = pd.DataFrame({"doc_id": ["D", "D"], "unit_id": ["u1", "u2"],
+                          "text": ["The European Competitiveness Fund shall have EUR 409 billion.", "Other text."]})
+
+    def fake_batch(llm, items, **k):
+        return {items[0][0]: {"envelopes": [
+            {"unit_id": "u1", "instrument": "ECF", "amount_eur": 409e9,
+             "quote": "The European Competitiveness Fund shall have EUR 409 billion"},
+            {"unit_id": "u2", "instrument": "Horizon Europe", "amount_eur": 175e9,
+             "quote": "Horizon Europe shall have EUR 175 billion"}]}}
+    monkeypatch.setattr(P, "json_batch", fake_batch)
+    run = SimpleNamespace(id="t", record={"models": {}, "prompts": {}}, warn=print)
+    out = P.extract_envelopes(units, {"D": "MFF"}, run, llm=object()).set_index("instrument")
+    assert out.loc["ECF", "amount_eur"] == 409e9 and out.loc["ECF", "statut"] == "chiffrée"
+    assert out.loc["Horizon Europe", "amount_eur"] is None or pd.isna(out.loc["Horizon Europe", "amount_eur"])
+    assert out.loc["Horizon Europe", "statut"] == "non chiffrée"

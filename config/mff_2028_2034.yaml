@@ -1,0 +1,36 @@
+# Proposition de la Commission pour le cadre financier pluriannuel 2028-2034 (J6, H-29).
+# CELEX et titres relevés sur CELLAR (point SPARQL des Publications de l'UE) le 4/12/2026.
+# Ce sont des propositions : les montants peuvent changer pendant la négociation au Conseil et au Parlement.
+# Retenus : la communication d'ensemble, le règlement CFP et les propositions des instruments qui financent
+# des entreprises (Fonds européen pour la compétitivité, Horizon Europe, plans de partenariat nationaux et
+# régionaux, Europe dans le monde).
+documents:
+- celex: 52025DC0570
+  type: communication
+  title: COMMUNICATION FROM THE COMMISSION TO THE EUROPEAN PARLIAMENT, THE EUROPEAN COUNCIL, THE COUNCIL, THE EUROPEAN ECONOMIC AND SOCIAL COMMITTEE AND THE COMMITTEE OF THE REGIONS A dynamic EU Budget
+    for the priorities of the future - The Multiannual Financial Framework 2028-2034
+  date: '2025-07-16'
+- celex: 52025PC0571
+  type: proposition_reglement
+  title: Proposal for a COUNCIL REGULATION laying down the multiannual financial framework for the years 2028 to 2034
+  date: '2025-07-16'
+- celex: 52025PC0555
+  type: proposition_reglement
+  title: Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL on establishing the European Competitiveness Fund ('ECF’), including the specific programme for defence research and innovation
+    activities, repealing Regulations (EU) 2021/522, (EU) 2021/694, (EU) 2021/697, (EU) 2021/783, repealing provisions of Regulations (EU) 2021/696, (EU) 2023/588, and amending Regulation (EU) [EDIP]
+  date: '2025-07-16'
+- celex: 52025PC0543
+  type: proposition_reglement
+  title: Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing Horizon Europe, the Framework Programme for Research and Innovation, for the period 2028-2034 laying down its
+    rules for participation and dissemination, and repealing Regulation (EU) 2021/695
+  date: '2025-07-16'
+- celex: 52025PC0565
+  type: proposition_reglement
+  title: Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing the European Fund for economic, social and territorial cohesion, agriculture and rural, fisheries and maritime,
+    prosperity and security for the period 2028-2034 and amending Regulation (EU) 2023/955 and Regulation (EU, Euratom) 2024/2509
+  date: '2025-07-16'
+- celex: 52025PC0551
+  type: proposition_reglement
+  title: Proposal for a REGULATION OF THE EUROPEAN PARLIAMENT AND OF THE COUNCIL establishing Global Europe
+  date: '2025-07-16'
+
