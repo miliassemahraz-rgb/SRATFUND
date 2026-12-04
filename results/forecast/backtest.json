@@ -1,0 +1,91 @@
+{
+ "asof": "2023-12-31",
+ "reglage": 2025,
+ "mesure": 2026,
+ "poids_A": {
+  "politique": 0.1,
+  "aides": 0.3,
+  "programmation": 0.5,
+  "contexte": 0.1
+ },
+ "alpha_B": 1,
+ "fourchettes_relatives": {
+  "A": [
+   -1.0,
+   1.5720754244781512
+  ],
+  "B": [
+   -1.0,
+   1.70720355913398
+  ],
+  "A+B": [
+   -1.0,
+   1.6979752870677352
+  ]
+ },
+ "retrait_vers_mediane": {
+  "A": 0.6990100979294328,
+  "B": 0.6755735230672343,
+  "A+B": 0.6956713719761775
+ },
+ "coefficients_B": {
+  "pol_n": 0.0,
+  "pol_docs": 0.0,
+  "pol_pente": 0.0,
+  "pol_poids": 0.0,
+  "aide_budget": 0.0,
+  "aide_croissance": 0.0,
+  "aide_ecart": 0.0,
+  "prog_budget": 3.866237158974112,
+  "mff_poids": 0.0,
+  "eco": 0.23665596972972455,
+  "soc": 0.5664645692909237,
+  "geo": 0.9515706046377206
+ },
+ "reglage_2025": {
+  "A": {
+   "spearman": 0.6990100979294328,
+   "precision_top20": 0.7,
+   "tendance_exacte": 0.26865671641791045,
+   "couverture": 0.8955223880597015
+  },
+  "B": {
+   "spearman": 0.6755735230672343,
+   "precision_top20": 0.65,
+   "tendance_exacte": 0.29850746268656714,
+   "couverture": 0.8955223880597015
+  },
+  "A+B": {
+   "spearman": 0.6956713719761775,
+   "precision_top20": 0.7,
+   "tendance_exacte": 0.23880597014925373,
+   "couverture": 0.8955223880597015
+  }
+ },
+ "mesure_2026": {
+  "A": {
+   "spearman": 0.6366872072145051,
+   "precision_top20": 0.55,
+   "tendance_exacte": 0.14925373134328357,
+   "couverture": 0.8656716417910447
+  },
+  "B": {
+   "spearman": 0.5680725565425262,
+   "precision_top20": 0.55,
+   "tendance_exacte": 0.11940298507462686,
+   "couverture": 0.8656716417910447
+  },
+  "A+B": {
+   "spearman": 0.6192184762160953,
+   "precision_top20": 0.55,
+   "tendance_exacte": 0.1791044776119403,
+   "couverture": 0.8955223880597015
+  }
+ },
+ "combinaison_retenue": false,
+ "modele_retenu": "A",
+ "n_priorites": 117,
+ "priorites_avec_budget_2026": 72,
+ "run_id": "20261204T150612Z-27f582",
+ "date": "2026-12-04T15:06:13+00:00"
+}

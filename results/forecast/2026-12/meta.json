@@ -1,0 +1,27 @@
+{
+ "version": "2026-12",
+ "asof": "2026-12-04",
+ "run_id": "20261204T151019Z-5c4fb1",
+ "modele": "A",
+ "poids_A": {
+  "politique": 0.1,
+  "aides": 0.3,
+  "programmation": 0.5,
+  "contexte": 0.1
+ },
+ "alpha_B": 1,
+ "croissances_reference": "2024-2026",
+ "horizons": {
+  "2027-2028": "testé sur le passé (réglage 2025, mesure 2026)",
+  "2028-2034": "non testé : proposition de budget en négociation"
+ },
+ "unite_budget": "euros par an, budget pondéré des appels déclinés",
+ "backtest_2026": {
+  "spearman": 0.6366872072145051,
+  "precision_top20": 0.55,
+  "tendance_exacte": 0.14925373134328357,
+  "couverture": 0.8656716417910447
+ },
+ "avertissement": "Un score n'établit pas de causalité ; fiabilité non vérifiée par des humains.",
+ "date": "2026-12-04T15:10:25+00:00"
+}

@@ -1,0 +1,786 @@
+{
+ "version": {
+  "id": "version",
+  "libelle": "Version des résultats",
+  "valeur": "2026-12",
+  "texte": "2026-12",
+  "source": "results/forecast/2026-12/meta.json"
+ },
+ "date_coupure": {
+  "id": "date_coupure",
+  "libelle": "Date de l'information utilisée",
+  "valeur": "2026-12-04",
+  "texte": "2026-12-04",
+  "source": "results/forecast/2026-12/meta.json"
+ },
+ "modele": {
+  "id": "modele",
+  "libelle": "Modèle retenu après le test sur le passé",
+  "valeur": "A",
+  "texte": "A",
+  "source": "results/forecast/backtest.json"
+ },
+ "fiab_spearman": {
+  "id": "fiab_spearman",
+  "libelle": "Corrélation de rang entre prévu et réel (2026)",
+  "valeur": 0.6366872072145051,
+  "texte": "0,64",
+  "source": "results/forecast/backtest.json"
+ },
+ "fiab_top20": {
+  "id": "fiab_top20",
+  "libelle": "Part des 20 priorités prévues en tête réellement en tête (2026)",
+  "valeur": 0.55,
+  "texte": "55 %",
+  "source": "results/forecast/backtest.json"
+ },
+ "fiab_tendance": {
+  "id": "fiab_tendance",
+  "libelle": "Part des tendances exactes (2026)",
+  "valeur": 0.14925373134328357,
+  "texte": "15 %",
+  "source": "results/forecast/backtest.json"
+ },
+ "fiab_fourchette": {
+  "id": "fiab_fourchette",
+  "libelle": "Part des montants réels dans la fourchette (2026)",
+  "valeur": 0.8656716417910447,
+  "texte": "87 %",
+  "source": "results/forecast/backtest.json"
+ },
+ "court_n_forte_hausse": {
+  "id": "court_n_forte_hausse",
+  "libelle": "Priorités en forte hausse (2027-2028)",
+  "valeur": 24,
+  "texte": "24",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_n_hausse": {
+  "id": "court_n_hausse",
+  "libelle": "Priorités en hausse (2027-2028)",
+  "valeur": 22,
+  "texte": "22",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_n_stable": {
+  "id": "court_n_stable",
+  "libelle": "Priorités en stable (2027-2028)",
+  "valeur": 59,
+  "texte": "59",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_n_baisse": {
+  "id": "court_n_baisse",
+  "libelle": "Priorités en baisse (2027-2028)",
+  "valeur": 12,
+  "texte": "12",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_aides_actuelles": {
+  "id": "court_aides_actuelles",
+  "libelle": "Aides des 12 derniers mois, toutes priorités",
+  "valeur": 7113712001.342124,
+  "texte": "7,11 Md€",
+  "source": "results/forecast/2026-12/signals.parquet"
+ },
+ "court_aides_prevues": {
+  "id": "court_aides_prevues",
+  "libelle": "Aides prévues par an, toutes priorités (2027-2028)",
+  "valeur": 9769479884.927536,
+  "texte": "9,77 Md€",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_top1": {
+  "id": "court_top1",
+  "libelle": "Priorité au rang 1 (2027-2028)",
+  "valeur": "P33 Ports et industrie maritime",
+  "texte": "P33 Ports et industrie maritime",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_top1_tendance": {
+  "id": "court_top1_tendance",
+  "libelle": "Tendance de la priorité au rang 1 (2027-2028)",
+  "valeur": "forte hausse",
+  "texte": "forte hausse",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_top1_budget": {
+  "id": "court_top1_budget",
+  "libelle": "Aides prévues par an, priorité au rang 1 (2027-2028)",
+  "valeur": 67876934.19484782,
+  "texte": "0 € à 174,6 M€ (central 67,9 M€)",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_top2": {
+  "id": "court_top2",
+  "libelle": "Priorité au rang 2 (2027-2028)",
+  "valeur": "P31 Transport routier zéro émission, connecté et automatisé",
+  "texte": "P31 Transport routier zéro émission, connecté et automatisé",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_top2_tendance": {
+  "id": "court_top2_tendance",
+  "libelle": "Tendance de la priorité au rang 2 (2027-2028)",
+  "valeur": "forte hausse",
+  "texte": "forte hausse",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_top2_budget": {
+  "id": "court_top2_budget",
+  "libelle": "Aides prévues par an, priorité au rang 2 (2027-2028)",
+  "valeur": 104514454.71763591,
+  "texte": "0 € à 268,8 M€ (central 104,5 M€)",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_top3": {
+  "id": "court_top3",
+  "libelle": "Priorité au rang 3 (2027-2028)",
+  "valeur": "P08 Économie circulaire et matières premières secondaires",
+  "texte": "P08 Économie circulaire et matières premières secondaires",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_top3_tendance": {
+  "id": "court_top3_tendance",
+  "libelle": "Tendance de la priorité au rang 3 (2027-2028)",
+  "valeur": "forte hausse",
+  "texte": "forte hausse",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_top3_budget": {
+  "id": "court_top3_budget",
+  "libelle": "Aides prévues par an, priorité au rang 3 (2027-2028)",
+  "valeur": 317895289.8659501,
+  "texte": "0 € à 817,7 M€ (central 317,9 M€)",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_top4": {
+  "id": "court_top4",
+  "libelle": "Priorité au rang 4 (2027-2028)",
+  "valeur": "P45 Espace européen de la recherche et excellence scientifique",
+  "texte": "P45 Espace européen de la recherche et excellence scientifique",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_top4_tendance": {
+  "id": "court_top4_tendance",
+  "libelle": "Tendance de la priorité au rang 4 (2027-2028)",
+  "valeur": "forte hausse",
+  "texte": "forte hausse",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_top4_budget": {
+  "id": "court_top4_budget",
+  "libelle": "Aides prévues par an, priorité au rang 4 (2027-2028)",
+  "valeur": 4970699558.304327,
+  "texte": "0 € à 12,79 Md€ (central 4,97 Md€)",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_top5": {
+  "id": "court_top5",
+  "libelle": "Priorité au rang 5 (2027-2028)",
+  "valeur": "P69 Éducation et talents en STEM",
+  "texte": "P69 Éducation et talents en STEM",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_top5_tendance": {
+  "id": "court_top5_tendance",
+  "libelle": "Tendance de la priorité au rang 5 (2027-2028)",
+  "valeur": "forte hausse",
+  "texte": "forte hausse",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_top5_budget": {
+  "id": "court_top5_budget",
+  "libelle": "Aides prévues par an, priorité au rang 5 (2027-2028)",
+  "valeur": 25373307.70469653,
+  "texte": "0 € à 65,3 M€ (central 25,4 M€)",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_baisse1": {
+  "id": "court_baisse1",
+  "libelle": "Priorité en baisse n° 1 (2027-2028)",
+  "valeur": "P71 Perfectionnement et reconversion de la main-d'œuvre",
+  "texte": "P71 Perfectionnement et reconversion de la main-d'œuvre",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_baisse2": {
+  "id": "court_baisse2",
+  "libelle": "Priorité en baisse n° 2 (2027-2028)",
+  "valeur": "P105 Nouveau Bauhaus européen",
+  "texte": "P105 Nouveau Bauhaus européen",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_baisse3": {
+  "id": "court_baisse3",
+  "libelle": "Priorité en baisse n° 3 (2027-2028)",
+  "valeur": "P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2",
+  "texte": "P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "court_pme_n_action": {
+  "id": "court_pme_n_action",
+  "libelle": "Priorités d'action pour les PME (2027-2028)",
+  "valeur": 36,
+  "texte": "36",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_pme_action1": {
+  "id": "court_pme_action1",
+  "libelle": "Priorité d'action n° 1 pour les PME (2027-2028)",
+  "valeur": "P08 Économie circulaire et matières premières secondaires",
+  "texte": "P08 Économie circulaire et matières premières secondaires",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_pme_action1_part": {
+  "id": "court_pme_action1_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.2640479416493795,
+  "texte": "26 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_pme_action2": {
+  "id": "court_pme_action2",
+  "libelle": "Priorité d'action n° 2 pour les PME (2027-2028)",
+  "valeur": "P45 Espace européen de la recherche et excellence scientifique",
+  "texte": "P45 Espace européen de la recherche et excellence scientifique",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_pme_action2_part": {
+  "id": "court_pme_action2_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.5127223200228884,
+  "texte": "51 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_pme_action3": {
+  "id": "court_pme_action3",
+  "libelle": "Priorité d'action n° 3 pour les PME (2027-2028)",
+  "valeur": "P06 Matériaux avancés pour le leadership industriel",
+  "texte": "P06 Matériaux avancés pour le leadership industriel",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_pme_action3_part": {
+  "id": "court_pme_action3_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.31336055934206525,
+  "texte": "31 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_grandes_n_action": {
+  "id": "court_grandes_n_action",
+  "libelle": "Priorités d'action pour les grandes entreprises et ETI (non PME) (2027-2028)",
+  "valeur": 26,
+  "texte": "26",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_grandes_action1": {
+  "id": "court_grandes_action1",
+  "libelle": "Priorité d'action n° 1 pour les grandes entreprises et ETI (non PME) (2027-2028)",
+  "valeur": "P33 Ports et industrie maritime",
+  "texte": "P33 Ports et industrie maritime",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_grandes_action1_part": {
+  "id": "court_grandes_action1_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.8126999324973269,
+  "texte": "81 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_grandes_action2": {
+  "id": "court_grandes_action2",
+  "libelle": "Priorité d'action n° 2 pour les grandes entreprises et ETI (non PME) (2027-2028)",
+  "valeur": "P08 Économie circulaire et matières premières secondaires",
+  "texte": "P08 Économie circulaire et matières premières secondaires",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_grandes_action2_part": {
+  "id": "court_grandes_action2_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.7359520583506204,
+  "texte": "74 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_grandes_action3": {
+  "id": "court_grandes_action3",
+  "libelle": "Priorité d'action n° 3 pour les grandes entreprises et ETI (non PME) (2027-2028)",
+  "valeur": "P45 Espace européen de la recherche et excellence scientifique",
+  "texte": "P45 Espace européen de la recherche et excellence scientifique",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_grandes_action3_part": {
+  "id": "court_grandes_action3_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.4872776799771117,
+  "texte": "49 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_ue13_n_action": {
+  "id": "court_ue13_n_action",
+  "libelle": "Priorités d'action pour les entreprises de l'UE-13 (2027-2028)",
+  "valeur": 34,
+  "texte": "34",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_ue13_action1": {
+  "id": "court_ue13_action1",
+  "libelle": "Priorité d'action n° 1 pour les entreprises de l'UE-13 (2027-2028)",
+  "valeur": "P08 Économie circulaire et matières premières secondaires",
+  "texte": "P08 Économie circulaire et matières premières secondaires",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_ue13_action1_part": {
+  "id": "court_ue13_action1_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.05673479508246527,
+  "texte": "6 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_ue13_action2": {
+  "id": "court_ue13_action2",
+  "libelle": "Priorité d'action n° 2 pour les entreprises de l'UE-13 (2027-2028)",
+  "valeur": "P45 Espace européen de la recherche et excellence scientifique",
+  "texte": "P45 Espace européen de la recherche et excellence scientifique",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_ue13_action2_part": {
+  "id": "court_ue13_action2_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.0864216054690723,
+  "texte": "9 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_ue13_action3": {
+  "id": "court_ue13_action3",
+  "libelle": "Priorité d'action n° 3 pour les entreprises de l'UE-13 (2027-2028)",
+  "valeur": "P69 Éducation et talents en STEM",
+  "texte": "P69 Éducation et talents en STEM",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_ue13_action3_part": {
+  "id": "court_ue13_action3_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.19430821586218516,
+  "texte": "19 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_nouveaux_n_action": {
+  "id": "court_nouveaux_n_action",
+  "libelle": "Priorités d'action pour les nouveaux entrants (2027-2028)",
+  "valeur": 28,
+  "texte": "28",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_nouveaux_action1": {
+  "id": "court_nouveaux_action1",
+  "libelle": "Priorité d'action n° 1 pour les nouveaux entrants (2027-2028)",
+  "valeur": "P31 Transport routier zéro émission, connecté et automatisé",
+  "texte": "P31 Transport routier zéro émission, connecté et automatisé",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_nouveaux_action1_part": {
+  "id": "court_nouveaux_action1_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.6384038425685785,
+  "texte": "64 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_nouveaux_action2": {
+  "id": "court_nouveaux_action2",
+  "libelle": "Priorité d'action n° 2 pour les nouveaux entrants (2027-2028)",
+  "valeur": "P08 Économie circulaire et matières premières secondaires",
+  "texte": "P08 Économie circulaire et matières premières secondaires",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_nouveaux_action2_part": {
+  "id": "court_nouveaux_action2_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.6382755311035233,
+  "texte": "64 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_nouveaux_action3": {
+  "id": "court_nouveaux_action3",
+  "libelle": "Priorité d'action n° 3 pour les nouveaux entrants (2027-2028)",
+  "valeur": "P45 Espace européen de la recherche et excellence scientifique",
+  "texte": "P45 Espace européen de la recherche et excellence scientifique",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "court_nouveaux_action3_part": {
+  "id": "court_nouveaux_action3_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.20746854112548138,
+  "texte": "21 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_n_forte_hausse": {
+  "id": "moyen_n_forte_hausse",
+  "libelle": "Priorités en forte hausse (2028-2034)",
+  "valeur": 23,
+  "texte": "23",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_n_hausse": {
+  "id": "moyen_n_hausse",
+  "libelle": "Priorités en hausse (2028-2034)",
+  "valeur": 22,
+  "texte": "22",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_n_stable": {
+  "id": "moyen_n_stable",
+  "libelle": "Priorités en stable (2028-2034)",
+  "valeur": 60,
+  "texte": "60",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_n_baisse": {
+  "id": "moyen_n_baisse",
+  "libelle": "Priorités en baisse (2028-2034)",
+  "valeur": 12,
+  "texte": "12",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_aides_actuelles": {
+  "id": "moyen_aides_actuelles",
+  "libelle": "Aides des 12 derniers mois, toutes priorités",
+  "valeur": 7113712001.342124,
+  "texte": "7,11 Md€",
+  "source": "results/forecast/2026-12/signals.parquet"
+ },
+ "moyen_aides_prevues": {
+  "id": "moyen_aides_prevues",
+  "libelle": "Aides prévues par an, toutes priorités (2028-2034)",
+  "valeur": 7500041066.388065,
+  "texte": "7,50 Md€",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_top1": {
+  "id": "moyen_top1",
+  "libelle": "Priorité au rang 1 (2028-2034)",
+  "valeur": "P74 Lutte contre la pauvreté et la pauvreté des enfants",
+  "texte": "P74 Lutte contre la pauvreté et la pauvreté des enfants",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_top1_tendance": {
+  "id": "moyen_top1_tendance",
+  "libelle": "Tendance de la priorité au rang 1 (2028-2034)",
+  "valeur": "forte hausse",
+  "texte": "forte hausse",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_top1_budget": {
+  "id": "moyen_top1_budget",
+  "libelle": "Aides prévues par an, priorité au rang 1 (2028-2034)",
+  "valeur": 20490368.913828127,
+  "texte": "0 € à 52,7 M€ (central 20,5 M€)",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_top2": {
+  "id": "moyen_top2",
+  "libelle": "Priorité au rang 2 (2028-2034)",
+  "valeur": "P86 Drones et capacités de lutte anti-drones",
+  "texte": "P86 Drones et capacités de lutte anti-drones",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_top2_tendance": {
+  "id": "moyen_top2_tendance",
+  "libelle": "Tendance de la priorité au rang 2 (2028-2034)",
+  "valeur": "forte hausse",
+  "texte": "forte hausse",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_top2_budget": {
+  "id": "moyen_top2_budget",
+  "libelle": "Aides prévues par an, priorité au rang 2 (2028-2034)",
+  "valeur": 134207225.3768762,
+  "texte": "0 € à 345,2 M€ (central 134,2 M€)",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_top3": {
+  "id": "moyen_top3",
+  "libelle": "Priorité au rang 3 (2028-2034)",
+  "valeur": "P03 Mise en œuvre et application du droit de l'UE",
+  "texte": "P03 Mise en œuvre et application du droit de l'UE",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_top3_tendance": {
+  "id": "moyen_top3_tendance",
+  "libelle": "Tendance de la priorité au rang 3 (2028-2034)",
+  "valeur": "forte hausse",
+  "texte": "forte hausse",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_top3_budget": {
+  "id": "moyen_top3_budget",
+  "libelle": "Aides prévues par an, priorité au rang 3 (2028-2034)",
+  "valeur": 20826700.72680763,
+  "texte": "0 € à 53,6 M€ (central 20,8 M€)",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_top4": {
+  "id": "moyen_top4",
+  "libelle": "Priorité au rang 4 (2028-2034)",
+  "valeur": "P78 Union de l'égalité : lutte contre les discriminations et le racisme",
+  "texte": "P78 Union de l'égalité : lutte contre les discriminations et le racisme",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_top4_tendance": {
+  "id": "moyen_top4_tendance",
+  "libelle": "Tendance de la priorité au rang 4 (2028-2034)",
+  "valeur": "forte hausse",
+  "texte": "forte hausse",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_top4_budget": {
+  "id": "moyen_top4_budget",
+  "libelle": "Aides prévues par an, priorité au rang 4 (2028-2034)",
+  "valeur": 2338574.712991254,
+  "texte": "0 € à 6,0 M€ (central 2,3 M€)",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_top5": {
+  "id": "moyen_top5",
+  "libelle": "Priorité au rang 5 (2028-2034)",
+  "valeur": "P57 Souveraineté numérique, logiciels libres et infrastructures publiques numériques interopérables",
+  "texte": "P57 Souveraineté numérique, logiciels libres et infrastructures publiques numériques interopérables",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_top5_tendance": {
+  "id": "moyen_top5_tendance",
+  "libelle": "Tendance de la priorité au rang 5 (2028-2034)",
+  "valeur": "forte hausse",
+  "texte": "forte hausse",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_top5_budget": {
+  "id": "moyen_top5_budget",
+  "libelle": "Aides prévues par an, priorité au rang 5 (2028-2034)",
+  "valeur": 126969571.34608229,
+  "texte": "0 € à 326,6 M€ (central 127,0 M€)",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_baisse1": {
+  "id": "moyen_baisse1",
+  "libelle": "Priorité en baisse n° 1 (2028-2034)",
+  "valeur": "P71 Perfectionnement et reconversion de la main-d'œuvre",
+  "texte": "P71 Perfectionnement et reconversion de la main-d'œuvre",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_baisse2": {
+  "id": "moyen_baisse2",
+  "libelle": "Priorité en baisse n° 2 (2028-2034)",
+  "valeur": "P105 Nouveau Bauhaus européen",
+  "texte": "P105 Nouveau Bauhaus européen",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_baisse3": {
+  "id": "moyen_baisse3",
+  "libelle": "Priorité en baisse n° 3 (2028-2034)",
+  "valeur": "P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2",
+  "texte": "P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2",
+  "source": "results/forecast/2026-12/forecast.parquet"
+ },
+ "moyen_pme_n_action": {
+  "id": "moyen_pme_n_action",
+  "libelle": "Priorités d'action pour les PME (2028-2034)",
+  "valeur": 35,
+  "texte": "35",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_pme_action1": {
+  "id": "moyen_pme_action1",
+  "libelle": "Priorité d'action n° 1 pour les PME (2028-2034)",
+  "valeur": "P74 Lutte contre la pauvreté et la pauvreté des enfants",
+  "texte": "P74 Lutte contre la pauvreté et la pauvreté des enfants",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_pme_action1_part": {
+  "id": "moyen_pme_action1_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.6683280714055104,
+  "texte": "67 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_pme_action2": {
+  "id": "moyen_pme_action2",
+  "libelle": "Priorité d'action n° 2 pour les PME (2028-2034)",
+  "valeur": "P86 Drones et capacités de lutte anti-drones",
+  "texte": "P86 Drones et capacités de lutte anti-drones",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_pme_action2_part": {
+  "id": "moyen_pme_action2_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.2930011262315146,
+  "texte": "29 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_pme_action3": {
+  "id": "moyen_pme_action3",
+  "libelle": "Priorité d'action n° 3 pour les PME (2028-2034)",
+  "valeur": "P03 Mise en œuvre et application du droit de l'UE",
+  "texte": "P03 Mise en œuvre et application du droit de l'UE",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_pme_action3_part": {
+  "id": "moyen_pme_action3_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.43268601639516985,
+  "texte": "43 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_grandes_n_action": {
+  "id": "moyen_grandes_n_action",
+  "libelle": "Priorités d'action pour les grandes entreprises et ETI (non PME) (2028-2034)",
+  "valeur": 24,
+  "texte": "24",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_grandes_action1": {
+  "id": "moyen_grandes_action1",
+  "libelle": "Priorité d'action n° 1 pour les grandes entreprises et ETI (non PME) (2028-2034)",
+  "valeur": "P74 Lutte contre la pauvreté et la pauvreté des enfants",
+  "texte": "P74 Lutte contre la pauvreté et la pauvreté des enfants",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_grandes_action1_part": {
+  "id": "moyen_grandes_action1_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.33167192859448946,
+  "texte": "33 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_grandes_action2": {
+  "id": "moyen_grandes_action2",
+  "libelle": "Priorité d'action n° 2 pour les grandes entreprises et ETI (non PME) (2028-2034)",
+  "valeur": "P86 Drones et capacités de lutte anti-drones",
+  "texte": "P86 Drones et capacités de lutte anti-drones",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_grandes_action2_part": {
+  "id": "moyen_grandes_action2_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.7069988737684854,
+  "texte": "71 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_grandes_action3": {
+  "id": "moyen_grandes_action3",
+  "libelle": "Priorité d'action n° 3 pour les grandes entreprises et ETI (non PME) (2028-2034)",
+  "valeur": "P03 Mise en œuvre et application du droit de l'UE",
+  "texte": "P03 Mise en œuvre et application du droit de l'UE",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_grandes_action3_part": {
+  "id": "moyen_grandes_action3_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.5673139836048301,
+  "texte": "57 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_ue13_n_action": {
+  "id": "moyen_ue13_n_action",
+  "libelle": "Priorités d'action pour les entreprises de l'UE-13 (2028-2034)",
+  "valeur": 33,
+  "texte": "33",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_ue13_action1": {
+  "id": "moyen_ue13_action1",
+  "libelle": "Priorité d'action n° 1 pour les entreprises de l'UE-13 (2028-2034)",
+  "valeur": "P74 Lutte contre la pauvreté et la pauvreté des enfants",
+  "texte": "P74 Lutte contre la pauvreté et la pauvreté des enfants",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_ue13_action1_part": {
+  "id": "moyen_ue13_action1_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.13718473004238016,
+  "texte": "14 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_ue13_action2": {
+  "id": "moyen_ue13_action2",
+  "libelle": "Priorité d'action n° 2 pour les entreprises de l'UE-13 (2028-2034)",
+  "valeur": "P86 Drones et capacités de lutte anti-drones",
+  "texte": "P86 Drones et capacités de lutte anti-drones",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_ue13_action2_part": {
+  "id": "moyen_ue13_action2_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.13459109811292147,
+  "texte": "13 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_ue13_action3": {
+  "id": "moyen_ue13_action3",
+  "libelle": "Priorité d'action n° 3 pour les entreprises de l'UE-13 (2028-2034)",
+  "valeur": "P03 Mise en œuvre et application du droit de l'UE",
+  "texte": "P03 Mise en œuvre et application du droit de l'UE",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_ue13_action3_part": {
+  "id": "moyen_ue13_action3_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.23118664384126378,
+  "texte": "23 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_nouveaux_n_action": {
+  "id": "moyen_nouveaux_n_action",
+  "libelle": "Priorités d'action pour les nouveaux entrants (2028-2034)",
+  "valeur": 27,
+  "texte": "27",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_nouveaux_action1": {
+  "id": "moyen_nouveaux_action1",
+  "libelle": "Priorité d'action n° 1 pour les nouveaux entrants (2028-2034)",
+  "valeur": "P74 Lutte contre la pauvreté et la pauvreté des enfants",
+  "texte": "P74 Lutte contre la pauvreté et la pauvreté des enfants",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_nouveaux_action1_part": {
+  "id": "moyen_nouveaux_action1_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.4498984999216213,
+  "texte": "45 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_nouveaux_action2": {
+  "id": "moyen_nouveaux_action2",
+  "libelle": "Priorité d'action n° 2 pour les nouveaux entrants (2028-2034)",
+  "valeur": "P86 Drones et capacités de lutte anti-drones",
+  "texte": "P86 Drones et capacités de lutte anti-drones",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_nouveaux_action2_part": {
+  "id": "moyen_nouveaux_action2_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.22212323650168217,
+  "texte": "22 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_nouveaux_action3": {
+  "id": "moyen_nouveaux_action3",
+  "libelle": "Priorité d'action n° 3 pour les nouveaux entrants (2028-2034)",
+  "valeur": "P03 Mise en œuvre et application du droit de l'UE",
+  "texte": "P03 Mise en œuvre et application du droit de l'UE",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "moyen_nouveaux_action3_part": {
+  "id": "moyen_nouveaux_action3_part",
+  "libelle": "Part du segment dans les aides de cette priorité",
+  "valeur": 0.43751996894659534,
+  "texte": "44 %",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ },
+ "appels_programmes": {
+  "id": "appels_programmes",
+  "libelle": "Appels 2027-2028 déjà publiés sur les priorités d'action (tous segments)",
+  "valeur": 0,
+  "texte": "0",
+  "source": "results/forecast/2026-12/opportunities.parquet"
+ }
+}
