@@ -18,13 +18,14 @@ from pathlib import Path
 
 import pandas as pd
 
-from ..config import CONFIG_DIR, PROCESSED, RESULTS, settings
+from ..config import CACHE, CONFIG_DIR, PROCESSED, RESULTS, settings
 from ..http import SourceError
 from ..runlog import run
-from ..versions import monthly_version, publish, results_version
+from ..versions import current, monthly_version, publish, results_version, stamp
 from . import checks, journal, state
 
 STAGE = PROCESSED / "stage"
+DETAIL_FAILURE_MAX = 0.02   # part maximale de fiches d'appel indisponibles avant de déclarer la source défaillante
 
 
 # --- étapes (fonctions de module : remplacées par des simulations dans les tests)
@@ -115,12 +116,73 @@ def _check(simulate: bool) -> tuple[list[str], dict]:
         return checks.check(Path(tmp), _previous_volumes()), checks.volumes(Path(tmp))
 
 
+def _collect_checked(r):
+    """Collecte stricte : une source absente lève SourceError ; des fiches d'appel manquantes au-delà de 2 % aussi
+    (collect_calls les saute une à une sans lever)."""
+    frames = _collect(r)
+    n = len(frames["calls"]) if frames and "calls" in frames else 0
+    bad = sum(1 for w in r.record["warnings"] if w.startswith("topic ") and "fiche indisponible" in w)
+    if n and bad > DETAIL_FAILURE_MAX * n:
+        raise SourceError(f"{bad} fiches d'appel indisponibles sur {n} (seuil 2 %)")
+    return frames
+
+
+def _previous(v: str) -> str:
+    """Version de comparaison : la version affichée, sauf relance du même mois (on reprend alors sa référence)."""
+    cur = results_version()
+    if cur != v:
+        return cur
+    f = RESULTS / "updates" / v / "journal.json"
+    avant = json.loads(f.read_text(encoding="utf-8")).get("avant") if f.exists() else None
+    return avant if avant and avant != v else current()["version"]
+
+
+def _prepare(v: str) -> None:
+    """Relance du même mois : on repart de dossiers vides (aucun reste du passage précédent). Jamais une version
+    validée par le commanditaire."""
+    for q in ("q1", "q2"):
+        d = RESULTS / q / v
+        s = stamp(d) if d.exists() else None
+        if s and s["kind"] == "validée" or v == current()["version"]:
+            raise RuntimeError(f"{d} est une version validée : la mise à jour mensuelle ne la réécrit pas")
+    for d in (RESULTS / "q1" / v, RESULTS / "q2" / v, RESULTS / "updates" / v):
+        if d.exists():
+            shutil.rmtree(d)
+
+
+def _model_calls(run_id: str) -> int | None:
+    import sqlite3
+    f = CACHE / "llm.sqlite"
+    if not f.exists():
+        return None
+    with sqlite3.connect(f) as c:
+        return c.execute("SELECT COUNT(*) FROM calls WHERE run_id = ?", (run_id,)).fetchone()[0]
+
+
+def _persons_checked(r):
+    d = _persons(r)
+    n = int((~d.checked.astype(bool)).sum())
+    if n:
+        raise RuntimeError(f"{n} noms d'entreprises non vérifiés : publication refusée (noms de personnes possibles)")
+    return d
+
+
+def _etat_journal(etat: Path, data: dict) -> None:
+    """Trace d'exécution sur la branche etat (sans nom ni trace d'appel) : subsiste même si rien n'est publié."""
+    keep = {k: data.get(k) for k in ("version", "avant", "date", "ok", "steps", "sources", "issue", "started_at",
+                                     "ended_at", "appels_modele")}
+    f = Path(etat) / "journal" / f"{data['version']}.json"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(keep, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
+
+
 def run_monthly(etat: Path, today: date, simulate_format_change: bool = False) -> dict:
     v = monthly_version(today)
-    prev = results_version()
+    prev = _previous(v)
     data = {"version": v, "avant": prev, "date": today.isoformat(),
             "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "steps": [], "ok": False}
     steps = data["steps"]
+    _inputs = {}
 
     def step(name, fn, *, soft=(), ok_detail=None):
         try:
@@ -138,8 +200,9 @@ def run_monthly(etat: Path, today: date, simulate_format_change: bool = False) -
     try:
         with run("monthly") as r:
             data["run_id"] = r.id
+            _inputs["inputs"] = r.record["inputs"]
             step("restauration de l'état", lambda: _restore(etat), ok_detail=lambda x: x)
-            step("collecte", lambda: _collect(r))
+            step("collecte", lambda: _collect_checked(r))
             issues, vols = _check(simulate_format_change)
             data["sources"] = vols
             if issues:
@@ -147,11 +210,12 @@ def run_monthly(etat: Path, today: date, simulate_format_change: bool = False) -
                               "detail": "changement de format : " + " ; ".join(issues)})
                 raise _Abort
             steps.append({"step": "contrôle des sources", "status": "fait"})
+            step("préparation de la version", lambda: _prepare(v))
             step("tables analytiques", lambda: _build(r))
             step("Q1", lambda: _q1(r, v))
             step("Q2", lambda: _q2(r, v))
             step("appels d'origine", lambda: _origin(r, v))
-            step("entrepreneurs individuels", lambda: _persons(r))
+            step("entrepreneurs individuels", lambda: _persons_checked(r))
             step("synthèses Q2", lambda: _resummarise(r, v))
             cands = step("textes en file", _candidates, soft=(SourceError, OSError))
             if cands is not None:
@@ -181,6 +245,8 @@ def run_monthly(etat: Path, today: date, simulate_format_change: bool = False) -
     except Exception as e:  # erreur hors étape : tracée de la même façon
         steps.append({"step": "orchestration", "status": "échec", "detail": f"{type(e).__name__}: {e}"[:500]})
         data["traceback"] = traceback.format_exc()[-4000:]
+    data["appels_modele"] = _model_calls(data["run_id"]) if data.get("run_id") else None
+    data["sources_dates"] = _inputs.get("inputs", {})
     if not data["ok"] and results_version() == v and prev != v:
         publish(prev)  # échec après publication (exports, rapport) : on revient à la version précédente
         steps.append({"step": "publication annulée", "status": "fait", "detail": f"retour à {prev}"})
@@ -190,14 +256,22 @@ def run_monthly(etat: Path, today: date, simulate_format_change: bool = False) -
         steps.append({"step": "instantané de l'état", "status": "échec", "detail": f"{type(e).__name__}: {e}"[:300]})
     if not data["ok"]:
         bad = next((s for s in steps if s["status"] == "échec"), {"step": "?", "detail": ""})
-        data["issue"] = _alert(f"Mise à jour mensuelle {v} en échec : {bad['step']}",
-                               f"Étape : {bad['step']}\n\n{bad.get('detail', '')}\n\nVersion affichée inchangée : "
-                               f"{results_version()}.\n\n```\n{data.get('traceback', '')[-2500:]}\n```")
+        try:  # pas de trace d'appel dans l'issue (elle peut citer des données) : elle reste dans le journal local
+            data["issue"] = _alert(f"Mise à jour mensuelle {v} en échec : {bad['step']}",
+                                   f"Étape : {bad['step']}\n\n{bad.get('detail', '')}\n\nVersion affichée inchangée : "
+                                   f"{results_version()}. Journal : branche etat, journal/{v}.json.")
+        except Exception as e:
+            data["issue"] = None
+            steps.append({"step": "alerte", "status": "échec", "detail": f"{type(e).__name__}: {e}"[:300]})
         if data["issue"] is None:
             data["issue"] = "issue non ouverte (appel refusé)"
     data["ended_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     out = RESULTS / "updates" / v
     journal.write(out, data)
+    try:
+        _etat_journal(etat, data)
+    except Exception:
+        pass
     return {"version": v, "ok": data["ok"], "steps": steps, "journal": out / "journal.json"}
 
 

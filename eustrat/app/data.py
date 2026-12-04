@@ -164,7 +164,7 @@ def milestones() -> list[dict]:
          else ("en cours" if q1 and stamp(q1_dir()) else "en attente")},
         {"code": "J4", "name": "Tableau de bord, rapport, exports", "state": "fait"},
         {"code": "J5", "name": "Mise à jour mensuelle",
-         "state": "fait" if any((RESULTS / "updates").glob("*/journal.json")) else "en attente"},
+         "state": "fait" if any((RESULTS / "updates").glob("*-*/journal.json")) else "en attente"},
     ]
     return out
 

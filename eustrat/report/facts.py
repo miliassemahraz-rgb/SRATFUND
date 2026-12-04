@@ -55,6 +55,16 @@ class Facts:
         self.add(fid, lib, v, v, src)
 
 
+def corpus_docs(tax_version: str) -> tuple[int, str]:
+    """Documents du corpus : manifeste local s'il existe, sinon le décompte commité avec la taxonomie (une session
+    mensuelle neuve ne recollecte pas le corpus)."""
+    man = PROCESSED / "corpus_manifest.parquet"
+    if man.exists():
+        return int((pd.read_parquet(man).status == "ok").sum()), "data/processed/corpus_manifest.parquet"
+    f = RESULTS / "taxonomy" / tax_version / "corpus.json"
+    return int(json.loads(f.read_text(encoding="utf-8"))["documents_ok"]), f"results/taxonomy/{tax_version}/corpus.json"
+
+
 def build(version: str | None = None) -> tuple[Facts, dict]:
     tax = current()
     from ..versions import results_version, stamp
@@ -74,9 +84,8 @@ def build(version: str | None = None) -> tuple[Facts, dict]:
     # --- taxonomie
     F.n("tax_priorites", "Priorités de la taxonomie validée", len(pmap), "taxonomie " + tax["version"])
     F.n("tax_domaines", "Domaines", len({p["domain_fr"] for p in pmap.values()}), "taxonomie " + tax["version"])
-    man = pd.read_parquet(PROCESSED / "corpus_manifest.parquet")
-    F.n("corpus_docs", "Documents de la Commission dans le corpus", int((man.status == "ok").sum()),
-        "data/processed/corpus_manifest.parquet")
+    n_docs, src_docs = corpus_docs(tax["version"])
+    F.n("corpus_docs", "Documents de la Commission dans le corpus", n_docs, src_docs)
 
     # --- Q1
     cs = pd.read_parquet(q1d / "calls_summary.parquet")

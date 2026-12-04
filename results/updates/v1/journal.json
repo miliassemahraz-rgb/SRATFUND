@@ -1,0 +1,12 @@
+{
+ "version": "v1",
+ "note": "référence : volumes des sources de la v1 validée, base du contrôle de volume de la première mise à jour mensuelle",
+ "sources": {
+  "calls": 2594,
+  "ft_projects": 2676,
+  "ft_participants": 24008,
+  "cordis_projects": 24419,
+  "cordis_participants": 151382,
+  "fts": 70844
+ }
+}

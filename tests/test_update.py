@@ -143,7 +143,10 @@ def test_queued_texts():
 def monthly_env(tmp_path, monkeypatch):
     """Orchestration avec toutes les étapes lourdes simulées ; sources conformes dans un stage temporaire."""
     from eustrat import versions
+    from eustrat import runlog
     from eustrat.update import journal, monthly
+    monkeypatch.setattr(runlog, "RUNS", tmp_path / "runs")
+    monkeypatch.setattr(monthly, "CACHE", tmp_path / "cache")
     res = tmp_path / "results"
     for mod in (versions, journal, monthly):
         monkeypatch.setattr(mod, "RESULTS", res)
@@ -166,10 +169,11 @@ def monthly_env(tmp_path, monkeypatch):
 
     monkeypatch.setattr(monthly, "_restore", rec("restore"))
     monkeypatch.setattr(monthly, "_snapshot", rec("snapshot"))
-    monkeypatch.setattr(monthly, "_collect", rec("collect", lambda: _stage(stage)))
+    monkeypatch.setattr(monthly, "_collect", lambda r: calls.append("collect") or _stage(stage) or {"calls": [0] * 100})
     monkeypatch.setattr(monthly, "_build", rec("build"))
     monkeypatch.setattr(monthly, "_q1", rec("q1", q_out))
-    for n in ("_q2", "_origin", "_persons", "_resummarise", "_export", "_report"):
+    monkeypatch.setattr(monthly, "_persons", lambda r: __import__("pandas").DataFrame({"checked": [True]}))
+    for n in ("_q2", "_origin", "_resummarise", "_export", "_report"):
         monkeypatch.setattr(monthly, n, rec(n.strip("_")))
     monkeypatch.setattr(monthly, "_candidates", lambda: __import__("pandas").DataFrame({"celex": []}))
     monkeypatch.setattr(monthly, "_diff", lambda a, b: {})
@@ -219,3 +223,95 @@ def test_source_error_is_failure(monthly_env, monkeypatch):
     assert not out["ok"]
     assert (e.res / "CURRENT").read_text().strip() == "v1"
     assert [s["status"] for s in out["steps"] if s["step"] == "collecte"] == ["échec"]
+
+
+# --- corrections de la relecture finale
+def test_corpus_docs_without_manifest(tmp_path, monkeypatch):
+    from eustrat.report import facts
+    monkeypatch.setattr(facts, "PROCESSED", tmp_path / "processed")
+    monkeypatch.setattr(facts, "RESULTS", tmp_path)
+    (tmp_path / "taxonomy" / "v1").mkdir(parents=True)
+    (tmp_path / "taxonomy" / "v1" / "corpus.json").write_text('{"documents_ok": 155}')
+    assert facts.corpus_docs("v1") == (155, "results/taxonomy/v1/corpus.json")
+
+
+def test_v1_baseline_committed():
+    import json
+    from eustrat.config import RESULTS
+    from eustrat.update.checks import EXPECTED
+    j = json.loads((RESULTS / "updates" / "v1" / "journal.json").read_text(encoding="utf-8"))
+    assert set(j["sources"]) == set(EXPECTED) and all(n > 0 for n in j["sources"].values())
+    assert (RESULTS / "taxonomy" / "v1" / "corpus.json").exists()
+
+
+def test_same_month_rerun(monthly_env, monkeypatch):
+    import json
+    e = monthly_env
+    seen = []
+    monkeypatch.setattr(e.monthly, "_diff", lambda a, b: seen.append((a, b)) or {})
+    (e.res / "updates" / "2027-01").mkdir(parents=True)
+    (e.res / "updates" / "2027-01" / "journal.json").write_text(json.dumps({"avant": "v1"}))
+    (e.res / "updates" / "2027-01" / "textes_en_file.md").write_text("ancien")
+    (e.res / "q2" / "2027-01" / "origin").mkdir(parents=True)
+    (e.res / "q2" / "2027-01" / "origin" / "links.parquet").write_text("ancien")
+    e.monthly.publish("2027-01")
+    out = e.monthly.run_monthly(e.etat, date(2027, 1, 20))
+    assert out["ok"], out["steps"]
+    assert seen == [("v1", "2027-01")]
+    assert not (e.res / "updates" / "2027-01" / "textes_en_file.md").exists()
+    assert not (e.res / "q2" / "2027-01" / "origin" / "links.parquet").exists()
+
+
+def test_never_clears_validated(monthly_env):
+    e = monthly_env
+    (e.res / "q1" / "2027-01").mkdir(parents=True)
+    (e.res / "q1" / "2027-01" / "VALIDATED").write_text("{}")
+    out = e.monthly.run_monthly(e.etat, date(2027, 1, 2))
+    assert not out["ok"] and (e.res / "q1" / "2027-01" / "VALIDATED").exists()
+
+
+def test_unchecked_persons_fail(monthly_env, monkeypatch):
+    import pandas as pd
+    e = monthly_env
+    monkeypatch.setattr(e.monthly, "_persons", lambda r: pd.DataFrame({"checked": [True, False]}))
+    out = e.monthly.run_monthly(e.etat, date(2027, 1, 2))
+    assert not out["ok"]
+    assert [s["status"] for s in out["steps"] if s["step"] == "entrepreneurs individuels"] == ["échec"]
+
+
+def test_topic_detail_failures_fail(monthly_env, monkeypatch):
+    e = monthly_env
+    real = e.monthly._collect
+
+    def collect(r):
+        real(r)
+        r.record["warnings"] += [f"topic T{i} : fiche indisponible (503)" for i in range(10)]
+        return {"calls": list(range(100))}
+    monkeypatch.setattr(e.monthly, "_collect", collect)
+    out = e.monthly.run_monthly(e.etat, date(2027, 1, 2))
+    assert not out["ok"]
+    assert "fiches d'appel indisponibles" in [s for s in out["steps"] if s["step"] == "collecte"][0]["detail"]
+
+
+def test_alert_crash_still_writes_journal(monthly_env, monkeypatch):
+    e = monthly_env
+    monkeypatch.setattr(e.monthly, "_alert", lambda t, b: (_ for _ in ()).throw(FileNotFoundError("gh")))
+    out = e.monthly.run_monthly(e.etat, date(2027, 1, 2), simulate_format_change=True)
+    assert not out["ok"] and out["journal"].exists()
+    assert (e.etat / "journal" / "2027-01.json").exists()  # trace sans nom ni trace d'appel, sur la branche etat
+    assert "traceback" not in (e.etat / "journal" / "2027-01.json").read_text(encoding="utf-8")
+
+
+def test_rollback_after_publish(monthly_env, monkeypatch):
+    e = monthly_env
+    monkeypatch.setattr(e.monthly, "_report", lambda r, v: (_ for _ in ()).throw(RuntimeError("rapport")))
+    out = e.monthly.run_monthly(e.etat, date(2027, 1, 2))
+    assert not out["ok"] and (e.res / "CURRENT").read_text().strip() == "v1"
+
+
+def test_journal_counts_model_calls(monthly_env):
+    import json
+    e = monthly_env
+    out = e.monthly.run_monthly(e.etat, date(2027, 1, 2))
+    j = json.loads(out["journal"].read_text(encoding="utf-8"))
+    assert "appels_modele" in j and "sources_dates" in j
