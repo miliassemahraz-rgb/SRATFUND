@@ -11,9 +11,18 @@ from ..sources import ft
 HIST = RESULTS / "q1" / "historique"
 
 
+def prepare(calls: pd.DataFrame, window: str) -> pd.DataFrame:
+    """Colonnes attendues par run_q1 (comme dataset.py) : texte classable, année d'ouverture, fenêtre."""
+    calls = calls.copy()
+    calls["has_text"] = calls.description.fillna("").str.len() > 200
+    calls["opening_year"] = calls.opening_date.astype(str).str[:4].astype(int)
+    calls["window"] = window
+    return calls
+
+
 def history_calls(run, since: str = "2021-01-01", until: str = "2022-12-31") -> pd.DataFrame:
     calls = ft.collect_calls(since, run=run)
-    calls = calls[calls.opening_date.astype(str).str[:10] <= until].reset_index(drop=True)
+    calls = prepare(calls[calls.opening_date.astype(str).str[:10] <= until].reset_index(drop=True), "historique")
     calls.to_parquet(PROCESSED / "calls_2021_2022.parquet", index=False)
     run_q1(run, calls=calls, out_dir=HIST, tag="q1-historique")
     return calls

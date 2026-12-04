@@ -8,7 +8,8 @@ import pytest
 def test_history_calls_scope(tmp_path, monkeypatch):
     from eustrat.forecast import history
     from eustrat.config import RESULTS
-    calls = pd.DataFrame({"topic_id": ["A", "B", "C"], "opening_date": ["2021-03-01", "2022-12-31", "2023-02-01"]})
+    calls = pd.DataFrame({"topic_id": ["A", "B", "C"], "opening_date": ["2021-03-01", "2022-12-31", "2023-02-01"],
+                          "description": ["x" * 300, "court", "x" * 300]})
     monkeypatch.setattr(history.ft, "collect_calls", lambda since, run=None: calls)
     seen = {}
     monkeypatch.setattr(history, "run_q1", lambda run, **k: seen.update(k) or {"meta": {}})
@@ -18,6 +19,8 @@ def test_history_calls_scope(tmp_path, monkeypatch):
     assert seen["out_dir"] == history.HIST
     assert history.HIST not in (RESULTS / "q1" / "v1", RESULTS / "q1" / "2026-12")
     assert (tmp_path / "calls_2021_2022.parquet").exists()
+    assert seen["calls"].has_text.tolist() == [True, False]          # colonnes attendues par run_q1
+    assert seen["calls"].opening_year.tolist() == [2021, 2022] and (seen["calls"].window == "historique").all()
 
 
 def _tax():
@@ -81,15 +84,16 @@ def test_indicator_config():
 
 def test_programmed_calls_window(monkeypatch):
     from eustrat.forecast import programme as P
-    calls = pd.DataFrame({"topic_id": list("abcd"), "programme": ["HORIZON"] * 4,
+    calls = pd.DataFrame({"topic_id": list("abcd"), "programme": ["HORIZON"] * 4, "description": ["x" * 300] * 4,
                           "opening_date": ["2026-06-01", "2027-01-15", "2028-02-01", "2029-01-01"],
                           "budget_eur": [1.0, 2.0, 3.0, 4.0]})
     monkeypatch.setattr(P.ft, "collect_calls", lambda since, run=None: calls)
     seen = {}
-    monkeypatch.setattr(P, "run_q1", lambda run, calls=None, **k: seen.setdefault("ids", list(calls.topic_id)))
+    monkeypatch.setattr(P, "run_q1", lambda run, calls=None, **k: seen.setdefault("ids", list(calls.topic_id))
+                        and seen.setdefault("has_text", "has_text" in calls))
     monkeypatch.setattr(P, "_save", lambda df: None)
     out = P.programmed_calls(SimpleNamespace(id="t"))
-    assert list(out.topic_id) == ["b", "c"] == seen["ids"]
+    assert list(out.topic_id) == ["b", "c"] == seen["ids"] and seen["has_text"]
     assert list(out.columns) == ["topic_id", "programme", "opening_date", "budget_eur"]
 
 

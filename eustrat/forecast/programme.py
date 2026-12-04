@@ -39,7 +39,8 @@ def programmed_calls(run) -> pd.DataFrame:
     if calls.empty:
         return pd.DataFrame(columns=COLS)
     d = calls.opening_date.astype(str).str[:10]
-    calls = calls[(d >= WINDOW[0]) & (d <= WINDOW[1])].reset_index(drop=True)
+    from .history import prepare
+    calls = prepare(calls[(d >= WINDOW[0]) & (d <= WINDOW[1])].reset_index(drop=True), "programmation 2027-2028")
     _save(calls)
     if not calls.empty:
         run_q1(run, calls=calls, out_dir=PROG_DIR, tag="q1-programmation")
