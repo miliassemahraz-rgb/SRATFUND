@@ -137,3 +137,85 @@ def test_queued_texts():
     known = pd.DataFrame({"celex": ["A", "B"]})
     cands = pd.DataFrame({"celex": ["A", "B", "C"], "subject": ["a", "b", "c"]})
     assert queued_texts(cands, known).celex.tolist() == ["C"]
+
+
+@pytest.fixture
+def monthly_env(tmp_path, monkeypatch):
+    """Orchestration avec toutes les étapes lourdes simulées ; sources conformes dans un stage temporaire."""
+    from eustrat import versions
+    from eustrat.update import journal, monthly
+    res = tmp_path / "results"
+    for mod in (versions, journal, monthly):
+        monkeypatch.setattr(mod, "RESULTS", res)
+    monkeypatch.setattr(versions, "current", lambda: {"version": "v1"})
+    stage = tmp_path / "stage"
+    monkeypatch.setattr(monthly, "STAGE", stage)
+    calls = []
+
+    def rec(name, effect=None):
+        def f(*a, **k):
+            calls.append(name)
+            if effect:
+                effect()
+        return f
+
+    def q_out():
+        for q in ("q1", "q2"):
+            (res / q / "2027-01").mkdir(parents=True, exist_ok=True)
+            (res / q / "2027-01" / "meta.json").write_text("{}")
+
+    monkeypatch.setattr(monthly, "_restore", rec("restore"))
+    monkeypatch.setattr(monthly, "_snapshot", rec("snapshot"))
+    monkeypatch.setattr(monthly, "_collect", rec("collect", lambda: _stage(stage)))
+    monkeypatch.setattr(monthly, "_build", rec("build"))
+    monkeypatch.setattr(monthly, "_q1", rec("q1", q_out))
+    for n in ("_q2", "_origin", "_persons", "_resummarise", "_export", "_report"):
+        monkeypatch.setattr(monthly, n, rec(n.strip("_")))
+    monkeypatch.setattr(monthly, "_candidates", lambda: __import__("pandas").DataFrame({"celex": []}))
+    monkeypatch.setattr(monthly, "_diff", lambda a, b: {})
+    monkeypatch.setattr(monthly, "_alert", lambda title, body: calls.append("alert") or "https://issue")
+    versions.publish("v1")
+    return SimpleNS(monthly=monthly, res=res, calls=calls, etat=tmp_path / "etat")
+
+
+class SimpleNS:
+    def __init__(self, **k): self.__dict__.update(k)
+
+
+def test_monthly_failure_keeps_current(monthly_env):
+    e = monthly_env
+    out = e.monthly.run_monthly(e.etat, date(2027, 1, 2), simulate_format_change=True)
+    assert not out["ok"]
+    assert (e.res / "CURRENT").read_text().strip() == "v1"
+    assert "q1" not in e.calls and "snapshot" in e.calls
+    failed = [s for s in out["steps"] if s["status"] == "échec"]
+    assert failed and "colonne absente" in failed[0]["detail"]
+    assert out["journal"].exists()
+
+
+def test_monthly_success_publishes(monthly_env):
+    e = monthly_env
+    out = e.monthly.run_monthly(e.etat, date(2027, 1, 2))
+    assert out["ok"], out["steps"]
+    assert (e.res / "CURRENT").read_text().strip() == "2027-01"
+    assert (e.res / "q1" / "2027-01" / "PUBLISHED").exists()
+    assert (e.res / "q2" / "2027-01" / "PUBLISHED").exists()
+
+
+def test_corpus_blocked_is_not_failure(monthly_env, monkeypatch):
+    from eustrat.http import SourceError
+    e = monthly_env
+    monkeypatch.setattr(e.monthly, "_candidates", lambda: (_ for _ in ()).throw(SourceError("429")))
+    out = e.monthly.run_monthly(e.etat, date(2027, 1, 2))
+    assert out["ok"]
+    assert [s["status"] for s in out["steps"] if s["step"] == "textes en file"] == ["non faite"]
+
+
+def test_source_error_is_failure(monthly_env, monkeypatch):
+    from eustrat.http import SourceError
+    e = monthly_env
+    monkeypatch.setattr(e.monthly, "_collect", lambda r: (_ for _ in ()).throw(SourceError("F&T 503")))
+    out = e.monthly.run_monthly(e.etat, date(2027, 1, 2))
+    assert not out["ok"]
+    assert (e.res / "CURRENT").read_text().strip() == "v1"
+    assert [s["status"] for s in out["steps"] if s["step"] == "collecte"] == ["échec"]

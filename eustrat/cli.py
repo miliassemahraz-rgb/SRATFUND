@@ -74,9 +74,13 @@ def cmd_taxonomy_validate(args):
         print(f"taxonomie {tax['version']} validée et figée (empreinte {tax['sha256'][:16]})")
 
 
-def cmd_ingest(args):
+STAGES = ("calls", "ft_projects", "ft_participants", "cordis_projects", "cordis_participants", "fts")
+
+
+def collect_stage(r, refresh: bool, tolerate_missing: bool = True) -> dict:
+    """Collecte des sources dans data/processed/stage (étapes conservées : une reprise ne recollecte pas ce qui est
+    acquis). `tolerate_missing=False` (mise à jour mensuelle) : une source indisponible est un échec."""
     import pandas as pd
-    from . import dataset
     from .config import PROCESSED
     from .http import SourceError
     from .sources import cordis, fts, ft
@@ -85,31 +89,45 @@ def cmd_ingest(args):
     stage.mkdir(parents=True, exist_ok=True)
 
     def cached(name, fn):
-        """Étapes intermédiaires conservées : une reprise après échec ne recollecte pas ce qui est acquis."""
         f = stage / f"{name}.parquet"
-        if f.exists() and not args.refresh:
+        if f.exists() and not refresh:
             return pd.read_parquet(f)
         df = fn()
         df.to_parquet(f, index=False)
         return df
 
+    out = {"calls": cached("calls", lambda: ft.collect_calls(since=p["control_group_calls_from"], run=r))}
+    r.count("calls", len(out["calls"]))
+    try:
+        out["ft_projects"] = cached("ft_projects", lambda: ft.collect_projects(r)[0])
+        out["ft_participants"] = cached("ft_participants", lambda: ft.collect_projects(r)[1])
+    except SourceError as e:
+        if not tolerate_missing:
+            raise
+        # source indisponible : on continue sans elle, l'absence est tracée et la prochaine exécution reprend
+        r.warn(f"projets hors Horizon Europe non collectés : {e}")
+        r.count("ft_projects_missing", True)
+        out["ft_projects"], out["ft_participants"] = pd.DataFrame(), pd.DataFrame()
+    out["cordis_projects"] = cached("cordis_projects", lambda: cordis.collect(r)[0])
+    out["cordis_participants"] = cached("cordis_participants", lambda: cordis.collect(r)[1])
+    out["fts"] = cached("fts", lambda: fts.collect([2024, 2025, 2026], r))
+    return out
+
+
+def build_from_stage(r, frames: dict | None = None) -> dict:
+    import pandas as pd
+    from . import dataset
+    from .config import PROCESSED
+    if frames is None:
+        frames = {n: pd.read_parquet(PROCESSED / "stage" / f"{n}.parquet") for n in STAGES}
+    projects = pd.concat([frames["cordis_projects"], frames["ft_projects"]], ignore_index=True)
+    parts = pd.concat([frames["cordis_participants"], frames["ft_participants"]], ignore_index=True)
+    return dataset.build(frames["calls"], projects, parts, frames["fts"], r)
+
+
+def cmd_ingest(args):
     with run("ingest") as r:
-        calls = cached("calls", lambda: ft.collect_calls(since=p["control_group_calls_from"], run=r))
-        r.count("calls", len(calls))
-        try:
-            ftp = cached("ft_projects", lambda: ft.collect_projects(r)[0])
-            ftparts = cached("ft_participants", lambda: ft.collect_projects(r)[1])
-        except SourceError as e:
-            # source indisponible : on continue sans elle, l'absence est tracée et la prochaine exécution reprend
-            r.warn(f"projets hors Horizon Europe non collectés : {e}")
-            r.count("ft_projects_missing", True)
-            ftp, ftparts = pd.DataFrame(), pd.DataFrame()
-        cp = cached("cordis_projects", lambda: cordis.collect(r)[0])
-        cparts = cached("cordis_participants", lambda: cordis.collect(r)[1])
-        f = cached("fts", lambda: fts.collect([2024, 2025, 2026], r))
-        projects = pd.concat([cp, ftp], ignore_index=True)
-        parts = pd.concat([cparts, ftparts], ignore_index=True)
-        t = dataset.build(calls, projects, parts, f, r)
+        t = build_from_stage(r, collect_stage(r, refresh=args.refresh))
         print(t["coverage"].to_string(index=False))
 
 
@@ -182,19 +200,15 @@ def cmd_persons(args):
               f"{int((~d.checked).sum())} non vérifiées")
 
 
-def cmd_update(args):
-    """Mise à jour périodique : collecte incrémentale, puis Q1 si la taxonomie est validée, puis exports.
-    La taxonomie n'est jamais reconstruite ici : toute évolution passe par une nouvelle validation."""
-    from .taxonomy.freeze import current
-    args.refresh = True
-    cmd_ingest(args)
-    try:
-        current()
-    except RuntimeError as e:
-        print(f"Q1 non lancé : {e}")
-    else:
-        cmd_q1(args)
-    cmd_export(args)
+def cmd_monthly(args):
+    """Mise à jour mensuelle (J5) : voir eustrat/update/monthly.py. Code de sortie 1 en cas d'échec."""
+    from datetime import date
+    from pathlib import Path
+    from .update.monthly import run_monthly
+    res = run_monthly(Path(args.etat), date.today(), simulate_format_change=args.simulate_format_change)
+    print(res["journal"].with_suffix(".md").read_text(encoding="utf-8"))
+    if not res["ok"]:
+        raise SystemExit(1)
 
 
 def cmd_export(args):
@@ -257,7 +271,10 @@ def main(argv=None):
     sub.add_parser("report", help="rapport de synthèse Word et PDF (H-25)").set_defaults(func=cmd_report)
     sub.add_parser("persons", help="repérer les entreprises individuelles au nom d'une personne (H-22)").set_defaults(
         func=cmd_persons)
-    sub.add_parser("update", help="mise à jour périodique (collecte, Q1, exports)").set_defaults(func=cmd_update)
+    s = sub.add_parser("monthly", help="mise à jour mensuelle (J5) : état, collecte, contrôles, Q1, Q2, publication")
+    s.add_argument("--etat", default="data/etat", help="worktree de la branche etat")
+    s.add_argument("--simulate-format-change", action="store_true", help="test de l'alerte (colonne retirée)")
+    s.set_defaults(func=cmd_monthly)
     sub.add_parser("export", help="exporter les résultats en Excel et CSV").set_defaults(func=cmd_export)
     sub.add_parser("estimate", help="prévoir le coût d'API des étapes (sans appel)").set_defaults(func=cmd_estimate)
     sub.add_parser("costs", help="afficher le compteur de coûts d'API").set_defaults(func=cmd_costs)
