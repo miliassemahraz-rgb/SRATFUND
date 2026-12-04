@@ -105,3 +105,35 @@ def test_check_sources(tmp_path):
     assert check(tmp_path / "edge", prev) == []
     (tmp_path / "edge" / "fts.parquet").unlink()
     assert any("fichier absent" in m for m in check(tmp_path / "edge", prev))
+
+
+def _version_dir(root, v, calls, projects, statuses, declined, partial):
+    import pandas as pd
+    (root / "q1" / v).mkdir(parents=True); (root / "q2" / v).mkdir(parents=True)
+    pd.DataFrame({"topic_id": calls}).to_parquet(root / "q1" / v / "calls_summary.parquet")
+    pd.DataFrame({"priority_id": ["P01", "P02"], "n_calls_declined": declined, "n_calls_partial": partial}
+                 ).to_parquet(root / "q1" / v / "priorities_summary.parquet")
+    pd.DataFrame({"project_id": projects, "status": statuses}).to_parquet(root / "q2" / v / "projects_summary.parquet")
+
+
+def test_diff(tmp_path, monkeypatch):
+    from eustrat.update import journal
+    monkeypatch.setattr(journal, "RESULTS", tmp_path)
+    _version_dir(tmp_path, "v1", ["T1", "T2"], ["P1", "P2"], ["concordant", "réorienté"], [2, 0], [0, 1])
+    _version_dir(tmp_path, "2027-01", ["T1", "T2", "T3"], ["P1", "P2", "P3"],
+                 ["concordant", "réorienté", "réorienté"], [0, 0], [1, 1])
+    d = journal.diff("v1", "2027-01")
+    assert d["new_calls"] == ["T3"] and d["new_projects"] == ["P3"]
+    assert abs(d["status_shares"]["concordant"]["écart"] - (1 / 3 - 1 / 2)) < 1e-9
+    assert d["priority_changes"] == [{"priority_id": "P01", "avant": "décliné", "après": "partiel"}]
+    journal.write(tmp_path / "updates" / "2027-01", {"version": "2027-01", "diff": d, "steps": []})
+    assert (tmp_path / "updates" / "2027-01" / "journal.json").exists()
+    assert "2027-01" in (tmp_path / "updates" / "2027-01" / "journal.md").read_text(encoding="utf-8")
+
+
+def test_queued_texts():
+    import pandas as pd
+    from eustrat.update.journal import queued_texts
+    known = pd.DataFrame({"celex": ["A", "B"]})
+    cands = pd.DataFrame({"celex": ["A", "B", "C"], "subject": ["a", "b", "c"]})
+    assert queued_texts(cands, known).celex.tolist() == ["C"]
