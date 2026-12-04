@@ -1,0 +1,10 @@
+{
+ "run_id": "20261204T143253Z-95ece0",
+ "date": "2026-12-04",
+ "sha256": {
+  "activity_links.parquet": "0e2dd37fe44e1fd6bad2a389ac210587c400f448d4f3bddb43a898ddf920cc90",
+  "companies_summary.parquet": "7032f9aab4f612b39907b8b137cafa92705ec572ded52b3a9db8815451d3512d",
+  "company_priorities.parquet": "24d23d60fde6c55f541f34c1538aea171faf4237a15302a3824e314246d3d82b",
+  "projects_summary.parquet": "289a042fda6ccb5517c1bcf62eb61c5dfaae7a327f60643a4f7e76feae9b01a4"
+ }
+}

@@ -1,0 +1,176 @@
+{
+ "version": "2026-12",
+ "avant": "v1",
+ "date": "2026-12-04",
+ "started_at": "2026-12-04T14:32:53+00:00",
+ "steps": [
+  {
+   "step": "restauration de l'état",
+   "status": "fait",
+   "detail": {
+    "llm": 0,
+    "emb": 0
+   }
+  },
+  {
+   "step": "collecte",
+   "status": "fait"
+  },
+  {
+   "step": "contrôle des sources",
+   "status": "fait"
+  },
+  {
+   "step": "préparation de la version",
+   "status": "fait"
+  },
+  {
+   "step": "tables analytiques",
+   "status": "fait"
+  },
+  {
+   "step": "Q1",
+   "status": "fait"
+  },
+  {
+   "step": "Q2",
+   "status": "fait"
+  },
+  {
+   "step": "appels d'origine",
+   "status": "fait"
+  },
+  {
+   "step": "entrepreneurs individuels",
+   "status": "fait"
+  },
+  {
+   "step": "synthèses Q2",
+   "status": "fait"
+  },
+  {
+   "step": "textes en file",
+   "status": "fait"
+  },
+  {
+   "step": "écarts",
+   "status": "fait"
+  },
+  {
+   "step": "publication",
+   "status": "fait",
+   "detail": "2026-12"
+  },
+  {
+   "step": "exports",
+   "status": "fait"
+  },
+  {
+   "step": "rapport",
+   "status": "fait"
+  }
+ ],
+ "ok": true,
+ "run_id": "20261204T143253Z-95ece0",
+ "sources": {
+  "calls": 2594,
+  "ft_projects": 2676,
+  "ft_participants": 24008,
+  "cordis_projects": 24419,
+  "cordis_participants": 151382,
+  "fts": 70844
+ },
+ "queued_texts": 0,
+ "diff": {
+  "avant": "v1",
+  "après": "2026-12",
+  "new_calls": [
+   "EDF-2025-DA-SENS-MB4DR-STEP"
+  ],
+  "new_projects": [],
+  "status_shares": {
+   "concordant": {
+    "avant": 0.6802945165665568,
+    "après": 0.6802945165665568,
+    "écart": 0.0
+   },
+   "réorienté": {
+    "avant": 0.2026739004068979,
+    "après": 0.2026739004068979,
+    "écart": 0.0
+   },
+   "appel orphelin, activité alignée": {
+    "avant": 0.056771943421817475,
+    "après": 0.056771943421817475,
+    "écart": 0.0
+   },
+   "hors priorités": {
+    "avant": 0.03623328812245689,
+    "après": 0.03623328812245689,
+    "écart": 0.0
+   },
+   "sans priorité": {
+    "avant": 0.012594458438287154,
+    "après": 0.012594458438287154,
+    "écart": 0.0
+   },
+   "attribution directe": {
+    "avant": 0.01104437124588258,
+    "après": 0.01104437124588258,
+    "écart": 0.0
+   },
+   "appel non analysé": {
+    "avant": 0.00038752179810114316,
+    "après": 0.00038752179810114316,
+    "écart": 0.0
+   }
+  },
+  "priority_changes": []
+ },
+ "appels_modele": 3,
+ "sources_dates": {
+  "ft_list": {
+   "url": "https://ec.europa.eu/info/funding-tenders/opportunities/data/referenceData/grantsTenders.json",
+   "sha256": "2a003b55f03886e7ea57e56b3385efc512f7cff9cc8563868aabe3873bf7dccd",
+   "fetched_at": "2026-12-04T14:35:29+00:00"
+  },
+  "call_doc call-fiche_innovfund-2024-nzt_en.pdf": {
+   "url": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/innovfund/wp-call/2024/call-fiche_innovfund-2024-nzt_en.pdf"
+  },
+  "call_doc call-fiche_innovfund-2024-batt_en.pdf": {
+   "url": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/innovfund/wp-call/2024/call-fiche_innovfund-2024-batt_en.pdf"
+  },
+  "call_doc call-fiche_innovfund-2024-auc-rfnbo-hydrogen_en.pdf": {
+   "url": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/innovfund/wp-call/2024/call-fiche_innovfund-2024-auc-rfnbo-hydrogen_en.pdf"
+  },
+  "call_doc call-fiche_innovfund-2025-nzt_en.pdf": {
+   "url": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/innovfund/wp-call/2025/call-fiche_innovfund-2025-nzt_en.pdf"
+  },
+  "call_doc call-fiche_innovfund-2025-auc-heat_en.pdf": {
+   "url": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/innovfund/wp-call/2025/call-fiche_innovfund-2025-auc-heat_en.pdf"
+  },
+  "call_doc call-fiche_innovfund-2025-auc-h2_en.pdf": {
+   "url": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/innovfund/wp-call/2025/call-fiche_innovfund-2025-auc-h2_en.pdf"
+  },
+  "cordis": {
+   "url": "https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip",
+   "sha256": "69dc223a80864d0e6a695b3d4344a74da226a93727da564a677edcd3ed5d3f33",
+   "fetched_at": "2026-12-04T14:33:28+00:00"
+  },
+  "fts_2024": {
+   "url": "https://ec.europa.eu/budget/financial-transparency-system/download/2024_FTS_dataset_en.xlsx",
+   "sha256": "c2aaada75b2b80d2410523a80345e5b998ce42dc5f200b835c772069b9da53e5",
+   "fetched_at": "2026-12-04T14:33:42+00:00"
+  },
+  "fts_2025": {
+   "url": "https://ec.europa.eu/budget/financial-transparency-system/download/2025_FTS_dataset_en.xlsx",
+   "sha256": "40da716a82a118452be84d771bacd053100d82ac78a228da9c979360a8a79d9e",
+   "fetched_at": "2026-12-04T14:34:04+00:00"
+  }
+ },
+ "etat": {
+  "llm": 23750,
+  "emb": 23135
+ },
+ "ended_at": "2026-12-04T14:44:02+00:00"
+}

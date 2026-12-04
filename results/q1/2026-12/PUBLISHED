@@ -1,0 +1,9 @@
+{
+ "run_id": "20261204T143253Z-95ece0",
+ "date": "2026-12-04",
+ "sha256": {
+  "calls_summary.parquet": "da28abda8c976d4d13babe9a4fb469ffa256efd4a7b308e8d4f759bea90dc98b",
+  "links.parquet": "23c651055f6c6b6a5510ff1d9fb54e7d49f2bf4db0d1c448a3145146e7295d11",
+  "priorities_summary.parquet": "aac701d76899e75d6d17b4e108f99f647199d55c81a4de2b39b9015f46500572"
+ }
+}
