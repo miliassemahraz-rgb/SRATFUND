@@ -1,6 +1,7 @@
 """Tests J6 (prévision) : aucun appel réseau ni modèle."""
 from types import SimpleNamespace
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -199,6 +200,7 @@ def test_combination_rule():
 def test_tuning_never_sees_2026(monkeypatch, tmp_path):
     import numpy as np
     from eustrat.forecast import backtest as B
+    monkeypatch.setattr(B, "check_inputs", lambda: {})
     from eustrat.forecast.models import FAMILIES
     cols = [c for f in FAMILIES.values() for c in f]
     idx = [f"P{i:02d}" for i in range(30)]
@@ -349,3 +351,53 @@ def test_note_rejects_digits():
     good = {**bad, "resume": ["Les PME captent {F:part} des aides."]}
     Fake.json = lambda self, **k: good
     assert note_commentary(F, Fake())["resume"] == ["Les PME captent 42,0\xa0% des aides."]
+
+
+def test_backtest_requires_history(monkeypatch, tmp_path):
+    from eustrat.forecast import backtest as B
+    monkeypatch.setattr(B, "INPUTS", {"liens_historiques": tmp_path / "absent.parquet"})
+    with pytest.raises(RuntimeError, match="liens_historiques"):
+        B.check_inputs()
+
+
+def test_growth_metrics_and_upper_bound():
+    from eustrat.forecast.models import metrics
+    idx = [f"P{i}" for i in range(30)]
+    base = pd.Series([10e6] * 30, index=idx)
+    y = pd.Series([10e6 * (1 + i / 10) for i in range(30)], index=idx)
+    pred = pd.Series(range(30), index=idx, dtype=float)
+    m = metrics(pred, y, base, (-1.0, 0.5), pd.Series(np.linspace(0, 1, 30)))
+    assert m["spearman_croissance"] == pytest.approx(1) and m["precision_top20_hausse"] == 1
+    assert "couverture" not in m and 0 <= m["sous_haut_fourchette"] <= 1
+
+
+def test_programmed_without_current_budget():
+    from eustrat.forecast.run import assemble
+    raw, norm, score, ref = _fc_inputs()
+    raw.loc["P1", "prog_budget"] = 10e6               # aucune aide en cours, appels déjà programmés
+    w = {"politique": 0.25, "aides": 0.25, "programmation": 0.25, "contexte": 0.25}
+    p = assemble(raw, norm, score, ref, (-0.5, 0.5), w, horizon="2027-2028", modele="A", teste=True
+                 ).set_index("priority_id").loc["P1"]
+    assert p.budget_central == pytest.approx(5e6) and p.budget_haut >= p.budget_central
+    assert p.tendance in ("hausse", "forte hausse")
+
+
+def test_model_chosen_on_2025(monkeypatch, tmp_path):
+    from eustrat.forecast import backtest as B
+    from eustrat.forecast.models import FEATURES
+    rng = np.random.default_rng(0)
+    idx = [f"P{i}" for i in range(40)]
+    sig = pd.DataFrame(rng.random((40, len(FEATURES))), index=idx, columns=FEATURES)
+    ys = {n: pd.Series(rng.random(40) * 1e7 + 1e6, index=idx) for n in (2023, 2025, 2026)}
+    pan = pd.concat([sig.assign(y=rng.random(40), year=n, domain_fr=[f"D{i % 4}" for i in range(40)])
+                     for n in (2022, 2023)])
+    seen = []
+    keep = B.keep_combination
+    monkeypatch.setattr(B, "check_inputs", lambda: {})
+    monkeypatch.setattr(B, "_sig", lambda asof: sig)
+    monkeypatch.setattr(B, "target", lambda n: ys[n])
+    monkeypatch.setattr(B, "panel", lambda: pan)
+    monkeypatch.setattr(B, "OUT", tmp_path / "bt.json")
+    monkeypatch.setattr(B, "keep_combination", lambda c, a: seen.append((c, a)) or keep(c, a))
+    res = B.run_backtest(type("R", (), {"id": "t"})())
+    assert seen == [(res["reglage_2025"]["A+B"], res["reglage_2025"]["A"])]

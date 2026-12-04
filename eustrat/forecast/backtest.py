@@ -5,6 +5,7 @@ Les métriques 2026 sont rapportées telles quelles, même mauvaises.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import datetime, timezone
 
@@ -17,6 +18,22 @@ from .signals import normalise, signals
 
 ASOF = "2023-12-31"
 OUT = RESULTS / "forecast" / "backtest.json"
+# Entrées sans lesquelles le test sur le passé n'a pas de sens (signaux 2021-2023 vides sinon).
+INPUTS = {"liens_historiques": RESULTS / "q1" / "historique" / "links.parquet",
+          "engagements_historiques": RESULTS / "taxonomy" / "v1" / "historique" / "commitments_assigned.parquet",
+          "contexte": RESULTS / "forecast" / "context.parquet"}
+
+
+def check_inputs() -> dict:
+    """Refuse de tourner si une entrée manque ou est vide ; renvoie, pour chacune, lignes et empreinte."""
+    out = {}
+    for name, p in INPUTS.items():
+        n = len(pd.read_parquet(p)) if p.exists() else 0
+        if n == 0:
+            raise RuntimeError(f"test sur le passé impossible : {name} absent ou vide ({p})")
+        out[name] = {"chemin": str(p.relative_to(RESULTS.parent)) if p.is_relative_to(RESULTS.parent) else str(p),
+                     "lignes": n, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()[:16]}
+    return out
 
 
 def _priorities() -> pd.DataFrame:
@@ -29,7 +46,7 @@ def _sig(asof: str) -> pd.DataFrame:
 
 
 def keep_combination(comb: dict, a: dict) -> bool:
-    """A+B n'est retenue que si elle bat A sur les deux métriques de 2026."""
+    """A+B n'est retenue que si elle bat A sur les deux métriques (appliqué aux métriques de réglage 2025)."""
     return bool(comb["spearman"] > a["spearman"] and comb["precision_top20"] > a["precision_top20"])
 
 
@@ -44,6 +61,7 @@ def panel(years=(2022, 2023)) -> pd.DataFrame:
 
 
 def run_backtest(run) -> dict:
+    inputs = check_inputs()
     sig = _sig(ASOF)
     base = target(2023).reindex(sig.index).fillna(0.0)
     y25 = target(2025).reindex(sig.index).fillna(0.0)
@@ -61,14 +79,15 @@ def run_backtest(run) -> dict:
         e = relative_errors(p, y25, base, ref, shrink[k])
         band[k] = tuple(float(x) for x in np.quantile(e, [0.1, 0.9])) if len(e) else (0.0, 0.0)
     m25 = {k: metrics(p, y25, base, band[k], ref, shrink[k]) for k, p in preds.items()}
+    retained = keep_combination(m25["A+B"], m25["A"])     # choix figé sur 2025, avant de lire 2026
     frozen = {"poids_A": w, "alpha_B": alpha, "fourchettes_relatives": band, "retrait_vers_mediane": shrink}
     # --- mesure (2026, lue après le réglage) ---
     y26 = target(2026).reindex(sig.index).fillna(0.0)
     m26 = {k: metrics(p, y26, base, band[k], ref, shrink[k]) for k, p in preds.items()}
-    retained = keep_combination(m26["A+B"], m26["A"])
     res = {"asof": ASOF, "reglage": 2025, "mesure": 2026, **frozen,
            "coefficients_B": dict(zip(FEATURES, map(float, model.coef_))),
            "reglage_2025": m25, "mesure_2026": m26, "combinaison_retenue": retained,
+           "choix_du_modele": "réglage 2025", "entrees": inputs,
            "modele_retenu": "A+B" if retained else "A",
            "n_priorites": int(len(sig)), "priorites_avec_budget_2026": int((y26 > 0).sum()),
            "run_id": run.id, "date": datetime.now(timezone.utc).isoformat(timespec="seconds")}

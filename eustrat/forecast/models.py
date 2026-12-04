@@ -127,9 +127,15 @@ def metrics(pred: pd.Series, y: pd.Series, base: pd.Series | None = None, band: 
         f = b > 0
         real_g, pred_g = np.log1p(y / 1e6) - np.log1p(b / 1e6), np.log1p(pb / 1e6) - np.log1p(b / 1e6)
         out["tendance_exacte"] = float((classes(real_g[f]) == classes(pred_g[f])).mean()) if f.sum() >= 4 else 0.0
+        # croissance seule (le classement des budgets est dominé par leur taille actuelle)
+        out["spearman_croissance"] = _spearman(pred_g[f], real_g[f]) if f.sum() >= 3 else 0.0
+        k = min(20, int(f.sum()))
+        out["precision_top20_hausse"] = (len(set(pred_g[f].nlargest(k).index) & set(real_g[f].nlargest(k).index))
+                                         / max(1, k))
+        out["n_base"] = int(f.sum())
         if band is not None:
-            lo, hi = pb * (1 + band[0]), pb * (1 + band[1])
-            out["couverture"] = float(((y[f] >= lo[f]) & (y[f] <= hi[f])).mean()) if f.any() else 0.0
+            hi = pb * (1 + band[1])
+            out["sous_haut_fourchette"] = float((y[f] <= hi[f]).mean()) if f.any() else 0.0
     return out
 
 

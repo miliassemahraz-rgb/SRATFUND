@@ -46,7 +46,11 @@ def reliability(meta: dict):
     body = (f"Fiabilité mesurée sur 2026, avec l'information disponible au 31/12/2023 : modèle retenu "
             f"{bt.get('modele_retenu')}, corrélation de rang {m['spearman']:.2f}, {pct(m['precision_top20'])} des "
             f"20 priorités annoncées en tête y étaient réellement, tendance exacte pour {pct(m.get('tendance_exacte', 0))} "
-            f"des priorités, montant réel dans la fourchette pour {pct(m.get('couverture', 0))}. "
+            f"des priorités. Ce classement reflète surtout la taille actuelle des priorités : sur la seule croissance "
+            f"({m.get('n_base', 0)} priorités déjà financées en 2023), corrélation de rang "
+            f"{m.get('spearman_croissance', 0):.2f} et {pct(m.get('precision_top20_hausse', 0))} des 20 plus fortes "
+            f"hausses annoncées confirmées. Montant réel sous le haut de fourchette pour "
+            f"{pct(m.get('sous_haut_fourchette', 0))}. "
             "Le moyen terme (2028-2034) n'a pas pu être testé. " + CAUSE)
     ui.html(f'<div class="es-wait" role="note"><div class="h">Lire avant d\'utiliser</div>'
             f'<div class="b">{escape(body, quote=False)}</div></div>')
@@ -79,7 +83,8 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
     st.subheader("Priorités les plus porteuses", anchor=False)
     t = pd.DataFrame({
         "Rang": f.rang, "Priorité": f.priority_id.map(lambda p: f"{p} {names.get(p, '')}"),
-        "Tendance": f.tendance, "Confiance": f.confiance,
+        "Tendance": f.tendance + f.get("base_programmee", pd.Series(False, index=f.index)).map(
+            {True: " (appels programmés seuls)", False: ""}), "Confiance": f.confiance,
         "Aides prévues par an": f.budget_central.map(ui.eur), "Haut de fourchette": f.budget_haut.map(ui.eur)})
     st.dataframe(t.head(30), hide_index=True, use_container_width=True)
     st.caption("Montants : aides par an des appels qui déclinent la priorité. Le bas de fourchette est nul : une "

@@ -103,8 +103,14 @@ def facts(version: str) -> tuple[Facts, dict]:
           "results/forecast/backtest.json", 0)
     F.pct("fiab_tendance", "Part des tendances exactes (2026)", m.get("tendance_exacte", 0),
           "results/forecast/backtest.json", 0)
-    F.pct("fiab_fourchette", "Part des montants réels dans la fourchette (2026)", m.get("couverture", 0),
-          "results/forecast/backtest.json", 0)
+    F.add("fiab_spearman_croissance", "Corrélation de rang entre croissance prévue et réelle (2026)",
+          m.get("spearman_croissance", 0), fnum(m.get("spearman_croissance", 0), 2), "results/forecast/backtest.json")
+    F.pct("fiab_top20_hausse", "Part des 20 plus fortes hausses prévues parmi les 20 plus fortes réelles (2026)",
+          m.get("precision_top20_hausse", 0), "results/forecast/backtest.json", 0)
+    F.pct("fiab_sous_haut", "Part des montants réels sous le haut de fourchette (2026)",
+          m.get("sous_haut_fourchette", 0), "results/forecast/backtest.json", 0)
+    F.n("fiab_n_base", "Priorités déjà financées en 2023 (base des mesures de croissance)", m.get("n_base", 0),
+        "results/forecast/backtest.json")
     sig = pd.read_parquet(d / "signals.parquet")
     for h, hz in HZ.items():
         f = fc[fc.horizon == hz].sort_values("rang")
@@ -175,9 +181,13 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
                 f"Le modèle ({f('modele')}) a été testé sur le passé : avec la seule information disponible fin "
                 f"2023, réglé sur 2025, puis mesuré sur 2026. Corrélation de rang entre aides prévues et réelles : "
                 f"{f('fiab_spearman')}. Parmi les 20 priorités annoncées en tête, {f('fiab_top20')} y étaient "
-                f"réellement. La tendance par priorité n'est exacte que pour {f('fiab_tendance')} d'entre elles et "
-                f"le montant réel tombe dans la fourchette pour {f('fiab_fourchette')}. Le classement est donc plus "
-                "fiable que les montants ; le moyen terme n'a pas pu être testé.")},
+                "réellement. Ce classement reflète surtout la taille actuelle des priorités. Sur la seule "
+                f"croissance, mesurée sur les {f('fiab_n_base')} priorités déjà financées en 2023, la corrélation "
+                f"tombe à {f('fiab_spearman_croissance')} et {f('fiab_top20_hausse')} des 20 plus fortes hausses "
+                f"annoncées l'ont été réellement. La tendance n'est exacte que pour {f('fiab_tendance')} d'entre "
+                f"elles ; le montant réel reste sous le haut de fourchette pour {f('fiab_sous_haut')}. Le "
+                "classement des priorités est donc plus fiable que la prévision de leur croissance et que les "
+                "montants ; le moyen terme n'a pas pu être testé.")},
             {"type": "h1", "texte": "Où vont les priorités de l'UE"},
             *[{"type": "p", "texte": p} for p in text["priorites"]],
             {"type": "table", **top_table("2027-2028", "Priorités les plus porteuses, 2027-2028 (testé)")},

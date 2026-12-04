@@ -46,14 +46,19 @@ def assemble(raw: pd.DataFrame, norm: pd.DataFrame, score: pd.Series, ref: pd.Se
     cur = raw.aide_budget.astype(float).reindex(score.index)
     pb = predict_budget(score, cur, ref, shrink)
     g = pd.Series(np.where(cur > 0, pb / cur.where(cur > 0, 1) - 1, 0.0), index=score.index)
-    central = cur * (1 + g)
+    prog = raw.prog_budget.astype(float).reindex(score.index).fillna(0.0)
+    only_prog = (cur <= 0) & (prog > 0)
+    # aucune aide en cours mais des appels déjà programmés : budget annuel des appels programmés (2 ans)
+    central = (cur * (1 + g)).where(~only_prog, prog / 2)
     lo = (central * (1 + min(band[0], 0))).clip(lower=0).to_numpy()
     hi = (central * (1 + max(band[1], 0))).to_numpy()
     fm = pd.DataFrame({f: norm[cols].mean(axis=1) for f, cols in fams.items()})
     rows = []
     for p in score.index:
-        if cur[p] <= 0 and raw.prog_budget.get(p, 0) <= 0:
+        if cur[p] <= 0 and prog[p] <= 0:
             t = "stable"                              # aucune aide en cours ni programmée : rien à faire croître
+        elif only_prog[p]:
+            t = "hausse"                              # partira de zéro : seuls les appels programmés comptent
         elif q[p] == 3:
             t = "forte hausse" if g[p] > 0.25 else "hausse"
         elif q[p] == 2:
@@ -65,7 +70,9 @@ def assemble(raw: pd.DataFrame, norm: pd.DataFrame, score: pd.Series, ref: pd.Se
         d = UP[t]
         same = int(sum(np.sign(fm.loc[p, f] - 0.5) == d for f in fams)) if d else 0
         ac = np.sign(raw.aide_croissance[p])
-        if d and raw.prog_budget.get(p, 0) > 0 and ac == d:
+        if only_prog[p]:
+            conf = "basse"
+        elif d and prog[p] > 0 and ac == d:
             conf = "haute"
         elif d and same >= 3:
             conf = "moyenne"
@@ -74,7 +81,7 @@ def assemble(raw: pd.DataFrame, norm: pd.DataFrame, score: pd.Series, ref: pd.Se
         rows.append({"priority_id": p, "horizon": horizon, "score": float(score[p]), "tendance": t,
                      "croissance": float(g[p]), "budget_bas": float(min(lo[score.index.get_loc(p)], central[p])),
                      "budget_central": float(central[p]),
-                     "budget_haut": float(max(hi[score.index.get_loc(p)], central[p])), "confiance": conf,
+                     "budget_haut": float(max(hi[score.index.get_loc(p)], central[p])), "confiance": conf, "base_programmee": bool(only_prog[p]),
                      "modele": modele, "teste": teste,
                      "signaux_principaux": _contributions(norm.loc[p], weights, fams, raw.sources[p])})
     out = pd.DataFrame(rows)

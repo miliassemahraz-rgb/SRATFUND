@@ -54,7 +54,7 @@ def test_forecast_page_renders():
                             "croissance": [.3, -.2], "score": [.9, .2], "quadrant": ["priorité d'action", "secondaire"],
                             "appels_programmes": ["HORIZON-X-2027-01", ""], "horizon": "2027-2028"})
         meta = {"backtest": {"modele_retenu": "A", "mesure_2026": {"A": {"spearman": .6, "precision_top20": .55,
-                                                                        "tendance_exacte": .2, "couverture": .8}}}}
+                                                                        "tendance_exacte": .2, "sous_haut_fourchette": .8, "spearman_croissance": .1, "precision_top20_hausse": .3, "n_base": 120}}}}
         tax = {"priorities": [{"priority_id": "P01", "name_fr": "Hydrogène", "domain_fr": "Énergie"},
                               {"priority_id": "P02", "name_fr": "Ports", "domain_fr": "Transports"}]}
         pages_forecast.view(fc, fa, fa, opp, meta, tax)
@@ -62,4 +62,5 @@ def test_forecast_page_renders():
     assert not at.exception
     text = " ".join(m.value for m in at.markdown)
     assert "Fiabilité mesurée sur 2026" in text
+    assert "sous le haut de fourchette pour 80\u00a0%" in text and "120 priorités déjà financées" in text
     assert "n'établit pas de lien de cause à effet" in text
