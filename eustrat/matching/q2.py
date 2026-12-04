@@ -178,13 +178,12 @@ def run_q2(run, llm: LLM | None = None, stability_share: float = 0.05, limit: in
     act["priority_name_fr"] = act.priority_id.map(lambda p: pmap[p]["name_fr"])
     act["domain_fr"] = act.priority_id.map(lambda p: pmap[p]["domain_fr"])
 
+    out = RESULTS / "q2" / tax["version"]
+    out.mkdir(parents=True, exist_ok=True)
+    act.to_parquet(out / "activity_links.parquet", index=False)  # écrit avant les synthèses
     q1 = pd.read_parquet(q1_dir / "links.parquet")
     q1_calls = set(pd.read_parquet(q1_dir / "calls_summary.parquet").topic_id)
     summary = summarise(projects, parts, act, q1, q1_calls)
-
-    out = RESULTS / "q2" / tax["version"]
-    out.mkdir(parents=True, exist_ok=True)
-    act.to_parquet(out / "activity_links.parquet", index=False)
     for name, df in summary.items():
         df.to_parquet(out / f"{name}.parquet", index=False)
     stability = {"échantillon": len(rep_items),
@@ -241,7 +240,10 @@ def summarise(projects: pd.DataFrame, parts: pd.DataFrame, act: pd.DataFrame, q1
     for st_ in STATUS:
         comp[f"eur_{st_}"] = cp[cp.status == st_].groupby("pic").amount.sum()
         comp[f"n_{st_}"] = cp[cp.status == st_].groupby("pic").project_id.nunique()
-    comp = comp.fillna(0).reset_index()
+    num = [c for c in comp.columns if c not in ("name", "country", "sme")]
+    comp[num] = comp[num].fillna(0)
+    comp["sme"] = comp.sme.map(lambda x: None if pd.isna(x) else bool(x)).astype("boolean")
+    comp = comp.reset_index()
     tot = comp.eu_contribution_eur.where(comp.eu_contribution_eur > 0)
     covered = comp[["eur_concordant", "eur_réorienté", "eur_appel orphelin, activité alignée"]].sum(axis=1)
     comp["share_activity_aligned"] = (covered / tot).round(3)
