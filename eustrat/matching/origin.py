@@ -147,14 +147,15 @@ def missing_topics(version: str) -> pd.DataFrame:
     return m
 
 
-def run_origin(run) -> dict:
+def run_origin(run, version: str | None = None) -> dict:
     from ..taxonomy.freeze import current
     from .q1 import run_q1
     tax = current()
-    miss = missing_topics(tax["version"])
+    version = version or tax["version"]
+    miss = missing_topics(version)
     todo = miss[miss.kind != "attribution directe"].topic_id.tolist()
     calls = collect(todo, run)
-    out = OUT(tax["version"])
+    out = OUT(version)
     res = run_q1(run, calls=calls, out_dir=out, tag="q2-origin") if not calls.empty else {"meta": {}}
     found = set(calls.topic_id) if not calls.empty else set()
     miss["collected"] = miss.topic_id.isin(found)

@@ -18,3 +18,22 @@ def test_results_version_and_stamp(tmp_path, monkeypatch):
     (d / "VALIDATED").write_text('{"run_id": "r0"}')
     assert versions.stamp(d)["kind"] == "validée"
     assert versions.monthly_version(date(2027, 1, 2)) == "2027-01"
+
+
+class _Stop(Exception):
+    pass
+
+
+def test_q2_accepts_same_month_q1(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from eustrat.matching import q2
+    monkeypatch.setattr(q2, "RESULTS", tmp_path)
+    monkeypatch.setattr(q2, "current", lambda: {"version": "v1", "priorities": []})
+    monkeypatch.setattr(q2, "scope", lambda: (_ for _ in ()).throw(_Stop()))
+    (tmp_path / "q1" / "2027-01").mkdir(parents=True)
+    (tmp_path / "q1" / "2026-12").mkdir(parents=True)
+    run = SimpleNamespace(id="t", record={"models": {}, "prompts": {}})
+    with pytest.raises(_Stop):  # garde franchie : Q1 du même mois, pas encore tamponné
+        q2.run_q2(run, llm=object(), version="2027-01", q1_version="2027-01")
+    with pytest.raises(RuntimeError, match="Q1 doit être validé"):
+        q2.run_q2(run, llm=object(), version="2027-01", q1_version="2026-12")

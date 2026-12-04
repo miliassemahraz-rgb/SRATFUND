@@ -121,7 +121,8 @@ def category(score: float, has_quote: bool) -> str:
 
 
 def run_q1(run, llm: LLM | None = None, stability_share: float = 0.05, allow_draft: bool = False,
-           limit: int | None = None, calls: pd.DataFrame | None = None, out_dir=None, tag: str = "q1") -> dict:
+           limit: int | None = None, calls: pd.DataFrame | None = None, out_dir=None, tag: str = "q1",
+           version: str | None = None) -> dict:
     """`calls`, `out_dir`, `tag` : classer d'autres appels (appels d'origine de Q2, H-23) avec la même méthode,
     sans toucher aux résultats Q1 validés."""
     cfg = settings()
@@ -199,7 +200,7 @@ def run_q1(run, llm: LLM | None = None, stability_share: float = 0.05, allow_dra
                  "accord_catégorie": float((links.dropna(subset=["repeat_score"]).apply(
                      lambda r: category(r.score, r.call_quote_verified) == category(r.repeat_score, r.call_quote_verified),
                      axis=1)).mean()) if links.repeat_score.notna().any() else None}
-    out = out_dir or RESULTS / "q1" / tax["version"]
+    out = out_dir or RESULTS / "q1" / (version or tax["version"])
     out.mkdir(parents=True, exist_ok=True)
     links.to_parquet(out / "links.parquet", index=False)
     summary["calls"].to_parquet(out / "calls_summary.parquet", index=False)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pandas as pd
 
@@ -22,7 +23,7 @@ def resummarise(d) -> dict:
     act = pd.read_parquet(d / "activity_links.parquet")
     allp, parts = scope()
     projects = allp[allp.project_id.isin(set(act.project_id))]
-    q1, q1_calls = call_signal(tax["version"])
+    q1, q1_calls = call_signal(Path(d).name)
     out = summarise(projects, parts, act, q1, q1_calls)
     out["companies_summary"] = persons.mask(out["companies_summary"])
     out["companies_summary"]["natural_person"] = out["companies_summary"].pic.astype(str).isin(persons.flags())

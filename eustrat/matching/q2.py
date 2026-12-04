@@ -124,13 +124,19 @@ def _requests(projects, cands, pmap, variant: int = 0):
     return items, evid
 
 
-def run_q2(run, llm: LLM | None = None, stability_share: float = 0.05, limit: int | None = None) -> dict:
+def run_q2(run, llm: LLM | None = None, stability_share: float = 0.05, limit: int | None = None,
+           version: str | None = None, q1_version: str | None = None) -> dict:
+    """`version` : dossier de sortie (AAAA-MM en mise à jour mensuelle) ; `q1_version` : Q1 lu. Un Q1 du même mois,
+    pas encore tamponné, est accepté : la mise à jour mensuelle les publie ensemble (J5)."""
+    from ..versions import stamp
     cfg = settings()
     llm = llm or LLM(run)
     model, effort = cfg["llm"]["models"]["classification"], cfg["llm"]["effort"]["classification"]
     tax = current()
-    q1_dir = RESULTS / "q1" / tax["version"]
-    if not (q1_dir / "VALIDATED").exists():
+    version = version or tax["version"]
+    q1_version = q1_version or version
+    q1_dir = RESULTS / "q1" / q1_version
+    if stamp(q1_dir) is None and not (q1_version == version and version != tax["version"]):
         raise RuntimeError("Q1 doit être validé (J2) avant Q2")
     run.record["models"]["q2"] = {"model": model, "effort": effort, "taxonomy": tax["version"]}
     run.record["prompts"]["q2"] = PROMPT_VERSION
@@ -182,10 +188,10 @@ def run_q2(run, llm: LLM | None = None, stability_share: float = 0.05, limit: in
     act["priority_name_fr"] = act.priority_id.map(lambda p: pmap[p]["name_fr"])
     act["domain_fr"] = act.priority_id.map(lambda p: pmap[p]["domain_fr"])
 
-    out = RESULTS / "q2" / tax["version"]
+    out = RESULTS / "q2" / version
     out.mkdir(parents=True, exist_ok=True)
     act.to_parquet(out / "activity_links.parquet", index=False)  # écrit avant les synthèses
-    q1, q1_calls = call_signal(tax["version"])
+    q1, q1_calls = call_signal(q1_version)
     summary = summarise(projects, parts, act, q1, q1_calls)
     for name, df in summary.items():
         df.to_parquet(out / f"{name}.parquet", index=False)
@@ -200,7 +206,7 @@ def run_q2(run, llm: LLM | None = None, stability_share: float = 0.05, limit: in
             "projects_in_scope": len(allp), "projects_analysed": len(projects),
             "projects_excluded_no_text": len(excluded), "projects_failed": len(failed), "failures": failed[:50],
             "stability": stability, "thresholds": cfg["verdicts"], "sample": limit,
-            "q1_validated": json.loads((q1_dir / "VALIDATED").read_text(encoding="utf-8"))}
+            "q1_version": q1_version, "q1_validated": stamp(q1_dir)}
     (out / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
     run.count("q2", {k: v for k, v in meta.items() if k not in ("failures", "q1_validated")})
     return {"activity": act, **summary, "meta": meta}
