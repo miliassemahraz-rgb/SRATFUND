@@ -2,7 +2,7 @@
  "titre": "Où iront les aides européennes : note de stratégie",
  "sous_titre": "Priorités de l'UE, aides futures et entreprises à cibler, 2027-2028 et 2028-2034",
  "date": "05/12/2026",
- "faits_ref": "Résultats : version 2026-12, information arrêtée au 05/12/2026. Exécution 20261205T124300Z-229b38.",
+ "faits_ref": "Résultats : version 2026-12, information arrêtée au 05/12/2026. Exécution 20261205T132525Z-d51485.",
  "mention": "Prévisions, pas certitudes. Chaque chiffre vient de la fiche de faits (annexe) et renvoie à sa table source. Un score n'établit pas de lien de cause à effet et sa fiabilité n'a pas été vérifiée par des humains. Le commentaire a été rédigé avec l'aide d'un modèle de langue, sans qu'il puisse écrire de chiffre lui-même. Aucune entreprise n'est nommée.",
  "blocs": [
   {
@@ -12,11 +12,11 @@
   {
    "type": "puces",
    "items": [
-    "Les aides prévues atteignent 9,73 Md€ par an en 2027-2028, contre 7,11 Md€ sur la dernière année glissante : le marché devrait s'élargir.",
-    "Trois priorités reviennent dans presque tous les segments à court terme : P16, P45 et P08. P45 concentre de loin les plus gros montants (4,65 Md€ (fourchette 0 € à 12,63 Md€)).",
-    "Le modèle situe assez bien les priorités qui reçoivent le plus d'argent (50 % des priorités prévues en tête l'étaient réellement en 2026). Il prévoit mal les hausses et les baisses (19 % de tendances exactes).",
-    "Le moyen terme (2028-2034) est un scénario non testé, dominé par la négociation du prochain budget de l'UE : P112 arrive en tête sans montant associé (0 € (fourchette 0 € à 0 €)).",
-    "Les entreprises des États membres ayant adhéré depuis 2004 captent une faible part des aides sur leurs priorités clés (entre 5 % et 14 %) : la marge de progression est réelle, mais la concurrence aussi."
+    "Sur l'année écoulée, les aides atteignent 7,11 Md€, dont 2,91 Md€ pour P45 Espace européen de la recherche et excellence scientifique, qui arrive très largement en tête.",
+    "Le modèle B ne prévoit pas la croissance de façon fiable : sur 2026, sa corrélation de rang n'est que de 0,13, contre 0,10 pour un simple retour vers la moyenne.",
+    "Nous n'annonçons donc aucune hausse ni aucune baisse : le classement repose sur les aides actuelles et sur les appels déjà publiés.",
+    "Le portail compte déjà 197 appels qui ouvrent en 2027, dont 119 sur nos priorités d'action.",
+    "Les mêmes priorités dominent pour tous les types d'entreprise, mais la place de chacun varie fortement : les grandes entreprises captent 81 % des aides de P84 Base industrielle et technologique de défense européenne, contre 19 % pour les PME."
    ]
   },
   {
@@ -25,7 +25,7 @@
   },
   {
    "type": "p",
-   "texte": "Le modèle (A) a été testé sur le passé : avec la seule information disponible fin 2023, réglé sur 2025, puis mesuré sur 2026. Corrélation de rang entre aides prévues et réelles : 0,57. Parmi les 20 priorités annoncées en tête, 50 % y étaient réellement. Ce classement reflète surtout la taille actuelle des priorités. Sur la seule croissance, mesurée sur les 67 priorités déjà financées en 2023, la corrélation tombe à -0,18 et 20 % des 20 plus fortes hausses annoncées l'ont été réellement. La tendance n'est exacte que pour 19 % d'entre elles ; le montant réel reste sous le haut de fourchette pour 87 %. Le classement des priorités est donc plus fiable que la prévision de leur croissance et que les montants ; le moyen terme n'a pas pu être testé."
+   "texte": "Le modèle (B) prévoit la croissance des aides d'une année sur l'autre. Il a été réglé sur des années glissantes (cibles 2023, 2024, 2025), chaque fois avec la seule information de la fin de l'année précédente, puis mesuré sur 2026 avec l'information de fin 2025, sur les 75 priorités déjà financées en 2025. Il est comparé à trois prévisions naïves : stabilité, prolongement de la dernière croissance, retour vers la moyenne. Corrélation de rang de la croissance : 0,13 pour le modèle, contre 0,00, -0,10 et 0,10. Part des vingt plus fortes hausses retrouvées : 30 %, contre 27 %, 20 % et 35 %. Tendance exacte : 36 %, contre 27 %, 31 % et 29 %. Le modèle ne bat pas ces prévisions naïves sur les trois mesures : aucune tendance ni aucun montant prévu n'est donné dans cette note. Les priorités sont présentées par aides actuelles (douze derniers mois), avec les appels déjà programmés et les enveloppes 2028-2034."
   },
   {
    "type": "h1",
@@ -66,251 +66,83 @@
   },
   {
    "type": "p",
-   "texte": "À court terme (2027-2028), le modèle classe 25 priorités en forte hausse, 35 en hausse, 48 stables et 9 en baisse. La première place revient à P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage, en hausse. Viennent ensuite P16 Adaptation et résilience climatiques, P45 Espace européen de la recherche et excellence scientifique, P08 Économie circulaire et matières premières secondaires et P46 Valorisation des connaissances et passage de l'innovation à l'investissement, toutes en forte hausse. Le message est clair : climat, recherche, économie circulaire et passage de l'innovation au marché restent au centre. Sur ce même horizon, 197 appels sont déjà publiés sur le portail, avec une ouverture en 2027. Parmi eux, 126 portent sur les priorités d'action de nos segments."
+   "texte": "À court terme (2027-2028), cinq priorités concentrent l'essentiel des aides de l'année écoulée. P45 Espace européen de la recherche et excellence scientifique arrive nettement en tête, avec 2,91 Md€ sur un total de 7,11 Md€. Viennent ensuite P84 Base industrielle et technologique de défense européenne (649,8 M€), P04 Sécurité économique et résilience des chaînes d'approvisionnement (233,4 M€), P46 Valorisation des connaissances et passage de l'innovation à l'investissement (204,9 M€) et P52 Adoption de l'IA dans l'industrie, les PME et le secteur public (193,2 M€). La recherche domine. Elle est suivie par la défense, la sécurité économique, la valorisation de l'innovation et l'IA. Ce classement décrit la situation actuelle. Il ne dit pas quelles priorités vont progresser."
   },
   {
    "type": "p",
-   "texte": "Le moyen terme (2028-2034) est un scénario et non une prévision testée. Il est marqué par le prochain budget à long terme. P112 Prochain budget à long terme de l'UE (CFP 2028-2034) arrive en tête, mais sans montant (0 € (fourchette 0 € à 0 €)) : c'est un signal de négociation, pas une enveloppe. Suivent P03 Mise en œuvre et application du droit de l'UE, P108 Mobilisation de l'investissement privé et financements de la BEI et P100 Politique de cohésion et plans de partenariat nationaux et régionaux, en forte hausse mais avec des montants modestes. P45 Espace européen de la recherche et excellence scientifique reste le poste le plus lourd. Le scénario compte 18 priorités en forte hausse, 32 en hausse, 56 stables et 11 en baisse."
+   "texte": "Les appels déjà publiés sont le signal le plus concret. Le portail en compte 197, qui ouvrent en 2027. Parmi eux, 119 portent sur les priorités d'action retenues pour nos clients. C'est la base la plus sûre pour planifier les dépôts de 2027. La fiche ne donne pas les enveloppes budgétaires par priorité. Il faudra donc les vérifier appel par appel avant de prendre un engagement avec un client."
   },
   {
    "type": "p",
-   "texte": "Côté recul, le court terme vise surtout la formation : P71 Perfectionnement et reconversion de la main-d'œuvre, P67 Enseignement et formation professionnels et P59 Protection des mineurs en ligne. Dans le scénario de moyen terme, les baisses touchent P93 Protection des enfants et des victimes de la criminalité, P50 Technologies quantiques et P24 Énergie abordable et protection des consommateurs vulnérables. Pour le cabinet, cela invite à ne pas bâtir de nouvelle offre sur la formation professionnelle à court terme. Mais les tendances sont la partie la moins fiable du modèle. Ces baisses doivent donc être suivies, pas considérées comme acquises. Un client déjà bien placé sur ces thèmes ne doit pas les abandonner sur cette seule base."
+   "texte": "À moyen terme (2028-2034), le classement est le même, car il repose sur les mêmes aides actuelles. Il faut le lire comme un scénario : cet horizon n'a pas été testé, et le prochain cadre budgétaire de l'UE peut redistribuer les cartes. L'hypothèse de travail est la continuité. La recherche resterait le premier guichet. La défense, la sécurité économique et l'IA resteraient des axes forts. Cette hypothèse devra être revue dès l'adoption des programmes qui suivront 2027."
   },
   {
    "type": "table",
-   "titre": "Priorités les plus porteuses, 2027-2028 (testé)",
+   "titre": "Priorités par aides actuelles (douze derniers mois)",
    "colonnes": [
     "Priorité (rang)",
-    "Tendance",
-    "Confiance",
-    "Aides par an, central",
-    "Haut de fourchette"
+    "Aides des douze derniers mois"
    ],
    "lignes": [
     [
-     "1. P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage",
-     "hausse",
-     "basse",
-     "75,4 M€",
-     "204,5 M€"
+     "1. P45 Espace européen de la recherche et excellence scientifique",
+     "2,91 Md€"
     ],
     [
-     "2. P16 Adaptation et résilience climatiques",
-     "forte hausse",
-     "moyenne",
-     "259,3 M€",
-     "703,5 M€"
+     "2. P84 Base industrielle et technologique de défense européenne",
+     "649,8 M€"
     ],
     [
-     "3. P45 Espace européen de la recherche et excellence scientifique",
-     "forte hausse",
-     "haute",
-     "4,65 Md€",
-     "12,63 Md€"
+     "3. P04 Sécurité économique et résilience des chaînes d'approvisionnement",
+     "233,4 M€"
     ],
     [
-     "4. P08 Économie circulaire et matières premières secondaires",
-     "forte hausse",
-     "moyenne",
-     "297,6 M€",
-     "807,5 M€"
+     "4. P46 Valorisation des connaissances et passage de l'innovation à l'investissement",
+     "204,9 M€"
     ],
     [
-     "5. P46 Valorisation des connaissances et passage de l'innovation à l'investissement",
-     "forte hausse",
-     "haute",
-     "327,5 M€",
-     "888,6 M€"
+     "5. P52 Adoption de l'IA dans l'industrie, les PME et le secteur public",
+     "193,2 M€"
     ],
     [
-     "6. P11 Décarbonation industrielle",
-     "forte hausse",
-     "basse",
-     "193,8 M€",
-     "525,8 M€"
-    ],
-    [
-     "7. P55 Cybersécurité et cyberrésilience fondée sur l'IA",
-     "forte hausse",
-     "moyenne",
-     "65,1 M€",
-     "176,7 M€"
-    ],
-    [
-     "8. P26 Électrification et déploiement des énergies propres",
-     "forte hausse",
-     "basse",
-     "162,4 M€",
-     "440,6 M€"
-    ],
-    [
-     "9. P57 Souveraineté numérique, logiciels libres et infrastructures publiques numériques interopérables",
-     "forte hausse",
-     "haute",
-     "118,8 M€",
-     "322,5 M€"
-    ],
-    [
-     "10. P105 Nouveau Bauhaus européen",
-     "forte hausse",
-     "basse",
-     "68,6 M€",
+     "6. P08 Économie circulaire et matières premières secondaires",
      "186,2 M€"
     ],
     [
-     "11. P47 Startups, scale-ups et réglementation favorable à l'innovation",
-     "forte hausse",
-     "haute",
-     "79,2 M€",
-     "214,9 M€"
+     "7. P18 Biodiversité, protection du milieu marin et crédits nature",
+     "173,1 M€"
     ],
     [
-     "12. P18 Biodiversité, protection du milieu marin et crédits nature",
-     "forte hausse",
-     "basse",
-     "276,7 M€",
-     "750,8 M€"
+     "8. P06 Matériaux avancés pour le leadership industriel",
+     "162,7 M€"
     ],
     [
-     "13. P31 Transport routier zéro émission, connecté et automatisé",
-     "forte hausse",
-     "haute",
-     "97,8 M€",
-     "265,5 M€"
+     "9. P16 Adaptation et résilience climatiques",
+     "162,2 M€"
     ],
     [
-     "14. P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2",
-     "forte hausse",
-     "basse",
-     "60,0 M€",
-     "162,8 M€"
+     "10. P85 Préparation de la défense à l'horizon 2030 et Union européenne de la défense",
+     "152,9 M€"
     ],
     [
-     "15. P44 Bioéconomie et produits biosourcés",
-     "forte hausse",
-     "haute",
-     "161,0 M€",
-     "437,0 M€"
-    ]
-   ],
-   "source": "results/forecast/2026-12/forecast.parquet",
-   "petit": true
-  },
-  {
-   "type": "table",
-   "titre": "Priorités les plus porteuses, 2028-2034 (scénario non testé)",
-   "colonnes": [
-    "Priorité (rang)",
-    "Tendance",
-    "Confiance",
-    "Aides par an, central",
-    "Haut de fourchette"
-   ],
-   "lignes": [
-    [
-     "1. P112 Prochain budget à long terme de l'UE (CFP 2028-2034)",
-     "stable",
-     "basse",
-     "0 €",
-     "0 €"
+     "11. P13 Fabrication de technologies net zéro",
+     "124,9 M€"
     ],
     [
-     "2. P03 Mise en œuvre et application du droit de l'UE",
-     "forte hausse",
-     "moyenne",
-     "19,5 M€",
-     "52,9 M€"
+     "12. P11 Décarbonation industrielle",
+     "121,2 M€"
     ],
     [
-     "3. P108 Mobilisation de l'investissement privé et financements de la BEI",
-     "forte hausse",
-     "moyenne",
-     "24,1 M€",
-     "65,5 M€"
+     "13. P50 Technologies quantiques",
+     "113,7 M€"
     ],
     [
-     "4. P100 Politique de cohésion et plans de partenariat nationaux et régionaux",
-     "forte hausse",
-     "moyenne",
-     "2,7 M€",
-     "7,3 M€"
+     "14. P05 Approvisionnement sûr en matières premières critiques",
+     "102,0 M€"
     ],
     [
-     "5. P45 Espace européen de la recherche et excellence scientifique",
-     "forte hausse",
-     "haute",
-     "4,65 Md€",
-     "12,63 Md€"
-    ],
-    [
-     "6. P87 Préparation aux crises et stocks stratégiques",
-     "forte hausse",
-     "haute",
-     "16,2 M€",
-     "44,1 M€"
-    ],
-    [
-     "7. P109 Fonds européen pour la compétitivité",
-     "forte hausse",
-     "basse",
-     "42,4 M€",
-     "115,0 M€"
-    ],
-    [
-     "8. P84 Base industrielle et technologique de défense européenne",
-     "forte hausse",
-     "moyenne",
-     "1,04 Md€",
-     "2,82 Md€"
-    ],
-    [
-     "9. P57 Souveraineté numérique, logiciels libres et infrastructures publiques numériques interopérables",
-     "forte hausse",
-     "haute",
-     "118,8 M€",
-     "322,5 M€"
-    ],
-    [
-     "10. P02 Simplification réglementaire et réduction des charges administratives",
-     "stable",
-     "basse",
-     "0 €",
-     "0 €"
-    ],
-    [
-     "11. P37 Soutien ciblé de la PAC et gestion des risques agricoles",
-     "stable",
-     "basse",
-     "0 €",
-     "0 €"
-    ],
-    [
-     "12. P46 Valorisation des connaissances et passage de l'innovation à l'investissement",
-     "forte hausse",
-     "haute",
-     "327,5 M€",
-     "888,6 M€"
-    ],
-    [
-     "13. P51 Secteur spatial européen compétitif et autonome",
-     "forte hausse",
-     "basse",
-     "75,5 M€",
-     "204,8 M€"
-    ],
-    [
-     "14. P04 Sécurité économique et résilience des chaînes d'approvisionnement",
-     "forte hausse",
-     "haute",
-     "371,6 M€",
-     "1,01 Md€"
-    ],
-    [
-     "15. P83 Participation citoyenne et société civile",
-     "forte hausse",
-     "moyenne",
-     "19,1 M€",
-     "51,8 M€"
+     "15. P26 Électrification et déploiement des énergies propres",
+     "101,6 M€"
     ]
    ],
    "source": "results/forecast/2026-12/forecast.parquet",
@@ -318,15 +150,15 @@
   },
   {
    "type": "h1",
-   "texte": "Les aides à venir"
+   "texte": "Les aides actuelles"
   },
   {
    "type": "p",
-   "texte": "En montants, les aides prévues passent à 9,73 Md€ par an en 2027-2028, contre 7,11 Md€ sur la dernière année. Le scénario de moyen terme donne 9,29 Md€ par an. La recherche pèse le plus : 4,65 Md€ (fourchette 0 € à 12,63 Md€) pour P45. Viennent ensuite P46 (327,5 M€ (fourchette 0 € à 888,6 M€)), P08 (297,6 M€ (fourchette 0 € à 807,5 M€)) et P16 (259,3 M€ (fourchette 0 € à 703,5 M€)). Toutes les fourchettes partent de zéro. Elles sont donc très larges : un montant central est un ordre de grandeur, pas un engagement. À moyen terme, les priorités montantes comme P03 (19,5 M€ (fourchette 0 € à 52,9 M€)) ou P108 (24,1 M€ (fourchette 0 € à 65,5 M€)) restent petites en valeur."
+   "texte": "Sur l'année écoulée, les aides atteignent 7,11 Md€, toutes priorités confondues. P45 Espace européen de la recherche et excellence scientifique en reçoit à elle seule 2,91 Md€, bien plus que toutes les suivantes. Viennent ensuite P84 Base industrielle et technologique de défense européenne avec 649,8 M€, puis P04 Sécurité économique et résilience des chaînes d'approvisionnement avec 233,4 M€. Nous ne donnons aucun montant prévu ni aucun sens d'évolution. La croissance des aides n'a pas pu être prévue de façon fiable. Afficher des hausses ou des baisses risquerait d'induire nos clients en erreur."
   },
   {
    "type": "p",
-   "texte": "Fiabilité : le modèle A a été testé sur 2026, sans vérification humaine. Il classe correctement les montants de manière moyenne (corrélation de rang de 0,57). En revanche, il prévoit mal les évolutions : seulement 19 % de tendances exactes, une corrélation de croissance de -0,18 et 20 % des plus fortes hausses prévues retrouvées. Le haut de fourchette est un bon plafond : 87 % des montants réels étaient en dessous. Ces mesures de croissance ne portent que sur 67 priorités. Conclusion : utiliser le modèle pour savoir où se trouve l'argent, pas pour parier sur ce qui va monter. Un score ne prouve aucune cause."
+   "texte": "Le test sur 2026 le montre. Il porte sur 75 priorités déjà financées en 2025. Le modèle B obtient une corrélation de rang de 0,13, proche de zéro. Il retrouve 30 % des plus fortes hausses réelles, moins que la référence retour vers la moyenne (35 %). Il trouve la bonne tendance dans 36 % des cas, contre 27 % si l'on suppose simplement une stabilité. Ces écarts sont faibles. Ces scores n'établissent aucun lien de cause à effet. Leur fiabilité n'a pas été vérifiée par des humains."
   },
   {
    "type": "h1",
@@ -339,8 +171,8 @@
   {
    "type": "puces",
    "items": [
-    "2027-2028 : Viser d'abord P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage, où les PME captent 77 % des aides. Viser ensuite P16 (55 %) et P45 (51 %). Ces priorités combinent rang élevé et forte présence des PME. À préparer : partenariats avec universités et centres de recherche, et revue des appels déjà publiés pour 2027 sur les 38 priorités d'action.",
-    "2028-2034 (scénario) : Scénario à suivre, non testé. Le modèle met en avant P03 Mise en œuvre et application du droit de l'UE (43 % pour les PME), P45 (51 %) et P87 Préparation aux crises et stocks stratégiques (56 %). À préparer : une veille sur la négociation du budget 2028-2034, et des références de projets sur la conformité réglementaire et la préparation aux crises. Ne pas engager de gros moyens avant que les programmes soient arrêtés."
+    "2027-2028 : Viser d'abord P45 Espace européen de la recherche et excellence scientifique, où les PME reçoivent déjà 51 % des aides : c'est le guichet le plus accessible pour elles. Ouvrir ensuite P04 Sécurité économique et résilience des chaînes d'approvisionnement (31 %). Aborder P84 Base industrielle et technologique de défense européenne de façon sélective, car les grands groupes y dominent. Préparer dès maintenant les dossiers sur les appels publiés pour 2027 et chercher des places de partenaire dans des consortiums.",
+    "2028-2034 (scénario) : Dans ce scénario, garder le même ordre : P45 Espace européen de la recherche et excellence scientifique en tête, puis P04 Sécurité économique et résilience des chaînes d'approvisionnement et P84 Base industrielle et technologique de défense européenne. La part actuelle des PME y est de 51 %, 31 % et 19 %. Préparer des références de projets réussis. Suivre les programmes qui succéderont à 2027 pour ajuster la cible dès leur adoption."
    ]
   },
   {
@@ -350,8 +182,8 @@
   {
    "type": "puces",
    "items": [
-    "2027-2028 : Cibler P16 (45 % des aides pour ce segment), P45 (49 %) et P08 Économie circulaire et matières premières secondaires, où les grandes entreprises captent 74 %. P45 porte les montants les plus élevés. P08 est la priorité où ce segment est le plus dominant. À préparer : des projets de démonstration de taille significative, le cofinancement interne et des consortiums menés par le client.",
-    "2028-2034 (scénario) : Scénario non testé. Les priorités en tête sont P03 Mise en œuvre et application du droit de l'UE (57 %), P108 Mobilisation de l'investissement privé et financements de la BEI (44 %) et P100 Politique de cohésion et plans de partenariat nationaux et régionaux (50 %). Les montants prévus sont modestes. L'intérêt est surtout de se positionner tôt. À préparer : des contacts avec la BEI et les autorités régionales de gestion, et une lecture des propositions sur le prochain budget à long terme."
+    "2027-2028 : Viser P84 Base industrielle et technologique de défense européenne, où les grandes entreprises et ETI captent 81 % des aides, puis P04 Sécurité économique et résilience des chaînes d'approvisionnement (69 %). P45 Espace européen de la recherche et excellence scientifique reste le plus gros volume, avec une part de 49 %. Préparer des dossiers de coordinateur de consortium, les exigences de sécurité propres à la défense et un calendrier calé sur les appels publiés pour 2027.",
+    "2028-2034 (scénario) : Dans ce scénario, les mêmes axes restent pertinents : P84 Base industrielle et technologique de défense européenne, P04 Sécurité économique et résilience des chaînes d'approvisionnement et P45 Espace européen de la recherche et excellence scientifique. Le poids actuel des grandes entreprises y est de 81 %, 69 % et 49 %. Préparer avec les clients des feuilles de route sur plusieurs années. Suivre la négociation du prochain cadre budgétaire, sans engager de moyens sur une croissance qui n'est pas démontrée."
    ]
   },
   {
@@ -361,8 +193,8 @@
   {
    "type": "puces",
    "items": [
-    "2027-2028 : Les entreprises des États membres ayant adhéré depuis 2004 pèsent peu sur leurs priorités clés : P68 (5 %), P16 (14 %) et P45 (9 %). C'est un espace à conquérir, surtout sur P16. À préparer : une entrée comme partenaire dans des consortiums existants plutôt qu'en chef de file, et un repérage des appels déjà publiés pour 2027.",
-    "2028-2034 (scénario) : Scénario non testé. Le modèle met en avant P03 Mise en œuvre et application du droit de l'UE (23 %), P100 Politique de cohésion et plans de partenariat nationaux et régionaux (15 %) et P45 (9 %). La cohésion reste le levier naturel de ce segment. À préparer : des relations avec les autorités nationales et régionales qui rédigeront les plans de partenariat, et un suivi de la négociation du budget 2028-2034."
+    "2027-2028 : Pour les entreprises des États membres entrés depuis 2004, la part reste faible partout : 9 % des aides de P45 Espace européen de la recherche et excellence scientifique, 10 % pour P84 Base industrielle et technologique de défense européenne, 12 % pour P52 Adoption de l'IA dans l'industrie, les PME et le secteur public. Viser d'abord l'IA, où leur part est la plus élevée, puis des rôles de partenaire en recherche. Préparer des partenariats avec des acteurs d'autres États membres sur les appels publiés pour 2027.",
+    "2028-2034 (scénario) : Dans ce scénario, conserver P52 Adoption de l'IA dans l'industrie, les PME et le secteur public, P45 Espace européen de la recherche et excellence scientifique et P84 Base industrielle et technologique de défense européenne comme cibles. Leur part actuelle (12 %, 9 %, 10 %) laisse une marge de progression. Préparer une montée en capacité progressive, du rôle de partenaire à celui de coordinateur. Surveiller les mesures d'ouverture aux nouveaux États membres dans le prochain cadre budgétaire."
    ]
   },
   {
@@ -372,8 +204,8 @@
   {
    "type": "puces",
    "items": [
-    "2027-2028 : Commencer par P08 Économie circulaire et matières premières secondaires, où les nouveaux entrants captent déjà 64 % des aides : c'est la porte d'entrée la plus ouverte. Viser ensuite P16 (33 %) et P45 (21 %). À préparer : l'inscription sur le portail, un premier dossier de taille raisonnable et des partenaires expérimentés pour crédibiliser la candidature.",
-    "2028-2034 (scénario) : Scénario non testé. Les nouveaux entrants apparaissent sur P03 Mise en œuvre et application du droit de l'UE (44 %), P45 (21 %) et P87 Préparation aux crises et stocks stratégiques (29 %). À préparer : des références acquises sur les premiers projets de 2027-2028, qui serviront de base aux candidatures du prochain budget. La décision est à réévaluer quand les programmes 2028-2034 seront publiés."
+    "2027-2028 : Viser P04 Sécurité économique et résilience des chaînes d'approvisionnement, où les nouveaux entrants reçoivent déjà 48 % des aides, et P52 Adoption de l'IA dans l'industrie, les PME et le secteur public (40 %). Ces deux priorités paraissent accessibles aux nouveaux venus. P45 Espace européen de la recherche et excellence scientifique est plus disputée, avec une part de 21 %. Préparer l'enregistrement sur le portail, des dossiers simples et une première candidature sur les appels publiés pour 2027.",
+    "2028-2034 (scénario) : Dans ce scénario, garder P04 Sécurité économique et résilience des chaînes d'approvisionnement et P52 Adoption de l'IA dans l'industrie, les PME et le secteur public comme portes d'entrée, avec des parts actuelles de 48 % et 40 %. Viser P45 Espace européen de la recherche et excellence scientifique une fois une première aide obtenue. Préparer un parcours sur plusieurs années : premier projet, références, puis candidatures plus ambitieuses. Réévaluer la cible quand le prochain cadre budgétaire sera connu."
    ]
   },
   {
@@ -384,11 +216,11 @@
    "type": "puces",
    "items": [
     "Signaux par priorité : textes de la Commission (volume, rythme, poids des textes), aides récentes et leur croissance, appels déjà programmés, proposition de budget 2028-2034 (moyen terme), contexte économique, social et géopolitique (Eurostat).",
-    "Deux modèles : une grille de signaux pondérée (poids lisibles, réglés sur 2025) et une régression ; la combinaison n'est retenue que si elle bat la grille sur 2026.",
+    "Deux modèles de la croissance à un an : une grille de signaux pondérée (poids lisibles) et une régression qui voit aussi la croissance passée, plus leur combinaison ; le choix se fait sur la moyenne des années de réglage, puis 2026 sert à la seule mesure finale, face à trois prévisions naïves. Tendances et montants ne sont affichés que si le modèle les bat toutes (règle fixée avant de lire 2026).",
     "Segments : PME, grandes entreprises, UE-13, UE-15, pays, nouveaux entrants (aucun projet signé avant 2024), à partir des entreprises financées en 2024-2026 ; accessibilité = place du segment, faible concentration, part de nouveaux entrants.",
-    "Montants : budget pondéré des appels qui déclinent la priorité, par an ; la fourchette vient des erreurs observées en 2025.",
+    "Montants : budget pondéré des appels qui déclinent la priorité, par an ; la fourchette vient des erreurs observées sur les années de réglage.",
     "Un score n'établit pas de lien de cause à effet. Les budgets annuels par priorité sont très volatils. La proposition 2028-2034 est en négociation.",
-    "Hypothèses H-27 à H-30 : docs/HYPOTHESES.md."
+    "Hypothèses H-27 à H-32 : docs/HYPOTHESES.md."
    ]
   },
   {
@@ -409,7 +241,7 @@
    "lignes": [
     [
      "Appels déjà publiés sur les priorités d'action, tous segments (années : voir prog_annees)",
-     "126",
+     "119",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
@@ -418,28 +250,8 @@
      "results/forecast/2026-12/signals.parquet"
     ],
     [
-     "Aides prévues par an, toutes priorités (2027-2028)",
-     "9,73 Md€",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorité en baisse n° 1 (2027-2028)",
-     "P71 Perfectionnement et reconversion de la main-d'œuvre",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorité en baisse n° 2 (2027-2028)",
-     "P67 Enseignement et formation professionnels",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorité en baisse n° 3 (2027-2028)",
-     "P59 Protection des mineurs en ligne",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Part du segment dans les aides de cette priorité",
-     "45 %",
+     "Priorité d'action n° 1 pour les grandes entreprises et ETI (non PME) (2027-2028)",
+     "P45 Espace européen de la recherche et excellence scientifique",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
@@ -448,38 +260,28 @@
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
+     "Priorité d'action n° 2 pour les grandes entreprises et ETI (non PME) (2027-2028)",
+     "P84 Base industrielle et technologique de défense européenne",
+     "results/forecast/2026-12/opportunities.parquet"
+    ],
+    [
+     "Part du segment dans les aides de cette priorité",
+     "81 %",
+     "results/forecast/2026-12/opportunities.parquet"
+    ],
+    [
      "Priorité d'action n° 3 pour les grandes entreprises et ETI (non PME) (2027-2028)",
-     "P08 Économie circulaire et matières premières secondaires",
+     "P04 Sécurité économique et résilience des chaînes d'approvisionnement",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Part du segment dans les aides de cette priorité",
-     "74 %",
+     "69 %",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
-     "Priorités en baisse (2027-2028)",
-     "9",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorités en forte hausse (2027-2028)",
-     "25",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorités en hausse (2027-2028)",
-     "35",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorités en stable (2027-2028)",
-     "48",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Part du segment dans les aides de cette priorité",
-     "33 %",
+     "Priorité d'action n° 1 pour les nouveaux entrants (2027-2028)",
+     "P45 Espace européen de la recherche et excellence scientifique",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
@@ -488,28 +290,28 @@
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
-     "Priorité d'action n° 3 pour les nouveaux entrants (2027-2028)",
-     "P08 Économie circulaire et matières premières secondaires",
+     "Priorité d'action n° 2 pour les nouveaux entrants (2027-2028)",
+     "P04 Sécurité économique et résilience des chaînes d'approvisionnement",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Part du segment dans les aides de cette priorité",
-     "64 %",
+     "48 %",
+     "results/forecast/2026-12/opportunities.parquet"
+    ],
+    [
+     "Priorité d'action n° 3 pour les nouveaux entrants (2027-2028)",
+     "P52 Adoption de l'IA dans l'industrie, les PME et le secteur public",
+     "results/forecast/2026-12/opportunities.parquet"
+    ],
+    [
+     "Part du segment dans les aides de cette priorité",
+     "40 %",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Priorité d'action n° 1 pour les PME (2027-2028)",
-     "P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Part du segment dans les aides de cette priorité",
-     "77 %",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Part du segment dans les aides de cette priorité",
-     "55 %",
+     "P45 Espace européen de la recherche et excellence scientifique",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
@@ -518,73 +320,103 @@
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
-     "Priorités d'action pour les PME (2027-2028)",
-     "38",
+     "Priorité d'action n° 2 pour les PME (2027-2028)",
+     "P84 Base industrielle et technologique de défense européenne",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
-     "Priorité au rang 1 (2027-2028)",
-     "P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage",
-     "results/forecast/2026-12/forecast.parquet"
+     "Part du segment dans les aides de cette priorité",
+     "19 %",
+     "results/forecast/2026-12/opportunities.parquet"
     ],
     [
-     "Tendance de la priorité au rang 1 (2027-2028)",
-     "hausse",
-     "results/forecast/2026-12/forecast.parquet"
+     "Priorité d'action n° 3 pour les PME (2027-2028)",
+     "P04 Sécurité économique et résilience des chaînes d'approvisionnement",
+     "results/forecast/2026-12/opportunities.parquet"
     ],
     [
-     "Priorité au rang 2 (2027-2028)",
-     "P16 Adaptation et résilience climatiques",
-     "results/forecast/2026-12/forecast.parquet"
+     "Part du segment dans les aides de cette priorité",
+     "31 %",
+     "results/forecast/2026-12/opportunities.parquet"
     ],
     [
-     "Aides prévues par an, priorité au rang 2 (2027-2028)",
-     "259,3 M€ (fourchette 0 € à 703,5 M€)",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorité au rang 3 (2027-2028)",
+     "Priorité au rang 1 par aides actuelles (2027-2028)",
      "P45 Espace européen de la recherche et excellence scientifique",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
-     "Aides prévues par an, priorité au rang 3 (2027-2028)",
-     "4,65 Md€ (fourchette 0 € à 12,63 Md€)",
+     "Aides des 12 derniers mois, priorité au rang 1 (2027-2028)",
+     "2,91 Md€",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
-     "Priorité au rang 4 (2027-2028)",
-     "P08 Économie circulaire et matières premières secondaires",
+     "Priorité au rang 2 par aides actuelles (2027-2028)",
+     "P84 Base industrielle et technologique de défense européenne",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
-     "Aides prévues par an, priorité au rang 4 (2027-2028)",
-     "297,6 M€ (fourchette 0 € à 807,5 M€)",
+     "Aides des 12 derniers mois, priorité au rang 2 (2027-2028)",
+     "649,8 M€",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
-     "Priorité au rang 5 (2027-2028)",
+     "Priorité au rang 3 par aides actuelles (2027-2028)",
+     "P04 Sécurité économique et résilience des chaînes d'approvisionnement",
+     "results/forecast/2026-12/forecast.parquet"
+    ],
+    [
+     "Aides des 12 derniers mois, priorité au rang 3 (2027-2028)",
+     "233,4 M€",
+     "results/forecast/2026-12/forecast.parquet"
+    ],
+    [
+     "Priorité au rang 4 par aides actuelles (2027-2028)",
      "P46 Valorisation des connaissances et passage de l'innovation à l'investissement",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
-     "Aides prévues par an, priorité au rang 5 (2027-2028)",
-     "327,5 M€ (fourchette 0 € à 888,6 M€)",
+     "Aides des 12 derniers mois, priorité au rang 4 (2027-2028)",
+     "204,9 M€",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
-     "Part du segment dans les aides de cette priorité",
-     "5 %",
-     "results/forecast/2026-12/opportunities.parquet"
+     "Priorité au rang 5 par aides actuelles (2027-2028)",
+     "P52 Adoption de l'IA dans l'industrie, les PME et le secteur public",
+     "results/forecast/2026-12/forecast.parquet"
     ],
     [
-     "Part du segment dans les aides de cette priorité",
-     "14 %",
+     "Aides des 12 derniers mois, priorité au rang 5 (2027-2028)",
+     "193,2 M€",
+     "results/forecast/2026-12/forecast.parquet"
+    ],
+    [
+     "Priorité d'action n° 1 pour les entreprises de l'UE-13 (2027-2028)",
+     "P45 Espace européen de la recherche et excellence scientifique",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Part du segment dans les aides de cette priorité",
      "9 %",
+     "results/forecast/2026-12/opportunities.parquet"
+    ],
+    [
+     "Priorité d'action n° 2 pour les entreprises de l'UE-13 (2027-2028)",
+     "P84 Base industrielle et technologique de défense européenne",
+     "results/forecast/2026-12/opportunities.parquet"
+    ],
+    [
+     "Part du segment dans les aides de cette priorité",
+     "10 %",
+     "results/forecast/2026-12/opportunities.parquet"
+    ],
+    [
+     "Priorité d'action n° 3 pour les entreprises de l'UE-13 (2027-2028)",
+     "P52 Adoption de l'IA dans l'industrie, les PME et le secteur public",
+     "results/forecast/2026-12/opportunities.parquet"
+    ],
+    [
+     "Part du segment dans les aides de cette priorité",
+     "12 %",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
@@ -678,148 +510,103 @@
      "results/forecast/mff/envelopes_dedup.parquet"
     ],
     [
-     "Priorités déjà financées en 2023 (base des mesures de croissance)",
-     "67",
+     "Corrélation de rang de la croissance, 2026 : modèle retenu",
+     "0,13",
      "results/forecast/backtest.json"
     ],
     [
-     "Part des montants réels sous le haut de fourchette (2026)",
-     "87 %",
+     "Part des tendances exactes (quartiles), 2026 : modèle retenu",
+     "36 %",
      "results/forecast/backtest.json"
     ],
     [
-     "Corrélation de rang entre prévu et réel (2026)",
-     "0,57",
+     "Part des 20 plus fortes hausses prévues parmi les 20 réelles, 2026 : modèle retenu",
+     "30 %",
      "results/forecast/backtest.json"
     ],
     [
-     "Corrélation de rang entre croissance prévue et réelle (2026)",
-     "-0,18",
+     "Priorités déjà financées en 2025 (base des mesures de croissance 2026)",
+     "75",
      "results/forecast/backtest.json"
     ],
     [
-     "Part des tendances exactes (2026)",
-     "19 %",
+     "Corrélation de rang de la croissance, 2026 : référence retour vers la moyenne",
+     "0,10",
      "results/forecast/backtest.json"
     ],
     [
-     "Part des 20 priorités prévues en tête réellement en tête (2026)",
-     "50 %",
+     "Part des 20 plus fortes hausses prévues parmi les 20 réelles, 2026 : référence retour vers la moyenne",
+     "35 %",
      "results/forecast/backtest.json"
     ],
     [
-     "Part des 20 plus fortes hausses prévues parmi les 20 plus fortes réelles (2026)",
-     "20 %",
+     "Part des tendances exactes (quartiles), 2026 : référence stabilité (croissance nulle)",
+     "27 %",
      "results/forecast/backtest.json"
     ],
     [
      "Modèle retenu après le test sur le passé",
-     "A",
+     "B",
      "results/forecast/backtest.json"
     ],
     [
-     "Aides prévues par an, toutes priorités (2028-2034)",
-     "9,29 Md€",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorité en baisse n° 1 (2028-2034)",
-     "P93 Protection des enfants et des victimes de la criminalité",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorité en baisse n° 2 (2028-2034)",
-     "P50 Technologies quantiques",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorité en baisse n° 3 (2028-2034)",
-     "P24 Énergie abordable et protection des consommateurs vulnérables",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
      "Priorité d'action n° 1 pour les grandes entreprises et ETI (non PME) (2028-2034)",
-     "P03 Mise en œuvre et application du droit de l'UE",
+     "P45 Espace européen de la recherche et excellence scientifique",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Part du segment dans les aides de cette priorité",
-     "57 %",
+     "49 %",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Priorité d'action n° 2 pour les grandes entreprises et ETI (non PME) (2028-2034)",
-     "P108 Mobilisation de l'investissement privé et financements de la BEI",
+     "P84 Base industrielle et technologique de défense européenne",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Part du segment dans les aides de cette priorité",
-     "44 %",
+     "81 %",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Priorité d'action n° 3 pour les grandes entreprises et ETI (non PME) (2028-2034)",
-     "P100 Politique de cohésion et plans de partenariat nationaux et régionaux",
+     "P04 Sécurité économique et résilience des chaînes d'approvisionnement",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Part du segment dans les aides de cette priorité",
-     "50 %",
+     "69 %",
      "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorités en baisse (2028-2034)",
-     "11",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorités en forte hausse (2028-2034)",
-     "18",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorités en hausse (2028-2034)",
-     "32",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorités en stable (2028-2034)",
-     "56",
-     "results/forecast/2026-12/forecast.parquet"
     ],
     [
      "Priorité d'action n° 1 pour les nouveaux entrants (2028-2034)",
-     "P03 Mise en œuvre et application du droit de l'UE",
+     "P45 Espace européen de la recherche et excellence scientifique",
+     "results/forecast/2026-12/opportunities.parquet"
+    ],
+    [
+     "Priorité d'action n° 2 pour les nouveaux entrants (2028-2034)",
+     "P04 Sécurité économique et résilience des chaînes d'approvisionnement",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Part du segment dans les aides de cette priorité",
-     "44 %",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Part du segment dans les aides de cette priorité",
-     "21 %",
+     "48 %",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Priorité d'action n° 3 pour les nouveaux entrants (2028-2034)",
-     "P87 Préparation aux crises et stocks stratégiques",
+     "P52 Adoption de l'IA dans l'industrie, les PME et le secteur public",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Part du segment dans les aides de cette priorité",
-     "29 %",
+     "40 %",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Priorité d'action n° 1 pour les PME (2028-2034)",
-     "P03 Mise en œuvre et application du droit de l'UE",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Part du segment dans les aides de cette priorité",
-     "43 %",
+     "P45 Espace européen de la recherche et excellence scientifique",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
@@ -828,78 +615,53 @@
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
-     "Priorité d'action n° 3 pour les PME (2028-2034)",
-     "P87 Préparation aux crises et stocks stratégiques",
+     "Priorité d'action n° 2 pour les PME (2028-2034)",
+     "P84 Base industrielle et technologique de défense européenne",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Part du segment dans les aides de cette priorité",
-     "56 %",
+     "19 %",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
-     "Priorité au rang 1 (2028-2034)",
-     "P112 Prochain budget à long terme de l'UE (CFP 2028-2034)",
-     "results/forecast/2026-12/forecast.parquet"
+     "Priorité d'action n° 3 pour les PME (2028-2034)",
+     "P04 Sécurité économique et résilience des chaînes d'approvisionnement",
+     "results/forecast/2026-12/opportunities.parquet"
     ],
     [
-     "Aides prévues par an, priorité au rang 1 (2028-2034)",
-     "0 € (fourchette 0 € à 0 €)",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorité au rang 2 (2028-2034)",
-     "P03 Mise en œuvre et application du droit de l'UE",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Aides prévues par an, priorité au rang 2 (2028-2034)",
-     "19,5 M€ (fourchette 0 € à 52,9 M€)",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorité au rang 3 (2028-2034)",
-     "P108 Mobilisation de l'investissement privé et financements de la BEI",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Aides prévues par an, priorité au rang 3 (2028-2034)",
-     "24,1 M€ (fourchette 0 € à 65,5 M€)",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorité au rang 4 (2028-2034)",
-     "P100 Politique de cohésion et plans de partenariat nationaux et régionaux",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorité au rang 5 (2028-2034)",
-     "P45 Espace européen de la recherche et excellence scientifique",
-     "results/forecast/2026-12/forecast.parquet"
+     "Part du segment dans les aides de cette priorité",
+     "31 %",
+     "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Priorité d'action n° 1 pour les entreprises de l'UE-13 (2028-2034)",
-     "P03 Mise en œuvre et application du droit de l'UE",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Part du segment dans les aides de cette priorité",
-     "23 %",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorité d'action n° 2 pour les entreprises de l'UE-13 (2028-2034)",
-     "P100 Politique de cohésion et plans de partenariat nationaux et régionaux",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Part du segment dans les aides de cette priorité",
-     "15 %",
+     "P45 Espace européen de la recherche et excellence scientifique",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Part du segment dans les aides de cette priorité",
      "9 %",
+     "results/forecast/2026-12/opportunities.parquet"
+    ],
+    [
+     "Priorité d'action n° 2 pour les entreprises de l'UE-13 (2028-2034)",
+     "P84 Base industrielle et technologique de défense européenne",
+     "results/forecast/2026-12/opportunities.parquet"
+    ],
+    [
+     "Part du segment dans les aides de cette priorité",
+     "10 %",
+     "results/forecast/2026-12/opportunities.parquet"
+    ],
+    [
+     "Priorité d'action n° 3 pour les entreprises de l'UE-13 (2028-2034)",
+     "P52 Adoption de l'IA dans l'industrie, les PME et le secteur public",
+     "results/forecast/2026-12/opportunities.parquet"
+    ],
+    [
+     "Part du segment dans les aides de cette priorité",
+     "12 %",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [

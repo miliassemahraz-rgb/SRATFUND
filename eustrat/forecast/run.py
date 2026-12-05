@@ -13,11 +13,15 @@ import numpy as np
 import pandas as pd
 
 from ..config import RESULTS
-from .models import FAMILIES, FEATURES, growth_ref, predict_budget, target
+from . import models as M
+from .models import FAMILIES, FEATURES, FEATURES_B_GROWTH, growth_ref, predict_budget
 from .programme import PROG_DIR
 from .signals import normalise, raw_sources, signals
 
 UP = {"forte hausse": 1, "hausse": 1, "stable": 0, "baisse": -1}
+HIDDEN = "non affichée"
+MATRIX_SCORE = {True: "score du modèle retenu (croissance prévue)",
+                False: "rang des aides actuelles et des appels programmés connus (tendances non affichées)"}
 FAMILY_SOURCE = {"politique": "politique", "aides": "aides", "programmation": "programmation", "contexte": "contexte"}
 
 
@@ -38,9 +42,11 @@ def _contributions(norm_row: pd.Series, weights: dict, fams: dict, sources: dict
 
 
 def assemble(raw: pd.DataFrame, norm: pd.DataFrame, score: pd.Series, ref: pd.Series, band: tuple,
-             weights: dict, horizon: str, modele: str, teste: bool, shrink: float = 1.0) -> pd.DataFrame:
+             weights: dict, horizon: str, modele: str, teste: bool, shrink: float = 1.0,
+             shown: bool = True) -> pd.DataFrame:
     """raw : signaux bruts (index priority_id, avec `sources`) ; norm : signaux normalisés ; score : score du
-    modèle ; ref : croissances observées (growth_ref) ; band : quantiles (q10, q90) de l'erreur relative."""
+    modèle ; ref : croissances observées (growth_ref) ; band : quantiles (q10, q90) de l'erreur relative ;
+    shown : drapeau `tendances_affichees` du test sur le passé (faux : tendances et montants prévus masqués)."""
     fams = _families(horizon)
     q = pd.qcut(score.rank(method="first"), 4, labels=False)
     cur = raw.aide_budget.astype(float).reindex(score.index)
@@ -85,8 +91,22 @@ def assemble(raw: pd.DataFrame, norm: pd.DataFrame, score: pd.Series, ref: pd.Se
                      "modele": modele, "teste": teste,
                      "signaux_principaux": _contributions(norm.loc[p], weights, fams, raw.sources[p])})
     out = pd.DataFrame(rows)
-    out.insert(3, "rang", out.score.rank(ascending=False, method="min").astype(int))
+    out["budget_actuel"] = cur.fillna(0.0).to_numpy()
+    if not shown:
+        out = hide_trends(out, prog.to_numpy())
+    out.insert(3, "rang", (out.budget_actuel if not shown else out.score).rank(ascending=False, method="min")
+               .astype(int))
     return out.sort_values("rang").reset_index(drop=True)
+
+
+def hide_trends(out: pd.DataFrame, prog) -> pd.DataFrame:
+    """Le modèle n'a pas battu les références naïves sur 2026 : ni tendance, ni montant prévu. Le score (axe de
+    la matrice) devient le rang des aides actuelles et des appels programmés connus."""
+    out = out.copy()
+    out[["tendance", "confiance"]] = HIDDEN
+    out[["croissance", "budget_bas", "budget_central", "budget_haut"]] = np.nan
+    out["score"] = (out.budget_actuel + np.asarray(prog, float)).rank(pct=True)
+    return out
 
 
 def opportunities(fc: pd.DataFrame, seg: pd.DataFrame, programmed: pd.DataFrame) -> pd.DataFrame:
@@ -131,18 +151,17 @@ def programmed_coverage() -> dict:
 
 
 def forecast(run, version: str, asof: str | None = None) -> dict:
-    from sklearn.linear_model import Ridge
-    from .backtest import panel
     from .segments import segments
     asof = asof or date.today().isoformat()
     bt = json.loads((RESULTS / "forecast" / "backtest.json").read_text(encoding="utf-8"))
-    w, alpha, modele = bt["poids_A"], bt["alpha_B"], bt["modele_retenu"]
+    w, modele = bt["poids_A"], bt["modele_retenu"]
+    shown = bool(bt.get("tendances_affichees", False))
     out = RESULTS / "forecast" / version
     out.mkdir(parents=True, exist_ok=True)
     ref_year = int(asof[:4]) - 1 if asof[5:] < "12-01" else int(asof[:4])   # dernière année (presque) complète
-    ref = growth_ref(target(ref_year - 2), target(ref_year))          # croissances observées sur deux ans
-    pan = panel()
-    model = Ridge(alpha=alpha).fit(pan[FEATURES].to_numpy(float), pan.y.to_numpy(float))
+    ref = growth_ref(M.target(ref_year - 1), M.target(ref_year))       # croissances observées sur un an
+    pg = M.past_growth(ref_year)                                        # croissance passée, variable de B
+    coef = pd.Series(bt["coefficients_B"])[FEATURES_B_GROWTH]
     frames, sig_all, fa, fb = [], [], [], []
     sources = raw_sources(version)
     for horizon, kind, teste in (("2027-2028", "court", True), ("2028-2034", "moyen", False)):
@@ -153,11 +172,14 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
         X = norm[FEATURES].copy()
         if horizon == "2028-2034":
             X["prog_budget"] = X["mff_poids"]
-        b = pd.Series(model.predict(X.to_numpy(float)), index=norm.index)
-        score = (a.rank(pct=True) + b.rank(pct=True)) / 2 if modele == "A+B" else a
+        if pg is None and modele != "A":
+            raise RuntimeError(f"croissance passée {ref_year - 1}-{ref_year} indisponible : modèle B impossible")
+        X["croissance_passee"] = pg.reindex(X.index).fillna(0.0) if pg is not None else 0.0
+        b = X[FEATURES_B_GROWTH].astype(float) @ coef + float(bt["intercept_B"])
+        score = {"A": a, "B": b, "A+B": (a.rank(pct=True) + b.rank(pct=True)) / 2}[modele]
         band = bt["fourchettes_relatives"][modele]
         frames.append(assemble(raw, norm, score, ref, band, w, horizon, modele, teste,
-                               bt["retrait_vers_mediane"][modele]))
+                               bt["retrait_vers_mediane"][modele], shown=shown))
         sig_all.append(raw.reset_index().assign(horizon=horizon, sources=lambda d: d.sources.map(json.dumps)))
         fa.append(pd.DataFrame({"priority_id": a.index, "horizon": horizon, "score": a.values}))
         fb.append(pd.DataFrame({"priority_id": b.index, "horizon": horizon, "score": b.values}))
@@ -169,13 +191,16 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
     for name, df in (("signals", pd.concat(sig_all)), ("forecast_a", pd.concat(fa)), ("forecast_b", pd.concat(fb)),
                      ("forecast", fc), ("segments", seg), ("opportunities", opp)):
         df.to_parquet(out / f"{name}.parquet", index=False)
-    meta = {"version": version, "asof": asof, "run_id": run.id, "modele": modele, "poids_A": w, "alpha_B": alpha,
-            "croissances_reference": f"{ref_year - 2}-{ref_year}",
-            "horizons": {"2027-2028": "testé sur le passé (réglage 2025, mesure 2026)",
+    m26 = bt["mesure_2026"]
+    meta = {"version": version, "asof": asof, "run_id": run.id, "modele": modele, "poids_A": w,
+            "alpha_B": bt.get("alpha_B"), "croissances_reference": f"{ref_year - 1}-{ref_year}",
+            "horizons": {"2027-2028": "testé sur le passé (plis glissants 2021-2024, mesure 2026, un an d'avance)",
                          "2028-2034": "non testé : proposition de budget en négociation"},
             "unite_budget": "euros par an, budget pondéré des appels déclinés",
             "appels_programmes": programmed_coverage(),
-            "backtest_2026": bt["mesure_2026"][modele],
+            "tendances_affichees": shown, "regle_affichage": bt.get("regle_affichage"),
+            "score_matrice": MATRIX_SCORE[shown],
+            "backtest_2026": m26["modeles"][modele], "references_2026": m26["references"],
             "avertissement": "Un score n'établit pas de causalité ; fiabilité non vérifiée par des humains.",
             "date": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     (out / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")

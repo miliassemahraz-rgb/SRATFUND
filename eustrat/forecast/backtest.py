@@ -1,7 +1,9 @@
-"""Test sur le passé (J6) : information arrêtée au 31/12/2023, réglage sur 2025, mesure sur 2026.
+"""Test sur le passé (J6, refonte) : croissance des aides à un an, plis glissants, références naïves.
 
-La cible 2026 n'est lue qu'une fois les poids de A, l'alpha de B, le choix des fourchettes figés.
-Les métriques 2026 sont rapportées telles quelles, même mauvaises.
+Pour chaque année d'origine o, l'information est arrêtée au 31/12/o et la cible est la croissance des aides
+déclinées de o à o+1, mesurée sur les priorités financées en o. Réglage et choix du modèle sur o = 2021 à 2024
+(cibles 2022 à 2025) ; mesure finale sur o = 2025 (cible 2026). La règle d'affichage est écrite sur disque avant
+toute lecture de 2026, et les métriques 2026 sont rapportées telles quelles, même mauvaises.
 """
 from __future__ import annotations
 
@@ -13,11 +15,19 @@ import numpy as np
 import pandas as pd
 
 from ..config import RESULTS
-from .models import FEATURES, fit_b, growth_ref, metrics, relative_errors, score_a, target, tune_a
+from . import models as M
+from .models import FEATURES, FEATURES_B_GROWTH, fit_b_growth, growth_metrics, growth_ref, score_a, tune_a_growth
 from .signals import normalise, signals
 
-ASOF = "2023-12-31"
+TUNE_ORIGINS = (2021, 2022, 2023, 2024)
+FINAL_ORIGIN = 2025
+MEASURES = ("spearman_croissance", "precision_top20_hausse", "tendance_exacte")
+REFERENCES = {"stabilite": "croissance nulle (revient au hasard pour un classement)",
+              "prolongement": "la croissance de o−1 à o continue",
+              "retour_moyenne": "l'opposé de la croissance de o−1 à o"}
+SEUIL_TENDANCE = 0.25
 OUT = RESULTS / "forecast" / "backtest.json"
+ARCHIVE = RESULTS / "forecast" / "backtest_2023.json"
 # Entrées sans lesquelles le test sur le passé n'a pas de sens (signaux 2021-2023 vides sinon).
 INPUTS = {"liens_historiques": RESULTS / "q1" / "historique" / "links.parquet",
           "engagements_historiques": RESULTS / "taxonomy" / "v1" / "historique" / "commitments_assigned.parquet",
@@ -45,52 +55,125 @@ def _sig(asof: str) -> pd.DataFrame:
     return normalise(signals(asof)).set_index("priority_id")[FEATURES]
 
 
-def keep_combination(comb: dict, a: dict) -> bool:
-    """A+B n'est retenue que si elle bat A sur les deux métriques (appliqué aux métriques de réglage 2025)."""
-    return bool(comb["spearman"] > a["spearman"] and comb["precision_top20"] > a["precision_top20"])
+def display_rule() -> dict:
+    return {"texte": ("Les étiquettes de tendance et les montants prévus (court et moyen terme) ne s'affichent que si "
+                      "le modèle retenu bat, sur 2026, chacune des trois références naïves sur chacune des trois "
+                      "mesures (strictement), et si sa part de tendances exactes dépasse 25 %."),
+            "mesures": list(MEASURES), "references": list(REFERENCES), "comparaison": "strictement supérieur",
+            "seuil_tendance_exacte": SEUIL_TENDANCE}
 
 
-def panel(years=(2022, 2023)) -> pd.DataFrame:
-    dom = _priorities().set_index("priority_id").domain_fr
-    rows = []
-    for n in years:
-        s = _sig(f"{n - 1}-12-31")
-        y = target(n).reindex(s.index).fillna(0.0)
-        rows.append(s.assign(y=np.log1p(y / 1e6), year=n, domain_fr=s.index.map(dom)))
-    return pd.concat(rows)
+def display_flag(rule: dict, model: dict, refs: dict) -> tuple[bool, dict]:
+    """Applique la règle : une référence absente fait échouer la règle (elle ne peut pas être battue)."""
+    detail = {r: {k: (bool(model[k] > refs[r][k]) if r in refs else False) for k in rule["mesures"]}
+              for r in rule["references"]}
+    detail["tendance_exacte_au_dessus_du_seuil"] = bool(model["tendance_exacte"] > rule["seuil_tendance_exacte"])
+    ok = detail["tendance_exacte_au_dessus_du_seuil"] and all(all(detail[r].values()) for r in rule["references"])
+    return ok, detail
+
+
+def _origin(o: int, dom: pd.Series) -> dict:
+    """Ce qui est connu au 31/12/o : signaux, aides de o, croissance passée (o−1 → o, None si o−1 sans données)."""
+    sig = _sig(f"{o}-12-31")
+    base = M.target(o)
+    pg = M.past_growth(o)
+    prev = M.target(o - 1)
+    ref = growth_ref(prev, base) if not prev.empty else pd.Series(dtype=float)
+    return {"o": o, "sig": sig, "base": base, "pg": pg, "ref": ref, "dom": dom}
+
+
+def _with_outcome(org: dict) -> dict:
+    """Ajoute la cible (lit les aides de o+1)."""
+    g = M.growth(org["o"])
+    g = g[g.index.isin(org["sig"].index)]
+    return {**org, "g": g, "y": M.target(org["o"] + 1)}
+
+
+def _xb(f: dict) -> pd.DataFrame:
+    return f["sig"].loc[f["g"].index].assign(croissance_passee=f["pg"].reindex(f["g"].index).fillna(0.0))
+
+
+def _preds(f: dict, w: dict, model) -> dict[str, pd.Series]:
+    idx = f["g"].index
+    out = {"A": score_a(f["sig"].loc[idx], w)}
+    if f["pg"] is not None:
+        out["B"] = pd.Series(model.predict(_xb(f)[FEATURES_B_GROWTH].to_numpy(float)), index=idx)
+        out["A+B"] = (out["A"].rank(pct=True) + out["B"].rank(pct=True)) / 2
+    return out
+
+
+def _mean(ms: list[dict]) -> dict:
+    return {k: float(np.mean([m[k] for m in ms])) for k in (*MEASURES, "n_base")}
 
 
 def run_backtest(run) -> dict:
     inputs = check_inputs()
-    sig = _sig(ASOF)
-    base = target(2023).reindex(sig.index).fillna(0.0)
-    y25 = target(2025).reindex(sig.index).fillna(0.0)
-    # --- réglage (2025 et années antérieures seulement) ---
-    w = tune_a(sig, y25)
-    model, alpha = fit_b(panel())
-    a25 = score_a(sig, w)
-    b25 = pd.Series(model.predict(sig[FEATURES].to_numpy(float)), index=sig.index)
-    comb = lambda a, b: (a.rank(pct=True) + b.rank(pct=True)) / 2
-    preds = {"A": a25, "B": b25, "A+B": comb(a25, b25)}
-    ref = growth_ref(base, y25)          # croissances observées 2023 → 2025 (année de réglage)
-    shrink = {k: max(0.0, metrics(p, y25)["spearman"]) for k, p in preds.items()}
+    if OUT.exists():
+        try:
+            old = json.loads(OUT.read_text(encoding="utf-8"))
+        except ValueError:
+            old = {}
+        if old.get("asof") == "2023-12-31" and not ARCHIVE.exists():
+            ARCHIVE.write_text(OUT.read_text(encoding="utf-8"), encoding="utf-8")
+    dom = _priorities().set_index("priority_id").domain_fr
+    # --- réglage : plis o = 2021 à 2024 (cibles 2022 à 2025) ---
+    folds = [_with_outcome(_origin(o, dom)) for o in TUNE_ORIGINS]
+    w = tune_a_growth([(f["sig"], f["g"]) for f in folds])
+    pan = pd.concat([_xb(f).assign(y=f["g"], origine=f["o"], domain_fr=f["g"].index.map(dom))
+                     for f in folds if f["pg"] is not None])
+    model, alpha = fit_b_growth(pan)
+    plis, preds = {}, {}
+    for f in folds:
+        preds[f["o"]] = _preds(f, w, model)
+        plis[str(f["o"])] = {"cible": f["o"] + 1, "n_base": int(len(f["g"])),
+                             "croissance_passee_disponible": f["pg"] is not None,
+                             "modeles": {k: growth_metrics(p, f["g"]) for k, p in preds[f["o"]].items()},
+                             "references": {k: growth_metrics(p, f["g"])
+                                            for k, p in M.baselines(f["o"], f["g"].index).items()}}
+    names = ["A", "B", "A+B"]
+    common = [f["o"] for f in folds if all(k in plis[str(f["o"])]["modeles"] for k in names)]
+    means = {k: _mean([plis[str(o)]["modeles"][k] for o in common]) for k in names}
+    retained = max(names, key=lambda k: (means[k]["spearman_croissance"], means[k]["precision_top20_hausse"]))
+    moyennes = {"modeles": {k: _mean([p["modeles"][k] for p in plis.values() if k in p["modeles"]]) for k in names},
+                "references": {r: _mean([p["references"][r] for p in plis.values() if r in p["references"]])
+                               for r in REFERENCES}}
+    shrink = {k: max(0.0, means[k]["spearman_croissance"]) for k in names}
     band = {}
-    for k, p in preds.items():
-        e = relative_errors(p, y25, base, ref, shrink[k])
+    for k in names:
+        e = pd.concat([M.relative_errors(preds[f["o"]][k], f["y"], f["base"].reindex(f["g"].index).fillna(0.0),
+                                         f["ref"], shrink[k])
+                       for f in folds if k in preds[f["o"]] and len(f["ref"])] or [pd.Series(dtype=float)])
         band[k] = tuple(float(x) for x in np.quantile(e, [0.1, 0.9])) if len(e) else (0.0, 0.0)
-    m25 = {k: metrics(p, y25, base, band[k], ref, shrink[k]) for k, p in preds.items()}
-    retained = keep_combination(m25["A+B"], m25["A"])     # choix figé sur 2025, avant de lire 2026
-    frozen = {"poids_A": w, "alpha_B": alpha, "fourchettes_relatives": band, "retrait_vers_mediane": shrink}
-    # --- mesure (2026, lue après le réglage) ---
-    y26 = target(2026).reindex(sig.index).fillna(0.0)
-    m26 = {k: metrics(p, y26, base, band[k], ref, shrink[k]) for k, p in preds.items()}
-    res = {"asof": ASOF, "reglage": 2025, "mesure": 2026, **frozen,
-           "coefficients_B": dict(zip(FEATURES, map(float, model.coef_))),
-           "reglage_2025": m25, "mesure_2026": m26, "combinaison_retenue": retained,
-           "choix_du_modele": "réglage 2025", "entrees": inputs,
-           "modele_retenu": "A+B" if retained else "A",
-           "n_priorites": int(len(sig)), "priorites_avec_budget_2026": int((y26 > 0).sum()),
-           "run_id": run.id, "date": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    final = _origin(FINAL_ORIGIN, dom)                    # signaux et aides au 31/12/2025 : pas de 2026
+    rule = display_rule()
+    res = {"horizon": "un an", "plis_reglage": list(TUNE_ORIGINS), "origine_mesure": FINAL_ORIGIN, "mesure": 2026,
+           "cible": "log1p(aides[o+1]/1e6) − log1p(aides[o]/1e6), priorités financées en o",
+           "references_definition": REFERENCES, "plis": plis, "moyennes_plis": moyennes,
+           "choix_du_modele": {"critere": "moyenne des plis communs à A, B et A+B : corrélation de rang de la "
+                                          "croissance, puis précision du top 20 des hausses",
+                               "plis": common, "moyennes": means},
+           "modele_retenu": retained, "poids_A": w, "alpha_B": alpha,
+           "coefficients_B": dict(zip(FEATURES_B_GROWTH, map(float, model.coef_))),
+           "intercept_B": float(model.intercept_), "fourchettes_relatives": band, "retrait_vers_mediane": shrink,
+           "entrees": inputs, "regle_affichage": {**rule, "ecrite_le": datetime.now(timezone.utc).isoformat(
+               timespec="seconds")}, "run_id": run.id}
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")   # règle écrite AVANT 2026
+    # --- mesure : o = 2025, cible 2026 (lue maintenant seulement) ---
+    f = _with_outcome(final)
+    p26 = _preds(f, w, model)
+    base = f["base"].reindex(f["g"].index).fillna(0.0)
+    m26 = {}
+    for k, p in p26.items():
+        m26[k] = growth_metrics(p, f["g"])
+        if len(f["ref"]):
+            m26[k]["sous_haut_fourchette"] = M.metrics(p, f["y"], base, band[k], f["ref"], shrink[k]).get(
+                "sous_haut_fourchette", 0.0)
+    r26 = {k: growth_metrics(p, f["g"]) for k, p in M.baselines(FINAL_ORIGIN, f["g"].index).items()}
+    ok, detail = display_flag(rule, m26[retained], r26)
+    res.update({"mesure_2026": {"modeles": m26, "references": r26}, "regle_verdict": detail,
+                "tendances_affichees": ok, "n_priorites": int(len(final["sig"])),
+                "priorites_financees_2025": int(len(f["g"])),
+                "date": datetime.now(timezone.utc).isoformat(timespec="seconds")})
     OUT.write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
     return res

@@ -1,107 +1,290 @@
 {
- "asof": "2023-12-31",
- "reglage": 2025,
+ "horizon": "un an",
+ "plis_reglage": [
+  2021,
+  2022,
+  2023,
+  2024
+ ],
+ "origine_mesure": 2025,
  "mesure": 2026,
+ "cible": "log1p(aides[o+1]/1e6) − log1p(aides[o]/1e6), priorités financées en o",
+ "references_definition": {
+  "stabilite": "croissance nulle (revient au hasard pour un classement)",
+  "prolongement": "la croissance de o−1 à o continue",
+  "retour_moyenne": "l'opposé de la croissance de o−1 à o"
+ },
+ "plis": {
+  "2021": {
+   "cible": 2022,
+   "n_base": 71,
+   "croissance_passee_disponible": false,
+   "modeles": {
+    "A": {
+     "spearman_croissance": 0.4194835680751174,
+     "precision_top20_hausse": 0.35,
+     "tendance_exacte": 0.4084507042253521,
+     "n_base": 71
+    }
+   },
+   "references": {
+    "stabilite": {
+     "spearman_croissance": 0.0,
+     "precision_top20_hausse": 0.2816901408450704,
+     "tendance_exacte": 0.19718309859154928,
+     "n_base": 71
+    }
+   }
+  },
+  "2022": {
+   "cible": 2023,
+   "n_base": 77,
+   "croissance_passee_disponible": true,
+   "modeles": {
+    "A": {
+     "spearman_croissance": 0.3584047531415952,
+     "precision_top20_hausse": 0.4,
+     "tendance_exacte": 0.2987012987012987,
+     "n_base": 77
+    },
+    "B": {
+     "spearman_croissance": 0.4653504390346497,
+     "precision_top20_hausse": 0.5,
+     "tendance_exacte": 0.38961038961038963,
+     "n_base": 77
+    },
+    "A+B": {
+     "spearman_croissance": 0.462962359608834,
+     "precision_top20_hausse": 0.5,
+     "tendance_exacte": 0.38961038961038963,
+     "n_base": 77
+    }
+   },
+   "references": {
+    "stabilite": {
+     "spearman_croissance": 0.0,
+     "precision_top20_hausse": 0.2597402597402597,
+     "tendance_exacte": 0.22077922077922077,
+     "n_base": 77
+    },
+    "prolongement": {
+     "spearman_croissance": -0.3579470394619575,
+     "precision_top20_hausse": 0.1,
+     "tendance_exacte": 0.23376623376623376,
+     "n_base": 77
+    },
+    "retour_moyenne": {
+     "spearman_croissance": 0.3579470394619575,
+     "precision_top20_hausse": 0.4,
+     "tendance_exacte": 0.2987012987012987,
+     "n_base": 77
+    }
+   }
+  },
+  "2023": {
+   "cible": 2024,
+   "n_base": 67,
+   "croissance_passee_disponible": true,
+   "modeles": {
+    "A": {
+     "spearman_croissance": 0.6079157147293012,
+     "precision_top20_hausse": 0.7,
+     "tendance_exacte": 0.417910447761194,
+     "n_base": 67
+    },
+    "B": {
+     "spearman_croissance": 0.5356426654694858,
+     "precision_top20_hausse": 0.6,
+     "tendance_exacte": 0.3582089552238806,
+     "n_base": 67
+    },
+    "A+B": {
+     "spearman_croissance": 0.6453599427918473,
+     "precision_top20_hausse": 0.625,
+     "tendance_exacte": 0.4925373134328358,
+     "n_base": 67
+    }
+   },
+   "references": {
+    "stabilite": {
+     "spearman_croissance": 0.0,
+     "precision_top20_hausse": 0.29850746268656714,
+     "tendance_exacte": 0.208955223880597,
+     "n_base": 67
+    },
+    "prolongement": {
+     "spearman_croissance": -0.20309086012324643,
+     "precision_top20_hausse": 0.25,
+     "tendance_exacte": 0.208955223880597,
+     "n_base": 67
+    },
+    "retour_moyenne": {
+     "spearman_croissance": 0.20309086012324643,
+     "precision_top20_hausse": 0.35,
+     "tendance_exacte": 0.3283582089552239,
+     "n_base": 67
+    }
+   }
+  },
+  "2024": {
+   "cible": 2025,
+   "n_base": 56,
+   "croissance_passee_disponible": true,
+   "modeles": {
+    "A": {
+     "spearman_croissance": -0.08967874231032126,
+     "precision_top20_hausse": 0.3,
+     "tendance_exacte": 0.19642857142857142,
+     "n_base": 56
+    },
+    "B": {
+     "spearman_croissance": 0.5511278195488722,
+     "precision_top20_hausse": 0.55,
+     "tendance_exacte": 0.39285714285714285,
+     "n_base": 56
+    },
+    "A+B": {
+     "spearman_croissance": 0.3016204133035462,
+     "precision_top20_hausse": 0.35,
+     "tendance_exacte": 0.25,
+     "n_base": 56
+    }
+   },
+   "references": {
+    "stabilite": {
+     "spearman_croissance": 0.0,
+     "precision_top20_hausse": 0.35714285714285715,
+     "tendance_exacte": 0.30357142857142855,
+     "n_base": 56
+    },
+    "prolongement": {
+     "spearman_croissance": -0.5731373889268627,
+     "precision_top20_hausse": 0.1,
+     "tendance_exacte": 0.10714285714285714,
+     "n_base": 56
+    },
+    "retour_moyenne": {
+     "spearman_croissance": 0.5731373889268627,
+     "precision_top20_hausse": 0.7,
+     "tendance_exacte": 0.5357142857142857,
+     "n_base": 56
+    }
+   }
+  }
+ },
+ "moyennes_plis": {
+  "modeles": {
+   "A": {
+    "spearman_croissance": 0.3240313234089231,
+    "precision_top20_hausse": 0.4375,
+    "tendance_exacte": 0.33037275552910406,
+    "n_base": 67.75
+   },
+   "B": {
+    "spearman_croissance": 0.5173736413510025,
+    "precision_top20_hausse": 0.55,
+    "tendance_exacte": 0.38022549589713767,
+    "n_base": 66.66666666666667
+   },
+   "A+B": {
+    "spearman_croissance": 0.4699809052347425,
+    "precision_top20_hausse": 0.4916666666666667,
+    "tendance_exacte": 0.37738256768107514,
+    "n_base": 66.66666666666667
+   }
+  },
+  "references": {
+   "stabilite": {
+    "spearman_croissance": 0.0,
+    "precision_top20_hausse": 0.2992701801036886,
+    "tendance_exacte": 0.2326222429556989,
+    "n_base": 67.75
+   },
+   "prolongement": {
+    "spearman_croissance": -0.3780584295040222,
+    "precision_top20_hausse": 0.15,
+    "tendance_exacte": 0.18328810492989597,
+    "n_base": 66.66666666666667
+   },
+   "retour_moyenne": {
+    "spearman_croissance": 0.3780584295040222,
+    "precision_top20_hausse": 0.48333333333333334,
+    "tendance_exacte": 0.3875912644569361,
+    "n_base": 66.66666666666667
+   }
+  }
+ },
+ "choix_du_modele": {
+  "critere": "moyenne des plis communs à A, B et A+B : corrélation de rang de la croissance, puis précision du top 20 des hausses",
+  "plis": [
+   2022,
+   2023,
+   2024
+  ],
+  "moyennes": {
+   "A": {
+    "spearman_croissance": 0.2922139085201917,
+    "precision_top20_hausse": 0.46666666666666673,
+    "tendance_exacte": 0.3043467726303547,
+    "n_base": 66.66666666666667
+   },
+   "B": {
+    "spearman_croissance": 0.5173736413510025,
+    "precision_top20_hausse": 0.55,
+    "tendance_exacte": 0.38022549589713767,
+    "n_base": 66.66666666666667
+   },
+   "A+B": {
+    "spearman_croissance": 0.4699809052347425,
+    "precision_top20_hausse": 0.4916666666666667,
+    "tendance_exacte": 0.37738256768107514,
+    "n_base": 66.66666666666667
+   }
+  }
+ },
+ "modele_retenu": "B",
  "poids_A": {
   "politique": 0.1,
   "aides": 0.1,
-  "programmation": 0.7,
-  "contexte": 0.1
+  "programmation": 0.6,
+  "contexte": 0.2
  },
- "alpha_B": 0.1,
+ "alpha_B": 10,
+ "coefficients_B": {
+  "pol_n": 0.16798068007459496,
+  "pol_docs": 0.14502844691233266,
+  "pol_pente": 0.10704410677862838,
+  "pol_poids": 0.2113533882514293,
+  "aide_budget": -0.24988159779720853,
+  "aide_croissance": 0.026297090068593487,
+  "aide_ecart": 0.15121096903596964,
+  "prog_budget": 0.6508595966589831,
+  "mff_poids": 0.0,
+  "eco": 0.03235768454524119,
+  "soc": 0.25204856054305375,
+  "geo": 0.24377189587204587,
+  "croissance_passee": -0.3508702145895767
+ },
+ "intercept_B": -1.1836466035745312,
  "fourchettes_relatives": {
   "A": [
    -1.0,
-   1.713646606737119
+   6.963730745919874
   ],
   "B": [
    -1.0,
-   1.4050398383472127
+   6.028248858026971
   ],
   "A+B": [
    -1.0,
-   1.4794397141525737
+   6.138879779236678
   ]
  },
  "retrait_vers_mediane": {
-  "A": 0.6248578163260082,
-  "B": 0.8107661263258182,
-  "A+B": 0.7351216377533824
+  "A": 0.2922139085201917,
+  "B": 0.5173736413510025,
+  "A+B": 0.4699809052347425
  },
- "coefficients_B": {
-  "pol_n": -1.2885381634576532,
-  "pol_docs": -0.5353603631161348,
-  "pol_pente": 0.009344860163493498,
-  "pol_poids": -0.27847703960760917,
-  "aide_budget": 5.726533869938023,
-  "aide_croissance": -0.39176081464390683,
-  "aide_ecart": 2.9454199443988247,
-  "prog_budget": 3.7715260887742885,
-  "mff_poids": 0.0,
-  "eco": 0.4617470510336346,
-  "soc": 0.16896496829085977,
-  "geo": 0.7047860760837112
- },
- "reglage_2025": {
-  "A": {
-   "spearman": 0.6248578163260082,
-   "precision_top20": 0.65,
-   "tendance_exacte": 0.26865671641791045,
-   "spearman_croissance": 0.15412551135463867,
-   "precision_top20_hausse": 0.3,
-   "n_base": 67,
-   "sous_haut_fourchette": 0.8955223880597015
-  },
-  "B": {
-   "spearman": 0.8107661263258182,
-   "precision_top20": 0.75,
-   "tendance_exacte": 0.29850746268656714,
-   "spearman_croissance": 0.16803352293078871,
-   "precision_top20_hausse": 0.3,
-   "n_base": 67,
-   "sous_haut_fourchette": 0.8955223880597015
-  },
-  "A+B": {
-   "spearman": 0.7351216377533824,
-   "precision_top20": 0.65,
-   "tendance_exacte": 0.2835820895522388,
-   "spearman_croissance": 0.1628055472737567,
-   "precision_top20_hausse": 0.3,
-   "n_base": 67,
-   "sous_haut_fourchette": 0.8955223880597015
-  }
- },
- "mesure_2026": {
-  "A": {
-   "spearman": 0.5664184997787342,
-   "precision_top20": 0.5,
-   "tendance_exacte": 0.19402985074626866,
-   "spearman_croissance": -0.17667188794765412,
-   "precision_top20_hausse": 0.2,
-   "n_base": 67,
-   "sous_haut_fourchette": 0.8656716417910447
-  },
-  "B": {
-   "spearman": 0.7585034189572316,
-   "precision_top20": 0.65,
-   "tendance_exacte": 0.1791044776119403,
-   "spearman_croissance": -0.14298969381442164,
-   "precision_top20_hausse": 0.2,
-   "n_base": 67,
-   "sous_haut_fourchette": 0.8656716417910447
-  },
-  "A+B": {
-   "spearman": 0.6818511485604125,
-   "precision_top20": 0.55,
-   "tendance_exacte": 0.19402985074626866,
-   "spearman_croissance": -0.15530125411075127,
-   "precision_top20_hausse": 0.2,
-   "n_base": 67,
-   "sous_haut_fourchette": 0.8507462686567164
-  }
- },
- "combinaison_retenue": false,
- "choix_du_modele": "réglage 2025",
  "entrees": {
   "liens_historiques": {
    "chemin": "results/q1/historique/links.parquet",
@@ -119,9 +302,88 @@
    "sha256": "5f1e0c3fcffe0fad"
   }
  },
- "modele_retenu": "A",
+ "regle_affichage": {
+  "texte": "Les étiquettes de tendance et les montants prévus (court et moyen terme) ne s'affichent que si le modèle retenu bat, sur 2026, chacune des trois références naïves sur chacune des trois mesures (strictement), et si sa part de tendances exactes dépasse 25 %.",
+  "mesures": [
+   "spearman_croissance",
+   "precision_top20_hausse",
+   "tendance_exacte"
+  ],
+  "references": [
+   "stabilite",
+   "prolongement",
+   "retour_moyenne"
+  ],
+  "comparaison": "strictement supérieur",
+  "seuil_tendance_exacte": 0.25,
+  "ecrite_le": "2026-12-05T13:24:45+00:00"
+ },
+ "run_id": "20261205T132441Z-4a489e",
+ "mesure_2026": {
+  "modeles": {
+   "A": {
+    "spearman_croissance": 0.21493598862019916,
+    "precision_top20_hausse": 0.3,
+    "tendance_exacte": 0.30666666666666664,
+    "n_base": 75,
+    "sous_haut_fourchette": 0.9733333333333334
+   },
+   "B": {
+    "spearman_croissance": 0.13388335704125182,
+    "precision_top20_hausse": 0.3,
+    "tendance_exacte": 0.36,
+    "n_base": 75,
+    "sous_haut_fourchette": 0.96
+   },
+   "A+B": {
+    "spearman_croissance": 0.19340015438543937,
+    "precision_top20_hausse": 0.3,
+    "tendance_exacte": 0.3333333333333333,
+    "n_base": 75,
+    "sous_haut_fourchette": 0.96
+   }
+  },
+  "references": {
+   "stabilite": {
+    "spearman_croissance": 0.0,
+    "precision_top20_hausse": 0.2666666666666667,
+    "tendance_exacte": 0.26666666666666666,
+    "n_base": 75
+   },
+   "prolongement": {
+    "spearman_croissance": -0.0992603129445235,
+    "precision_top20_hausse": 0.2,
+    "tendance_exacte": 0.30666666666666664,
+    "n_base": 75
+   },
+   "retour_moyenne": {
+    "spearman_croissance": 0.0992603129445235,
+    "precision_top20_hausse": 0.35,
+    "tendance_exacte": 0.29333333333333333,
+    "n_base": 75
+   }
+  }
+ },
+ "regle_verdict": {
+  "stabilite": {
+   "spearman_croissance": true,
+   "precision_top20_hausse": true,
+   "tendance_exacte": true
+  },
+  "prolongement": {
+   "spearman_croissance": true,
+   "precision_top20_hausse": true,
+   "tendance_exacte": true
+  },
+  "retour_moyenne": {
+   "spearman_croissance": true,
+   "precision_top20_hausse": false,
+   "tendance_exacte": true
+  },
+  "tendance_exacte_au_dessus_du_seuil": true
+ },
+ "tendances_affichees": false,
  "n_priorites": 117,
- "priorites_avec_budget_2026": 72,
- "run_id": "20261205T123805Z-ab74d9",
- "date": "2026-12-05T12:38:07+00:00"
+ "priorites_financees_2025": 75,
+ "date": "2026-12-05T13:24:45+00:00"
 }

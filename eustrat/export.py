@@ -59,7 +59,8 @@ SHEETS = [
     # J6 : prévisions (aucun nom d'entreprise, seulement des parts et des comptes par segment)
     ("Prévisions priorités", "prev:priorites", {
         "priority_id": "Priorité", "priority_name_fr": "Nom de la priorité", "horizon": "Horizon", "rang": "Rang",
-        "tendance": "Tendance", "confiance": "Confiance", "budget_bas": "Aides par an, bas (€)",
+        "tendance": "Tendance", "confiance": "Confiance", "budget_actuel": "Aides des 12 derniers mois (€)",
+        "budget_bas": "Aides par an, bas (€)",
         "budget_central": "Aides par an, central (€)", "budget_haut": "Aides par an, haut (€)", "modele": "Modèle",
         "teste": "Testé sur le passé", "signaux_principaux": "Signaux principaux"}),
     ("Prévisions segments", "prev:segments", {
@@ -121,6 +122,19 @@ def _load(name: str) -> pd.DataFrame:
     return df
 
 
+HIDDEN_COLS = ["tendance", "confiance", "croissance", "budget_bas", "budget_central", "budget_haut"]
+
+
+def _trends_shown(d) -> bool:
+    """Drapeau du test sur le passé (meta de la version, sinon backtest.json) ; absent = tendances masquées."""
+    for p in (d / "meta.json", RESULTS / "forecast" / "backtest.json"):
+        if p.exists():
+            v = json.loads(p.read_text(encoding="utf-8")).get("tendances_affichees")
+            if v is not None:
+                return bool(v)
+    return False
+
+
 def _forecast(name: str) -> pd.DataFrame:
     d = RESULTS / "forecast" / str(_version())
     if name == "fiabilite":
@@ -128,16 +142,20 @@ def _forecast(name: str) -> pd.DataFrame:
         if not p.exists() or not d.exists():
             return pd.DataFrame()
         bt = json.loads(p.read_text(encoding="utf-8"))
-        rows = [{"Modèle": m, "Année": an, "Usage": usage, "Métrique": k, "Valeur": v,
-                 "Retenu": m == bt["modele_retenu"]}
-                for an, usage, key in ((2025, "réglage", "reglage_2025"), (2026, "mesure", "mesure_2026"))
-                for m, ms in bt[key].items() for k, v in ms.items()]
+        folds = [(pl.get("cible", int(o) + 1), "réglage", pl) for o, pl in bt.get("plis", {}).items()]
+        folds.append((2026, "mesure", bt["mesure_2026"]))
+        rows = [{"Modèle ou référence": m, "Type": typ, "Cible": an, "Usage": usage, "Métrique": k, "Valeur": v,
+                 "Retenu": m == bt["modele_retenu"], "Tendances affichées": bool(bt.get("tendances_affichees"))}
+                for an, usage, pl in folds for typ, grp in (("modèle", "modeles"), ("référence", "references"))
+                for m, ms in pl.get(grp, {}).items() for k, v in ms.items()]
         return pd.DataFrame(rows)
     f = {"priorites": "forecast", "segments": "segments", "opportunites": "opportunities"}[name]
     p = d / f"{f}.parquet"
     if not p.exists():
         return pd.DataFrame()
     df = pd.read_parquet(p)
+    if name == "priorites" and not _trends_shown(d):
+        df = df.drop(columns=[c for c in HIDDEN_COLS if c in df.columns])
     from .app.data import taxonomy
     tax = taxonomy()
     if tax:

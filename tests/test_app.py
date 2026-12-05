@@ -1,4 +1,6 @@
 """Le tableau de bord s'affiche sans erreur, avec et sans données."""
+import json
+
 from streamlit.testing.v1 import AppTest
 
 
@@ -53,8 +55,13 @@ def test_forecast_page_renders():
                             "part_nouveaux": [.5, 0.0], "part_concordant": [.5, .5], "accessibilite": [.8, .2],
                             "croissance": [.3, -.2], "score": [.9, .2], "quadrant": ["priorité d'action", "secondaire"],
                             "appels_programmes": ["HORIZON-X-2027-01", ""], "horizon": "2027-2028"})
-        meta = {"backtest": {"modele_retenu": "A", "mesure_2026": {"A": {"spearman": .6, "precision_top20": .55,
-                                                                        "tendance_exacte": .2, "sous_haut_fourchette": .8, "spearman_croissance": .1, "precision_top20_hausse": .3, "n_base": 120}}}}
+        m = lambda s, p, t: {"spearman_croissance": s, "precision_top20_hausse": p, "tendance_exacte": t,
+                             "n_base": 120}
+        meta = {"tendances_affichees": True, "backtest": {
+            "modele_retenu": "A", "tendances_affichees": True,
+            "mesure_2026": {"modeles": {"A": {**m(.4, .5, .4), "sous_haut_fourchette": .8}},
+                            "references": {"stabilite": m(0, .25, .25), "prolongement": m(.1, .3, .3),
+                                           "retour_moyenne": m(-.1, .2, .2)}}}}
         tax = {"priorities": [{"priority_id": "P01", "name_fr": "Hydrogène", "domain_fr": "Énergie"},
                               {"priority_id": "P02", "name_fr": "Ports", "domain_fr": "Transports"}]}
         pages_forecast.view(fc, fa, fa, opp, meta, tax)
@@ -64,6 +71,52 @@ def test_forecast_page_renders():
     assert "Fiabilité mesurée sur 2026" in text
     assert "sous le haut de fourchette pour 80\u00a0%" in text and "120 priorités déjà financées" in text
     assert "n'établit pas de lien de cause à effet" in text
+    assert "Stabilité" in text and "Retour vers la moyenne" in text        # modèle face aux références
+    cols = [list(d.value.columns) for d in at.dataframe if "Priorité" in d.value.columns][0]
+    assert "Tendance" in cols and "Aides prévues par an" in cols
+
+
+def _forecast_page_hidden():
+    import json
+    import pandas as pd
+    from eustrat.app import pages_forecast, ui
+    ui.inject_css()
+    sig = json.dumps([{"signal": "aide_budget", "famille": "aides", "contribution": .4, "source": "2025-12-10"}])
+    nan = float("nan")
+    fc = pd.DataFrame({"priority_id": ["P01", "P02"], "horizon": "2027-2028", "score": [.9, .2], "rang": [1, 2],
+                       "tendance": "non affichée", "budget_bas": nan, "budget_central": nan, "budget_haut": nan,
+                       "croissance": nan, "budget_actuel": [7e6, 1e6], "confiance": "non affichée", "modele": "A",
+                       "teste": True, "signaux_principaux": [sig, sig]})
+    fa = fc[["priority_id", "horizon", "score"]]
+    opp = pd.DataFrame({"priority_id": ["P01", "P02"], "segment": "pme", "part_contribution": [.3, .1],
+                        "part_projets": [.3, .1], "n_entreprises": [4, 2], "concentration_top10": [.5, 1.0],
+                        "part_nouveaux": [.5, 0.0], "part_concordant": [.5, .5], "accessibilite": [.8, .2],
+                        "croissance": nan, "score": [.9, .2], "quadrant": ["priorité d'action", "secondaire"],
+                        "appels_programmes": ["HORIZON-X-2027-01", ""], "horizon": "2027-2028"})
+    m = lambda s, p, t: {"spearman_croissance": s, "precision_top20_hausse": p, "tendance_exacte": t, "n_base": 70}
+    meta = {"tendances_affichees": False, "backtest": {
+        "modele_retenu": "B", "tendances_affichees": False,
+        "mesure_2026": {"modeles": {"B": m(-.05, .2, .2)},
+                        "references": {"stabilite": m(0, .25, .25), "prolongement": m(.1, .3, .3),
+                                       "retour_moyenne": m(-.1, .2, .2)}}}}
+    tax = {"priorities": [{"priority_id": "P01", "name_fr": "Hydrogène", "domain_fr": "Énergie"},
+                          {"priority_id": "P02", "name_fr": "Ports", "domain_fr": "Transports"}]}
+    pages_forecast.view(fc, fa, fa, opp, meta, tax)
+
+
+def test_page_hides_trend_columns_when_flag_false():
+    at = AppTest.from_function(_forecast_page_hidden).run(timeout=30)
+    assert not at.exception
+    tables = [d.value for d in at.dataframe if "Priorité" in d.value.columns and "Rang" in d.value.columns]
+    cols = list(tables[0].columns)
+    assert not {"Tendance", "Confiance", "Aides prévues par an", "Haut de fourchette"} & set(cols)
+    assert "Aides des 12 derniers mois" in cols
+    text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
+    assert "ne bat pas les prévisions naïves" in text
+    assert "non affichée" not in " ".join(e.label for e in at.expander)
+    assert "Modèle A et modèle B" not in " ".join(h.value for h in at.subheader)
+    spec = json.dumps([json.loads(c.proto.spec) for c in at.get("vega_lite_chart")], ensure_ascii=False)
+    assert "Aides actuelles et programmées" in spec and "Perspective" not in spec
 
 
 def _forecast_page_with_envelopes():
