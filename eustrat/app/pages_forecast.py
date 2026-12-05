@@ -14,6 +14,9 @@ import pandas as pd
 import streamlit as st
 
 from ..forecast.coverage import GROUP_NEW, coverage_lines, trend_label
+
+RANGE_NOTE = ("Le bas de fourchette est nul : une priorité sur dix a perdu tout financement d'une année à l'autre dans "
+              "le passé.")
 from ..forecast.envelopes import remark
 from . import data, ui
 from .pages_q2 import PAYS
@@ -218,8 +221,7 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
             "Aides prévues par an": f.budget_central.map(ui.eur), "Haut de fourchette": f.budget_haut.map(ui.eur)})
         st.dataframe(t.head(30), hide_index=True, use_container_width=True)
         st.caption("Priorités déjà financées (aides des 12 derniers mois), comme dans le test sur le passé. Montants : "
-                   "aides par an des appels qui déclinent la priorité. Le bas de fourchette est nul : une priorité sur "
-                   "dix a perdu tout financement d'une année à l'autre dans le passé. « Baisse (appels de l'an "
+                   f"aides par an des appels qui déclinent la priorité. {RANGE_NOTE} « Baisse (appels de l'an "
                    "prochain non publiés) » : aucun appel de l'année suivante n'est encore publié pour cette priorité.")
         if not new.empty:
             st.subheader("Nouvelles priorités programmées", anchor=False)
@@ -316,5 +318,16 @@ def forecast():
     if fc.empty:
         ui.waiting("Prévisions pas encore calculées", "Lancer python -m eustrat forecast-backtest puis forecast.")
         return
-    view(fc, data.forecast("forecast_a"), data.forecast("forecast_b"), data.forecast("opportunities"),
+    page(fc, data.forecast("forecast_a"), data.forecast("forecast_b"), data.forecast("opportunities"),
          meta, data.taxonomy(), env=data.mff_envelopes())
+
+
+def page(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None,
+         env: pd.DataFrame | None = None):
+    """Deux onglets : le tableau de bord (graphes), puis le détail (contenu historique de la page, inchangé)."""
+    from .dashboard_forecast import render
+    dash, detail = st.tabs(["Tableau de bord", "Détail"])
+    with dash:
+        render(fc, opp, meta, tax)
+    with detail:
+        view(fc, fa, fb, opp, meta, tax, env=env)

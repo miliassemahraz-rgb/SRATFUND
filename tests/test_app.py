@@ -357,3 +357,113 @@ def test_page_medium_term_says_it_copies_short_term():
     assert not at.exception
     text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
     assert MEDIUM_COPY[0].upper() + MEDIUM_COPY[1:] in text
+
+
+def _forecast_tabs(shown: bool = True):
+    """Page complète avec onglets (Tableau de bord, Détail), données proches de la version publiée."""
+    import pandas as pd
+    from eustrat.app import pages_forecast, ui
+    from eustrat.forecast.backtest import MENTION
+    from eustrat.forecast.coverage import coverage_meta
+    ui.inject_css()
+    nan = float("nan")
+    rows = [{"priority_id": "P01", "rang": 1, "tendance": "hausse", "budget_central": 5e6, "budget_actuel": 4e6,
+             "groupe": "financée", "appels_annee_suivante_publies": True},
+            {"priority_id": "P02", "rang": 2, "tendance": "baisse", "budget_central": 1e6, "budget_actuel": 3e6,
+             "groupe": "financée", "appels_annee_suivante_publies": False},
+            {"priority_id": "P03", "rang": None, "tendance": None, "budget_central": 6e6, "budget_actuel": 0.0,
+             "groupe": "nouvelle priorité programmée", "appels_annee_suivante_publies": True}]
+    fc = pd.DataFrame(rows).assign(horizon="2027-2028", score=[.9, -2.0, 1.5], confiance="haute", budget_bas=0.0,
+                                   budget_haut=9e6, modele="C", teste=True, signaux_principaux="[]",
+                                   rang=lambda d: d.rang.astype("Int64"))
+    if not shown:
+        fc = fc.assign(tendance="non affichée", budget_central=nan, budget_haut=nan, confiance="non affichée")
+    fa = fc[["priority_id", "horizon", "score"]]
+    opp = pd.DataFrame({"priority_id": ["P01", "P01", "P02"], "segment": ["pme", "FR", "ue13"],
+                        "part_contribution": .3, "part_projets": .3, "n_entreprises": 4, "concentration_top10": .5,
+                        "part_nouveaux": .5, "part_concordant": .5, "accessibilite": .8, "croissance": .3,
+                        "score": .9, "quadrant": "priorité d'action", "appels_programmes": "", "horizon": "2027-2028"})
+    m = lambda s, p, t: {"spearman_croissance": s, "precision_top20_hausse": p, "tendance_exacte": t, "n_base": 75}
+    cov = lambda o, p: {"asof": f"{o}-12-31", "part": p, "part_sur_aides_cible": p}
+    bt = {"modele_retenu": "C", "tendances_affichees": shown, "choix_du_modele": {"plis": [2023, 2024]},
+          "plis": {"2024": {"cible": 2025, "modeles": {"C": m(.43, .5, .3)},
+                            "references": {"retour_moyenne": m(.57, .7, .5)},
+                            "couverture_annee_suivante": cov(2024, .38)}},
+          "mesure_2026": {"modeles": {"C": m(.93, .85, .88)},
+                          "references": {"stabilite": m(0, .25, .25), "prolongement": m(-.1, .2, .3),
+                                         "retour_moyenne": m(.1, .35, .29)},
+                          "couverture_annee_suivante": cov(2025, .61)}}
+    p = lambda a, b: {"appels_connus_eur": a, "aides_12_mois_eur": b, "part": a / b if b else None,
+                      "programme_de_travail_adopte": True}
+    prod = {"asof": "2026-12-05", "fenetre": {"apres": "2026-12-05", "jusqu_au": "2027-12-05"}, "annee_suivante": 2027,
+            "appels_connus_eur": 1.7e9, "aides_12_mois_eur": 7.1e9, "part": 1.7 / 7.1,
+            "par_programme": {"HORIZON": p(1.7e9, 5.6e9), "LIFE": p(0, .3e9)}, "programmes_sans_appels_publies": ["LIFE"]}
+    meta = {"modele": "C", "tendances_affichees": shown, "mention_exploratoire": MENTION, "backtest": bt,
+            "couverture_annee_suivante": coverage_meta(prod, bt)}
+    tax = {"priorities": [{"priority_id": f"P0{i}", "name_fr": f"Priorité {i}", "domain_fr": "Énergie"}
+                          for i in (1, 2, 3)]}
+    pages_forecast.page(fc, fa, fa, opp, meta, tax)
+
+
+def _dash_text(at) -> str:
+    tab = at.tabs[0]
+    return " ".join([m.value for m in tab.markdown] + [c.value for c in tab.caption] + [h.value for h in tab.subheader]
+                    + [f"{x.label} {x.value}" for x in tab.metric])
+
+
+def test_forecast_tabs_dashboard_first_with_seven_titles_and_warnings():
+    from eustrat.app import dashboard_forecast as db
+    from eustrat.forecast.backtest import MENTION
+    from eustrat.forecast.coverage import BELOW_ALL_FOLDS
+    at = AppTest.from_function(_forecast_tabs).run(timeout=30)
+    assert not at.exception
+    assert [t.label for t in at.tabs] == ["Tableau de bord", "Détail"]
+    text = _dash_text(at)
+    heads = [h.value for h in at.tabs[0].subheader]
+    assert len(heads) == 7 and heads[0] == db.TITLES[1] and heads[-1] == db.TITLES[7]
+    assert "n'établit pas de lien de cause à effet" in text
+    assert BELOW_ALL_FOLDS in text and "24 %" in text
+    assert MENTION in text
+    assert len(at.tabs[0].get("vega_lite_chart")) == 6
+    assert "Fiabilité mesurée sur 2026" in " ".join(m.value for m in at.tabs[1].markdown)   # Détail = view()
+
+
+def test_forecast_tabs_dashboard_hidden_mode_has_no_trend():
+    at = AppTest.from_function(_forecast_tabs, kwargs={"shown": False}).run(timeout=30)
+    assert not at.exception
+    text = _dash_text(at).lower()
+    specs = " ".join(c.proto.spec for c in at.tabs[0].get("vega_lite_chart")).lower()
+    assert "hausse" not in text and "aides prévues" not in specs + text
+    assert "tendances et montants prévus non affichés" in text
+
+
+def test_forecast_tabs_dashboard_explains_trend_and_rank():
+    from eustrat.app import dashboard_forecast as db
+    at = AppTest.from_function(_forecast_tabs).run(timeout=30)
+    assert not at.exception
+    tab = at.tabs[0]
+    caps = [c.value for c in tab.caption]
+    assert sum(db.TREND_NOTE in c for c in caps) == 3                    # éléments 1, 4 et 5
+    assert any(db.RANK_NOTE in c for c in caps)
+    heads = [h.value for h in tab.subheader]
+    assert "Les 2 priorités financées les mieux classées (croissance prévue)" in heads
+
+
+def test_forecast_tabs_dashboard_top_shows_range():
+    from eustrat.app import pages_forecast
+    at = AppTest.from_function(_forecast_tabs).run(timeout=30)
+    assert not at.exception
+    text = _dash_text(at)
+    assert pages_forecast.RANGE_NOTE in text                            # graphe 5 : bas de fourchette nul
+    df = " ".join(" ".join(map(str, d.value.columns)) for d in at.tabs[0].dataframe)
+    assert "Haut de fourchette" in df
+
+
+def test_forecast_tabs_dashboard_reliability_shows_lost_fold_and_missing_programmes():
+    from eustrat.forecast.coverage import lost_fold_lines, missing_programmes_line
+    at = AppTest.from_function(_forecast_tabs).run(timeout=30)
+    assert not at.exception
+    text = _dash_text(at)
+    assert "Au pli de la cible 2025 (couverture 38 %), C n'a pas battu" in text
+    assert "sans aucun appel publié pour l'année suivante : LIFE" in text
+    assert callable(lost_fold_lines) and callable(missing_programmes_line)

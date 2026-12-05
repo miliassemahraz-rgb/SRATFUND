@@ -1,0 +1,497 @@
+"""Onglet « Tableau de bord » de la page Prévisions (J6) : sept éléments, tous lus dans la version publiée.
+
+Chaque graphe est construit par une fonction pure (données → alt.Chart). Règles : des comptes de priorités, jamais
+une somme de montants prévus ; si le test sur le passé masque les tendances, ni tendance ni montant prévu ; aucun
+chiffre écrit en dur, tout vient de forecast.parquet, opportunities.parquet et meta.json.
+
+Palettes validées avec validate_palette.js (skill dataviz), sur le fond de page (paper) et la surface, clair et
+sombre ; le gris neutre (milieu divergent, contexte de l'emphase) est hors plancher de chroma par construction.
+"""
+from __future__ import annotations
+
+import altair as alt
+import pandas as pd
+import streamlit as st
+
+from ..forecast.coverage import (BELOW_ALL_FOLDS, GROUP_NEW, NOT_PUBLISHED, PROG_NAMES, lost_fold_lines,
+                                 missing_programmes_line, trend_label)
+from ..forecast.coverage import corr as fmt_corr
+from . import ui
+
+HORIZON = "2027-2028"
+FUNDED = "financée"
+ACTION = "priorité d'action"
+NBSP = " "
+
+# Couleurs (validées : voir le ledger SDD). Emphase : contexte gris, élément mis en avant.
+EMPH = {"light": ["#878E9C", "#2B4BB0"], "dark": ["#5F6675", "#7C96E6"]}
+# Deux nuances d'une teinte : aides actuelles (claire en mode clair), montant prévu ou connu (foncée).
+PAIR = {"light": ["#6F8BD6", "#2B4BB0"], "dark": ["#3E5FE1", "#8199DA"]}
+# Divergente : hausse (froid), stable (gris neutre), baisse, baisse sans appel publié (pas plus proche du fond).
+TRENDS = {"light": ["#2A5FC0", "#878E9C", "#B84420", "#EA9471"], "dark": ["#4A86F0", "#5F6675", "#E57B4E", "#A24E2D"]}
+TARGET = {"light": "#1F8A5B", "dark": "#3FA875"}        # couleur du quadrant « priorité d'action » (page Détail)
+
+TREND_CATS = ["Hausse", "Stable", "Baisse", "Baisse (appels de l'an prochain non publiés)"]
+AMOUNT_SERIES = ["Aides des 12 derniers mois", "Aides prévues par an"]
+MEASURES = {"spearman_croissance": "Corrélation de rang (croissance)", "precision_top20_hausse": "Top 20 des hausses",
+            "tendance_exacte": "Tendance exacte"}
+NO_CALL = "aucun appel publié"
+TREND_NOTE = ("Tendance : position relative de la priorité parmi les priorités financées (quartile de la croissance "
+              "prévue), pas le sens du montant prévu ; une priorité « en hausse » peut avoir des aides prévues "
+              "inférieures à ses aides actuelles.")
+RANK_NOTE = "Rang : classement par croissance prévue, pas par taille des aides."
+TOP_SHOWN = "priorités financées les mieux classées (croissance prévue)"
+REF_SHORT = {"stabilite": "Stabilité", "prolongement": "Prolongement", "retour_moyenne": "Retour vers la moyenne"}
+SEGMENT_ORDER = ["pme", "non_pme", "nouvel_entrant", "habitue", "ue13", "ue15"]
+TITLES = {1: "Chiffres clés", 2: "Fiabilité : ce que l'on savait déjà de l'année suivante",
+          3: "Modèle retenu face aux prévisions naïves", 4: "Tendances par domaine", 5: "premières priorités financées",
+          6: "Aides et appels connus par programme", 7: "Types d'entreprises à cibler"}
+LOCALE = {"number": {"decimal": ",", "thousands": " ", "grouping": [3], "currency": ["", f"{NBSP}€"],
+                     "percent": f"{NBSP}%"}}
+STEP = 30                                                # hauteur d'une ligne de barres (barre de 16 px, air)
+BAR = 16
+
+
+def _pct(x) -> str:
+    return "" if x is None or pd.isna(x) else f"{100 * x:.0f}{NBSP}%"
+
+
+# --- Données ----------------------------------------------------------------------------------------------------
+
+def _short(fc: pd.DataFrame) -> pd.DataFrame:
+    return fc[fc.horizon == HORIZON] if "horizon" in fc else fc
+
+
+def _funded(fc: pd.DataFrame) -> pd.DataFrame:
+    f = _short(fc)
+    return f[f.groupe == FUNDED] if "groupe" in f else f
+
+
+def _trend_cat(tendance, published) -> str | None:
+    """« forte hausse » (forecast/run.py) est comptée avec la hausse : même polarité, même couleur."""
+    return {"forte hausse": TREND_CATS[0], "hausse": TREND_CATS[0], "stable": TREND_CATS[1], "baisse": TREND_CATS[2],
+            NOT_PUBLISHED: TREND_CATS[3]}.get(trend_label(tendance, published))
+
+
+def _cats(f: pd.DataFrame) -> pd.Series:
+    pub = f.appels_annee_suivante_publies if "appels_annee_suivante_publies" in f else pd.Series(None, index=f.index)
+    return pd.Series([_trend_cat(t, p) for t, p in zip(f.tendance, pub)], index=f.index)
+
+
+def key_counts(fc: pd.DataFrame, shown: bool) -> dict:
+    """Comptes de priorités (horizon court) ; jamais de montant."""
+    f, s = _funded(fc), _short(fc)
+    out = {"financees": len(f)}
+    if shown:
+        c = _cats(f)
+        out |= {"hausse": int((c == TREND_CATS[0]).sum()), "forte_hausse": int((f.tendance == "forte hausse").sum()),
+                "stable": int((c == TREND_CATS[1]).sum()),
+                "baisse": int(c.isin(TREND_CATS[2:]).sum()), "baisse_non_publiee": int((c == TREND_CATS[3]).sum())}
+    out["nouvelles"] = int((s.groupe == GROUP_NEW).sum()) if "groupe" in s else 0
+    return out
+
+
+def coverage_frame(meta: dict) -> pd.DataFrame | None:
+    """Part de l'année suivante déjà couverte : plis testés, puis aujourd'hui (production)."""
+    cov = meta.get("couverture_annee_suivante") or {}
+    plis, prod = cov.get("plis") or [], cov.get("production") or {}
+    if not plis or prod.get("part") is None:
+        return None
+    rows = [{"libelle": f"{r['cible']}" + (" (mesure)" if r.get("usage") == "mesure" else ""), "part": r.get("part"),
+             "spearman_C": r.get("spearman_C"), "production": False} for r in plis]
+    y = prod.get("annee_suivante")
+    rows.append({"libelle": f"{y} (aujourd'hui)" if y else "Aujourd'hui", "part": prod["part"],
+                 "spearman_C": None, "production": True})
+    f = pd.DataFrame(rows)
+    f["spearman_C"] = f.spearman_C.astype(float)
+    f["groupe"] = f.production.map({False: "Plis du test sur le passé", True: "Aujourd'hui (production)"})
+    f["part_txt"] = f.part.map(_pct)
+    f["corr_txt"] = ["sans objet" if pd.isna(x) else fmt_corr(x) for x in f.spearman_C]
+    return f
+
+
+def model_vs_refs_frame(meta: dict) -> pd.DataFrame | None:
+    """Mesure 2026 : modèle retenu et prévisions naïves, sur les trois mesures (format long)."""
+    bt = meta.get("backtest") or {}
+    k = meta.get("modele") or bt.get("modele_retenu")
+    m26 = bt.get("mesure_2026") or {}
+    model = meta.get("backtest_2026") or (m26.get("modeles") or {}).get(k)
+    refs = meta.get("references_2026") or m26.get("references") or {}
+    if not model:
+        return None
+    series = [(f"Modèle retenu ({k})", model, True)] + [(REF_SHORT.get(r, r), v, False) for r, v in refs.items()]
+    rows = [{"serie": lab, "mesure": MEASURES[m], "valeur": float(v.get(m, 0) or 0), "retenu": ret,
+             "ordre": i} for i, (lab, v, ret) in enumerate(series) for m in MEASURES]
+    f = pd.DataFrame(rows)
+    f["groupe"] = f.retenu.map({True: "Modèle retenu", False: "Prévisions naïves"})
+    f["valeur_txt"] = [fmt_corr(v) if m == MEASURES["spearman_croissance"] else _pct(v)
+                       for v, m in zip(f.valeur, f.mesure)]
+    return f
+
+
+def trends_by_domain(fc: pd.DataFrame, domains: dict, shown: bool) -> pd.DataFrame:
+    """Priorités financées par domaine ; par tendance si les tendances sont affichées."""
+    f = _funded(fc)
+    dom = f.priority_id.map(lambda p: domains.get(p) or "Autre")
+    if not shown:
+        out = dom.value_counts().rename_axis("domaine").reset_index(name="n")
+        return out.sort_values(["n", "domaine"], ascending=[False, True]).reset_index(drop=True)
+    d = pd.DataFrame({"domaine": dom, "categorie": _cats(f)}).dropna(subset=["categorie"])
+    out = d.groupby(["domaine", "categorie"]).size().reset_index(name="n")
+    out["ordre"] = out.categorie.map(TREND_CATS.index)
+    out["total"] = out.domaine.map(d.domaine.value_counts())
+    return out.sort_values(["total", "domaine", "ordre"], ascending=[False, True, True]).reset_index(drop=True)
+
+
+def top_priorities(fc: pd.DataFrame, names: dict, n: int = 15, shown: bool = True) -> pd.DataFrame:
+    """Les n premières priorités financées (rang) : aides actuelles, et aides prévues si affichées (format long)."""
+    f = _funded(fc)
+    if shown and "budget_central" in f:
+        f = f[f.budget_central.notna()]
+    f = f.sort_values("rang").head(n)
+    lab = f.priority_id.map(lambda p: f"{p} {names.get(p, '')}".strip())
+    cur = f.budget_actuel if "budget_actuel" in f else pd.Series(float("nan"), index=f.index)
+    parts = [pd.DataFrame({"priorite": lab, "rang": f.rang.astype(int), "serie": AMOUNT_SERIES[0], "montant": cur})]
+    if shown:
+        parts.append(pd.DataFrame({"priorite": lab, "rang": f.rang.astype(int), "serie": AMOUNT_SERIES[1],
+                                   "montant": f.budget_central}))
+    out = pd.concat(parts, ignore_index=True)
+    out["montant_txt"] = out.montant.map(ui.eur)
+    if shown and "budget_haut" in f:                                     # haut de fourchette : info-bulle et tableau
+        out["haut_txt"] = out.priorite.map(dict(zip(lab, f.budget_haut.map(ui.eur))))
+    return out
+
+
+def top_table(top: pd.DataFrame, shown: bool) -> pd.DataFrame:
+    """Tableau équivalent du graphe 5 (rang, priorité, montants, haut de fourchette si affiché)."""
+    cols = ["Rang", "Priorité"] + AMOUNT_SERIES[:2 if shown else 1]
+    t = (top.pivot(index=["rang", "priorite"], columns="serie", values="montant_txt").reset_index()
+         .rename(columns={"rang": "Rang", "priorite": "Priorité"}).reindex(columns=cols))
+    if shown and "haut_txt" in top:
+        t["Haut de fourchette"] = t["Priorité"].map(top.drop_duplicates("priorite").set_index("priorite").haut_txt)
+    return t
+
+
+def programme_frame(meta: dict) -> pd.DataFrame | None:
+    """Par programme : aides des 12 derniers mois et appels connus de l'année suivante (format long)."""
+    prod = (meta.get("couverture_annee_suivante") or {}).get("production") or {}
+    pp = prod.get("par_programme") or {}
+    if not pp:
+        return None
+    y = prod.get("annee_suivante")
+    calls = f"Appels connus pour {y}" if y else "Appels connus pour l'année suivante"
+    rows = []
+    for p, v in sorted(pp.items(), key=lambda kv: -(kv[1].get("aides_12_mois_eur") or 0)):
+        lab = PROG_NAMES.get(p, p)
+        rows += [{"programme": lab, "serie": AMOUNT_SERIES[0], "montant": v.get("aides_12_mois_eur") or 0.0,
+                  "part": v.get("part")},
+                 {"programme": lab, "serie": calls, "montant": v.get("appels_connus_eur") or 0.0, "part": v.get("part")}]
+    f = pd.DataFrame(rows)
+    f["montant_txt"] = f.montant.map(ui.eur)
+    f["part_txt"] = f.part.map(_pct)
+    return f
+
+
+def targets_by_type(opp: pd.DataFrame, horizon: str = HORIZON) -> pd.DataFrame | None:
+    """Nombre de priorités en quadrant « priorité d'action » par type d'entreprises (pays exclus)."""
+    from .pages_forecast import SEGMENTS
+    if opp is None or opp.empty:
+        return None
+    o = opp[(opp.horizon == horizon) & (opp.quadrant == ACTION) & opp.segment.isin(SEGMENT_ORDER)]
+    if o.empty:
+        return None
+    n = o.segment.value_counts()
+    f = pd.DataFrame({"code": [s for s in SEGMENT_ORDER if s in n.index]})
+    f["segment"] = f.code.map(SEGMENTS)
+    f["n"] = f.code.map(n).astype(int)
+    return f.sort_values("n", ascending=False, kind="stable").reset_index(drop=True)
+
+
+def measure_year(meta: dict) -> int | None:
+    """Année de la mesure du test sur le passé (lue dans les plis, sinon dans le test)."""
+    for r in (meta.get("couverture_annee_suivante") or {}).get("plis") or []:
+        if r.get("usage") == "mesure":
+            return int(r["cible"])
+    y = (meta.get("backtest") or {}).get("mesure")
+    return int(y) if y else None
+
+
+def production_text(prod: dict) -> str:
+    """Couverture actuelle, en une phrase (nombres au format français)."""
+    y = prod.get("annee_suivante")
+    txt = (f"Aujourd'hui, {_pct(prod.get('part'))} de l'année {y or 'suivante'} est déjà couverte par des appels "
+           "publiés")
+    if prod.get("appels_connus_eur") is not None and prod.get("aides_12_mois_eur"):
+        txt += (f" ({ui.eur(prod['appels_connus_eur'])} d'appels connus, pour {ui.eur(prod['aides_12_mois_eur'])} "
+                "d'aides sur les douze derniers mois)")
+    return txt + "."
+
+
+# --- Graphes ----------------------------------------------------------------------------------------------------
+
+def _style(chart, mode: str):
+    k = ui.TOKENS[mode]
+    return (chart.configure(locale=LOCALE, background=k["paper"], font="Instrument Sans, system-ui, sans-serif")
+            .configure_view(stroke=None)
+            .configure_axis(labelColor=k["muted"], titleColor=k["muted"], gridColor=k["rule"], domainColor=k["rule"],
+                            tickColor=k["rule"], labelFontSize=12, titleFontSize=12, titleFontWeight="normal",
+                            gridWidth=1, domainWidth=1)
+            .configure_legend(labelColor=k["ink"], titleColor=k["muted"], labelFontSize=12, orient="top",
+                              title=None, symbolType="square", labelLimit=420)
+            .configure_header(labelColor=k["ink"], titleColor=k["muted"], labelFontSize=12, labelFontWeight=600)
+            .configure_text(color=k["ink"], fontSize=12))
+
+
+def _ylab(field: str, sort=None, limit: int = 300, title=None):
+    return alt.Y(field, sort=sort, title=title, axis=alt.Axis(labelLimit=limit, ticks=False, domain=False,
+                                                              labelPadding=8))
+
+
+def coverage_chart(f: pd.DataFrame, mode: str):
+    order = f.libelle.tolist()
+    col = alt.Color("groupe:N", scale=alt.Scale(domain=["Plis du test sur le passé", "Aujourd'hui (production)"],
+                                                range=EMPH[mode]), legend=alt.Legend())
+    tip = [alt.Tooltip("libelle:N", title="Année cible"), alt.Tooltip("part_txt:N", title="Part déjà couverte"),
+           alt.Tooltip("corr_txt:N", title="Corrélation de rang de C")]
+    base = alt.Chart(f).encode(y=_ylab("libelle:N", sort=order), tooltip=tip)
+    part = base.mark_bar(size=BAR, cornerRadiusEnd=4).encode(
+        x=alt.X("part:Q", title="Part de l'année suivante déjà couverte par des appels publiés",
+                scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format=".0%", tickCount=5)), color=col)
+    lab = base.transform_filter("datum.production").mark_text(align="left", dx=6).encode(
+        x="part:Q", text="part_txt:N")
+    lo = min(0.0, float(f.spearman_C.min(skipna=True)) if f.spearman_C.notna().any() else 0.0)
+    corr = alt.Chart(f).mark_bar(size=BAR, cornerRadiusEnd=4, color=EMPH[mode][0]).encode(
+        y=alt.Y("libelle:N", sort=order, axis=None),
+        x=alt.X("spearman_C:Q", title="Corrélation de rang de C (1 = classement parfait)",
+                scale=alt.Scale(domain=[lo, 1]), axis=alt.Axis(format=".1f", tickCount=5)), tooltip=tip)
+    h = alt.Step(STEP)
+    return _style(alt.hconcat((part + lab).properties(height=h, width=330), corr.properties(height=h, width=230),
+                              spacing=28), mode)
+
+
+def model_vs_refs_chart(f: pd.DataFrame, mode: str):
+    order = f.drop_duplicates("serie").sort_values("ordre").serie.tolist()
+    lo = min(0.0, float(f.valeur.min()))
+    tip = [alt.Tooltip("serie:N", title="Prévision"), alt.Tooltip("mesure:N", title="Mesure"),
+           alt.Tooltip("valeur_txt:N", title="Valeur")]
+    col = alt.Color("groupe:N", scale=alt.Scale(domain=["Prévisions naïves", "Modèle retenu"], range=EMPH[mode]))
+    panels = []
+    for i, (key, mes) in enumerate(MEASURES.items()):
+        d = f[f.mesure == mes]
+        corr = key == "spearman_croissance"
+        lo = min(0.0, float(d.valeur.min()))
+        y = _ylab("serie:N", sort=order, limit=200) if i == 0 else alt.Y("serie:N", sort=order, axis=None)
+        base = alt.Chart(d).encode(y=y, tooltip=tip)
+        bars = base.mark_bar(size=BAR, cornerRadiusEnd=4).encode(
+            x=alt.X("valeur:Q", title=mes, scale=alt.Scale(domain=[lo, 1]),
+                    axis=alt.Axis(tickCount=4, format=".1f" if corr else ".0%", titleFontWeight=600)), color=col)
+        lab = base.transform_filter("datum.retenu").mark_text(align="left", dx=6).encode(x="valeur:Q",
+                                                                                          text="valeur_txt:N")
+        panels.append((bars + lab).properties(width=190, height=alt.Step(STEP)))
+    return _style(alt.hconcat(*panels, spacing=36), mode)
+
+
+def trends_chart(f: pd.DataFrame, mode: str):
+    y = _ylab("domaine:N", sort=f.drop_duplicates("domaine").domaine.tolist(), limit=320)
+    x = alt.X("n:Q", title="Nombre de priorités financées", axis=alt.Axis(tickMinStep=1, format="d"))
+    if "categorie" not in f:
+        ch = alt.Chart(f).mark_bar(size=BAR, cornerRadiusEnd=4, color=EMPH[mode][1]).encode(
+            y=y, x=x, tooltip=[alt.Tooltip("domaine:N", title="Domaine"), alt.Tooltip("n:Q", title="Priorités")])
+        return _style(ch.properties(height=alt.Step(STEP), width="container"), mode)
+    k = ui.TOKENS[mode]
+    ch = alt.Chart(f).mark_bar(size=BAR, stroke=k["paper"], strokeWidth=2).encode(
+        y=y, x=x, order=alt.Order("ordre:Q"),
+        color=alt.Color("categorie:N", scale=alt.Scale(domain=TREND_CATS, range=TRENDS[mode]), sort=TREND_CATS),
+        tooltip=[alt.Tooltip("domaine:N", title="Domaine"), alt.Tooltip("categorie:N", title="Tendance"),
+                 alt.Tooltip("n:Q", title="Priorités")])
+    return _style(ch.properties(height=alt.Step(STEP), width="container"), mode)
+
+
+def _eur_axis(title: str, div: float, unit: str):
+    return alt.Axis(title=title, tickCount=5, labelExpr=f"format(datum.value / {div:g}, ',.1~f') + '{NBSP}{unit}'")
+
+
+def top_chart(f: pd.DataFrame, mode: str):
+    order = f.drop_duplicates("priorite").sort_values("rang").priorite.tolist()
+    y = _ylab("priorite:N", sort=order, limit=420)
+    tip = [alt.Tooltip("priorite:N", title="Priorité"), alt.Tooltip("serie:N", title="Montant"),
+           alt.Tooltip("montant_txt:N", title="Valeur")]
+    if "haut_txt" in f:
+        tip.append(alt.Tooltip("haut_txt:N", title="Haut de fourchette"))
+    x = alt.X("montant:Q", axis=_eur_axis("Euros par an", 1e6, "M€"))
+    if f.serie.nunique() == 1:
+        ch = alt.Chart(f).mark_bar(size=BAR, cornerRadiusEnd=4, color=PAIR[mode][0]).encode(y=y, x=x, tooltip=tip)
+        return _style(ch.properties(height=alt.Step(STEP), width="container"), mode)
+    k = ui.TOKENS[mode]
+    rule = alt.Chart(f).mark_rule(strokeWidth=2, color=k["rule"]).encode(
+        y=y, x=alt.X("min(montant):Q", axis=_eur_axis("Euros par an", 1e6, "M€")), x2="max(montant):Q")
+    dots = alt.Chart(f).mark_circle(size=110, opacity=1, stroke=k["paper"], strokeWidth=2).encode(
+        y=y, x=x, tooltip=tip, color=alt.Color("serie:N", scale=alt.Scale(domain=AMOUNT_SERIES, range=PAIR[mode]),
+                                               legend=alt.Legend(symbolType="circle")))
+    return _style((rule + dots).properties(height=alt.Step(STEP), width="container"), mode)
+
+
+def programme_chart(f: pd.DataFrame, mode: str):
+    series = f.serie.drop_duplicates().tolist()
+    f = f.assign(vide=[NO_CALL if (s == series[-1] and not m) else "" for s, m in zip(f.serie, f.montant)])
+    base = alt.Chart(f).encode(
+        y=_ylab("programme:N", sort=f.programme.drop_duplicates().tolist(), limit=220),
+        yOffset=alt.YOffset("serie:N", sort=series, scale=alt.Scale(paddingInner=.15)))
+    empty = base.transform_filter("datum.vide != ''").mark_text(align="left", dx=4, fontStyle="italic").encode(
+        x=alt.datum(0), text="vide:N", color=alt.value(ui.TOKENS[mode]["muted"]))
+    ch = base.mark_bar(size=12, cornerRadiusEnd=4).encode(
+        x=alt.X("montant:Q", axis=_eur_axis("Euros, sur douze mois", 1e9, "Md€")),
+        color=alt.Color("serie:N", scale=alt.Scale(domain=series, range=PAIR[mode][:len(series)]), sort=series),
+        tooltip=[alt.Tooltip("programme:N", title="Programme"), alt.Tooltip("serie:N", title="Montant"),
+                 alt.Tooltip("montant_txt:N", title="Valeur"),
+                 alt.Tooltip("part_txt:N", title="Part déjà couverte")])
+    return _style((ch + empty).properties(height=f.programme.nunique() * 2 * STEP, width="container"), mode)
+
+
+def targets_chart(f: pd.DataFrame, mode: str):
+    base = alt.Chart(f).encode(
+        y=_ylab("segment:N", sort=f.segment.tolist(), limit=340),
+        tooltip=[alt.Tooltip("segment:N", title="Type d'entreprises"),
+                 alt.Tooltip("n:Q", title="Priorités en « priorité d'action »")])
+    bars = base.mark_bar(size=BAR, cornerRadiusEnd=4, color=TARGET[mode]).encode(
+        x=alt.X("n:Q", title="Nombre de priorités en quadrant « priorité d'action »",
+                axis=alt.Axis(tickMinStep=1, format="d", tickCount=6)))
+    lab = base.mark_text(align="left", dx=6).encode(x="n:Q", text="n:Q")
+    return _style((bars + lab).properties(height=alt.Step(STEP), width="container"), mode)
+
+
+# --- Onglet -----------------------------------------------------------------------------------------------------
+
+def _table(df: pd.DataFrame):
+    with st.expander("Voir les données en tableau"):
+        st.dataframe(df, hide_index=True, width="stretch")
+
+
+def _chart(chart):
+    st.altair_chart(chart, width="stretch", theme=None)
+
+
+def render(fc: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None):
+    from . import pages_forecast as pf
+    mode, shown = ui.mode(), pf.trends_shown(meta)
+    names = {p["priority_id"]: p["name_fr"] for p in (tax or {}).get("priorities", [])}
+    domains = {p["priority_id"]: p.get("domain_fr") for p in (tax or {}).get("priorities", [])}
+    version = f", version {meta['version']}" if meta.get("version") else ""
+    ui.html(f'<p class="es-note">Horizon {HORIZON}{version}. {pf.CAUSE}</p>')
+
+    # 1. Chiffres clés
+    st.subheader(TITLES[1], anchor=False)
+    k = key_counts(fc, shown)
+    if shown:
+        tiles = [("Priorités financées en hausse", k["hausse"],
+                  f"Dont {k['forte_hausse']} en forte hausse" if k["forte_hausse"] else None),
+                 ("Priorités financées stables", k["stable"], None),
+                 ("Priorités financées en baisse", k["baisse"],
+                  f"Dont {k['baisse_non_publiee']} sans appel de l'an prochain publié"),
+                 ("Nouvelles priorités programmées", k["nouvelles"], None)]
+    else:
+        tiles = [("Priorités financées", k["financees"], None),
+                 ("Nouvelles priorités programmées", k["nouvelles"], None)]
+    for col, (lab, v, sub) in zip(st.columns(len(tiles)), tiles):
+        col.metric(lab, ui.num(v))
+        if sub:
+            col.caption(sub)
+    st.caption("Des comptes de priorités, jamais une somme de montants. Priorités financées : aides sur les douze "
+               "derniers mois ; nouvelles priorités programmées : aucune aide encore, mais des appels déjà programmés."
+               + (f" {TREND_NOTE}" if shown else ""))
+    if not shown:
+        st.markdown(pf.HIDDEN_MSG_OOF if pf.oof_only_failure(meta) else pf.HIDDEN_MSG)
+
+    # 2. Fiabilité
+    st.subheader(TITLES[2], anchor=False)
+    cf = coverage_frame(meta)
+    if cf is None:
+        ui.waiting("Couverture non mesurée", "Cette version ne donne pas la part de l'année suivante déjà couverte "
+                                             "par des appels publiés.")
+    else:
+        _chart(coverage_chart(cf, mode))
+        cov = meta["couverture_annee_suivante"]
+        st.markdown(production_text(cov.get("production") or {}))
+        if cov.get("sous_tous_les_plis"):
+            st.markdown(f"**{BELOW_ALL_FOLDS}**")
+        for line in lost_fold_lines(cov) + missing_programmes_line(cov):
+            st.markdown(line)
+        st.caption("Chaque barre grise est un pli du test sur le passé : la part de l'année cible déjà couverte par "
+                   "des appels publiés au moment de la prévision. À droite, la corrélation de rang du candidat C "
+                   "(classement par appels connus) sur ce pli : sa performance suit cette part.")
+        _table(cf[["libelle", "part_txt", "corr_txt"]].rename(columns={
+            "libelle": "Année cible", "part_txt": "Part déjà couverte", "corr_txt": "Corrélation de rang de C"}))
+
+    # 3. Modèle face aux références
+    st.subheader(TITLES[3], anchor=False)
+    mf = model_vs_refs_frame(meta)
+    if mf is None:
+        ui.waiting("Fiabilité non mesurée", "Le test sur le passé n'a pas encore tourné.")
+    else:
+        _chart(model_vs_refs_chart(mf, mode))
+        y = measure_year(meta)
+        st.caption((f"Mesure sur {y}, avec l'information disponible au 31/12/{y - 1}. " if y else "")
+                   + "Prévisions naïves : stabilité (croissance nulle), prolongement de la dernière croissance, "
+                   "retour vers la moyenne.")
+        if pf.exploratory(meta):
+            st.markdown(f"Mention obligatoire : {pf.exploratory(meta)}.")
+        _table(mf.pivot(index="serie", columns="mesure", values="valeur_txt").reindex(
+            mf.drop_duplicates("serie").serie)[list(MEASURES.values())].reset_index().rename(
+            columns={"serie": "Prévision"}))
+
+    # 4. Tendances par domaine
+    st.subheader(TITLES[4] if shown else "Priorités financées par domaine", anchor=False)
+    tf = trends_by_domain(fc, domains, shown)
+    if tf.empty:
+        ui.waiting("Aucune priorité financée", "Aucune priorité n'a reçu d'aide sur les douze derniers mois.")
+    else:
+        _chart(trends_chart(tf, mode))
+        st.caption("Priorités déjà financées, par domaine de la taxonomie" + (
+            " et par tendance prévue. « Baisse (appels de l'an prochain non publiés) » : aucun appel de l'année "
+            f"suivante n'est encore publié pour cette priorité. {TREND_NOTE}" if shown else "."))
+        tab = (tf.pivot(index="domaine", columns="categorie", values="n").reindex(
+            columns=[c for c in TREND_CATS if c in set(tf.categorie)]).fillna(0).astype(int)
+            .reindex(tf.domaine.drop_duplicates()).reset_index() if shown else tf)
+        _table(tab.rename(columns={"domaine": "Domaine", "n": "Priorités financées"}))
+
+    # 5. Premières priorités financées
+    n = 15
+    top = top_priorities(fc, names, n=n, shown=shown)
+    st.subheader(f"Les {top.priorite.nunique()} {TOP_SHOWN if shown else TITLES[5]}", anchor=False)
+    if top.empty:
+        ui.waiting("Aucune priorité financée", "Aucune priorité n'a reçu d'aide sur les douze derniers mois.")
+    else:
+        _chart(top_chart(top, mode))
+        st.caption((f"{RANK_NOTE} {TREND_NOTE} Pour chaque priorité, aides des douze derniers mois et aides prévues "
+                    "par an, sans jamais les additionner entre priorités." if shown else
+                    "Classement par aides des douze derniers mois, sans montant prévu.")
+                   + " Montants : aides par an des appels qui déclinent la priorité."
+                   + (f" {pf.RANGE_NOTE} Le haut de fourchette figure dans l'info-bulle et le tableau." if shown else ""))
+        _table(top_table(top, shown))
+
+    # 6. Par programme
+    st.subheader(TITLES[6], anchor=False)
+    pfr = programme_frame(meta)
+    if pfr is None:
+        ui.waiting("Programmes non disponibles", "Cette version ne donne pas la couverture par programme.")
+    else:
+        _chart(programme_chart(pfr, mode))
+        st.caption("Aides signées sur les douze derniers mois et appels déjà publiés qui ouvrent dans les douze mois "
+                   "suivants, programme par programme. Un programme sans barre d'appels n'a encore publié aucun appel "
+                   "pour l'année suivante.")
+        _table(pfr.pivot(index="programme", columns="serie", values="montant_txt")
+               .reindex(pfr.programme.drop_duplicates())[pfr.serie.drop_duplicates().tolist()].reset_index()
+               .rename(columns={"programme": "Programme"}))
+
+    # 7. Types d'entreprises
+    st.subheader(TITLES[7], anchor=False)
+    gf = targets_by_type(opp)
+    if gf is None:
+        ui.waiting("Aucune priorité d'action", "Aucun type d'entreprises n'est en quadrant « priorité d'action ».")
+    else:
+        _chart(targets_chart(gf, mode))
+        st.caption("Nombre de priorités où ce type d'entreprises est en quadrant « priorité d'action » (perspective "
+                   "des aides et accessibilité au-dessus de la médiane), horizon " + HORIZON + ". Les pays sont dans "
+                   "l'onglet Détail.")
+        _table(gf[["segment", "n"]].rename(columns={"segment": "Type d'entreprises",
+                                                     "n": "Priorités en « priorité d'action »"}))

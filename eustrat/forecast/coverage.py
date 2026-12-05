@@ -13,6 +13,8 @@ MEDIUM_COPY = ("avec ce modèle, le classement 2028-2034 reprend celui de 2027-2
                "2028-2034 n'y entre pas")
 GROUP_NEW = "nouvelle priorité programmée"
 NOT_PUBLISHED = "baisse (appels de l'an prochain non publiés)"
+BELOW_ALL_FOLDS = ("La couverture actuelle est plus faible que dans tous les plis testés : les tendances ci-dessous "
+                   "reposent sur une information plus mince que celle du test et sont à lire comme fragiles.")
 
 
 def _num(x: float, dec: int) -> str:
@@ -74,6 +76,24 @@ def missing_programmes(cm: dict) -> list[str]:
     return out
 
 
+def lost_fold_lines(cm: dict) -> list[str]:
+    """Plis où C n'a pas battu le retour vers la moyenne (repris sous le graphe de fiabilité du tableau de bord)."""
+    lost = cm.get("plis_perdus_contre_retour_moyenne") or []
+    return [f"Au pli de la cible {r['cible']} (couverture {pct(r['part'])}), C n'a pas battu la prévision naïve "
+            f"« retour vers la moyenne » ({corr(r['spearman_C'])} contre {corr(r['spearman_retour_moyenne'])})."
+            for r in cm.get("plis") or [] if r["cible"] in lost]
+
+
+def missing_programmes_line(cm: dict) -> list[str]:
+    """Programmes financés sans aucun appel publié pour l'année suivante (zéro ou une ligne)."""
+    miss = missing_programmes(cm) if cm.get("production") else []
+    if not miss:
+        return []
+    return ["Programmes financés sur les douze derniers mois sans aucun appel publié pour l'année suivante : "
+            + ", ".join(miss) + ". Une priorité financée par ces programmes peut être classée en baisse faute "
+            "d'appels connus, sans qu'aucune baisse ne soit annoncée."]
+
+
 def coverage_lines(cm: dict) -> list[str]:
     """Avertissement en texte simple (page, export) : couverture actuelle face aux plis testés."""
     prod = cm["production"]
@@ -88,18 +108,8 @@ def coverage_lines(cm: dict) -> list[str]:
             f"{r['cible']}{' (mesure)' if r['usage'] == 'mesure' else ''} : {pct(r['part'])}, corrélation de rang "
             f"de C {corr(r['spearman_C'])}" for r in cm["plis"]) + ". La performance de C suit cette part.")
     if cm["sous_tous_les_plis"]:
-        lines.append("La couverture actuelle est plus faible que dans tous les plis testés : les tendances ci-dessous "
-                     "reposent sur une information plus mince que celle du test et sont à lire comme fragiles.")
-    for r in cm["plis"]:
-        if r["cible"] in cm["plis_perdus_contre_retour_moyenne"]:
-            lines.append(f"Au pli de la cible {r['cible']} (couverture {pct(r['part'])}), C n'a pas battu la "
-                         f"prévision naïve « retour vers la moyenne » ({corr(r['spearman_C'])} contre "
-                         f"{corr(r['spearman_retour_moyenne'])}).")
-    miss = missing_programmes(cm)
-    if miss:
-        lines.append("Programmes financés sur les douze derniers mois sans aucun appel publié pour l'année suivante : "
-                     + ", ".join(miss) + ". Une priorité financée par ces programmes peut être classée en baisse "
-                     "faute d'appels connus, sans qu'aucune baisse ne soit annoncée.")
+        lines.append(BELOW_ALL_FOLDS)
+    lines += lost_fold_lines(cm) + missing_programmes_line(cm)
     pp = prod.get("par_programme") or {}
     if pp:
         lines.append("Couverture par programme : " + " ; ".join(
