@@ -1,0 +1,108 @@
+"""Couverture de l'année suivante par des appels déjà publiés (correctif de la relecture finale de J6).
+
+Le candidat C (prog_suivante seule) classe les priorités par les appels connus de l'année suivante. Sa performance
+passée suit la part de l'année suivante déjà programmée à l'origine ; cette part est calculée ici en production
+(signals.next_year_coverage) et comparée à celle des plis testés (lue dans backtest.json, avec la corrélation de C
+par pli). Le texte de l'avertissement (page, export) est écrit ici ; la note le reprend avec des faits tracés.
+"""
+from __future__ import annotations
+
+PROG_NAMES = {"HORIZON": "Horizon Europe", "DIGITAL": "Europe numérique", "LIFE": "LIFE",
+              "INNOVFUND": "Fonds pour l'innovation", "EDF": "FED", "EDIP": "EDIP", "EDIRPA": "EDIRPA"}
+MEDIUM_COPY = ("avec ce modèle, le classement 2028-2034 reprend celui de 2027-2028 ; la proposition de budget "
+               "2028-2034 n'y entre pas")
+GROUP_NEW = "nouvelle priorité programmée"
+NOT_PUBLISHED = "baisse (appels de l'an prochain non publiés)"
+
+
+def _num(x: float, dec: int) -> str:
+    return f"{x:,.{dec}f}".replace(",", " ").replace(".", ",")
+
+
+def pct(x: float | None) -> str:
+    return "n.d." if x is None else f"{_num(100 * x, 0)} %"
+
+
+def eur(x: float) -> str:
+    return f"{_num(x / 1e9, 2)} Md€" if abs(x) >= 1e9 else f"{_num(x / 1e6, 1)} M€"
+
+
+def corr(x: float | None) -> str:
+    return "n.d." if x is None else _num(x, 2)
+
+
+def trend_label(tendance, published) -> str:
+    """Une « baisse » sans aucun appel publié pour l'année suivante est marquée comme telle."""
+    if tendance == "baisse" and published is not None and not bool(published):
+        return NOT_PUBLISHED
+    return tendance
+
+
+def coverage_meta(prod: dict, bt: dict) -> dict:
+    """Couverture de production et couvertures des plis testés (validation hors pli et mesure 2026)."""
+    rows = []
+    folds = [(pl.get("cible", int(o) + 1), "validation hors pli", pl) for o, pl in (bt.get("plis") or {}).items()]
+    folds.append((bt.get("mesure", 2026), "mesure", bt.get("mesure_2026") or {}))
+    for cible, usage, pl in folds:
+        c = pl.get("couverture_annee_suivante")
+        if not c:
+            continue
+        sp = lambda grp, k: ((pl.get(grp) or {}).get(k) or {}).get("spearman_croissance")
+        rows.append({"cible": int(cible), "usage": usage, "part": c.get("part"),
+                     "part_sur_aides_cible": c.get("part_sur_aides_cible"), "spearman_C": sp("modeles", "C"),
+                     "spearman_retour_moyenne": sp("references", "retour_moyenne")})
+    parts = [r["part"] for r in rows if r["part"] is not None]
+    lost = [r["cible"] for r in rows if r["spearman_C"] is not None and r["spearman_retour_moyenne"] is not None
+            and r["spearman_C"] <= r["spearman_retour_moyenne"]]
+    p = prod.get("part")
+    return {"production": prod, "plis": rows, "modele": bt.get("modele_retenu"),
+            "definition": "appels connus qui ouvrent dans les 12 mois suivant la date de l'information (budget "
+                          "pondéré, liens déclinés) / aides des 12 derniers mois ; part_sur_aides_cible : même "
+                          "numérateur / aides réalisées de l'année cible (définition de H-33, plis seulement)",
+            "sous_tous_les_plis": bool(p is not None and parts and p < min(parts)),
+            "plis_perdus_contre_retour_moyenne": lost}
+
+
+def missing_programmes(cm: dict) -> list[str]:
+    prod = cm["production"]
+    y = prod.get("annee_suivante")
+    out = []
+    for p in prod.get("programmes_sans_appels_publies", []):
+        adopted = (prod.get("par_programme") or {}).get(p, {}).get("programme_de_travail_adopte")
+        out.append(f"{PROG_NAMES.get(p, p)} (" + (f"programme de travail {y} adopté, appels non publiés" if adopted
+                                                  else f"aucun programme de travail {y} connu") + ")")
+    return out
+
+
+def coverage_lines(cm: dict) -> list[str]:
+    """Avertissement en texte simple (page, export) : couverture actuelle face aux plis testés."""
+    prod = cm["production"]
+    f = prod.get("fenetre") or {}
+    d = lambda s: "/".join(reversed(str(s).split("-")))
+    lines = [f"Part de l'année suivante déjà couverte par des appels publiés : {pct(prod.get('part'))} aujourd'hui "
+             f"({eur(prod.get('appels_connus_eur', 0))} d'appels connus qui ouvrent après le {d(f.get('apres'))} et "
+             f"jusqu'au {d(f.get('jusqu_au'))}, pour {eur(prod.get('aides_12_mois_eur', 0))} d'aides sur les douze "
+             "derniers mois)."]
+    if cm["plis"]:
+        lines.append("Dans le test sur le passé, la même part valait : " + " ; ".join(
+            f"{r['cible']}{' (mesure)' if r['usage'] == 'mesure' else ''} : {pct(r['part'])}, corrélation de rang "
+            f"de C {corr(r['spearman_C'])}" for r in cm["plis"]) + ". La performance de C suit cette part.")
+    if cm["sous_tous_les_plis"]:
+        lines.append("La couverture actuelle est plus faible que dans tous les plis testés : les tendances ci-dessous "
+                     "reposent sur une information plus mince que celle du test et sont à lire comme fragiles.")
+    for r in cm["plis"]:
+        if r["cible"] in cm["plis_perdus_contre_retour_moyenne"]:
+            lines.append(f"Au pli de la cible {r['cible']} (couverture {pct(r['part'])}), C n'a pas battu la "
+                         f"prévision naïve « retour vers la moyenne » ({corr(r['spearman_C'])} contre "
+                         f"{corr(r['spearman_retour_moyenne'])}).")
+    miss = missing_programmes(cm)
+    if miss:
+        lines.append("Programmes financés sur les douze derniers mois sans aucun appel publié pour l'année suivante : "
+                     + ", ".join(miss) + ". Une priorité financée par ces programmes peut être classée en baisse "
+                     "faute d'appels connus, sans qu'aucune baisse ne soit annoncée.")
+    pp = prod.get("par_programme") or {}
+    if pp:
+        lines.append("Couverture par programme : " + " ; ".join(
+            f"{PROG_NAMES.get(p, p)} : {pct(v.get('part'))}" for p, v in pp.items()
+            if v.get("aides_12_mois_eur", 0) > 0) + ".")
+    return lines

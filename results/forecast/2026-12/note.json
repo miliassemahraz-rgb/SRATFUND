@@ -2,7 +2,7 @@
  "titre": "Où iront les aides européennes : note de stratégie",
  "sous_titre": "Priorités de l'UE, aides futures et entreprises à cibler, 2027-2028 et 2028-2034",
  "date": "05/12/2026",
- "faits_ref": "Résultats : version 2026-12, information arrêtée au 05/12/2026. Exécution 20261205T175906Z-d9e1cd.",
+ "faits_ref": "Résultats : version 2026-12, information arrêtée au 05/12/2026. Exécution 20261205T200854Z-200947.",
  "mention": "Prévisions, pas certitudes. Chaque chiffre vient de la fiche de faits (annexe) et renvoie à sa table source. Un score n'établit pas de lien de cause à effet et sa fiabilité n'a pas été vérifiée par des humains. Le commentaire a été rédigé avec l'aide d'un modèle de langue, sans qu'il puisse écrire de chiffre lui-même. Aucune entreprise n'est nommée.",
  "blocs": [
   {
@@ -12,11 +12,11 @@
   {
    "type": "puces",
    "items": [
-    "Les aides prévues sur 2027-2028 s'élèvent à 2,37 Md€ par an. Elles étaient de 7,11 Md€ sur l'année écoulée : le volume global devrait donc nettement se resserrer.",
-    "Aucune priorité n'est attendue en forte hausse : 25 montent, 62 restent stables et 30 baissent.",
-    "La priorité la plus porteuse est P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage, avec 75,4 M€ (fourchette 0 € à 505,6 M€) prévus par an.",
-    "Testé sur 2026, le modèle classe bien les hausses, avec une corrélation de rang de 0,93 contre 0,00 pour une simple hypothèse de stabilité. Ses fourchettes restent toutefois très larges.",
-    "Sur nos priorités d'action, 90 appels sont déjà publiés pour 2027. C'est là que le travail commercial doit commencer."
+    "Le modèle retenu (C) classe bien les priorités : en 2026, sa corrélation de rang atteint 0,93, contre 0,10 pour la meilleure méthode simple de référence.",
+    "Pour 2027-2028, 36 priorités sont prévues en hausse, 18 stables et 18 en baisse ; 0 sont en forte hausse et 12 nouvelles priorités apparaissent.",
+    "Les priorités en tête portent sur les compétences, l'égalité et la démocratie : P76, P66, P78, P83 et P82.",
+    "La prévision repose cette année sur peu d'appels publiés : seulement 24 % de l'année suivante est couverte, moins que toutes les années testées.",
+    "Le moyen terme (2028-2034) reprend le classement du court terme : c'est un scénario non testé, à revoir dès la publication de nouveaux appels."
    ]
   },
   {
@@ -25,7 +25,11 @@
   },
   {
    "type": "p",
-   "texte": "Le modèle (C) prévoit la croissance des aides d'une année sur l'autre. Il a été choisi sur ses prévisions hors pli (cibles 2024, 2025) ; il n'apprend aucun paramètre (ni réglage ni réajustement) et prévoit avec la seule information de la fin de l'année précédente. Il a été mesuré sur 2026 avec l'information de fin 2025, sur les 75 priorités déjà financées en 2025. Il est comparé à trois prévisions naïves : stabilité, prolongement de la dernière croissance, retour vers la moyenne. Corrélation de rang de la croissance : 0,93 pour le modèle, contre 0,00, -0,10 et 0,10. Part des vingt plus fortes hausses retrouvées : 85 %, contre 27 %, 20 % et 35 %. Tendance exacte : 88 %, contre 27 %, 31 % et 29 %. Candidat B+ (appels programmés de l'année suivante, H-33) : corrélation 0,81, vingt plus fortes hausses 80 %, tendance exacte 59 %. Le modèle bat les trois références sur les trois mesures, sur 2026 et en moyenne de ses prévisions hors pli : ses tendances et montants sont présentés. Le montant réel reste sous le haut de fourchette pour 97 %. Le moyen terme n'a pas pu être testé."
+   "texte": "Lire avant d'utiliser : la part de l'année suivante déjà couverte par des appels publiés est de 24 % aujourd'hui (1,70 Md€ d'appels connus qui ouvrent après le 05/12/2026 et jusqu'au 05/12/2027, pour 7,11 Md€ d'aides sur les douze derniers mois). Dans le test sur le passé, la même part valait 76 % pour la cible 2022 (corrélation de rang de C : 0,86) ; 55 % pour la cible 2023 (corrélation de rang de C : 0,67) ; 92 % pour la cible 2024 (corrélation de rang de C : 0,92) ; 38 % pour la cible 2025 (corrélation de rang de C : 0,43) ; 61 % pour la cible 2026 (mesure) (corrélation de rang de C : 0,93). La performance de C suit cette part. La couverture actuelle est plus faible que dans tous les plis testés : les tendances de cette note reposent sur une information plus mince que celle du test et sont à lire comme fragiles. Au pli de la cible 2025 (couverture 38 %), C n'a pas battu la prévision naïve « retour vers la moyenne » (0,43 contre 0,57). Programmes financés sur les douze derniers mois sans aucun appel publié pour l'année suivante : Europe numérique (programme de travail 2027 adopté, appels non publiés), FED (aucun programme de travail 2027 connu), EDIP (aucun programme de travail 2027 connu), LIFE (programme de travail 2027 adopté, appels non publiés). Une priorité financée par ces programmes peut être classée en baisse faute d'appels connus, sans qu'aucune baisse ne soit annoncée ; elle est marquée « baisse (appels de l'an prochain non publiés) ». Couverture par programme : Europe numérique : 0 % ; FED : 0 % ; EDIP : 0 % ; Horizon Europe : 30 % ; LIFE : 0 %."
+  },
+  {
+   "type": "p",
+   "texte": "Le modèle (C) prévoit la croissance des aides d'une année sur l'autre. Il a été choisi sur ses prévisions hors pli (cibles 2024, 2025) ; il n'apprend aucun paramètre de classement (retrait et fourchette viennent des erreurs hors pli), sans réglage ni réajustement, et prévoit avec la seule information de la fin de l'année précédente. Il a été mesuré sur 2026 avec l'information de fin 2025, sur les 75 priorités déjà financées en 2025. Il est comparé à trois prévisions naïves : stabilité, prolongement de la dernière croissance, retour vers la moyenne. Corrélation de rang de la croissance : 0,93 pour le modèle, contre 0,00, -0,10 et 0,10. Part des vingt plus fortes hausses retrouvées : 85 %, contre 27 %, 20 % et 35 %. Tendance exacte : 88 %, contre 27 %, 31 % et 29 %. Candidat B+ (appels programmés de l'année suivante, H-33) : corrélation 0,81, vingt plus fortes hausses 80 %, tendance exacte 59 %. Le modèle bat les trois références sur les trois mesures, sur 2026 et en moyenne de ses prévisions hors pli : ses tendances et montants sont présentés. Le moyen terme n'a pas pu être testé."
   },
   {
    "type": "p",
@@ -70,15 +74,15 @@
   },
   {
    "type": "p",
-   "texte": "À court terme (2027-2028), l'UE ne fait pas de bascule. La plupart des priorités restent stables : 62. Les hausses (25) sont limitées par rapport aux baisses (30), et aucune n'est forte. En tête, on trouve P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage, puis P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics et P60 Sécurité sanitaire et Union européenne de la santé. Viennent ensuite P101 Régions ultrapériphériques, îles et communautés côtières et P42 Pêche et aquaculture compétitives et durables. Ce mélange de formation, d'industrie propre, de santé et de territoires maritimes montre des gains dispersés. Il n'y a pas de grand thème dominant."
+   "texte": "À court terme (2027-2028), le classement place en tête P76 Mobilité équitable de la main-d'œuvre et portabilité des compétences, puis P66 Compétences de base et éducation de qualité (Union des compétences) et P78 Union de l'égalité : lutte contre les discriminations et le racisme. Viennent ensuite P83 Participation citoyenne et société civile et P82 Résilience démocratique, désinformation et liberté des médias. Ces priorités sont toutes prévues en hausse. Le centre de gravité se situe donc du côté des compétences, de l'inclusion et de la vie démocratique, plutôt que de la technologie lourde. Pour le cabinet, cela signifie des projets de formation, d'égalité ou de participation citoyenne, souvent portés par des consortiums mixtes. Ces priorités pèsent encore peu en montants, mais elles progressent dans le classement."
   },
   {
    "type": "p",
-   "texte": "Plusieurs priorités devraient reculer : P93 Protection des enfants et des victimes de la criminalité, P13 Fabrication de technologies net zéro et P73 Socle européen des droits sociaux et emplois de qualité. Pour les dossiers en cours sur ces thèmes, nous devons nous attendre à des appels moins nombreux ou moins dotés. Il faut alors chercher des priorités voisines. Ce sont des prévisions : un score ne prouve pas qu'une politique va changer, et sa fiabilité n'a pas été vérifiée par des humains."
+   "texte": "Côté baisse, les priorités les plus exposées sont P48 Biotechnologie et biofabrication, P99 Migration légale et attraction des talents de pays tiers : appels de l'an prochain non publiés et P74 Lutte contre la pauvreté et la pauvreté des enfants : appels de l'an prochain non publiés. Attention : 12 des 18 priorités en baisse n'ont encore aucun appel publié pour l'an prochain. Leur baisse peut donc refléter un manque d'information plutôt qu'un vrai recul. Les programmes concernés sont les suivants : Europe numérique (programme de travail 2027 adopté, appels non publiés), FED (aucun programme de travail 2027 connu), EDIP (aucun programme de travail 2027 connu), LIFE (programme de travail 2027 adopté, appels non publiés). Pour Horizon Europe, la couverture reste partielle (Europe numérique : 0 % ; FED : 0 % ; EDIP : 0 % ; Horizon Europe : 30 % ; LIFE : 0 %). Il ne faut pas abandonner ces priorités, mais les suivre de près et réviser dès que les appels sortent."
   },
   {
    "type": "p",
-   "texte": "À moyen terme (2028-2034), le scénario reprend le même classement et les mêmes volumes que le court terme. Il n'apporte donc pas d'information nouvelle. Il prolonge la tendance actuelle et n'a pas été testé sur le passé. Il ne tient pas compte du prochain cadre budgétaire de l'UE, qui pourra redistribuer les cartes. Il faut le lire comme une hypothèse de travail, à revoir dès que les nouveaux programmes seront connus."
+   "texte": "À moyen terme (2028-2034), le modèle retenu reprend tel quel le classement de 2027-2028. Les mêmes priorités restent en tête, avec les mêmes tendances. Ce classement ne s'appuie pas sur la proposition de budget 2028-2034, qui n'entre pas dans le calcul. Il faut le lire comme un scénario de continuité, non testé sur le passé. Il sert à orienter les investissements commerciaux du cabinet, pas à prendre des engagements fermes. Une revue s'impose à chaque nouvelle vague d'appels publiés."
   },
   {
    "type": "table",
@@ -92,109 +96,109 @@
    ],
    "lignes": [
     [
-     "1. P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage",
-     "hausse",
-     "basse",
-     "75,4 M€",
-     "505,6 M€"
-    ],
-    [
-     "2. P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics",
-     "hausse",
-     "basse",
-     "8,5 M€",
-     "57,3 M€"
-    ],
-    [
-     "3. P60 Sécurité sanitaire et Union européenne de la santé",
-     "hausse",
-     "basse",
-     "7,3 M€",
-     "49,3 M€"
-    ],
-    [
-     "4. P101 Régions ultrapériphériques, îles et communautés côtières",
-     "hausse",
-     "basse",
-     "4,3 M€",
-     "28,9 M€"
-    ],
-    [
-     "5. P42 Pêche et aquaculture compétitives et durables",
-     "hausse",
-     "basse",
-     "3,9 M€",
-     "26,0 M€"
-    ],
-    [
-     "6. P70 Compétences et talents en IA et dans le numérique",
-     "hausse",
-     "basse",
-     "3,0 M€",
-     "20,1 M€"
-    ],
-    [
-     "7. P89 Lutte contre le trafic de drogue et la criminalité organisée",
-     "hausse",
-     "basse",
-     "2,5 M€",
-     "17,1 M€"
-    ],
-    [
-     "8. P09 Tourisme durable et compétitif",
-     "hausse",
-     "basse",
-     "2,4 M€",
-     "15,8 M€"
-    ],
-    [
-     "9. P41 Matériel de reproduction des végétaux et nouvelles techniques génomiques",
-     "hausse",
-     "basse",
-     "2,2 M€",
-     "14,8 M€"
-    ],
-    [
-     "10. P76 Mobilité équitable de la main-d'œuvre et portabilité des compétences",
+     "1. P76 Mobilité équitable de la main-d'œuvre et portabilité des compétences",
      "hausse",
      "haute",
      "489 105 €",
      "3,3 M€"
     ],
     [
-     "11. P66 Compétences de base et éducation de qualité (Union des compétences)",
+     "2. P66 Compétences de base et éducation de qualité (Union des compétences)",
      "hausse",
      "moyenne",
      "4,0 M€",
      "26,7 M€"
     ],
     [
-     "12. P80 Égalité des personnes LGBTIQ",
-     "hausse",
-     "basse",
-     "954 545 €",
-     "6,4 M€"
-    ],
-    [
-     "13. P77 Participation des jeunes et équité intergénérationnelle",
-     "hausse",
-     "basse",
-     "913 043 €",
-     "6,1 M€"
-    ],
-    [
-     "14. P78 Union de l'égalité : lutte contre les discriminations et le racisme",
+     "3. P78 Union de l'égalité : lutte contre les discriminations et le racisme",
      "hausse",
      "haute",
      "1,5 M€",
      "10,0 M€"
     ],
     [
-     "15. P92 Lutte contre les discours et crimes de haine",
+     "4. P83 Participation citoyenne et société civile",
+     "hausse",
+     "moyenne",
+     "13,1 M€",
+     "87,9 M€"
+    ],
+    [
+     "5. P82 Résilience démocratique, désinformation et liberté des médias",
      "hausse",
      "basse",
-     "408 333 €",
-     "2,7 M€"
+     "13,6 M€",
+     "91,1 M€"
+    ],
+    [
+     "6. P105 Nouveau Bauhaus européen",
+     "hausse",
+     "basse",
+     "46,9 M€",
+     "314,4 M€"
+    ],
+    [
+     "7. P79 Égalité entre les femmes et les hommes et fin des violences fondées sur le genre",
+     "hausse",
+     "moyenne",
+     "9,7 M€",
+     "65,0 M€"
+    ],
+    [
+     "8. P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2",
+     "hausse",
+     "basse",
+     "41,0 M€",
+     "274,8 M€"
+    ],
+    [
+     "9. P15 Objectif climatique 2040 et gestion du carbone",
+     "hausse",
+     "basse",
+     "56,2 M€",
+     "377,3 M€"
+    ],
+    [
+     "10. P35 Secteur agroalimentaire et élevage compétitifs et résilients",
+     "hausse",
+     "moyenne",
+     "14,2 M€",
+     "95,0 M€"
+    ],
+    [
+     "11. P36 Systèmes alimentaires durables et sains",
+     "hausse",
+     "basse",
+     "18,6 M€",
+     "124,6 M€"
+    ],
+    [
+     "12. P72 Culture et secteurs culturels et créatifs",
+     "hausse",
+     "haute",
+     "8,1 M€",
+     "54,2 M€"
+    ],
+    [
+     "13. P95 Frontières extérieures, Schengen et politique des visas",
+     "hausse",
+     "moyenne",
+     "7,7 M€",
+     "51,5 M€"
+    ],
+    [
+     "14. P47 Startups, scale-ups et réglementation favorable à l'innovation",
+     "hausse",
+     "haute",
+     "44,6 M€",
+     "299,2 M€"
+    ],
+    [
+     "15. P55 Cybersécurité et cyberrésilience fondée sur l'IA",
+     "hausse",
+     "moyenne",
+     "33,8 M€",
+     "227,1 M€"
     ]
    ],
    "source": "results/forecast/2026-12/forecast.parquet",
@@ -212,113 +216,177 @@
    ],
    "lignes": [
     [
-     "1. P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage",
-     "hausse",
-     "basse",
-     "75,4 M€",
-     "505,6 M€"
-    ],
-    [
-     "2. P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics",
-     "hausse",
-     "basse",
-     "8,5 M€",
-     "57,3 M€"
-    ],
-    [
-     "3. P60 Sécurité sanitaire et Union européenne de la santé",
-     "hausse",
-     "basse",
-     "7,3 M€",
-     "49,3 M€"
-    ],
-    [
-     "4. P101 Régions ultrapériphériques, îles et communautés côtières",
-     "hausse",
-     "basse",
-     "4,3 M€",
-     "28,9 M€"
-    ],
-    [
-     "5. P42 Pêche et aquaculture compétitives et durables",
-     "hausse",
-     "basse",
-     "3,9 M€",
-     "26,0 M€"
-    ],
-    [
-     "6. P70 Compétences et talents en IA et dans le numérique",
-     "hausse",
-     "basse",
-     "3,0 M€",
-     "20,1 M€"
-    ],
-    [
-     "7. P89 Lutte contre le trafic de drogue et la criminalité organisée",
-     "hausse",
-     "basse",
-     "2,5 M€",
-     "17,1 M€"
-    ],
-    [
-     "8. P09 Tourisme durable et compétitif",
-     "hausse",
-     "basse",
-     "2,4 M€",
-     "15,8 M€"
-    ],
-    [
-     "9. P41 Matériel de reproduction des végétaux et nouvelles techniques génomiques",
-     "hausse",
-     "basse",
-     "2,2 M€",
-     "14,8 M€"
-    ],
-    [
-     "10. P76 Mobilité équitable de la main-d'œuvre et portabilité des compétences",
+     "1. P76 Mobilité équitable de la main-d'œuvre et portabilité des compétences",
      "hausse",
      "haute",
      "489 105 €",
      "3,3 M€"
     ],
     [
-     "11. P66 Compétences de base et éducation de qualité (Union des compétences)",
+     "2. P66 Compétences de base et éducation de qualité (Union des compétences)",
      "hausse",
      "basse",
      "4,0 M€",
      "26,7 M€"
     ],
     [
-     "12. P80 Égalité des personnes LGBTIQ",
-     "hausse",
-     "basse",
-     "954 545 €",
-     "6,4 M€"
-    ],
-    [
-     "13. P77 Participation des jeunes et équité intergénérationnelle",
-     "hausse",
-     "basse",
-     "913 043 €",
-     "6,1 M€"
-    ],
-    [
-     "14. P78 Union de l'égalité : lutte contre les discriminations et le racisme",
+     "3. P78 Union de l'égalité : lutte contre les discriminations et le racisme",
      "hausse",
      "haute",
      "1,5 M€",
      "10,0 M€"
     ],
     [
-     "15. P92 Lutte contre les discours et crimes de haine",
+     "4. P83 Participation citoyenne et société civile",
+     "hausse",
+     "moyenne",
+     "13,1 M€",
+     "87,9 M€"
+    ],
+    [
+     "5. P82 Résilience démocratique, désinformation et liberté des médias",
      "hausse",
      "basse",
-     "408 333 €",
-     "2,7 M€"
+     "13,6 M€",
+     "91,1 M€"
+    ],
+    [
+     "6. P105 Nouveau Bauhaus européen",
+     "hausse",
+     "basse",
+     "46,9 M€",
+     "314,4 M€"
+    ],
+    [
+     "7. P79 Égalité entre les femmes et les hommes et fin des violences fondées sur le genre",
+     "hausse",
+     "moyenne",
+     "9,7 M€",
+     "65,0 M€"
+    ],
+    [
+     "8. P27 Réseaux énergétiques, stockage et infrastructures hydrogène/CO2",
+     "hausse",
+     "basse",
+     "41,0 M€",
+     "274,8 M€"
+    ],
+    [
+     "9. P15 Objectif climatique 2040 et gestion du carbone",
+     "hausse",
+     "basse",
+     "56,2 M€",
+     "377,3 M€"
+    ],
+    [
+     "10. P35 Secteur agroalimentaire et élevage compétitifs et résilients",
+     "hausse",
+     "moyenne",
+     "14,2 M€",
+     "95,0 M€"
+    ],
+    [
+     "11. P36 Systèmes alimentaires durables et sains",
+     "hausse",
+     "basse",
+     "18,6 M€",
+     "124,6 M€"
+    ],
+    [
+     "12. P72 Culture et secteurs culturels et créatifs",
+     "hausse",
+     "haute",
+     "8,1 M€",
+     "54,2 M€"
+    ],
+    [
+     "13. P95 Frontières extérieures, Schengen et politique des visas",
+     "hausse",
+     "moyenne",
+     "7,7 M€",
+     "51,5 M€"
+    ],
+    [
+     "14. P47 Startups, scale-ups et réglementation favorable à l'innovation",
+     "hausse",
+     "haute",
+     "44,6 M€",
+     "299,2 M€"
+    ],
+    [
+     "15. P55 Cybersécurité et cyberrésilience fondée sur l'IA",
+     "hausse",
+     "moyenne",
+     "33,8 M€",
+     "227,1 M€"
     ]
    ],
    "source": "results/forecast/2026-12/forecast.parquet",
    "petit": true
+  },
+  {
+   "type": "table",
+   "titre": "Nouvelles priorités programmées, 2027-2028 (sans aide sur les douze derniers mois, sans tendance)",
+   "colonnes": [
+    "Priorité",
+    "Appels programmés par an"
+   ],
+   "lignes": [
+    [
+     "P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage",
+     "75,4 M€"
+    ],
+    [
+     "P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics",
+     "8,5 M€"
+    ],
+    [
+     "P60 Sécurité sanitaire et Union européenne de la santé",
+     "7,3 M€"
+    ],
+    [
+     "P101 Régions ultrapériphériques, îles et communautés côtières",
+     "4,3 M€"
+    ],
+    [
+     "P42 Pêche et aquaculture compétitives et durables",
+     "3,9 M€"
+    ],
+    [
+     "P70 Compétences et talents en IA et dans le numérique",
+     "3,0 M€"
+    ],
+    [
+     "P89 Lutte contre le trafic de drogue et la criminalité organisée",
+     "2,5 M€"
+    ],
+    [
+     "P09 Tourisme durable et compétitif",
+     "2,4 M€"
+    ],
+    [
+     "P41 Matériel de reproduction des végétaux et nouvelles techniques génomiques",
+     "2,2 M€"
+    ],
+    [
+     "P80 Égalité des personnes LGBTIQ",
+     "954 545 €"
+    ],
+    [
+     "P77 Participation des jeunes et équité intergénérationnelle",
+     "913 043 €"
+    ],
+    [
+     "P92 Lutte contre les discours et crimes de haine",
+     "408 333 €"
+    ]
+   ],
+   "source": "results/forecast/2026-12/forecast.parquet",
+   "petit": true
+  },
+  {
+   "type": "p",
+   "texte": "Moyen terme : avec ce modèle, le classement 2028-2034 reprend celui de 2027-2028 ; la proposition de budget 2028-2034 n'y entre pas."
   },
   {
    "type": "h1",
@@ -326,11 +394,11 @@
   },
   {
    "type": "p",
-   "texte": "Les aides devraient monter surtout sur P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage, avec 75,4 M€ (fourchette 0 € à 505,6 M€) par an. Les montants sont plus modestes pour P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics (8,5 M€ (fourchette 0 € à 57,3 M€)) et pour P60 Sécurité sanitaire et Union européenne de la santé (7,3 M€ (fourchette 0 € à 49,3 M€)). Ils baissent encore pour P101 Régions ultrapériphériques, îles et communautés côtières (4,3 M€ (fourchette 0 € à 28,9 M€)) et pour P42 Pêche et aquaculture compétitives et durables (3,9 M€ (fourchette 0 € à 26,0 M€)). Toutes les fourchettes partent de zéro. Un montant précis ne peut donc pas être promis à un client. En revanche, le sens de la tendance est utile pour choisir où investir du temps."
+   "texte": "Les aides devraient monter sur les priorités sociales et démocratiques. Les montants prévus par an restent modestes et très incertains : 13,1 M€ (fourchette 0 € à 87,9 M€) pour P83, 13,6 M€ (fourchette 0 € à 91,1 M€) pour P82, 4,0 M€ (fourchette 0 € à 26,7 M€) pour P66 et 489 105 € (fourchette 0 € à 3,3 M€) pour P76. Toutes les fourchettes partent de zéro. Le montant exact n'est donc pas fiable ; seul l'ordre des priorités l'est. Les baisses concernent surtout la biotechnologie (P48), la migration légale (P99) et la lutte contre la pauvreté (P74). Pour ces deux dernières, aucun appel n'est encore publié."
   },
   {
    "type": "p",
-   "texte": "Sur la fiabilité, le test sur 2026 est encourageant. Le modèle a retrouvé 85 % des plus fortes hausses réelles. La simple stabilité en retrouvait 27 %. Il a aussi donné la bonne tendance dans 88 % des cas, et 97 % des montants réels sont restés sous le haut de la fourchette. Ce test porte sur une seule année et sur 75 priorités. Il établit une bonne capacité de classement, pas un lien de cause à effet. Le moyen terme, lui, n'a pas été testé."
+   "texte": "Sur 2026, le modèle retenu a bien fonctionné. Corrélation de rang : 0,93, contre 0,00 pour l'hypothèse de stabilité et -0,10 pour le prolongement de la dernière croissance. Il retrouve 85 % des plus fortes hausses réelles et 88 % des tendances exactes. Mais ce résultat varie selon les années : en 2025, avec 38 % de couverture par des appels connus, la corrélation tombait à 0,43. Or la couverture actuelle n'est que de 24 %. Un score n'établit pas de lien de cause à effet. Sa fiabilité n'a pas non plus été vérifiée par des humains."
   },
   {
    "type": "h1",
@@ -343,8 +411,8 @@
   {
    "type": "puces",
    "items": [
-    "2027-2028 : Viser d'abord P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage, où les PME captent déjà 77 % des aides. Viser ensuite P60 Sécurité sanitaire et Union européenne de la santé, où leur part atteint 62 %. Ces priorités sont en hausse et les PME y sont bien placées. Sur P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics, leur part n'est que de 8 % : il vaut mieux y entrer en partenariat. Préparer dès maintenant des dossiers types et une veille sur les appels publiés pour 2027.",
-    "2028-2034 (scénario) : Dans le scénario 2028-2034, les mêmes priorités restent en tête : P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage et P60 Sécurité sanitaire et Union européenne de la santé. Le scénario n'a pas été testé. Il faut donc construire des références solides sur ces thèmes sans engager trop de ressources. Préparer des partenariats durables avec des établissements de formation et des acteurs de santé. Revoir le choix dès la publication des futurs programmes de l'UE."
+    "2027-2028 : Viser P66, P78 et P83, toutes prévues en hausse. Les PME y sont déjà bien placées : elles captent 97 % des aides de P78 et 71 % de celles de P83. À préparer : des projets de formation et d'inclusion prêts à déposer, des partenaires identifiés, et une veille sur les 92 appels déjà publiés sur les priorités d'action.",
+    "2028-2034 (scénario) : Scénario non testé : le classement reste le même, donc mêmes cibles, P66, P78 et P83. L'enjeu est de s'installer dans la durée. Il faut accumuler des références de projets réussis, stabiliser des consortiums et pouvoir déposer à chaque vague d'appels. Revoir la cible dès que de nouveaux appels sont publiés, notamment sur les programmes encore muets."
    ]
   },
   {
@@ -354,8 +422,8 @@
   {
    "type": "puces",
    "items": [
-    "2027-2028 : Concentrer l'effort sur P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics, où les grandes entreprises et ETI captent 92 % des aides. Compléter avec P101 Régions ultrapériphériques, îles et communautés côtières (64 %) et P42 Pêche et aquaculture compétitives et durables (35 %). Ces priorités sont en hausse. Préparer des consortiums capables de répondre vite, et réorienter les projets liés à P13 Fabrication de technologies net zéro, attendue en baisse.",
-    "2028-2034 (scénario) : Le scénario 2028-2034 reconduit P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics en tête. Ce n'est qu'une prolongation non testée. Elle justifie de garder une capacité de montage de projets industriels, sans tout miser dessus. Préparer un portefeuille de projets assez souple pour basculer vers d'autres priorités si le prochain cadre budgétaire change les équilibres."
+    "2027-2028 : Viser P83, P105 et P27. Sur P27, les grandes entreprises et ETI captent 94 % des aides, et 48 % sur P105. Ce sont des terrains où elles ont déjà leur place. À préparer : des projets d'infrastructures énergétiques mûrs, des études de faisabilité à jour et des partenaires de consortium confirmés.",
+    "2028-2034 (scénario) : Scénario non testé : mêmes cibles, P83, P105 et P27. Les projets d'infrastructures sont longs ; il faut donc constituer dès maintenant un portefeuille de projets sur plusieurs années. Les clients exposés à la biotechnologie (P48), prévue en baisse, doivent préparer une diversification, sans abandonner tant que les appels manquent."
    ]
   },
   {
@@ -365,8 +433,8 @@
   {
    "type": "puces",
    "items": [
-    "2027-2028 : Les entreprises des États membres entrés récemment pèsent peu sur les priorités en hausse : 5 % sur P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage, 12 % sur P42 Pêche et aquaculture compétitives et durables. La marge de progression est réelle, mais l'entrée sera difficile. Viser ces priorités en rejoignant des consortiums déjà rodés. Préparer des contacts avec des partenaires expérimentés et des dossiers de capacité.",
-    "2028-2034 (scénario) : Dans le scénario 2028-2034, les priorités utiles restent P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage, P101 Régions ultrapériphériques, îles et communautés côtières et P42 Pêche et aquaculture compétitives et durables. Ce scénario n'a pas été testé. L'objectif réaliste est de passer de partenaire à coordinateur. Préparer des références accumulées sur les premiers projets, et suivre de près la place réservée à ces pays dans le prochain cadre budgétaire."
+    "2027-2028 : Pour les entreprises des pays entrés dans l'UE depuis 2004, viser P76, P83 et P82. Leur part actuelle reste faible : 9 % sur P76, 12 % sur P83, 15 % sur P82. La marge de progression est réelle, mais la concurrence est installée. À préparer : des entrées comme partenaires dans des consortiums existants.",
+    "2028-2034 (scénario) : Scénario non testé : mêmes cibles, P76, P83 et P82. L'objectif est de passer du rôle de partenaire à celui de coordinateur. Pour cela, il faut renforcer la gestion de projet, documenter les résultats obtenus et tisser des alliances durables avec des porteurs d'autres pays. Réviser la cible à chaque publication d'appels."
    ]
   },
   {
@@ -376,8 +444,8 @@
   {
    "type": "puces",
    "items": [
-    "2027-2028 : Pour une première candidature, viser P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics, où les nouveaux entrants obtiennent déjà 57 % des aides. Compléter avec P42 Pêche et aquaculture compétitives et durables (48 %) et P70 Compétences et talents en IA et dans le numérique (27 %). Ces thèmes sont ouverts aux nouveaux venus. Préparer l'enregistrement sur le portail, un dossier administratif propre et une première candidature sur un appel déjà publié.",
-    "2028-2034 (scénario) : Le scénario 2028-2034 garde P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics et P70 Compétences et talents en IA et dans le numérique parmi les portes d'entrée. Il n'a pas été testé. L'enjeu est de transformer un premier financement en historique crédible. Préparer le suivi rigoureux des projets obtenus et une montée progressive vers des appels plus importants, en revoyant la cible avec les futurs programmes."
+    "2027-2028 : Viser P83, P105 et P27. Les nouveaux entrants y sont bien présents : 58 % des aides de P105 et 46 % de celles de P27. Ces priorités sont donc ouvertes aux nouveaux venus. À préparer : l'inscription sur le portail, la vérification de l'éligibilité et un dossier initial de taille modeste, en partenariat.",
+    "2028-2034 (scénario) : Scénario non testé : mêmes cibles, P83, P105 et P27. Après un dossier initial, l'enjeu est de capitaliser : garder les partenaires, réutiliser les contenus et viser des projets plus ambitieux. Suivre les nouvelles priorités qui apparaissent, car elles offrent souvent un terrain moins encombré."
    ]
   },
   {
@@ -414,93 +482,23 @@
    "lignes": [
     [
      "Appels déjà publiés sur les priorités d'action, tous segments (années : voir prog_annees)",
-     "90",
+     "92",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
-     "Aides des 12 derniers mois, toutes priorités",
-     "7,11 Md€",
-     "results/forecast/2026-12/signals.parquet"
-    ],
-    [
-     "Aides prévues par an, toutes priorités (2027-2028)",
-     "2,37 Md€",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
      "Priorité en baisse n° 1 (2027-2028)",
-     "P93 Protection des enfants et des victimes de la criminalité",
+     "P48 Biotechnologie et biofabrication",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
      "Priorité en baisse n° 2 (2027-2028)",
-     "P13 Fabrication de technologies net zéro",
+     "P99 Migration légale et attraction des talents de pays tiers : appels de l'an prochain non publiés",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
      "Priorité en baisse n° 3 (2027-2028)",
-     "P73 Socle européen des droits sociaux et emplois de qualité",
+     "P74 Lutte contre la pauvreté et la pauvreté des enfants : appels de l'an prochain non publiés",
      "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorité d'action n° 1 pour les grandes entreprises et ETI (non PME) (2027-2028)",
-     "P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Part du segment dans les aides de cette priorité",
-     "92 %",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorité d'action n° 2 pour les grandes entreprises et ETI (non PME) (2027-2028)",
-     "P101 Régions ultrapériphériques, îles et communautés côtières",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Part du segment dans les aides de cette priorité",
-     "64 %",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorité d'action n° 3 pour les grandes entreprises et ETI (non PME) (2027-2028)",
-     "P42 Pêche et aquaculture compétitives et durables",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Part du segment dans les aides de cette priorité",
-     "35 %",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorités en baisse (2027-2028)",
-     "30",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorités en hausse (2027-2028)",
-     "25",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorités en stable (2027-2028)",
-     "62",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Priorité d'action n° 1 pour les nouveaux entrants (2027-2028)",
-     "P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Part du segment dans les aides de cette priorité",
-     "57 %",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorité d'action n° 2 pour les nouveaux entrants (2027-2028)",
-     "P42 Pêche et aquaculture compétitives et durables",
-     "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Part du segment dans les aides de cette priorité",
@@ -508,114 +506,224 @@
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
-     "Priorité d'action n° 3 pour les nouveaux entrants (2027-2028)",
-     "P70 Compétences et talents en IA et dans le numérique",
+     "Part du segment dans les aides de cette priorité",
+     "94 %",
+     "results/forecast/2026-12/opportunities.parquet"
+    ],
+    [
+     "Priorités en baisse (2027-2028)",
+     "18",
+     "results/forecast/2026-12/forecast.parquet"
+    ],
+    [
+     "Priorités en baisse sans aucun appel de l'année suivante publié (2027-2028)",
+     "12",
+     "results/forecast/2026-12/forecast.parquet"
+    ],
+    [
+     "Priorités en forte hausse (2027-2028)",
+     "0",
+     "results/forecast/2026-12/forecast.parquet"
+    ],
+    [
+     "Priorités en hausse (2027-2028)",
+     "36",
+     "results/forecast/2026-12/forecast.parquet"
+    ],
+    [
+     "Nouvelles priorités programmées : sans aide sur les douze derniers mois, avec des appels programmés (2027-2028)",
+     "12",
+     "results/forecast/2026-12/forecast.parquet"
+    ],
+    [
+     "Priorités en stable (2027-2028)",
+     "18",
+     "results/forecast/2026-12/forecast.parquet"
+    ],
+    [
+     "Part du segment dans les aides de cette priorité",
+     "58 %",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Part du segment dans les aides de cette priorité",
-     "27 %",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorité d'action n° 1 pour les PME (2027-2028)",
-     "P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage",
+     "46 %",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Part du segment dans les aides de cette priorité",
-     "77 %",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorité d'action n° 2 pour les PME (2027-2028)",
-     "P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics",
+     "97 %",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Part du segment dans les aides de cette priorité",
-     "8 %",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorité d'action n° 3 pour les PME (2027-2028)",
-     "P60 Sécurité sanitaire et Union européenne de la santé",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Part du segment dans les aides de cette priorité",
-     "62 %",
+     "71 %",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Priorité au rang 1 (2027-2028)",
-     "P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage",
+     "P76 Mobilité équitable de la main-d'œuvre et portabilité des compétences",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
      "Aides prévues par an, priorité au rang 1 (2027-2028)",
-     "75,4 M€ (fourchette 0 € à 505,6 M€)",
+     "489 105 € (fourchette 0 € à 3,3 M€)",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
      "Priorité au rang 2 (2027-2028)",
-     "P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics",
+     "P66 Compétences de base et éducation de qualité (Union des compétences)",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
      "Aides prévues par an, priorité au rang 2 (2027-2028)",
-     "8,5 M€ (fourchette 0 € à 57,3 M€)",
+     "4,0 M€ (fourchette 0 € à 26,7 M€)",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
      "Priorité au rang 3 (2027-2028)",
-     "P60 Sécurité sanitaire et Union européenne de la santé",
-     "results/forecast/2026-12/forecast.parquet"
-    ],
-    [
-     "Aides prévues par an, priorité au rang 3 (2027-2028)",
-     "7,3 M€ (fourchette 0 € à 49,3 M€)",
+     "P78 Union de l'égalité : lutte contre les discriminations et le racisme",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
      "Priorité au rang 4 (2027-2028)",
-     "P101 Régions ultrapériphériques, îles et communautés côtières",
+     "P83 Participation citoyenne et société civile",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
      "Aides prévues par an, priorité au rang 4 (2027-2028)",
-     "4,3 M€ (fourchette 0 € à 28,9 M€)",
+     "13,1 M€ (fourchette 0 € à 87,9 M€)",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
      "Priorité au rang 5 (2027-2028)",
-     "P42 Pêche et aquaculture compétitives et durables",
+     "P82 Résilience démocratique, désinformation et liberté des médias",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
      "Aides prévues par an, priorité au rang 5 (2027-2028)",
-     "3,9 M€ (fourchette 0 € à 26,0 M€)",
+     "13,6 M€ (fourchette 0 € à 91,1 M€)",
      "results/forecast/2026-12/forecast.parquet"
     ],
     [
-     "Priorité d'action n° 1 pour les entreprises de l'UE-13 (2027-2028)",
-     "P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
      "Part du segment dans les aides de cette priorité",
-     "5 %",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorité d'action n° 3 pour les entreprises de l'UE-13 (2027-2028)",
-     "P42 Pêche et aquaculture compétitives et durables",
+     "9 %",
      "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Part du segment dans les aides de cette priorité",
      "12 %",
      "results/forecast/2026-12/opportunities.parquet"
+    ],
+    [
+     "Part du segment dans les aides de cette priorité",
+     "15 %",
+     "results/forecast/2026-12/opportunities.parquet"
+    ],
+    [
+     "Aides des douze derniers mois (dénominateur de la couverture)",
+     "7,11 Md€",
+     "results/forecast/2026-12/meta.json"
+    ],
+    [
+     "Appels connus qui ouvrent dans les douze mois suivant la date de l'information",
+     "1,70 Md€",
+     "results/forecast/2026-12/meta.json"
+    ],
+    [
+     "Début (exclu) de la fenêtre des appels connus",
+     "05/12/2026",
+     "results/forecast/2026-12/meta.json"
+    ],
+    [
+     "Fin de la fenêtre des appels connus",
+     "05/12/2027",
+     "results/forecast/2026-12/meta.json"
+    ],
+    [
+     "Programmes financés sur les douze derniers mois sans aucun appel publié pour l'année suivante",
+     "Europe numérique (programme de travail 2027 adopté, appels non publiés), FED (aucun programme de travail 2027 connu), ED",
+     "results/forecast/2026-12/meta.json"
+    ],
+    [
+     "Couverture de l'année suivante par programme",
+     "Europe numérique : 0 % ; FED : 0 % ; EDIP : 0 % ; Horizon Europe : 30 % ; LIFE : 0 %",
+     "results/forecast/2026-12/meta.json"
+    ],
+    [
+     "Part de l'année suivante déjà couverte par des appels publiés (appels connus de la fenêtre / aides des douze derniers mois)",
+     "24 %",
+     "results/forecast/2026-12/meta.json"
+    ],
+    [
+     "Corrélation de rang de C, cible 2022",
+     "0,86",
+     "results/forecast/backtest.json"
+    ],
+    [
+     "Part de l'année 2022 couverte par des appels connus à l'origine (même calcul)",
+     "76 %",
+     "results/forecast/backtest.json"
+    ],
+    [
+     "Corrélation de rang de C, cible 2023",
+     "0,67",
+     "results/forecast/backtest.json"
+    ],
+    [
+     "Part de l'année 2023 couverte par des appels connus à l'origine (même calcul)",
+     "55 %",
+     "results/forecast/backtest.json"
+    ],
+    [
+     "Corrélation de rang du retour vers la moyenne, cible 2023",
+     "0,36",
+     "results/forecast/backtest.json"
+    ],
+    [
+     "Corrélation de rang de C, cible 2024",
+     "0,92",
+     "results/forecast/backtest.json"
+    ],
+    [
+     "Part de l'année 2024 couverte par des appels connus à l'origine (même calcul)",
+     "92 %",
+     "results/forecast/backtest.json"
+    ],
+    [
+     "Corrélation de rang du retour vers la moyenne, cible 2024",
+     "0,20",
+     "results/forecast/backtest.json"
+    ],
+    [
+     "Corrélation de rang de C, cible 2025",
+     "0,43",
+     "results/forecast/backtest.json"
+    ],
+    [
+     "Part de l'année 2025 couverte par des appels connus à l'origine (même calcul)",
+     "38 %",
+     "results/forecast/backtest.json"
+    ],
+    [
+     "Corrélation de rang du retour vers la moyenne, cible 2025",
+     "0,57",
+     "results/forecast/backtest.json"
+    ],
+    [
+     "Corrélation de rang de C, cible 2026",
+     "0,93",
+     "results/forecast/backtest.json"
+    ],
+    [
+     "Part de l'année 2026 couverte par des appels connus à l'origine (même calcul)",
+     "61 %",
+     "results/forecast/backtest.json"
+    ],
+    [
+     "Corrélation de rang du retour vers la moyenne, cible 2026",
+     "0,10",
+     "results/forecast/backtest.json"
     ],
     [
      "Enveloppe proposée 2028-2034 : Fund (European Fund for economic, social and territorial cohesion, agriculture and rural, fisheries and maritime, prosperity and security)",
@@ -723,13 +831,13 @@
      "results/forecast/backtest.json"
     ],
     [
-     "Priorités déjà financées en 2025 (base des mesures de croissance 2026)",
-     "75",
+     "Corrélation de rang de la croissance, 2026 : référence prolongement de la dernière croissance",
+     "-0,10",
      "results/forecast/backtest.json"
     ],
     [
-     "Part des montants réels sous le haut de fourchette (2026)",
-     "97 %",
+     "Corrélation de rang de la croissance, 2026 : référence retour vers la moyenne",
+     "0,10",
      "results/forecast/backtest.json"
     ],
     [
@@ -738,49 +846,9 @@
      "results/forecast/backtest.json"
     ],
     [
-     "Part des 20 plus fortes hausses prévues parmi les 20 réelles, 2026 : référence stabilité (croissance nulle)",
-     "27 %",
+     "Modèle retenu après le test sur le passé",
+     "C",
      "results/forecast/backtest.json"
-    ],
-    [
-     "Priorité d'action n° 1 pour les grandes entreprises et ETI (non PME) (2028-2034)",
-     "P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorité d'action n° 1 pour les nouveaux entrants (2028-2034)",
-     "P12 Marchés pilotes pour les produits propres et préférence européenne dans les marchés publics",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorité d'action n° 3 pour les nouveaux entrants (2028-2034)",
-     "P70 Compétences et talents en IA et dans le numérique",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorité d'action n° 1 pour les PME (2028-2034)",
-     "P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorité d'action n° 3 pour les PME (2028-2034)",
-     "P60 Sécurité sanitaire et Union européenne de la santé",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorité d'action n° 1 pour les entreprises de l'UE-13 (2028-2034)",
-     "P68 Enseignement supérieur, diplôme européen et mobilité à des fins d'apprentissage",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorité d'action n° 2 pour les entreprises de l'UE-13 (2028-2034)",
-     "P101 Régions ultrapériphériques, îles et communautés côtières",
-     "results/forecast/2026-12/opportunities.parquet"
-    ],
-    [
-     "Priorité d'action n° 3 pour les entreprises de l'UE-13 (2028-2034)",
-     "P42 Pêche et aquaculture compétitives et durables",
-     "results/forecast/2026-12/opportunities.parquet"
     ],
     [
      "Années d'ouverture des appels programmés connus",

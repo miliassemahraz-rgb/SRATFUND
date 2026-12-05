@@ -108,6 +108,20 @@ def display_flag(rule: dict, model: dict, refs: dict) -> tuple[bool, dict]:
     return ok, detail
 
 
+def _coverage(asof: str) -> dict:
+    from .signals import next_year_coverage
+    return next_year_coverage(asof)
+
+
+def _fold_coverage(f: dict) -> dict:
+    """Part de l'année suivante couverte par des appels connus à l'origine (même calcul qu'en production : aides des
+    12 derniers mois au dénominateur), plus la même part rapportée aux aides réalisées de o+1 (définition de H-33).
+    Lit la cible : à n'appeler qu'après _with_outcome."""
+    c = _coverage(f"{f['o']}-12-31")
+    y = float(f["y"].sum())
+    return {**c, "aides_cible_eur": y, "part_sur_aides_cible": c["appels_connus_eur"] / y if y > 0 else None}
+
+
 def _origin(o: int, dom: pd.Series) -> dict:
     """Ce qui est connu au 31/12/o : signaux, aides de o, croissance passée (o−1 → o, None si o−1 sans données)."""
     sig = _sig(f"{o}-12-31")
@@ -186,7 +200,8 @@ def run_backtest(run) -> dict:
         entry = {"cible": f["o"] + 1, "n_base": int(len(f["g"])),
                  "croissance_passee_disponible": f["pg"] is not None, "modeles": {}, "appris_sur": {},
                  "references": {k: growth_metrics(p, f["g"])
-                                for k, p in M.baselines(f["o"], f["g"].index).items()}}
+                                for k, p in M.baselines(f["o"], f["g"].index).items()},
+                 "couverture_annee_suivante": _fold_coverage(f)}
         preds[f["o"]] = _preds(f, _fit(prior, dom) if prior else None)
         entry["modeles"] = {k: growth_metrics(p, f["g"]) for k, p in preds[f["o"]].items()}
         for k in preds[f["o"]]:
@@ -252,7 +267,8 @@ def run_backtest(run) -> dict:
                 "sous_haut_fourchette", 0.0)
     r26 = {k: growth_metrics(p, f["g"]) for k, p in M.baselines(FINAL_ORIGIN, f["g"].index).items()}
     ok, detail = final_flag(rule, m26[retained], r26, means[retained], ref_common)
-    res.update({"mesure_2026": {"modeles": m26, "references": r26}, "regle_verdict": detail,
+    res.update({"mesure_2026": {"modeles": m26, "references": r26, "couverture_annee_suivante": _fold_coverage(f)},
+                "regle_verdict": detail,
                 "tendances_affichees": ok, "n_priorites": int(len(final["sig"])),
                 "priorites_financees_2025": int(len(f["g"])),
                 "date": datetime.now(timezone.utc).isoformat(timespec="seconds")})

@@ -16,7 +16,8 @@ from ..config import RESULTS
 from . import models as M
 from .models import FAMILIES, FEATURES, FEATURES_B_GROWTH, FEATURES_BPLUS, growth_ref, predict_budget
 from .programme import PROG_DIR
-from .signals import normalise, raw_sources, signals
+from .coverage import GROUP_NEW, MEDIUM_COPY, coverage_meta
+from .signals import next_year_coverage, normalise, raw_sources, signals
 
 UP = {"forte hausse": 1, "hausse": 1, "stable": 0, "baisse": -1}
 HIDDEN = "non affichée"
@@ -42,62 +43,78 @@ def _contributions(norm_row: pd.Series, weights: dict, fams: dict, sources: dict
     return json.dumps(sorted(c, key=lambda x: -x["contribution"])[:3], ensure_ascii=False)
 
 
+GROUPS = ("financée", GROUP_NEW, "sans aide ni appel programmé")
+
+
 def assemble(raw: pd.DataFrame, norm: pd.DataFrame, score: pd.Series, ref: pd.Series, band: tuple,
              weights: dict, horizon: str, modele: str, teste: bool, shrink: float = 1.0,
              shown: bool = True) -> pd.DataFrame:
     """raw : signaux bruts (index priority_id, avec `sources`) ; norm : signaux normalisés ; score : score du
     modèle ; ref : croissances observées (growth_ref) ; band : quantiles (q10, q90) de l'erreur relative ;
-    shown : drapeau `tendances_affichees` du test sur le passé (faux : tendances et montants prévus masqués)."""
+    shown : drapeau `tendances_affichees` du test sur le passé (faux : tendances et montants prévus masqués).
+
+    Comme dans le test sur le passé (cible mesurée sur les priorités financées en o), classement, tendances et
+    montants prévus ne portent que sur les priorités financées (aides des 12 derniers mois > 0). Une priorité sans
+    aide mais avec des appels programmés est présentée à part (« nouvelle priorité programmée » : montant = budget
+    annuel des appels programmés, sans tendance ni fourchette) ; une priorité sans aide ni appel n'a ni rang ni
+    tendance."""
     fams = _families(horizon)
-    q = pd.qcut(score.rank(method="first"), 4, labels=False)
-    cur = raw.aide_budget.astype(float).reindex(score.index)
-    pb = predict_budget(score, cur, ref, shrink)
-    g = pd.Series(np.where(cur > 0, pb / cur.where(cur > 0, 1) - 1, 0.0), index=score.index)
+    cur = raw.aide_budget.astype(float).reindex(score.index).fillna(0.0)
     prog = raw.prog_budget.astype(float).reindex(score.index).fillna(0.0)
-    only_prog = (cur <= 0) & (prog > 0)
-    # aucune aide en cours mais des appels déjà programmés : budget annuel des appels programmés (2 ans)
+    funded = cur > 0
+    only_prog = ~funded & (prog > 0)
+    group = pd.Series(np.select([funded, only_prog], GROUPS[:2], GROUPS[2]), index=score.index)
+    sf = score[funded]
+    q = (pd.qcut(sf.rank(method="first"), min(4, len(sf)), labels=False) * (4 / min(4, len(sf))) if len(sf)
+         else pd.Series(dtype=float)).reindex(score.index)
+    pb = predict_budget(sf, cur[funded], ref, shrink).reindex(score.index) if len(sf) else cur * 0
+    g = pd.Series(np.where(funded, pb / cur.where(funded, 1) - 1, 0.0), index=score.index)
+    # sans aide en cours mais avec des appels programmés : budget annuel des appels programmés (2 ans)
     central = (cur * (1 + g)).where(~only_prog, prog / 2)
-    lo = (central * (1 + min(band[0], 0))).clip(lower=0).to_numpy()
-    hi = (central * (1 + max(band[1], 0))).to_numpy()
+    lo = (central * (1 + min(band[0], 0))).clip(lower=0).where(~only_prog)
+    hi = (central * (1 + max(band[1], 0))).where(~only_prog)
+    pub = (raw["prog_suivante_eur"].astype(float).reindex(score.index).fillna(0.0) > 0
+           if "prog_suivante_eur" in raw else pd.Series(None, index=score.index, dtype=object))
     fm = pd.DataFrame({f: norm[cols].mean(axis=1) for f, cols in fams.items()})
     rows = []
     for p in score.index:
-        if cur[p] <= 0 and prog[p] <= 0:
-            t = "stable"                              # aucune aide en cours ni programmée : rien à faire croître
-        elif only_prog[p]:
-            t = "hausse"                              # partira de zéro : seuls les appels programmés comptent
-        elif q[p] == 3:
-            t = "forte hausse" if g[p] > 0.25 else "hausse"
-        elif q[p] == 2:
-            t = "hausse"
-        elif q[p] == 1:
-            t = "stable"
-        else:
-            t = "baisse"
-        d = UP[t]
-        same = int(sum(np.sign(fm.loc[p, f] - 0.5) == d for f in fams)) if d else 0
-        ac = np.sign(raw.aide_croissance[p])
-        if only_prog[p]:
-            conf = "basse"
-        elif d and prog[p] > 0 and ac == d:
-            conf = "haute"
-        elif d and same >= 3:
-            conf = "moyenne"
-        else:
-            conf = "basse"
+        t = conf = None
+        if funded[p]:
+            if q[p] >= 3:
+                t = "forte hausse" if g[p] > 0.25 else "hausse"
+            elif q[p] >= 2:
+                t = "hausse"
+            elif q[p] >= 1:
+                t = "stable"
+            else:
+                t = "baisse"
+            d = UP[t]
+            same = int(sum(np.sign(fm.loc[p, f] - 0.5) == d for f in fams)) if d else 0
+            ac = np.sign(raw.aide_croissance[p])
+            if d and prog[p] > 0 and ac == d:
+                conf = "haute"
+            elif d and same >= 3:
+                conf = "moyenne"
+            else:
+                conf = "basse"
         rows.append({"priority_id": p, "horizon": horizon, "score": float(score[p]), "tendance": t,
-                     "croissance": float(g[p]), "budget_bas": float(min(lo[score.index.get_loc(p)], central[p])),
+                     "croissance": float(g[p]) if funded[p] else np.nan,
+                     "budget_bas": float(min(lo[p], central[p])) if not only_prog[p] else np.nan,
                      "budget_central": float(central[p]),
-                     "budget_haut": float(max(hi[score.index.get_loc(p)], central[p])), "confiance": conf, "base_programmee": bool(only_prog[p]),
-                     "modele": modele, "teste": teste,
+                     "budget_haut": float(max(hi[p], central[p])) if not only_prog[p] else np.nan,
+                     "confiance": conf, "base_programmee": bool(only_prog[p]), "groupe": group[p],
+                     "appels_annee_suivante_publies": pub[p], "modele": modele, "teste": teste,
                      "signaux_principaux": _contributions(norm.loc[p], weights, fams, raw.sources[p])})
     out = pd.DataFrame(rows)
-    out["budget_actuel"] = cur.fillna(0.0).to_numpy()
+    out["budget_actuel"] = cur.to_numpy()
     if not shown:
         out = hide_trends(out, prog.to_numpy())
-    out.insert(3, "rang", (out.budget_actuel if not shown else out.score).rank(ascending=False, method="min")
-               .astype(int))
-    return out.sort_values("rang").reset_index(drop=True)
+        rank = out.budget_actuel.rank(ascending=False, method="min").astype("Int64")
+    else:
+        rank = out.score.where(out.groupe == GROUPS[0]).rank(ascending=False, method="min").astype("Int64")
+    out.insert(3, "rang", rank)
+    return out.sort_values(["rang", "budget_central"], ascending=[True, False], na_position="last"
+                           ).reset_index(drop=True)
 
 
 def hide_trends(out: pd.DataFrame, prog) -> pd.DataFrame:
@@ -211,6 +228,8 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
             "candidats_2026": m26["modeles"],
             "score_matrice": MATRIX_SCORE[shown],
             "backtest_2026": m26["modeles"][modele], "references_2026": m26["references"],
+            "couverture_annee_suivante": coverage_meta(next_year_coverage(asof, raw=sources), bt),
+            "mention_moyen_terme": MEDIUM_COPY if modele == "C" else None,
             "avertissement": "Un score n'établit pas de causalité ; fiabilité non vérifiée par des humains.",
             "date": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     (out / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")

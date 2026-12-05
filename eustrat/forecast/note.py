@@ -18,6 +18,7 @@ from ..config import RESULTS, settings
 from ..llm import LLM
 from ..report.facts import Facts, feur, fnum
 from ..report.write import HERE, REF, check, fill, to_pdf
+from .coverage import GROUP_NEW, NOT_PUBLISHED, PROG_NAMES, missing_programmes, trend_label
 from .envelopes import remark
 
 SEGS = {"pme": "PME", "grandes": "grandes entreprises et ETI (non PME)", "ue13": "entreprises de l'UE-13",
@@ -50,7 +51,15 @@ Rédige :
 {aides}
 - recommandations : pour chaque type d'entreprise (pme, grandes, ue13, nouveaux) et chaque horizon (court, moyen),
   une recommandation d'action de 40 à 80 mots : quelles priorités viser, pourquoi, et quoi préparer.
-Paragraphes de 60 à 120 mots."""
+Paragraphes de 60 à 120 mots.
+N'écris rien sur le volume global ni sur le total des aides (ni « au total », ni « enveloppe globale », ni
+« resserrement ») : seul le classement des priorités a été testé, pas le niveau agrégé ; un texte qui en parle est
+rejeté."""
+
+MEDIUM_USER = """
+
+Moyen terme : avec le modèle retenu, le classement 2028-2034 reprend celui de 2027-2028 ; la proposition de budget
+2028-2034 n'y entre pas. Ne présente pas le moyen terme comme tiré de la proposition de budget."""
 
 HIDDEN_USER = """
 
@@ -73,6 +82,18 @@ TREND = re.compile(
 def trend_words(text: str) -> list[str]:
     return sorted({m.group(0).lower() for m in TREND.finditer(text)})
 
+
+# Niveau agrégé non testé (seul le classement l'a été) : toute formulation sur le volume ou le total est refusée,
+# tendances affichées ou non.
+VOLUME = re.compile(
+    r"\b(volume\s+(?:global|total|d'ensemble|des\s+aides)|au\s+total|en\s+tout|totalit\w*|"
+    r"(?:montant|budget|enveloppe)s?\s+(?:total|totaux|globa\w*|d'ensemble)|enveloppes?\s+globales?|"
+    r"total\s+des\s+(?:aides|montants)|aides\s+totales|somme\s+des\s+aides|resserr\w*)", re.I)
+
+
+def volume_words(text: str) -> list[str]:
+    return sorted({m.group(0).lower() for m in VOLUME.finditer(text)})
+
 _REC = {"type": "object", "properties": {"court": {"type": "string"}, "moyen": {"type": "string"}},
         "required": ["court", "moyen"], "additionalProperties": False}
 SCHEMA = {"type": "object", "properties": {
@@ -82,7 +103,8 @@ SCHEMA = {"type": "object", "properties": {
     "recommandations": {"type": "object", "properties": {k: _REC for k in SEGS}, "required": list(SEGS),
                         "additionalProperties": False}},
     "required": ["resume", "priorites", "aides", "recommandations"], "additionalProperties": False}
-PROMPT_VERSION = hashlib.sha256((SYSTEM + USER + AIDES_SHOWN + AIDES_HIDDEN + HIDDEN_USER + json.dumps(SCHEMA))
+PROMPT_VERSION = hashlib.sha256((SYSTEM + USER + AIDES_SHOWN + AIDES_HIDDEN + HIDDEN_USER + MEDIUM_USER
+                                 + json.dumps(SCHEMA))
                                 .encode()).hexdigest()[:12]
 
 
@@ -91,10 +113,10 @@ def _texts(out: dict) -> list[str]:
             *[v for r in out["recommandations"].values() for v in r.values()]]
 
 
-def note_commentary(F: Facts, llm, shown: bool = True) -> dict:
+def note_commentary(F: Facts, llm, shown: bool = True, medium_copy: bool = False) -> dict:
     model = settings()["llm"]["models"]["taxonomy"]
     facts = "\n".join(f"{k} | {v['libelle']} | {v['texte']}" for k, v in F.items.items())
-    extra = "" if shown else HIDDEN_USER
+    extra = ("" if shown else HIDDEN_USER) + (MEDIUM_USER if medium_copy else "")
     base = USER.format(facts=facts, aides=AIDES_SHOWN if shown else AIDES_HIDDEN) + extra
     user, ids = base, set(F.items)
     for attempt in range(3):
@@ -103,6 +125,8 @@ def note_commentary(F: Facts, llm, shown: bool = True) -> dict:
         errs = [e for t in _texts(out) for e in check(t, ids)]
         if not shown:          # tendances masquées : aucun mot de tendance, contrôlé comme les chiffres en dur
             errs += [f"mot de tendance interdit : « {w} »" for t in _texts(out) for w in trend_words(t)]
+        errs += [f"formulation sur le volume ou le total interdite : « {w} »" for t in _texts(out)
+                 for w in volume_words(t)]
         if not errs:
             filled = {k: [fill(p, F) for p in out[k]] for k in ("resume", "priorites", "aides")}
             filled["recommandations"] = {s: {h: fill(t, F) for h, t in r.items()}
@@ -111,7 +135,8 @@ def note_commentary(F: Facts, llm, shown: bool = True) -> dict:
             return filled
         user = (base + "\n\nTa version précédente a été rejetée : "
                 + "; ".join(sorted(set(errs))[:20]) + ". Réécris sans aucun chiffre en dur, uniquement des {F:id}"
-                + ("." if shown else ", et sans aucun mot de tendance.")
+                + ("" if shown else ", sans aucun mot de tendance")
+                + ", et sans rien dire du volume ou du total des aides."
                 + f"\n(tentative {attempt + 2})")
     raise RuntimeError("note rejetée : " + "; ".join(sorted(set(errs))[:10]))
 
@@ -217,7 +242,7 @@ def facts(version: str) -> tuple[Facts, dict]:
           "docs/HYPOTHESES.md")
     F.n("fiab_n_base", "Priorités déjà financées en 2025 (base des mesures de croissance 2026)",
         who["modele"].get("n_base", 0), BT)
-    if shown and "sous_haut_fourchette" in who["modele"]:
+    if shown and "sous_haut_fourchette" in who["modele"] and bt["modele_retenu"] != "C":   # C : non informatif
         F.pct("fiab_sous_haut", "Part des montants réels sous le haut de fourchette (2026)",
               who["modele"]["sous_haut_fourchette"], BT, 0)
     sig = pd.read_parquet(d / "signals.parquet")
@@ -226,17 +251,25 @@ def facts(version: str) -> tuple[Facts, dict]:
         cur = sig[sig.horizon == hz].aide_budget.sum()
         F.eur(f"{h}_aides_actuelles", "Aides des 12 derniers mois, toutes priorités", cur, src + "/signals.parquet")
         if shown:
+            # I3 : classement, tendances et montants sur les seules priorités financées ; aucun total prévu (non testé)
+            grp = f.groupe if "groupe" in f else pd.Series("financée", index=f.index)
+            new, f = f[grp == GROUP_NEW], f[grp == "financée"]
+            pub = f.appels_annee_suivante_publies if "appels_annee_suivante_publies" in f else pd.Series(
+                None, index=f.index)
             for t in ("forte hausse", "hausse", "stable", "baisse"):
                 F.n(f"{h}_n_{t.replace(' ', '_')}", f"Priorités en {t} ({hz})", int((f.tendance == t).sum()),
                     src + "/forecast.parquet")
-            F.eur(f"{h}_aides_prevues", f"Aides prévues par an, toutes priorités ({hz})", f.budget_central.sum(),
-                  src + "/forecast.parquet")
+            F.n(f"{h}_n_baisse_non_publies", f"Priorités en baisse sans aucun appel de l'année suivante publié ({hz})",
+                int(((f.tendance == "baisse") & (pub == False)).sum()), src + "/forecast.parquet")  # noqa: E712
+            F.n(f"{h}_n_nouvelles", f"Nouvelles priorités programmées : sans aide sur les douze derniers mois, avec "
+                f"des appels programmés ({hz})", len(new), src + "/forecast.parquet")
         rank_lab = "" if shown else " par aides actuelles"
         for i, r in enumerate(f.head(5).itertuples(), 1):
             F.txt(f"{h}_top{i}", f"Priorité au rang {i}{rank_lab} ({hz})", f"{r.priority_id} {names[r.priority_id]}",
                   src + "/forecast.parquet")
             if shown:
-                F.txt(f"{h}_top{i}_tendance", f"Tendance de la priorité au rang {i} ({hz})", r.tendance,
+                F.txt(f"{h}_top{i}_tendance", f"Tendance de la priorité au rang {i} ({hz})",
+                      trend_label(r.tendance, getattr(r, "appels_annee_suivante_publies", None)),
                       src + "/forecast.parquet")
                 F.add(f"{h}_top{i}_budget", f"Aides prévues par an, priorité au rang {i} ({hz})", r.budget_central,
                       f"{feur(r.budget_central)} (fourchette {feur(r.budget_bas)} à {feur(r.budget_haut)})",
@@ -246,7 +279,9 @@ def facts(version: str) -> tuple[Facts, dict]:
                       r.budget_actuel, src + "/forecast.parquet")
         if shown:
             for i, r in enumerate(f[f.tendance == "baisse"].head(3).itertuples(), 1):
-                F.txt(f"{h}_baisse{i}", f"Priorité en baisse n° {i} ({hz})", f"{r.priority_id} {names[r.priority_id]}",
+                lab = trend_label(r.tendance, getattr(r, "appels_annee_suivante_publies", None))
+                F.txt(f"{h}_baisse{i}", f"Priorité en baisse n° {i} ({hz})", f"{r.priority_id} {names[r.priority_id]}"
+                      + (" : appels de l'an prochain non publiés" if lab == NOT_PUBLISHED else ""),
                       src + "/forecast.parquet")
         for k, s in SEG_SRC.items():
             o = opp[(opp.horizon == hz) & (opp.segment == s) & (opp.quadrant == "priorité d'action")]
@@ -258,6 +293,7 @@ def facts(version: str) -> tuple[Facts, dict]:
                 F.pct(f"{h}_{k}_action{i}_part", "Part du segment dans les aides de cette priorité",
                       r.part_contribution, src + "/opportunities.parquet", 0)
     _prog_facts(F, meta.get("appels_programmes") or {})
+    _coverage_facts(F, meta.get("couverture_annee_suivante"), src + "/meta.json")
     prog = opp[(opp.quadrant == "priorité d'action") & (opp.appels_programmes != "")]
     F.n("appels_programmes", "Appels déjà publiés sur les priorités d'action, tous segments (années : voir "
         "prog_annees)",
@@ -265,19 +301,87 @@ def facts(version: str) -> tuple[Facts, dict]:
     return F, {"fc": fc, "opp": opp, "names": names, "bt": bt, "meta": meta, "shown": shown}
 
 
+def _coverage_facts(F: Facts, cm: dict | None, src: str) -> None:
+    """Couverture de l'année suivante par des appels publiés : production (meta.json) et plis testés (lus dans
+    backtest.json par la prévision)."""
+    if not cm:
+        return
+    prod = cm["production"]
+    date_fr = lambda s: "/".join(reversed(str(s).split("-")))
+    F.pct("cov_part", "Part de l'année suivante déjà couverte par des appels publiés (appels connus de la fenêtre / "
+          "aides des douze derniers mois)", prod.get("part") or 0.0, src, 0)
+    F.eur("cov_appels", "Appels connus qui ouvrent dans les douze mois suivant la date de l'information",
+          prod.get("appels_connus_eur", 0.0), src)
+    F.eur("cov_aides", "Aides des douze derniers mois (dénominateur de la couverture)", prod.get("aides_12_mois_eur", 0.0),
+          src)
+    F.txt("cov_debut", "Début (exclu) de la fenêtre des appels connus", date_fr(prod["fenetre"]["apres"]), src)
+    F.txt("cov_fin", "Fin de la fenêtre des appels connus", date_fr(prod["fenetre"]["jusqu_au"]), src)
+    for r in cm["plis"]:
+        c = r["cible"]
+        F.pct(f"cov_pli_{c}_part", f"Part de l'année {c} couverte par des appels connus à l'origine (même calcul)",
+              r["part"] or 0.0, "results/forecast/backtest.json", 0)
+        if r["spearman_C"] is not None:
+            F.add(f"cov_pli_{c}_c", f"Corrélation de rang de C, cible {c}", r["spearman_C"], fnum(r["spearman_C"], 2),
+                  "results/forecast/backtest.json")
+        if r["spearman_retour_moyenne"] is not None:
+            F.add(f"cov_pli_{c}_rm", f"Corrélation de rang du retour vers la moyenne, cible {c}",
+                  r["spearman_retour_moyenne"], fnum(r["spearman_retour_moyenne"], 2), "results/forecast/backtest.json")
+    miss = missing_programmes(cm)
+    F.txt("cov_non_publies", "Programmes financés sur les douze derniers mois sans aucun appel publié pour l'année "
+          "suivante", ", ".join(miss) or "aucun", src)
+    pp = prod.get("par_programme") or {}
+    F.txt("cov_par_programme", "Couverture de l'année suivante par programme", " ; ".join(
+        f"{PROG_NAMES.get(p, p)} : {fnum(100 * (v.get('part') or 0.0))} %" for p, v in pp.items()
+        if v.get("aides_12_mois_eur", 0) > 0) or "aucune", src)
+
+
+def coverage_paragraph(F: Facts, cm: dict | None) -> str | None:
+    """Avertissement de la section Fiabilité, entièrement en faits tracés."""
+    if not cm or "cov_part" not in F.items:
+        return None
+    t = ("Lire avant d'utiliser : la part de l'année suivante déjà couverte par des appels publiés est de "
+         "{F:cov_part} aujourd'hui ({F:cov_appels} d'appels connus qui ouvrent après le {F:cov_debut} et jusqu'au "
+         "{F:cov_fin}, pour {F:cov_aides} d'aides sur les douze derniers mois).")
+    rows = [r for r in cm["plis"] if f"cov_pli_{r['cible']}_c" in F.items]
+    if rows:
+        t += (" Dans le test sur le passé, la même part valait " + " ; ".join(
+            f"{{F:cov_pli_{r['cible']}_part}} pour la cible {r['cible']}{' (mesure)' if r['usage'] == 'mesure' else ''}"
+            f" (corrélation de rang de C : {{F:cov_pli_{r['cible']}_c}})" for r in rows)
+            + ". La performance de C suit cette part.")
+    if cm.get("sous_tous_les_plis"):
+        t += (" La couverture actuelle est plus faible que dans tous les plis testés : les tendances de cette note "
+              "reposent sur une information plus mince que celle du test et sont à lire comme fragiles.")
+    for r in rows:
+        if r["cible"] in cm.get("plis_perdus_contre_retour_moyenne", []) and f"cov_pli_{r['cible']}_rm" in F.items:
+            c = r["cible"]
+            t += (f" Au pli de la cible {c} (couverture {{F:cov_pli_{c}_part}}), C n'a pas battu la prévision naïve "
+                  f"« retour vers la moyenne » ({{F:cov_pli_{c}_c}} contre {{F:cov_pli_{c}_rm}}).")
+    if cm["production"].get("programmes_sans_appels_publies"):
+        t += (" Programmes financés sur les douze derniers mois sans aucun appel publié pour l'année suivante : "
+              "{F:cov_non_publies}. Une priorité financée par ces programmes peut être classée en baisse faute "
+              "d'appels connus, sans qu'aucune baisse ne soit annoncée ; elle est marquée « " + NOT_PUBLISHED + " ».")
+    t += " Couverture par programme : {F:cov_par_programme}."
+    return _traced(t, F)
+
+
 def build_note(run, version: str, llm: LLM | None = None) -> dict:
     F, ctx = facts(version)
     out = RESULTS / "forecast" / version
     shown = ctx["shown"]
-    text = note_commentary(F, llm or LLM(run), shown)
+    medium_copy = bool(ctx["meta"].get("mention_moyen_terme"))
+    text = note_commentary(F, llm or LLM(run), shown, medium_copy)
     env_p = RESULTS / "forecast" / "mff" / "envelopes_dedup.parquet"
     horizons = envelope_section(F, pd.read_parquet(env_p) if env_p.exists() else None,
                                 ctx["meta"].get("appels_programmes") or {})
     fc, names = ctx["fc"], ctx["names"]
     f = lambda k: F.items[k]["texte"]
 
+    def funded(hz: str) -> pd.DataFrame:
+        d = fc[fc.horizon == hz]
+        return d[d.groupe == "financée"] if shown and "groupe" in d else d
+
     def top_table(hz: str, titre: str) -> dict:
-        d = fc[fc.horizon == hz].sort_values("rang").head(15)
+        d = funded(hz).sort_values("rang").head(15)
         if not shown:
             return {"titre": titre, "colonnes": ["Priorité (rang)", "Aides des douze derniers mois"],
                     "lignes": [[f"{r.rang}. {r.priority_id} {names[r.priority_id]}", feur(r.budget_actuel)]
@@ -285,12 +389,13 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
                     "source": f"results/forecast/{version}/forecast.parquet", "petit": True}
         return {"titre": titre, "colonnes": ["Priorité (rang)", "Tendance", "Confiance", "Aides par an, central",
                                              "Haut de fourchette"],
-                "lignes": [[f"{r.rang}. {r.priority_id} {names[r.priority_id]}", r.tendance, r.confiance,
+                "lignes": [[f"{r.rang}. {r.priority_id} {names[r.priority_id]}",
+                            trend_label(r.tendance, getattr(r, "appels_annee_suivante_publies", None)), r.confiance,
                             feur(r.budget_central), feur(r.budget_haut)] for r in d.itertuples()],
                 "source": f"results/forecast/{version}/forecast.parquet", "petit": True}
 
-    how = ("Il a été choisi sur ses prévisions hors pli (cibles {F:plis}) ; il n'apprend aucun paramètre (ni "
-           "réglage ni réajustement) et prévoit avec la seule information de la fin de l'année précédente. Il a été "
+    how = ("Il a été choisi sur ses prévisions hors pli (cibles {F:plis}) ; il n'apprend aucun paramètre de "
+           "classement (retrait et fourchette viennent des erreurs hors pli), sans réglage ni réajustement, et prévoit avec la seule information de la fin de l'année précédente. Il a été "
            "mesuré sur 2026 avec l'information de fin 2025," if ctx["bt"]["modele_retenu"] == "C" else
            "Il a été choisi sur ses prévisions hors pli (cibles {F:plis}), chaque année prévue par un modèle appris "
            "sur les seules années antérieures et avec la seule information de la fin de l'année précédente, puis "
@@ -335,6 +440,19 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
                {"type": "table", **top_table("2028-2034", "Priorités les plus porteuses, 2028-2034 (scénario non "
                                                           "testé)")}] if shown else
               [{"type": "table", **top_table("2027-2028", "Priorités par aides actuelles (douze derniers mois)")}])
+    if shown and "groupe" in fc:
+        nw = fc[(fc.horizon == "2027-2028") & (fc.groupe == GROUP_NEW)].sort_values("budget_central", ascending=False)
+        if len(nw):
+            tables.append({"type": "table", "titre": "Nouvelles priorités programmées, 2027-2028 (sans aide sur les "
+                                                     "douze derniers mois, sans tendance)",
+                           "colonnes": ["Priorité", "Appels programmés par an"],
+                           "lignes": [[f"{r.priority_id} {names[r.priority_id]}", feur(r.budget_central)]
+                                      for r in nw.head(15).itertuples()],
+                           "source": f"results/forecast/{version}/forecast.parquet", "petit": True})
+    if medium_copy:
+        mm = ctx["meta"]["mention_moyen_terme"]
+        tables.append({"type": "p", "texte": "Moyen terme : " + mm + "."})
+    cov_p = coverage_paragraph(F, ctx["meta"].get("couverture_annee_suivante"))
 
     recs = text["recommandations"]
     spec = {
@@ -351,6 +469,7 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
             {"type": "h1", "texte": "Constats clés"},
             {"type": "puces", "items": text["resume"]},
             {"type": "h1", "texte": "Fiabilité"},
+            *([{"type": "p", "texte": cov_p}] if cov_p else []),
             {"type": "p", "texte": fiab},
             *([{"type": "p", "texte": _traced(f"Mention obligatoire ({{F:hyp_h33}}) : {bt['mention_exploratoire']}.",
                                               F)}] if bt.get("mention_exploratoire") else []),
@@ -392,7 +511,7 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
             {"type": "table", "titre": "Faits cités", "colonnes": ["Libellé", "Valeur", "Source"],
              "lignes": [[F.items[k]["libelle"], F.items[k]["texte"][:120], F.items[k]["source"]]
                         for k in sorted(set(text["_cites"]) | {k for k in F.items
-                                                                if k.startswith(("env_", "prog_"))})],
+                                                                if k.startswith(("env_", "prog_", "cov_"))})],
              "source": "eustrat/forecast/note.py", "petit": True},
         ]}
     (out / "note.json").write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")

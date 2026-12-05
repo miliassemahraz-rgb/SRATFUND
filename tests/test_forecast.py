@@ -1,6 +1,7 @@
 """Tests J6 (prévision) : aucun appel réseau ni modèle."""
 from types import SimpleNamespace
 
+import json
 import numpy as np
 import pandas as pd
 import pytest
@@ -245,7 +246,7 @@ def test_trend_and_range():
     fc = assemble(raw, norm, score, ref, (-0.5, 0.5), w, horizon="2027-2028", modele="A", teste=True).set_index("priority_id")
     p = fc.loc["P1"]
     assert (p.budget_bas, p.budget_central, p.budget_haut) == (0, 0, 0)
-    assert p.tendance == "stable" and p.confiance == "basse"
+    assert p.groupe == "sans aide ni appel programmé" and pd.isna(p.tendance) and pd.isna(p.rang)
     assert fc.loc["P4", "tendance"] in ("hausse", "forte hausse")
     assert (fc.budget_bas <= fc.budget_central).all() and (fc.budget_central <= fc.budget_haut).all()
 
@@ -359,10 +360,16 @@ def test_programmed_without_current_budget():
     raw, norm, score, ref = _fc_inputs()
     raw.loc["P1", "prog_budget"] = 10e6               # aucune aide en cours, appels déjà programmés
     w = {"politique": 0.25, "aides": 0.25, "programmation": 0.25, "contexte": 0.25}
-    p = assemble(raw, norm, score, ref, (-0.5, 0.5), w, horizon="2027-2028", modele="A", teste=True
-                 ).set_index("priority_id").loc["P1"]
-    assert p.budget_central == pytest.approx(5e6) and p.budget_haut >= p.budget_central
-    assert p.tendance in ("hausse", "forte hausse")
+    fc = assemble(raw, norm, score, ref, (-0.5, 0.5), w, horizon="2027-2028", modele="A", teste=True
+                  ).set_index("priority_id")
+    p = fc.loc["P1"]
+    # I3 : comme dans le test sur le passé, classement, tendances et montants sur les seules priorités financées ;
+    # une priorité sans aide mais avec des appels programmés est présentée à part, sans tendance ni fourchette
+    assert p.groupe == "nouvelle priorité programmée" and pd.isna(p.rang) and pd.isna(p.tendance)
+    assert p.budget_central == pytest.approx(5e6) and pd.isna(p.budget_haut) and pd.isna(p.budget_bas)
+    f = fc[fc.groupe == "financée"]
+    assert sorted(f.rang.astype(int)) == [1, 2, 3] and f.tendance.notna().all()
+    assert f.tendance["P2"] == "baisse" and f.rang["P4"] == 1          # quartiles pris parmi les seules financées
 
 
 def test_collect_dedupes_doc_listed_in_yaml_and_csv(tmp_path, monkeypatch):
@@ -757,6 +764,8 @@ def _synthetic_backtest(monkeypatch, tmp_path, on_target=None, first_year=2021, 
             on_target(n)
         return ys.get(n, pd.Series(dtype=float))
     monkeypatch.setattr(B, "check_inputs", lambda: {})
+    monkeypatch.setattr(B, "_coverage", lambda asof: {"asof": asof, "appels_connus_eur": 5e6 * (int(asof[:4]) - 2019),
+                                                      "aides_12_mois_eur": 1e8, "part": .05 * (int(asof[:4]) - 2019)})
     monkeypatch.setattr(B, "_sig", lambda asof: sigs[int(asof[:4])])
     monkeypatch.setattr(B, "_priorities", lambda: pd.DataFrame({"priority_id": idx,
                                                                 "domain_fr": [f"D{i % 5}" for i in range(40)]}))
@@ -831,6 +840,7 @@ def _run_forecast(monkeypatch, tmp_path, shown, modele="A+B", extra=None):
     raw["prog_suivante"] = [0.5, -2.0, 1.5, -0.3, 0.9]
     raw["aide_budget"] = [0.0, 10e6, 20e6, 40e6, 5e6]
     raw["prog_budget"] = [8e6, 0.0, 0.0, 0.0, 30e6]
+    raw["prog_suivante_eur"] = [8e6, 0.0, 20e6, 0.0, 9e6]
     raw["sources"] = [{"politique": "2026-11-01"}] * 5
     res = tmp_path / "results"
     (res / "forecast").mkdir(parents=True)
@@ -852,6 +862,7 @@ def _run_forecast(monkeypatch, tmp_path, shown, modele="A+B", extra=None):
         "concentration_top10": .5, "part_nouveaux": .2}))
     monkeypatch.setattr(R, "_programmed", lambda: pd.DataFrame(columns=["priority_id", "topic_id"]))
     monkeypatch.setattr(R, "programmed_coverage", lambda: {"n": 0, "annees": []})
+    monkeypatch.setattr(R, "next_year_coverage", lambda asof, raw=None: _prod_coverage(), raising=False)
     out = R.forecast(SimpleNamespace(id="t", count=lambda *a: None), "vX", asof="2026-12-05")
     return out, json.loads((res / "forecast" / "vX" / "meta.json").read_text())
 
@@ -1267,14 +1278,15 @@ def test_forecast_runs_with_new_candidates(monkeypatch, tmp_path):
     out, meta = _run_forecast(monkeypatch, tmp_path, shown=True, modele="C",
                               extra={"mention_exploratoire": MENTION})
     f = out["forecast"][out["forecast"].horizon == "2027-2028"].set_index("priority_id")
-    assert list(f.sort_values("rang").index) == ["P3", "P5", "P1", "P4", "P2"]     # ordre de prog_suivante
+    assert list(f.dropna(subset=["rang"]).sort_values("rang").index) == ["P3", "P5", "P4", "P2"]   # prog_suivante
+    assert f.groupe["P1"] == "nouvelle priorité programmée" and pd.isna(f.rang["P1"])     # sans aide : à part
     assert meta["modele"] == "C" and meta["mention_exploratoire"] == MENTION
     coef = {c: 0.0 for c in M.FEATURES_BPLUS}
     coef["prog_suivante"] = -1.0
     out, meta = _run_forecast(monkeypatch, tmp_path / "b", shown=True, modele="B+",
                               extra={"coefficients_B+": coef, "intercept_B+": 0.0, "mention_exploratoire": MENTION})
     f = out["forecast"][out["forecast"].horizon == "2027-2028"].set_index("priority_id")
-    assert list(f.sort_values("rang").index) == ["P2", "P4", "P1", "P5", "P3"]     # coefficient négatif : inversé
+    assert list(f.dropna(subset=["rang"]).sort_values("rang").index) == ["P2", "P4", "P5", "P3"]   # inversé
     out, meta = _run_forecast(monkeypatch, tmp_path / "a", shown=False)
     assert meta["mention_exploratoire"] is None
 
@@ -1363,3 +1375,277 @@ def test_note_fiab_text_for_unfitted_candidate_c(monkeypatch, tmp_path):
     spec = json.loads((res / "forecast" / "vX" / "note.json").read_text())
     fiab = [b["texte"] for b in spec["blocs"] if b["type"] == "p" and "prévisions naïves" in b["texte"]][0]
     assert "réajusté" not in fiab and "aucun paramètre" in fiab
+
+
+# --- Correctifs de la relecture finale (couverture de production, 5/12/2026) ---------------------------------
+
+def _raw_midyear():
+    """Appels programmés connus au 05/12/2026 : un en décembre 2026 (dans la fenêtre glissante, pas dans « 2027 »),
+    un en mars 2027 (dans les deux), un le 10/12/2027 (dans « 2027 », hors fenêtre glissante de 12 mois)."""
+    raw = _raw()
+    fut = pd.DataFrame({"topic_id": ["m1", "m2", "m3"], "priority_id": ["P1", "P1", "P2"], "score": [0.9] * 3,
+                        "category": ["décliné"] * 3, "opening_date": ["2026-12-20", "2027-03-01", "2027-12-10"],
+                        "budget_eur": [4e6, 6e6, 9e6], "programme": ["HORIZON"] * 3, "source": ["v1"] * 3})
+    raw["links"] = pd.concat([raw["links"], fut], ignore_index=True)
+    raw["config"] = {**raw["config"], "programmes_de_travail": {
+        "HORIZON": [{"nom": "HE 2026-2027", "adopte": "2025-12-11", "annees": [2026, 2027]}]}}
+    return raw
+
+
+def test_prog_suivante_rolling_window_mid_year():
+    """I1 : prog_suivante porte sur la fenêtre (asof, asof + 12 mois], pas sur l'année civile année(asof)+1 ; au
+    31/12 les deux coïncident (le test sur le passé ne change pas)."""
+    from eustrat.forecast.signals import signals
+    s = signals("2026-12-05", raw=_raw_midyear()).set_index("priority_id")
+    assert s.prog_suivante["P1"] == pytest.approx(np.log1p(10) - np.log1p(s.aide_budget["P1"] / 1e6))
+    assert s.prog_suivante["P2"] == pytest.approx(0.0 - np.log1p(s.aide_budget["P2"] / 1e6))
+    raw = _raw_programmed()                                       # 31/12 : année o+1 entière, jusqu'au 31/12
+    late = raw["links"].iloc[[-4]].assign(topic_id="n5", opening_date="2024-12-30", budget_eur=3e6)
+    raw["links"] = pd.concat([raw["links"], late], ignore_index=True)
+    e = signals("2023-12-31", raw=raw).set_index("priority_id")
+    assert e.prog_suivante["P1"] == pytest.approx(np.log1p(13) - np.log1p(e.aide_budget["P1"] / 1e6))
+
+
+def _raw_coverage():
+    """Au 05/12/2026 : aides des 12 derniers mois HORIZON 20 M€ (P1) et LIFE 10 M€ (P2) ; appels connus dans la
+    fenêtre : HORIZON 10 M€ (P1) ; programme de travail LIFE couvrant 2027 adopté, aucun appel LIFE publié."""
+    raw = _raw_midyear()
+    past = pd.DataFrame({"topic_id": ["c1", "c2"], "priority_id": ["P1", "P2"], "score": [0.9, 0.9],
+                         "category": ["décliné"] * 2, "opening_date": ["2026-05-01", "2026-06-01"],
+                         "budget_eur": [20e6, 10e6], "programme": ["HORIZON", "LIFE"], "source": ["v1"] * 2})
+    raw["links"] = pd.concat([raw["links"], past], ignore_index=True)
+    raw["config"]["programmes_de_travail"]["LIFE"] = [{"nom": "LIFE 2025-2027", "adopte": "2025-04-15",
+                                                       "annees": [2025, 2026, 2027]}]
+    return raw
+
+
+def test_next_year_coverage_production():
+    """Correctif 1 : part de l'année suivante déjà couverte par des appels connus (fenêtre glissante) / aides des 12
+    derniers mois, au total et par programme ; programmes financés sans appel publié pour la fenêtre."""
+    from eustrat.forecast.signals import next_year_coverage, signals
+    c = next_year_coverage("2026-12-05", raw=_raw_coverage())
+    assert c["fenetre"] == {"apres": "2026-12-05", "jusqu_au": "2027-12-05"}
+    assert c["appels_connus_eur"] == pytest.approx(10e6) and c["aides_12_mois_eur"] == pytest.approx(30e6)
+    assert c["part"] == pytest.approx(1 / 3)
+    h, life = c["par_programme"]["HORIZON"], c["par_programme"]["LIFE"]
+    assert h["part"] == pytest.approx(0.5) and life["part"] == 0.0 and life["programme_de_travail_adopte"] is True
+    assert c["programmes_sans_appels_publies"] == ["LIFE"]
+    s = signals("2026-12-05", raw=_raw_coverage()).set_index("priority_id")
+    assert s.prog_suivante_eur.to_dict() == pytest.approx({"P1": 10e6, "P2": 0.0, "P3": 0.0})
+
+
+def test_backtest_records_next_year_coverage_per_fold(monkeypatch, tmp_path):
+    """Correctif 1 : chaque pli (et la mesure 2026) garde la part de l'année suivante couverte par des appels connus
+    à l'origine (même calcul qu'en production), et la même part rapportée aux aides réalisées de o+1 (H-33)."""
+    res, disk = _synthetic_backtest(monkeypatch, tmp_path)
+    for o, pl in disk["plis"].items():
+        c = pl["couverture_annee_suivante"]
+        assert c["asof"] == f"{o}-12-31" and c["part"] == pytest.approx(.05 * (int(o) - 2019))
+        assert "part_sur_aides_cible" in c
+    c26 = disk["mesure_2026"]["couverture_annee_suivante"]
+    assert c26["asof"] == "2025-12-31" and c26["part"] == pytest.approx(.3) and c26["part_sur_aides_cible"] > 0
+
+
+def _bt_with_coverage():
+    """backtest.json minimal : couverture et C par pli, référence retour vers la moyenne (C perd au pli le moins
+    couvert, cible 2025)."""
+    m = lambda s: {"spearman_croissance": s, "precision_top20_hausse": .5, "tendance_exacte": .5, "n_base": 60}
+    cov = lambda o, p, pc: {"asof": f"{o}-12-31", "part": p, "part_sur_aides_cible": pc}
+    plis = {"2021": {"cible": 2022, "modeles": {"C": m(.86)}, "references": {"stabilite": m(0)},
+                     "couverture_annee_suivante": cov(2021, .76, .71)},
+            "2024": {"cible": 2025, "modeles": {"C": m(.43)}, "references": {"retour_moyenne": m(.57)},
+                     "couverture_annee_suivante": cov(2024, .38, .31)}}
+    return {"modele_retenu": "C", "plis": plis,
+            "mesure_2026": {"modeles": {"C": m(.93)}, "references": {"retour_moyenne": m(.10)},
+                            "couverture_annee_suivante": cov(2025, .61, .90)}}
+
+
+def _prod_coverage():
+    p = lambda a, b, wp: {"appels_connus_eur": a, "aides_12_mois_eur": b, "part": a / b if b else None,
+                          "programme_de_travail_adopte": wp}
+    return {"asof": "2026-12-05", "fenetre": {"apres": "2026-12-05", "jusqu_au": "2027-12-05"},
+            "annee_suivante": 2027, "appels_connus_eur": 1.7e9, "aides_12_mois_eur": 7.1e9, "part": 1.7 / 7.1,
+            "par_programme": {"HORIZON": p(1.7e9, 5.6e9, True), "LIFE": p(0, .3e9, True), "EDF": p(0, .4e9, False)},
+            "programmes_sans_appels_publies": ["EDF", "LIFE"]}
+
+
+def test_coverage_meta_and_warning_lines():
+    """Correctif 1 : couverture de production face aux plis testés (lus dans backtest.json, avec la corrélation de
+    C), pli perdu contre le retour vers la moyenne, programmes sans appel publié pour l'année suivante."""
+    from eustrat.forecast.coverage import coverage_lines, coverage_meta
+    cm = coverage_meta(_prod_coverage(), _bt_with_coverage())
+    assert [p["cible"] for p in cm["plis"]] == [2022, 2025, 2026]
+    assert cm["plis"][1] == {"cible": 2025, "usage": "validation hors pli", "part": .38, "part_sur_aides_cible": .31,
+                             "spearman_C": .43, "spearman_retour_moyenne": .57}
+    assert cm["sous_tous_les_plis"] is True and cm["plis_perdus_contre_retour_moyenne"] == [2025]
+    text = " ".join(coverage_lines(cm))
+    assert "24 %" in text and "38 %" in text and "0,43" in text and "0,57" in text
+    assert "retour vers la moyenne" in text and "plus faible que dans tous les plis testés" in text
+    assert "LIFE (programme de travail 2027 adopté, appels non publiés)" in text
+    assert "FED (aucun programme de travail 2027 connu)" in text
+    assert "Horizon Europe : 30 %" in text
+
+
+def test_forecast_meta_coverage_published_calls_and_medium_term(monkeypatch, tmp_path):
+    """Correctifs 1, 2 et 7 : meta.json garde la couverture de production et celles des plis ; chaque priorité dit si
+    des appels de l'année suivante sont publiés ; C retenu : le moyen terme recopie le court terme, et meta le dit."""
+    from eustrat.forecast.coverage import MEDIUM_COPY
+    bt = _bt_with_coverage()
+    out, meta = _run_forecast(monkeypatch, tmp_path, shown=True, modele="C",
+                              extra={"plis": bt["plis"], "mesure_2026": {**bt["mesure_2026"], "references": {
+                                  "stabilite": bt["mesure_2026"]["modeles"]["C"]}}})
+    cov = meta["couverture_annee_suivante"]
+    assert cov["production"]["part"] == pytest.approx(1.7 / 7.1) and [p["cible"] for p in cov["plis"]] == [2022, 2025,
+                                                                                                          2026]
+    assert cov["sous_tous_les_plis"] is True
+    f = out["forecast"][out["forecast"].horizon == "2027-2028"].set_index("priority_id")
+    assert f.appels_annee_suivante_publies.to_dict() == {"P1": True, "P2": False, "P3": True, "P4": False, "P5": True}
+    assert meta["mention_moyen_terme"] == MEDIUM_COPY
+    out, meta = _run_forecast(monkeypatch, tmp_path / "ab", shown=True)
+    assert meta["mention_moyen_terme"] is None
+
+
+def _c_results(tmp_path):
+    """Résultats publiés avec C retenu, tendances affichées : couverture de production et des plis, une baisse sans
+    appel publié (P1), une nouvelle priorité programmée (P7), mention du moyen terme."""
+    import json
+    from eustrat.forecast.coverage import MEDIUM_COPY, coverage_meta
+    res = _hidden_results(tmp_path, shown=True)
+    d = res / "forecast" / "vX"
+    tax = res / "taxonomy" / "v1" / "taxonomy.json"
+    t = json.loads(tax.read_text())
+    t["priorities"].append({"priority_id": "P7", "name_fr": "Priorité 7", "domain_fr": "D"})
+    tax.write_text(json.dumps(t))
+    fc = pd.read_parquet(d / "forecast.parquet")
+    fc["groupe"], fc["appels_annee_suivante_publies"] = "financée", fc.priority_id != "P1"
+    fc.loc[fc.priority_id == "P1", "tendance"] = "baisse"
+    new = fc[fc.priority_id == "P6"].assign(priority_id="P7", rang=None, tendance=None, confiance=None,
+                                            budget_bas=float("nan"), budget_haut=float("nan"), budget_central=4e6,
+                                            budget_actuel=0.0, groupe="nouvelle priorité programmée")
+    fc = pd.concat([fc, new], ignore_index=True).assign(rang=lambda x: x.rang.astype("Int64"))
+    fc.to_parquet(d / "forecast.parquet")
+    bt = json.loads((res / "forecast" / "backtest.json").read_text())
+    c = _bt_with_coverage()
+    bt.update({"modele_retenu": "C", "choix_du_modele": {"plis": [2023, 2024]}, "plis": c["plis"],
+               "mention_exploratoire": "test exploratoire"})
+    bt["mesure_2026"]["modeles"]["C"] = {**bt["mesure_2026"]["modeles"]["A"], "sous_haut_fourchette": .97}
+    bt["mesure_2026"]["couverture_annee_suivante"] = c["mesure_2026"]["couverture_annee_suivante"]
+    (res / "forecast" / "backtest.json").write_text(json.dumps(bt))
+    meta = json.loads((d / "meta.json").read_text())
+    meta.update({"couverture_annee_suivante": coverage_meta(_prod_coverage(), bt), "mention_moyen_terme": MEDIUM_COPY})
+    (d / "meta.json").write_text(json.dumps(meta))
+    return res
+
+
+def _build_note_c(monkeypatch, tmp_path, llm_text="Version {F:version}."):
+    import json
+    from eustrat.forecast import note as N
+    res = _c_results(tmp_path)
+    monkeypatch.setattr(N, "RESULTS", res)
+    seen = {}
+
+    class Fake:
+        def json(self, **k):
+            seen["user"] = k["user"]
+            return {"resume": [llm_text], "priorites": [llm_text], "aides": [llm_text],
+                    "recommandations": {s: {"court": llm_text, "moyen": llm_text} for s in N.SEGS}}
+    monkeypatch.setattr(N.subprocess, "run", lambda *a, **k: None)
+    monkeypatch.setattr(N, "to_pdf", lambda p: None)
+    N.build_note(SimpleNamespace(id="t", output=lambda *a, **k: None), "vX", llm=Fake())
+    d = res / "forecast" / "vX"
+    return json.loads((d / "note.json").read_text()), json.loads((d / "faits.json").read_text()), seen
+
+
+def _section(spec, title):
+    i = next(k for k, b in enumerate(spec["blocs"]) if b["type"] == "h1" and b["texte"] == title)
+    out = []
+    for b in spec["blocs"][i + 1:]:
+        if b["type"] == "h1":
+            break
+        out.append(b)
+    return out
+
+
+def test_note_fiabilite_warns_on_production_coverage(monkeypatch, tmp_path):
+    """Correctif 1 : section Fiabilité de la note : couverture actuelle face aux plis testés, pli perdu contre le
+    retour vers la moyenne, programmes sans appel publié ; faits tracés {F:id} (fiche en annexe)."""
+    spec, faits, _ = _build_note_c(monkeypatch, tmp_path)
+    fiab = " ".join(b.get("texte", "") for b in _section(spec, "Fiabilité")).replace("\xa0", " ").replace("\u202f", " ")
+    assert "24 %" in fiab and "38 %" in fiab and "plus faible que dans tous les plis testés" in fiab
+    assert "retour vers la moyenne" in fiab and "0,43" in fiab and "LIFE" in fiab
+    assert {"cov_part", "cov_appels", "cov_aides", "cov_non_publies", "cov_pli_2025_part", "cov_pli_2025_c"} <= set(faits)
+    annex = [r[0] for b in spec["blocs"] if b.get("titre") == "Faits cités" for r in b["lignes"]]
+    assert faits["cov_part"]["libelle"] in annex
+
+
+def test_note_marks_unpublished_baisse_and_new_priorities(monkeypatch, tmp_path):
+    """Correctifs 2 et 4 : une baisse sans appel publié est marquée ; les priorités sans aide sont à part."""
+    from eustrat.forecast.coverage import NOT_PUBLISHED
+    spec, faits, _ = _build_note_c(monkeypatch, tmp_path)
+    t = [b for b in spec["blocs"] if b["type"] == "table" and b["titre"].startswith("Priorités les plus porteuses, 2027")][0]
+    rows = {r[0].split(". ", 1)[1].split()[0]: r for r in t["lignes"]}
+    assert rows["P1"][1] == NOT_PUBLISHED and "P7" not in rows
+    assert faits["court_n_baisse_non_publies"]["valeur"] == 1
+    new = [b for b in spec["blocs"] if b["type"] == "table" and b["titre"].startswith("Nouvelles priorités programmées")]
+    assert new and new[0]["lignes"][0][0].startswith("P7") and "Tendance" not in new[0]["colonnes"]
+    assert "<NA>" not in str(spec)
+
+
+def test_note_no_total_and_rejects_volume_wording(monkeypatch, tmp_path):
+    """Correctif 5 : aucun total des montants prévus (ni dans la note, ni dans la fiche donnée au modèle) ; une
+    formulation sur le volume ou le total fait rejeter le texte du modèle."""
+    from eustrat.forecast.note import SEGS, note_commentary, volume_words
+    from eustrat.report.facts import Facts
+    spec, faits, seen = _build_note_c(monkeypatch, tmp_path)
+    assert not [k for k in faits if k.endswith("aides_prevues")] and "Aides prévues par an, toutes" not in seen["user"]
+    for w in ("volume global", "Au total", "se resserrent", "resserrement", "enveloppe globale", "montant total"):
+        assert volume_words(f"Les aides {w} ici."), w
+    assert not volume_words("Les aides actuelles de la priorité.")
+    F = Facts()
+    F.txt("version", "Version", "vX", "x")
+    calls = []
+
+    class Fake:
+        def json(self, **k):
+            calls.append(k["user"])
+            r = "Au total, le volume global de {F:version} se resserre."
+            return {"resume": [r], "priorites": [], "aides": [],
+                    "recommandations": {s: {"court": "{F:version}", "moyen": "{F:version}"} for s in SEGS}}
+    for shown in (True, False):
+        with pytest.raises(RuntimeError, match="volume"):
+            note_commentary(F, Fake(), shown=shown)
+    assert "volume global" in calls[-1]                     # la raison du rejet est renvoyée au modèle
+
+
+def test_note_c_no_upper_bound_medium_term_mention_and_parameters(monkeypatch, tmp_path):
+    """Correctifs 6, 7 et 9 : C retenu, ni « sous le haut de fourchette » ni fait fiab_sous_haut ; mention du moyen
+    terme recopié ; « aucun paramètre de classement (retrait et fourchette viennent des erreurs hors pli) »."""
+    from eustrat.forecast.coverage import MEDIUM_COPY
+    spec, faits, _ = _build_note_c(monkeypatch, tmp_path)
+    blob = json.dumps(spec, ensure_ascii=False)
+    assert "fiab_sous_haut" not in faits and "sous le haut de fourchette" not in blob
+    assert MEDIUM_COPY in blob
+    assert "aucun paramètre de classement (retrait et fourchette viennent des erreurs hors pli)" in blob
+    assert "il n'apprend aucun paramètre (" not in blob
+
+
+def test_export_coverage_warning_unpublished_baisse_and_medium_term(tmp_path, monkeypatch):
+    """Correctifs 1, 2, 4 et 7 dans l'export : onglet d'avertissements (couverture actuelle face aux plis, programmes
+    sans appel publié, moyen terme recopié) ; baisse sans appel publié marquée ; groupe de la priorité."""
+    from eustrat import export
+    from eustrat.forecast.coverage import MEDIUM_COPY, NOT_PUBLISHED
+    res = _c_results(tmp_path)
+    monkeypatch.setattr(export, "RESULTS", res)
+    monkeypatch.setattr(export, "_version", lambda: "vX")
+    import eustrat.app.data as D
+    monkeypatch.setattr(D, "RESULTS", res)
+    df = export._forecast("priorites").set_index(["horizon", "priority_id"])
+    assert df.tendance[("2027-2028", "P1")] == NOT_PUBLISHED and df.tendance[("2027-2028", "P2")] == "hausse"
+    assert df.groupe[("2027-2028", "P7")] == "nouvelle priorité programmée"
+    assert not df.appels_annee_suivante_publies[("2027-2028", "P1")]
+    cols = dict(next(c for n, src, c in export.SHEETS if src == "prev:priorites"))
+    assert cols["appels_annee_suivante_publies"] and cols["groupe"]
+    w = " ".join(export._forecast("avertissements")["Avertissement"]).replace("\xa0", " ")
+    assert "24 %" in w and "plus faible que dans tous les plis testés" in w and "LIFE" in w
+    assert MEDIUM_COPY in w and "n'établit pas de lien de cause à effet" in w
+    assert ("Prévisions avertissements", "prev:avertissements") in [(n, s) for n, s, c in export.SHEETS]

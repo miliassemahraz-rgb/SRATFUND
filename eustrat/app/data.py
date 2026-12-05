@@ -166,10 +166,23 @@ def milestones() -> list[dict]:
         {"code": "J5", "name": "Mise à jour mensuelle",
          "state": "fait" if any((RESULTS / "updates").glob("*-*/journal.json")) else "en attente"},
         {"code": "J6", "name": "Prévisions et stratégie",
-         "state": ("fait" if (RESULTS / "forecast" / "VALIDATED").exists() else "à valider") if forecast_dir()
-         else "en cours"},
+         "state": ("fait" if forecast_validated() else "à valider") if forecast_dir() else "en cours"},
     ]
     return out
+
+
+def forecast_validated() -> bool:
+    """J6 validé seulement si le tampon VALIDATED porte l'empreinte (sha256) du backtest.json publié : des résultats
+    qui ne sont plus ceux validés repassent « à valider » (décision du commanditaire du 5/12/2026)."""
+    import hashlib
+    v, bt = RESULTS / "forecast" / "VALIDATED", RESULTS / "forecast" / "backtest.json"
+    if not v.exists() or not bt.exists():
+        return False
+    try:
+        sha = json.loads(v.read_text(encoding="utf-8")).get("sha256_backtest")
+    except (OSError, json.JSONDecodeError):
+        return False
+    return bool(sha) and sha == hashlib.sha256(bt.read_bytes()).hexdigest()
 
 
 def freshness() -> str | None:

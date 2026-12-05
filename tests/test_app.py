@@ -228,8 +228,17 @@ def test_j6_done_when_forecast_validated(monkeypatch, tmp_path):
     monkeypatch.setattr(data, "forecast_dir", lambda: tmp_path / "forecast")
     j6 = lambda: next(m for m in data.milestones() if m["code"] == "J6")["state"]
     assert j6() == "à valider"
-    (tmp_path / "forecast" / "VALIDATED").write_text(_json.dumps({"validé_le": "2026-12-05"}))
+    import hashlib
+    bt = tmp_path / "forecast" / "backtest.json"
+    bt.write_text(_json.dumps({"modele_retenu": "C"}))
+    sha = hashlib.sha256(bt.read_bytes()).hexdigest()
+    (tmp_path / "forecast" / "VALIDATED").write_text(_json.dumps({"validé_le": "2026-12-05", "sha256_backtest": sha}))
     assert j6() == "fait"
+    # décision c : des résultats publiés qui ne sont plus ceux validés repassent « à valider »
+    bt.write_text(_json.dumps({"modele_retenu": "A+B"}))
+    assert j6() == "à valider"
+    (tmp_path / "forecast" / "VALIDATED").write_text(_json.dumps({"validé_le": "2026-12-05"}))   # sans empreinte
+    assert j6() == "à valider"
 
 
 def _forecast_page_exploratory():
@@ -277,3 +286,74 @@ def test_folds_text_for_unfitted_candidate_c():
     t = folds_text(bt, "C")
     assert "2024 et 2025" in t and "réajusté" not in t and "aucun réglage" in t
     assert folds_text(bt, "A+B").endswith("réajusté sur les années cibles 2022 à 2025")
+
+
+def _forecast_page_c_with_coverage():
+    import pandas as pd
+    from eustrat.app import pages_forecast, ui
+    from eustrat.forecast.coverage import MEDIUM_COPY, coverage_meta
+    ui.inject_css()
+    nan = float("nan")
+    rows = []
+    for hz in ("2027-2028", "2028-2034"):
+        rows += [{"priority_id": "P01", "horizon": hz, "score": .9, "rang": 1, "tendance": "hausse", "confiance": "haute",
+                  "budget_bas": 0.0, "budget_central": 5e6, "budget_haut": 9e6, "budget_actuel": 4e6,
+                  "groupe": "financée", "appels_annee_suivante_publies": True},
+                 {"priority_id": "P02", "horizon": hz, "score": -2.0, "rang": 2, "tendance": "baisse",
+                  "confiance": "basse", "budget_bas": 0.0, "budget_central": 1e6, "budget_haut": 2e6,
+                  "budget_actuel": 3e6, "groupe": "financée", "appels_annee_suivante_publies": False},
+                 {"priority_id": "P03", "horizon": hz, "score": 1.5, "rang": None, "tendance": None, "confiance": None,
+                  "budget_bas": nan, "budget_central": 6e6, "budget_haut": nan, "budget_actuel": 0.0,
+                  "groupe": "nouvelle priorité programmée", "appels_annee_suivante_publies": True}]
+    fc = pd.DataFrame(rows).assign(modele="C", teste=lambda d: d.horizon == "2027-2028", signaux_principaux="[]",
+                                   rang=lambda d: d.rang.astype("Int64"))
+    fa = fc[["priority_id", "horizon", "score"]]
+    m = lambda s, p, t: {"spearman_croissance": s, "precision_top20_hausse": p, "tendance_exacte": t, "n_base": 75}
+    cov = lambda o, p: {"asof": f"{o}-12-31", "part": p, "part_sur_aides_cible": p}
+    bt = {"modele_retenu": "C", "tendances_affichees": True, "choix_du_modele": {"plis": [2023, 2024]},
+          "plis": {"2024": {"cible": 2025, "modeles": {"C": m(.43, .5, .3)}, "references": {"retour_moyenne": m(.57, .7, .5)},
+                            "couverture_annee_suivante": cov(2024, .38)}},
+          "mesure_2026": {"modeles": {"C": {**m(.93, .85, .88), "sous_haut_fourchette": .97}},
+                          "references": {"stabilite": m(0, .25, .25), "prolongement": m(-.1, .2, .3),
+                                         "retour_moyenne": m(.1, .35, .29)},
+                          "couverture_annee_suivante": cov(2025, .61)}}
+    p = lambda a, b, wp: {"appels_connus_eur": a, "aides_12_mois_eur": b, "part": a / b if b else None,
+                          "programme_de_travail_adopte": wp}
+    prod = {"asof": "2026-12-05", "fenetre": {"apres": "2026-12-05", "jusqu_au": "2027-12-05"}, "annee_suivante": 2027,
+            "appels_connus_eur": 1.7e9, "aides_12_mois_eur": 7.1e9, "part": 1.7 / 7.1,
+            "par_programme": {"HORIZON": p(1.7e9, 5.6e9, True), "LIFE": p(0, .3e9, True)},
+            "programmes_sans_appels_publies": ["LIFE"]}
+    meta = {"tendances_affichees": True, "backtest": bt, "couverture_annee_suivante": coverage_meta(prod, bt),
+            "mention_moyen_terme": MEDIUM_COPY}
+    tax = {"priorities": [{"priority_id": f"P0{i}", "name_fr": f"Priorité {i}", "domain_fr": "D"} for i in (1, 2, 3)]}
+    pages_forecast.view(fc, fa, fa, pd.DataFrame(), meta, tax)
+
+
+def test_page_coverage_warning_unpublished_baisse_and_new_priorities():
+    """Correctifs 1, 2, 4 et 6 : encadré « Lire avant d'utiliser » avec la couverture de production face aux plis ;
+    baisse sans appel publié marquée ; priorités sans aide présentées à part ; pas de fourchette citée pour C."""
+    from eustrat.forecast.coverage import NOT_PUBLISHED
+    at = AppTest.from_function(_forecast_page_c_with_coverage).run(timeout=30)
+    assert not at.exception
+    html = " ".join(m.value for m in at.markdown)
+    box = html[html.index("Lire avant d"):]
+    assert "24 %" in box or "24 %" in box
+    assert "plus faible que dans tous les plis testés" in box and "retour vers la moyenne" in box and "LIFE" in box
+    text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
+    assert "sous le haut de fourchette" not in text + html
+    main = [d.value for d in at.dataframe if "Tendance" in d.value.columns][0]
+    assert NOT_PUBLISHED in main.Tendance.tolist() and not main["Priorité"].str.startswith("P03").any()
+    assert "Nouvelles priorités programmées" in " ".join(h.value for h in at.subheader)
+    assert any(e.label.endswith(NOT_PUBLISHED) for e in at.expander)
+    new = [d.value for d in at.dataframe if "Appels programmés par an" in d.value.columns][0]
+    assert new["Priorité"].tolist() == ["P03 Priorité 3"] and "Tendance" not in new.columns
+
+
+def test_page_medium_term_says_it_copies_short_term():
+    """Correctif 7 (décision b) : C retenu, le moyen terme garde la copie du court terme, avec une mention."""
+    from eustrat.forecast.coverage import MEDIUM_COPY
+    at = AppTest.from_function(_forecast_page_c_with_coverage).run(timeout=30)
+    at.radio[0].set_value("2028-2034").run(timeout=30)
+    assert not at.exception
+    text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
+    assert MEDIUM_COPY[0].upper() + MEDIUM_COPY[1:] in text

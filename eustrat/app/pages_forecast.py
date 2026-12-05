@@ -13,6 +13,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from ..forecast.coverage import GROUP_NEW, coverage_lines, trend_label
 from ..forecast.envelopes import remark
 from . import data, ui
 from .pages_q2 import PAYS
@@ -115,7 +116,7 @@ def reliability(meta: dict):
             "exactes" + (", et aussi en moyenne de ses prévisions hors pli (H-33)"
                          if (bt.get("regle_affichage") or {}).get("condition_hors_pli") else "")
             + ", pour que ses tendances soient affichées.")
-    if "sous_haut_fourchette" in m and trends_shown(meta):
+    if "sous_haut_fourchette" in m and trends_shown(meta) and k != "C":   # C : fourchette non informative
         body += f" Montant réel sous le haut de fourchette pour {pct(m['sous_haut_fourchette'])}."
     body += " Le moyen terme (2028-2034) n'a pas pu être testé. " + CAUSE
     rows = ([(f"Modèle {bt.get('modele_retenu')}", m)]
@@ -128,7 +129,9 @@ def reliability(meta: dict):
                  "<tr>" + cell(lab) + cell(f"{v.get('spearman_croissance', 0):.2f}")
                  + cell(pct(v.get("precision_top20_hausse", 0))) + cell(pct(v.get("tendance_exacte", 0))) + "</tr>"
                  for lab, v in rows) + "</table>")
-    ui.html(f'<div class="es-wait" role="note"><div class="h">Lire avant d\'utiliser</div>'
+    cov = meta.get("couverture_annee_suivante")
+    warn = "".join(f'<div class="b">{escape(x, quote=False)}</div>' for x in coverage_lines(cov)) if cov else ""
+    ui.html(f'<div class="es-wait" role="note"><div class="h">Lire avant d\'utiliser</div>{warn}'
             f'<div class="b">{escape(body, quote=False)}</div>{table}</div>')
     st.markdown(" ".join(f"{lab} : {v.get('spearman_croissance', 0):.2f}, {pct(v.get('precision_top20_hausse', 0))}, "
                          f"{pct(v.get('tendance_exacte', 0))}." for lab, v in rows))
@@ -195,21 +198,37 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
     if not HORIZONS[horizon].endswith("(testé sur le passé)"):
         st.caption("Non testé : la proposition de budget 2028-2034 est en négociation ; ce classement est un "
                    "scénario, pas une prévision mesurée.")
+        if meta.get("mention_moyen_terme"):
+            mm = meta["mention_moyen_terme"]
+            st.caption(mm[0].upper() + mm[1:] + ".")
     elif meta.get("appels_programmes") is not None:
         st.caption(calls_coverage(meta["appels_programmes"]))
 
     shown = trends_shown(meta)
     prio = lambda: f.priority_id.map(lambda p: f"{p} {names.get(p, '')}")
     if shown:
+        grp = f.groupe if "groupe" in f else pd.Series("financée", index=f.index)
+        new = f[grp == GROUP_NEW]
+        f = f[grp == "financée"]
         st.subheader("Priorités les plus porteuses", anchor=False)
+        pub = f.appels_annee_suivante_publies if "appels_annee_suivante_publies" in f else pd.Series(None, index=f.index)
         t = pd.DataFrame({
             "Rang": f.rang, "Priorité": prio(),
-            "Tendance": f.tendance + f.get("base_programmee", pd.Series(False, index=f.index)).map(
-                {True: " (appels programmés seuls)", False: ""}), "Confiance": f.confiance,
+            "Tendance": [trend_label(x, y) for x, y in zip(f.tendance, pub)], "Confiance": f.confiance,
             "Aides prévues par an": f.budget_central.map(ui.eur), "Haut de fourchette": f.budget_haut.map(ui.eur)})
         st.dataframe(t.head(30), hide_index=True, use_container_width=True)
-        st.caption("Montants : aides par an des appels qui déclinent la priorité. Le bas de fourchette est nul : "
-                   "une priorité sur dix a perdu tout financement d'une année à l'autre dans le passé.")
+        st.caption("Priorités déjà financées (aides des 12 derniers mois), comme dans le test sur le passé. Montants : "
+                   "aides par an des appels qui déclinent la priorité. Le bas de fourchette est nul : une priorité sur "
+                   "dix a perdu tout financement d'une année à l'autre dans le passé. « Baisse (appels de l'an "
+                   "prochain non publiés) » : aucun appel de l'année suivante n'est encore publié pour cette priorité.")
+        if not new.empty:
+            st.subheader("Nouvelles priorités programmées", anchor=False)
+            st.dataframe(pd.DataFrame({"Priorité": new.priority_id.map(lambda p: f"{p} {names.get(p, '')}"),
+                                       "Appels programmés par an": new.budget_central.map(ui.eur)}),
+                         hide_index=True, use_container_width=True)
+            st.caption("Aucune aide sur les 12 derniers mois, mais des appels déjà programmés : montant = budget "
+                       "annuel des appels programmés. Sans tendance : le test sur le passé ne porte que sur les "
+                       "priorités déjà financées.")
     else:
         st.subheader("Priorités par aides actuelles", anchor=False)
         cur = f.budget_actuel if "budget_actuel" in f else pd.Series(float("nan"), index=f.index)
@@ -220,7 +239,8 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
                    + ("en moyenne de ses prévisions hors pli." if oof_only_failure(meta) else "sur 2026."))
     for r in f.head(10).itertuples():
         with st.expander(f"{r.rang}. {r.priority_id} {names.get(r.priority_id, '')}"
-                         + (f" : {r.tendance}" if shown else "")):
+                         + (f" : {trend_label(r.tendance, getattr(r, 'appels_annee_suivante_publies', None))}"
+                            if shown else "")):
             st.markdown(f"**Domaine** : {domains.get(r.priority_id, '')}  \n"
                         f"**Signaux principaux** : {_signals_text(r.signaux_principaux)}")
             ev = evidence.get(r.priority_id)

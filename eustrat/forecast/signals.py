@@ -100,6 +100,22 @@ def _load(asof: str, raw: dict) -> dict:
             "mff": mff, "priorities": raw["priorities"], "config": raw["config"]}
 
 
+def next_window(w: pd.DataFrame, asof: str) -> pd.DataFrame:
+    """Lignes dont l'appel ouvre dans la fenêtre glissante (asof, asof + 12 mois] ; au 31/12/o, l'année o+1."""
+    od = w.opening_date.astype(str).str[:10]
+    return w[(od > asof) & (od <= plus_one_year(asof))]
+
+
+def plus_one_year(asof: str) -> str:
+    """asof + 12 mois, jour conservé (31/12/o → 31/12/o+1 ; 29/02 → 28/02). `_shift` ramène les jours > 28 au 28 :
+    il n'est pas employé ici, la fenêtre doit couvrir toute l'année o+1 au 31/12/o."""
+    d = date.fromisoformat(asof)
+    try:
+        return d.replace(year=d.year + 1).isoformat()
+    except ValueError:
+        return d.replace(year=d.year + 1, day=28).isoformat()
+
+
 def _weighted(links: pd.DataFrame) -> pd.DataFrame:
     """Budget d'un appel réparti entre ses priorités liées au prorata des scores (comme Q1), liens déclinés."""
     l = links[links.category != "non décliné"].copy()
@@ -151,9 +167,9 @@ def signals(asof: str, horizon: str = "court", raw: dict | None = None) -> pd.Da
     prog = _weighted(d["programmed"])
     prog = prog[prog.opening_date.astype(str).str[:10] <= _shift(asof, HORIZON_MONTHS[horizon])]
     res["prog_budget"] = prog.groupby("priority_id").w.sum().reindex(res.index).fillna(0)
-    # H-33 : appels programmés connus à asof qui ouvrent l'année suivante (o+1 seulement), rapportés aux aides de o
-    nxt = _weighted(d["programmed"])
-    nxt = nxt[nxt.opening_date.astype(str).str[:4] == str(int(asof[:4]) + 1)]
+    # H-33 : appels programmés connus à asof qui ouvrent dans les 12 mois suivants (asof, asof + 12 mois] (au 31/12/o :
+    # l'année o+1 seule), rapportés aux aides des 12 derniers mois
+    nxt = next_window(_weighted(d["programmed"]), asof)
     prog_next = nxt.groupby("priority_id").w.sum().reindex(res.index).astype(float).fillna(0.0)
     res["prog_suivante"] = np.log1p(prog_next / 1e6) - np.log1p(res.aide_budget.astype(float) / 1e6)
     res["mff_poids"] = (d["mff"].groupby("priority_id").size().reindex(res.index).fillna(0)
@@ -165,6 +181,7 @@ def signals(asof: str, horizon: str = "court", raw: dict | None = None) -> pd.Da
         res[col] = [float(np.mean([z[i["id"]] for i in inds if dom[p] in i["domaines"]] or [0.0]))
                     for p in res.index]
     res = res[NUM].astype(float).fillna(0.0)
+    res["prog_suivante_eur"] = prog_next          # brut (hors NUM, non normalisé) : appels connus de la fenêtre
     mx = lambda s: str(s.astype(str).str[:10].max()) if len(s) else None
     sources = {"politique": mx(c24.date), "aides": mx(w.opening_date), "programmation": d["prog_date"],
                "contexte": max(used.values()) if used else None,
@@ -181,3 +198,30 @@ def normalise(df: pd.DataFrame) -> pd.DataFrame:
             s = out[c].astype(float)
             out[c] = s.rank(pct=True) if s.nunique() > 1 else 0.0
     return out
+
+
+def next_year_coverage(asof: str, raw: dict | None = None) -> dict:
+    """Part de l'année suivante déjà couverte par des appels connus à asof : budget pondéré (liens déclinés) des
+    appels connus qui ouvrent dans (asof, asof + 12 mois], rapporté aux aides des 12 derniers mois (aide_budget),
+    au total et par programme. Un programme financé sur les 12 derniers mois sans aucun appel connu dans la fenêtre
+    est listé (son programme de travail couvrant l'année suivante est-il adopté à asof ?)."""
+    d = _load(asof, raw if raw is not None else raw_sources())
+    nxt = next_window(_weighted(d["programmed"]), asof)
+    w = _weighted(d["links"])
+    cur = w[w.opening_date.astype(str).str[:10] > _shift(asof, -12)]
+    a, b = nxt.groupby("programme").w.sum(), cur.groupby("programme").w.sum()
+    year = int(asof[:4]) + 1                     # année suivante (celle des programmes de travail)
+    wps = d["config"].get("programmes_de_travail") or {}
+    part = lambda x, y: float(x / y) if y > 0 else None
+    progs = {}
+    for p in sorted(set(a.index) | set(b.index)):
+        x, y = float(a.get(p, 0.0)), float(b.get(p, 0.0))
+        progs[p] = {"appels_connus_eur": x, "aides_12_mois_eur": y, "part": part(x, y),
+                    "programme_de_travail_adopte": any(year in wp["annees"] and wp["adopte"] <= asof
+                                                       for wp in wps.get(p, []))}
+    tot_a, tot_b = float(nxt.w.sum()), float(cur.w.sum())
+    return {"asof": asof, "fenetre": {"apres": asof, "jusqu_au": plus_one_year(asof)}, "annee_suivante": year,
+            "appels_connus_eur": tot_a, "aides_12_mois_eur": tot_b, "part": part(tot_a, tot_b),
+            "par_programme": progs,
+            "programmes_sans_appels_publies": [p for p, v in progs.items()
+                                               if v["aides_12_mois_eur"] > 0 and v["appels_connus_eur"] == 0]}
