@@ -21,7 +21,8 @@ from .signals import normalise, raw_sources, signals
 UP = {"forte hausse": 1, "hausse": 1, "stable": 0, "baisse": -1}
 HIDDEN = "non affichée"
 MATRIX_SCORE = {True: "score du modèle retenu (croissance prévue)",
-                False: "rang des aides actuelles et des appels programmés connus (tendances non affichées)"}
+                False: "rang des aides des 12 derniers mois plus les appels programmés connus par an (budget "
+                       "des appels sur deux ans divisé par deux), tendances non affichées"}
 FAMILY_SOURCE = {"politique": "politique", "aides": "aides", "programmation": "programmation", "contexte": "contexte"}
 
 
@@ -101,11 +102,12 @@ def assemble(raw: pd.DataFrame, norm: pd.DataFrame, score: pd.Series, ref: pd.Se
 
 def hide_trends(out: pd.DataFrame, prog) -> pd.DataFrame:
     """Le modèle n'a pas battu les références naïves sur 2026 : ni tendance, ni montant prévu. Le score (axe de
-    la matrice) devient le rang des aides actuelles et des appels programmés connus."""
+    la matrice) devient le rang des aides des 12 derniers mois plus le budget annuel des appels programmés connus
+    (prog_budget couvre 24 mois : divisé par 2, comme pour le montant central d'une priorité sans aide en cours)."""
     out = out.copy()
     out[["tendance", "confiance"]] = HIDDEN
     out[["croissance", "budget_bas", "budget_central", "budget_haut"]] = np.nan
-    out["score"] = (out.budget_actuel + np.asarray(prog, float)).rank(pct=True)
+    out["score"] = (out.budget_actuel + np.asarray(prog, float) / 2).rank(pct=True)
     return out
 
 

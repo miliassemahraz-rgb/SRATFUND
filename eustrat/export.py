@@ -142,7 +142,7 @@ def _forecast(name: str) -> pd.DataFrame:
         if not p.exists() or not d.exists():
             return pd.DataFrame()
         bt = json.loads(p.read_text(encoding="utf-8"))
-        folds = [(pl.get("cible", int(o) + 1), "réglage", pl) for o, pl in bt.get("plis", {}).items()]
+        folds = [(pl.get("cible", int(o) + 1), "validation hors pli", pl) for o, pl in bt.get("plis", {}).items()]
         folds.append((2026, "mesure", bt["mesure_2026"]))
         rows = [{"Modèle ou référence": m, "Type": typ, "Cible": an, "Usage": usage, "Métrique": k, "Valeur": v,
                  "Retenu": m == bt["modele_retenu"], "Tendances affichées": bool(bt.get("tendances_affichees"))}

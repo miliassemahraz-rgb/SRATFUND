@@ -16,36 +16,43 @@
  "modele": {
   "id": "modele",
   "libelle": "Modèle retenu après le test sur le passé",
-  "valeur": "B",
-  "texte": "B",
+  "valeur": "A+B",
+  "texte": "A+B",
   "source": "results/forecast/backtest.json"
  },
  "plis": {
   "id": "plis",
-  "libelle": "Années cibles du réglage (plis glissants, un an d'avance)",
-  "valeur": "2023, 2024, 2025",
-  "texte": "2023, 2024, 2025",
+  "libelle": "Années cibles prévues hors pli par le modèle retenu (appris sur les seules années antérieures)",
+  "valeur": "2024, 2025",
+  "texte": "2024, 2025",
+  "source": "results/forecast/backtest.json"
+ },
+ "plis_reajustement": {
+  "id": "plis_reajustement",
+  "libelle": "Années cibles du réajustement final (avant la mesure 2026)",
+  "valeur": "2022, 2023, 2024, 2025",
+  "texte": "2022, 2023, 2024, 2025",
   "source": "results/forecast/backtest.json"
  },
  "fiab_modele_spearman": {
   "id": "fiab_modele_spearman",
   "libelle": "Corrélation de rang de la croissance, 2026 : modèle retenu",
-  "valeur": 0.13388335704125182,
-  "texte": "0,13",
+  "valeur": 0.17731334198770984,
+  "texte": "0,18",
   "source": "results/forecast/backtest.json"
  },
  "fiab_modele_top20": {
   "id": "fiab_modele_top20",
   "libelle": "Part des 20 plus fortes hausses prévues parmi les 20 réelles, 2026 : modèle retenu",
-  "valeur": 0.3,
-  "texte": "30 %",
+  "valeur": 0.35,
+  "texte": "35 %",
   "source": "results/forecast/backtest.json"
  },
  "fiab_modele_tendance": {
   "id": "fiab_modele_tendance",
   "libelle": "Part des tendances exactes (quartiles), 2026 : modèle retenu",
-  "valeur": 0.36,
-  "texte": "36 %",
+  "valeur": 0.32,
+  "texte": "32 %",
   "source": "results/forecast/backtest.json"
  },
  "fiab_stabilite_spearman": {
@@ -296,8 +303,8 @@
  "court_ue13_n_action": {
   "id": "court_ue13_n_action",
   "libelle": "Priorités d'action pour les entreprises de l'UE-13 (2027-2028)",
-  "valeur": 33,
-  "texte": "33",
+  "valeur": 34,
+  "texte": "34",
   "source": "results/forecast/2026-12/opportunities.parquet"
  },
  "court_ue13_action1": {
@@ -569,8 +576,8 @@
  "moyen_ue13_n_action": {
   "id": "moyen_ue13_n_action",
   "libelle": "Priorités d'action pour les entreprises de l'UE-13 (2028-2034)",
-  "valeur": 33,
-  "texte": "33",
+  "valeur": 34,
+  "texte": "34",
   "source": "results/forecast/2026-12/opportunities.parquet"
  },
  "moyen_ue13_action1": {
@@ -681,8 +688,8 @@
  "appels_programmes": {
   "id": "appels_programmes",
   "libelle": "Appels déjà publiés sur les priorités d'action, tous segments (années : voir prog_annees)",
-  "valeur": 119,
-  "texte": "119",
+  "valeur": 118,
+  "texte": "118",
   "source": "results/forecast/2026-12/opportunities.parquet"
  },
  "env_1_nom": {

@@ -1,5 +1,5 @@
-"""Page « Prévisions et stratégie » (J6) : quelles priorités et quelles aides monteront, et quelles entreprises
-un cabinet de conseil devrait viser en priorité.
+"""Page « Prévisions et stratégie » (J6) : quelles priorités et quelles aides monteront (si le test sur le passé
+l'autorise), et quelles entreprises un cabinet de conseil devrait viser en priorité.
 
 Tout est lu dans results/forecast/<version> (rien n'est recalculé ici). La fiabilité mesurée sur le passé est
 affichée avant les résultats, avec la mention obligatoire : un score n'établit pas de lien de cause à effet.
@@ -50,6 +50,37 @@ def trends_shown(meta: dict) -> bool:
     return bool(v)
 
 
+def _years(origins) -> str:
+    """Années cibles (origine + 1) : « 2024 et 2025 », « 2022 à 2025 », « 2023 »."""
+    y = sorted(int(o) + 1 for o in origins or [])
+    if not y:
+        return "aucune"
+    if len(y) == 1:
+        return str(y[0])
+    if len(y) == 2:
+        return f"{y[0]} et {y[1]}"
+    return f"{y[0]} à {y[-1]}" if y == list(range(y[0], y[-1] + 1)) else ", ".join(map(str, y))
+
+
+def folds_text(bt: dict, model: str) -> str:
+    """Plis du modèle, lus dans le test sur le passé : prévisions hors pli, puis réajustement."""
+    ev = (bt.get("plis_evalues") or {}).get(model)
+    fit = _years(bt.get("plis_reglage"))
+    if ev is None:
+        return f"réglé sur les années cibles {fit}"
+    return (f"choisi sur ses prévisions hors pli sur les années cibles {_years(ev)}, puis réajusté sur les années "
+            f"cibles {fit}")
+
+
+def intro(shown: bool) -> str:
+    if shown:
+        return ("Quelles priorités de la Commission et quelles aides devraient monter, et quels types d'entreprises "
+                "viser en priorité. À lire comme une aide à la décision, pas comme une certitude.")
+    return ("Quelles priorités de la Commission reçoivent aujourd'hui le plus d'aides, quels appels sont déjà "
+            "programmés, et quels types d'entreprises viser en priorité. À lire comme une aide à la décision, pas "
+            "comme une certitude.")
+
+
 def reliability(meta: dict):
     bt = meta.get("backtest") or {}
     m26 = bt.get("mesure_2026") or {}
@@ -58,12 +89,13 @@ def reliability(meta: dict):
         ui.waiting("Fiabilité non mesurée", "Le test sur le passé n'a pas encore tourné. " + CAUSE)
         return
     pct = lambda x: f"{100 * x:.0f} %"
-    body = (f"Fiabilité mesurée sur 2026, avec l'information disponible au 31/12/2025 (modèle réglé sur 2022 à "
-            f"2025, un an d'avance) : modèle retenu {bt.get('modele_retenu')}, sur la croissance des aides des "
+    k = bt.get("modele_retenu", "A")
+    body = (f"Fiabilité mesurée sur 2026, avec l'information disponible au 31/12/2025 (un an d'avance ; modèle "
+            f"{folds_text(bt, k)}) : modèle retenu {k}, sur la croissance des aides des "
             f"{m.get('n_base', 0)} priorités déjà financées en 2025. Le tableau compare le modèle à trois "
             "prévisions naïves ; il doit les battre toutes sur les trois mesures, avec plus de 25 % de tendances "
             "exactes, pour que ses tendances soient affichées.")
-    if "sous_haut_fourchette" in m:
+    if "sous_haut_fourchette" in m and trends_shown(meta):
         body += f" Montant réel sous le haut de fourchette pour {pct(m['sous_haut_fourchette'])}."
     body += " Le moyen terme (2028-2034) n'a pas pu être testé. " + CAUSE
     rows = [(f"Modèle {bt.get('modele_retenu')}", m)] + [(REFS.get(k, k), v)
@@ -181,8 +213,10 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
 
     if shown:
         st.subheader("Modèle A et modèle B", anchor=False)
-        st.caption("A : grille de signaux pondérée (poids réglés sur la croissance, 2022 à 2025). B : régression sur "
-                   "les mêmes signaux et la croissance passée. Quand ils divergent, la prévision est fragile.")
+        bt = meta.get("backtest") or {}
+        st.caption(f"A : grille de signaux pondérée (poids réglés sur la croissance ; {folds_text(bt, 'A')}). B : "
+                   f"régression sur les mêmes signaux et la croissance passée ({folds_text(bt, 'B')}). Quand ils "
+                   "divergent, la prévision est fragile.")
         ca, cb = st.columns(2)
         for col, df, lab in ((ca, fa, "Modèle A"), (cb, fb, "Modèle B")):
             d = df[df.horizon == horizon].sort_values("score", ascending=False).head(15)
@@ -231,12 +265,11 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
 
 
 def forecast():
-    ui.header("Prévisions et stratégie",
-              "Quelles priorités de la Commission et quelles aides devraient monter, et quels types d'entreprises "
-              "viser en priorité. À lire comme une aide à la décision, pas comme une certitude.")
+    meta = data.forecast_meta()
+    ui.header("Prévisions et stratégie", intro(trends_shown(meta)))
     fc = data.forecast("forecast")
     if fc.empty:
         ui.waiting("Prévisions pas encore calculées", "Lancer python -m eustrat forecast-backtest puis forecast.")
         return
     view(fc, data.forecast("forecast_a"), data.forecast("forecast_b"), data.forecast("opportunities"),
-         data.forecast_meta(), data.taxonomy(), env=data.mff_envelopes())
+         meta, data.taxonomy(), env=data.mff_envelopes())

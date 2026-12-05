@@ -53,24 +53,45 @@ indicateurs:
     domaines: ["Énergie", "Relations extérieures, élargissement et commerce"]
 
 # Programmes de travail : date d'adoption et années d'appels couvertes. Sert à savoir quels appels futurs étaient
-# déjà connus à une date de coupure (signal de programmation, sans fuite d'information).
+# déjà connus à une date de coupure (signal de programmation, sans fuite d'information). Les appels programmés connus
+# à l'origine sont repris tels que réalisés (sujets, budgets, liens) : voir H-32.
+# Chaque date cite sa source (décision de la Commission ou annonce officielle) ; `verifiee` : date retrouvée le
+# 5/12/2026 dans une source publique (recherche web ; pages hors domaines autorisés non ouvertes). Dates corrigées
+# le 5/12/2026 : HE 2026-2027 (10 → 11/12/2025), LIFE 2021-2024 (26/04 → 09/07/2021), LIFE 2025-2027
+# (17/12/2024 → 15/04/2025), FED 2023 (30 → 29/03/2023), FED 2024 (28/03 → 15/03/2024), FED 2025 (01/04 → 29/01/2025).
+# FED : date de la décision « partie II » (appels thématiques) ; une « partie I » antérieure existe (ex. FED 2024
+# partie I du 21/06/2023), non reprise : choix prudent (aucun appel tenu pour connu trop tôt).
 programmes_de_travail:
   HORIZON:
-    - {nom: "Horizon Europe 2021-2022", adopte: "2021-06-15", annees: [2021, 2022]}
-    - {nom: "Horizon Europe 2023-2024", adopte: "2022-12-06", annees: [2023, 2024]}
-    - {nom: "Horizon Europe 2025", adopte: "2025-05-14", annees: [2025]}
-    - {nom: "Horizon Europe 2026-2027", adopte: "2025-12-10", annees: [2026, 2027]}
+    - {nom: "Horizon Europe 2021-2022", adopte: "2021-06-15", annees: [2021, 2022], verifiee: true,
+       source: "Décision C(2021) 4200 du 15/06/2021 ; ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/horizon/wp-call/2021-2022/wp-1-general-introduction_horizon-2021-2022_en.pdf"}
+    - {nom: "Horizon Europe 2023-2024", adopte: "2022-12-06", annees: [2023, 2024], verifiee: true,
+       source: "Décision C(2022) 7550 du 06/12/2022 ; hadea.ec.europa.eu/news/2023-2024-work-programme-horizon-europe-out-2022-12-06_en"}
+    - {nom: "Horizon Europe 2025", adopte: "2025-05-14", annees: [2025], verifiee: true,
+       source: "Décision C(2025) 2779 du 14/05/2025 ; digital-strategy.ec.europa.eu/en/news/eu-invests-eu73-billion-horizon-europe-enhance-its-competitiveness-and-talent-growth"}
+    - {nom: "Horizon Europe 2026-2027", adopte: "2025-12-11", annees: [2026, 2027], verifiee: true,
+       source: "Adoption du 11/12/2025 : climate.ec.europa.eu/news-other-reads/news/commission-adopts-main-horizon-europe-work-programme-2026-2027-and-dedicates-eu49-billion-climate-2025-12-11_en ; numéro C(2025) 8493 lu sur une copie non officielle (non vérifié)"}
   DIGITAL:
-    - {nom: "Europe numérique 2021-2022", adopte: "2021-11-10", annees: [2021, 2022]}
-    - {nom: "Europe numérique 2023-2024", adopte: "2023-03-24", annees: [2023, 2024]}
-    - {nom: "Europe numérique 2025-2027", adopte: "2025-03-28", annees: [2025, 2026, 2027]}
+    - {nom: "Europe numérique 2021-2022", adopte: "2021-11-10", annees: [2021, 2022], verifiee: true,
+       source: "Décision C(2021) 7914 ; adoption annoncée le 10/11/2021 : cyprus.representation.ec.europa.eu/news/commission-invest-nearly-eu2-billion-digital-europe-programme-advance-digital-transition-2021-11-10_en"}
+    - {nom: "Europe numérique 2023-2024", adopte: "2023-03-24", annees: [2023, 2024], verifiee: true,
+       source: "Décision C(2023) 1862 final du 24/03/2023 ; digital-strategy.ec.europa.eu/en/library/digital-europe-programmes-multiannual-work-programme-2023-2024"}
+    - {nom: "Europe numérique 2025-2027", adopte: "2025-03-28", annees: [2025, 2026, 2027], verifiee: false,
+       source: "Décision C(2025) 1839 ; date de publication 28/03/2025 : digital-strategy.ec.europa.eu/en/library/work-programme-2025-2027-digital-europe-programme-digital (date de la décision elle-même non vérifiée)"}
   LIFE:
-    - {nom: "LIFE 2021-2024 (pluriannuel)", adopte: "2021-04-26", annees: [2021, 2022, 2023, 2024]}
-    - {nom: "LIFE 2025-2027 (pluriannuel)", adopte: "2024-12-17", annees: [2025, 2026, 2027]}
+    - {nom: "LIFE 2021-2024 (pluriannuel)", adopte: "2021-07-09", annees: [2021, 2022, 2023, 2024], verifiee: true,
+       source: "Décision d'exécution C(2021) 4997 final du 09/07/2021 ; cinea.ec.europa.eu/programmes/life/life-legal-basis/life-multiannual-work-programme-2021-2024_en"}
+    - {nom: "LIFE 2025-2027 (pluriannuel)", adopte: "2025-04-15", annees: [2025, 2026, 2027], verifiee: true,
+       source: "Décision d'exécution C(2025) 955 du 15/04/2025 (modifiée par C(2025) 6797) ; cinea.ec.europa.eu/programmes/life/life-legal-basis_en ; lettre CINEA d'avril 2025 : ec.europa.eu/newsroom/cinea/newsletter-archives/62550"}
   EDF:
-    - {nom: "FED 2023", adopte: "2023-03-30", annees: [2023]}
-    - {nom: "FED 2024", adopte: "2024-03-28", annees: [2024]}
-    - {nom: "FED 2025", adopte: "2025-04-01", annees: [2025]}
+    - {nom: "FED 2023", adopte: "2023-03-29", annees: [2023], verifiee: true,
+       source: "Décision d'exécution C(2023) 2296 final du 29/03/2023 (partie II), annoncée le 30/03/2023 : defence-industry-space.ec.europa.eu/european-defence-fund-eu12-billion-boost-eu-defence-capabilities-and-new-measures-defence-innovation-2023-03-30_en"}
+    - {nom: "FED 2024", adopte: "2024-03-15", annees: [2024], verifiee: true,
+       source: "Décision d'exécution C(2024) 1702 final du 15/03/2024 (partie II) ; defence-industry-space.ec.europa.eu/edf-work-programme-2024_en"}
+    - {nom: "FED 2025", adopte: "2025-01-29", annees: [2025], verifiee: true,
+       source: "Décision d'exécution C(2025) 568 final du 29/01/2025 (partie II), annoncée le 30/01/2025 : defence-industry-space.ec.europa.eu/european-defence-fund-over-eu1-billion-drive-next-generation-defence-technologies-and-innovation-2025-01-30_en"}
   INNOVFUND:
-    - {nom: "Fonds pour l'innovation IF23", adopte: "2023-11-23", annees: [2023, 2024]}
-    - {nom: "Fonds pour l'innovation IF24", adopte: "2024-12-03", annees: [2024, 2025]}
+    - {nom: "Fonds pour l'innovation IF23", adopte: "2023-11-23", annees: [2023, 2024], verifiee: true,
+       source: "Appel IF23 lancé le 23/11/2023 (pas de programme de travail : date du texte d'appel) ; climate.ec.europa.eu/eu-action/eu-funding-climate-action/innovation-fund/calls-proposals/if23-call_en"}
+    - {nom: "Fonds pour l'innovation IF24", adopte: "2024-12-03", annees: [2024, 2025], verifiee: true,
+       source: "Appels IF24 lancés le 03/12/2024 ; cyprus.representation.ec.europa.eu/news/commission-earmarks-eu46-billion-boost-net-zero-technologies-electric-vehicle-battery-cell-2024-12-03_en"}

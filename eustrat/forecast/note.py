@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import subprocess
 from datetime import date
 
@@ -36,13 +37,16 @@ Prudence : ce sont des prévisions. Un score n'établit pas de lien de cause à 
 vérifiée par des humains. Le moyen terme (2028-2034) n'a pas été testé : présente-le comme un scénario. Ne nomme
 aucune entreprise."""
 
+AIDES_SHOWN = "- aides : quelles aides devraient monter ou baisser et avec quelle fiabilité, 2 paragraphes ;"
+AIDES_HIDDEN = ("- aides : les aides actuelles, les appels déjà programmés et la fiabilité du test sur le passé, "
+                "sans aucune prévision, 2 paragraphes ;")
 USER = """FICHE DE FAITS (identifiant | libellé | valeur)
 {facts}
 
 Rédige :
 - resume : 4 à 5 constats clés pour le cabinet, une phrase chacun ;
 - priorites : où vont les priorités de l'UE, à court et à moyen terme, 2 à 3 paragraphes ;
-- aides : quelles aides devraient monter ou baisser et avec quelle fiabilité, 2 paragraphes ;
+{aides}
 - recommandations : pour chaque type d'entreprise (pme, grandes, ue13, nouveaux) et chaque horizon (court, moyen),
   une recommandation d'action de 40 à 80 mots : quelles priorités viser, pourquoi, et quoi préparer.
 Paragraphes de 60 à 120 mots."""
@@ -52,7 +56,20 @@ HIDDEN_USER = """
 IMPORTANT : les tendances ne sont pas affichées. Sur 2026, le modèle ne bat pas les prévisions naïves ; aucune
 tendance (hausse, baisse) ni aucun montant prévu n'est donné. N'annonce aucune hausse ni baisse : présente les
 priorités par aides actuelles, les appels déjà programmés et les enveloppes, et dis que la croissance n'a pas pu être
-prévue de façon fiable. Pour la partie « aides », décris les aides actuelles et la fiabilité, sans prévision."""
+prévue de façon fiable. Pour la partie « aides », décris les aides actuelles et la fiabilité, sans prévision.
+N'emploie aucun mot de tendance (hausse, baisse, augmenter, diminuer, progresser, reculer, croître, monter, ni leurs
+formes) : un texte qui en contient est rejeté."""
+
+# Mots de tendance refusés quand les tendances sont masquées (toutes formes ; « croissance » et « montant » restent
+# permis : la note dit que la croissance n'a pas pu être prévue et donne des montants actuels).
+TREND = re.compile(
+    r"\b(hauss\w*|baiss\w*|augment\w*|diminu\w*|progress\w*|recul\w*|croîtr\w*|croitr\w*|croîtra\w*|"
+    r"croiss(?:e|es|ent|ait|aient|ions|iez)|crû|accro(?:ît|it|iss)\w*|"
+    r"mont(?:er|e|es|ent|era|eront|erait|eraient|é|ée|és|ées)|grimp\w*|chut\w*|repli\w*|envol\w*)\b", re.I)
+
+
+def trend_words(text: str) -> list[str]:
+    return sorted({m.group(0).lower() for m in TREND.finditer(text)})
 
 _REC = {"type": "object", "properties": {"court": {"type": "string"}, "moyen": {"type": "string"}},
         "required": ["court", "moyen"], "additionalProperties": False}
@@ -63,7 +80,8 @@ SCHEMA = {"type": "object", "properties": {
     "recommandations": {"type": "object", "properties": {k: _REC for k in SEGS}, "required": list(SEGS),
                         "additionalProperties": False}},
     "required": ["resume", "priorites", "aides", "recommandations"], "additionalProperties": False}
-PROMPT_VERSION = hashlib.sha256((SYSTEM + USER + HIDDEN_USER + json.dumps(SCHEMA)).encode()).hexdigest()[:12]
+PROMPT_VERSION = hashlib.sha256((SYSTEM + USER + AIDES_SHOWN + AIDES_HIDDEN + HIDDEN_USER + json.dumps(SCHEMA))
+                                .encode()).hexdigest()[:12]
 
 
 def _texts(out: dict) -> list[str]:
@@ -75,19 +93,23 @@ def note_commentary(F: Facts, llm, shown: bool = True) -> dict:
     model = settings()["llm"]["models"]["taxonomy"]
     facts = "\n".join(f"{k} | {v['libelle']} | {v['texte']}" for k, v in F.items.items())
     extra = "" if shown else HIDDEN_USER
-    user, ids = USER.format(facts=facts) + extra, set(F.items)
+    base = USER.format(facts=facts, aides=AIDES_SHOWN if shown else AIDES_HIDDEN) + extra
+    user, ids = base, set(F.items)
     for attempt in range(3):
         out = llm.json(purpose="forecast-note", model=model, system=SYSTEM, user=user, schema=SCHEMA, effort="medium",
                        prompt_version=PROMPT_VERSION)
         errs = [e for t in _texts(out) for e in check(t, ids)]
+        if not shown:          # tendances masquées : aucun mot de tendance, contrôlé comme les chiffres en dur
+            errs += [f"mot de tendance interdit : « {w} »" for t in _texts(out) for w in trend_words(t)]
         if not errs:
             filled = {k: [fill(p, F) for p in out[k]] for k in ("resume", "priorites", "aides")}
             filled["recommandations"] = {s: {h: fill(t, F) for h, t in r.items()}
                                          for s, r in out["recommandations"].items()}
             filled["_cites"] = sorted({m for t in _texts(out) for m in REF.findall(t)})
             return filled
-        user = (USER.format(facts=facts) + extra + "\n\nTa version précédente a été rejetée : "
-                + "; ".join(sorted(set(errs))[:20]) + ". Réécris sans aucun chiffre en dur, uniquement des {F:id}."
+        user = (base + "\n\nTa version précédente a été rejetée : "
+                + "; ".join(sorted(set(errs))[:20]) + ". Réécris sans aucun chiffre en dur, uniquement des {F:id}"
+                + ("." if shown else ", et sans aucun mot de tendance.")
                 + f"\n(tentative {attempt + 2})")
     raise RuntimeError("note rejetée : " + "; ".join(sorted(set(errs))[:10]))
 
@@ -162,10 +184,15 @@ def facts(version: str) -> tuple[Facts, dict]:
     F.txt("date_coupure", "Date de l'information utilisée", "/".join(reversed(meta["asof"].split("-"))),
           src + "/meta.json")
     F.txt("modele", "Modèle retenu après le test sur le passé", bt["modele_retenu"], "results/forecast/backtest.json")
-    shown = bool(bt.get("tendances_affichees", False))
+    # drapeau de la version (comme la page et l'export) ; backtest.json en secours seulement
+    shown = bool(meta.get("tendances_affichees", bt.get("tendances_affichees", False)))
     BT = "results/forecast/backtest.json"
-    F.txt("plis", "Années cibles du réglage (plis glissants, un an d'avance)",
-          ", ".join(str(o + 1) for o in bt.get("choix_du_modele", {}).get("plis", bt.get("plis_reglage", []))), BT)
+    ev = (bt.get("plis_evalues") or {}).get(bt["modele_retenu"],
+                                             bt.get("choix_du_modele", {}).get("plis", bt.get("plis_reglage", [])))
+    F.txt("plis", "Années cibles prévues hors pli par le modèle retenu (appris sur les seules années antérieures)",
+          ", ".join(str(o + 1) for o in ev), BT)
+    F.txt("plis_reajustement", "Années cibles du réajustement final (avant la mesure 2026)",
+          ", ".join(str(o + 1) for o in bt.get("plis_reglage", [])), BT)
     m26 = bt["mesure_2026"]
     who = {"modele": m26["modeles"][bt["modele_retenu"]], **m26["references"]}
     lab = {"modele": "modèle retenu", "stabilite": "référence stabilité (croissance nulle)",
@@ -253,9 +280,10 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
                 "source": f"results/forecast/{version}/forecast.parquet", "petit": True}
 
     fiab = _traced(
-        "Le modèle ({F:modele}) prévoit la croissance des aides d'une année sur l'autre. Il a été réglé sur des "
-        "années glissantes (cibles {F:plis}), chaque fois avec la seule information de la fin de l'année "
-        "précédente, puis mesuré sur 2026 avec l'information de fin 2025, sur les {F:fiab_n_base} priorités déjà "
+        "Le modèle ({F:modele}) prévoit la croissance des aides d'une année sur l'autre. Il a été choisi sur ses "
+        "prévisions hors pli (cibles {F:plis}), chaque année prévue par un modèle appris sur les seules années "
+        "antérieures et avec la seule information de la fin de l'année précédente, puis réajusté sur les cibles "
+        "{F:plis_reajustement} et mesuré sur 2026 avec l'information de fin 2025, sur les {F:fiab_n_base} priorités déjà "
         "financées en 2025. Il est comparé à trois prévisions naïves : stabilité, prolongement de la dernière "
         "croissance, retour vers la moyenne. Corrélation de rang de la croissance : {F:fiab_modele_spearman} pour "
         "le modèle, contre {F:fiab_stabilite_spearman}, {F:fiab_prolongement_spearman} et "
@@ -312,14 +340,14 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
                 "contexte économique, social et géopolitique (Eurostat).",
                 "Deux modèles de la croissance à un an : une grille de signaux pondérée (poids lisibles) et une "
                 "régression qui voit aussi la croissance passée, plus leur combinaison ; le choix se fait sur la "
-                "moyenne des années de réglage, puis 2026 sert à la seule mesure finale, face à trois prévisions "
-                "naïves. Tendances et montants ne sont affichés que si le modèle les bat toutes (règle fixée avant "
+                "moyenne des prévisions hors pli (chaque année prévue par un modèle appris sur les années "
+                "antérieures), puis 2026 sert à la seule mesure finale, face à trois prévisions naïves. Tendances et montants ne sont affichés que si le modèle les bat toutes (règle fixée avant "
                 "de lire 2026).",
                 "Segments : PME, grandes entreprises, UE-13, UE-15, pays, nouveaux entrants (aucun projet signé "
                 "avant 2024), à partir des entreprises financées en 2024-2026 ; accessibilité = place du segment, "
                 "faible concentration, part de nouveaux entrants.",
                 "Montants : budget pondéré des appels qui déclinent la priorité, par an ; la fourchette vient des "
-                "erreurs observées sur les années de réglage.",
+                "erreurs des prévisions hors pli.",
                 "Un score n'établit pas de lien de cause à effet. Les budgets annuels par priorité sont très "
                 "volatils. La proposition 2028-2034 est en négociation.",
                 "Hypothèses H-27 à H-32 : docs/HYPOTHESES.md."]},

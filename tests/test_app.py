@@ -95,8 +95,9 @@ def _forecast_page_hidden():
                         "appels_programmes": ["HORIZON-X-2027-01", ""], "horizon": "2027-2028"})
     m = lambda s, p, t: {"spearman_croissance": s, "precision_top20_hausse": p, "tendance_exacte": t, "n_base": 70}
     meta = {"tendances_affichees": False, "backtest": {
-        "modele_retenu": "B", "tendances_affichees": False,
-        "mesure_2026": {"modeles": {"B": m(-.05, .2, .2)},
+        "modele_retenu": "B", "tendances_affichees": False, "plis_reglage": [2021, 2022, 2023, 2024],
+        "plis_evalues": {"A": [2022, 2023, 2024], "B": [2023, 2024], "A+B": [2023, 2024]},
+        "mesure_2026": {"modeles": {"B": {**m(-.05, .2, .2), "sous_haut_fourchette": .9}},
                         "references": {"stabilite": m(0, .25, .25), "prolongement": m(.1, .3, .3),
                                        "retour_moyenne": m(-.1, .2, .2)}}}}
     tax = {"priorities": [{"priority_id": "P01", "name_fr": "Hydrogène", "domain_fr": "Énergie"},
@@ -204,3 +205,16 @@ def test_method_page_without_recount_has_no_mention(monkeypatch):
     at = _method_page(monkeypatch, {"version": "v1", "priorities": []})
     assert not at.exception
     assert "après la validation" not in _texts(at)
+
+
+def test_page_copy_follows_backtest_folds_and_flag():
+    """I-5 : plis lus dans le backtest (pas « 2022 à 2025 » en dur) ; ni fourchette ni « devraient monter » quand
+    les tendances sont masquées."""
+    from eustrat.app import pages_forecast
+    at = AppTest.from_function(_forecast_page_hidden).run(timeout=30)
+    assert not at.exception
+    text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
+    assert "réglé sur 2022 à 2025" not in text and "sous le haut de fourchette" not in text
+    assert "hors pli sur les années cibles 2024 et 2025" in text
+    assert "réajusté sur les années cibles 2022 à 2025" in text
+    assert "monter" not in pages_forecast.intro(False) and "monter" in pages_forecast.intro(True)

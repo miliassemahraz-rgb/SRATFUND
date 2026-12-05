@@ -1,13 +1,13 @@
 {
  "version": "2026-12",
  "asof": "2026-12-05",
- "run_id": "20261205T132456Z-526ffc",
- "modele": "B",
+ "run_id": "20261205T173624Z-3c2d0d",
+ "modele": "A+B",
  "poids_A": {
   "politique": 0.1,
   "aides": 0.1,
-  "programmation": 0.6,
-  "contexte": 0.2
+  "programmation": 0.5,
+  "contexte": 0.3
  },
  "alpha_B": 10,
  "croissances_reference": "2025-2026",
@@ -37,15 +37,15 @@
   ],
   "comparaison": "strictement supérieur",
   "seuil_tendance_exacte": 0.25,
-  "ecrite_le": "2026-12-05T13:24:45+00:00"
+  "ecrite_le": "2026-12-05T17:36:23+00:00"
  },
- "score_matrice": "rang des aides actuelles et des appels programmés connus (tendances non affichées)",
+ "score_matrice": "rang des aides des 12 derniers mois plus les appels programmés connus par an (budget des appels sur deux ans divisé par deux), tendances non affichées",
  "backtest_2026": {
-  "spearman_croissance": 0.13388335704125182,
-  "precision_top20_hausse": 0.3,
-  "tendance_exacte": 0.36,
+  "spearman_croissance": 0.17731334198770984,
+  "precision_top20_hausse": 0.35,
+  "tendance_exacte": 0.32,
   "n_base": 75,
-  "sous_haut_fourchette": 0.96
+  "sous_haut_fourchette": 0.9733333333333334
  },
  "references_2026": {
   "stabilite": {
@@ -68,5 +68,5 @@
   }
  },
  "avertissement": "Un score n'établit pas de causalité ; fiabilité non vérifiée par des humains.",
- "date": "2026-12-05T13:25:02+00:00"
+ "date": "2026-12-05T17:36:31+00:00"
 }

@@ -796,11 +796,13 @@ def test_display_flag_requires_beating_all_baselines():
 def test_fold_without_past_growth_skips_naive_baselines(monkeypatch, tmp_path):
     res, disk = _synthetic_backtest(monkeypatch, tmp_path)
     p21, p22 = disk["plis"]["2021"], disk["plis"]["2022"]
-    assert set(p21["references"]) == {"stabilite"} and set(p21["modeles"]) == {"A"}
+    p23 = disk["plis"]["2023"]
+    assert set(p21["references"]) == {"stabilite"} and set(p21["modeles"]) == set()   # aucun pli antérieur
     assert set(p22["references"]) == {"stabilite", "prolongement", "retour_moyenne"}
-    assert set(p22["modeles"]) == {"A", "B", "A+B"}
+    assert set(p22["modeles"]) == {"A"}                                # B appris sur 2021 : pas de croissance passée
+    assert set(p23["modeles"]) == {"A", "B", "A+B"}
     ch = disk["choix_du_modele"]
-    assert ch["plis"] == [2022, 2023, 2024]                            # plis communs à tous les modèles
+    assert ch["plis"] == [2023, 2024]                                  # plis évalués hors pli par tous les modèles
     key = lambda k: (ch["moyennes"][k]["spearman_croissance"], ch["moyennes"][k]["precision_top20_hausse"])
     assert disk["modele_retenu"] == max(ch["moyennes"], key=key)
 
@@ -854,7 +856,7 @@ def test_forecast_hides_trends_when_flag_false(monkeypatch, tmp_path):
         assert fc[c].isna().all()
     f = fc[fc.horizon == "2027-2028"].set_index("priority_id")
     assert f.budget_actuel["P4"] == 40e6 and f.rang["P4"] == 1          # classement par aides actuelles
-    assert f.score["P5"] > f.score["P3"]                                 # 5 M€ actuels + 30 M€ programmés
+    assert f.score["P5"] > f.score["P2"]                                 # 5 M€ actuels + 30 M€ programmés / 2
     assert meta["tendances_affichees"] is False and meta["regle_affichage"] == {"texte": "règle"}
     assert "programmé" in meta["score_matrice"] and "stabilite" in meta["references_2026"]
 
@@ -943,6 +945,7 @@ def test_export_hides_predicted_amounts(tmp_path, monkeypatch):
     assert "budget_actuel" in df.columns
     fiab = export._forecast("fiabilite")
     assert {"stabilite", "A"} <= set(fiab["Modèle ou référence"]) and {2023, 2026} <= set(fiab["Cible"])   # pli d'origine 2022 → cible 2023
+    assert set(fiab.Usage) == {"validation hors pli", "mesure"}
     shown = _hidden_results(tmp_path / "s", shown=True)
     monkeypatch.setattr(export, "RESULTS", shown)
     assert "budget_central" in export._forecast("priorites").columns
@@ -985,3 +988,139 @@ def test_cli_backtest_prints_models_references_and_flag(monkeypatch, capsys):
     cli.main(["forecast-backtest"])
     out = capsys.readouterr().out
     assert "stabilite" in out and "0.123" in out and "tendances affichées : False" in out
+
+
+def test_backtest_out_of_fold_never_sees_evaluated_fold(monkeypatch, tmp_path):
+    """I-1 : un modèle qui mémorise ses données d'apprentissage n'obtient pas un score hors pli parfait ; chaque pli
+    évalué n'a été prédit qu'avec A réglé et B ajusté sur les plis d'origine antérieure."""
+    from eustrat.forecast import backtest as B
+    from eustrat.forecast import models as M
+    fits, tunes = [], []
+
+    class Memo:
+        def __init__(self, panel):
+            self.table = {tuple(np.round(r, 9)): y for r, y in
+                          zip(panel[M.FEATURES_B_GROWTH].to_numpy(float), panel["y"].to_numpy(float))}
+            self.coef_, self.intercept_ = np.zeros(len(M.FEATURES_B_GROWTH)), 0.0
+
+        def predict(self, X):
+            return np.array([self.table.get(tuple(np.round(r, 9)), 0.0) for r in X])
+
+    def fake_fit(panel):
+        fits.append(sorted(set(panel["origine"])))
+        return Memo(panel[panel["croissance_passee"].notna()]), 1.0
+    real_tune = B.tune_a_growth
+
+    def spy_tune(folds, *a, **k):
+        tunes.append(len(folds))
+        return real_tune(folds, *a, **k)
+    monkeypatch.setattr(B, "fit_b_growth", fake_fit)
+    monkeypatch.setattr(B, "tune_a_growth", spy_tune)
+    res, disk = _synthetic_backtest(monkeypatch, tmp_path)
+    for o, pl in disk["plis"].items():
+        if "B" in pl["modeles"]:
+            assert pl["modeles"]["B"]["spearman_croissance"] < 0.99, o      # mémoriser ne paie pas hors pli
+    for o, pl in disk["plis"].items():
+        if "B" in pl["modeles"]:
+            assert all(x < int(o) for x in pl["appris_sur"]["B"])
+        if "A" in pl["modeles"]:
+            assert pl["appris_sur"]["A"] and all(x < int(o) for x in pl["appris_sur"]["A"])
+    assert fits[:-1] == [[2022], [2022, 2023]] and fits[-1] == [2022, 2023, 2024]   # réajustement final
+    assert tunes == [1, 2, 3, 4]
+    assert disk["plis_evalues"] == {"A": [2022, 2023, 2024], "B": [2023, 2024], "A+B": [2023, 2024]}
+
+
+def test_call_2026_with_work_programme_adopted_after_origin_not_in_signals():
+    """I-2 : un appel 2026 réalisé n'entre dans prog_budget à l'origine 31/12/2025 que si son programme de travail
+    était adopté à cette date ; adopté après, il n'apparaît pas."""
+    from eustrat.forecast.signals import signals
+    raw = _raw()
+    late = pd.DataFrame({"topic_id": ["t26"], "priority_id": ["P2"], "score": [0.9], "category": ["décliné"],
+                         "opening_date": ["2026-04-01"], "budget_eur": [50e6], "programme": ["HORIZON"],
+                         "source": ["v1"]})
+    raw["links"] = pd.concat([raw["links"], late], ignore_index=True)
+    raw["config"] = {**raw["config"], "programmes_de_travail": {
+        "HORIZON": [{"nom": "HE 2026-2027", "adopte": "2026-01-20", "annees": [2026, 2027]}]}}
+    s = signals("2025-12-31", raw=raw).set_index("priority_id")
+    assert s.prog_budget["P2"] == 0
+    raw["config"]["programmes_de_travail"]["HORIZON"][0]["adopte"] = "2025-12-10"
+    assert signals("2025-12-31", raw=raw).set_index("priority_id").prog_budget["P2"] > 0     # connu : repris
+
+
+def test_work_programme_dates_cite_a_source():
+    """I-2 : chaque date d'adoption de programme de travail cite sa source (URL ou référence de décision), ou est
+    explicitement marquée « non vérifiée »."""
+    import yaml
+    from eustrat.config import CONFIG_DIR
+    cfg = yaml.safe_load((CONFIG_DIR / "forecast_indicators.yaml").read_text(encoding="utf-8"))
+    for prog, wps in cfg["programmes_de_travail"].items():
+        for w in wps:
+            assert w.get("source"), (prog, w["nom"])
+            assert w.get("verifiee") in (True, False), (prog, w["nom"])
+
+
+def test_note_reads_flag_from_version_meta(monkeypatch, tmp_path):
+    """I-3 : la note lit le drapeau dans meta.json de la version (comme la page et l'export), backtest.json en
+    secours seulement."""
+    import json
+    from eustrat.forecast import note as N
+    res = _hidden_results(tmp_path, shown=False)
+    p = res / "forecast" / "backtest.json"
+    p.write_text(json.dumps({**json.loads(p.read_text()), "tendances_affichees": True}))   # relance partielle
+    monkeypatch.setattr(N, "RESULTS", res)
+    F, ctx = N.facts("vX")
+    assert ctx["shown"] is False and "court_top1_tendance" not in F.items
+    m = res / "forecast" / "vX" / "meta.json"
+    m.write_text(json.dumps({k: v for k, v in json.loads(m.read_text()).items() if k != "tendances_affichees"}))
+    assert N.facts("vX")[1]["shown"] is True                                              # secours
+
+
+def test_matrix_score_uses_annual_programmed_budget(monkeypatch, tmp_path):
+    """I-4 : tendances masquées, l'axe de la matrice additionne des aides annuelles (12 mois) et le budget annuel
+    des appels programmés (prog_budget, fenêtre de 24 mois, divisé par 2)."""
+    from eustrat.forecast.run import hide_trends
+    out = pd.DataFrame({"priority_id": ["X", "Y"], "tendance": "t", "confiance": "c", "croissance": 0.0,
+                        "budget_bas": 0.0, "budget_central": 0.0, "budget_haut": 0.0, "score": 0.0,
+                        "budget_actuel": [0.0, 15e6]})
+    s = hide_trends(out, [24e6, 0.0]).set_index("priority_id").score
+    assert s["Y"] > s["X"]                                   # 15 M€/an contre 24 M€ sur deux ans = 12 M€/an
+    out, meta = _run_forecast(monkeypatch, tmp_path, shown=False)
+    assert "par an" in meta["score_matrice"] and "deux" in meta["score_matrice"]
+
+
+def test_note_rejects_trend_words_when_flag_false():
+    """I-6 : tendances masquées, l'invite ne demande plus « quelles aides devraient monter ou baisser » et un texte du
+    modèle qui annonce une tendance est rejeté comme un chiffre en dur (3 tentatives puis échec explicite)."""
+    from eustrat.forecast.note import SEGS, note_commentary
+    from eustrat.report.facts import Facts
+    F = Facts()
+    F.txt("version", "Version", "vX", "x")
+    seen = []
+
+    class Fake:
+        def json(self, **k):
+            seen.append(k["user"])
+            r = "Les aides de {F:version} vont augmenter."
+            return {"resume": [r], "priorites": [], "aides": [],
+                    "recommandations": {s: {"court": "{F:version}", "moyen": "{F:version}"} for s in SEGS}}
+    with pytest.raises(RuntimeError, match="augmenter"):
+        note_commentary(F, Fake(), shown=False)
+    assert len(seen) == 3 and not any("monter ou baisser" in u for u in seen)
+    assert note_commentary(F, Fake(), shown=True)["resume"] == ["Les aides de vX vont augmenter."]
+    from eustrat.forecast.note import trend_words
+    for w in ("hausse", "baisses", "augmentera", "diminution", "progressent", "recule", "croîtra", "montera"):
+        assert trend_words(f"Les aides {w} ici."), w
+    assert not trend_words("Le montant des aides actuelles ; la croissance n'a pas pu être prévue.")
+
+
+def test_note_folds_follow_out_of_fold_validation(monkeypatch, tmp_path):
+    """I-1 dans la note : années hors pli du modèle retenu et années de réajustement, lues dans backtest.json."""
+    import json
+    from eustrat.forecast import note as N
+    res = _hidden_results(tmp_path)
+    p = res / "forecast" / "backtest.json"
+    p.write_text(json.dumps({**json.loads(p.read_text()), "plis_evalues": {"A": [2022, 2023, 2024]}}))
+    monkeypatch.setattr(N, "RESULTS", res)
+    F, _ = N.facts("vX")
+    assert F.items["plis"]["texte"] == "2023, 2024, 2025" and "hors pli" in F.items["plis"]["libelle"]
+    assert F.items["plis_reajustement"]["texte"] == "2022, 2023, 2024, 2025"
