@@ -13,6 +13,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from ..forecast.envelopes import remark
 from . import data, ui
 from .pages_q2 import PAYS
 
@@ -65,7 +66,41 @@ def _signals_text(js: str) -> str:
                       for i in items)
 
 
-def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None):
+def calls_coverage(ap: dict) -> str:
+    """Années couvertes par les appels déjà programmés (lues dans les données, pas supposées)."""
+    years, n = [str(y) for y in ap.get("annees", [])], ap.get("n", 0)
+    if not years:
+        return "Aucun appel programmé connu : le signal de programmation est vide."
+    if "2028" in years:
+        return f"Appels programmés connus : {', '.join(years)} ({n} appels publiés sur le portail)."
+    return (f"Appels programmés connus : {', '.join(years)} seulement ({n} appels publiés sur le portail ; aucun "
+            "appel 2028 publié à ce jour). Le libellé 2027-2028 est conservé, mais le signal des appels programmés "
+            "ne couvre pas 2028.")
+
+
+def envelopes(env: pd.DataFrame | None):
+    st.subheader("Enveloppes proposées pour 2028-2034", anchor=False)
+    if env is None or env.empty:
+        ui.waiting("Enveloppes non disponibles", "Lancer python -m eustrat forecast-sources.")
+        return
+    others = env.autres_sources.fillna("").map(lambda s: len([x for x in s.split(", ") if x]))
+    t = pd.DataFrame({"Instrument": env.instrument, "Montant": env.amount_eur.map(ui.eur), "Nature": env.nature,
+                      "Remarque": [remark(q, i) for q, i in zip(env.quote, env.instrument)],
+                      "Document": env.document if "document" in env else env.doc_id, "Sources": 1 + others})
+    cc = st.column_config
+    st.dataframe(t, hide_index=True, use_container_width=True, height=33 * (len(t) + 1) + 4,
+                 column_config={"Instrument": cc.TextColumn(width=360), "Montant": cc.TextColumn(width=95),
+                                "Nature": cc.TextColumn(width=140), "Remarque": cc.TextColumn(width=165),
+                                "Document": cc.TextColumn(width=130), "Sources": cc.NumberColumn(width=70)})
+    st.caption("Montants proposés par la Commission, en négociation entre le Parlement européen et le Conseil : ils "
+               "peuvent encore changer. Ils se recoupent (un fonds contient des plans, une ligne contient Horizon "
+               "Europe) : ne pas les additionner. Nature : « plafond annuel » = montant maximal par an, pas sur la "
+               "période ; « montant conditionnel » = n'existe que si la condition citée dans le texte se réalise. "
+               "Sources : nombre de passages des textes qui donnent ce montant (doublons fusionnés).")
+
+
+def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None,
+         env: pd.DataFrame | None = None):
     names = {p["priority_id"]: p["name_fr"] for p in (tax or {}).get("priorities", [])}
     domains = {p["priority_id"]: p["domain_fr"] for p in (tax or {}).get("priorities", [])}
     evidence = {p["priority_id"]: p.get("evidence") for p in (tax or {}).get("priorities", [])}
@@ -79,6 +114,8 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
     if not HORIZONS[horizon].endswith("(testé sur le passé)"):
         st.caption("Non testé : la proposition de budget 2028-2034 est en négociation ; ce classement est un "
                    "scénario, pas une prévision mesurée.")
+    elif meta.get("appels_programmes") is not None:
+        st.caption(calls_coverage(meta["appels_programmes"]))
 
     st.subheader("Priorités les plus porteuses", anchor=False)
     t = pd.DataFrame({
@@ -103,6 +140,9 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
             for e in (ev or [])[:2]:
                 st.markdown(f"> {e.get('quote', '')}\n\n{e.get('doc_title', '')}, {e.get('date', '')}")
 
+    if horizon == "2028-2034":
+        envelopes(env)
+
     st.subheader("Modèle A et modèle B", anchor=False)
     st.caption("A : grille de signaux pondérée (poids réglés sur 2025). B : régression sur les mêmes signaux. "
                "Quand ils divergent, la prévision est fragile.")
@@ -115,7 +155,7 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
                       hide_index=True, use_container_width=True)
 
     st.subheader(f"Opportunités : {_segment_label(segment)}", anchor=False)
-    o = opp[(opp.horizon == horizon) & (opp.segment == segment)].copy()
+    o = opp[(opp.horizon == horizon) & (opp.segment == segment)].copy() if not opp.empty else opp
     if o.empty:
         ui.waiting("Aucune entreprise de ce segment", "Ce segment n'a aucune entreprise financée sur ces priorités.")
         return
@@ -161,4 +201,4 @@ def forecast():
         ui.waiting("Prévisions pas encore calculées", "Lancer python -m eustrat forecast-backtest puis forecast.")
         return
     view(fc, data.forecast("forecast_a"), data.forecast("forecast_b"), data.forecast("opportunities"),
-         data.forecast_meta(), data.taxonomy())
+         data.forecast_meta(), data.taxonomy(), env=data.mff_envelopes())

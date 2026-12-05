@@ -17,6 +17,7 @@ from ..config import RESULTS, settings
 from ..llm import LLM
 from ..report.facts import Facts, feur, fnum
 from ..report.write import HERE, REF, check, fill, to_pdf
+from .envelopes import remark
 
 SEGS = {"pme": "PME", "grandes": "grandes entreprises et ETI (non PME)", "ue13": "entreprises de l'UE-13",
         "nouveaux": "nouveaux entrants"}
@@ -83,6 +84,63 @@ def note_commentary(F: Facts, llm) -> dict:
     raise RuntimeError("note rejetée : " + "; ".join(sorted(set(errs))[:10]))
 
 
+MFF_SRC = "results/forecast/mff/envelopes_dedup.parquet"
+PROG_SRC = "results/forecast/programmation/calls.parquet"
+N_ENV = 8      # enveloppes sur la période citées dans la note (les plus élevées, hors sous-enveloppes « within … »,
+               # « Chapter … ») ; la page les donne toutes
+
+
+def _prog_facts(F: Facts, ap: dict, src: str = PROG_SRC):
+    F.n("prog_n", "Appels programmés connus (publiés sur le portail)", ap.get("n", 0), src)
+    F.txt("prog_annees", "Années d'ouverture des appels programmés connus",
+          ", ".join(str(y) for y in ap.get("annees", [])) or "aucune", src)
+
+
+def _traced(template: str, F: Facts) -> str:
+    errs = check(template, set(F.items))
+    if errs:
+        raise ValueError("; ".join(errs))
+    return fill(template, F)
+
+
+def envelope_section(F: Facts, dd: pd.DataFrame, ap: dict, src: str = MFF_SRC) -> list[dict]:
+    """Couverture du court terme et enveloppes 2028-2034 : un fait par instrument principal, jamais de total (les
+    montants se recoupent). Texte écrit ici, mais passé par check() comme le commentaire du modèle."""
+    _prog_facts(F, ap)
+    years = ap.get("annees", [])
+    if not years:
+        court = "Court terme : aucun appel programmé connu, le signal de programmation est vide."
+    elif 2028 in years:
+        court = "Court terme : appels programmés connus : {F:prog_annees} ({F:prog_n} appels publiés sur le portail)."
+    else:
+        court = ("Court terme : appels programmés connus : {F:prog_annees} seulement ({F:prog_n} appels publiés sur "
+                 "le portail). Aucun appel 2028 n'est encore publié : le signal de programmation ne couvre pas 2028 "
+                 "et l'horizon 2027-2028 repose, pour 2028, sur les autres signaux.")
+    blocks = [{"type": "h1", "texte": "Ce que couvrent les données"}, {"type": "p", "texte": _traced(court, F)},
+              {"type": "h2", "texte": "Enveloppes proposées pour 2028-2034"}]
+    if dd is None or dd.empty:
+        return blocks + [{"type": "p", "texte": "Enveloppes 2028-2034 non disponibles."}]
+    sub = dd.instrument.str.contains(r"\bwithin\b|\bChapter\b", case=False, regex=True)
+    main = dd[(dd.nature == "enveloppe 2028-2034") & ~sub].sort_values("amount_eur", ascending=False).head(N_ENV)
+    items = []
+    for i, r in enumerate(main.itertuples(), 1):
+        F.txt(f"env_{i}_nom", f"Instrument 2028-2034 n° {i}", r.instrument, src)
+        F.eur(f"env_{i}", f"Enveloppe proposée 2028-2034 : {r.instrument}", r.amount_eur, src)
+        rem = remark(r.quote, r.instrument)
+        items.append(_traced(f"{{F:env_{i}_nom}} : {{F:env_{i}}}" + (f" ({rem})" if rem else ""), F))
+    F.n("env_n_plafonds", "Plafonds annuels cités (non repris ici)", int((dd.nature == "plafond annuel").sum()), src)
+    F.n("env_n_conditionnels", "Montants conditionnels cités (non repris ici)",
+        int((dd.nature == "montant conditionnel").sum()), src)
+    intro = ("Montants proposés par la Commission pour le budget 2028-2034, en négociation entre le Parlement "
+             "européen et le Conseil : ils peuvent encore changer. Ils se recoupent (un fonds contient des plans, "
+             "une ligne contient Horizon Europe) et ne s'additionnent pas. Principales enveloppes sur la période :")
+    after = ("Non repris ici, détaillés sur la page Prévisions : plafonds annuels : {F:env_n_plafonds} (montant "
+             "maximal par an, pas sur la période) ; montants conditionnels : {F:env_n_conditionnels} (qui "
+             "n'existent que si la condition citée se réalise).")
+    return blocks + [{"type": "p", "texte": _traced(intro, F)}, {"type": "puces", "items": items},
+                     {"type": "p", "texte": _traced(after, F)}]
+
+
 def facts(version: str) -> tuple[Facts, dict]:
     d = RESULTS / "forecast" / version
     src = f"results/forecast/{version}"
@@ -141,8 +199,10 @@ def facts(version: str) -> tuple[Facts, dict]:
                       f"{r.priority_id} {names[r.priority_id]}", src + "/opportunities.parquet")
                 F.pct(f"{h}_{k}_action{i}_part", "Part du segment dans les aides de cette priorité",
                       r.part_contribution, src + "/opportunities.parquet", 0)
+    _prog_facts(F, meta.get("appels_programmes") or {})
     prog = opp[(opp.quadrant == "priorité d'action") & (opp.appels_programmes != "")]
-    F.n("appels_programmes", "Appels 2027-2028 déjà publiés sur les priorités d'action (tous segments)",
+    F.n("appels_programmes", "Appels déjà publiés sur les priorités d'action, tous segments (années : voir "
+        "prog_annees)",
         len({c for v in prog.appels_programmes for c in v.split(", ") if c}), src + "/opportunities.parquet")
     return F, {"fc": fc, "opp": opp, "names": names, "bt": bt, "meta": meta}
 
@@ -151,6 +211,9 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
     F, ctx = facts(version)
     out = RESULTS / "forecast" / version
     text = note_commentary(F, llm or LLM(run))
+    env_p = RESULTS / "forecast" / "mff" / "envelopes_dedup.parquet"
+    horizons = envelope_section(F, pd.read_parquet(env_p) if env_p.exists() else None,
+                                ctx["meta"].get("appels_programmes") or {})
     fc, names = ctx["fc"], ctx["names"]
     f = lambda k: F.items[k]["texte"]
 
@@ -188,6 +251,7 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
                 f"elles ; le montant réel reste sous le haut de fourchette pour {f('fiab_sous_haut')}. Le "
                 "classement des priorités est donc plus fiable que la prévision de leur croissance et que les "
                 "montants ; le moyen terme n'a pas pu être testé.")},
+            *horizons,
             {"type": "h1", "texte": "Où vont les priorités de l'UE"},
             *[{"type": "p", "texte": p} for p in text["priorites"]],
             {"type": "table", **top_table("2027-2028", "Priorités les plus porteuses, 2027-2028 (testé)")},
@@ -218,7 +282,8 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
             {"type": "h1", "texte": "Annexe : faits cités"},
             {"type": "table", "titre": "Faits cités", "colonnes": ["Libellé", "Valeur", "Source"],
              "lignes": [[F.items[k]["libelle"], F.items[k]["texte"][:120], F.items[k]["source"]]
-                        for k in text["_cites"]],
+                        for k in sorted(set(text["_cites"]) | {k for k in F.items
+                                                                if k.startswith(("env_", "prog_"))})],
              "source": "eustrat/forecast/note.py", "petit": True},
         ]}
     (out / "note.json").write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")

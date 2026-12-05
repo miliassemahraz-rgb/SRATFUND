@@ -20,6 +20,7 @@ from ..llm import LLM, json_batch
 from ..matching.q1 import run_q1
 from ..sources import ft
 from ..taxonomy.extract import quote_ok
+from .envelopes import dedup_envelopes
 
 WINDOW = ("2027-01-01", "2028-12-31")
 PROG_DIR = RESULTS / "forecast" / "programmation"
@@ -144,11 +145,14 @@ def mff_signals(run) -> pd.DataFrame:
     units = segment_all(manifest_path=man_p, units_path=units_p)
     out, reuse = _mff_commitments(run)
     env = extract_envelopes(units, dict(zip(man.doc_id, man.title)), run)
-    env.to_parquet(MFF_DIR / "envelopes.parquet", index=False)
+    env.to_parquet(MFF_DIR / "envelopes.parquet", index=False)          # brut, pour l'audit
+    dedup = dedup_envelopes(env, docs).assign(document=lambda x: x.doc_id.map(dict(zip(man.doc_id, man.title))))
+    dedup.to_parquet(MFF_DIR / "envelopes_dedup.parquet", index=False)
     meta = {"run_id": run.id, "documents": int((man.status == "ok").sum()),
             "documents_echec": man.loc[man.status != "ok", "doc_id"].tolist(), "engagements": len(out),
             "rattaches": int(out.priority_id.notna().sum()), "enveloppes_chiffrees": int((env.statut == "chiffrée").sum()),
-            "enveloppes_non_chiffrees": int((env.statut != "chiffrée").sum())}
+            "enveloppes_non_chiffrees": int((env.statut != "chiffrée").sum()),
+            "enveloppes_dedoublonnees": len(dedup)}
     if reuse:
         meta["reextraction"] = {"run_id": run.id, **reuse}
     (MFF_DIR / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")

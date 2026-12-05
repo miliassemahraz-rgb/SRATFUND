@@ -1,0 +1,19 @@
+{
+ "run_id": "20261205T123707Z-08be00",
+ "documents": 6,
+ "documents_echec": [],
+ "engagements": 2205,
+ "rattaches": 1590,
+ "enveloppes_chiffrees": 48,
+ "enveloppes_non_chiffrees": 0,
+ "enveloppes_dedoublonnees": 38,
+ "reextraction": {
+  "run_id": "20261205T123707Z-08be00",
+  "avant": 2205,
+  "apres": 2205,
+  "reutilises": 2205,
+  "nouveaux": 0,
+  "anciens_absents": 0,
+  "nouveaux_rattaches": 0
+ }
+}

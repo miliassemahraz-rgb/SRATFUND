@@ -1,7 +1,7 @@
 """Liste dédoublonnée des enveloppes 2028-2034 (décision du 5/12/2026 : « Liste dédoublonnée, sans total »)."""
 import pandas as pd
 
-from eustrat.forecast.envelopes import dedup_envelopes
+from eustrat.forecast.envelopes import dedup_envelopes, remark
 
 DOCS = [
     {"celex": "COM", "type": "communication", "title": "A dynamic EU Budget for the priorities of the future"},
@@ -98,3 +98,10 @@ def test_multiannual_is_not_an_annual_ceiling():
          "proposal for a multi-annual financial framework sets out an amount of EUR 865 076 000 000", "chiffrée")),
         DOCS)
     assert out.iloc[0].nature == "enveloppe 2028-2034"
+
+
+def test_remark_flags_horizon_europe_included():
+    assert remark("a total envelope of EUR 409 billion including Horizon Europe",
+                  "European Competitiveness Fund").startswith("Horizon Europe compris")
+    assert remark("EUR 175 billion", "Horizon Europe") == ""
+    assert remark("EUR 200 billion", "Global Europe") == ""

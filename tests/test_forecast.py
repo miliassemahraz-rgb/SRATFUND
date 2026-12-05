@@ -638,3 +638,88 @@ def test_cli_reextraction_commands(monkeypatch):
     cli.main(["history-texts", "--reuse-texts"])
     cli.main(["forecast-sources", "--mff-commitments-only"])
     assert "v1" in calls and ("hist", True) in calls and "mff" in calls
+
+
+def test_mff_signals_writes_deduplicated_envelopes(tmp_path, monkeypatch):
+    """Enveloppes brutes gardées pour l'audit ; liste dédoublonnée écrite à côté et comptée dans meta.json."""
+    import json
+    from eustrat.corpus import collect as C, segment
+    from eustrat.forecast import programme
+    docs = [{"celex": "COM", "type": "communication", "title": "A dynamic EU Budget", "date": "2025-07-16"},
+            {"celex": "GE", "type": "proposition_reglement", "title": "Proposal establishing Global Europe",
+             "date": "2025-07-16"}]
+    monkeypatch.setattr(programme, "MFF_PROCESSED", tmp_path / "p")
+    monkeypatch.setattr(programme, "MFF_DIR", tmp_path / "r")
+    monkeypatch.setattr(programme, "mff_config", lambda: {"documents": docs})
+    monkeypatch.setattr(C, "TEXT_DIR", tmp_path)
+    monkeypatch.setattr(C, "cellar_items", lambda celexes: {})
+    monkeypatch.setattr(C, "fetch_cellar", lambda celex, items: ("texte", {"url": celex, "format": "xhtml"}))
+    monkeypatch.setattr(segment, "segment_all", lambda **k: pd.DataFrame({"doc_id": [], "unit_id": [], "text": []}))
+    monkeypatch.setattr(programme, "_mff_commitments", lambda run: (pd.DataFrame({"priority_id": ["P01"]}), None))
+    env = pd.DataFrame({"doc_id": ["GE", "GE", "COM", "COM"], "unit_id": ["g1", "g2", "c1", "c2"],
+                        "instrument": ["Global Europe", "Global Europe", "Global Europe", "Horizon Europe"],
+                        "amount_eur": [200.3e9, 200.3e9, 200e9, None],
+                        "quote": ["EUR 200 300 million", "EUR 200 300 million", "EUR 200 billion", "x"],
+                        "statut": ["chiffrée", "chiffrée", "chiffrée", "non chiffrée"]})
+    monkeypatch.setattr(programme, "extract_envelopes", lambda units, titles, run: env)
+    programme.mff_signals(_run())
+    assert len(pd.read_parquet(tmp_path / "r" / "envelopes.parquet")) == 4
+    dd = pd.read_parquet(tmp_path / "r" / "envelopes_dedup.parquet")
+    assert dd.unit_id.tolist() == ["g1"] and dd.autres_sources.tolist() == ["g2, c1"]
+    assert dd.document.tolist() == ["Proposal establishing Global Europe"]
+    meta = json.loads((tmp_path / "r" / "meta.json").read_text())
+    assert meta["enveloppes_chiffrees"] == 3 and meta["enveloppes_dedoublonnees"] == 1
+
+
+def test_programmed_coverage_reports_years(tmp_path, monkeypatch):
+    """Les appels programmés connus ne couvrent que 2027 : l'année est lue dans les données, pas supposée."""
+    from eustrat.forecast import run as R
+    monkeypatch.setattr(R, "PROG_DIR", tmp_path)
+    assert R.programmed_coverage() == {"n": 0, "annees": []}
+    pd.DataFrame({"topic_id": ["A", "B", "C"], "programme": "HORIZON",
+                  "opening_date": ["2027-01-15", "2027-05-06", "2027-09-01"], "budget_eur": [1e6, 2e6, 3e6]}
+                 ).to_parquet(tmp_path / "calls.parquet")
+    assert R.programmed_coverage() == {"n": 3, "annees": [2027]}
+
+
+def _dedup():
+    return pd.DataFrame({
+        "doc_id": ["COM", "GE", "UR", "SCP"], "unit_id": ["c1", "g1", "u1", "s1"],
+        "instrument": ["European Competitiveness Fund", "Global Europe", "Ukraine Reserve (annual cap)",
+                       "Social Climate Plans (if postponed)"],
+        "amount_eur": [409e9, 200.309e9, 13.5e9, 54.6e9],
+        "quote": ["a total envelope of EUR 409 billion including Horizon Europe", "EUR 200 309 000 000",
+                  "in a given year shall not exceed EUR 13.5 billion", "if the ETS is postponed, EUR 54.6 billion"],
+        "statut": "chiffrée", "nature": ["enveloppe 2028-2034", "enveloppe 2028-2034", "plafond annuel",
+                                          "montant conditionnel"],
+        "autres_sources": ["", "c4", "", ""], "document": ["Communication", "Global Europe", "MFF", "Fund"]})
+
+
+def test_note_envelope_section_traced_without_total():
+    from eustrat.forecast.note import envelope_section
+    from eustrat.report.facts import Facts
+    F = Facts()
+    blocks = envelope_section(F, _dedup(), {"n": 197, "annees": [2027]}, "results/forecast/mff/x.parquet")
+    text = " ".join(b.get("texte", "") + " ".join(b.get("items", [])) for b in blocks)
+    assert "409,00" in text and "200,31" in text and "Horizon Europe compris" in text
+    assert "négociation" in text and "total" not in text.lower()
+    assert "appels programmés connus : 2027 seulement" in text and "197" in text
+    assert "plafonds annuels : 1" in text and "montants conditionnels : 1" in text   # pas « 1 montants »
+    env_facts = [k for k in F.items if k.startswith("env_")]
+    assert len([k for k in env_facts if F.items[k]["valeur"] in (409e9, 200.309e9)]) == 2
+    assert all(F.items[k]["source"] == "results/forecast/mff/x.parquet" for k in env_facts)
+    assert not any("total" in F.items[k]["libelle"].lower() for k in F.items)
+
+
+def test_note_envelope_section_skips_sub_envelopes():
+    """Une sous-enveloppe (« within … », « Chapter … ») n'est pas un instrument principal."""
+    from eustrat.forecast.note import envelope_section
+    from eustrat.report.facts import Facts
+    dd = _dedup().iloc[:2].copy()
+    sub = dd.iloc[[1]].assign(instrument="CAP interventions (within NRP Plans)", amount_eur=295.7e9, unit_id="n2")
+    ch = dd.iloc[[1]].assign(instrument="European Competitiveness Fund, Chapter IV 'Clean Transition'",
+                             amount_eur=25.331e9, unit_id="h4")
+    F = Facts()
+    envelope_section(F, pd.concat([dd, sub, ch], ignore_index=True), {"n": 1, "annees": [2027]})
+    names = {F.items[k]["valeur"] for k in F.items if k.startswith("env_") and k.endswith("_nom")}
+    assert names == {"European Competitiveness Fund", "Global Europe"}

@@ -196,6 +196,12 @@ def forecast(name: str = "forecast") -> pd.DataFrame:
     return _fc(str(p), p.stat().st_mtime) if p and p.exists() else pd.DataFrame()
 
 
+def mff_envelopes() -> pd.DataFrame:
+    """Enveloppes 2028-2034 dédoublonnées (results/forecast/mff), sans total ; vide avant forecast-sources."""
+    p = RESULTS / "forecast" / "mff" / "envelopes_dedup.parquet"
+    return _fc(str(p), p.stat().st_mtime) if p.exists() else pd.DataFrame()
+
+
 def forecast_meta() -> dict:
     d = forecast_dir()
     out = json.loads((d / "meta.json").read_text(encoding="utf-8")) if d and (d / "meta.json").exists() else {}

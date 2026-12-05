@@ -119,6 +119,17 @@ def _programmed() -> pd.DataFrame:
     return l[l.category == "décliné"][["priority_id", "topic_id"]]
 
 
+def programmed_coverage() -> dict:
+    """Appels programmés connus (portail) : nombre et années d'ouverture. Les programmes de travail publiés peuvent
+    ne couvrir qu'une partie de l'horizon court terme (fin 2026 : 2027 seulement)."""
+    p = PROG_DIR / "calls.parquet"
+    if not p.exists():
+        return {"n": 0, "annees": []}
+    c = pd.read_parquet(p, columns=["topic_id", "opening_date"])
+    years = pd.to_datetime(c.opening_date, errors="coerce").dt.year.dropna().astype(int)
+    return {"n": int(c.topic_id.nunique()), "annees": sorted(set(years.tolist()))}
+
+
 def forecast(run, version: str, asof: str | None = None) -> dict:
     from sklearn.linear_model import Ridge
     from .backtest import panel
@@ -163,6 +174,7 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
             "horizons": {"2027-2028": "testé sur le passé (réglage 2025, mesure 2026)",
                          "2028-2034": "non testé : proposition de budget en négociation"},
             "unite_budget": "euros par an, budget pondéré des appels déclinés",
+            "appels_programmes": programmed_coverage(),
             "backtest_2026": bt["mesure_2026"][modele],
             "avertissement": "Un score n'établit pas de causalité ; fiabilité non vérifiée par des humains.",
             "date": datetime.now(timezone.utc).isoformat(timespec="seconds")}

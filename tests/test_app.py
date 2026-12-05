@@ -64,3 +64,57 @@ def test_forecast_page_renders():
     assert "Fiabilité mesurée sur 2026" in text
     assert "sous le haut de fourchette pour 80\u00a0%" in text and "120 priorités déjà financées" in text
     assert "n'établit pas de lien de cause à effet" in text
+
+
+def _forecast_page_with_envelopes():
+    import pandas as pd
+    from eustrat.app import pages_forecast, ui
+    ui.inject_css()
+    fc = pd.DataFrame({"priority_id": ["P01", "P01"], "horizon": ["2027-2028", "2028-2034"], "score": [.9, .9],
+                       "rang": [1, 1], "tendance": "hausse", "budget_bas": 0.0, "budget_central": 5e6,
+                       "budget_haut": 9e6, "confiance": "haute", "modele": "A", "teste": True,
+                       "signaux_principaux": "[]"})
+    fa = fc[["priority_id", "horizon", "score"]]
+    env = pd.DataFrame({"doc_id": ["COM", "UR", "SCP"], "unit_id": ["c1", "u1", "s1"],
+                        "instrument": ["European Competitiveness Fund", "Ukraine Reserve", "Social Climate Plans"],
+                        "amount_eur": [409e9, 13.5e9, 54.6e9],
+                        "quote": ["EUR 409 billion including Horizon Europe", "in a given year EUR 13.5 billion",
+                                  "if postponed EUR 54.6 billion"], "statut": "chiffrée",
+                        "nature": ["enveloppe 2028-2034", "plafond annuel", "montant conditionnel"],
+                        "autres_sources": ["", "u2, u3", ""], "document": ["Communication", "MFF", "Fonds"]})
+    meta = {"appels_programmes": {"n": 197, "annees": [2027]}}
+    pages_forecast.view(fc, fa, fa, pd.DataFrame(), meta, {"priorities": []}, env=env)
+
+
+def test_forecast_page_short_term_says_calls_cover_2027_only():
+    at = AppTest.from_function(_forecast_page_with_envelopes).run(timeout=30)
+    assert not at.exception
+    text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
+    assert "Appels programmés connus : 2027 seulement" in text and "197" in text
+
+
+def test_forecast_page_lists_envelopes_without_total():
+    at = AppTest.from_function(_forecast_page_with_envelopes).run(timeout=30)
+    at.radio[0].set_value("2028-2034").run(timeout=30)
+    assert not at.exception
+    tables = [d.value for d in at.dataframe if "Instrument" in d.value.columns]
+    assert len(tables) == 1
+    t = tables[0]
+    assert list(t.columns) == ["Instrument", "Montant", "Nature", "Remarque", "Document", "Sources"]
+    assert t.Sources.tolist() == [1, 3, 1] and t.Montant.iloc[0] == "409,00\u00a0Md€"
+    assert "Horizon Europe compris" in t.Remarque.iloc[0]
+    text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
+    assert "en négociation" in text and "plafond annuel" in text and "montant conditionnel" in text
+    everything = text + t.to_string() + " ".join(h.value for h in at.subheader)
+    assert "total" not in everything.lower()
+
+
+def test_mff_envelopes_reader(tmp_path, monkeypatch):
+    import pandas as pd
+    from eustrat.app import data
+    monkeypatch.setattr(data, "RESULTS", tmp_path)
+    assert data.mff_envelopes().empty
+    (tmp_path / "forecast" / "mff").mkdir(parents=True)
+    pd.DataFrame({"instrument": ["Global Europe"], "amount_eur": [2e11]}).to_parquet(
+        tmp_path / "forecast" / "mff" / "envelopes_dedup.parquet")
+    assert data.mff_envelopes().instrument.tolist() == ["Global Europe"]

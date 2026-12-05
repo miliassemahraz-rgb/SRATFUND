@@ -49,6 +49,16 @@ def nature(quote: str | None, instrument: str | None) -> str:
     return "enveloppe 2028-2034"
 
 
+HE_INCLUDED = re.compile(r"including Horizon Europe", re.I)
+
+
+def remark(quote: str | None, instrument: str | None) -> str:
+    """Le Fonds pour la compétitivité (409 Md€) contient Horizon Europe : le signaler pour qu'on n'additionne pas."""
+    if HE_INCLUDED.search(quote or "") and "horizon" not in (instrument or "").lower():
+        return "Horizon Europe compris"
+    return ""
+
+
 def _words(s: str) -> frozenset:
     return frozenset(w for w in re.findall(r"[a-z0-9]+", s.lower()) if w not in STOP)
 
