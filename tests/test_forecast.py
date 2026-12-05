@@ -401,3 +401,23 @@ def test_model_chosen_on_2025(monkeypatch, tmp_path):
     monkeypatch.setattr(B, "keep_combination", lambda c, a: seen.append((c, a)) or keep(c, a))
     res = B.run_backtest(type("R", (), {"id": "t"})())
     assert seen == [(res["reglage_2025"]["A+B"], res["reglage_2025"]["A"])]
+
+
+def test_collect_dedupes_doc_listed_in_yaml_and_csv(tmp_path, monkeypatch):
+    """Un texte présent dans corpus_fixed (yaml) et retenu dans la liste des candidats (csv) n'est collecté qu'une fois."""
+    from eustrat.corpus import collect as C
+    (tmp_path / "fixed.yaml").write_text(
+        "documents:\n  - {doc_id: X1, type: programme_de_travail, title: WP, date: '2021-10-19', source: cellar,"
+        " celex: X1}\nspeeches: {title_pattern: z, search_text: z}\nmission_letters: []\n", encoding="utf-8")
+    pd.DataFrame({"celex": ["X1", "X2"], "date": ["2021-10-19", "2021-11-01"],
+                  "subject": ["Commission work programme 2022", "Other"], "decision": ["inclure", "inclure"]}
+                 ).to_csv(tmp_path / "cand.csv", index=False)
+    monkeypatch.setattr(C, "TEXT_DIR", tmp_path)
+    monkeypatch.setattr(C, "find_speeches", lambda *a: [])
+    monkeypatch.setattr(C, "cellar_items", lambda celexes: {})
+    monkeypatch.setattr(C, "fetch_cellar", lambda celex, items: (
+        "texte", {"format": "xhtml", "url": celex, "files": [{"sha256": "0" * 16, "fetched_at": "t"}]}))
+    man = C.collect("2021-01-01", "2023-12-31", SimpleNamespace(warn=print), candidates_csv=tmp_path / "cand.csv",
+                    fixed_yaml=tmp_path / "fixed.yaml", manifest_path=tmp_path / "m.parquet")
+    assert man.doc_id.tolist() == ["X1", "X2"]
+    assert man.set_index("doc_id").loc["X1", "type"] == "programme_de_travail"

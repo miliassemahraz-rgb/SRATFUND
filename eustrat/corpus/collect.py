@@ -136,6 +136,9 @@ def collect(start: str, end: str, run, candidates_csv: Path = CONFIG_DIR / "corp
                      "date": s["date"][:10], "source": "press", "ref": s["ref"]})
     for m in fixed.get("mission_letters") or []:
         docs.append({**m, "type": "lettre_de_mission", "source": "pdf"})
+    # un texte listé à la fois dans le yaml et dans les candidats retenus n'est collecté qu'une fois (yaml prioritaire)
+    seen: set[str] = set()
+    docs = [d for d in docs if not (d["doc_id"] in seen or seen.add(d["doc_id"]))]
 
     items = cellar_items([d["celex"] for d in docs if d["source"] == "cellar"])
     rows = []
