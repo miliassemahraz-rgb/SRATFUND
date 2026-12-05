@@ -105,8 +105,9 @@ def extract_envelopes(units: pd.DataFrame, titles: dict, run, llm: LLM | None = 
             run.warn(f"mff-envelopes {cid} : {out}")
             continue
         for e in out["envelopes"]:
-            ok = e["unit_id"] in texts and quote_ok(e["quote"], texts[e["unit_id"]])
-            rows.append({"doc_id": cid.split("|")[0], "unit_id": e["unit_id"], "instrument": e["instrument"],
+            uid = e["unit_id"].strip().strip("[]").strip()   # le prompt affiche « [id] texte »
+            ok = uid in texts and quote_ok(e["quote"], texts[uid])
+            rows.append({"doc_id": cid.split("|")[0], "unit_id": uid, "instrument": e["instrument"],
                          "amount_eur": float(e["amount_eur"]) if ok else None, "quote": e["quote"] if ok else None,
                          "statut": "chiffrée" if ok else "non chiffrée"})
     return pd.DataFrame(rows, columns=["doc_id", "unit_id", "instrument", "amount_eur", "quote", "statut"]

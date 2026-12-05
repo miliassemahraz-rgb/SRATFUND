@@ -116,6 +116,7 @@ def extract_commitments(run, limit_docs: int | None = None, llm: LLM | None = No
             run.warn(f"{cid} : {res}")
             continue
         for it in res["items"]:
+            it["unit_id"] = it["unit_id"].strip().strip("[]").strip()   # le prompt affiche « [id] texte »
             if it["unit_id"] not in texts or not quote_ok(it["quote"], texts[it["unit_id"]]):
                 rejected += 1
                 continue

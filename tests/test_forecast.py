@@ -117,6 +117,42 @@ def test_envelope_requires_quote(monkeypatch):
     assert out.loc["Horizon Europe", "statut"] == "non chiffrée"
 
 
+def test_envelope_accepts_bracketed_unit_id(monkeypatch):
+    """Le prompt affiche « [id] texte » : le modèle renvoie parfois l'identifiant avec ses crochets."""
+    from eustrat.forecast import programme as P
+    units = pd.DataFrame({"doc_id": ["D"], "unit_id": ["D#0001"],
+                          "text": ["The European Competitiveness Fund shall have EUR 409 billion."]})
+
+    def fake_batch(llm, items, **k):
+        return {items[0][0]: {"envelopes": [
+            {"unit_id": "[D#0001]", "instrument": "ECF", "amount_eur": 409e9,
+             "quote": "The European Competitiveness Fund shall have EUR 409 billion"}]}}
+    monkeypatch.setattr(P, "json_batch", fake_batch)
+    run = SimpleNamespace(id="t", record={"models": {}, "prompts": {}}, warn=print)
+    out = P.extract_envelopes(units, {"D": "MFF"}, run, llm=object())
+    row = out.iloc[0]
+    assert row.statut == "chiffrée" and row.amount_eur == 409e9 and row.unit_id == "D#0001"
+
+
+def test_commitment_accepts_bracketed_unit_id(monkeypatch, tmp_path):
+    from eustrat.taxonomy import extract as X
+    pd.DataFrame({"doc_id": ["D"], "unit_id": ["D#0001"],
+                  "text": ["The Commission will propose a European Competitiveness Fund in 2025."]}
+                 ).to_parquet(tmp_path / "u.parquet")
+    pd.DataFrame({"doc_id": ["D"], "title": ["T"], "type": ["communication"], "date": ["2025-01-01"]}
+                 ).to_parquet(tmp_path / "m.parquet")
+
+    def fake_batch(llm, items, **k):
+        return {items[0][0]: {"items": [
+            {"unit_id": "[D#0001]", "kind": "commitment", "statement": "ECF", "theme": "industry",
+             "quote": "The Commission will propose a European Competitiveness Fund"}]}}
+    monkeypatch.setattr(X, "json_batch", fake_batch)
+    run = SimpleNamespace(id="t", record={"models": {}, "prompts": {}}, warn=print, count=lambda *a: None)
+    out = X.extract_commitments(run, llm=object(), units_path=tmp_path / "u.parquet",
+                                manifest_path=tmp_path / "m.parquet", out_path=tmp_path / "c.parquet")
+    assert len(out) == 1 and out.iloc[0].unit_id == "D#0001"
+
+
 def _raw(asof_extra=True):
     from eustrat.forecast.signals import WEIGHTS  # noqa: F401  (module présent)
     com = pd.DataFrame({"priority_id": ["P1", "P1", "P2", "P1"], "doc_id": ["a", "b", "c", "z"],
