@@ -218,3 +218,15 @@ def test_page_copy_follows_backtest_folds_and_flag():
     assert "hors pli sur les années cibles 2024 et 2025" in text
     assert "réajusté sur les années cibles 2022 à 2025" in text
     assert "monter" not in pages_forecast.intro(False) and "monter" in pages_forecast.intro(True)
+
+
+def test_j6_done_when_forecast_validated(monkeypatch, tmp_path):
+    import json as _json
+    from eustrat.app import data
+    (tmp_path / "forecast").mkdir()
+    monkeypatch.setattr(data, "RESULTS", tmp_path)
+    monkeypatch.setattr(data, "forecast_dir", lambda: tmp_path / "forecast")
+    j6 = lambda: next(m for m in data.milestones() if m["code"] == "J6")["state"]
+    assert j6() == "à valider"
+    (tmp_path / "forecast" / "VALIDATED").write_text(_json.dumps({"validé_le": "2026-12-05"}))
+    assert j6() == "fait"

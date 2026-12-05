@@ -165,7 +165,9 @@ def milestones() -> list[dict]:
         {"code": "J4", "name": "Tableau de bord, rapport, exports", "state": "fait"},
         {"code": "J5", "name": "Mise à jour mensuelle",
          "state": "fait" if any((RESULTS / "updates").glob("*-*/journal.json")) else "en attente"},
-        {"code": "J6", "name": "Prévisions et stratégie", "state": "à valider" if forecast_dir() else "en cours"},
+        {"code": "J6", "name": "Prévisions et stratégie",
+         "state": ("fait" if (RESULTS / "forecast" / "VALIDATED").exists() else "à valider") if forecast_dir()
+         else "en cours"},
     ]
     return out
 

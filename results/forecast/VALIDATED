@@ -1,0 +1,17 @@
+{
+ "validé_le": "2026-12-05",
+ "par": "commanditaire",
+ "decision": "Valider + tester la variable (appels programmés de l'an prochain / aides actuelles)",
+ "backtest_run_id": "20261205T173620Z-3321fe",
+ "forecast_run_id": "20261205T173624Z-3c2d0d",
+ "modele_retenu": "A+B",
+ "tendances_affichees": false,
+ "hypotheses": [
+  "H-27",
+  "H-28",
+  "H-29",
+  "H-30",
+  "H-32"
+ ],
+ "sha256_backtest": "b5692ca6a7b9943cea8b6a4945174731e6638a4e94f89004bfa3cd717b1b4517"
+}
