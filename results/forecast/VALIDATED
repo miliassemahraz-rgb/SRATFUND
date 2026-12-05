@@ -1,17 +1,27 @@
 {
  "validé_le": "2026-12-05",
  "par": "commanditaire",
- "decision": "Valider + tester la variable (appels programmés de l'an prochain / aides actuelles)",
- "backtest_run_id": "20261205T173620Z-3321fe",
- "forecast_run_id": "20261205T173624Z-3c2d0d",
- "modele_retenu": "A+B",
- "tendances_affichees": false,
+ "decision": "Valider J6 (après correctifs couverture : tendances publiées avec avertissement, moyen terme = copie du court terme signalée)",
+ "backtest_run_id": "20261205T200841Z-aac1fa",
+ "forecast_run_id": "20261205T200847Z-e19182",
+ "note_run_id": "20261205T200854Z-200947",
+ "modele_retenu": "C",
+ "tendances_affichees": true,
+ "couverture_production": "23,9 % (1,70 Md€ / 7,11 Md€), sous la plus faible couverture testée (38 %)",
+ "mention": "test exploratoire : 2026 était déjà connu quand la variable a été proposée",
  "hypotheses": [
   "H-27",
   "H-28",
   "H-29",
   "H-30",
-  "H-32"
+  "H-32",
+  "H-33",
+  "H-34"
  ],
- "sha256_backtest": "b5692ca6a7b9943cea8b6a4945174731e6638a4e94f89004bfa3cd717b1b4517"
+ "validation_precedente": {
+  "backtest_run_id": "20261205T173620Z-3321fe",
+  "modele_retenu": "A+B",
+  "sha256_backtest": "b5692ca6a7b9943cea8b6a4945174731e6638a4e94f89004bfa3cd717b1b4517"
+ },
+ "sha256_backtest": "f7e401040caddb8369c386bff34d8f08299f6e7e4da6c627d93ca3a08a1376de"
 }
