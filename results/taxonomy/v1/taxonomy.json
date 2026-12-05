@@ -11,8 +11,8 @@
  "prompt_version": "105ebddafd4d",
  "corpus": {
   "documents": 155,
-  "commitments": 15296,
-  "commitments_in_priorities": 14303,
+  "commitments": 16190,
+  "commitments_in_priorities": 15072,
   "groups": 400,
   "groups_excluded": 56
  },
@@ -593,11 +593,11 @@
     "G221",
     "G377"
    ],
-   "n_commitments": 225,
-   "n_documents": 76,
+   "n_commitments": 241,
+   "n_documents": 77,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 192,
+    "communication": 208,
     "programme_de_travail": 24,
     "orientations_politiques": 7,
     "discours": 2
@@ -717,11 +717,11 @@
     "G225",
     "G323"
    ],
-   "n_commitments": 525,
-   "n_documents": 97,
+   "n_commitments": 553,
+   "n_documents": 99,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 410,
+    "communication": 438,
     "programme_de_travail": 102,
     "orientations_politiques": 10,
     "discours": 3
@@ -835,11 +835,11 @@
     "G042",
     "G341"
    ],
-   "n_commitments": 226,
-   "n_documents": 84,
+   "n_commitments": 258,
+   "n_documents": 88,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 201,
+    "communication": 233,
     "programme_de_travail": 16,
     "orientations_politiques": 8,
     "discours": 1
@@ -950,11 +950,11 @@
     "G131",
     "G141"
    ],
-   "n_commitments": 103,
-   "n_documents": 52,
+   "n_commitments": 108,
+   "n_documents": 53,
    "first_declared": "2024-01-24",
    "doc_types": {
-    "communication": 91,
+    "communication": 96,
     "programme_de_travail": 5,
     "discours": 4,
     "orientations_politiques": 3
@@ -1066,11 +1066,11 @@
     "G051",
     "G338"
    ],
-   "n_commitments": 124,
-   "n_documents": 45,
+   "n_commitments": 163,
+   "n_documents": 47,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 117,
+    "communication": 156,
     "programme_de_travail": 5,
     "orientations_politiques": 1,
     "discours": 1
@@ -1181,11 +1181,11 @@
     "G324",
     "G367"
    ],
-   "n_commitments": 79,
+   "n_commitments": 81,
    "n_documents": 19,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 74,
+    "communication": 76,
     "programme_de_travail": 4,
     "discours": 1
    },
@@ -1411,11 +1411,11 @@
     "G193",
     "G194"
    ],
-   "n_commitments": 162,
-   "n_documents": 48,
+   "n_commitments": 181,
+   "n_documents": 49,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 143,
+    "communication": 162,
     "programme_de_travail": 17,
     "orientations_politiques": 1,
     "discours": 1
@@ -1527,11 +1527,11 @@
     "G111",
     "G299"
    ],
-   "n_commitments": 114,
-   "n_documents": 19,
+   "n_commitments": 115,
+   "n_documents": 20,
    "first_declared": "2025-02-26",
    "doc_types": {
-    "communication": 112,
+    "communication": 113,
     "programme_de_travail": 2
    },
    "evidence": [
@@ -1639,11 +1639,11 @@
    "group_ids": [
     "G383"
    ],
-   "n_commitments": 84,
+   "n_commitments": 106,
    "n_documents": 24,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 77,
+    "communication": 99,
     "programme_de_travail": 6,
     "orientations_politiques": 1
    },
@@ -1755,11 +1755,11 @@
     "G077",
     "G263"
    ],
-   "n_commitments": 175,
-   "n_documents": 56,
+   "n_commitments": 182,
+   "n_documents": 57,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 168,
+    "communication": 175,
     "programme_de_travail": 6,
     "orientations_politiques": 1
    },
@@ -1870,11 +1870,11 @@
     "G242",
     "G289"
    ],
-   "n_commitments": 145,
+   "n_commitments": 148,
    "n_documents": 56,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 124,
+    "communication": 127,
     "programme_de_travail": 17,
     "discours": 3,
     "orientations_politiques": 1
@@ -1984,11 +1984,11 @@
    "group_ids": [
     "G004"
    ],
-   "n_commitments": 37,
-   "n_documents": 24,
+   "n_commitments": 42,
+   "n_documents": 25,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 29,
+    "communication": 34,
     "programme_de_travail": 6,
     "orientations_politiques": 1,
     "discours": 1
@@ -2098,11 +2098,11 @@
    "group_ids": [
     "G320"
    ],
-   "n_commitments": 28,
-   "n_documents": 11,
+   "n_commitments": 30,
+   "n_documents": 13,
    "first_declared": "2024-03-20",
    "doc_types": {
-    "communication": 28
+    "communication": 30
    },
    "evidence": [
     {
@@ -2210,11 +2210,11 @@
     "G065",
     "G088"
    ],
-   "n_commitments": 119,
-   "n_documents": 34,
+   "n_commitments": 125,
+   "n_documents": 35,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 104,
+    "communication": 110,
     "programme_de_travail": 13,
     "orientations_politiques": 2
    },
@@ -2327,11 +2327,11 @@
     "G229",
     "G282"
    ],
-   "n_commitments": 271,
+   "n_commitments": 272,
    "n_documents": 67,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 238,
+    "communication": 239,
     "programme_de_travail": 12,
     "discours": 12,
     "orientations_politiques": 9
@@ -2443,11 +2443,11 @@
     "G244",
     "G368"
    ],
-   "n_commitments": 121,
+   "n_commitments": 122,
    "n_documents": 33,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 115,
+    "communication": 116,
     "programme_de_travail": 4,
     "discours": 2
    },
@@ -2670,11 +2670,11 @@
     "G009",
     "G387"
    ],
-   "n_commitments": 129,
-   "n_documents": 22,
+   "n_commitments": 130,
+   "n_documents": 23,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 118,
+    "communication": 119,
     "programme_de_travail": 8,
     "orientations_politiques": 2,
     "discours": 1
@@ -2899,11 +2899,11 @@
     "G238",
     "G386"
    ],
-   "n_commitments": 81,
-   "n_documents": 17,
+   "n_commitments": 82,
+   "n_documents": 18,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 75,
+    "communication": 76,
     "programme_de_travail": 5,
     "orientations_politiques": 1
    },
@@ -3014,11 +3014,11 @@
     "G303",
     "G316"
    ],
-   "n_commitments": 64,
+   "n_commitments": 66,
    "n_documents": 26,
    "first_declared": "2025-02-26",
    "doc_types": {
-    "communication": 64
+    "communication": 66
    },
    "evidence": [
     {
@@ -3127,11 +3127,11 @@
     "G339",
     "G378"
    ],
-   "n_commitments": 87,
-   "n_documents": 22,
+   "n_commitments": 90,
+   "n_documents": 23,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 75,
+    "communication": 78,
     "programme_de_travail": 6,
     "discours": 6
    },
@@ -3242,11 +3242,11 @@
     "G134",
     "G220"
    ],
-   "n_commitments": 149,
+   "n_commitments": 159,
    "n_documents": 43,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 137,
+    "communication": 147,
     "programme_de_travail": 6,
     "orientations_politiques": 3,
     "discours": 3
@@ -3357,11 +3357,11 @@
     "G105",
     "G159"
    ],
-   "n_commitments": 108,
-   "n_documents": 29,
+   "n_commitments": 114,
+   "n_documents": 32,
    "first_declared": "2024-02-06",
    "doc_types": {
-    "communication": 104,
+    "communication": 110,
     "programme_de_travail": 2,
     "orientations_politiques": 1,
     "discours": 1
@@ -3474,11 +3474,11 @@
     "G372",
     "G379"
    ],
-   "n_commitments": 157,
+   "n_commitments": 163,
    "n_documents": 41,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 136,
+    "communication": 142,
     "programme_de_travail": 13,
     "discours": 5,
     "orientations_politiques": 3
@@ -3590,11 +3590,11 @@
     "G113",
     "G139"
    ],
-   "n_commitments": 150,
+   "n_commitments": 159,
    "n_documents": 45,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 140,
+    "communication": 149,
     "programme_de_travail": 5,
     "orientations_politiques": 3,
     "discours": 2
@@ -3932,11 +3932,11 @@
     "G063",
     "G102"
    ],
-   "n_commitments": 126,
-   "n_documents": 40,
+   "n_commitments": 136,
+   "n_documents": 42,
    "first_declared": "2024-02-06",
    "doc_types": {
-    "communication": 123,
+    "communication": 133,
     "programme_de_travail": 3
    },
    "evidence": [
@@ -4047,11 +4047,11 @@
     "G207",
     "G250"
    ],
-   "n_commitments": 126,
-   "n_documents": 27,
+   "n_commitments": 140,
+   "n_documents": 29,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 101,
+    "communication": 115,
     "programme_de_travail": 23,
     "orientations_politiques": 1,
     "discours": 1
@@ -4162,11 +4162,11 @@
     "G335",
     "G347"
    ],
-   "n_commitments": 83,
-   "n_documents": 28,
+   "n_commitments": 89,
+   "n_documents": 29,
    "first_declared": "2024-02-06",
    "doc_types": {
-    "communication": 81,
+    "communication": 87,
     "orientations_politiques": 1,
     "programme_de_travail": 1
    },
@@ -4278,11 +4278,11 @@
     "G312",
     "G358"
    ],
-   "n_commitments": 185,
-   "n_documents": 32,
+   "n_commitments": 225,
+   "n_documents": 33,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 182,
+    "communication": 222,
     "programme_de_travail": 2,
     "orientations_politiques": 1
    },
@@ -4505,11 +4505,11 @@
     "G057",
     "G191"
    ],
-   "n_commitments": 184,
-   "n_documents": 40,
+   "n_commitments": 192,
+   "n_documents": 41,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 160,
+    "communication": 168,
     "programme_de_travail": 18,
     "orientations_politiques": 4,
     "discours": 2
@@ -4619,11 +4619,11 @@
    "group_ids": [
     "G073"
    ],
-   "n_commitments": 77,
-   "n_documents": 23,
+   "n_commitments": 81,
+   "n_documents": 24,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 71,
+    "communication": 75,
     "programme_de_travail": 4,
     "orientations_politiques": 2
    },
@@ -4846,11 +4846,11 @@
     "G288",
     "G370"
    ],
-   "n_commitments": 86,
-   "n_documents": 14,
+   "n_commitments": 108,
+   "n_documents": 15,
    "first_declared": "2025-02-11",
    "doc_types": {
-    "communication": 85,
+    "communication": 107,
     "programme_de_travail": 1
    },
    "evidence": [
@@ -4958,11 +4958,11 @@
    "group_ids": [
     "G181"
    ],
-   "n_commitments": 49,
+   "n_commitments": 51,
    "n_documents": 7,
    "first_declared": "2025-02-19",
    "doc_types": {
-    "communication": 49
+    "communication": 51
    },
    "evidence": [
     {
@@ -5295,11 +5295,11 @@
     "G322",
     "G356"
    ],
-   "n_commitments": 104,
-   "n_documents": 16,
+   "n_commitments": 106,
+   "n_documents": 17,
    "first_declared": "2024-03-12",
    "doc_types": {
-    "communication": 100,
+    "communication": 102,
     "programme_de_travail": 3,
     "orientations_politiques": 1
    },
@@ -5526,11 +5526,11 @@
     "G240",
     "G351"
    ],
-   "n_commitments": 141,
-   "n_documents": 32,
+   "n_commitments": 143,
+   "n_documents": 34,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 136,
+    "communication": 138,
     "programme_de_travail": 4,
     "orientations_politiques": 1
    },
@@ -5640,11 +5640,11 @@
     "G006",
     "G095"
    ],
-   "n_commitments": 119,
-   "n_documents": 59,
+   "n_commitments": 133,
+   "n_documents": 63,
    "first_declared": "2024-01-24",
    "doc_types": {
-    "communication": 116,
+    "communication": 130,
     "programme_de_travail": 2,
     "orientations_politiques": 1
    },
@@ -5869,11 +5869,11 @@
     "G251",
     "G364"
    ],
-   "n_commitments": 107,
+   "n_commitments": 108,
    "n_documents": 44,
    "first_declared": "2024-01-24",
    "doc_types": {
-    "communication": 95,
+    "communication": 96,
     "programme_de_travail": 6,
     "discours": 4,
     "orientations_politiques": 2
@@ -6220,11 +6220,11 @@
     "G302",
     "G397"
    ],
-   "n_commitments": 114,
+   "n_commitments": 129,
    "n_documents": 12,
    "first_declared": "2024-07-18",
    "doc_types": {
-    "communication": 109,
+    "communication": 124,
     "programme_de_travail": 3,
     "orientations_politiques": 1,
     "discours": 1
@@ -6336,11 +6336,11 @@
     "G237",
     "G329"
    ],
-   "n_commitments": 124,
-   "n_documents": 16,
+   "n_commitments": 126,
+   "n_documents": 17,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 114,
+    "communication": 116,
     "programme_de_travail": 10
    },
    "evidence": [
@@ -6451,11 +6451,11 @@
     "G257",
     "G267"
    ],
-   "n_commitments": 170,
+   "n_commitments": 176,
    "n_documents": 53,
    "first_declared": "2024-01-24",
    "doc_types": {
-    "communication": 166,
+    "communication": 172,
     "orientations_politiques": 3,
     "discours": 1
    },
@@ -6569,11 +6569,11 @@
     "G321",
     "G340"
    ],
-   "n_commitments": 229,
-   "n_documents": 43,
+   "n_commitments": 243,
+   "n_documents": 46,
    "first_declared": "2024-01-24",
    "doc_types": {
-    "communication": 219,
+    "communication": 233,
     "programme_de_travail": 5,
     "discours": 4,
     "orientations_politiques": 1
@@ -6685,11 +6685,11 @@
     "G130",
     "G259"
    ],
-   "n_commitments": 156,
-   "n_documents": 35,
+   "n_commitments": 165,
+   "n_documents": 37,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 147,
+    "communication": 156,
     "programme_de_travail": 6,
     "orientations_politiques": 2,
     "discours": 1
@@ -6802,11 +6802,11 @@
     "G248",
     "G334"
    ],
-   "n_commitments": 159,
-   "n_documents": 40,
+   "n_commitments": 164,
+   "n_documents": 43,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 148,
+    "communication": 153,
     "programme_de_travail": 7,
     "orientations_politiques": 3,
     "discours": 1
@@ -6917,11 +6917,11 @@
     "G059",
     "G177"
    ],
-   "n_commitments": 75,
-   "n_documents": 24,
+   "n_commitments": 78,
+   "n_documents": 26,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 58,
+    "communication": 61,
     "programme_de_travail": 17
    },
    "evidence": [
@@ -7030,11 +7030,11 @@
     "G268",
     "G330"
    ],
-   "n_commitments": 155,
-   "n_documents": 45,
+   "n_commitments": 157,
+   "n_documents": 46,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 150,
+    "communication": 152,
     "programme_de_travail": 4,
     "orientations_politiques": 1
    },
@@ -7143,11 +7143,11 @@
    "group_ids": [
     "G068"
    ],
-   "n_commitments": 44,
-   "n_documents": 23,
+   "n_commitments": 45,
+   "n_documents": 24,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 35,
+    "communication": 36,
     "orientations_politiques": 4,
     "programme_de_travail": 4,
     "discours": 1
@@ -7260,11 +7260,11 @@
     "G394",
     "G398"
    ],
-   "n_commitments": 95,
+   "n_commitments": 96,
    "n_documents": 30,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 84,
+    "communication": 85,
     "discours": 6,
     "programme_de_travail": 3,
     "orientations_politiques": 2
@@ -7719,11 +7719,11 @@
    "group_ids": [
     "G224"
    ],
-   "n_commitments": 61,
-   "n_documents": 21,
+   "n_commitments": 62,
+   "n_documents": 22,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 42,
+    "communication": 43,
     "programme_de_travail": 18,
     "orientations_politiques": 1
    },
@@ -7833,11 +7833,11 @@
     "G071",
     "G160"
    ],
-   "n_commitments": 118,
+   "n_commitments": 119,
    "n_documents": 24,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 115,
+    "communication": 116,
     "orientations_politiques": 1,
     "programme_de_travail": 1,
     "discours": 1
@@ -8064,11 +8064,11 @@
     "G129",
     "G179"
    ],
-   "n_commitments": 161,
-   "n_documents": 52,
+   "n_commitments": 166,
+   "n_documents": 53,
    "first_declared": "2024-02-06",
    "doc_types": {
-    "communication": 156,
+    "communication": 161,
     "orientations_politiques": 3,
     "programme_de_travail": 2
    },
@@ -8177,11 +8177,11 @@
    "group_ids": [
     "G171"
    ],
-   "n_commitments": 44,
-   "n_documents": 20,
+   "n_commitments": 61,
+   "n_documents": 22,
    "first_declared": "2024-03-12",
    "doc_types": {
-    "communication": 43,
+    "communication": 60,
     "orientations_politiques": 1
    },
    "evidence": [
@@ -8292,11 +8292,11 @@
     "G294",
     "G361"
    ],
-   "n_commitments": 165,
-   "n_documents": 50,
+   "n_commitments": 177,
+   "n_documents": 51,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 159,
+    "communication": 171,
     "programme_de_travail": 6
    },
    "evidence": [
@@ -8521,11 +8521,11 @@
     "G232",
     "G380"
    ],
-   "n_commitments": 76,
-   "n_documents": 25,
+   "n_commitments": 80,
+   "n_documents": 26,
    "first_declared": "2024-01-24",
    "doc_types": {
-    "communication": 74,
+    "communication": 78,
     "programme_de_travail": 1,
     "discours": 1
    },
@@ -8636,11 +8636,11 @@
     "G384",
     "G391"
    ],
-   "n_commitments": 95,
-   "n_documents": 47,
+   "n_commitments": 99,
+   "n_documents": 50,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 89,
+    "communication": 93,
     "programme_de_travail": 5,
     "orientations_politiques": 1
    },
@@ -8864,11 +8864,11 @@
     "G204",
     "G392"
    ],
-   "n_commitments": 127,
-   "n_documents": 41,
+   "n_commitments": 129,
+   "n_documents": 43,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 97,
+    "communication": 99,
     "programme_de_travail": 18,
     "orientations_politiques": 8,
     "discours": 4
@@ -8981,11 +8981,11 @@
     "G202",
     "G342"
    ],
-   "n_commitments": 169,
-   "n_documents": 43,
+   "n_commitments": 179,
+   "n_documents": 45,
    "first_declared": "2024-03-12",
    "doc_types": {
-    "communication": 162,
+    "communication": 172,
     "orientations_politiques": 3,
     "programme_de_travail": 3,
     "discours": 1
@@ -9098,11 +9098,11 @@
     "G243",
     "G355"
    ],
-   "n_commitments": 140,
+   "n_commitments": 149,
    "n_documents": 28,
    "first_declared": "2024-01-24",
    "doc_types": {
-    "communication": 128,
+    "communication": 137,
     "programme_de_travail": 11,
     "orientations_politiques": 1
    },
@@ -9214,11 +9214,11 @@
     "G211",
     "G271"
    ],
-   "n_commitments": 130,
-   "n_documents": 47,
+   "n_commitments": 131,
+   "n_documents": 48,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 113,
+    "communication": 114,
     "programme_de_travail": 14,
     "discours": 2,
     "orientations_politiques": 1
@@ -9329,11 +9329,11 @@
     "G226",
     "G277"
    ],
-   "n_commitments": 36,
-   "n_documents": 15,
+   "n_commitments": 39,
+   "n_documents": 16,
    "first_declared": "2024-07-18",
    "doc_types": {
-    "communication": 26,
+    "communication": 29,
     "programme_de_travail": 6,
     "orientations_politiques": 4
    },
@@ -9446,11 +9446,11 @@
     "G319",
     "G332"
    ],
-   "n_commitments": 185,
-   "n_documents": 43,
+   "n_commitments": 195,
+   "n_documents": 45,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 172,
+    "communication": 182,
     "programme_de_travail": 8,
     "discours": 3,
     "orientations_politiques": 2
@@ -9563,11 +9563,11 @@
     "G256",
     "G373"
    ],
-   "n_commitments": 204,
-   "n_documents": 30,
+   "n_commitments": 205,
+   "n_documents": 31,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 191,
+    "communication": 192,
     "programme_de_travail": 7,
     "orientations_politiques": 6
    },
@@ -9791,11 +9791,11 @@
     "G136",
     "G317"
    ],
-   "n_commitments": 86,
+   "n_commitments": 88,
    "n_documents": 16,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 82,
+    "communication": 84,
     "programme_de_travail": 4
    },
    "evidence": [
@@ -9904,11 +9904,11 @@
     "G017",
     "G348"
    ],
-   "n_commitments": 53,
+   "n_commitments": 54,
    "n_documents": 21,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 23,
+    "communication": 24,
     "programme_de_travail": 16,
     "orientations_politiques": 7,
     "discours": 7
@@ -10018,11 +10018,11 @@
    "group_ids": [
     "G050"
    ],
-   "n_commitments": 110,
+   "n_commitments": 142,
    "n_documents": 46,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 100,
+    "communication": 132,
     "programme_de_travail": 7,
     "orientations_politiques": 2,
     "discours": 1
@@ -10133,11 +10133,11 @@
     "G022",
     "G173"
    ],
-   "n_commitments": 91,
-   "n_documents": 24,
+   "n_commitments": 108,
+   "n_documents": 27,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 66,
+    "communication": 83,
     "programme_de_travail": 16,
     "orientations_politiques": 5,
     "discours": 4
@@ -10248,11 +10248,11 @@
     "G314",
     "G389"
    ],
-   "n_commitments": 93,
-   "n_documents": 41,
+   "n_commitments": 98,
+   "n_documents": 43,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 58,
+    "communication": 63,
     "discours": 15,
     "programme_de_travail": 12,
     "orientations_politiques": 8
@@ -10480,11 +10480,11 @@
     "G011",
     "G258"
    ],
-   "n_commitments": 123,
-   "n_documents": 52,
+   "n_commitments": 140,
+   "n_documents": 53,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 112,
+    "communication": 129,
     "programme_de_travail": 9,
     "orientations_politiques": 2
    },
@@ -10596,11 +10596,11 @@
     "G103",
     "G305"
    ],
-   "n_commitments": 157,
-   "n_documents": 40,
+   "n_commitments": 169,
+   "n_documents": 42,
    "first_declared": "2024-01-24",
    "doc_types": {
-    "communication": 145,
+    "communication": 157,
     "programme_de_travail": 7,
     "orientations_politiques": 4,
     "discours": 1
@@ -10715,11 +10715,11 @@
     "G241",
     "G290"
    ],
-   "n_commitments": 303,
+   "n_commitments": 310,
    "n_documents": 50,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 290,
+    "communication": 297,
     "programme_de_travail": 9,
     "orientations_politiques": 3,
     "discours": 1
@@ -10832,11 +10832,11 @@
     "G162",
     "G345"
    ],
-   "n_commitments": 156,
+   "n_commitments": 163,
    "n_documents": 31,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 134,
+    "communication": 141,
     "programme_de_travail": 12,
     "orientations_politiques": 5,
     "discours": 5
@@ -10947,11 +10947,11 @@
     "G310",
     "G393"
    ],
-   "n_commitments": 55,
+   "n_commitments": 56,
    "n_documents": 14,
    "first_declared": "2024-03-12",
    "doc_types": {
-    "communication": 54,
+    "communication": 55,
     "programme_de_travail": 1
    },
    "evidence": [
@@ -11060,11 +11060,11 @@
     "G079",
     "G385"
    ],
-   "n_commitments": 53,
+   "n_commitments": 55,
    "n_documents": 17,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 47,
+    "communication": 49,
     "programme_de_travail": 4,
     "orientations_politiques": 2
    },
@@ -11175,11 +11175,11 @@
     "G058",
     "G371"
    ],
-   "n_commitments": 135,
-   "n_documents": 33,
+   "n_commitments": 138,
+   "n_documents": 34,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 93,
+    "communication": 96,
     "programme_de_travail": 38,
     "orientations_politiques": 2,
     "discours": 2
@@ -11290,11 +11290,11 @@
     "G189",
     "G325"
    ],
-   "n_commitments": 64,
+   "n_commitments": 84,
    "n_documents": 13,
    "first_declared": "2024-02-21",
    "doc_types": {
-    "communication": 63,
+    "communication": 83,
     "orientations_politiques": 1
    },
    "evidence": [
@@ -11406,11 +11406,11 @@
     "G352",
     "G359"
    ],
-   "n_commitments": 196,
+   "n_commitments": 200,
    "n_documents": 40,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 153,
+    "communication": 157,
     "programme_de_travail": 32,
     "orientations_politiques": 8,
     "discours": 3
@@ -11524,11 +11524,11 @@
     "G318",
     "G374"
    ],
-   "n_commitments": 193,
+   "n_commitments": 203,
    "n_documents": 34,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 179,
+    "communication": 189,
     "programme_de_travail": 9,
     "orientations_politiques": 3,
     "discours": 2
@@ -11752,11 +11752,11 @@
     "G172",
     "G309"
    ],
-   "n_commitments": 135,
+   "n_commitments": 139,
    "n_documents": 38,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 126,
+    "communication": 130,
     "programme_de_travail": 5,
     "orientations_politiques": 3,
     "discours": 1
@@ -11867,11 +11867,11 @@
     "G107",
     "G304"
    ],
-   "n_commitments": 61,
-   "n_documents": 21,
+   "n_commitments": 63,
+   "n_documents": 23,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 52,
+    "communication": 54,
     "programme_de_travail": 9
    },
    "evidence": [
@@ -11981,11 +11981,11 @@
     "G254",
     "G273"
    ],
-   "n_commitments": 184,
-   "n_documents": 70,
+   "n_commitments": 202,
+   "n_documents": 71,
    "first_declared": "2024-02-06",
    "doc_types": {
-    "communication": 182,
+    "communication": 200,
     "orientations_politiques": 1,
     "programme_de_travail": 1
    },
@@ -12097,11 +12097,11 @@
     "G331",
     "G336"
    ],
-   "n_commitments": 138,
-   "n_documents": 31,
+   "n_commitments": 139,
+   "n_documents": 32,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 128,
+    "communication": 129,
     "programme_de_travail": 5,
     "orientations_politiques": 4,
     "discours": 1
@@ -12211,11 +12211,11 @@
    "group_ids": [
     "G214"
    ],
-   "n_commitments": 45,
-   "n_documents": 12,
+   "n_commitments": 57,
+   "n_documents": 15,
    "first_declared": "2024-12-11",
    "doc_types": {
-    "communication": 41,
+    "communication": 53,
     "programme_de_travail": 2,
     "discours": 2
    },
@@ -12326,11 +12326,11 @@
     "G231",
     "G311"
    ],
-   "n_commitments": 134,
+   "n_commitments": 136,
    "n_documents": 42,
    "first_declared": "2024-02-27",
    "doc_types": {
-    "communication": 122,
+    "communication": 124,
     "orientations_politiques": 5,
     "discours": 4,
     "programme_de_travail": 3
@@ -12442,11 +12442,11 @@
     "G205",
     "G209"
    ],
-   "n_commitments": 96,
-   "n_documents": 25,
+   "n_commitments": 100,
+   "n_documents": 26,
    "first_declared": "2024-07-18",
    "doc_types": {
-    "communication": 87,
+    "communication": 91,
     "programme_de_travail": 4,
     "discours": 3,
     "orientations_politiques": 2
@@ -12558,11 +12558,11 @@
     "G266",
     "G298"
    ],
-   "n_commitments": 92,
+   "n_commitments": 94,
    "n_documents": 21,
    "first_declared": "2024-03-12",
    "doc_types": {
-    "communication": 91,
+    "communication": 93,
     "orientations_politiques": 1
    },
    "evidence": [
@@ -12673,11 +12673,11 @@
     "G182",
     "G246"
    ],
-   "n_commitments": 170,
+   "n_commitments": 177,
    "n_documents": 44,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 144,
+    "communication": 151,
     "programme_de_travail": 23,
     "orientations_politiques": 3
    },
@@ -12904,11 +12904,11 @@
     "G296",
     "G362"
    ],
-   "n_commitments": 251,
-   "n_documents": 80,
+   "n_commitments": 264,
+   "n_documents": 81,
    "first_declared": "2024-01-24",
    "doc_types": {
-    "communication": 241,
+    "communication": 254,
     "discours": 5,
     "orientations_politiques": 4,
     "programme_de_travail": 1
@@ -13018,11 +13018,11 @@
    "group_ids": [
     "G030"
    ],
-   "n_commitments": 62,
-   "n_documents": 37,
+   "n_commitments": 74,
+   "n_documents": 39,
    "first_declared": "2024-02-06",
    "doc_types": {
-    "communication": 54,
+    "communication": 66,
     "programme_de_travail": 5,
     "orientations_politiques": 2,
     "discours": 1
@@ -13134,11 +13134,11 @@
     "G208",
     "G388"
    ],
-   "n_commitments": 83,
-   "n_documents": 17,
+   "n_commitments": 86,
+   "n_documents": 18,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 82,
+    "communication": 85,
     "programme_de_travail": 1
    },
    "evidence": [
@@ -13250,12 +13250,12 @@
     "G353",
     "G376"
    ],
-   "n_commitments": 121,
-   "n_documents": 26,
+   "n_commitments": 125,
+   "n_documents": 28,
    "first_declared": "2023-10-17",
    "doc_types": {
     "programme_de_travail": 66,
-    "communication": 55
+    "communication": 59
    },
    "evidence": [
     {
@@ -13369,11 +13369,11 @@
     "G395",
     "G399"
    ],
-   "n_commitments": 344,
-   "n_documents": 93,
+   "n_commitments": 359,
+   "n_documents": 94,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 243,
+    "communication": 258,
     "programme_de_travail": 83,
     "orientations_politiques": 14,
     "discours": 4
@@ -13485,11 +13485,11 @@
     "G272",
     "G285"
    ],
-   "n_commitments": 111,
-   "n_documents": 25,
+   "n_commitments": 113,
+   "n_documents": 26,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 69,
+    "communication": 71,
     "programme_de_travail": 20,
     "discours": 15,
     "orientations_politiques": 7
@@ -13602,11 +13602,11 @@
     "G235",
     "G349"
    ],
-   "n_commitments": 157,
-   "n_documents": 30,
+   "n_commitments": 183,
+   "n_documents": 32,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 132,
+    "communication": 158,
     "programme_de_travail": 12,
     "orientations_politiques": 11,
     "discours": 2
@@ -13716,11 +13716,11 @@
    "group_ids": [
     "G286"
    ],
-   "n_commitments": 57,
-   "n_documents": 39,
+   "n_commitments": 62,
+   "n_documents": 43,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 41,
+    "communication": 46,
     "programme_de_travail": 9,
     "orientations_politiques": 5,
     "discours": 2
@@ -13830,11 +13830,11 @@
    "group_ids": [
     "G252"
    ],
-   "n_commitments": 28,
-   "n_documents": 20,
+   "n_commitments": 29,
+   "n_documents": 21,
    "first_declared": "2024-03-12",
    "doc_types": {
-    "communication": 19,
+    "communication": 20,
     "programme_de_travail": 5,
     "orientations_politiques": 3,
     "discours": 1
@@ -13945,11 +13945,11 @@
     "G036",
     "G328"
    ],
-   "n_commitments": 88,
-   "n_documents": 38,
+   "n_commitments": 94,
+   "n_documents": 40,
    "first_declared": "2023-10-17",
    "doc_types": {
-    "communication": 65,
+    "communication": 71,
     "programme_de_travail": 11,
     "orientations_politiques": 9,
     "discours": 3
@@ -14060,5 +14060,1349 @@
   "failed_requests": 0
  },
  "validated": "2026-12-03",
- "sha256": "a65368f096969861a0d38372907274a5f5b9f7fc30cc676c89b23e56f6852e22"
+ "sha256": "a65368f096969861a0d38372907274a5f5b9f7fc30cc676c89b23e56f6852e22",
+ "recount": {
+  "date": "2026-12-05",
+  "run_id": "20261205T125215Z-73459c",
+  "source": "results/taxonomy/v1/commitments_assigned.parquet",
+  "decision": "mise à jour des compteurs décidée par l'utilisateur le 5/12/2026 (constat C-15)",
+  "engagements_ajoutes": 894,
+  "ajoutes_rattaches": 769,
+  "a_relire": "894 engagements récupérés après validation (bogue des identifiants entre crochets, réextraction), dont 769 rattachés automatiquement à une priorité existante : à relire par un humain",
+  "non_modifies": "priorités, noms, descriptions, groupes, preuves (evidence), first_declared, recovery, status, validated, sha256",
+  "avant": {
+   "corpus.commitments": 15296,
+   "corpus.commitments_in_priorities": 14303,
+   "priorities.P01.doc_types": {
+    "communication": 192,
+    "programme_de_travail": 24,
+    "orientations_politiques": 7,
+    "discours": 2
+   },
+   "priorities.P01.n_commitments": 225,
+   "priorities.P01.n_documents": 76,
+   "priorities.P02.doc_types": {
+    "communication": 410,
+    "programme_de_travail": 102,
+    "orientations_politiques": 10,
+    "discours": 3
+   },
+   "priorities.P02.n_commitments": 525,
+   "priorities.P02.n_documents": 97,
+   "priorities.P03.doc_types": {
+    "communication": 201,
+    "programme_de_travail": 16,
+    "orientations_politiques": 8,
+    "discours": 1
+   },
+   "priorities.P03.n_commitments": 226,
+   "priorities.P03.n_documents": 84,
+   "priorities.P04.doc_types": {
+    "communication": 91,
+    "programme_de_travail": 5,
+    "discours": 4,
+    "orientations_politiques": 3
+   },
+   "priorities.P04.n_commitments": 103,
+   "priorities.P04.n_documents": 52,
+   "priorities.P05.doc_types": {
+    "communication": 117,
+    "programme_de_travail": 5,
+    "orientations_politiques": 1,
+    "discours": 1
+   },
+   "priorities.P05.n_commitments": 124,
+   "priorities.P05.n_documents": 45,
+   "priorities.P06.doc_types": {
+    "communication": 74,
+    "programme_de_travail": 4,
+    "discours": 1
+   },
+   "priorities.P06.n_commitments": 79,
+   "priorities.P08.doc_types": {
+    "communication": 143,
+    "programme_de_travail": 17,
+    "orientations_politiques": 1,
+    "discours": 1
+   },
+   "priorities.P08.n_commitments": 162,
+   "priorities.P08.n_documents": 48,
+   "priorities.P09.doc_types": {
+    "communication": 112,
+    "programme_de_travail": 2
+   },
+   "priorities.P09.n_commitments": 114,
+   "priorities.P09.n_documents": 19,
+   "priorities.P10.doc_types": {
+    "communication": 77,
+    "programme_de_travail": 6,
+    "orientations_politiques": 1
+   },
+   "priorities.P10.n_commitments": 84,
+   "priorities.P100.doc_types": {
+    "communication": 182,
+    "orientations_politiques": 1,
+    "programme_de_travail": 1
+   },
+   "priorities.P100.n_commitments": 184,
+   "priorities.P100.n_documents": 70,
+   "priorities.P101.doc_types": {
+    "communication": 128,
+    "programme_de_travail": 5,
+    "orientations_politiques": 4,
+    "discours": 1
+   },
+   "priorities.P101.n_commitments": 138,
+   "priorities.P101.n_documents": 31,
+   "priorities.P102.doc_types": {
+    "communication": 41,
+    "programme_de_travail": 2,
+    "discours": 2
+   },
+   "priorities.P102.n_commitments": 45,
+   "priorities.P102.n_documents": 12,
+   "priorities.P103.doc_types": {
+    "communication": 122,
+    "orientations_politiques": 5,
+    "discours": 4,
+    "programme_de_travail": 3
+   },
+   "priorities.P103.n_commitments": 134,
+   "priorities.P104.doc_types": {
+    "communication": 87,
+    "programme_de_travail": 4,
+    "discours": 3,
+    "orientations_politiques": 2
+   },
+   "priorities.P104.n_commitments": 96,
+   "priorities.P104.n_documents": 25,
+   "priorities.P105.doc_types": {
+    "communication": 91,
+    "orientations_politiques": 1
+   },
+   "priorities.P105.n_commitments": 92,
+   "priorities.P106.doc_types": {
+    "communication": 144,
+    "programme_de_travail": 23,
+    "orientations_politiques": 3
+   },
+   "priorities.P106.n_commitments": 170,
+   "priorities.P108.doc_types": {
+    "communication": 241,
+    "discours": 5,
+    "orientations_politiques": 4,
+    "programme_de_travail": 1
+   },
+   "priorities.P108.n_commitments": 251,
+   "priorities.P108.n_documents": 80,
+   "priorities.P109.doc_types": {
+    "communication": 54,
+    "programme_de_travail": 5,
+    "orientations_politiques": 2,
+    "discours": 1
+   },
+   "priorities.P109.n_commitments": 62,
+   "priorities.P109.n_documents": 37,
+   "priorities.P11.doc_types": {
+    "communication": 168,
+    "programme_de_travail": 6,
+    "orientations_politiques": 1
+   },
+   "priorities.P11.n_commitments": 175,
+   "priorities.P11.n_documents": 56,
+   "priorities.P110.doc_types": {
+    "communication": 82,
+    "programme_de_travail": 1
+   },
+   "priorities.P110.n_commitments": 83,
+   "priorities.P110.n_documents": 17,
+   "priorities.P111.doc_types": {
+    "programme_de_travail": 66,
+    "communication": 55
+   },
+   "priorities.P111.n_commitments": 121,
+   "priorities.P111.n_documents": 26,
+   "priorities.P112.doc_types": {
+    "communication": 243,
+    "programme_de_travail": 83,
+    "orientations_politiques": 14,
+    "discours": 4
+   },
+   "priorities.P112.n_commitments": 344,
+   "priorities.P112.n_documents": 93,
+   "priorities.P113.doc_types": {
+    "communication": 69,
+    "programme_de_travail": 20,
+    "discours": 15,
+    "orientations_politiques": 7
+   },
+   "priorities.P113.n_commitments": 111,
+   "priorities.P113.n_documents": 25,
+   "priorities.P114.doc_types": {
+    "communication": 132,
+    "programme_de_travail": 12,
+    "orientations_politiques": 11,
+    "discours": 2
+   },
+   "priorities.P114.n_commitments": 157,
+   "priorities.P114.n_documents": 30,
+   "priorities.P115.doc_types": {
+    "communication": 41,
+    "programme_de_travail": 9,
+    "orientations_politiques": 5,
+    "discours": 2
+   },
+   "priorities.P115.n_commitments": 57,
+   "priorities.P115.n_documents": 39,
+   "priorities.P116.doc_types": {
+    "communication": 19,
+    "programme_de_travail": 5,
+    "orientations_politiques": 3,
+    "discours": 1
+   },
+   "priorities.P116.n_commitments": 28,
+   "priorities.P116.n_documents": 20,
+   "priorities.P117.doc_types": {
+    "communication": 65,
+    "programme_de_travail": 11,
+    "orientations_politiques": 9,
+    "discours": 3
+   },
+   "priorities.P117.n_commitments": 88,
+   "priorities.P117.n_documents": 38,
+   "priorities.P12.doc_types": {
+    "communication": 124,
+    "programme_de_travail": 17,
+    "discours": 3,
+    "orientations_politiques": 1
+   },
+   "priorities.P12.n_commitments": 145,
+   "priorities.P13.doc_types": {
+    "communication": 29,
+    "programme_de_travail": 6,
+    "orientations_politiques": 1,
+    "discours": 1
+   },
+   "priorities.P13.n_commitments": 37,
+   "priorities.P13.n_documents": 24,
+   "priorities.P14.doc_types": {
+    "communication": 28
+   },
+   "priorities.P14.n_commitments": 28,
+   "priorities.P14.n_documents": 11,
+   "priorities.P15.doc_types": {
+    "communication": 104,
+    "programme_de_travail": 13,
+    "orientations_politiques": 2
+   },
+   "priorities.P15.n_commitments": 119,
+   "priorities.P15.n_documents": 34,
+   "priorities.P16.doc_types": {
+    "communication": 238,
+    "programme_de_travail": 12,
+    "discours": 12,
+    "orientations_politiques": 9
+   },
+   "priorities.P16.n_commitments": 271,
+   "priorities.P17.doc_types": {
+    "communication": 115,
+    "programme_de_travail": 4,
+    "discours": 2
+   },
+   "priorities.P17.n_commitments": 121,
+   "priorities.P19.doc_types": {
+    "communication": 118,
+    "programme_de_travail": 8,
+    "orientations_politiques": 2,
+    "discours": 1
+   },
+   "priorities.P19.n_commitments": 129,
+   "priorities.P19.n_documents": 22,
+   "priorities.P21.doc_types": {
+    "communication": 75,
+    "programme_de_travail": 5,
+    "orientations_politiques": 1
+   },
+   "priorities.P21.n_commitments": 81,
+   "priorities.P21.n_documents": 17,
+   "priorities.P22.doc_types": {
+    "communication": 64
+   },
+   "priorities.P22.n_commitments": 64,
+   "priorities.P23.doc_types": {
+    "communication": 75,
+    "programme_de_travail": 6,
+    "discours": 6
+   },
+   "priorities.P23.n_commitments": 87,
+   "priorities.P23.n_documents": 22,
+   "priorities.P24.doc_types": {
+    "communication": 137,
+    "programme_de_travail": 6,
+    "orientations_politiques": 3,
+    "discours": 3
+   },
+   "priorities.P24.n_commitments": 149,
+   "priorities.P25.doc_types": {
+    "communication": 104,
+    "programme_de_travail": 2,
+    "orientations_politiques": 1,
+    "discours": 1
+   },
+   "priorities.P25.n_commitments": 108,
+   "priorities.P25.n_documents": 29,
+   "priorities.P26.doc_types": {
+    "communication": 136,
+    "programme_de_travail": 13,
+    "discours": 5,
+    "orientations_politiques": 3
+   },
+   "priorities.P26.n_commitments": 157,
+   "priorities.P27.doc_types": {
+    "communication": 140,
+    "programme_de_travail": 5,
+    "orientations_politiques": 3,
+    "discours": 2
+   },
+   "priorities.P27.n_commitments": 150,
+   "priorities.P30.doc_types": {
+    "communication": 123,
+    "programme_de_travail": 3
+   },
+   "priorities.P30.n_commitments": 126,
+   "priorities.P30.n_documents": 40,
+   "priorities.P31.doc_types": {
+    "communication": 101,
+    "programme_de_travail": 23,
+    "orientations_politiques": 1,
+    "discours": 1
+   },
+   "priorities.P31.n_commitments": 126,
+   "priorities.P31.n_documents": 27,
+   "priorities.P32.doc_types": {
+    "communication": 81,
+    "orientations_politiques": 1,
+    "programme_de_travail": 1
+   },
+   "priorities.P32.n_commitments": 83,
+   "priorities.P32.n_documents": 28,
+   "priorities.P33.doc_types": {
+    "communication": 182,
+    "programme_de_travail": 2,
+    "orientations_politiques": 1
+   },
+   "priorities.P33.n_commitments": 185,
+   "priorities.P33.n_documents": 32,
+   "priorities.P35.doc_types": {
+    "communication": 160,
+    "programme_de_travail": 18,
+    "orientations_politiques": 4,
+    "discours": 2
+   },
+   "priorities.P35.n_commitments": 184,
+   "priorities.P35.n_documents": 40,
+   "priorities.P36.doc_types": {
+    "communication": 71,
+    "programme_de_travail": 4,
+    "orientations_politiques": 2
+   },
+   "priorities.P36.n_commitments": 77,
+   "priorities.P36.n_documents": 23,
+   "priorities.P38.doc_types": {
+    "communication": 85,
+    "programme_de_travail": 1
+   },
+   "priorities.P38.n_commitments": 86,
+   "priorities.P38.n_documents": 14,
+   "priorities.P39.doc_types": {
+    "communication": 49
+   },
+   "priorities.P39.n_commitments": 49,
+   "priorities.P42.doc_types": {
+    "communication": 100,
+    "programme_de_travail": 3,
+    "orientations_politiques": 1
+   },
+   "priorities.P42.n_commitments": 104,
+   "priorities.P42.n_documents": 16,
+   "priorities.P44.doc_types": {
+    "communication": 136,
+    "programme_de_travail": 4,
+    "orientations_politiques": 1
+   },
+   "priorities.P44.n_commitments": 141,
+   "priorities.P44.n_documents": 32,
+   "priorities.P45.doc_types": {
+    "communication": 116,
+    "programme_de_travail": 2,
+    "orientations_politiques": 1
+   },
+   "priorities.P45.n_commitments": 119,
+   "priorities.P45.n_documents": 59,
+   "priorities.P47.doc_types": {
+    "communication": 95,
+    "programme_de_travail": 6,
+    "discours": 4,
+    "orientations_politiques": 2
+   },
+   "priorities.P47.n_commitments": 107,
+   "priorities.P50.doc_types": {
+    "communication": 109,
+    "programme_de_travail": 3,
+    "orientations_politiques": 1,
+    "discours": 1
+   },
+   "priorities.P50.n_commitments": 114,
+   "priorities.P51.doc_types": {
+    "communication": 114,
+    "programme_de_travail": 10
+   },
+   "priorities.P51.n_commitments": 124,
+   "priorities.P51.n_documents": 16,
+   "priorities.P52.doc_types": {
+    "communication": 166,
+    "orientations_politiques": 3,
+    "discours": 1
+   },
+   "priorities.P52.n_commitments": 170,
+   "priorities.P53.doc_types": {
+    "communication": 219,
+    "programme_de_travail": 5,
+    "discours": 4,
+    "orientations_politiques": 1
+   },
+   "priorities.P53.n_commitments": 229,
+   "priorities.P53.n_documents": 43,
+   "priorities.P54.doc_types": {
+    "communication": 147,
+    "programme_de_travail": 6,
+    "orientations_politiques": 2,
+    "discours": 1
+   },
+   "priorities.P54.n_commitments": 156,
+   "priorities.P54.n_documents": 35,
+   "priorities.P55.doc_types": {
+    "communication": 148,
+    "programme_de_travail": 7,
+    "orientations_politiques": 3,
+    "discours": 1
+   },
+   "priorities.P55.n_commitments": 159,
+   "priorities.P55.n_documents": 40,
+   "priorities.P56.doc_types": {
+    "communication": 58,
+    "programme_de_travail": 17
+   },
+   "priorities.P56.n_commitments": 75,
+   "priorities.P56.n_documents": 24,
+   "priorities.P57.doc_types": {
+    "communication": 150,
+    "programme_de_travail": 4,
+    "orientations_politiques": 1
+   },
+   "priorities.P57.n_commitments": 155,
+   "priorities.P57.n_documents": 45,
+   "priorities.P58.doc_types": {
+    "communication": 35,
+    "orientations_politiques": 4,
+    "programme_de_travail": 4,
+    "discours": 1
+   },
+   "priorities.P58.n_commitments": 44,
+   "priorities.P58.n_documents": 23,
+   "priorities.P59.doc_types": {
+    "communication": 84,
+    "discours": 6,
+    "programme_de_travail": 3,
+    "orientations_politiques": 2
+   },
+   "priorities.P59.n_commitments": 95,
+   "priorities.P63.doc_types": {
+    "communication": 42,
+    "programme_de_travail": 18,
+    "orientations_politiques": 1
+   },
+   "priorities.P63.n_commitments": 61,
+   "priorities.P63.n_documents": 21,
+   "priorities.P64.doc_types": {
+    "communication": 115,
+    "orientations_politiques": 1,
+    "programme_de_travail": 1,
+    "discours": 1
+   },
+   "priorities.P64.n_commitments": 118,
+   "priorities.P66.doc_types": {
+    "communication": 156,
+    "orientations_politiques": 3,
+    "programme_de_travail": 2
+   },
+   "priorities.P66.n_commitments": 161,
+   "priorities.P66.n_documents": 52,
+   "priorities.P67.doc_types": {
+    "communication": 43,
+    "orientations_politiques": 1
+   },
+   "priorities.P67.n_commitments": 44,
+   "priorities.P67.n_documents": 20,
+   "priorities.P68.doc_types": {
+    "communication": 159,
+    "programme_de_travail": 6
+   },
+   "priorities.P68.n_commitments": 165,
+   "priorities.P68.n_documents": 50,
+   "priorities.P70.doc_types": {
+    "communication": 74,
+    "programme_de_travail": 1,
+    "discours": 1
+   },
+   "priorities.P70.n_commitments": 76,
+   "priorities.P70.n_documents": 25,
+   "priorities.P71.doc_types": {
+    "communication": 89,
+    "programme_de_travail": 5,
+    "orientations_politiques": 1
+   },
+   "priorities.P71.n_commitments": 95,
+   "priorities.P71.n_documents": 47,
+   "priorities.P73.doc_types": {
+    "communication": 97,
+    "programme_de_travail": 18,
+    "orientations_politiques": 8,
+    "discours": 4
+   },
+   "priorities.P73.n_commitments": 127,
+   "priorities.P73.n_documents": 41,
+   "priorities.P74.doc_types": {
+    "communication": 162,
+    "orientations_politiques": 3,
+    "programme_de_travail": 3,
+    "discours": 1
+   },
+   "priorities.P74.n_commitments": 169,
+   "priorities.P74.n_documents": 43,
+   "priorities.P75.doc_types": {
+    "communication": 128,
+    "programme_de_travail": 11,
+    "orientations_politiques": 1
+   },
+   "priorities.P75.n_commitments": 140,
+   "priorities.P76.doc_types": {
+    "communication": 113,
+    "programme_de_travail": 14,
+    "discours": 2,
+    "orientations_politiques": 1
+   },
+   "priorities.P76.n_commitments": 130,
+   "priorities.P76.n_documents": 47,
+   "priorities.P77.doc_types": {
+    "communication": 26,
+    "programme_de_travail": 6,
+    "orientations_politiques": 4
+   },
+   "priorities.P77.n_commitments": 36,
+   "priorities.P77.n_documents": 15,
+   "priorities.P78.doc_types": {
+    "communication": 172,
+    "programme_de_travail": 8,
+    "discours": 3,
+    "orientations_politiques": 2
+   },
+   "priorities.P78.n_commitments": 185,
+   "priorities.P78.n_documents": 43,
+   "priorities.P79.doc_types": {
+    "communication": 191,
+    "programme_de_travail": 7,
+    "orientations_politiques": 6
+   },
+   "priorities.P79.n_commitments": 204,
+   "priorities.P79.n_documents": 30,
+   "priorities.P81.doc_types": {
+    "communication": 82,
+    "programme_de_travail": 4
+   },
+   "priorities.P81.n_commitments": 86,
+   "priorities.P82.doc_types": {
+    "communication": 23,
+    "programme_de_travail": 16,
+    "orientations_politiques": 7,
+    "discours": 7
+   },
+   "priorities.P82.n_commitments": 53,
+   "priorities.P83.doc_types": {
+    "communication": 100,
+    "programme_de_travail": 7,
+    "orientations_politiques": 2,
+    "discours": 1
+   },
+   "priorities.P83.n_commitments": 110,
+   "priorities.P84.doc_types": {
+    "communication": 66,
+    "programme_de_travail": 16,
+    "orientations_politiques": 5,
+    "discours": 4
+   },
+   "priorities.P84.n_commitments": 91,
+   "priorities.P84.n_documents": 24,
+   "priorities.P85.doc_types": {
+    "communication": 58,
+    "discours": 15,
+    "programme_de_travail": 12,
+    "orientations_politiques": 8
+   },
+   "priorities.P85.n_commitments": 93,
+   "priorities.P85.n_documents": 41,
+   "priorities.P87.doc_types": {
+    "communication": 112,
+    "programme_de_travail": 9,
+    "orientations_politiques": 2
+   },
+   "priorities.P87.n_commitments": 123,
+   "priorities.P87.n_documents": 52,
+   "priorities.P88.doc_types": {
+    "communication": 145,
+    "programme_de_travail": 7,
+    "orientations_politiques": 4,
+    "discours": 1
+   },
+   "priorities.P88.n_commitments": 157,
+   "priorities.P88.n_documents": 40,
+   "priorities.P89.doc_types": {
+    "communication": 290,
+    "programme_de_travail": 9,
+    "orientations_politiques": 3,
+    "discours": 1
+   },
+   "priorities.P89.n_commitments": 303,
+   "priorities.P90.doc_types": {
+    "communication": 134,
+    "programme_de_travail": 12,
+    "orientations_politiques": 5,
+    "discours": 5
+   },
+   "priorities.P90.n_commitments": 156,
+   "priorities.P91.doc_types": {
+    "communication": 54,
+    "programme_de_travail": 1
+   },
+   "priorities.P91.n_commitments": 55,
+   "priorities.P92.doc_types": {
+    "communication": 47,
+    "programme_de_travail": 4,
+    "orientations_politiques": 2
+   },
+   "priorities.P92.n_commitments": 53,
+   "priorities.P93.doc_types": {
+    "communication": 93,
+    "programme_de_travail": 38,
+    "orientations_politiques": 2,
+    "discours": 2
+   },
+   "priorities.P93.n_commitments": 135,
+   "priorities.P93.n_documents": 33,
+   "priorities.P94.doc_types": {
+    "communication": 63,
+    "orientations_politiques": 1
+   },
+   "priorities.P94.n_commitments": 64,
+   "priorities.P95.doc_types": {
+    "communication": 153,
+    "programme_de_travail": 32,
+    "orientations_politiques": 8,
+    "discours": 3
+   },
+   "priorities.P95.n_commitments": 196,
+   "priorities.P96.doc_types": {
+    "communication": 179,
+    "programme_de_travail": 9,
+    "orientations_politiques": 3,
+    "discours": 2
+   },
+   "priorities.P96.n_commitments": 193,
+   "priorities.P98.doc_types": {
+    "communication": 126,
+    "programme_de_travail": 5,
+    "orientations_politiques": 3,
+    "discours": 1
+   },
+   "priorities.P98.n_commitments": 135,
+   "priorities.P99.doc_types": {
+    "communication": 52,
+    "programme_de_travail": 9
+   },
+   "priorities.P99.n_commitments": 61,
+   "priorities.P99.n_documents": 21
+  },
+  "apres": {
+   "corpus.commitments": 16190,
+   "corpus.commitments_in_priorities": 15072,
+   "priorities.P01.doc_types": {
+    "communication": 208,
+    "programme_de_travail": 24,
+    "orientations_politiques": 7,
+    "discours": 2
+   },
+   "priorities.P01.n_commitments": 241,
+   "priorities.P01.n_documents": 77,
+   "priorities.P02.doc_types": {
+    "communication": 438,
+    "programme_de_travail": 102,
+    "orientations_politiques": 10,
+    "discours": 3
+   },
+   "priorities.P02.n_commitments": 553,
+   "priorities.P02.n_documents": 99,
+   "priorities.P03.doc_types": {
+    "communication": 233,
+    "programme_de_travail": 16,
+    "orientations_politiques": 8,
+    "discours": 1
+   },
+   "priorities.P03.n_commitments": 258,
+   "priorities.P03.n_documents": 88,
+   "priorities.P04.doc_types": {
+    "communication": 96,
+    "programme_de_travail": 5,
+    "discours": 4,
+    "orientations_politiques": 3
+   },
+   "priorities.P04.n_commitments": 108,
+   "priorities.P04.n_documents": 53,
+   "priorities.P05.doc_types": {
+    "communication": 156,
+    "programme_de_travail": 5,
+    "orientations_politiques": 1,
+    "discours": 1
+   },
+   "priorities.P05.n_commitments": 163,
+   "priorities.P05.n_documents": 47,
+   "priorities.P06.doc_types": {
+    "communication": 76,
+    "programme_de_travail": 4,
+    "discours": 1
+   },
+   "priorities.P06.n_commitments": 81,
+   "priorities.P08.doc_types": {
+    "communication": 162,
+    "programme_de_travail": 17,
+    "orientations_politiques": 1,
+    "discours": 1
+   },
+   "priorities.P08.n_commitments": 181,
+   "priorities.P08.n_documents": 49,
+   "priorities.P09.doc_types": {
+    "communication": 113,
+    "programme_de_travail": 2
+   },
+   "priorities.P09.n_commitments": 115,
+   "priorities.P09.n_documents": 20,
+   "priorities.P10.doc_types": {
+    "communication": 99,
+    "programme_de_travail": 6,
+    "orientations_politiques": 1
+   },
+   "priorities.P10.n_commitments": 106,
+   "priorities.P100.doc_types": {
+    "communication": 200,
+    "orientations_politiques": 1,
+    "programme_de_travail": 1
+   },
+   "priorities.P100.n_commitments": 202,
+   "priorities.P100.n_documents": 71,
+   "priorities.P101.doc_types": {
+    "communication": 129,
+    "programme_de_travail": 5,
+    "orientations_politiques": 4,
+    "discours": 1
+   },
+   "priorities.P101.n_commitments": 139,
+   "priorities.P101.n_documents": 32,
+   "priorities.P102.doc_types": {
+    "communication": 53,
+    "programme_de_travail": 2,
+    "discours": 2
+   },
+   "priorities.P102.n_commitments": 57,
+   "priorities.P102.n_documents": 15,
+   "priorities.P103.doc_types": {
+    "communication": 124,
+    "orientations_politiques": 5,
+    "discours": 4,
+    "programme_de_travail": 3
+   },
+   "priorities.P103.n_commitments": 136,
+   "priorities.P104.doc_types": {
+    "communication": 91,
+    "programme_de_travail": 4,
+    "discours": 3,
+    "orientations_politiques": 2
+   },
+   "priorities.P104.n_commitments": 100,
+   "priorities.P104.n_documents": 26,
+   "priorities.P105.doc_types": {
+    "communication": 93,
+    "orientations_politiques": 1
+   },
+   "priorities.P105.n_commitments": 94,
+   "priorities.P106.doc_types": {
+    "communication": 151,
+    "programme_de_travail": 23,
+    "orientations_politiques": 3
+   },
+   "priorities.P106.n_commitments": 177,
+   "priorities.P108.doc_types": {
+    "communication": 254,
+    "discours": 5,
+    "orientations_politiques": 4,
+    "programme_de_travail": 1
+   },
+   "priorities.P108.n_commitments": 264,
+   "priorities.P108.n_documents": 81,
+   "priorities.P109.doc_types": {
+    "communication": 66,
+    "programme_de_travail": 5,
+    "orientations_politiques": 2,
+    "discours": 1
+   },
+   "priorities.P109.n_commitments": 74,
+   "priorities.P109.n_documents": 39,
+   "priorities.P11.doc_types": {
+    "communication": 175,
+    "programme_de_travail": 6,
+    "orientations_politiques": 1
+   },
+   "priorities.P11.n_commitments": 182,
+   "priorities.P11.n_documents": 57,
+   "priorities.P110.doc_types": {
+    "communication": 85,
+    "programme_de_travail": 1
+   },
+   "priorities.P110.n_commitments": 86,
+   "priorities.P110.n_documents": 18,
+   "priorities.P111.doc_types": {
+    "programme_de_travail": 66,
+    "communication": 59
+   },
+   "priorities.P111.n_commitments": 125,
+   "priorities.P111.n_documents": 28,
+   "priorities.P112.doc_types": {
+    "communication": 258,
+    "programme_de_travail": 83,
+    "orientations_politiques": 14,
+    "discours": 4
+   },
+   "priorities.P112.n_commitments": 359,
+   "priorities.P112.n_documents": 94,
+   "priorities.P113.doc_types": {
+    "communication": 71,
+    "programme_de_travail": 20,
+    "discours": 15,
+    "orientations_politiques": 7
+   },
+   "priorities.P113.n_commitments": 113,
+   "priorities.P113.n_documents": 26,
+   "priorities.P114.doc_types": {
+    "communication": 158,
+    "programme_de_travail": 12,
+    "orientations_politiques": 11,
+    "discours": 2
+   },
+   "priorities.P114.n_commitments": 183,
+   "priorities.P114.n_documents": 32,
+   "priorities.P115.doc_types": {
+    "communication": 46,
+    "programme_de_travail": 9,
+    "orientations_politiques": 5,
+    "discours": 2
+   },
+   "priorities.P115.n_commitments": 62,
+   "priorities.P115.n_documents": 43,
+   "priorities.P116.doc_types": {
+    "communication": 20,
+    "programme_de_travail": 5,
+    "orientations_politiques": 3,
+    "discours": 1
+   },
+   "priorities.P116.n_commitments": 29,
+   "priorities.P116.n_documents": 21,
+   "priorities.P117.doc_types": {
+    "communication": 71,
+    "programme_de_travail": 11,
+    "orientations_politiques": 9,
+    "discours": 3
+   },
+   "priorities.P117.n_commitments": 94,
+   "priorities.P117.n_documents": 40,
+   "priorities.P12.doc_types": {
+    "communication": 127,
+    "programme_de_travail": 17,
+    "discours": 3,
+    "orientations_politiques": 1
+   },
+   "priorities.P12.n_commitments": 148,
+   "priorities.P13.doc_types": {
+    "communication": 34,
+    "programme_de_travail": 6,
+    "orientations_politiques": 1,
+    "discours": 1
+   },
+   "priorities.P13.n_commitments": 42,
+   "priorities.P13.n_documents": 25,
+   "priorities.P14.doc_types": {
+    "communication": 30
+   },
+   "priorities.P14.n_commitments": 30,
+   "priorities.P14.n_documents": 13,
+   "priorities.P15.doc_types": {
+    "communication": 110,
+    "programme_de_travail": 13,
+    "orientations_politiques": 2
+   },
+   "priorities.P15.n_commitments": 125,
+   "priorities.P15.n_documents": 35,
+   "priorities.P16.doc_types": {
+    "communication": 239,
+    "programme_de_travail": 12,
+    "discours": 12,
+    "orientations_politiques": 9
+   },
+   "priorities.P16.n_commitments": 272,
+   "priorities.P17.doc_types": {
+    "communication": 116,
+    "programme_de_travail": 4,
+    "discours": 2
+   },
+   "priorities.P17.n_commitments": 122,
+   "priorities.P19.doc_types": {
+    "communication": 119,
+    "programme_de_travail": 8,
+    "orientations_politiques": 2,
+    "discours": 1
+   },
+   "priorities.P19.n_commitments": 130,
+   "priorities.P19.n_documents": 23,
+   "priorities.P21.doc_types": {
+    "communication": 76,
+    "programme_de_travail": 5,
+    "orientations_politiques": 1
+   },
+   "priorities.P21.n_commitments": 82,
+   "priorities.P21.n_documents": 18,
+   "priorities.P22.doc_types": {
+    "communication": 66
+   },
+   "priorities.P22.n_commitments": 66,
+   "priorities.P23.doc_types": {
+    "communication": 78,
+    "programme_de_travail": 6,
+    "discours": 6
+   },
+   "priorities.P23.n_commitments": 90,
+   "priorities.P23.n_documents": 23,
+   "priorities.P24.doc_types": {
+    "communication": 147,
+    "programme_de_travail": 6,
+    "orientations_politiques": 3,
+    "discours": 3
+   },
+   "priorities.P24.n_commitments": 159,
+   "priorities.P25.doc_types": {
+    "communication": 110,
+    "programme_de_travail": 2,
+    "orientations_politiques": 1,
+    "discours": 1
+   },
+   "priorities.P25.n_commitments": 114,
+   "priorities.P25.n_documents": 32,
+   "priorities.P26.doc_types": {
+    "communication": 142,
+    "programme_de_travail": 13,
+    "discours": 5,
+    "orientations_politiques": 3
+   },
+   "priorities.P26.n_commitments": 163,
+   "priorities.P27.doc_types": {
+    "communication": 149,
+    "programme_de_travail": 5,
+    "orientations_politiques": 3,
+    "discours": 2
+   },
+   "priorities.P27.n_commitments": 159,
+   "priorities.P30.doc_types": {
+    "communication": 133,
+    "programme_de_travail": 3
+   },
+   "priorities.P30.n_commitments": 136,
+   "priorities.P30.n_documents": 42,
+   "priorities.P31.doc_types": {
+    "communication": 115,
+    "programme_de_travail": 23,
+    "orientations_politiques": 1,
+    "discours": 1
+   },
+   "priorities.P31.n_commitments": 140,
+   "priorities.P31.n_documents": 29,
+   "priorities.P32.doc_types": {
+    "communication": 87,
+    "orientations_politiques": 1,
+    "programme_de_travail": 1
+   },
+   "priorities.P32.n_commitments": 89,
+   "priorities.P32.n_documents": 29,
+   "priorities.P33.doc_types": {
+    "communication": 222,
+    "programme_de_travail": 2,
+    "orientations_politiques": 1
+   },
+   "priorities.P33.n_commitments": 225,
+   "priorities.P33.n_documents": 33,
+   "priorities.P35.doc_types": {
+    "communication": 168,
+    "programme_de_travail": 18,
+    "orientations_politiques": 4,
+    "discours": 2
+   },
+   "priorities.P35.n_commitments": 192,
+   "priorities.P35.n_documents": 41,
+   "priorities.P36.doc_types": {
+    "communication": 75,
+    "programme_de_travail": 4,
+    "orientations_politiques": 2
+   },
+   "priorities.P36.n_commitments": 81,
+   "priorities.P36.n_documents": 24,
+   "priorities.P38.doc_types": {
+    "communication": 107,
+    "programme_de_travail": 1
+   },
+   "priorities.P38.n_commitments": 108,
+   "priorities.P38.n_documents": 15,
+   "priorities.P39.doc_types": {
+    "communication": 51
+   },
+   "priorities.P39.n_commitments": 51,
+   "priorities.P42.doc_types": {
+    "communication": 102,
+    "programme_de_travail": 3,
+    "orientations_politiques": 1
+   },
+   "priorities.P42.n_commitments": 106,
+   "priorities.P42.n_documents": 17,
+   "priorities.P44.doc_types": {
+    "communication": 138,
+    "programme_de_travail": 4,
+    "orientations_politiques": 1
+   },
+   "priorities.P44.n_commitments": 143,
+   "priorities.P44.n_documents": 34,
+   "priorities.P45.doc_types": {
+    "communication": 130,
+    "programme_de_travail": 2,
+    "orientations_politiques": 1
+   },
+   "priorities.P45.n_commitments": 133,
+   "priorities.P45.n_documents": 63,
+   "priorities.P47.doc_types": {
+    "communication": 96,
+    "programme_de_travail": 6,
+    "discours": 4,
+    "orientations_politiques": 2
+   },
+   "priorities.P47.n_commitments": 108,
+   "priorities.P50.doc_types": {
+    "communication": 124,
+    "programme_de_travail": 3,
+    "orientations_politiques": 1,
+    "discours": 1
+   },
+   "priorities.P50.n_commitments": 129,
+   "priorities.P51.doc_types": {
+    "communication": 116,
+    "programme_de_travail": 10
+   },
+   "priorities.P51.n_commitments": 126,
+   "priorities.P51.n_documents": 17,
+   "priorities.P52.doc_types": {
+    "communication": 172,
+    "orientations_politiques": 3,
+    "discours": 1
+   },
+   "priorities.P52.n_commitments": 176,
+   "priorities.P53.doc_types": {
+    "communication": 233,
+    "programme_de_travail": 5,
+    "discours": 4,
+    "orientations_politiques": 1
+   },
+   "priorities.P53.n_commitments": 243,
+   "priorities.P53.n_documents": 46,
+   "priorities.P54.doc_types": {
+    "communication": 156,
+    "programme_de_travail": 6,
+    "orientations_politiques": 2,
+    "discours": 1
+   },
+   "priorities.P54.n_commitments": 165,
+   "priorities.P54.n_documents": 37,
+   "priorities.P55.doc_types": {
+    "communication": 153,
+    "programme_de_travail": 7,
+    "orientations_politiques": 3,
+    "discours": 1
+   },
+   "priorities.P55.n_commitments": 164,
+   "priorities.P55.n_documents": 43,
+   "priorities.P56.doc_types": {
+    "communication": 61,
+    "programme_de_travail": 17
+   },
+   "priorities.P56.n_commitments": 78,
+   "priorities.P56.n_documents": 26,
+   "priorities.P57.doc_types": {
+    "communication": 152,
+    "programme_de_travail": 4,
+    "orientations_politiques": 1
+   },
+   "priorities.P57.n_commitments": 157,
+   "priorities.P57.n_documents": 46,
+   "priorities.P58.doc_types": {
+    "communication": 36,
+    "orientations_politiques": 4,
+    "programme_de_travail": 4,
+    "discours": 1
+   },
+   "priorities.P58.n_commitments": 45,
+   "priorities.P58.n_documents": 24,
+   "priorities.P59.doc_types": {
+    "communication": 85,
+    "discours": 6,
+    "programme_de_travail": 3,
+    "orientations_politiques": 2
+   },
+   "priorities.P59.n_commitments": 96,
+   "priorities.P63.doc_types": {
+    "communication": 43,
+    "programme_de_travail": 18,
+    "orientations_politiques": 1
+   },
+   "priorities.P63.n_commitments": 62,
+   "priorities.P63.n_documents": 22,
+   "priorities.P64.doc_types": {
+    "communication": 116,
+    "orientations_politiques": 1,
+    "programme_de_travail": 1,
+    "discours": 1
+   },
+   "priorities.P64.n_commitments": 119,
+   "priorities.P66.doc_types": {
+    "communication": 161,
+    "orientations_politiques": 3,
+    "programme_de_travail": 2
+   },
+   "priorities.P66.n_commitments": 166,
+   "priorities.P66.n_documents": 53,
+   "priorities.P67.doc_types": {
+    "communication": 60,
+    "orientations_politiques": 1
+   },
+   "priorities.P67.n_commitments": 61,
+   "priorities.P67.n_documents": 22,
+   "priorities.P68.doc_types": {
+    "communication": 171,
+    "programme_de_travail": 6
+   },
+   "priorities.P68.n_commitments": 177,
+   "priorities.P68.n_documents": 51,
+   "priorities.P70.doc_types": {
+    "communication": 78,
+    "programme_de_travail": 1,
+    "discours": 1
+   },
+   "priorities.P70.n_commitments": 80,
+   "priorities.P70.n_documents": 26,
+   "priorities.P71.doc_types": {
+    "communication": 93,
+    "programme_de_travail": 5,
+    "orientations_politiques": 1
+   },
+   "priorities.P71.n_commitments": 99,
+   "priorities.P71.n_documents": 50,
+   "priorities.P73.doc_types": {
+    "communication": 99,
+    "programme_de_travail": 18,
+    "orientations_politiques": 8,
+    "discours": 4
+   },
+   "priorities.P73.n_commitments": 129,
+   "priorities.P73.n_documents": 43,
+   "priorities.P74.doc_types": {
+    "communication": 172,
+    "orientations_politiques": 3,
+    "programme_de_travail": 3,
+    "discours": 1
+   },
+   "priorities.P74.n_commitments": 179,
+   "priorities.P74.n_documents": 45,
+   "priorities.P75.doc_types": {
+    "communication": 137,
+    "programme_de_travail": 11,
+    "orientations_politiques": 1
+   },
+   "priorities.P75.n_commitments": 149,
+   "priorities.P76.doc_types": {
+    "communication": 114,
+    "programme_de_travail": 14,
+    "discours": 2,
+    "orientations_politiques": 1
+   },
+   "priorities.P76.n_commitments": 131,
+   "priorities.P76.n_documents": 48,
+   "priorities.P77.doc_types": {
+    "communication": 29,
+    "programme_de_travail": 6,
+    "orientations_politiques": 4
+   },
+   "priorities.P77.n_commitments": 39,
+   "priorities.P77.n_documents": 16,
+   "priorities.P78.doc_types": {
+    "communication": 182,
+    "programme_de_travail": 8,
+    "discours": 3,
+    "orientations_politiques": 2
+   },
+   "priorities.P78.n_commitments": 195,
+   "priorities.P78.n_documents": 45,
+   "priorities.P79.doc_types": {
+    "communication": 192,
+    "programme_de_travail": 7,
+    "orientations_politiques": 6
+   },
+   "priorities.P79.n_commitments": 205,
+   "priorities.P79.n_documents": 31,
+   "priorities.P81.doc_types": {
+    "communication": 84,
+    "programme_de_travail": 4
+   },
+   "priorities.P81.n_commitments": 88,
+   "priorities.P82.doc_types": {
+    "communication": 24,
+    "programme_de_travail": 16,
+    "orientations_politiques": 7,
+    "discours": 7
+   },
+   "priorities.P82.n_commitments": 54,
+   "priorities.P83.doc_types": {
+    "communication": 132,
+    "programme_de_travail": 7,
+    "orientations_politiques": 2,
+    "discours": 1
+   },
+   "priorities.P83.n_commitments": 142,
+   "priorities.P84.doc_types": {
+    "communication": 83,
+    "programme_de_travail": 16,
+    "orientations_politiques": 5,
+    "discours": 4
+   },
+   "priorities.P84.n_commitments": 108,
+   "priorities.P84.n_documents": 27,
+   "priorities.P85.doc_types": {
+    "communication": 63,
+    "discours": 15,
+    "programme_de_travail": 12,
+    "orientations_politiques": 8
+   },
+   "priorities.P85.n_commitments": 98,
+   "priorities.P85.n_documents": 43,
+   "priorities.P87.doc_types": {
+    "communication": 129,
+    "programme_de_travail": 9,
+    "orientations_politiques": 2
+   },
+   "priorities.P87.n_commitments": 140,
+   "priorities.P87.n_documents": 53,
+   "priorities.P88.doc_types": {
+    "communication": 157,
+    "programme_de_travail": 7,
+    "orientations_politiques": 4,
+    "discours": 1
+   },
+   "priorities.P88.n_commitments": 169,
+   "priorities.P88.n_documents": 42,
+   "priorities.P89.doc_types": {
+    "communication": 297,
+    "programme_de_travail": 9,
+    "orientations_politiques": 3,
+    "discours": 1
+   },
+   "priorities.P89.n_commitments": 310,
+   "priorities.P90.doc_types": {
+    "communication": 141,
+    "programme_de_travail": 12,
+    "orientations_politiques": 5,
+    "discours": 5
+   },
+   "priorities.P90.n_commitments": 163,
+   "priorities.P91.doc_types": {
+    "communication": 55,
+    "programme_de_travail": 1
+   },
+   "priorities.P91.n_commitments": 56,
+   "priorities.P92.doc_types": {
+    "communication": 49,
+    "programme_de_travail": 4,
+    "orientations_politiques": 2
+   },
+   "priorities.P92.n_commitments": 55,
+   "priorities.P93.doc_types": {
+    "communication": 96,
+    "programme_de_travail": 38,
+    "orientations_politiques": 2,
+    "discours": 2
+   },
+   "priorities.P93.n_commitments": 138,
+   "priorities.P93.n_documents": 34,
+   "priorities.P94.doc_types": {
+    "communication": 83,
+    "orientations_politiques": 1
+   },
+   "priorities.P94.n_commitments": 84,
+   "priorities.P95.doc_types": {
+    "communication": 157,
+    "programme_de_travail": 32,
+    "orientations_politiques": 8,
+    "discours": 3
+   },
+   "priorities.P95.n_commitments": 200,
+   "priorities.P96.doc_types": {
+    "communication": 189,
+    "programme_de_travail": 9,
+    "orientations_politiques": 3,
+    "discours": 2
+   },
+   "priorities.P96.n_commitments": 203,
+   "priorities.P98.doc_types": {
+    "communication": 130,
+    "programme_de_travail": 5,
+    "orientations_politiques": 3,
+    "discours": 1
+   },
+   "priorities.P98.n_commitments": 139,
+   "priorities.P99.doc_types": {
+    "communication": 54,
+    "programme_de_travail": 9
+   },
+   "priorities.P99.n_commitments": 63,
+   "priorities.P99.n_documents": 23
+  },
+  "first_declared_non_modifie": {
+   "P14": {
+    "validee": "2024-03-20",
+    "avec_ajouts": "2024-02-06"
+   },
+   "P38": {
+    "validee": "2025-02-11",
+    "avec_ajouts": "2024-10-09"
+   }
+  }
+ }
 }

@@ -74,6 +74,13 @@ def cmd_taxonomy_reextract(args):
               f"{st['nouveaux']} nouveaux dont {st['nouveaux_rattaches']} rattachés ; {st['anciens_absents']} absents")
 
 
+def cmd_taxonomy_recount(args):
+    from .taxonomy.recount import apply
+    with run("taxonomy-recount") as r:
+        rc = apply(r, version=args.version)
+        print(f"taxonomie {args.version} : {len(rc['avant'])} compteurs mis à jour ; {rc['a_relire']}")
+
+
 def cmd_taxonomy_validate(args):
     from .taxonomy.freeze import validate
     with run("taxonomy-validate") as r:
@@ -332,6 +339,10 @@ def main(argv=None):
     s.set_defaults(func=cmd_taxonomy_recover)
     sub.add_parser("taxonomy-reextract", help="réextraire le corpus v1 (cache) en gardant les rattachements existants"
                    ).set_defaults(func=cmd_taxonomy_reextract)
+    s = sub.add_parser("taxonomy-recount", help="recalculer les compteurs de taxonomy.json depuis "
+                       "commitments_assigned.parquet (priorités et preuves inchangées)")
+    s.add_argument("--version", default="v1")
+    s.set_defaults(func=cmd_taxonomy_recount)
     s = sub.add_parser("taxonomy-validate", help="valider et figer une taxonomie (décision du commanditaire)")
     s.add_argument("--version", default="v1")
     s.set_defaults(func=cmd_taxonomy_validate)

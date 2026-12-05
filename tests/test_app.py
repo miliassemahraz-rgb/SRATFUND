@@ -118,3 +118,36 @@ def test_mff_envelopes_reader(tmp_path, monkeypatch):
     pd.DataFrame({"instrument": ["Global Europe"], "amount_eur": [2e11]}).to_parquet(
         tmp_path / "forecast" / "mff" / "envelopes_dedup.parquet")
     assert data.mff_envelopes().instrument.tolist() == ["Global Europe"]
+
+
+def _method_page(monkeypatch, tax):
+    import pandas as pd
+    from eustrat.app import data
+    monkeypatch.setattr(data, "taxonomy", lambda: tax)
+    monkeypatch.setattr(data, "table", lambda name: pd.DataFrame())
+
+    def page():
+        from eustrat.app import pages, ui
+        ui.inject_css()
+        pages.method()
+    return AppTest.from_function(page).run(timeout=30)
+
+
+def _texts(at):
+    return " ".join(str(getattr(e, "value", "") or getattr(e, "body", "")) for e in
+                    [*at.markdown, *at.caption, *at.info, *at.warning])
+
+
+def test_method_page_mentions_commitments_recovered_after_validation(monkeypatch):
+    tax = {"version": "v1", "priorities": [], "recount": {"engagements_ajoutes": 894, "ajoutes_rattaches": 769,
+                                                           "date": "2026-12-05"}}
+    at = _method_page(monkeypatch, tax)
+    assert not at.exception
+    t = _texts(at)
+    assert "894 engagements" in t and "après la validation" in t and "crochets" in t and "relire" in t
+
+
+def test_method_page_without_recount_has_no_mention(monkeypatch):
+    at = _method_page(monkeypatch, {"version": "v1", "priorities": []})
+    assert not at.exception
+    assert "après la validation" not in _texts(at)

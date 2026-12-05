@@ -726,6 +726,12 @@ def method():
     else:
         st.dataframe(cov, hide_index=True, use_container_width=True)
     st.subheader("Corpus politique", anchor=False)
+    rc = (data.taxonomy() or {}).get("recount")
+    if rc:
+        st.info(f"{ui.num(rc['engagements_ajoutes'])} engagements ont été récupérés après la validation de la "
+                "taxonomie (bogue des identifiants de passage entre crochets), dont "
+                f"{ui.num(rc['ajoutes_rattaches'])} rattachés automatiquement à une priorité. Ils sont comptés "
+                "dans les totaux mais restent à relire.")
     man = data.table("corpus_manifest")
     if not man.empty:
         ok = man[man.status == "ok"]
