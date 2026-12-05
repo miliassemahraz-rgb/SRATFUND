@@ -225,60 +225,6 @@ def test_tune_respects_constraints():
     assert w["programmation"] >= w["politique"]
 
 
-def test_combination_rule():
-    from eustrat.forecast.backtest import keep_combination
-    a = {"spearman": 0.5, "precision_top20": 0.4}
-    assert keep_combination({"spearman": 0.6, "precision_top20": 0.5}, a) is True
-    assert keep_combination({"spearman": 0.6, "precision_top20": 0.35}, a) is False
-    assert keep_combination({"spearman": 0.4, "precision_top20": 0.5}, a) is False
-
-
-def test_tuning_never_sees_2026(monkeypatch, tmp_path):
-    import numpy as np
-    from eustrat.forecast import backtest as B
-    monkeypatch.setattr(B, "check_inputs", lambda: {})
-    from eustrat.forecast.models import FAMILIES
-    cols = [c for f in FAMILIES.values() for c in f]
-    idx = [f"P{i:02d}" for i in range(30)]
-    rng = np.random.default_rng(1)
-    events, state = [], {"tuning": False}
-    pri = pd.DataFrame({"priority_id": idx, "domain_fr": [f"D{i % 5}" for i in range(30)]})
-    monkeypatch.setattr(B, "signals", lambda asof, horizon="court", raw=None: pd.DataFrame(
-        rng.random((30, len(cols))), columns=cols).assign(priority_id=idx, sources=[{}] * 30))
-    monkeypatch.setattr(B, "_priorities", lambda: pri)
-
-    def target(year):
-        events.append(("target", year))
-        if year == 2026 and state["tuning"]:
-            raise AssertionError("2026 lu pendant le réglage")
-        return pd.Series(rng.random(30) * 1e7, index=idx)
-    monkeypatch.setattr(B, "target", target)
-    real_tune, real_fit = B.tune_a, B.fit_b
-
-    def tune(*a, **k):
-        state["tuning"] = True
-        events.append(("tune",))
-        try:
-            return real_tune(*a, **k)
-        finally:
-            state["tuning"] = False
-
-    def fit(*a, **k):
-        state["tuning"] = True
-        events.append(("fit",))
-        try:
-            return real_fit(*a, **k)
-        finally:
-            state["tuning"] = False
-    monkeypatch.setattr(B, "tune_a", tune)
-    monkeypatch.setattr(B, "fit_b", fit)
-    monkeypatch.setattr(B, "OUT", tmp_path / "backtest.json")
-    res = B.run_backtest(SimpleNamespace(id="t"))
-    last_tuning = max(i for i, e in enumerate(events) if e[0] in ("tune", "fit"))
-    assert events.index(("target", 2026)) > last_tuning
-    assert set(res["mesure_2026"]) >= {"A", "B", "A+B"} and (tmp_path / "backtest.json").exists()
-
-
 def _fc_inputs():
     from eustrat.forecast.models import FEATURES
     idx = ["P1", "P2", "P3", "P4"]
@@ -357,7 +303,8 @@ def test_export_forecast_sheets(tmp_path, monkeypatch):
     pd.DataFrame({"priority_id": ["P1"], "segment": ["pme"], "quadrant": ["secondaire"]}).to_parquet(
         d / "opportunities.parquet")
     (res / "forecast" / "backtest.json").write_text(json.dumps({
-        "modele_retenu": "A", "reglage_2025": {"A": {"spearman": .7}}, "mesure_2026": {"A": {"spearman": .6}}}))
+        "modele_retenu": "A", "plis": {"2022": {"modeles": {"A": {"spearman_croissance": .7}}, "references": {}}},
+        "mesure_2026": {"modeles": {"A": {"spearman_croissance": .6}}, "references": {}}}))
     monkeypatch.setattr(export, "RESULTS", res)
     monkeypatch.setattr(export, "_version", lambda: "vX")
     real = export._load
@@ -416,27 +363,6 @@ def test_programmed_without_current_budget():
                  ).set_index("priority_id").loc["P1"]
     assert p.budget_central == pytest.approx(5e6) and p.budget_haut >= p.budget_central
     assert p.tendance in ("hausse", "forte hausse")
-
-
-def test_model_chosen_on_2025(monkeypatch, tmp_path):
-    from eustrat.forecast import backtest as B
-    from eustrat.forecast.models import FEATURES
-    rng = np.random.default_rng(0)
-    idx = [f"P{i}" for i in range(40)]
-    sig = pd.DataFrame(rng.random((40, len(FEATURES))), index=idx, columns=FEATURES)
-    ys = {n: pd.Series(rng.random(40) * 1e7 + 1e6, index=idx) for n in (2023, 2025, 2026)}
-    pan = pd.concat([sig.assign(y=rng.random(40), year=n, domain_fr=[f"D{i % 4}" for i in range(40)])
-                     for n in (2022, 2023)])
-    seen = []
-    keep = B.keep_combination
-    monkeypatch.setattr(B, "check_inputs", lambda: {})
-    monkeypatch.setattr(B, "_sig", lambda asof: sig)
-    monkeypatch.setattr(B, "target", lambda n: ys[n])
-    monkeypatch.setattr(B, "panel", lambda: pan)
-    monkeypatch.setattr(B, "OUT", tmp_path / "bt.json")
-    monkeypatch.setattr(B, "keep_combination", lambda c, a: seen.append((c, a)) or keep(c, a))
-    res = B.run_backtest(type("R", (), {"id": "t"})())
-    assert seen == [(res["reglage_2025"]["A+B"], res["reglage_2025"]["A"])]
 
 
 def test_collect_dedupes_doc_listed_in_yaml_and_csv(tmp_path, monkeypatch):
@@ -723,3 +649,339 @@ def test_note_envelope_section_skips_sub_envelopes():
     envelope_section(F, pd.concat([dd, sub, ch], ignore_index=True), {"n": 1, "annees": [2027]})
     names = {F.items[k]["valeur"] for k in F.items if k.startswith("env_") and k.endswith("_nom")}
     assert names == {"European Competitiveness Fund", "Global Europe"}
+
+
+# --- J6 refonte : croissance à un an, références naïves, plis glissants ---
+
+def _targets(monkeypatch, ys):
+    from eustrat.forecast import models as M
+    monkeypatch.setattr(M, "target", lambda n: ys.get(n, pd.Series(dtype=float)))
+    return M
+
+
+def test_growth_target_one_year(monkeypatch):
+    ys = {2022: pd.Series({"P1": 1e6, "P2": 0.0, "P3": 3e6}), 2023: pd.Series({"P1": 3e6, "P4": 5e6})}
+    M = _targets(monkeypatch, ys)
+    g = M.growth(2022)
+    assert set(g.index) == {"P1", "P3"}                   # financées en 2022 seulement (P2 nul, P4 absent)
+    assert g["P1"] == pytest.approx(np.log1p(3) - np.log1p(1))
+    assert g["P3"] == pytest.approx(-np.log1p(3))         # plus rien en 2023
+
+
+def test_past_growth_none_without_data(monkeypatch):
+    ys = {2021: pd.Series({"P1": 1e6}), 2022: pd.Series({"P1": 3e6, "P2": 2e6})}
+    M = _targets(monkeypatch, ys)
+    assert M.past_growth(2021) is None                    # aucune donnée 2020 : rien d'inventé
+    pg = M.past_growth(2022)
+    assert pg["P1"] == pytest.approx(np.log1p(3) - np.log1p(1))
+    assert pg["P2"] == pytest.approx(np.log1p(2))         # 2021 observé, P2 n'y avait rien
+
+
+def test_baselines_keys(monkeypatch):
+    ys = {2021: pd.Series({"P1": 1e6}), 2022: pd.Series({"P1": 3e6, "P2": 2e6})}
+    M = _targets(monkeypatch, ys)
+    idx = pd.Index(["P1", "P2"])
+    b = M.baselines(2022, idx)
+    assert set(b) == {"stabilite", "prolongement", "retour_moyenne"}
+    assert (b["stabilite"] == 0).all() and list(b["stabilite"].index) == list(idx)
+    assert b["retour_moyenne"]["P1"] == pytest.approx(-b["prolongement"]["P1"]) and b["prolongement"]["P1"] > 0
+    assert set(M.baselines(2021, idx)) == {"stabilite"}
+
+
+def test_growth_metrics_ties_no_error():
+    from eustrat.forecast.models import growth_metrics
+    idx = [f"P{i}" for i in range(40)]
+    real = pd.Series(np.linspace(-1, 1, 40), index=idx)
+    m = growth_metrics(pd.Series(0.0, index=idx), real)
+    assert m["spearman_croissance"] == 0 and m["n_base"] == 40
+    assert m["precision_top20_hausse"] == pytest.approx(20 / 40)      # hasard attendu, pas l'ordre des lignes
+    assert 0 <= m["tendance_exacte"] <= 1
+    p = growth_metrics(real, real)
+    assert p["spearman_croissance"] == pytest.approx(1) and p["precision_top20_hausse"] == 1
+    assert p["tendance_exacte"] == 1
+    small = growth_metrics(real.head(5), real.head(5))
+    assert small["precision_top20_hausse"] == 1 and small["n_base"] == 5
+
+
+def _fold(seed, driver, n=40):
+    from eustrat.forecast.models import FEATURES
+    rng = np.random.default_rng(seed)
+    idx = [f"P{i:02d}" for i in range(n)]
+    sig = pd.DataFrame(rng.random((n, len(FEATURES))), index=idx, columns=FEATURES)
+    return sig, sig[driver] * 3 + rng.random(n) * 0.1
+
+
+def test_tune_a_growth_uses_all_folds():
+    from eustrat.forecast.models import score_a, tune_a_growth, growth_metrics
+    f1, f2 = _fold(0, "prog_budget"), _fold(1, "eco")
+    mean = lambda w, folds: np.mean([growth_metrics(score_a(s, w), g)["spearman_croissance"] for s, g in folds])
+    w1, w12 = tune_a_growth([f1]), tune_a_growth([f1, f2])
+    assert abs(sum(w12.values()) - 1) < 1e-9
+    assert w12 != w1 and mean(w12, [f1, f2]) > mean(w1, [f1, f2])
+    assert w12["contexte"] > w1["contexte"]
+
+
+def test_fit_b_growth_uses_past_growth():
+    from eustrat.forecast.models import FEATURES, fit_b_growth
+    rng = np.random.default_rng(2)
+    rows = []
+    for o in (2022, 2023, 2024):
+        sig, _ = _fold(o, "eco")
+        pg = pd.Series(rng.normal(size=len(sig)), index=sig.index)
+        rows.append(sig.assign(croissance_passee=pg, y=-pg + rng.normal(size=len(sig)) * 0.05, origine=o,
+                               domain_fr=[f"D{i % 5}" for i in range(len(sig))]))
+    pan = pd.concat(rows)
+    pan.iloc[:5, pan.columns.get_loc("croissance_passee")] = np.nan     # lignes sans croissance passée : exclues
+    model, alpha = fit_b_growth(pan)
+    assert model.n_features_in_ == len(FEATURES) + 1 and alpha in (0.1, 1, 10, 100)
+    assert model.coef_[-1] < -0.5                                       # retour vers la moyenne appris
+
+
+def _synthetic_backtest(monkeypatch, tmp_path, on_target=None, first_year=2021):
+    import json
+    from eustrat.forecast import backtest as B
+    from eustrat.forecast import models as M
+    rng = np.random.default_rng(3)
+    idx = [f"P{i:02d}" for i in range(40)]
+    sigs = {o: pd.DataFrame(rng.random((40, len(M.FEATURES))), index=idx, columns=M.FEATURES)
+            for o in range(2020, 2026)}
+    ys = {n: pd.Series(rng.random(40) * 1e7 * (rng.random(40) > 0.1), index=idx) for n in range(first_year, 2027)}
+
+    def target(n):
+        if on_target:
+            on_target(n)
+        return ys.get(n, pd.Series(dtype=float))
+    monkeypatch.setattr(B, "check_inputs", lambda: {})
+    monkeypatch.setattr(B, "_sig", lambda asof: sigs[int(asof[:4])])
+    monkeypatch.setattr(B, "_priorities", lambda: pd.DataFrame({"priority_id": idx,
+                                                                "domain_fr": [f"D{i % 5}" for i in range(40)]}))
+    monkeypatch.setattr(M, "target", target)
+    monkeypatch.setattr(B, "OUT", tmp_path / "backtest.json")
+    monkeypatch.setattr(B, "ARCHIVE", tmp_path / "backtest_2023.json")
+    res = B.run_backtest(SimpleNamespace(id="t"))
+    return res, json.loads((tmp_path / "backtest.json").read_text())
+
+
+def test_rule_written_before_2026(monkeypatch, tmp_path):
+    import json
+    read = []
+
+    def spy(n):
+        if n == 2026:
+            p = tmp_path / "backtest.json"
+            if not p.exists() or "regle_affichage" not in json.loads(p.read_text()):
+                raise AssertionError("2026 lu avant l'écriture de la règle d'affichage")
+            read.append(json.loads(p.read_text()))
+    res, disk = _synthetic_backtest(monkeypatch, tmp_path, spy)
+    assert read and "mesure_2026" not in read[0]                       # la mesure n'existait pas encore
+    assert read[0]["regle_affichage"] == disk["regle_affichage"]       # règle inchangée après lecture de 2026
+    assert isinstance(disk["tendances_affichees"], bool)
+    assert set(disk["mesure_2026"]["modeles"]) == {"A", "B", "A+B"}
+    assert set(disk["mesure_2026"]["references"]) == {"stabilite", "prolongement", "retour_moyenne"}
+
+
+def test_display_flag_requires_beating_all_baselines():
+    from eustrat.forecast.backtest import display_flag, display_rule
+    rule = display_rule()
+    m = lambda s, p, t: {"spearman_croissance": s, "precision_top20_hausse": p, "tendance_exacte": t}
+    refs = {"stabilite": m(0, .25, .25), "prolongement": m(.1, .3, .28), "retour_moyenne": m(-.1, .2, .22)}
+    assert display_flag(rule, m(.3, .4, .35), refs)[0] is True
+    assert display_flag(rule, m(.3, .4, .26), {**refs, "prolongement": m(.1, .3, .27)})[0] is False  # tendance ≤ réf
+    assert display_flag(rule, m(.3, .3, .35), refs)[0] is False                  # égalité ≠ battre
+    low = {k: m(-1, 0, 0) for k in refs}
+    assert display_flag(rule, m(.3, .4, .25), low)[0] is False                   # tendance exacte ≤ 25 %
+    assert display_flag(rule, m(.3, .4, .35), {"stabilite": refs["stabilite"]})[0] is False  # référence absente
+
+
+def test_fold_without_past_growth_skips_naive_baselines(monkeypatch, tmp_path):
+    res, disk = _synthetic_backtest(monkeypatch, tmp_path)
+    p21, p22 = disk["plis"]["2021"], disk["plis"]["2022"]
+    assert set(p21["references"]) == {"stabilite"} and set(p21["modeles"]) == {"A"}
+    assert set(p22["references"]) == {"stabilite", "prolongement", "retour_moyenne"}
+    assert set(p22["modeles"]) == {"A", "B", "A+B"}
+    ch = disk["choix_du_modele"]
+    assert ch["plis"] == [2022, 2023, 2024]                            # plis communs à tous les modèles
+    key = lambda k: (ch["moyennes"][k]["spearman_croissance"], ch["moyennes"][k]["precision_top20_hausse"])
+    assert disk["modele_retenu"] == max(ch["moyennes"], key=key)
+
+
+def test_old_backtest_archived(monkeypatch, tmp_path):
+    import json
+    (tmp_path / "backtest.json").write_text(json.dumps({"asof": "2023-12-31", "x": 1}))
+    _synthetic_backtest(monkeypatch, tmp_path)
+    assert json.loads((tmp_path / "backtest_2023.json").read_text()) == {"asof": "2023-12-31", "x": 1}
+
+
+def _run_forecast(monkeypatch, tmp_path, shown):
+    import json
+    from eustrat.forecast import models as M
+    from eustrat.forecast import run as R
+    from eustrat.forecast import segments as S
+    idx = ["P1", "P2", "P3", "P4", "P5"]
+    rng = np.random.default_rng(4)
+    raw = pd.DataFrame(rng.random((5, len(M.FEATURES))), columns=M.FEATURES).assign(priority_id=idx)
+    raw["aide_budget"] = [0.0, 10e6, 20e6, 40e6, 5e6]
+    raw["prog_budget"] = [8e6, 0.0, 0.0, 0.0, 30e6]
+    raw["sources"] = [{"politique": "2026-11-01"}] * 5
+    res = tmp_path / "results"
+    (res / "forecast").mkdir(parents=True)
+    w = {"politique": 0.25, "aides": 0.25, "programmation": 0.25, "contexte": 0.25}
+    m = {"spearman_croissance": .1, "precision_top20_hausse": .3, "tendance_exacte": .3, "n_base": 5}
+    (res / "forecast" / "backtest.json").write_text(json.dumps({
+        "poids_A": w, "alpha_B": 1, "modele_retenu": "A+B", "tendances_affichees": shown,
+        "coefficients_B": {c: 0.1 for c in M.FEATURES_B_GROWTH}, "intercept_B": 0.0,
+        "fourchettes_relatives": {"A+B": [-0.5, 0.5]}, "retrait_vers_mediane": {"A+B": 0.5},
+        "regle_affichage": {"texte": "règle"}, "mesure_2026": {"modeles": {"A+B": m}, "references": {"stabilite": m}}}))
+    monkeypatch.setattr(R, "RESULTS", res)
+    monkeypatch.setattr(R, "raw_sources", lambda version: {})
+    monkeypatch.setattr(R, "signals", lambda asof, kind, raw=None: raw_df.copy())
+    raw_df = raw
+    monkeypatch.setattr(M, "target", lambda n: pd.Series({"P2": 8e6, "P3": 25e6, "P4": 30e6}) * (n - 2023))
+    monkeypatch.setattr(S, "segments", lambda version: pd.DataFrame({
+        "priority_id": idx, "segment": "pme", "n_entreprises": 3, "part_contribution": [.1, .2, .3, .4, .5],
+        "concentration_top10": .5, "part_nouveaux": .2}))
+    monkeypatch.setattr(R, "_programmed", lambda: pd.DataFrame(columns=["priority_id", "topic_id"]))
+    monkeypatch.setattr(R, "programmed_coverage", lambda: {"n": 0, "annees": []})
+    out = R.forecast(SimpleNamespace(id="t", count=lambda *a: None), "vX", asof="2026-12-05")
+    return out, json.loads((res / "forecast" / "vX" / "meta.json").read_text())
+
+
+def test_forecast_hides_trends_when_flag_false(monkeypatch, tmp_path):
+    out, meta = _run_forecast(monkeypatch, tmp_path, shown=False)
+    fc = out["forecast"]
+    assert set(fc.tendance) == {"non affichée"}
+    for c in ("croissance", "budget_central", "budget_bas", "budget_haut"):
+        assert fc[c].isna().all()
+    f = fc[fc.horizon == "2027-2028"].set_index("priority_id")
+    assert f.budget_actuel["P4"] == 40e6 and f.rang["P4"] == 1          # classement par aides actuelles
+    assert f.score["P5"] > f.score["P3"]                                 # 5 M€ actuels + 30 M€ programmés
+    assert meta["tendances_affichees"] is False and meta["regle_affichage"] == {"texte": "règle"}
+    assert "programmé" in meta["score_matrice"] and "stabilite" in meta["references_2026"]
+
+
+def test_forecast_shows_trends_when_flag_true(monkeypatch, tmp_path):
+    out, meta = _run_forecast(monkeypatch, tmp_path, shown=True)
+    fc = out["forecast"]
+    assert "non affichée" not in set(fc.tendance) and fc.budget_central.notna().all()
+    assert meta["tendances_affichees"] is True and meta["backtest_2026"]["tendance_exacte"] == .3
+
+
+def _hidden_results(tmp_path, shown=False):
+    import json
+    res = tmp_path / "results"
+    d = res / "forecast" / "vX"
+    d.mkdir(parents=True)
+    (res / "taxonomy" / "v1").mkdir(parents=True)
+    (res / "taxonomy" / "v1" / "taxonomy.json").write_text(json.dumps({"priorities": [
+        {"priority_id": f"P{i}", "name_fr": f"Priorité {i}", "domain_fr": "D"} for i in range(1, 7)]}))
+    nan = float("nan")
+    rows = []
+    for hz in ("2027-2028", "2028-2034"):
+        for i in range(1, 7):
+            rows.append({"priority_id": f"P{i}", "horizon": hz, "score": i / 10, "rang": 7 - i,
+                         "tendance": "hausse" if shown else "non affichée", "confiance": "basse" if shown else
+                         "non affichée", "croissance": .1 if shown else nan,
+                         "budget_bas": 1e6 if shown else nan, "budget_central": 2e6 if shown else nan,
+                         "budget_haut": 3e6 if shown else nan, "budget_actuel": i * 1e6, "modele": "A",
+                         "teste": hz == "2027-2028", "signaux_principaux": "[]", "base_programmee": False})
+    pd.DataFrame(rows).to_parquet(d / "forecast.parquet")
+    pd.DataFrame({"priority_id": ["P1"], "segment": ["pme"]}).to_parquet(d / "segments.parquet")
+    pd.DataFrame({"priority_id": ["P6"], "segment": ["pme"], "quadrant": ["priorité d'action"], "horizon": "2027-2028",
+                  "part_contribution": [.3], "appels_programmes": [""], "score": [.9], "accessibilite": [.7]}
+                 ).to_parquet(d / "opportunities.parquet")
+    pd.DataFrame({"priority_id": [f"P{i}" for i in range(1, 7)] * 2, "aide_budget": 1e6,
+                  "horizon": ["2027-2028"] * 6 + ["2028-2034"] * 6}).to_parquet(d / "signals.parquet")
+    m = lambda s, p, t: {"spearman_croissance": s, "precision_top20_hausse": p, "tendance_exacte": t, "n_base": 70}
+    bt = {"modele_retenu": "A", "tendances_affichees": shown, "plis_reglage": [2021, 2022, 2023, 2024],
+          "choix_du_modele": {"plis": [2022, 2023, 2024]},
+          "plis": {"2022": {"modeles": {"A": m(.1, .3, .3)}, "references": {"stabilite": m(0, .25, .25)}}},
+          "mesure_2026": {"modeles": {"A": {**m(-.05, .2, .2), "sous_haut_fourchette": .7}},
+                          "references": {"stabilite": m(0, .25, .25), "prolongement": m(.1, .3, .3),
+                                         "retour_moyenne": m(-.1, .2, .2)}}}
+    (res / "forecast" / "backtest.json").write_text(json.dumps(bt))
+    (d / "meta.json").write_text(json.dumps({"asof": "2026-12-05", "tendances_affichees": shown,
+                                             "appels_programmes": {"n": 3, "annees": [2027]}}))
+    return res
+
+
+def test_note_no_trend_when_flag_false(monkeypatch, tmp_path):
+    import json
+    from eustrat.forecast import note as N
+    res = _hidden_results(tmp_path)
+    monkeypatch.setattr(N, "RESULTS", res)
+    F, _ = N.facts("vX")
+    assert not [k for k in F.items if not k.startswith("fiab_")            # fiab_*_tendance : mesure de fiabilité
+                and ("tendance" in k or "budget" in k or "prevues" in k or "_n_hausse" in k or "baisse" in k)]
+    assert {"fiab_modele_spearman", "fiab_stabilite_spearman", "fiab_prolongement_top20",
+            "fiab_retour_moyenne_tendance"} <= set(F.items)
+    seen = {}
+
+    class Fake:
+        def json(self, **k):
+            seen["user"] = k["user"]
+            r = "Version {F:version}."
+            return {"resume": [r], "priorites": [r], "aides": [r],
+                    "recommandations": {s: {"court": r, "moyen": r} for s in N.SEGS}}
+    monkeypatch.setattr(N.subprocess, "run", lambda *a, **k: None)
+    monkeypatch.setattr(N, "to_pdf", lambda p: None)
+    N.build_note(SimpleNamespace(id="t", output=lambda *a, **k: None), "vX", llm=Fake())
+    spec = json.loads((res / "forecast" / "vX" / "note.json").read_text())
+    blob = json.dumps(spec, ensure_ascii=False)
+    assert "ne bat pas" in blob and "aides actuelles" in blob and "n'établit pas de lien de cause à effet" in blob
+    for t in (b for b in spec["blocs"] if b["type"] == "table" and b["titre"] != "Faits cités"):
+        assert not {"Tendance", "Aides par an, central", "Haut de fourchette", "Confiance"} & set(t["colonnes"])
+    assert "non affichée" not in blob and "tendances ne sont pas affichées" in seen["user"]
+
+
+def test_export_hides_predicted_amounts(tmp_path, monkeypatch):
+    from eustrat import export
+    res = _hidden_results(tmp_path)
+    monkeypatch.setattr(export, "RESULTS", res)
+    monkeypatch.setattr(export, "_version", lambda: "vX")
+    df = export._forecast("priorites")
+    assert not {"tendance", "confiance", "croissance", "budget_bas", "budget_central", "budget_haut"} & set(df.columns)
+    assert "budget_actuel" in df.columns
+    fiab = export._forecast("fiabilite")
+    assert {"stabilite", "A"} <= set(fiab["Modèle ou référence"]) and {2023, 2026} <= set(fiab["Cible"])   # pli d'origine 2022 → cible 2023
+    shown = _hidden_results(tmp_path / "s", shown=True)
+    monkeypatch.setattr(export, "RESULTS", shown)
+    assert "budget_central" in export._forecast("priorites").columns
+
+
+def test_note_shows_trends_when_flag_true(monkeypatch, tmp_path):
+    import json
+    from eustrat.forecast import note as N
+    res = _hidden_results(tmp_path, shown=True)
+    monkeypatch.setattr(N, "RESULTS", res)
+    F, _ = N.facts("vX")
+    assert {"court_top1_tendance", "court_top1_budget", "court_n_hausse", "fiab_sous_haut"} <= set(F.items)
+
+    class Fake:
+        def json(self, **k):
+            r = "Version {F:version}."
+            return {"resume": [r], "priorites": [r], "aides": [r],
+                    "recommandations": {s: {"court": r, "moyen": r} for s in N.SEGS}}
+    monkeypatch.setattr(N.subprocess, "run", lambda *a, **k: None)
+    monkeypatch.setattr(N, "to_pdf", lambda p: None)
+    N.build_note(SimpleNamespace(id="t", output=lambda *a, **k: None), "vX", llm=Fake())
+    spec = json.loads((res / "forecast" / "vX" / "note.json").read_text())
+    assert any("Tendance" in b.get("colonnes", []) for b in spec["blocs"] if b["type"] == "table")
+    assert "bat les trois références" in json.dumps(spec, ensure_ascii=False)
+
+
+def test_cli_backtest_prints_models_references_and_flag(monkeypatch, capsys):
+    from contextlib import contextmanager
+    import eustrat.cli as cli
+    from eustrat.forecast import backtest as B
+
+    @contextmanager
+    def fake_run(step):
+        yield _run()
+    m = {"spearman_croissance": .1234, "precision_top20_hausse": .3, "tendance_exacte": .25, "n_base": 70}
+    monkeypatch.setattr(cli, "run", fake_run)
+    monkeypatch.setattr(B, "run_backtest", lambda r: {"modele_retenu": "A", "tendances_affichees": False,
+                                                      "mesure_2026": {"modeles": {"A": m},
+                                                                      "references": {"stabilite": m}}})
+    cli.main(["forecast-backtest"])
+    out = capsys.readouterr().out
+    assert "stabilite" in out and "0.123" in out and "tendances affichées : False" in out

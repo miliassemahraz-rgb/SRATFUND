@@ -255,9 +255,11 @@ def cmd_forecast_backtest(args):
     from .forecast.backtest import run_backtest
     with run("forecast-backtest") as r:
         res = run_backtest(r)
-        for k, m in res["mesure_2026"].items():
-            print(k, {a: round(b, 3) for a, b in m.items()})
+        for grp in ("modeles", "references"):
+            for k, m in res["mesure_2026"][grp].items():
+                print(grp, k, {a: round(b, 3) for a, b in m.items()})
         print("modèle retenu :", res["modele_retenu"])
+        print("tendances affichées :", res["tendances_affichees"])
 
 
 def cmd_forecast(args):

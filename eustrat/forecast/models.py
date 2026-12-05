@@ -67,11 +67,12 @@ def tune_a(sig: pd.DataFrame, y: pd.Series, short_term: bool = True) -> dict:
     return {k: float(v) for k, v in best.items()}
 
 
-def fit_b(panel: pd.DataFrame):
+def fit_b(panel: pd.DataFrame, features: list[str] | None = None):
     """Ridge sur les signaux normalisés ; alpha choisi par validation croisée groupée par domaine."""
     from sklearn.linear_model import Ridge
     from sklearn.model_selection import GroupKFold
-    X, y, g = panel[FEATURES].to_numpy(float), panel["y"].to_numpy(float), panel["domain_fr"].to_numpy()
+    cols = features or FEATURES
+    X, y, g = panel[cols].to_numpy(float), panel["y"].to_numpy(float), panel["domain_fr"].to_numpy()
     k = min(5, len(set(g)))
     best, best_err = ALPHAS[0], np.inf
     for a in ALPHAS:
@@ -144,3 +145,81 @@ def relative_errors(pred: pd.Series, y: pd.Series, base: pd.Series, ref: pd.Seri
     pb = predict_budget(pred, base, ref, shrink)
     f = pb > 0
     return (y.reindex(pred.index).astype(float).fillna(0.0)[f] - pb[f]) / pb[f]
+
+
+# --- J6 refonte : croissance à un an (cible), références naïves, métriques de croissance ---
+
+def _lg(y: pd.Series) -> pd.Series:
+    return np.log1p(y.astype(float) / 1e6)
+
+
+def growth(o: int) -> pd.Series:
+    """Croissance des aides déclinées de o à o+1, sur les priorités financées en o."""
+    b = target(o)
+    b = b[b > 0]
+    a = target(o + 1).reindex(b.index).fillna(0.0)
+    return _lg(a) - _lg(b)
+
+
+def past_growth(o: int) -> pd.Series | None:
+    """Croissance de o−1 à o ; None si aucune donnée n'existe pour o−1 (jamais une croissance inventée à 0)."""
+    prev = target(o - 1)
+    if prev.empty:
+        return None
+    b, a = prev.astype(float).align(target(o).astype(float), join="outer", fill_value=0.0)
+    return _lg(a) - _lg(b)
+
+
+def baselines(o: int, index) -> dict[str, pd.Series]:
+    """Références naïves : stabilité (croissance nulle), prolongement et retour vers la moyenne de o−1 → o."""
+    out = {"stabilite": pd.Series(0.0, index=index)}
+    pg = past_growth(o)
+    if pg is not None:
+        pg = pg.reindex(index).fillna(0.0)       # année o−1 observée : absente = rien reçu, croissance mesurée
+        out["prolongement"] = pg
+        out["retour_moyenne"] = -pg
+    return out
+
+
+def _top_prob(s: pd.Series, k: int) -> pd.Series:
+    """Probabilité d'être parmi les k plus grands, les égalités à la frontière tirées au hasard."""
+    if k <= 0:
+        return pd.Series(0.0, index=s.index)
+    thr = s.sort_values(ascending=False).iloc[k - 1]
+    above, tied = s > thr, s == thr
+    return above.astype(float) + tied * (k - above.sum()) / tied.sum()
+
+
+def growth_metrics(pred: pd.Series, real: pd.Series) -> dict:
+    """pred : croissance prévue (ou score, plus haut = plus de hausse) ; real : croissance réelle sur la base."""
+    pred = pred.reindex(real.index).astype(float).fillna(0.0)
+    n = len(real)
+    k = min(20, n)
+    prec = float((_top_prob(pred, k) * _top_prob(real.astype(float), k)).sum() / k) if k else 0.0
+    out = {"spearman_croissance": _spearman(pred, real), "precision_top20_hausse": prec,
+           "tendance_exacte": float((classes(pred) == classes(real)).mean()) if n >= 4 else 0.0, "n_base": int(n)}
+    return out
+
+
+FEATURES_B_GROWTH = FEATURES + ["croissance_passee"]
+
+
+def tune_a_growth(folds: list[tuple[pd.DataFrame, pd.Series]], short_term: bool = True) -> dict:
+    """Poids de A qui maximisent la moyenne, sur les plis, de la corrélation de rang avec la croissance réelle
+    (chaque pli : signaux à l'origine, croissance réelle sur ses priorités financées). Même contrainte que
+    tune_a en court terme : programmation ≥ politique."""
+    fms = [(family_means(s.reindex(g.index)), g) for s, g in folds]
+    best, best_s = None, -2.0
+    for w in weight_grid():
+        if short_term and w["programmation"] < w["politique"]:
+            continue
+        s = float(np.mean([_spearman(sum(fm[f] * v for f, v in w.items()), g) for fm, g in fms]))
+        if s > best_s + 1e-12:
+            best, best_s = w, s
+    return {k: float(v) for k, v in best.items()}
+
+
+def fit_b_growth(panel: pd.DataFrame):
+    """Ridge sur la croissance (colonne y), avec la croissance passée en plus des signaux ; les lignes sans
+    croissance passée sont exclues."""
+    return fit_b(panel[panel["croissance_passee"].notna()], FEATURES_B_GROWTH)

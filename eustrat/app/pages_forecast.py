@@ -37,24 +37,49 @@ def _segment_label(s: str) -> str:
     return SEGMENTS.get(s) or f"Entreprises de {PAYS.get(s, s)}"
 
 
+REFS = {"stabilite": "Stabilité (croissance nulle)", "prolongement": "Prolongement de la dernière croissance",
+        "retour_moyenne": "Retour vers la moyenne"}
+HIDDEN_MSG = ("Tendances et montants prévus non affichés : sur 2026, le modèle ne bat pas les prévisions naïves "
+              "(stabilité, prolongement, retour vers la moyenne) sur les trois mesures. Restent le classement par "
+              "aides actuelles, les appels programmés, les enveloppes 2028-2034, les segments et la matrice.")
+
+
+def trends_shown(meta: dict) -> bool:
+    """Drapeau du test sur le passé ; absent = tendances masquées (prudence)."""
+    v = meta.get("tendances_affichees", (meta.get("backtest") or {}).get("tendances_affichees"))
+    return bool(v)
+
+
 def reliability(meta: dict):
     bt = meta.get("backtest") or {}
-    m = (bt.get("mesure_2026") or {}).get(bt.get("modele_retenu", "A"), {})
+    m26 = bt.get("mesure_2026") or {}
+    m = (m26.get("modeles") or {}).get(bt.get("modele_retenu", "A"), {})
     if not m:
         ui.waiting("Fiabilité non mesurée", "Le test sur le passé n'a pas encore tourné. " + CAUSE)
         return
     pct = lambda x: f"{100 * x:.0f} %"
-    body = (f"Fiabilité mesurée sur 2026, avec l'information disponible au 31/12/2023 : modèle retenu "
-            f"{bt.get('modele_retenu')}, corrélation de rang {m['spearman']:.2f}, {pct(m['precision_top20'])} des "
-            f"20 priorités annoncées en tête y étaient réellement, tendance exacte pour {pct(m.get('tendance_exacte', 0))} "
-            f"des priorités. Ce classement reflète surtout la taille actuelle des priorités : sur la seule croissance "
-            f"({m.get('n_base', 0)} priorités déjà financées en 2023), corrélation de rang "
-            f"{m.get('spearman_croissance', 0):.2f} et {pct(m.get('precision_top20_hausse', 0))} des 20 plus fortes "
-            f"hausses annoncées confirmées. Montant réel sous le haut de fourchette pour "
-            f"{pct(m.get('sous_haut_fourchette', 0))}. "
-            "Le moyen terme (2028-2034) n'a pas pu être testé. " + CAUSE)
+    body = (f"Fiabilité mesurée sur 2026, avec l'information disponible au 31/12/2025 (modèle réglé sur 2022 à "
+            f"2025, un an d'avance) : modèle retenu {bt.get('modele_retenu')}, sur la croissance des aides des "
+            f"{m.get('n_base', 0)} priorités déjà financées en 2025. Le tableau compare le modèle à trois "
+            "prévisions naïves ; il doit les battre toutes sur les trois mesures, avec plus de 25 % de tendances "
+            "exactes, pour que ses tendances soient affichées.")
+    if "sous_haut_fourchette" in m:
+        body += f" Montant réel sous le haut de fourchette pour {pct(m['sous_haut_fourchette'])}."
+    body += " Le moyen terme (2028-2034) n'a pas pu être testé. " + CAUSE
+    rows = [(f"Modèle {bt.get('modele_retenu')}", m)] + [(REFS.get(k, k), v)
+                                                         for k, v in (m26.get("references") or {}).items()]
+    cell = lambda x: f"<td>{escape(x, quote=False)}</td>"
+    table = ("<table><tr><th></th><th>Corrélation de rang (croissance)</th><th>Top 20 des hausses</th>"
+             "<th>Tendance exacte</th></tr>" + "".join(
+                 "<tr>" + cell(lab) + cell(f"{v.get('spearman_croissance', 0):.2f}")
+                 + cell(pct(v.get("precision_top20_hausse", 0))) + cell(pct(v.get("tendance_exacte", 0))) + "</tr>"
+                 for lab, v in rows) + "</table>")
     ui.html(f'<div class="es-wait" role="note"><div class="h">Lire avant d\'utiliser</div>'
-            f'<div class="b">{escape(body, quote=False)}</div></div>')
+            f'<div class="b">{escape(body, quote=False)}</div>{table}</div>')
+    st.markdown(" ".join(f"{lab} : {v.get('spearman_croissance', 0):.2f}, {pct(v.get('precision_top20_hausse', 0))}, "
+                         f"{pct(v.get('tendance_exacte', 0))}." for lab, v in rows))
+    if not trends_shown(meta):
+        st.markdown(HIDDEN_MSG)
 
 
 def _signals_text(js: str) -> str:
@@ -117,17 +142,28 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
     elif meta.get("appels_programmes") is not None:
         st.caption(calls_coverage(meta["appels_programmes"]))
 
-    st.subheader("Priorités les plus porteuses", anchor=False)
-    t = pd.DataFrame({
-        "Rang": f.rang, "Priorité": f.priority_id.map(lambda p: f"{p} {names.get(p, '')}"),
-        "Tendance": f.tendance + f.get("base_programmee", pd.Series(False, index=f.index)).map(
-            {True: " (appels programmés seuls)", False: ""}), "Confiance": f.confiance,
-        "Aides prévues par an": f.budget_central.map(ui.eur), "Haut de fourchette": f.budget_haut.map(ui.eur)})
-    st.dataframe(t.head(30), hide_index=True, use_container_width=True)
-    st.caption("Montants : aides par an des appels qui déclinent la priorité. Le bas de fourchette est nul : une "
-               "priorité sur dix a perdu tout financement d'une année à l'autre dans le passé.")
+    shown = trends_shown(meta)
+    prio = lambda: f.priority_id.map(lambda p: f"{p} {names.get(p, '')}")
+    if shown:
+        st.subheader("Priorités les plus porteuses", anchor=False)
+        t = pd.DataFrame({
+            "Rang": f.rang, "Priorité": prio(),
+            "Tendance": f.tendance + f.get("base_programmee", pd.Series(False, index=f.index)).map(
+                {True: " (appels programmés seuls)", False: ""}), "Confiance": f.confiance,
+            "Aides prévues par an": f.budget_central.map(ui.eur), "Haut de fourchette": f.budget_haut.map(ui.eur)})
+        st.dataframe(t.head(30), hide_index=True, use_container_width=True)
+        st.caption("Montants : aides par an des appels qui déclinent la priorité. Le bas de fourchette est nul : "
+                   "une priorité sur dix a perdu tout financement d'une année à l'autre dans le passé.")
+    else:
+        st.subheader("Priorités par aides actuelles", anchor=False)
+        cur = f.budget_actuel if "budget_actuel" in f else pd.Series(float("nan"), index=f.index)
+        st.dataframe(pd.DataFrame({"Rang": f.rang, "Priorité": prio(), "Aides des 12 derniers mois": cur.map(ui.eur)}
+                                  ).head(30), hide_index=True, use_container_width=True)
+        st.caption("Classement par aides des 12 derniers mois (appels qui déclinent la priorité). Aucune tendance ni "
+                   "aucun montant prévu : le modèle ne bat pas les prévisions naïves sur 2026.")
     for r in f.head(10).itertuples():
-        with st.expander(f"{r.rang}. {r.priority_id} {names.get(r.priority_id, '')} : {r.tendance}"):
+        with st.expander(f"{r.rang}. {r.priority_id} {names.get(r.priority_id, '')}"
+                         + (f" : {r.tendance}" if shown else "")):
             st.markdown(f"**Domaine** : {domains.get(r.priority_id, '')}  \n"
                         f"**Signaux principaux** : {_signals_text(r.signaux_principaux)}")
             ev = evidence.get(r.priority_id)
@@ -143,16 +179,17 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
     if horizon == "2028-2034":
         envelopes(env)
 
-    st.subheader("Modèle A et modèle B", anchor=False)
-    st.caption("A : grille de signaux pondérée (poids réglés sur 2025). B : régression sur les mêmes signaux. "
-               "Quand ils divergent, la prévision est fragile.")
-    ca, cb = st.columns(2)
-    for col, df, lab in ((ca, fa, "Modèle A"), (cb, fb, "Modèle B")):
-        d = df[df.horizon == horizon].sort_values("score", ascending=False).head(15)
-        col.markdown(f"**{lab}**")
-        col.dataframe(pd.DataFrame({"Rang": range(1, len(d) + 1),
-                                    "Priorité": d.priority_id.map(lambda p: f"{p} {names.get(p, '')}")}),
-                      hide_index=True, use_container_width=True)
+    if shown:
+        st.subheader("Modèle A et modèle B", anchor=False)
+        st.caption("A : grille de signaux pondérée (poids réglés sur la croissance, 2022 à 2025). B : régression sur "
+                   "les mêmes signaux et la croissance passée. Quand ils divergent, la prévision est fragile.")
+        ca, cb = st.columns(2)
+        for col, df, lab in ((ca, fa, "Modèle A"), (cb, fb, "Modèle B")):
+            d = df[df.horizon == horizon].sort_values("score", ascending=False).head(15)
+            col.markdown(f"**{lab}**")
+            col.dataframe(pd.DataFrame({"Rang": range(1, len(d) + 1),
+                                        "Priorité": d.priority_id.map(lambda p: f"{p} {names.get(p, '')}")}),
+                          hide_index=True, use_container_width=True)
 
     st.subheader(f"Opportunités : {_segment_label(segment)}", anchor=False)
     o = opp[(opp.horizon == horizon) & (opp.segment == segment)].copy() if not opp.empty else opp
@@ -161,7 +198,8 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
         return
     o["priorite"] = o.priority_id.map(lambda p: f"{p} {names.get(p, '')}")
     ch = alt.Chart(o).mark_point(filled=True, size=90, opacity=.85, stroke=ui.t("surface"), strokeWidth=1.5).encode(
-        x=alt.X("score:Q", title="Perspective des aides (score du modèle)", scale=alt.Scale(zero=False),
+        x=alt.X("score:Q", title="Perspective des aides (score du modèle)" if shown else
+                "Aides actuelles et programmées (rang)", scale=alt.Scale(zero=False),
                 axis=alt.Axis(grid=False)),
         y=alt.Y("accessibilite:Q", title="Accessibilité pour ce segment", scale=alt.Scale(domain=[0, 1]),
                 axis=alt.Axis(grid=False, format=".1f")),

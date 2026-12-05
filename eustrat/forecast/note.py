@@ -47,6 +47,13 @@ Rédige :
   une recommandation d'action de 40 à 80 mots : quelles priorités viser, pourquoi, et quoi préparer.
 Paragraphes de 60 à 120 mots."""
 
+HIDDEN_USER = """
+
+IMPORTANT : les tendances ne sont pas affichées. Sur 2026, le modèle ne bat pas les prévisions naïves ; aucune
+tendance (hausse, baisse) ni aucun montant prévu n'est donné. N'annonce aucune hausse ni baisse : présente les
+priorités par aides actuelles, les appels déjà programmés et les enveloppes, et dis que la croissance n'a pas pu être
+prévue de façon fiable. Pour la partie « aides », décris les aides actuelles et la fiabilité, sans prévision."""
+
 _REC = {"type": "object", "properties": {"court": {"type": "string"}, "moyen": {"type": "string"}},
         "required": ["court", "moyen"], "additionalProperties": False}
 SCHEMA = {"type": "object", "properties": {
@@ -56,7 +63,7 @@ SCHEMA = {"type": "object", "properties": {
     "recommandations": {"type": "object", "properties": {k: _REC for k in SEGS}, "required": list(SEGS),
                         "additionalProperties": False}},
     "required": ["resume", "priorites", "aides", "recommandations"], "additionalProperties": False}
-PROMPT_VERSION = hashlib.sha256((SYSTEM + USER + json.dumps(SCHEMA)).encode()).hexdigest()[:12]
+PROMPT_VERSION = hashlib.sha256((SYSTEM + USER + HIDDEN_USER + json.dumps(SCHEMA)).encode()).hexdigest()[:12]
 
 
 def _texts(out: dict) -> list[str]:
@@ -64,10 +71,11 @@ def _texts(out: dict) -> list[str]:
             *[v for r in out["recommandations"].values() for v in r.values()]]
 
 
-def note_commentary(F: Facts, llm) -> dict:
+def note_commentary(F: Facts, llm, shown: bool = True) -> dict:
     model = settings()["llm"]["models"]["taxonomy"]
     facts = "\n".join(f"{k} | {v['libelle']} | {v['texte']}" for k, v in F.items.items())
-    user, ids = USER.format(facts=facts), set(F.items)
+    extra = "" if shown else HIDDEN_USER
+    user, ids = USER.format(facts=facts) + extra, set(F.items)
     for attempt in range(3):
         out = llm.json(purpose="forecast-note", model=model, system=SYSTEM, user=user, schema=SCHEMA, effort="medium",
                        prompt_version=PROMPT_VERSION)
@@ -78,7 +86,7 @@ def note_commentary(F: Facts, llm) -> dict:
                                          for s, r in out["recommandations"].items()}
             filled["_cites"] = sorted({m for t in _texts(out) for m in REF.findall(t)})
             return filled
-        user = (USER.format(facts=facts) + "\n\nTa version précédente a été rejetée : "
+        user = (USER.format(facts=facts) + extra + "\n\nTa version précédente a été rejetée : "
                 + "; ".join(sorted(set(errs))[:20]) + ". Réécris sans aucun chiffre en dur, uniquement des {F:id}."
                 + f"\n(tentative {attempt + 2})")
     raise RuntimeError("note rejetée : " + "; ".join(sorted(set(errs))[:10]))
@@ -154,42 +162,55 @@ def facts(version: str) -> tuple[Facts, dict]:
     F.txt("date_coupure", "Date de l'information utilisée", "/".join(reversed(meta["asof"].split("-"))),
           src + "/meta.json")
     F.txt("modele", "Modèle retenu après le test sur le passé", bt["modele_retenu"], "results/forecast/backtest.json")
-    m = bt["mesure_2026"][bt["modele_retenu"]]
-    F.add("fiab_spearman", "Corrélation de rang entre prévu et réel (2026)", m["spearman"],
-          fnum(m["spearman"], 2), "results/forecast/backtest.json")
-    F.pct("fiab_top20", "Part des 20 priorités prévues en tête réellement en tête (2026)", m["precision_top20"],
-          "results/forecast/backtest.json", 0)
-    F.pct("fiab_tendance", "Part des tendances exactes (2026)", m.get("tendance_exacte", 0),
-          "results/forecast/backtest.json", 0)
-    F.add("fiab_spearman_croissance", "Corrélation de rang entre croissance prévue et réelle (2026)",
-          m.get("spearman_croissance", 0), fnum(m.get("spearman_croissance", 0), 2), "results/forecast/backtest.json")
-    F.pct("fiab_top20_hausse", "Part des 20 plus fortes hausses prévues parmi les 20 plus fortes réelles (2026)",
-          m.get("precision_top20_hausse", 0), "results/forecast/backtest.json", 0)
-    F.pct("fiab_sous_haut", "Part des montants réels sous le haut de fourchette (2026)",
-          m.get("sous_haut_fourchette", 0), "results/forecast/backtest.json", 0)
-    F.n("fiab_n_base", "Priorités déjà financées en 2023 (base des mesures de croissance)", m.get("n_base", 0),
-        "results/forecast/backtest.json")
+    shown = bool(bt.get("tendances_affichees", False))
+    BT = "results/forecast/backtest.json"
+    F.txt("plis", "Années cibles du réglage (plis glissants, un an d'avance)",
+          ", ".join(str(o + 1) for o in bt.get("choix_du_modele", {}).get("plis", bt.get("plis_reglage", []))), BT)
+    m26 = bt["mesure_2026"]
+    who = {"modele": m26["modeles"][bt["modele_retenu"]], **m26["references"]}
+    lab = {"modele": "modèle retenu", "stabilite": "référence stabilité (croissance nulle)",
+           "prolongement": "référence prolongement de la dernière croissance",
+           "retour_moyenne": "référence retour vers la moyenne"}
+    for k, m in who.items():
+        F.add(f"fiab_{k}_spearman", f"Corrélation de rang de la croissance, 2026 : {lab[k]}",
+              m["spearman_croissance"], fnum(m["spearman_croissance"], 2), BT)
+        F.pct(f"fiab_{k}_top20", f"Part des 20 plus fortes hausses prévues parmi les 20 réelles, 2026 : {lab[k]}",
+              m["precision_top20_hausse"], BT, 0)
+        F.pct(f"fiab_{k}_tendance", f"Part des tendances exactes (quartiles), 2026 : {lab[k]}",
+              m["tendance_exacte"], BT, 0)
+    F.n("fiab_n_base", "Priorités déjà financées en 2025 (base des mesures de croissance 2026)",
+        who["modele"].get("n_base", 0), BT)
+    if shown and "sous_haut_fourchette" in who["modele"]:
+        F.pct("fiab_sous_haut", "Part des montants réels sous le haut de fourchette (2026)",
+              who["modele"]["sous_haut_fourchette"], BT, 0)
     sig = pd.read_parquet(d / "signals.parquet")
     for h, hz in HZ.items():
         f = fc[fc.horizon == hz].sort_values("rang")
-        for t in ("forte hausse", "hausse", "stable", "baisse"):
-            F.n(f"{h}_n_{t.replace(' ', '_')}", f"Priorités en {t} ({hz})", int((f.tendance == t).sum()),
-                src + "/forecast.parquet")
         cur = sig[sig.horizon == hz].aide_budget.sum()
         F.eur(f"{h}_aides_actuelles", "Aides des 12 derniers mois, toutes priorités", cur, src + "/signals.parquet")
-        F.eur(f"{h}_aides_prevues", f"Aides prévues par an, toutes priorités ({hz})", f.budget_central.sum(),
-              src + "/forecast.parquet")
+        if shown:
+            for t in ("forte hausse", "hausse", "stable", "baisse"):
+                F.n(f"{h}_n_{t.replace(' ', '_')}", f"Priorités en {t} ({hz})", int((f.tendance == t).sum()),
+                    src + "/forecast.parquet")
+            F.eur(f"{h}_aides_prevues", f"Aides prévues par an, toutes priorités ({hz})", f.budget_central.sum(),
+                  src + "/forecast.parquet")
+        rank_lab = "" if shown else " par aides actuelles"
         for i, r in enumerate(f.head(5).itertuples(), 1):
-            F.txt(f"{h}_top{i}", f"Priorité au rang {i} ({hz})", f"{r.priority_id} {names[r.priority_id]}",
+            F.txt(f"{h}_top{i}", f"Priorité au rang {i}{rank_lab} ({hz})", f"{r.priority_id} {names[r.priority_id]}",
                   src + "/forecast.parquet")
-            F.txt(f"{h}_top{i}_tendance", f"Tendance de la priorité au rang {i} ({hz})", r.tendance,
-                  src + "/forecast.parquet")
-            F.add(f"{h}_top{i}_budget", f"Aides prévues par an, priorité au rang {i} ({hz})", r.budget_central,
-                  f"{feur(r.budget_central)} (fourchette {feur(r.budget_bas)} à {feur(r.budget_haut)})",
-                  src + "/forecast.parquet")
-        for i, r in enumerate(f[f.tendance == "baisse"].head(3).itertuples(), 1):
-            F.txt(f"{h}_baisse{i}", f"Priorité en baisse n° {i} ({hz})", f"{r.priority_id} {names[r.priority_id]}",
-                  src + "/forecast.parquet")
+            if shown:
+                F.txt(f"{h}_top{i}_tendance", f"Tendance de la priorité au rang {i} ({hz})", r.tendance,
+                      src + "/forecast.parquet")
+                F.add(f"{h}_top{i}_budget", f"Aides prévues par an, priorité au rang {i} ({hz})", r.budget_central,
+                      f"{feur(r.budget_central)} (fourchette {feur(r.budget_bas)} à {feur(r.budget_haut)})",
+                      src + "/forecast.parquet")
+            else:
+                F.eur(f"{h}_top{i}_actuel", f"Aides des 12 derniers mois, priorité au rang {i} ({hz})",
+                      r.budget_actuel, src + "/forecast.parquet")
+        if shown:
+            for i, r in enumerate(f[f.tendance == "baisse"].head(3).itertuples(), 1):
+                F.txt(f"{h}_baisse{i}", f"Priorité en baisse n° {i} ({hz})", f"{r.priority_id} {names[r.priority_id]}",
+                      src + "/forecast.parquet")
         for k, s in SEG_SRC.items():
             o = opp[(opp.horizon == hz) & (opp.segment == s) & (opp.quadrant == "priorité d'action")]
             o = o.merge(f[["priority_id", "rang"]], on="priority_id").sort_values("rang")
@@ -204,13 +225,14 @@ def facts(version: str) -> tuple[Facts, dict]:
     F.n("appels_programmes", "Appels déjà publiés sur les priorités d'action, tous segments (années : voir "
         "prog_annees)",
         len({c for v in prog.appels_programmes for c in v.split(", ") if c}), src + "/opportunities.parquet")
-    return F, {"fc": fc, "opp": opp, "names": names, "bt": bt, "meta": meta}
+    return F, {"fc": fc, "opp": opp, "names": names, "bt": bt, "meta": meta, "shown": shown}
 
 
 def build_note(run, version: str, llm: LLM | None = None) -> dict:
     F, ctx = facts(version)
     out = RESULTS / "forecast" / version
-    text = note_commentary(F, llm or LLM(run))
+    shown = ctx["shown"]
+    text = note_commentary(F, llm or LLM(run), shown)
     env_p = RESULTS / "forecast" / "mff" / "envelopes_dedup.parquet"
     horizons = envelope_section(F, pd.read_parquet(env_p) if env_p.exists() else None,
                                 ctx["meta"].get("appels_programmes") or {})
@@ -219,11 +241,42 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
 
     def top_table(hz: str, titre: str) -> dict:
         d = fc[fc.horizon == hz].sort_values("rang").head(15)
+        if not shown:
+            return {"titre": titre, "colonnes": ["Priorité (rang)", "Aides des douze derniers mois"],
+                    "lignes": [[f"{r.rang}. {r.priority_id} {names[r.priority_id]}", feur(r.budget_actuel)]
+                               for r in d.itertuples()],
+                    "source": f"results/forecast/{version}/forecast.parquet", "petit": True}
         return {"titre": titre, "colonnes": ["Priorité (rang)", "Tendance", "Confiance", "Aides par an, central",
                                              "Haut de fourchette"],
                 "lignes": [[f"{r.rang}. {r.priority_id} {names[r.priority_id]}", r.tendance, r.confiance,
                             feur(r.budget_central), feur(r.budget_haut)] for r in d.itertuples()],
                 "source": f"results/forecast/{version}/forecast.parquet", "petit": True}
+
+    fiab = _traced(
+        "Le modèle ({F:modele}) prévoit la croissance des aides d'une année sur l'autre. Il a été réglé sur des "
+        "années glissantes (cibles {F:plis}), chaque fois avec la seule information de la fin de l'année "
+        "précédente, puis mesuré sur 2026 avec l'information de fin 2025, sur les {F:fiab_n_base} priorités déjà "
+        "financées en 2025. Il est comparé à trois prévisions naïves : stabilité, prolongement de la dernière "
+        "croissance, retour vers la moyenne. Corrélation de rang de la croissance : {F:fiab_modele_spearman} pour "
+        "le modèle, contre {F:fiab_stabilite_spearman}, {F:fiab_prolongement_spearman} et "
+        "{F:fiab_retour_moyenne_spearman}. Part des vingt plus fortes hausses retrouvées : {F:fiab_modele_top20}, "
+        "contre {F:fiab_stabilite_top20}, {F:fiab_prolongement_top20} et {F:fiab_retour_moyenne_top20}. Tendance "
+        "exacte : {F:fiab_modele_tendance}, contre {F:fiab_stabilite_tendance}, {F:fiab_prolongement_tendance} et "
+        "{F:fiab_retour_moyenne_tendance}.", F)
+    if shown:
+        fiab += " " + _traced(
+            "Le modèle bat les trois références sur les trois mesures : ses tendances et montants sont présentés. "
+            + ("Le montant réel reste sous le haut de fourchette pour {F:fiab_sous_haut}. "
+               if "fiab_sous_haut" in F.items else "") + "Le moyen terme n'a pas pu être testé.", F)
+    else:
+        fiab += " " + _traced(
+            "Le modèle ne bat pas ces prévisions naïves sur les trois mesures : aucune tendance ni aucun montant "
+            "prévu n'est donné dans cette note. Les priorités sont présentées par aides actuelles (douze derniers "
+            "mois), avec les appels déjà programmés et les enveloppes 2028-2034.", F)
+    tables = ([{"type": "table", **top_table("2027-2028", "Priorités les plus porteuses, 2027-2028 (testé)")},
+               {"type": "table", **top_table("2028-2034", "Priorités les plus porteuses, 2028-2034 (scénario non "
+                                                          "testé)")}] if shown else
+              [{"type": "table", **top_table("2027-2028", "Priorités par aides actuelles (douze derniers mois)")}])
 
     recs = text["recommandations"]
     spec = {
@@ -240,23 +293,12 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
             {"type": "h1", "texte": "Constats clés"},
             {"type": "puces", "items": text["resume"]},
             {"type": "h1", "texte": "Fiabilité"},
-            {"type": "p", "texte": (
-                f"Le modèle ({f('modele')}) a été testé sur le passé : avec la seule information disponible fin "
-                f"2023, réglé sur 2025, puis mesuré sur 2026. Corrélation de rang entre aides prévues et réelles : "
-                f"{f('fiab_spearman')}. Parmi les 20 priorités annoncées en tête, {f('fiab_top20')} y étaient "
-                "réellement. Ce classement reflète surtout la taille actuelle des priorités. Sur la seule "
-                f"croissance, mesurée sur les {f('fiab_n_base')} priorités déjà financées en 2023, la corrélation "
-                f"tombe à {f('fiab_spearman_croissance')} et {f('fiab_top20_hausse')} des 20 plus fortes hausses "
-                f"annoncées l'ont été réellement. La tendance n'est exacte que pour {f('fiab_tendance')} d'entre "
-                f"elles ; le montant réel reste sous le haut de fourchette pour {f('fiab_sous_haut')}. Le "
-                "classement des priorités est donc plus fiable que la prévision de leur croissance et que les "
-                "montants ; le moyen terme n'a pas pu être testé.")},
+            {"type": "p", "texte": fiab},
             *horizons,
             {"type": "h1", "texte": "Où vont les priorités de l'UE"},
             *[{"type": "p", "texte": p} for p in text["priorites"]],
-            {"type": "table", **top_table("2027-2028", "Priorités les plus porteuses, 2027-2028 (testé)")},
-            {"type": "table", **top_table("2028-2034", "Priorités les plus porteuses, 2028-2034 (scénario non testé)")},
-            {"type": "h1", "texte": "Les aides à venir"},
+            *tables,
+            {"type": "h1", "texte": "Les aides à venir" if shown else "Les aides actuelles"},
             *[{"type": "p", "texte": p} for p in text["aides"]],
             {"type": "h1", "texte": "Quelles entreprises cibler"},
             *[b for k, lab in SEGS.items() for b in (
@@ -268,16 +310,19 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
                 "Signaux par priorité : textes de la Commission (volume, rythme, poids des textes), aides récentes "
                 "et leur croissance, appels déjà programmés, proposition de budget 2028-2034 (moyen terme), "
                 "contexte économique, social et géopolitique (Eurostat).",
-                "Deux modèles : une grille de signaux pondérée (poids lisibles, réglés sur 2025) et une "
-                "régression ; la combinaison n'est retenue que si elle bat la grille sur 2026.",
+                "Deux modèles de la croissance à un an : une grille de signaux pondérée (poids lisibles) et une "
+                "régression qui voit aussi la croissance passée, plus leur combinaison ; le choix se fait sur la "
+                "moyenne des années de réglage, puis 2026 sert à la seule mesure finale, face à trois prévisions "
+                "naïves. Tendances et montants ne sont affichés que si le modèle les bat toutes (règle fixée avant "
+                "de lire 2026).",
                 "Segments : PME, grandes entreprises, UE-13, UE-15, pays, nouveaux entrants (aucun projet signé "
                 "avant 2024), à partir des entreprises financées en 2024-2026 ; accessibilité = place du segment, "
                 "faible concentration, part de nouveaux entrants.",
                 "Montants : budget pondéré des appels qui déclinent la priorité, par an ; la fourchette vient des "
-                "erreurs observées en 2025.",
+                "erreurs observées sur les années de réglage.",
                 "Un score n'établit pas de lien de cause à effet. Les budgets annuels par priorité sont très "
                 "volatils. La proposition 2028-2034 est en négociation.",
-                "Hypothèses H-27 à H-30 : docs/HYPOTHESES.md."]},
+                "Hypothèses H-27 à H-32 : docs/HYPOTHESES.md."]},
             {"type": "saut"},
             {"type": "h1", "texte": "Annexe : faits cités"},
             {"type": "table", "titre": "Faits cités", "colonnes": ["Libellé", "Valeur", "Source"],
