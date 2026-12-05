@@ -123,9 +123,6 @@ def mff_signals(run) -> pd.DataFrame:
     from ..corpus.collect import TEXT_DIR, cellar_items, fetch_cellar
     from ..corpus.segment import segment_all
     from ..http import SourceError
-    from ..taxonomy.extract import extract_commitments
-    from ..taxonomy.freeze import current
-    from .assign import assign
     MFF_PROCESSED.mkdir(parents=True, exist_ok=True)
     MFF_DIR.mkdir(parents=True, exist_ok=True)
     docs = mff_config()["documents"]
@@ -142,21 +139,51 @@ def mff_signals(run) -> pd.DataFrame:
             rows.append({"doc_id": d["celex"], "type": d["type"], "title": d["title"], "date": d["date"],
                          "url": None, "format": None, "n_chars": 0, "status": f"échec : {e}"})
     man = pd.DataFrame(rows)
-    man_p, units_p, com_p = (MFF_PROCESSED / f for f in ("manifest.parquet", "units.parquet", "commitments.parquet"))
+    man_p, units_p = MFF_PROCESSED / "manifest.parquet", MFF_PROCESSED / "units.parquet"
     man.to_parquet(man_p, index=False)
     units = segment_all(manifest_path=man_p, units_path=units_p)
-    com = extract_commitments(run, units_path=units_p, manifest_path=man_p, out_path=com_p)
-    com["commitment_id"] = "M" + com.commitment_id.astype(str)
-    m = man.set_index("doc_id")
-    com["date"], com["doc_type"], com["url"] = com.doc_id.map(m.date), com.doc_id.map(m.type), com.doc_id.map(m.url)
-    out = assign(com, current(), run, purpose="mff-assign")
-    out.to_parquet(MFF_DIR / "commitments_assigned.parquet", index=False)
+    out, reuse = _mff_commitments(run)
     env = extract_envelopes(units, dict(zip(man.doc_id, man.title)), run)
     env.to_parquet(MFF_DIR / "envelopes.parquet", index=False)
     meta = {"run_id": run.id, "documents": int((man.status == "ok").sum()),
             "documents_echec": man.loc[man.status != "ok", "doc_id"].tolist(), "engagements": len(out),
             "rattaches": int(out.priority_id.notna().sum()), "enveloppes_chiffrees": int((env.statut == "chiffrée").sum()),
             "enveloppes_non_chiffrees": int((env.statut != "chiffrée").sum())}
+    if reuse:
+        meta["reextraction"] = {"run_id": run.id, **reuse}
     (MFF_DIR / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
+    run.count("mff", meta)
+    return out
+
+
+def _mff_commitments(run) -> tuple[pd.DataFrame, dict | None]:
+    """Engagements des textes déjà collectés et segmentés (data/processed/mff), rattachés aux priorités v1 ; un
+    rattachement antérieur est réutilisé (seuls les engagements nouveaux passent au modèle)."""
+    from ..taxonomy.extract import extract_commitments
+    from ..taxonomy.freeze import current
+    from . import assign as A
+    man_p, units_p, com_p = (MFF_PROCESSED / f for f in ("manifest.parquet", "units.parquet", "commitments.parquet"))
+    out_p = MFF_DIR / "commitments_assigned.parquet"
+    old = pd.read_parquet(out_p) if out_p.exists() else None
+    man = pd.read_parquet(man_p)
+    com = extract_commitments(run, units_path=units_p, manifest_path=man_p, out_path=com_p)
+    com["commitment_id"] = "M" + com.commitment_id.astype(str)
+    m = man.set_index("doc_id")
+    com["date"], com["doc_type"], com["url"] = com.doc_id.map(m.date), com.doc_id.map(m.type), com.doc_id.map(m.url)
+    out, reuse = A.assign_reusing(com, old, current(), run, purpose="mff-assign")
+    out.to_parquet(out_p, index=False)
+    return out, reuse
+
+
+def mff_commitments(run) -> pd.DataFrame:
+    """Réextraction des seuls engagements du budget 2028-2034 (ni collecte, ni enveloppes) ; meta.json mis à jour
+    pour les engagements, les champs des enveloppes sont gardés tels quels."""
+    out, reuse = _mff_commitments(run)
+    p = MFF_DIR / "meta.json"
+    meta = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    meta.update({"engagements": len(out), "rattaches": int(out.priority_id.notna().sum())})
+    if reuse:
+        meta["reextraction"] = {"run_id": run.id, **reuse}
+    p.write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
     run.count("mff", meta)
     return out

@@ -457,3 +457,184 @@ def test_collect_dedupes_doc_listed_in_yaml_and_csv(tmp_path, monkeypatch):
                     fixed_yaml=tmp_path / "fixed.yaml", manifest_path=tmp_path / "m.parquet")
     assert man.doc_id.tolist() == ["X1", "X2"]
     assert man.set_index("doc_id").loc["X1", "type"] == "programme_de_travail"
+
+
+# --- Réextraction : réutilisation des rattachements existants ------------------------------------------------
+
+def _old_v1():
+    return pd.DataFrame({"commitment_id": ["C000001", "C000002"], "doc_id": ["D1", "D1"], "unit_id": ["u1", "u3"],
+                         "kind": ["measure", "objective"], "statement": ["s1", "s3"], "theme": ["t", "t"],
+                         "quote": ["q1", "q3"], "group_id": ["G001", "G002"], "priority_id": ["P01", None],
+                         "recovered": [False, True], "exclusion_reason": [None, "procédure"]})
+
+
+def _reextracted():
+    # extraction rejouée : l'engagement de u2 était rejeté (identifiant entre crochets), il s'insère au milieu
+    return pd.DataFrame({"commitment_id": ["C000001", "C000002", "C000003"], "doc_id": ["D1", "D1", "D1"],
+                         "unit_id": ["u1", "u2", "u3"], "kind": ["measure", "measure", "objective"],
+                         "statement": ["s1", "s2", "s3"], "theme": ["t", "t", "t"], "quote": ["q1", "q2", "q3"]})
+
+
+def test_reuse_keeps_old_ids_and_review_fields():
+    from eustrat.forecast import assign as A
+    out, st = A.reuse_assignments(_reextracted(), _old_v1())
+    old = out[~out.added_reextraction].set_index("unit_id")
+    assert old.loc["u1", "commitment_id"] == "C000001" and old.loc["u3", "commitment_id"] == "C000002"
+    assert old.loc["u1", "priority_id"] == "P01" and old.loc["u3", "exclusion_reason"] == "procédure"
+    assert bool(old.loc["u3", "recovered"]) and old.loc["u3", "group_id"] == "G002"
+    new = out[out.added_reextraction]
+    assert new.unit_id.tolist() == ["u2"] and new.commitment_id.tolist() == ["C000003"]   # numérotés à la suite
+    assert new.priority_id.isna().all()
+    assert out.commitment_id.is_unique and out.commitment_id.tolist() == sorted(out.commitment_id)
+    assert st == {"avant": 2, "apres": 3, "reutilises": 2, "nouveaux": 1, "anciens_absents": 0}
+
+
+def test_reuse_numbers_after_prefixed_ids_and_handles_duplicates():
+    from eustrat.forecast import assign as A
+    old = _old_v1().assign(commitment_id=["HC000007", "HC000009"])
+    new = pd.concat([_reextracted(), _reextracted().iloc[[0]]], ignore_index=True)   # u1 extrait deux fois
+    out, st = A.reuse_assignments(new, old)
+    assert sorted(out[out.added_reextraction].commitment_id) == ["HC000010", "HC000011"]
+    assert st["reutilises"] == 2 and st["nouveaux"] == 2 and st["apres"] == 4
+
+
+def test_reuse_keeps_old_rows_missing_from_new_extraction():
+    from eustrat.forecast import assign as A
+    out, st = A.reuse_assignments(_reextracted().iloc[[1, 2]], _old_v1())
+    assert "C000001" in set(out.commitment_id) and st["anciens_absents"] == 1 and st["apres"] == 3
+
+
+def test_assign_reusing_sends_only_new_commitments(monkeypatch):
+    from eustrat.forecast import assign as A
+    monkeypatch.setattr(A, "embed", lambda texts, kind="query": np.eye(max(len(texts), 2))[:len(texts), :2] + 0.1)
+    sent = []
+
+    def fake_batch(llm, items, **k):
+        sent.extend(u for _, _, u in items)
+        return {items[0][0]: {"decisions": [{"commitment_id": "C000003", "priority_id": "P02", "reason": "x"}]}}
+    monkeypatch.setattr(A, "json_batch", fake_batch)
+    run = SimpleNamespace(id="t", record={"models": {}, "prompts": {}}, warn=print)
+    out, st = A.assign_reusing(_reextracted(), _old_v1(), _tax(), run, llm=object(), purpose="p")
+    assert len(sent) == 1 and "C000003" in sent[0] and "C000001" not in sent[0] and "C000002" not in sent[0]
+    got = out.set_index("commitment_id")
+    assert got.loc["C000003", "priority_id"] == "P02" and got.loc["C000001", "priority_id"] == "P01"
+    assert pd.isna(got.loc["C000002", "priority_id"]) and got.loc["C000002", "exclusion_reason"] == "procédure"
+    assert st["nouveaux"] == 1 and st["nouveaux_rattaches"] == 1
+
+
+def test_assign_reusing_without_previous_run_assigns_all(monkeypatch):
+    from eustrat.forecast import assign as A
+    monkeypatch.setattr(A, "assign", lambda c, tax, run, llm=None, purpose="": c.assign(priority_id="P01",
+                                                                                     exclusion_reason=None))
+    out, st = A.assign_reusing(_reextracted(), None, _tax(), SimpleNamespace(), purpose="p")
+    assert len(out) == 3 and st is None
+
+
+def _fake_assign(c, tax, run, llm=None, purpose=""):
+    return c.assign(priority_id="P02", exclusion_reason=None)
+
+
+def _run():
+    return SimpleNamespace(id="r2", record={"models": {}, "prompts": {}}, warn=print, count=lambda *a: None)
+
+
+def _texts(tmp_path, man_name, units_name):
+    man = pd.DataFrame({"doc_id": ["D1"], "type": ["communication"], "title": ["t"], "date": ["2022-01-01"],
+                        "url": ["https://x"], "status": ["ok"]})
+    man.to_parquet(tmp_path / man_name, index=False)
+    pd.DataFrame({"doc_id": ["D1"], "unit_id": ["u1"], "text": ["x"]}).to_parquet(tmp_path / units_name, index=False)
+    return man
+
+
+def test_history_texts_reextraction_reuses_previous_assignments(tmp_path, monkeypatch):
+    import json
+    from eustrat.corpus import collect
+    from eustrat.forecast import assign as A, history
+    from eustrat.taxonomy import extract, freeze
+    monkeypatch.setattr(A, "HIST_PROCESSED", tmp_path)
+    monkeypatch.setattr(A, "HIST_RESULTS", tmp_path)
+    _texts(tmp_path, "corpus_manifest.parquet", "corpus_units.parquet")
+    _old_v1().assign(commitment_id=["HC000001", "HC000002"]).to_parquet(tmp_path / "commitments_assigned.parquet")
+    monkeypatch.setattr(collect, "collect", lambda *a, **k: pytest.fail("textes déjà collectés : pas de collecte"))
+    monkeypatch.setattr(extract, "extract_commitments", lambda run, **k: _reextracted())
+    monkeypatch.setattr(freeze, "current", _tax)
+    monkeypatch.setattr(A, "assign", _fake_assign)
+    out = history.history_texts(_run(), reuse_texts=True)
+    got = out.set_index("commitment_id")
+    assert list(got.index) == ["HC000001", "HC000002", "HC000003"]
+    assert got.loc["HC000001", "priority_id"] == "P01" and got.loc["HC000003", "priority_id"] == "P02"
+    assert got.loc["HC000003", "date"] == "2022-01-01"
+    meta = json.loads((tmp_path / "meta.json").read_text())
+    assert meta["engagements"] == 3 and meta["reextraction"]["avant"] == 2 and meta["reextraction"]["nouveaux"] == 1
+
+
+def test_mff_commitments_reuses_previous_assignments(tmp_path, monkeypatch):
+    import json
+    from eustrat.forecast import assign as A, programme
+    from eustrat.taxonomy import extract, freeze
+    monkeypatch.setattr(programme, "MFF_PROCESSED", tmp_path)
+    monkeypatch.setattr(programme, "MFF_DIR", tmp_path)
+    _texts(tmp_path, "manifest.parquet", "units.parquet")
+    _old_v1().assign(commitment_id=["MC000001", "MC000002"]).to_parquet(tmp_path / "commitments_assigned.parquet")
+    (tmp_path / "meta.json").write_text(json.dumps({"run_id": "r1", "engagements": 2, "enveloppes_chiffrees": 11}))
+    monkeypatch.setattr(extract, "extract_commitments", lambda run, **k: _reextracted())
+    monkeypatch.setattr(freeze, "current", _tax)
+    monkeypatch.setattr(A, "assign", _fake_assign)
+    out = programme.mff_commitments(_run())
+    assert sorted(out.commitment_id) == ["MC000001", "MC000002", "MC000003"]
+    meta = json.loads((tmp_path / "meta.json").read_text())
+    assert meta["engagements"] == 3 and meta["rattaches"] == 2 and meta["enveloppes_chiffrees"] == 11
+    assert meta["reextraction"]["reutilises"] == 2 and meta["reextraction"]["run_id"] == "r2"
+
+
+def test_reextract_v1_keeps_ids_and_taxonomy(tmp_path, monkeypatch):
+    import json
+    from eustrat.forecast import assign as A
+    from eustrat.taxonomy import extract, freeze
+    proc, base = tmp_path / "p", tmp_path / "v1"
+    proc.mkdir(), base.mkdir()
+    _texts(proc, "corpus_manifest.parquet", "corpus_units.parquet")
+    _old_v1().assign(date="2025-01-01", doc_type="communication", url="https://x", model="m", prompt_version="pv",
+                     run_id="r1").to_parquet(base / "commitments_assigned.parquet")
+    (base / "taxonomy.json").write_text('{"gelée": true}')
+    monkeypatch.setattr(extract, "extract_commitments", lambda run, **k: _reextracted().assign(
+        model="m", prompt_version="pv", run_id="r2"))
+    monkeypatch.setattr(freeze, "current", _tax)
+    monkeypatch.setattr(A, "assign", _fake_assign)
+    st = A.reextract_v1(_run(), base=base, processed=proc)
+    out = pd.read_parquet(base / "commitments_assigned.parquet").set_index("commitment_id")
+    assert list(out.index) == ["C000001", "C000002", "C000003"]
+    assert out.loc["C000003", "unit_id"] == "u2" and out.loc["C000003", "priority_id"] == "P02"
+    assert pd.isna(out.loc["C000003", "group_id"]) and not out.loc["C000003", "recovered"]
+    assert out.loc["C000003", "date"] == "2022-01-01" and out.loc["C000001", "group_id"] == "G001"
+    assert (base / "taxonomy.json").read_text() == '{"gelée": true}'
+    proc_c = pd.read_parquet(proc / "commitments.parquet")
+    assert proc_c.commitment_id.tolist() == ["C000001", "C000002", "C000003"] and "priority_id" not in proc_c
+    meta = json.loads((base / "meta.json").read_text())
+    assert meta["reextraction"]["avant"] == 2 and meta["reextraction"]["apres"] == 3 and meta["run_id"] == "r2"
+    assert st["nouveaux"] == 1
+
+
+def test_cli_reextraction_commands(monkeypatch):
+    from contextlib import contextmanager
+    import eustrat.cli as cli
+    from eustrat.forecast import assign as A, history, programme
+    calls = []
+
+    @contextmanager
+    def fake_run(step):
+        calls.append(step)
+        yield _run()
+    monkeypatch.setattr(cli, "run", fake_run)
+    monkeypatch.setattr(A, "reextract_v1", lambda r: calls.append("v1") or
+                        {"avant": 1, "apres": 2, "reutilises": 1, "nouveaux": 1, "anciens_absents": 0,
+                         "nouveaux_rattaches": 1})
+    monkeypatch.setattr(history, "history_texts", lambda r, reuse_texts=False: calls.append(("hist", reuse_texts))
+                        or _old_v1())
+    monkeypatch.setattr(programme, "programmed_calls", lambda r: pytest.fail("appels programmés non relancés"))
+    monkeypatch.setattr(programme, "mff_signals", lambda r: pytest.fail("ni collecte ni enveloppes"))
+    monkeypatch.setattr(programme, "mff_commitments", lambda r: calls.append("mff") or _old_v1())
+    cli.main(["taxonomy-reextract"])
+    cli.main(["history-texts", "--reuse-texts"])
+    cli.main(["forecast-sources", "--mff-commitments-only"])
+    assert "v1" in calls and ("hist", True) in calls and "mff" in calls

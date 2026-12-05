@@ -66,6 +66,14 @@ def cmd_taxonomy_recover(args):
         print(f"récupération : {res}")
 
 
+def cmd_taxonomy_reextract(args):
+    from .forecast.assign import reextract_v1
+    with run("taxonomy-reextract") as r:
+        st = reextract_v1(r)
+        print(f"v1 : {st['avant']} -> {st['apres']} engagements ; {st['reutilises']} rattachements réutilisés, "
+              f"{st['nouveaux']} nouveaux dont {st['nouveaux_rattaches']} rattachés ; {st['anciens_absents']} absents")
+
+
 def cmd_taxonomy_validate(args):
     from .taxonomy.freeze import validate
     with run("taxonomy-validate") as r:
@@ -216,12 +224,18 @@ def cmd_history_texts_candidates(args):
 def cmd_history_texts(args):
     from .forecast.history import history_texts
     with run("history-texts") as r:
-        out = history_texts(r)
+        out = history_texts(r, reuse_texts=args.reuse_texts)
         print(f"{len(out)} engagements 2021-2023 ; {int(out.priority_id.notna().sum())} rattachés aux priorités v1")
 
 
 def cmd_forecast_sources(args):
     from .forecast.programme import mff_signals, programmed_calls
+    if args.mff_commitments_only:
+        from .forecast.programme import mff_commitments
+        with run("forecast-sources") as r:
+            m = mff_commitments(r)
+            print(f"{len(m)} engagements du budget 2028-2034 ; {int(m.priority_id.notna().sum())} rattachés")
+        return
     with run("forecast-sources") as r:
         c = programmed_calls(r)
         print(f"{len(c)} appels programmés 2027-2028 classés dans results/forecast/programmation")
@@ -316,6 +330,8 @@ def main(argv=None):
     s = sub.add_parser("taxonomy-recover", help="rattacher un à un les engagements exclus (avant validation)")
     s.add_argument("--version", default="v1")
     s.set_defaults(func=cmd_taxonomy_recover)
+    sub.add_parser("taxonomy-reextract", help="réextraire le corpus v1 (cache) en gardant les rattachements existants"
+                   ).set_defaults(func=cmd_taxonomy_reextract)
     s = sub.add_parser("taxonomy-validate", help="valider et figer une taxonomie (décision du commanditaire)")
     s.add_argument("--version", default="v1")
     s.set_defaults(func=cmd_taxonomy_validate)
@@ -343,10 +359,13 @@ def main(argv=None):
     s = sub.add_parser("history-texts-candidates", help="J6 : communications 2021-2023 candidates (liste à figer)")
     s.add_argument("--force", action="store_true")
     s.set_defaults(func=cmd_history_texts_candidates)
-    sub.add_parser("history-texts", help="J6 : textes 2021-2023 rattachés aux priorités v1").set_defaults(
-        func=cmd_history_texts)
+    s = sub.add_parser("history-texts", help="J6 : textes 2021-2023 rattachés aux priorités v1")
+    s.add_argument("--reuse-texts", action="store_true", help="textes déjà collectés et segmentés (réextraction)")
+    s.set_defaults(func=cmd_history_texts)
     s = sub.add_parser("forecast-sources", help="J6 : appels programmés 2027-2028 et budget 2028-2034")
     s.add_argument("--calls-only", action="store_true")
+    s.add_argument("--mff-commitments-only", action="store_true",
+                   help="engagements du budget 2028-2034 seuls (textes déjà collectés ; ni appels ni enveloppes)")
     s.set_defaults(func=cmd_forecast_sources)
     sub.add_parser("forecast-backtest", help="J6 : test sur le passé (réglage 2025, mesure 2026)").set_defaults(
         func=cmd_forecast_backtest)

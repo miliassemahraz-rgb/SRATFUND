@@ -40,36 +40,49 @@ def history_candidates(force: bool = False):
     return df
 
 
-def history_texts(run) -> pd.DataFrame:
-    """Textes 2021-2023 : collecte, segmentation, extraction, rattachement aux priorités v1 (sans en créer)."""
+def history_texts(run, reuse_texts: bool = False) -> pd.DataFrame:
+    """Textes 2021-2023 : collecte, segmentation, extraction, rattachement aux priorités v1 (sans en créer).
+
+    Un rattachement antérieur (results/taxonomy/v1/historique) est réutilisé : seuls les engagements nouveaux
+    passent au modèle, les anciens gardent identifiant et priorité. `reuse_texts` : réextraction sur les textes
+    déjà collectés et segmentés (mêmes passages, réponses d'extraction en cache), sans nouvelle collecte."""
     import json
     from ..config import CONFIG_DIR
     from ..corpus.collect import collect
     from ..corpus.segment import segment_all
     from ..taxonomy.extract import extract_commitments
     from ..taxonomy.freeze import current
-    from .assign import HIST_PROCESSED, HIST_RESULTS, assign
+    from . import assign as A
+    HIST_PROCESSED, HIST_RESULTS = A.HIST_PROCESSED, A.HIST_RESULTS
     HIST_PROCESSED.mkdir(parents=True, exist_ok=True)
     HIST_RESULTS.mkdir(parents=True, exist_ok=True)
     man_p, units_p, com_p = (HIST_PROCESSED / f for f in ("corpus_manifest.parquet", "corpus_units.parquet",
                                                            "commitments.parquet"))
-    man = collect("2021-01-01", "2023-12-31", run, candidates_csv=CONFIG_DIR / "corpus_candidates_2021_2023.csv",
-                  fixed_yaml=CONFIG_DIR / "corpus_fixed_2021_2023.yaml", manifest_path=man_p)
-    v1 = set(pd.read_parquet(PROCESSED / "corpus_manifest.parquet").doc_id)
-    man = man[~man.doc_id.isin(v1) & (man.date.astype(str) <= "2023-12-31")]   # déjà dans le corpus v1 : écarté
-    man.to_parquet(man_p, index=False)
-    segment_all(manifest_path=man_p, units_path=units_p)
+    if reuse_texts:
+        man = pd.read_parquet(man_p)
+    else:
+        man = collect("2021-01-01", "2023-12-31", run, manifest_path=man_p,
+                      candidates_csv=CONFIG_DIR / "corpus_candidates_2021_2023.csv",
+                      fixed_yaml=CONFIG_DIR / "corpus_fixed_2021_2023.yaml")
+        v1 = set(pd.read_parquet(PROCESSED / "corpus_manifest.parquet").doc_id)
+        man = man[~man.doc_id.isin(v1) & (man.date.astype(str) <= "2023-12-31")]   # déjà dans le corpus v1 : écarté
+        man.to_parquet(man_p, index=False)
+        segment_all(manifest_path=man_p, units_path=units_p)
+    out_p = HIST_RESULTS / "commitments_assigned.parquet"
+    old = pd.read_parquet(out_p) if out_p.exists() else None
     com = extract_commitments(run, units_path=units_p, manifest_path=man_p, out_path=com_p)
     com["commitment_id"] = "H" + com.commitment_id.astype(str)   # identifiants distincts de ceux de la v1
     m = man.set_index("doc_id")
     com["date"], com["doc_type"], com["url"] = (com.doc_id.map(m.date), com.doc_id.map(m.type),
                                                 com.doc_id.map(m.url))
-    out = assign(com, current(), run, purpose="historique-assign")
-    out.to_parquet(HIST_RESULTS / "commitments_assigned.parquet", index=False)
+    out, reuse = A.assign_reusing(com, old, current(), run, purpose="historique-assign")
+    out.to_parquet(out_p, index=False)
     meta = {"run_id": run.id, "documents": int((man.status == "ok").sum()),
             "documents_echec": int((man.status != "ok").sum()), "engagements": len(out),
             "rattaches": int(out.priority_id.notna().sum()), "hors_taxonomie": int(out.priority_id.isna().sum()),
             "par_type": man[man.status == "ok"].type.value_counts().to_dict()}
+    if reuse:
+        meta["reextraction"] = {"run_id": run.id, **reuse}
     (HIST_RESULTS / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
     run.count("historique_textes", meta)
     return out

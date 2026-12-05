@@ -1,0 +1,16 @@
+{
+ "run_id": "20261205T122555Z-c0d04c",
+ "objet": "réextraction après correction des identifiants de passage entre crochets ; taxonomie (taxonomy.json) inchangée",
+ "engagements": 16190,
+ "rattaches": 15072,
+ "priorites_hors_taxonomie": [],
+ "reextraction": {
+  "run_id": "20261205T122555Z-c0d04c",
+  "avant": 15296,
+  "apres": 16190,
+  "reutilises": 15296,
+  "nouveaux": 894,
+  "anciens_absents": 0,
+  "nouveaux_rattaches": 769
+ }
+}

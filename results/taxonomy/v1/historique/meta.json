@@ -1,0 +1,22 @@
+{
+ "run_id": "20261205T122831Z-8bde28",
+ "documents": 210,
+ "documents_echec": 0,
+ "engagements": 17407,
+ "rattaches": 12799,
+ "hors_taxonomie": 4608,
+ "par_type": {
+  "communication": 207,
+  "programme_de_travail": 2,
+  "orientations_politiques": 1
+ },
+ "reextraction": {
+  "run_id": "20261205T122831Z-8bde28",
+  "avant": 16393,
+  "apres": 17407,
+  "reutilises": 16393,
+  "nouveaux": 1014,
+  "anciens_absents": 0,
+  "nouveaux_rattaches": 726
+ }
+}
