@@ -35,6 +35,35 @@ Une tâche planifiée Claude Code lance chaque mois une session cloud neuve sur 
 
 - Une notification push est envoyée à la fin de chaque exécution.
 - En cas d'échec, la session ouvre une issue GitHub qui indique l'étape fautive, et la version affichée ne change pas.
+- En cas d'expiration, l'issue indique l'étape atteinte (voir ci-dessous).
+
+## Délai, expiration et codes de sortie
+
+L'étape Python tourne sous `timeout` : 100 min au plus (`monthly.timeout_minutes` dans `config/settings.yaml`, hypothèse H-31), sous la limite de 2 h des tâches de fond. La variable `EUSTRAT_MONTHLY_TIMEOUT` (durée au format de `timeout`, par exemple `2s`) remplace ce réglage, pour les tests seulement.
+
+- **Étape en cours.** L'étape Python tient à jour `data/runs/monthly_step.json` (étape en cours, étapes faites, version affichée au départ). Ce fichier n'est jamais poussé.
+- **Limite d'usage.** Pendant la mise à jour, le relais attend au plus 20 min (`monthly.rate_limit_max_wait_seconds`, 1 200 s) par pauses de 300 s. Chaque pause est écrite dans la sortie et dans le journal d'exécution : « limite d'usage, nouvel essai à HH:MM UTC ». Au-delà, l'étape échoue avec une erreur explicite (« limite d'usage toujours active après 1200 s d'attente »), et c'est un échec ordinaire : code 1, issue sur l'étape. Les autres usages du relais gardent l'attente de `llm.relay.rate_limit_max_wait_seconds` (18 000 s).
+- **Expiration.** Si le délai est dépassé, ou si le script reçoit TERM ou INT, le script arrête l'étape Python, puis :
+  1. écrit un journal partiel (`results/updates/AAAA-MM/journal.md` en local, `journal/AAAA-MM.json` sur `etat`) qui indique l'étape atteinte ;
+  2. rétablit la version affichée si la publication avait déjà eu lieu ;
+  3. instantané de l'état acquis (cache du modèle sans les invites, embeddings), avec les mêmes interdits que d'habitude (ni `raw`, ni `processed`, ni `hf`) ;
+  4. ouvre une issue « Mise à jour mensuelle AAAA-MM en échec : expiration à l'étape X » ;
+  5. pousse `etat`, ne publie rien sur `main`, et sort avec le code 5.
+
+  Une relance reprend avec le cache : le travail déjà payé n'est pas refait.
+
+| Code | Sens | Que faire |
+|---|---|---|
+| 0 | Publiée (ou rien à publier) | — |
+| 1 | Échec d'une étape (source, contrôle, limite d'usage au-delà de 20 min…) ; issue ouverte | Lire l'issue et le journal |
+| 2 | Échec de la préparation (environnement Python, branche `etat`, accès au dépôt) | Vérifier l'accès au dépôt |
+| 3 | Publiée, mais l'état n'a pas été poussé | Relancer plus tard |
+| 4 | Push des résultats refusé | Vérifier l'accès au dépôt |
+| 5 | Expiration (délai dépassé ou signal) ; issue « expiration à l'étape X » | Relancer |
+
+## Prérequis : accès au dépôt
+
+Le dépôt doit figurer dans les dépôts de l'environnement cloud de la tâche planifiée. Sinon le proxy git de la session refuse tous les push et l'ouverture d'issue (HTTP 403, constat C-14) : rien n'est publié ni sauvegardé, et l'alerte elle-même ne part pas.
 
 ## Branche `etat`
 

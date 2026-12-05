@@ -262,10 +262,20 @@ def cmd_monthly(args):
     from datetime import date
     from pathlib import Path
     from .update.monthly import run_monthly
-    res = run_monthly(Path(args.etat), date.today(), simulate_format_change=args.simulate_format_change)
+    res = run_monthly(Path(args.etat), date.today(), simulate_format_change=args.simulate_format_change,
+                      step_file=Path(args.step_file) if args.step_file else None)
     print(res["journal"].with_suffix(".md").read_text(encoding="utf-8"))
     if not res["ok"]:
         raise SystemExit(1)
+
+
+def cmd_monthly_expired(args):
+    """Appelé par scripts/monthly.sh quand l'étape Python expire ou est tuée : journal partiel, état, issue.
+    Dernière ligne de la sortie : l'étape atteinte."""
+    from datetime import date
+    from pathlib import Path
+    from .update.monthly import record_expiry
+    print(record_expiry(Path(args.etat), Path(args.step_file), args.reason, date.today()))
 
 
 def cmd_export(args):
@@ -349,7 +359,13 @@ def main(argv=None):
     s = sub.add_parser("monthly", help="mise à jour mensuelle (J5) : état, collecte, contrôles, Q1, Q2, publication")
     s.add_argument("--etat", default="data/etat", help="worktree de la branche etat")
     s.add_argument("--simulate-format-change", action="store_true", help="test de l'alerte (colonne retirée)")
+    s.add_argument("--step-file", default=None, help="fichier de l'étape en cours (lu en cas d'expiration)")
     s.set_defaults(func=cmd_monthly)
+    s = sub.add_parser("monthly-expired", help="journal partiel et issue après expiration de la mise à jour (J5)")
+    s.add_argument("--etat", default="data/etat")
+    s.add_argument("--step-file", required=True)
+    s.add_argument("--reason", required=True)
+    s.set_defaults(func=cmd_monthly_expired)
     sub.add_parser("export", help="exporter les résultats en Excel et CSV").set_defaults(func=cmd_export)
     sub.add_parser("estimate", help="prévoir le coût d'API des étapes (sans appel)").set_defaults(func=cmd_estimate)
     sub.add_parser("costs", help="afficher le compteur de coûts d'API").set_defaults(func=cmd_costs)

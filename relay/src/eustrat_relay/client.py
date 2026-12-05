@@ -19,9 +19,12 @@ import re
 import shutil
 import subprocess
 import tempfile
+import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from typing import Callable, Iterable
 
 # Variables retirées pour que l'appel passe par la connexion Claude Code et jamais par une clé d'API.
@@ -65,14 +68,23 @@ class Request:
 class ClaudeCodeRelay:
     def __init__(self, claude_bin: str | None = None, timeout_seconds: int = 600, max_retries: int = 4,
                  rate_limit_wait_seconds: int = 300, rate_limit_max_wait_seconds: int = 5 * 3600,
-                 runner: Callable | None = None):
-        """`runner` est injectable (tests sans Claude Code) : runner(argv, stdin, env, cwd, timeout) -> (code, stdout, stderr)."""
+                 runner: Callable | None = None, on_wait: Callable[[str], None] | None = None,
+                 clock: Callable[[], float] | None = None, sleep: Callable[[float], None] | None = None):
+        """`runner` est injectable (tests sans Claude Code) : runner(argv, stdin, env, cwd, timeout) -> (code, stdout, stderr).
+        Limite d'usage : pauses de `rate_limit_wait_seconds`, chacune annoncée par `on_wait` (stderr par défaut),
+        dans la limite de `rate_limit_max_wait_seconds` comptées depuis la première limite rencontrée, pour toutes
+        les requêtes du relais ensemble (une réponse réussie remet le compteur à zéro). Au-delà : RelayRateLimited."""
         self.claude_bin = claude_bin or os.environ.get("EUSTRAT_CLAUDE_BIN") or shutil.which("claude") or "claude"
         self.timeout = timeout_seconds
         self.max_retries = max_retries
         self.rl_wait = rate_limit_wait_seconds
         self.rl_max_wait = rate_limit_max_wait_seconds
         self._runner = runner or _subprocess_runner
+        self._on_wait = on_wait or (lambda m: print(m, file=sys.stderr, flush=True))
+        self._clock = clock or (lambda: time.monotonic())
+        self._sleep = sleep or (lambda s: time.sleep(s))   # résolus à l'appel (tests : time.sleep remplacé)
+        self._limited_since: float | None = None
+        self._lock = threading.Lock()
 
     # ------------------------------------------------------------------ appel unitaire
     def argv(self, model: str, schema: dict, effort: str | None, system_file: str) -> list[str]:
@@ -89,24 +101,42 @@ class ClaudeCodeRelay:
         return env
 
     def complete(self, model: str, system: str, user: str, schema: dict, effort: str | None = None) -> RelayResult:
-        waited, attempt = 0, 0
+        attempt = 0
         while True:
+            self._check_rate_limit_budget()
             try:
-                return self._once(model, system, user, schema, effort)
-            except RelayRateLimited:
-                # limite de l'abonnement : on attend la réouverture de la fenêtre au lieu d'échouer
+                res = self._once(model, system, user, schema, effort)
+                self._limited_since = None
+                return res
+            except RelayRateLimited as e:
+                # limite de l'abonnement : on attend la réouverture de la fenêtre, dans la limite de l'attente maximale
+                with self._lock:
+                    if self._limited_since is None:
+                        self._limited_since = self._clock()
+                    waited = self._clock() - self._limited_since
                 if waited >= self.rl_max_wait:
-                    raise
+                    self._raise_exhausted(e)
                 pause = min(self.rl_wait, self.rl_max_wait - waited)
-                time.sleep(pause)
-                waited += pause
+                at = (datetime.now(timezone.utc) + timedelta(seconds=pause)).strftime("%H:%M")
+                self._on_wait(f"limite d'usage, nouvel essai à {at} UTC (attente {int(waited + pause)} s "
+                              f"sur {self.rl_max_wait} s au plus)")
+                self._sleep(pause)
             except RelayRefusal:
                 raise
             except RelayError:
                 attempt += 1
                 if attempt > self.max_retries:
                     raise
-                time.sleep(min(60, 2 ** attempt) + random.random())
+                self._sleep(min(60, 2 ** attempt) + random.random())
+
+    def _check_rate_limit_budget(self) -> None:
+        since = self._limited_since
+        if since is not None and self._clock() - since >= self.rl_max_wait:
+            self._raise_exhausted(None)
+
+    def _raise_exhausted(self, last: Exception | None):
+        raise RelayRateLimited(f"limite d'usage toujours active après {self.rl_max_wait} s d'attente "
+                               f"(attente maximale atteinte)" + (f" : {last}" if last else "")) from last
 
     def _once(self, model, system, user, schema, effort) -> RelayResult:
         with tempfile.TemporaryDirectory(prefix="eustrat-relay-") as cwd:

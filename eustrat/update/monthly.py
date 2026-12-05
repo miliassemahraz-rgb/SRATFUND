@@ -197,7 +197,73 @@ def _etat_journal(etat: Path, data: dict) -> None:
     f.write_text(json.dumps(keep, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
 
 
-def run_monthly(etat: Path, today: date, simulate_format_change: bool = False) -> dict:
+def _write_step(step_file: Path | None, data: dict, shown: str, name: str) -> None:
+    """Étape en cours, lue par scripts/monthly.sh si l'exécution expire ou est tuée (journal partiel, issue)."""
+    if step_file is None:
+        return
+    f = Path(step_file)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"version": data["version"], "shown": shown, "avant": data.get("avant"),
+                               "run_id": data.get("run_id"), "started_at": data["started_at"], "step": name,
+                               "step_started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                               "done": [s["step"] for s in data["steps"]]}, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(f)
+
+
+def record_expiry(etat: Path, step_file: Path, reason: str, today: date) -> str:
+    """Exécution expirée ou tuée (scripts/monthly.sh, C-14) : journal partiel avec l'étape atteinte, version affichée
+    rétablie, instantané de l'état acquis, issue « expiration à l'étape X ». Renvoie le nom de l'étape."""
+    try:
+        cur = json.loads(Path(step_file).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cur = {}
+    v = cur.get("version") or monthly_version(today)
+    at = cur.get("step") or "démarrage"
+    steps = [{"step": n, "status": "fait"} for n in cur.get("done", [])]
+    steps.append({"step": at, "status": "échec (expiration)",
+                  "detail": f"{reason} ; étape commencée à {cur.get('step_started_at', '?')}"})
+    data = {"version": v, "avant": cur.get("avant"), "date": today.isoformat(), "ok": False, "expired": True,
+            "run_id": cur.get("run_id"), "started_at": cur.get("started_at"), "steps": steps}
+    shown = cur.get("shown")
+    try:
+        if shown and results_version() != shown:
+            publish(shown)
+            steps.append({"step": "publication annulée", "status": "fait", "detail": f"retour à {shown}"})
+    except Exception as e:
+        steps.append({"step": "publication annulée", "status": "échec", "detail": f"{type(e).__name__}: {e}"[:300]})
+    try:
+        data["etat"] = _snapshot(etat, today.isoformat())
+    except Exception as e:
+        steps.append({"step": "instantané de l'état", "status": "échec", "detail": f"{type(e).__name__}: {e}"[:300]})
+    try:
+        data["issue"] = _alert(f"Mise à jour mensuelle {v} en échec : expiration à l'étape {at}",
+                               f"Expiration à l'étape : {at}\n\n{reason}\n\nVersion affichée inchangée : "
+                               f"{results_version()}. Journal partiel : branche etat, journal/{v}.json. "
+                               "Relancer la mise à jour (le travail acquis est dans le cache).")
+    except Exception as e:
+        data["issue"] = None
+        steps.append({"step": "alerte", "status": "échec", "detail": f"{type(e).__name__}: {e}"[:300]})
+    if data["issue"] is None:
+        data["issue"] = "issue non ouverte (appel refusé)"
+    data["ended_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    try:
+        journal.write(RESULTS / "updates" / v, data)
+    except Exception:
+        pass
+    _etat_journal(etat, data)
+    return at
+
+
+def run_monthly(etat: Path, today: date, simulate_format_change: bool = False,
+                step_file: Path | None = None) -> dict:
+    """`step_file` : fichier tenu à jour avec l'étape en cours (lu par scripts/monthly.sh en cas d'expiration)."""
+    from ..llm import relay_overrides
+    with relay_overrides(rate_limit_max_wait_seconds=settings()["monthly"]["rate_limit_max_wait_seconds"]):
+        return _run_monthly(etat, today, simulate_format_change, step_file)
+
+
+def _run_monthly(etat: Path, today: date, simulate_format_change: bool, step_file: Path | None) -> dict:
     v = monthly_version(today)
     shown = results_version()   # version affichée au départ : c'est elle qu'un échec doit laisser en place
     prev = _previous(v)         # version de comparaison du journal (diffère de `shown` en relance du même mois)
@@ -206,7 +272,14 @@ def run_monthly(etat: Path, today: date, simulate_format_change: bool = False) -
     steps = data["steps"]
     _inputs = {}
 
+    def mark(name):
+        try:
+            _write_step(step_file, data, shown, name)
+        except OSError:
+            pass
+
     def step(name, fn, *, soft=(), ok_detail=None):
+        mark(name)
         try:
             res = fn()
         except soft as e:
@@ -222,9 +295,11 @@ def run_monthly(etat: Path, today: date, simulate_format_change: bool = False) -
     try:
         with run("monthly") as r:
             data["run_id"] = r.id
+            mark("démarrage")
             _inputs["inputs"] = r.record["inputs"]
             step("restauration de l'état", lambda: _restore(etat), ok_detail=lambda x: x)
             step("collecte", lambda: _collect_checked(r))
+            mark("contrôle des sources")
             issues, vols = _check(simulate_format_change)
             data["sources"] = vols
             if issues:
@@ -258,6 +333,7 @@ def run_monthly(etat: Path, today: date, simulate_format_change: bool = False) -
                 d = RESULTS / q / v
                 (d / "PUBLISHED").write_text(json.dumps(
                     {"run_id": r.id, "date": today.isoformat(), "sha256": _sha(d)}, indent=1), encoding="utf-8")
+            mark("publication")
             publish(v)
             steps.append({"step": "publication", "status": "fait", "detail": v})
             step("exports", lambda: _export(r))
@@ -274,11 +350,13 @@ def run_monthly(etat: Path, today: date, simulate_format_change: bool = False) -
     if not data["ok"] and results_version() != shown:
         publish(shown)  # échec après publication (exports, rapport) : on rétablit la version affichée au départ
         steps.append({"step": "publication annulée", "status": "fait", "detail": f"retour à {shown}"})
+    mark("instantané de l'état")
     try:
         data["etat"] = _snapshot(etat, today.isoformat())
     except Exception as e:
         steps.append({"step": "instantané de l'état", "status": "échec", "detail": f"{type(e).__name__}: {e}"[:300]})
     if not data["ok"]:
+        mark("alerte")
         bad = next((s for s in steps if s["status"] == "échec"), {"step": "?", "detail": ""})
         try:  # pas de trace d'appel dans l'issue (elle peut citer des données) : elle reste dans le journal local
             data["issue"] = _alert(f"Mise à jour mensuelle {v} en échec : {bad['step']}",
@@ -290,6 +368,7 @@ def run_monthly(etat: Path, today: date, simulate_format_change: bool = False) -
         if data["issue"] is None:
             data["issue"] = "issue non ouverte (appel refusé)"
     data["ended_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    mark("journal")
     out = RESULTS / "updates" / v
     journal.write(out, data)
     try:

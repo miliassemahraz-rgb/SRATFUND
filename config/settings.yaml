@@ -19,7 +19,7 @@ llm:
     concurrency: 6                 # processus Claude Code simultanés
     timeout_seconds: 1800           # la construction de la taxonomie (Opus, effort élevé) peut être longue
     rate_limit_wait_seconds: 300   # limite d'usage atteinte : pause puis nouvel essai
-    rate_limit_max_wait_seconds: 18000
+    rate_limit_max_wait_seconds: 18000   # usages hors mise à jour mensuelle (voir monthly ci-dessous)
   # D6 validé : plafond 100 EUR, appliqué aux appels facturés à l'API (moteur « api »). En USD.
   budget_cap_eur: 100
   eur_to_usd: 1.10               # taux prudent ; à mettre à jour si besoin
@@ -38,6 +38,10 @@ llm:
     taxonomy: high
     classification: low
     query: medium
+
+monthly:                           # mise à jour mensuelle (J5), H-31 ; voir docs/MISE_A_JOUR.md
+  timeout_minutes: 100             # délai de l'étape Python de scripts/monthly.sh (tâches de fond : 2 h au plus)
+  rate_limit_max_wait_seconds: 1200   # attente maximale du relais sur limite d'usage, puis échec de l'étape
 
 embeddings:
   model: intfloat/multilingual-e5-base

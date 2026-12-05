@@ -334,3 +334,238 @@ def test_monthly_runs_forecast(monthly_env):
     assert out["ok"], out["steps"]
     c = e.calls
     assert c.index("forecast") > c.index("resummarise") and c.index("note") > c.index("report")
+
+
+# --- C-14 : expiration de la mise à jour mensuelle (option A)
+_LIMIT = (1, "", "usage limit reached")
+
+
+class _Clock:
+    """Horloge simulée : sleep avance le temps (aucune attente réelle)."""
+    def __init__(self): self.t = 0.0
+    def now(self): return self.t
+    def sleep(self, s): self.t += s
+
+
+def _relay(clock, logs, **k):
+    from eustrat_relay import ClaudeCodeRelay
+    return ClaudeCodeRelay(runner=lambda *a: _LIMIT, rate_limit_wait_seconds=300, clock=clock.now,
+                           sleep=clock.sleep, on_wait=logs.append, **k)
+
+
+def test_relay_rate_limit_max_wait_logged_then_explicit_error():
+    import re
+    from eustrat_relay import RelayRateLimited
+    clock, logs = _Clock(), []
+    r = _relay(clock, logs, rate_limit_max_wait_seconds=1200)
+    with pytest.raises(RelayRateLimited, match="limite d'usage toujours active après 1200 s"):
+        r.complete("m", "s", "u", {"type": "object"})
+    assert clock.t == 1200 and len(logs) == 4
+    assert all(re.fullmatch(r"limite d'usage, nouvel essai à \d\d:\d\d UTC.*", m) for m in logs), logs
+
+
+def test_relay_rate_limit_deadline_shared_between_calls():
+    """Une fois l'attente maximale épuisée, les requêtes suivantes échouent sans nouvelle attente."""
+    from eustrat_relay import RelayRateLimited
+    clock, logs = _Clock(), []
+    r = _relay(clock, logs, rate_limit_max_wait_seconds=600)
+    for _ in range(3):
+        with pytest.raises(RelayRateLimited):
+            r.complete("m", "s", "u", {"type": "object"})
+    assert clock.t == 600
+
+
+def test_relay_batch_rate_limit_fails_step(monkeypatch):
+    from eustrat import llm
+    from eustrat_relay import RelayRateLimited
+
+    class FakeRelay:
+        def map(self, reqs, concurrency, on_result):
+            for q in reqs:
+                on_result(q, RelayRateLimited("limite d'usage toujours active après 1200 s"))
+
+    class Ledger:
+        def cache_get(self, k): return None
+
+    L = llm.LLM(ledger=Ledger(), backend="claude-code", relay=FakeRelay())
+    with pytest.raises(RelayRateLimited):
+        llm.json_batch(L, purpose="p", model="m", effort="low", prompt_version="1", schema={"type": "object"},
+                       items=[("a", "s", "u")])
+
+
+def test_monthly_settings_h31():
+    from eustrat.config import settings
+    m = settings()["monthly"]
+    assert m["timeout_minutes"] == 100 and m["timeout_minutes"] < 120
+    assert m["rate_limit_max_wait_seconds"] == 1200
+    assert settings()["llm"]["relay"]["rate_limit_max_wait_seconds"] == 18000   # autres usages inchangés
+
+
+def test_relay_max_wait_monthly_override(monkeypatch):
+    from eustrat import llm
+    assert llm.LLM(backend="claude-code").relay.rl_max_wait == 18000
+    with llm.relay_overrides(rate_limit_max_wait_seconds=1200):
+        assert llm.LLM(backend="claude-code").relay.rl_max_wait == 1200
+    assert llm.LLM(backend="claude-code").relay.rl_max_wait == 18000
+
+
+def test_monthly_writes_current_step(monthly_env, monkeypatch, tmp_path):
+    import json
+    from eustrat import llm
+    e = monthly_env
+    sf = tmp_path / "runs" / "monthly_step.json"
+    seen = {}
+
+    def q2(r, v):
+        seen.update(json.loads(sf.read_text(encoding="utf-8")))
+        seen["max_wait"] = llm._RELAY_OVERRIDES.get("rate_limit_max_wait_seconds")
+    monkeypatch.setattr(e.monthly, "_q2", q2)
+    out = e.monthly.run_monthly(e.etat, date(2027, 1, 2), step_file=sf)
+    assert out["ok"], out["steps"]
+    assert seen["step"] == "Q2" and seen["version"] == "2027-01" and seen["shown"] == "v1"
+    assert "Q1" in seen["done"] and seen["max_wait"] == 1200
+    assert llm._RELAY_OVERRIDES == {}
+
+
+def test_record_expiry(monthly_env, monkeypatch, tmp_path):
+    import json
+    e = monthly_env
+    alerts = []
+    monkeypatch.setattr(e.monthly, "_alert", lambda t, b: alerts.append((t, b)) or "https://issue/9")
+    e.monthly.publish("2027-01")   # tué après la publication : la version affichée doit revenir à v1
+    sf = tmp_path / "runs" / "monthly_step.json"
+    sf.parent.mkdir(parents=True)
+    sf.write_text(json.dumps({"version": "2027-01", "shown": "v1", "run_id": "r1", "step": "rapport",
+                              "step_started_at": "2027-01-02T10:00:00+00:00", "done": ["collecte", "Q1"]}))
+    step = e.monthly.record_expiry(e.etat, sf, "délai de 100 min dépassé", date(2027, 1, 2))
+    assert step == "rapport"
+    assert alerts and "expiration à l'étape rapport" in alerts[0][0]
+    assert "snapshot" in e.calls
+    assert (e.res / "CURRENT").read_text().strip() == "v1"
+    j = json.loads((e.etat / "journal" / "2027-01.json").read_text(encoding="utf-8"))
+    assert j["ok"] is False and j["issue"] == "https://issue/9"
+    x = [s for s in j["steps"] if "expiration" in s["status"]]
+    assert [s["step"] for s in x] == ["rapport"] and "délai de 100 min" in x[0]["detail"]
+    assert [s["step"] for s in j["steps"][:2]] == ["collecte", "Q1"]
+    assert (e.res / "updates" / "2027-01" / "journal.md").exists()
+
+
+def test_record_expiry_without_step_file(monthly_env, tmp_path):
+    e = monthly_env
+    step = e.monthly.record_expiry(e.etat, tmp_path / "absent.json", "signal TERM", date(2027, 1, 2))
+    assert step == "démarrage" and "alert" in e.calls
+
+
+# --- scripts/monthly.sh sous délai : faux python, git et gh (aucun réseau, aucun push réel)
+_FAKE_PY = r"""#!/usr/bin/env bash
+echo "python $*" >> "$CALLS"
+if [ "$3" = monthly ]; then
+  shift 3
+  while [ $# -gt 0 ]; do [ "$1" = --step-file ] && printf '{"version": "2027-01", "step": "Q1"}' > "$2"; shift; done
+  sleep "${FAKE_SLEEP:-0}"
+  exit "${FAKE_RC:-0}"
+fi
+if [ "$3" = monthly-expired ]; then
+  [ -n "${FAKE_EXPIRED_FAIL:-}" ] && exit 1
+  echo "journal partiel écrit"; echo "Q1"; exit 0
+fi
+exit 0
+"""
+_FAKE_GIT = r"""#!/usr/bin/env bash
+echo "git $*" >> "$CALLS"
+case "$*" in
+  "config user.email"|"config user.name") echo x ;;
+  ls-remote*) exit 2 ;;
+  *"status --porcelain"*) echo " M llm/2027-01-02.jsonl.gz" ;;
+  "remote get-url origin") echo "https://github.com/o/r.git" ;;
+esac
+exit 0
+"""
+_FAKE_GH = """#!/usr/bin/env bash
+echo "gh $*" >> "$CALLS"
+echo '{"html_url": "https://issue"}'
+"""
+
+
+@pytest.fixture
+def sh_env(tmp_path):
+    import os
+    import shutil
+    from eustrat.config import ROOT
+    p = tmp_path / "proj"
+    (p / "scripts").mkdir(parents=True)
+    shutil.copy(ROOT / "scripts" / "monthly.sh", p / "scripts")
+    (p / "config").mkdir()
+    shutil.copy(ROOT / "config" / "settings.yaml", p / "config")
+    (p / "results").mkdir()
+    (p / "results" / "CURRENT").write_text("v1\n")
+    (p / "data" / "etat").mkdir(parents=True)
+    b = tmp_path / "bin"
+    b.mkdir()
+    (p / ".venv" / "bin").mkdir(parents=True)
+    for f, s in ((p / ".venv" / "bin" / "python", _FAKE_PY), (b / "git", _FAKE_GIT), (b / "gh", _FAKE_GH)):
+        f.write_text(s)
+        f.chmod(0o755)
+    calls = tmp_path / "calls.log"
+    calls.write_text("")
+    env = {**os.environ, "PATH": f"{b}:{os.environ['PATH']}", "CALLS": str(calls)}
+    return SimpleNS(proj=p, calls=calls, env=env)
+
+
+def _sh(e, timeout=60, **env):
+    import subprocess
+    return subprocess.run(["bash", str(e.proj / "scripts" / "monthly.sh")], env={**e.env, **env},
+                          capture_output=True, text=True, timeout=timeout)
+
+
+def test_monthly_sh_timeout_from_settings(sh_env):
+    p = _sh(sh_env)
+    assert p.returncode == 0, p.stderr
+    assert "délai de l'étape Python : 100m" in p.stdout
+
+
+def test_monthly_sh_expiry(sh_env):
+    import time
+    t0 = time.monotonic()
+    p = _sh(sh_env, EUSTRAT_MONTHLY_TIMEOUT="1s", FAKE_SLEEP="30")
+    assert p.returncode == 5, (p.stdout, p.stderr)
+    assert time.monotonic() - t0 < 20
+    log = sh_env.calls.read_text().splitlines()
+    exp = [i for i, l in enumerate(log) if "monthly-expired" in l]
+    assert exp and "délai" in log[exp[0]] and "--step-file" in log[exp[0]]
+    push = [i for i, l in enumerate(log) if l.startswith("git -C data/etat push")]
+    assert push and push[0] > exp[0]
+    assert not any("HEAD:main" in l for l in log)          # rien n'est publié sur main
+    assert not any(l.startswith("git -C data/etat add") and " -A" not in l for l in log)
+    assert "expiration à l'étape Q1" in p.stderr + p.stdout
+
+
+def test_monthly_sh_expiry_fallback_alert(sh_env):
+    p = _sh(sh_env, EUSTRAT_MONTHLY_TIMEOUT="1s", FAKE_SLEEP="30", FAKE_EXPIRED_FAIL="1")
+    assert p.returncode == 5
+    gh = [l for l in sh_env.calls.read_text().splitlines() if l.startswith("gh ")]
+    assert gh and "expiration à l'étape Q1" in gh[0]
+
+
+def test_monthly_sh_signal(sh_env):
+    import signal
+    import subprocess
+    import time
+    sf = sh_env.proj / "data" / "runs" / "monthly_step.json"
+    pr = subprocess.Popen(["bash", str(sh_env.proj / "scripts" / "monthly.sh")], env={**sh_env.env, "FAKE_SLEEP": "30"},
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    for _ in range(100):
+        if sf.exists() and "Q1" in sf.read_text():
+            break
+        time.sleep(0.1)
+    pr.send_signal(signal.SIGTERM)
+    out, err = pr.communicate(timeout=20)
+    assert pr.returncode == 5, (out, err)
+    log = sh_env.calls.read_text()
+    assert "monthly-expired" in log and "signal TERM" in log and "git -C data/etat push" in log
+
+
+def test_monthly_sh_failure_code_unchanged(sh_env):
+    p = _sh(sh_env, FAKE_RC="1")
+    assert p.returncode == 1
+    assert "monthly-expired" not in sh_env.calls.read_text()

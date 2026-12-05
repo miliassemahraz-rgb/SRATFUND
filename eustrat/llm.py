@@ -8,14 +8,18 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import sqlite3
 import threading
+from contextlib import contextmanager
 from datetime import datetime, timezone
 
 import jsonschema
 
 from .config import CACHE, settings
+
+log = logging.getLogger("eustrat")
 
 
 class BudgetExceeded(RuntimeError):
@@ -114,6 +118,22 @@ def cache_key(**parts) -> str:
     return hashlib.sha256(json.dumps(parts, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
+# Réglages du relais imposés pour un traitement (mise à jour mensuelle : attente maximale réduite, H-31).
+_RELAY_OVERRIDES: dict = {}
+
+
+@contextmanager
+def relay_overrides(**kw):
+    """Les relais créés dans ce bloc prennent ces réglages (ex. rate_limit_max_wait_seconds) au lieu de settings.yaml."""
+    old = dict(_RELAY_OVERRIDES)
+    _RELAY_OVERRIDES.update(kw)
+    try:
+        yield
+    finally:
+        _RELAY_OVERRIDES.clear()
+        _RELAY_OVERRIDES.update(old)
+
+
 class LLM:
     """Client unique du pipeline. `client` est injectable (tests sans appel réseau)."""
 
@@ -135,10 +155,12 @@ class LLM:
                 from eustrat_relay import ClaudeCodeRelay
             except ImportError as e:
                 raise RuntimeError("Relais absent : uv pip install -e ./relay --python .venv/bin/python") from e
-            rc = settings()["llm"].get("relay", {})
+            rc = {**settings()["llm"].get("relay", {}), **_RELAY_OVERRIDES}
+            run = self.run
             self._relay = ClaudeCodeRelay(timeout_seconds=rc.get("timeout_seconds", 600),
                                           rate_limit_wait_seconds=rc.get("rate_limit_wait_seconds", 300),
-                                          rate_limit_max_wait_seconds=rc.get("rate_limit_max_wait_seconds", 18000))
+                                          rate_limit_max_wait_seconds=rc.get("rate_limit_max_wait_seconds", 18000),
+                                          on_wait=run.warn if hasattr(run, "warn") else log.warning)
         return self._relay
 
     def _relay_call(self, purpose, model, system, user, schema, effort) -> dict:
@@ -274,7 +296,7 @@ def json_batch(llm: "LLM", *, purpose: str, model: str, effort: str, prompt_vers
 def _relay_batch(llm, purpose, model, effort, schema, todo, results) -> dict:
     """Équivalent de la Batch API via Claude Code : requêtes en parallèle, chaque réponse mise en cache dès
     réception (une interruption ne perd que les requêtes en cours)."""
-    from eustrat_relay import Request
+    from eustrat_relay import RelayRateLimited, Request
 
     keys = {cid: key for cid, _, _, key in todo}
     conc = settings()["llm"].get("relay", {}).get("concurrency", 4)
@@ -294,4 +316,8 @@ def _relay_batch(llm, purpose, model, effort, schema, todo, results) -> dict:
 
     llm.relay.map([Request(cid, model, s, u, schema, effort) for cid, s, u, _ in todo], concurrency=conc,
                   on_result=done)
+    # limite d'usage au-delà de l'attente maximale : l'étape échoue (les réponses reçues sont déjà en cache)
+    limited = next((r for r in results.values() if isinstance(r, RelayRateLimited)), None)
+    if limited is not None:
+        raise limited
     return results
