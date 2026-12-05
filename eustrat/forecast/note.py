@@ -24,6 +24,7 @@ SEGS = {"pme": "PME", "grandes": "grandes entreprises et ETI (non PME)", "ue13":
         "nouveaux": "nouveaux entrants"}
 SEG_SRC = {"pme": "pme", "grandes": "non_pme", "ue13": "ue13", "nouveaux": "nouvel_entrant"}
 HZ = {"court": "2027-2028", "moyen": "2028-2034"}
+NEW = {"B+": "bplus", "C": "c"}          # candidats de H-33 (variable des appels programmés de l'an prochain)
 
 SYSTEM = """Tu rédiges, en français, une note de stratégie pour un cabinet de conseil qui aide des entreprises de
 toute l'UE à obtenir des aides et subventions européennes. Lecteur : associé du cabinet, pressé, non spécialiste
@@ -53,7 +54,8 @@ Paragraphes de 60 à 120 mots."""
 
 HIDDEN_USER = """
 
-IMPORTANT : les tendances ne sont pas affichées. Sur 2026, le modèle ne bat pas les prévisions naïves ; aucune
+IMPORTANT : les tendances ne sont pas affichées. Le modèle ne bat pas les prévisions naïves (sur 2026 ou en
+moyenne de ses prévisions hors pli) ; aucune
 tendance (hausse, baisse) ni aucun montant prévu n'est donné. N'annonce aucune hausse ni baisse : présente les
 priorités par aides actuelles, les appels déjà programmés et les enveloppes, et dis que la croissance n'a pas pu être
 prévue de façon fiable. Pour la partie « aides », décris les aides actuelles et la fiabilité, sans prévision.
@@ -189,6 +191,8 @@ def facts(version: str) -> tuple[Facts, dict]:
     BT = "results/forecast/backtest.json"
     ev = (bt.get("plis_evalues") or {}).get(bt["modele_retenu"],
                                              bt.get("choix_du_modele", {}).get("plis", bt.get("plis_reglage", [])))
+    if bt["modele_retenu"] == "C":      # H-33 : C n'apprend rien ; il a été choisi sur les plis communs
+        ev = bt.get("choix_du_modele", {}).get("plis", ev)
     F.txt("plis", "Années cibles prévues hors pli par le modèle retenu (appris sur les seules années antérieures)",
           ", ".join(str(o + 1) for o in ev), BT)
     F.txt("plis_reajustement", "Années cibles du réajustement final (avant la mesure 2026)",
@@ -198,6 +202,10 @@ def facts(version: str) -> tuple[Facts, dict]:
     lab = {"modele": "modèle retenu", "stabilite": "référence stabilité (croissance nulle)",
            "prolongement": "référence prolongement de la dernière croissance",
            "retour_moyenne": "référence retour vers la moyenne"}
+    for c, key in NEW.items():          # H-33 : B+ et C face aux références (sauf s'il s'agit du modèle retenu)
+        if c in m26["modeles"] and c != bt["modele_retenu"]:
+            who[key] = m26["modeles"][c]
+            lab[key] = f"candidat {c} (test exploratoire)"
     for k, m in who.items():
         F.add(f"fiab_{k}_spearman", f"Corrélation de rang de la croissance, 2026 : {lab[k]}",
               m["spearman_croissance"], fnum(m["spearman_croissance"], 2), BT)
@@ -205,6 +213,8 @@ def facts(version: str) -> tuple[Facts, dict]:
               m["precision_top20_hausse"], BT, 0)
         F.pct(f"fiab_{k}_tendance", f"Part des tendances exactes (quartiles), 2026 : {lab[k]}",
               m["tendance_exacte"], BT, 0)
+    F.txt("hyp_h33", "Hypothèse de la variable des appels programmés de l'année suivante", "H-33",
+          "docs/HYPOTHESES.md")
     F.n("fiab_n_base", "Priorités déjà financées en 2025 (base des mesures de croissance 2026)",
         who["modele"].get("n_base", 0), BT)
     if shown and "sous_haut_fourchette" in who["modele"]:
@@ -279,23 +289,43 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
                             feur(r.budget_central), feur(r.budget_haut)] for r in d.itertuples()],
                 "source": f"results/forecast/{version}/forecast.parquet", "petit": True}
 
+    how = ("Il a été choisi sur ses prévisions hors pli (cibles {F:plis}) ; il n'apprend aucun paramètre (ni "
+           "réglage ni réajustement) et prévoit avec la seule information de la fin de l'année précédente. Il a été "
+           "mesuré sur 2026 avec l'information de fin 2025," if ctx["bt"]["modele_retenu"] == "C" else
+           "Il a été choisi sur ses prévisions hors pli (cibles {F:plis}), chaque année prévue par un modèle appris "
+           "sur les seules années antérieures et avec la seule information de la fin de l'année précédente, puis "
+           "réajusté sur les cibles {F:plis_reajustement} et mesuré sur 2026 avec l'information de fin 2025,")
     fiab = _traced(
-        "Le modèle ({F:modele}) prévoit la croissance des aides d'une année sur l'autre. Il a été choisi sur ses "
-        "prévisions hors pli (cibles {F:plis}), chaque année prévue par un modèle appris sur les seules années "
-        "antérieures et avec la seule information de la fin de l'année précédente, puis réajusté sur les cibles "
-        "{F:plis_reajustement} et mesuré sur 2026 avec l'information de fin 2025, sur les {F:fiab_n_base} priorités déjà "
-        "financées en 2025. Il est comparé à trois prévisions naïves : stabilité, prolongement de la dernière "
+        "Le modèle ({F:modele}) prévoit la croissance des aides d'une année sur l'autre. " + how + " sur les "
+        "{F:fiab_n_base} priorités déjà financées en 2025. Il est comparé à trois prévisions naïves : stabilité, prolongement de la dernière "
         "croissance, retour vers la moyenne. Corrélation de rang de la croissance : {F:fiab_modele_spearman} pour "
         "le modèle, contre {F:fiab_stabilite_spearman}, {F:fiab_prolongement_spearman} et "
         "{F:fiab_retour_moyenne_spearman}. Part des vingt plus fortes hausses retrouvées : {F:fiab_modele_top20}, "
         "contre {F:fiab_stabilite_top20}, {F:fiab_prolongement_top20} et {F:fiab_retour_moyenne_top20}. Tendance "
         "exacte : {F:fiab_modele_tendance}, contre {F:fiab_stabilite_tendance}, {F:fiab_prolongement_tendance} et "
         "{F:fiab_retour_moyenne_tendance}.", F)
+    cands = [(c, key) for c, key in NEW.items() if f"fiab_{key}_spearman" in F.items]
+    if cands:
+        fiab += " " + _traced(" ".join(
+            f"Candidat {c} (appels programmés de l'année suivante, {{F:hyp_h33}}) : corrélation "
+            f"{{F:fiab_{key}_spearman}}, vingt plus fortes hausses {{F:fiab_{key}_top20}}, tendance exacte {{F:fiab_{key}_tendance}}."
+            for c, key in cands), F)
+    bt = ctx["bt"]
+    verdict = bt.get("regle_verdict") or {}
+    oof = verdict.get("hors_pli")
     if shown:
         fiab += " " + _traced(
-            "Le modèle bat les trois références sur les trois mesures : ses tendances et montants sont présentés. "
+            "Le modèle bat les trois références sur les trois mesures"
+            + (", sur 2026 et en moyenne de ses prévisions hors pli" if oof else "")
+            + " : ses tendances et montants sont présentés. "
             + ("Le montant réel reste sous le haut de fourchette pour {F:fiab_sous_haut}. "
                if "fiab_sous_haut" in F.items else "") + "Le moyen terme n'a pas pu être testé.", F)
+    elif verdict.get("ok_2026") and oof and not oof.get("ok"):
+        fiab += " " + _traced(
+            "Le modèle bat ces prévisions naïves sur 2026, mais pas en moyenne de ses prévisions hors pli (condition "
+            "ajoutée par {F:hyp_h33}) : aucune tendance ni aucun montant prévu n'est donné dans cette note. Les "
+            "priorités sont présentées par aides actuelles (douze derniers mois), avec les appels déjà programmés et les "
+            "enveloppes 2028-2034.", F)
     else:
         fiab += " " + _traced(
             "Le modèle ne bat pas ces prévisions naïves sur les trois mesures : aucune tendance ni aucun montant "
@@ -322,6 +352,8 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
             {"type": "puces", "items": text["resume"]},
             {"type": "h1", "texte": "Fiabilité"},
             {"type": "p", "texte": fiab},
+            *([{"type": "p", "texte": _traced(f"Mention obligatoire ({{F:hyp_h33}}) : {bt['mention_exploratoire']}.",
+                                              F)}] if bt.get("mention_exploratoire") else []),
             *horizons,
             {"type": "h1", "texte": "Où vont les priorités de l'UE"},
             *[{"type": "p", "texte": p} for p in text["priorites"]],
@@ -350,7 +382,11 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
                 "erreurs des prévisions hors pli.",
                 "Un score n'établit pas de lien de cause à effet. Les budgets annuels par priorité sont très "
                 "volatils. La proposition 2028-2034 est en négociation.",
-                "Hypothèses H-27 à H-32 : docs/HYPOTHESES.md."]},
+                "Variable testée ensuite (H-33) : les appels déjà programmés pour l'année suivante, rapportés aux "
+                "aides de l'année ; deux candidats de plus, B+ (la régression avec cette variable) et C (cette "
+                "variable seule, sans réglage). Tendances affichées seulement si le modèle retenu bat aussi les "
+                "trois prévisions naïves en moyenne de ses prévisions hors pli.",
+                "Hypothèses H-27 à H-33 : docs/HYPOTHESES.md."]},
             {"type": "saut"},
             {"type": "h1", "texte": "Annexe : faits cités"},
             {"type": "table", "titre": "Faits cités", "colonnes": ["Libellé", "Valeur", "Source"],

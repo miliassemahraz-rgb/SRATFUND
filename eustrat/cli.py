@@ -259,6 +259,9 @@ def cmd_forecast_backtest(args):
             for k, m in res["mesure_2026"][grp].items():
                 print(grp, k, {a: round(b, 3) for a, b in m.items()})
         print("modèle retenu :", res["modele_retenu"])
+        print("condition hors pli (H-33) :", ((res.get("regle_verdict") or {}).get("hors_pli") or {}).get("ok"))
+        if res.get("mention_exploratoire"):
+            print("mention :", res["mention_exploratoire"])
         print("tendances affichées :", res["tendances_affichees"])
 
 

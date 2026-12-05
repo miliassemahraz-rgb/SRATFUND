@@ -14,7 +14,7 @@ import pandas as pd
 
 from ..config import RESULTS
 from . import models as M
-from .models import FAMILIES, FEATURES, FEATURES_B_GROWTH, growth_ref, predict_budget
+from .models import FAMILIES, FEATURES, FEATURES_B_GROWTH, FEATURES_BPLUS, growth_ref, predict_budget
 from .programme import PROG_DIR
 from .signals import normalise, raw_sources, signals
 
@@ -178,7 +178,13 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
             raise RuntimeError(f"croissance passée {ref_year - 1}-{ref_year} indisponible : modèle B impossible")
         X["croissance_passee"] = pg.reindex(X.index).fillna(0.0) if pg is not None else 0.0
         b = X[FEATURES_B_GROWTH].astype(float) @ coef + float(bt["intercept_B"])
-        score = {"A": a, "B": b, "A+B": (a.rank(pct=True) + b.rank(pct=True)) / 2}[modele]
+        scores = {"A": a, "B": b, "A+B": (a.rank(pct=True) + b.rank(pct=True)) / 2,
+                  "C": raw["prog_suivante"].astype(float)}          # H-33 : C sans réglage
+        if modele == "B+":
+            X["prog_suivante"] = norm["prog_suivante"]
+            coef_p = pd.Series(bt["coefficients_B+"])[FEATURES_BPLUS]
+            scores["B+"] = X[FEATURES_BPLUS].astype(float) @ coef_p + float(bt["intercept_B+"])
+        score = scores[modele]
         band = bt["fourchettes_relatives"][modele]
         frames.append(assemble(raw, norm, score, ref, band, w, horizon, modele, teste,
                                bt["retrait_vers_mediane"][modele], shown=shown))
@@ -201,6 +207,8 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
             "unite_budget": "euros par an, budget pondéré des appels déclinés",
             "appels_programmes": programmed_coverage(),
             "tendances_affichees": shown, "regle_affichage": bt.get("regle_affichage"),
+            "regle_verdict": bt.get("regle_verdict"), "mention_exploratoire": bt.get("mention_exploratoire"),
+            "candidats_2026": m26["modeles"],
             "score_matrice": MATRIX_SCORE[shown],
             "backtest_2026": m26["modeles"][modele], "references_2026": m26["references"],
             "avertissement": "Un score n'établit pas de causalité ; fiabilité non vérifiée par des humains.",

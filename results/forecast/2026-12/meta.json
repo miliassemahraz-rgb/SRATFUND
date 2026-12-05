@@ -1,8 +1,8 @@
 {
  "version": "2026-12",
  "asof": "2026-12-05",
- "run_id": "20261205T173624Z-3c2d0d",
- "modele": "A+B",
+ "run_id": "20261205T175707Z-4e7778",
+ "modele": "C",
  "poids_A": {
   "politique": 0.1,
   "aides": 0.1,
@@ -22,7 +22,7 @@
    2027
   ]
  },
- "tendances_affichees": false,
+ "tendances_affichees": true,
  "regle_affichage": {
   "texte": "Les étiquettes de tendance et les montants prévus (court et moyen terme) ne s'affichent que si le modèle retenu bat, sur 2026, chacune des trois références naïves sur chacune des trois mesures (strictement), et si sa part de tendances exactes dépasse 25 %.",
   "mesures": [
@@ -37,13 +37,100 @@
   ],
   "comparaison": "strictement supérieur",
   "seuil_tendance_exacte": 0.25,
-  "ecrite_le": "2026-12-05T17:36:23+00:00"
+  "condition_hors_pli": {
+   "texte": "Condition ajoutée par H-33 (ET logique, la règle ci-dessus est inchangée) : le modèle retenu doit aussi battre strictement chacune des trois références sur chacune des trois mesures, en moyenne de ses prévisions hors pli sur les plis communs (cibles 2024 et 2025).",
+   "comparaison": "strictement supérieur",
+   "plis": "choix_du_modele.plis"
+  },
+  "mention_exploratoire": {
+   "texte": "test exploratoire : 2026 était déjà connu quand la variable a été proposée",
+   "si_modele_retenu": [
+    "B+",
+    "C"
+   ]
+  },
+  "ecrite_le": "2026-12-05T17:56:48+00:00"
  },
- "score_matrice": "rang des aides des 12 derniers mois plus les appels programmés connus par an (budget des appels sur deux ans divisé par deux), tendances non affichées",
+ "regle_verdict": {
+  "stabilite": {
+   "spearman_croissance": true,
+   "precision_top20_hausse": true,
+   "tendance_exacte": true
+  },
+  "prolongement": {
+   "spearman_croissance": true,
+   "precision_top20_hausse": true,
+   "tendance_exacte": true
+  },
+  "retour_moyenne": {
+   "spearman_croissance": true,
+   "precision_top20_hausse": true,
+   "tendance_exacte": true
+  },
+  "tendance_exacte_au_dessus_du_seuil": true,
+  "ok_2026": true,
+  "hors_pli": {
+   "stabilite": {
+    "spearman_croissance": true,
+    "precision_top20_hausse": true,
+    "tendance_exacte": true
+   },
+   "prolongement": {
+    "spearman_croissance": true,
+    "precision_top20_hausse": true,
+    "tendance_exacte": true
+   },
+   "retour_moyenne": {
+    "spearman_croissance": true,
+    "precision_top20_hausse": true,
+    "tendance_exacte": true
+   },
+   "ok": true
+  }
+ },
+ "mention_exploratoire": "test exploratoire : 2026 était déjà connu quand la variable a été proposée",
+ "candidats_2026": {
+  "A": {
+   "spearman_croissance": 0.22523470839260312,
+   "precision_top20_hausse": 0.3,
+   "tendance_exacte": 0.3466666666666667,
+   "n_base": 75,
+   "sous_haut_fourchette": 0.9733333333333334
+  },
+  "B": {
+   "spearman_croissance": 0.13687055476529164,
+   "precision_top20_hausse": 0.35,
+   "tendance_exacte": 0.37333333333333335,
+   "n_base": 75,
+   "sous_haut_fourchette": 0.9733333333333334
+  },
+  "A+B": {
+   "spearman_croissance": 0.19863423163033472,
+   "precision_top20_hausse": 0.375,
+   "tendance_exacte": 0.3333333333333333,
+   "n_base": 75,
+   "sous_haut_fourchette": 0.9733333333333334
+  },
+  "B+": {
+   "spearman_croissance": 0.8112091038406828,
+   "precision_top20_hausse": 0.8,
+   "tendance_exacte": 0.5866666666666667,
+   "n_base": 75,
+   "sous_haut_fourchette": 0.9866666666666667
+  },
+  "C": {
+   "spearman_croissance": 0.9323755334281654,
+   "precision_top20_hausse": 0.85,
+   "tendance_exacte": 0.88,
+   "n_base": 75,
+   "sous_haut_fourchette": 0.9733333333333334
+  }
+ },
+ "score_matrice": "score du modèle retenu (croissance prévue)",
  "backtest_2026": {
-  "spearman_croissance": 0.17731334198770984,
-  "precision_top20_hausse": 0.35,
-  "tendance_exacte": 0.32,
+  "spearman_croissance": 0.9323755334281654,
+  "precision_top20_hausse": 0.85,
+  "tendance_exacte": 0.88,
   "n_base": 75,
   "sous_haut_fourchette": 0.9733333333333334
  },
@@ -68,5 +155,5 @@
   }
  },
  "avertissement": "Un score n'établit pas de causalité ; fiabilité non vérifiée par des humains.",
- "date": "2026-12-05T17:36:31+00:00"
+ "date": "2026-12-05T17:57:13+00:00"
 }

@@ -42,6 +42,21 @@ REFS = {"stabilite": "Stabilité (croissance nulle)", "prolongement": "Prolongem
 HIDDEN_MSG = ("Tendances et montants prévus non affichés : sur 2026, le modèle ne bat pas les prévisions naïves "
               "(stabilité, prolongement, retour vers la moyenne) sur les trois mesures. Restent le classement par "
               "aides actuelles, les appels programmés, les enveloppes 2028-2034, les segments et la matrice.")
+HIDDEN_MSG_OOF = ("Tendances et montants prévus non affichés : sur 2026, le modèle bat les prévisions naïves "
+                  "(stabilité, prolongement, retour vers la moyenne) sur les trois mesures, mais pas en moyenne de ses "
+                  "prévisions hors pli (condition ajoutée par H-33). Restent le classement par aides actuelles, les "
+                  "appels programmés, les enveloppes 2028-2034, les segments et la matrice.")
+NEW_CANDIDATES = ("B+", "C")       # H-33 : variable des appels programmés de l'année suivante
+
+
+def oof_only_failure(meta: dict) -> bool:
+    """Vrai si la règle passe sur 2026 et que seule la condition hors pli (H-33) masque les tendances."""
+    v = (meta.get("backtest") or {}).get("regle_verdict") or meta.get("regle_verdict") or {}
+    return bool(v.get("ok_2026")) and not (v.get("hors_pli") or {}).get("ok", True)
+
+
+def exploratory(meta: dict) -> str | None:
+    return meta.get("mention_exploratoire") or (meta.get("backtest") or {}).get("mention_exploratoire")
 
 
 def trends_shown(meta: dict) -> bool:
@@ -64,6 +79,9 @@ def _years(origins) -> str:
 
 def folds_text(bt: dict, model: str) -> str:
     """Plis du modèle, lus dans le test sur le passé : prévisions hors pli, puis réajustement."""
+    if model == "C":                    # H-33 : C n'apprend rien, il n'est ni réglé ni réajusté
+        return (f"choisi sur ses prévisions hors pli sur les années cibles "
+                f"{_years((bt.get('choix_du_modele') or {}).get('plis'))}, sans aucun réglage ni réajustement")
     ev = (bt.get("plis_evalues") or {}).get(model)
     fit = _years(bt.get("plis_reglage"))
     if ev is None:
@@ -94,12 +112,16 @@ def reliability(meta: dict):
             f"{folds_text(bt, k)}) : modèle retenu {k}, sur la croissance des aides des "
             f"{m.get('n_base', 0)} priorités déjà financées en 2025. Le tableau compare le modèle à trois "
             "prévisions naïves ; il doit les battre toutes sur les trois mesures, avec plus de 25 % de tendances "
-            "exactes, pour que ses tendances soient affichées.")
+            "exactes" + (", et aussi en moyenne de ses prévisions hors pli (H-33)"
+                         if (bt.get("regle_affichage") or {}).get("condition_hors_pli") else "")
+            + ", pour que ses tendances soient affichées.")
     if "sous_haut_fourchette" in m and trends_shown(meta):
         body += f" Montant réel sous le haut de fourchette pour {pct(m['sous_haut_fourchette'])}."
     body += " Le moyen terme (2028-2034) n'a pas pu être testé. " + CAUSE
-    rows = [(f"Modèle {bt.get('modele_retenu')}", m)] + [(REFS.get(k, k), v)
-                                                         for k, v in (m26.get("references") or {}).items()]
+    rows = ([(f"Modèle {bt.get('modele_retenu')}", m)]
+            + [(f"Candidat {c} (test exploratoire)", (m26.get("modeles") or {})[c]) for c in NEW_CANDIDATES
+               if c != k and c in (m26.get("modeles") or {})]
+            + [(REFS.get(r, r), v) for r, v in (m26.get("references") or {}).items()])
     cell = lambda x: f"<td>{escape(x, quote=False)}</td>"
     table = ("<table><tr><th></th><th>Corrélation de rang (croissance)</th><th>Top 20 des hausses</th>"
              "<th>Tendance exacte</th></tr>" + "".join(
@@ -110,8 +132,10 @@ def reliability(meta: dict):
             f'<div class="b">{escape(body, quote=False)}</div>{table}</div>')
     st.markdown(" ".join(f"{lab} : {v.get('spearman_croissance', 0):.2f}, {pct(v.get('precision_top20_hausse', 0))}, "
                          f"{pct(v.get('tendance_exacte', 0))}." for lab, v in rows))
+    if exploratory(meta):
+        st.markdown(f"Mention obligatoire : {exploratory(meta)}.")
     if not trends_shown(meta):
-        st.markdown(HIDDEN_MSG)
+        st.markdown(HIDDEN_MSG_OOF if oof_only_failure(meta) else HIDDEN_MSG)
 
 
 def _signals_text(js: str) -> str:
@@ -192,7 +216,8 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
         st.dataframe(pd.DataFrame({"Rang": f.rang, "Priorité": prio(), "Aides des 12 derniers mois": cur.map(ui.eur)}
                                   ).head(30), hide_index=True, use_container_width=True)
         st.caption("Classement par aides des 12 derniers mois (appels qui déclinent la priorité). Aucune tendance ni "
-                   "aucun montant prévu : le modèle ne bat pas les prévisions naïves sur 2026.")
+                   "aucun montant prévu : le modèle ne bat pas les prévisions naïves "
+                   + ("en moyenne de ses prévisions hors pli." if oof_only_failure(meta) else "sur 2026."))
     for r in f.head(10).itertuples():
         with st.expander(f"{r.rang}. {r.priority_id} {names.get(r.priority_id, '')}"
                          + (f" : {r.tendance}" if shown else "")):

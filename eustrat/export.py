@@ -144,8 +144,13 @@ def _forecast(name: str) -> pd.DataFrame:
         bt = json.loads(p.read_text(encoding="utf-8"))
         folds = [(pl.get("cible", int(o) + 1), "validation hors pli", pl) for o, pl in bt.get("plis", {}).items()]
         folds.append((2026, "mesure", bt["mesure_2026"]))
+        ch = bt.get("choix_du_modele") or {}
+        if ch.get("moyennes"):        # moyennes hors pli des plis communs : choix du modèle et condition de H-33
+            folds.append((", ".join(str(o + 1) for o in ch.get("plis", [])), "moyenne hors pli (choix et condition)",
+                          {"modeles": ch["moyennes"], "references": ch.get("references") or {}}))
         rows = [{"Modèle ou référence": m, "Type": typ, "Cible": an, "Usage": usage, "Métrique": k, "Valeur": v,
-                 "Retenu": m == bt["modele_retenu"], "Tendances affichées": bool(bt.get("tendances_affichees"))}
+                 "Retenu": m == bt["modele_retenu"], "Tendances affichées": bool(bt.get("tendances_affichees")),
+                 "Mention": bt.get("mention_exploratoire") or ""}
                 for an, usage, pl in folds for typ, grp in (("modèle", "modeles"), ("référence", "references"))
                 for m, ms in pl.get(grp, {}).items() for k, v in ms.items()]
         return pd.DataFrame(rows)

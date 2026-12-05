@@ -230,3 +230,50 @@ def test_j6_done_when_forecast_validated(monkeypatch, tmp_path):
     assert j6() == "à valider"
     (tmp_path / "forecast" / "VALIDATED").write_text(_json.dumps({"validé_le": "2026-12-05"}))
     assert j6() == "fait"
+
+
+def _forecast_page_exploratory():
+    import pandas as pd
+    from eustrat.app import pages_forecast, ui
+    from eustrat.forecast.backtest import MENTION
+    ui.inject_css()
+    nan = float("nan")
+    fc = pd.DataFrame({"priority_id": ["P01", "P02"], "horizon": "2027-2028", "score": [.9, .2], "rang": [1, 2],
+                       "tendance": "non affichée", "budget_bas": nan, "budget_central": nan, "budget_haut": nan,
+                       "croissance": nan, "budget_actuel": [7e6, 1e6], "confiance": "non affichée", "modele": "C",
+                       "teste": True, "signaux_principaux": ["[]", "[]"]})
+    fa = fc[["priority_id", "horizon", "score"]]
+    m = lambda s, p, t: {"spearman_croissance": s, "precision_top20_hausse": p, "tendance_exacte": t, "n_base": 70}
+    meta = {"tendances_affichees": False, "mention_exploratoire": MENTION, "backtest": {
+        "modele_retenu": "C", "tendances_affichees": False, "mention_exploratoire": MENTION,
+        "plis_reglage": [2021, 2022, 2023, 2024], "regle_verdict": {"ok_2026": True, "hors_pli": {"ok": False}},
+        "regle_affichage": {"condition_hors_pli": {"texte": "hors pli"}},
+        "mesure_2026": {"modeles": {"A+B": m(.1, .2, .2), "B+": m(.15, .25, .3), "C": m(.3, .4, .4)},
+                        "references": {"stabilite": m(0, .25, .25), "prolongement": m(.1, .3, .3),
+                                       "retour_moyenne": m(-.1, .2, .2)}}}}
+    pages_forecast.view(fc, fa, fa, pd.DataFrame(), meta, {"priorities": []})
+
+
+def test_page_shows_exploratory_mention_and_new_candidates():
+    from eustrat.forecast.backtest import MENTION
+    at = AppTest.from_function(_forecast_page_exploratory).run(timeout=30)
+    assert not at.exception
+    text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
+    html = " ".join(str(h.proto) for h in at.get("html")) if at.get("html") else ""
+    blob = text + html
+    assert MENTION in blob
+    assert "Candidat B+" in blob and "Modèle C" in blob                 # B+ face aux références, C retenu
+    assert "mais pas en moyenne de ses prévisions hors pli" in blob      # raison exacte du masquage
+    assert "sur 2026, le modèle ne bat pas" not in blob and "ne bat pas les prévisions naïves sur 2026" not in blob
+    assert "n'établit pas de lien de cause à effet" in blob
+
+
+def test_folds_text_for_unfitted_candidate_c():
+    """C n'apprend rien : la page dit sur quelles années cibles il a été choisi (plis communs) et qu'il n'est ni
+    réglé ni réajusté ; les autres modèles gardent le texte de H-32."""
+    from eustrat.app.pages_forecast import folds_text
+    bt = {"plis_reglage": [2021, 2022, 2023, 2024], "choix_du_modele": {"plis": [2023, 2024]},
+          "plis_evalues": {"A+B": [2023, 2024], "C": [2021, 2022, 2023, 2024]}}
+    t = folds_text(bt, "C")
+    assert "2024 et 2025" in t and "réajusté" not in t and "aucun réglage" in t
+    assert folds_text(bt, "A+B").endswith("réajusté sur les années cibles 2022 à 2025")

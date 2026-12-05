@@ -223,3 +223,18 @@ def fit_b_growth(panel: pd.DataFrame):
     """Ridge sur la croissance (colonne y), avec la croissance passée en plus des signaux ; les lignes sans
     croissance passée sont exclues."""
     return fit_b(panel[panel["croissance_passee"].notna()], FEATURES_B_GROWTH)
+
+
+# --- H-33 : variable « appels programmés de l'an prochain » (prog_suivante), candidats B+ et C ---
+
+FEATURES_BPLUS = FEATURES_B_GROWTH + ["prog_suivante"]
+
+
+def fit_bplus_growth(panel: pd.DataFrame):
+    """B+ : le ridge de B avec prog_suivante en plus ; mêmes lignes (croissance passée connue)."""
+    return fit_b(panel[panel["croissance_passee"].notna()], FEATURES_BPLUS)
+
+
+def score_c(sig: pd.DataFrame) -> pd.Series:
+    """C : la croissance suit les appels déjà programmés. Aucun paramètre, rien n'est appris."""
+    return sig["prog_suivante"]

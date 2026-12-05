@@ -737,15 +737,20 @@ def test_fit_b_growth_uses_past_growth():
     assert model.coef_[-1] < -0.5                                       # retour vers la moyenne appris
 
 
-def _synthetic_backtest(monkeypatch, tmp_path, on_target=None, first_year=2021):
+def _synthetic_backtest(monkeypatch, tmp_path, on_target=None, first_year=2021, foresight=False):
+    """foresight : prog_suivante égale à la croissance réelle o → o+1 (C parfait, pour tester son choix)."""
     import json
     from eustrat.forecast import backtest as B
     from eustrat.forecast import models as M
     rng = np.random.default_rng(3)
     idx = [f"P{i:02d}" for i in range(40)]
-    sigs = {o: pd.DataFrame(rng.random((40, len(M.FEATURES))), index=idx, columns=M.FEATURES)
-            for o in range(2020, 2026)}
+    cols = M.FEATURES + ["prog_suivante"]
+    sigs = {o: pd.DataFrame(rng.random((40, len(cols))), index=idx, columns=cols) for o in range(2020, 2026)}
     ys = {n: pd.Series(rng.random(40) * 1e7 * (rng.random(40) > 0.1), index=idx) for n in range(first_year, 2027)}
+    if foresight:
+        for o in sigs:
+            if o in ys and o + 1 in ys:
+                sigs[o]["prog_suivante"] = np.log1p(ys[o + 1] / 1e6) - np.log1p(ys[o] / 1e6)
 
     def target(n):
         if on_target:
@@ -758,6 +763,7 @@ def _synthetic_backtest(monkeypatch, tmp_path, on_target=None, first_year=2021):
     monkeypatch.setattr(M, "target", target)
     monkeypatch.setattr(B, "OUT", tmp_path / "backtest.json")
     monkeypatch.setattr(B, "ARCHIVE", tmp_path / "backtest_2023.json")
+    monkeypatch.setattr(B, "ARCHIVE_H32", tmp_path / "backtest_h32.json")
     res = B.run_backtest(SimpleNamespace(id="t"))
     return res, json.loads((tmp_path / "backtest.json").read_text())
 
@@ -776,7 +782,7 @@ def test_rule_written_before_2026(monkeypatch, tmp_path):
     assert read and "mesure_2026" not in read[0]                       # la mesure n'existait pas encore
     assert read[0]["regle_affichage"] == disk["regle_affichage"]       # règle inchangée après lecture de 2026
     assert isinstance(disk["tendances_affichees"], bool)
-    assert set(disk["mesure_2026"]["modeles"]) == {"A", "B", "A+B"}
+    assert set(disk["mesure_2026"]["modeles"]) == {"A", "B", "A+B", "B+", "C"}
     assert set(disk["mesure_2026"]["references"]) == {"stabilite", "prolongement", "retour_moyenne"}
 
 
@@ -797,10 +803,10 @@ def test_fold_without_past_growth_skips_naive_baselines(monkeypatch, tmp_path):
     res, disk = _synthetic_backtest(monkeypatch, tmp_path)
     p21, p22 = disk["plis"]["2021"], disk["plis"]["2022"]
     p23 = disk["plis"]["2023"]
-    assert set(p21["references"]) == {"stabilite"} and set(p21["modeles"]) == set()   # aucun pli antérieur
-    assert set(p22["references"]) == {"stabilite", "prolongement", "retour_moyenne"}
-    assert set(p22["modeles"]) == {"A"}                                # B appris sur 2021 : pas de croissance passée
-    assert set(p23["modeles"]) == {"A", "B", "A+B"}
+    assert set(p21["references"]) == {"stabilite"} and set(p21["modeles"]) == {"C"}   # aucun pli antérieur ; C
+    assert set(p22["references"]) == {"stabilite", "prolongement", "retour_moyenne"}  # n'apprend rien
+    assert set(p22["modeles"]) == {"A", "C"}                           # B appris sur 2021 : pas de croissance passée
+    assert set(p23["modeles"]) == {"A", "B", "A+B", "B+", "C"}
     ch = disk["choix_du_modele"]
     assert ch["plis"] == [2023, 2024]                                  # plis évalués hors pli par tous les modèles
     key = lambda k: (ch["moyennes"][k]["spearman_croissance"], ch["moyennes"][k]["precision_top20_hausse"])
@@ -814,7 +820,7 @@ def test_old_backtest_archived(monkeypatch, tmp_path):
     assert json.loads((tmp_path / "backtest_2023.json").read_text()) == {"asof": "2023-12-31", "x": 1}
 
 
-def _run_forecast(monkeypatch, tmp_path, shown):
+def _run_forecast(monkeypatch, tmp_path, shown, modele="A+B", extra=None):
     import json
     from eustrat.forecast import models as M
     from eustrat.forecast import run as R
@@ -822,6 +828,7 @@ def _run_forecast(monkeypatch, tmp_path, shown):
     idx = ["P1", "P2", "P3", "P4", "P5"]
     rng = np.random.default_rng(4)
     raw = pd.DataFrame(rng.random((5, len(M.FEATURES))), columns=M.FEATURES).assign(priority_id=idx)
+    raw["prog_suivante"] = [0.5, -2.0, 1.5, -0.3, 0.9]
     raw["aide_budget"] = [0.0, 10e6, 20e6, 40e6, 5e6]
     raw["prog_budget"] = [8e6, 0.0, 0.0, 0.0, 30e6]
     raw["sources"] = [{"politique": "2026-11-01"}] * 5
@@ -830,10 +837,11 @@ def _run_forecast(monkeypatch, tmp_path, shown):
     w = {"politique": 0.25, "aides": 0.25, "programmation": 0.25, "contexte": 0.25}
     m = {"spearman_croissance": .1, "precision_top20_hausse": .3, "tendance_exacte": .3, "n_base": 5}
     (res / "forecast" / "backtest.json").write_text(json.dumps({
-        "poids_A": w, "alpha_B": 1, "modele_retenu": "A+B", "tendances_affichees": shown,
+        "poids_A": w, "alpha_B": 1, "modele_retenu": modele, "tendances_affichees": shown,
         "coefficients_B": {c: 0.1 for c in M.FEATURES_B_GROWTH}, "intercept_B": 0.0,
-        "fourchettes_relatives": {"A+B": [-0.5, 0.5]}, "retrait_vers_mediane": {"A+B": 0.5},
-        "regle_affichage": {"texte": "règle"}, "mesure_2026": {"modeles": {"A+B": m}, "references": {"stabilite": m}}}))
+        "fourchettes_relatives": {modele: [-0.5, 0.5]}, "retrait_vers_mediane": {modele: 0.5},
+        "regle_affichage": {"texte": "règle"}, "mesure_2026": {"modeles": {modele: m}, "references": {"stabilite": m}},
+        **(extra or {})}))
     monkeypatch.setattr(R, "RESULTS", res)
     monkeypatch.setattr(R, "raw_sources", lambda version: {})
     monkeypatch.setattr(R, "signals", lambda asof, kind, raw=None: raw_df.copy())
@@ -1027,7 +1035,11 @@ def test_backtest_out_of_fold_never_sees_evaluated_fold(monkeypatch, tmp_path):
             assert pl["appris_sur"]["A"] and all(x < int(o) for x in pl["appris_sur"]["A"])
     assert fits[:-1] == [[2022], [2022, 2023]] and fits[-1] == [2022, 2023, 2024]   # réajustement final
     assert tunes == [1, 2, 3, 4]
-    assert disk["plis_evalues"] == {"A": [2022, 2023, 2024], "B": [2023, 2024], "A+B": [2023, 2024]}
+    assert disk["plis_evalues"] == {"A": [2022, 2023, 2024], "B": [2023, 2024], "A+B": [2023, 2024],
+                                    "B+": [2023, 2024], "C": [2021, 2022, 2023, 2024]}
+    for o, pl in disk["plis"].items():
+        if "B+" in pl["modeles"]:
+            assert pl["appris_sur"]["B+"] and all(x < int(o) for x in pl["appris_sur"]["B+"])
 
 
 def test_call_2026_with_work_programme_adopted_after_origin_not_in_signals():
@@ -1124,3 +1136,230 @@ def test_note_folds_follow_out_of_fold_validation(monkeypatch, tmp_path):
     F, _ = N.facts("vX")
     assert F.items["plis"]["texte"] == "2023, 2024, 2025" and "hors pli" in F.items["plis"]["libelle"]
     assert F.items["plis_reajustement"]["texte"] == "2022, 2023, 2024, 2025"
+
+
+def test_edf_2026_work_programme_listed():
+    """Variable programmation : le programme de travail FED 2026 (adopté le 17/12/2025) est connu au 31/12/2025."""
+    import yaml
+    from eustrat.config import CONFIG_DIR
+    cfg = yaml.safe_load((CONFIG_DIR / "forecast_indicators.yaml").read_text(encoding="utf-8"))
+    wps = [w for w in cfg["programmes_de_travail"]["EDF"] if 2026 in w["annees"]]
+    assert len(wps) == 1 and wps[0]["adopte"] == "2025-12-17" and wps[0]["annees"] == [2026]
+    assert "2025-12-17" in wps[0]["source"] or "17/12/2025" in wps[0]["source"]
+
+
+def _raw_programmed():
+    """_raw() au 31/12/2023, plus des appels programmés : 2024 et 2025 (programme de travail adopté en 2023),
+    et un appel 2024 dont aucun programme de travail n'était adopté à l'origine (inconnu)."""
+    raw = _raw()
+    fut = pd.DataFrame({"topic_id": ["n1", "n2", "n3", "n4"], "priority_id": ["P1", "P1", "P2", "P1"],
+                        "score": [0.9] * 4, "category": ["décliné"] * 4,
+                        "opening_date": ["2024-03-01", "2025-03-01", "2024-06-01", "2024-05-01"],
+                        "budget_eur": [10e6, 50e6, 5e6, 70e6], "programme": ["HORIZON", "HORIZON", "HORIZON", "EDF"],
+                        "source": ["v1"] * 4})
+    raw["links"] = pd.concat([raw["links"], fut], ignore_index=True)
+    raw["config"] = {**raw["config"], "programmes_de_travail": {
+        "HORIZON": [{"nom": "HE 2024-2025", "adopte": "2023-06-01", "annees": [2024, 2025]}],
+        "EDF": [{"nom": "FED 2024", "adopte": "2024-03-15", "annees": [2024]}]}}
+    return raw
+
+
+def test_prog_suivante_next_year_only():
+    """prog_suivante à l'origine o : seuls les appels connus au 31/12/o qui ouvrent en o+1 (pas ceux de o+2, pas
+    ceux dont le programme de travail est adopté après l'origine), rapportés aux aides de o (log1p, M€)."""
+    from eustrat.forecast.signals import signals
+    s = signals("2023-12-31", raw=_raw_programmed()).set_index("priority_id")
+    assert s.aide_budget["P1"] > 0
+    assert s.prog_budget["P1"] == pytest.approx(60e6)                 # 2024 et 2025 dans prog_budget (24 mois)
+    assert s.prog_suivante["P1"] == pytest.approx(np.log1p(10) - np.log1p(s.aide_budget["P1"] / 1e6))
+    assert s.prog_suivante["P3"] == 0.0
+    for c in ("pol_n", "aide_budget", "prog_budget"):                 # colonnes existantes inchangées
+        pd.testing.assert_series_equal(s[c], signals("2023-12-31", raw=_raw()).set_index("priority_id")[c]
+                                       if c != "prog_budget" else s[c])
+
+
+def test_prog_suivante_zero_aid():
+    """Aides de o nulles : la variable reste définie (log1p(0) = 0), sans infini."""
+    from eustrat.forecast.signals import signals
+    s = signals("2023-12-31", raw=_raw_programmed()).set_index("priority_id")
+    assert s.aide_budget["P2"] == 0
+    assert s.prog_suivante["P2"] == pytest.approx(np.log1p(5))
+    assert np.isfinite(s.prog_suivante).all()
+
+
+def test_c_has_no_fitted_parameters(monkeypatch, tmp_path):
+    """C = prog_suivante telle quelle : aucun paramètre appris, sur aucun pli ; ses prévisions hors pli et 2026
+    sont exactement celles de la variable."""
+    from eustrat.forecast import backtest as B
+    from eustrat.forecast import models as M
+    res, disk = _synthetic_backtest(monkeypatch, tmp_path)
+    for o, pl in disk["plis"].items():
+        sig = B._sig(f"{o}-12-31")
+        g = M.growth(int(o))
+        g = g[g.index.isin(sig.index)]
+        assert pl["appris_sur"]["C"] == []
+        assert pl["modeles"]["C"] == M.growth_metrics(sig["prog_suivante"], g)
+    s26 = B._sig("2025-12-31")
+    g26 = M.growth(2025)
+    assert ({k: v for k, v in disk["mesure_2026"]["modeles"]["C"].items() if k != "sous_haut_fourchette"}
+            == M.growth_metrics(s26["prog_suivante"], g26[g26.index.isin(s26.index)]))
+    assert not [k for k in disk if k.startswith(("coefficients", "intercept", "alpha", "poids")) and "C" in k]
+    s = pd.DataFrame({"prog_suivante": [.3, -1.0], "pol_n": [1, 2]}, index=["X", "Y"])
+    pd.testing.assert_series_equal(M.score_c(s), s["prog_suivante"])
+
+
+def test_display_requires_out_of_fold_win():
+    """La condition hors pli s'ajoute (ET) à la règle de H-32 : le modèle retenu doit aussi battre strictement chaque
+    référence sur chaque mesure, en moyenne des plis communs."""
+    from eustrat.forecast.backtest import display_flag, display_rule, final_flag
+    rule = display_rule()
+    assert rule["texte"].startswith("Les étiquettes de tendance") and rule["seuil_tendance_exacte"] == 0.25
+    assert "hors pli" in rule["condition_hors_pli"]["texte"]
+    m = lambda s, p, t: {"spearman_croissance": s, "precision_top20_hausse": p, "tendance_exacte": t}
+    refs = {"stabilite": m(0, .25, .25), "prolongement": m(.1, .3, .28), "retour_moyenne": m(-.1, .2, .22)}
+    good, tie = m(.3, .4, .35), m(.3, .3, .35)
+    assert display_flag(rule, good, refs)[0] is True
+    ok, detail = final_flag(rule, good, refs, good, refs)
+    assert ok is True and detail["hors_pli"]["ok"] is True
+    ok, detail = final_flag(rule, good, refs, tie, refs)            # 2026 passe, hors pli à égalité : masqué
+    assert ok is False and detail["hors_pli"]["ok"] is False and detail["ok_2026"] is True
+    assert final_flag(rule, tie, refs, good, refs)[0] is False      # hors pli passe, 2026 non : masqué
+    assert final_flag(rule, good, refs, good, {"stabilite": refs["stabilite"]})[0] is False   # réf. absente
+
+
+def test_exploratory_mention_when_new_candidate_retained(monkeypatch, tmp_path):
+    """B+ ou C retenu : la mention « test exploratoire » est écrite dans backtest.json avant la lecture de 2026."""
+    import json
+    from eustrat.forecast.backtest import MENTION, exploratory_mention
+    assert "2026 était déjà connu" in MENTION
+    assert exploratory_mention("C") == exploratory_mention("B+") == MENTION
+    assert exploratory_mention("A+B") is None and exploratory_mention("A") is None
+    read = []
+
+    def spy(n):
+        if n == 2026 and (tmp_path / "backtest.json").exists():
+            read.append(json.loads((tmp_path / "backtest.json").read_text()))
+    res, disk = _synthetic_backtest(monkeypatch, tmp_path, spy, foresight=True)
+    assert disk["modele_retenu"] in ("B+", "C") and disk["mention_exploratoire"] == MENTION
+    assert read and read[0]["mention_exploratoire"] == MENTION and "mesure_2026" not in read[0]
+    assert disk["tendances_affichees"] is True and disk["regle_verdict"]["hors_pli"]["ok"] is True
+    sub = tmp_path / "x"
+    sub.mkdir()
+    res, disk = _synthetic_backtest(monkeypatch, sub)
+    assert disk["mention_exploratoire"] == exploratory_mention(disk["modele_retenu"])
+
+
+def test_h32_backtest_archived(monkeypatch, tmp_path):
+    """L'ancien backtest.json (H-32 : sans B+ ni C) est archivé en backtest_h32.json, une seule fois."""
+    import json
+    old = {"choix_du_modele": {"moyennes": {"A": {}, "B": {}, "A+B": {}}}, "modele_retenu": "A+B"}
+    (tmp_path / "backtest.json").write_text(json.dumps(old))
+    _synthetic_backtest(monkeypatch, tmp_path)
+    assert json.loads((tmp_path / "backtest_h32.json").read_text()) == old
+    _synthetic_backtest(monkeypatch, tmp_path)                       # relance : l'archive n'est pas écrasée
+    assert json.loads((tmp_path / "backtest_h32.json").read_text()) == old
+
+
+def test_forecast_runs_with_new_candidates(monkeypatch, tmp_path):
+    """run.py : C = prog_suivante telle quelle ; B+ = ridge avec prog_suivante ; mention exploratoire dans meta."""
+    from eustrat.forecast import models as M
+    from eustrat.forecast.backtest import MENTION
+    out, meta = _run_forecast(monkeypatch, tmp_path, shown=True, modele="C",
+                              extra={"mention_exploratoire": MENTION})
+    f = out["forecast"][out["forecast"].horizon == "2027-2028"].set_index("priority_id")
+    assert list(f.sort_values("rang").index) == ["P3", "P5", "P1", "P4", "P2"]     # ordre de prog_suivante
+    assert meta["modele"] == "C" and meta["mention_exploratoire"] == MENTION
+    coef = {c: 0.0 for c in M.FEATURES_BPLUS}
+    coef["prog_suivante"] = -1.0
+    out, meta = _run_forecast(monkeypatch, tmp_path / "b", shown=True, modele="B+",
+                              extra={"coefficients_B+": coef, "intercept_B+": 0.0, "mention_exploratoire": MENTION})
+    f = out["forecast"][out["forecast"].horizon == "2027-2028"].set_index("priority_id")
+    assert list(f.sort_values("rang").index) == ["P2", "P4", "P1", "P5", "P3"]     # coefficient négatif : inversé
+    out, meta = _run_forecast(monkeypatch, tmp_path / "a", shown=False)
+    assert meta["mention_exploratoire"] is None
+
+
+def test_note_shows_exploratory_mention_and_new_candidates(monkeypatch, tmp_path):
+    """Note : B+ et C face aux références, mention exploratoire quand B+ ou C est retenu, et raison exacte du
+    masquage quand 2026 passe mais pas la condition hors pli."""
+    import json
+    from eustrat.forecast import note as N
+    from eustrat.forecast.backtest import MENTION
+    res = _hidden_results(tmp_path)
+    p = res / "forecast" / "backtest.json"
+    bt = json.loads(p.read_text())
+    m = lambda s, p_, t: {"spearman_croissance": s, "precision_top20_hausse": p_, "tendance_exacte": t, "n_base": 70}
+    bt["modele_retenu"] = "C"
+    bt["mention_exploratoire"] = MENTION
+    bt["mesure_2026"]["modeles"] = {"A": m(.1, .2, .2), "B+": m(.2, .3, .3), "C": m(.3, .4, .4)}
+    bt["regle_verdict"] = {"ok_2026": True, "hors_pli": {"ok": False}}
+    p.write_text(json.dumps(bt))
+    monkeypatch.setattr(N, "RESULTS", res)
+    F, ctx = N.facts("vX")
+    assert {"fiab_bplus_spearman", "fiab_bplus_top20", "fiab_bplus_tendance", "fiab_modele_spearman"} <= set(F.items)
+    assert "fiab_c_spearman" not in F.items                         # C retenu : déjà la ligne « modèle »
+
+    class Fake:
+        def json(self, **k):
+            r = "Version {F:version}."
+            return {"resume": [r], "priorites": [r], "aides": [r],
+                    "recommandations": {s: {"court": r, "moyen": r} for s in N.SEGS}}
+    monkeypatch.setattr(N.subprocess, "run", lambda *a, **k: None)
+    monkeypatch.setattr(N, "to_pdf", lambda p: None)
+    N.build_note(SimpleNamespace(id="t", output=lambda *a, **k: None), "vX", llm=Fake())
+    blob = json.dumps(json.loads((res / "forecast" / "vX" / "note.json").read_text()), ensure_ascii=False)
+    assert MENTION in blob and "hors pli" in blob and "n'établit pas de lien de cause à effet" in blob
+    assert "H-33" in blob
+
+
+def test_export_fiabilite_shows_new_candidates_and_mention(tmp_path, monkeypatch):
+    """Export : B+ et C face aux références, moyennes hors pli des plis communs (condition H-33) et mention."""
+    import json
+    from eustrat import export
+    from eustrat.forecast.backtest import MENTION
+    res = _hidden_results(tmp_path)
+    p = res / "forecast" / "backtest.json"
+    bt = json.loads(p.read_text())
+    m = lambda s, p_, t: {"spearman_croissance": s, "precision_top20_hausse": p_, "tendance_exacte": t, "n_base": 70}
+    bt.update({"modele_retenu": "C", "mention_exploratoire": MENTION,
+               "choix_du_modele": {"plis": [2023, 2024], "moyennes": {"A": m(.1, .2, .2), "B+": m(.2, .3, .3),
+                                                                       "C": m(.3, .4, .4)},
+                                   "references": {"stabilite": m(0, .25, .25)}}})
+    bt["mesure_2026"]["modeles"].update({"B+": m(.2, .3, .3), "C": m(.3, .4, .4)})
+    p.write_text(json.dumps(bt))
+    monkeypatch.setattr(export, "RESULTS", res)
+    monkeypatch.setattr(export, "_version", lambda: "vX")
+    fiab = export._forecast("fiabilite")
+    assert {"B+", "C", "stabilite"} <= set(fiab["Modèle ou référence"])
+    oof = fiab[fiab.Usage == "moyenne hors pli (choix et condition)"]
+    assert set(oof["Modèle ou référence"]) == {"A", "B+", "C", "stabilite"} and set(oof.Cible) == {"2024, 2025"}
+    assert set(fiab["Mention"]) == {MENTION}
+
+
+def test_note_fiab_text_for_unfitted_candidate_c(monkeypatch, tmp_path):
+    """Note : C retenu, le texte de fiabilité dit qu'il a été choisi sur les plis communs, sans réglage ni
+    réajustement (il n'apprend rien)."""
+    import json
+    from eustrat.forecast import note as N
+    res = _hidden_results(tmp_path, shown=True)
+    p = res / "forecast" / "backtest.json"
+    bt = json.loads(p.read_text())
+    bt.update({"modele_retenu": "C", "choix_du_modele": {"plis": [2023, 2024]},
+               "plis_evalues": {"C": [2021, 2022, 2023, 2024]}})
+    bt["mesure_2026"]["modeles"]["C"] = bt["mesure_2026"]["modeles"]["A"]
+    p.write_text(json.dumps(bt))
+    monkeypatch.setattr(N, "RESULTS", res)
+    F, _ = N.facts("vX")
+    assert F.items["plis"]["texte"] == "2024, 2025"
+
+    class Fake:
+        def json(self, **k):
+            r = "Version {F:version}."
+            return {"resume": [r], "priorites": [r], "aides": [r],
+                    "recommandations": {s: {"court": r, "moyen": r} for s in N.SEGS}}
+    monkeypatch.setattr(N.subprocess, "run", lambda *a, **k: None)
+    monkeypatch.setattr(N, "to_pdf", lambda p: None)
+    N.build_note(SimpleNamespace(id="t", output=lambda *a, **k: None), "vX", llm=Fake())
+    spec = json.loads((res / "forecast" / "vX" / "note.json").read_text())
+    fiab = [b["texte"] for b in spec["blocs"] if b["type"] == "p" and "prévisions naïves" in b["texte"]][0]
+    assert "réajusté" not in fiab and "aucun paramètre" in fiab

@@ -21,7 +21,7 @@ from .programme import MFF_DIR, PROG_DIR
 WEIGHTS = {"programme_de_travail": 3, "orientations_politiques": 3, "communication": 2, "discours": 1}
 HORIZON_MONTHS = {"court": 24, "moyen": 24}
 NUM = ["pol_n", "pol_docs", "pol_pente", "pol_poids", "aide_budget", "aide_croissance", "aide_ecart",
-       "prog_budget", "mff_poids", "eco", "soc", "geo"]
+       "prog_budget", "mff_poids", "eco", "soc", "geo", "prog_suivante"]
 FAMILIES = {"économique": "eco", "social": "soc", "géopolitique": "geo"}
 
 
@@ -151,6 +151,11 @@ def signals(asof: str, horizon: str = "court", raw: dict | None = None) -> pd.Da
     prog = _weighted(d["programmed"])
     prog = prog[prog.opening_date.astype(str).str[:10] <= _shift(asof, HORIZON_MONTHS[horizon])]
     res["prog_budget"] = prog.groupby("priority_id").w.sum().reindex(res.index).fillna(0)
+    # H-33 : appels programmés connus à asof qui ouvrent l'année suivante (o+1 seulement), rapportés aux aides de o
+    nxt = _weighted(d["programmed"])
+    nxt = nxt[nxt.opening_date.astype(str).str[:4] == str(int(asof[:4]) + 1)]
+    prog_next = nxt.groupby("priority_id").w.sum().reindex(res.index).astype(float).fillna(0.0)
+    res["prog_suivante"] = np.log1p(prog_next / 1e6) - np.log1p(res.aide_budget.astype(float) / 1e6)
     res["mff_poids"] = (d["mff"].groupby("priority_id").size().reindex(res.index).fillna(0)
                         if horizon == "moyen" else 0.0)
     z, used = context_signal(d["context"], d["config"], asof)

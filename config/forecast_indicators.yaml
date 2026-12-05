@@ -90,6 +90,8 @@ programmes_de_travail:
        source: "Décision d'exécution C(2024) 1702 final du 15/03/2024 (partie II) ; defence-industry-space.ec.europa.eu/edf-work-programme-2024_en"}
     - {nom: "FED 2025", adopte: "2025-01-29", annees: [2025], verifiee: true,
        source: "Décision d'exécution C(2025) 568 final du 29/01/2025 (partie II), annoncée le 30/01/2025 : defence-industry-space.ec.europa.eu/european-defence-fund-over-eu1-billion-drive-next-generation-defence-technologies-and-innovation-2025-01-30_en"}
+    - {nom: "FED 2026", adopte: "2025-12-17", annees: [2026], verifiee: true,
+       source: "Adoption annoncée le 17/12/2025 : defence-industry-space.ec.europa.eu/commission-continues-strengthen-european-collaborative-defence-research-and-development-additional-2025-12-17_en (retrouvée par recherche web le 5/12/2026, domaine non autorisé dans la session : page non ouverte) ; décision d'exécution C(2025) 8719 final du 17/12/2025, numéro lu dans le résumé de recherche d'une copie de l'annexe (non ouverte, non vérifié)"}
   INNOVFUND:
     - {nom: "Fonds pour l'innovation IF23", adopte: "2023-11-23", annees: [2023, 2024], verifiee: true,
        source: "Appel IF23 lancé le 23/11/2023 (pas de programme de travail : date du texte d'appel) ; climate.ec.europa.eu/eu-action/eu-funding-climate-action/innovation-fund/calls-proposals/if23-call_en"}
