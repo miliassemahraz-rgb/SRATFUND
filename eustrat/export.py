@@ -59,7 +59,7 @@ SHEETS = [
     # J6 : prévisions (aucun nom d'entreprise, seulement des parts et des comptes par segment)
     ("Prévisions priorités", "prev:priorites", {
         "priority_id": "Priorité", "priority_name_fr": "Nom de la priorité", "horizon": "Horizon", "rang": "Rang",
-        "tendance": "Tendance", "confiance": "Confiance", "budget_actuel": "Aides des 12 derniers mois (€)",
+        "tendance": "Position", "confiance": "Confiance", "budget_actuel": "Aides des 12 derniers mois (€)",
         "budget_bas": "Aides par an, bas (€)",
         "budget_central": "Aides par an, central (€)", "budget_haut": "Aides par an, haut (€)", "modele": "Modèle",
         "teste": "Testé sur le passé", "groupe": "Groupe (financée ou non)",

@@ -13,8 +13,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from ..forecast.coverage import (BELOW_ALL_FOLDS, GROUP_NEW, NOT_PUBLISHED, PROG_NAMES, lost_fold_lines,
-                                 missing_programmes_line, trend_label)
+from ..forecast.coverage import (BELOW_ALL_FOLDS, GROUP_NEW, NOT_PUBLISHED, POSITION_LABELS, POSITION_NOTE,
+                                 PROG_NAMES, lost_fold_lines, missing_programmes_line, trend_label)
 from ..forecast.coverage import corr as fmt_corr
 from . import ui
 
@@ -27,24 +27,27 @@ NBSP = " "
 EMPH = {"light": ["#878E9C", "#2B4BB0"], "dark": ["#5F6675", "#7C96E6"]}
 # Deux nuances d'une teinte : aides actuelles (claire en mode clair), montant prévu ou connu (foncée).
 PAIR = {"light": ["#6F8BD6", "#2B4BB0"], "dark": ["#3E5FE1", "#8199DA"]}
-# Divergente : hausse (froid), stable (gris neutre), baisse, baisse sans appel publié (pas plus proche du fond).
+# Divergente : mieux placée (froid), dans la moyenne (gris neutre), moins bien placée, moins bien placée sans appel
+# publié (pas plus proche du fond).
 TRENDS = {"light": ["#2A5FC0", "#878E9C", "#B84420", "#EA9471"], "dark": ["#4A86F0", "#5F6675", "#E57B4E", "#A24E2D"]}
 TARGET = {"light": "#1F8A5B", "dark": "#3FA875"}        # couleur du quadrant « priorité d'action » (page Détail)
 
-TREND_CATS = ["Hausse", "Stable", "Baisse", "Baisse (appels de l'an prochain non publiés)"]
+_cap = lambda s: s[0].upper() + s[1:]
+# Catégories du graphe 4 (libellés de coverage.POSITION_LABELS) : « très bien placée » est comptée avec « mieux
+# placée » (même polarité, même couleur).
+TREND_CATS = [f"{_cap(POSITION_LABELS['hausse']).split(' ')[0]} ou {POSITION_LABELS['forte hausse']}",
+              _cap(POSITION_LABELS["stable"]), _cap(POSITION_LABELS["baisse"]), _cap(NOT_PUBLISHED)]
 AMOUNT_SERIES = ["Aides des 12 derniers mois", "Aides prévues par an"]
 MEASURES = {"spearman_croissance": "Corrélation de rang (croissance)", "precision_top20_hausse": "Top 20 des hausses",
             "tendance_exacte": "Tendance exacte"}
 NO_CALL = "aucun appel publié"
-TREND_NOTE = ("Tendance : position relative de la priorité parmi les priorités financées (quartile de la croissance "
-              "prévue), pas le sens du montant prévu ; une priorité « en hausse » peut avoir des aides prévues "
-              "inférieures à ses aides actuelles.")
+TREND_NOTE = POSITION_NOTE
 RANK_NOTE = "Rang : classement par croissance prévue, pas par taille des aides."
 TOP_SHOWN = "priorités financées les mieux classées (croissance prévue)"
 REF_SHORT = {"stabilite": "Stabilité", "prolongement": "Prolongement", "retour_moyenne": "Retour vers la moyenne"}
 SEGMENT_ORDER = ["pme", "non_pme", "nouvel_entrant", "habitue", "ue13", "ue15"]
 TITLES = {1: "Chiffres clés", 2: "Fiabilité : ce que l'on savait déjà de l'année suivante",
-          3: "Modèle retenu face aux prévisions naïves", 4: "Tendances par domaine", 5: "premières priorités financées",
+          3: "Modèle retenu face aux prévisions naïves", 4: "Positions par domaine", 5: "premières priorités financées",
           6: "Aides et appels connus par programme", 7: "Types d'entreprises à cibler"}
 LOCALE = {"number": {"decimal": ",", "thousands": " ", "grouping": [3], "currency": ["", f"{NBSP}€"],
                      "percent": f"{NBSP}%"}}
@@ -68,8 +71,9 @@ def _funded(fc: pd.DataFrame) -> pd.DataFrame:
 
 
 def _trend_cat(tendance, published) -> str | None:
-    """« forte hausse » (forecast/run.py) est comptée avec la hausse : même polarité, même couleur."""
-    return {"forte hausse": TREND_CATS[0], "hausse": TREND_CATS[0], "stable": TREND_CATS[1], "baisse": TREND_CATS[2],
+    """« forte hausse » (forecast/run.py, « très bien placée ») est comptée avec « mieux placée » : même couleur."""
+    return {POSITION_LABELS["forte hausse"]: TREND_CATS[0], POSITION_LABELS["hausse"]: TREND_CATS[0],
+            POSITION_LABELS["stable"]: TREND_CATS[1], POSITION_LABELS["baisse"]: TREND_CATS[2],
             NOT_PUBLISHED: TREND_CATS[3]}.get(trend_label(tendance, published))
 
 
@@ -301,8 +305,9 @@ def trends_chart(f: pd.DataFrame, mode: str):
     k = ui.TOKENS[mode]
     ch = alt.Chart(f).mark_bar(size=BAR, stroke=k["paper"], strokeWidth=2).encode(
         y=y, x=x, order=alt.Order("ordre:Q"),
-        color=alt.Color("categorie:N", scale=alt.Scale(domain=TREND_CATS, range=TRENDS[mode]), sort=TREND_CATS),
-        tooltip=[alt.Tooltip("domaine:N", title="Domaine"), alt.Tooltip("categorie:N", title="Tendance"),
+        color=alt.Color("categorie:N", scale=alt.Scale(domain=TREND_CATS, range=TRENDS[mode]), sort=TREND_CATS,
+                        legend=alt.Legend(columns=2)),                 # libellés longs : deux colonnes
+        tooltip=[alt.Tooltip("domaine:N", title="Domaine"), alt.Tooltip("categorie:N", title="Position"),
                  alt.Tooltip("n:Q", title="Priorités")])
     return _style(ch.properties(height=alt.Step(STEP), width="container"), mode)
 
@@ -383,10 +388,10 @@ def render(fc: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None):
     st.subheader(TITLES[1], anchor=False)
     k = key_counts(fc, shown)
     if shown:
-        tiles = [("Priorités financées en hausse", k["hausse"],
-                  f"Dont {k['forte_hausse']} en forte hausse" if k["forte_hausse"] else None),
-                 ("Priorités financées stables", k["stable"], None),
-                 ("Priorités financées en baisse", k["baisse"],
+        tiles = [("Priorités financées mieux placées", k["hausse"],
+                  f"Dont {k['forte_hausse']} très bien placées" if k["forte_hausse"] else None),
+                 ("Priorités financées dans la moyenne", k["stable"], None),
+                 ("Priorités financées moins bien placées", k["baisse"],
                   f"Dont {k['baisse_non_publiee']} sans appel de l'an prochain publié"),
                  ("Nouvelles priorités programmées", k["nouvelles"], None)]
     else:
@@ -447,7 +452,7 @@ def render(fc: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None):
     else:
         _chart(trends_chart(tf, mode))
         st.caption("Priorités déjà financées, par domaine de la taxonomie" + (
-            " et par tendance prévue. « Baisse (appels de l'an prochain non publiés) » : aucun appel de l'année "
+            f" et par position prévue. « {_cap(NOT_PUBLISHED)} » : aucun appel de l'année "
             f"suivante n'est encore publié pour cette priorité. {TREND_NOTE}" if shown else "."))
         tab = (tf.pivot(index="domaine", columns="categorie", values="n").reindex(
             columns=[c for c in TREND_CATS if c in set(tf.categorie)]).fillna(0).astype(int)

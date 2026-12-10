@@ -12,7 +12,15 @@ PROG_NAMES = {"HORIZON": "Horizon Europe", "DIGITAL": "Europe numérique", "LIFE
 MEDIUM_COPY = ("avec ce modèle, le classement 2028-2034 reprend celui de 2027-2028 ; la proposition de budget "
                "2028-2034 n'y entre pas")
 GROUP_NEW = "nouvelle priorité programmée"
-NOT_PUBLISHED = "baisse (appels de l'an prochain non publiés)"
+# Libellés affichés (page, tableau de bord, note, export) : la valeur stockée `tendance` est le quartile de la
+# croissance prévue parmi les priorités financées, une position relative, pas le sens du montant prévu.
+POSITION_LABELS = {"forte hausse": "très bien placée", "hausse": "mieux placée", "stable": "dans la moyenne",
+                   "baisse": "moins bien placée"}
+# Définition fixe de la position (tableau de bord, page Détail, note) : texte écrit ici, jamais par le modèle de langue.
+POSITION_NOTE = ("Position : place relative de la priorité parmi les priorités financées (quartile de la croissance "
+                 f"prévue), pas le sens du montant prévu ; une priorité « {POSITION_LABELS['hausse']} » peut avoir des "
+                 "aides prévues inférieures à ses aides actuelles.")
+NOT_PUBLISHED = POSITION_LABELS["baisse"] + " (appels de l'an prochain non publiés)"
 BELOW_ALL_FOLDS = ("La couverture actuelle est plus faible que dans tous les plis testés : les tendances ci-dessous "
                    "reposent sur une information plus mince que celle du test et sont à lire comme fragiles.")
 
@@ -34,10 +42,11 @@ def corr(x: float | None) -> str:
 
 
 def trend_label(tendance, published) -> str:
-    """Une « baisse » sans aucun appel publié pour l'année suivante est marquée comme telle."""
+    """Libellé de position d'une valeur stockée ; une « baisse » sans aucun appel publié pour l'année suivante est
+    marquée comme telle. Toute autre valeur (« non affichée », vide) passe telle quelle."""
     if tendance == "baisse" and published is not None and not bool(published):
         return NOT_PUBLISHED
-    return tendance
+    return POSITION_LABELS.get(tendance, tendance) if isinstance(tendance, str) else tendance
 
 
 def coverage_meta(prod: dict, bt: dict) -> dict:
@@ -90,8 +99,8 @@ def missing_programmes_line(cm: dict) -> list[str]:
     if not miss:
         return []
     return ["Programmes financés sur les douze derniers mois sans aucun appel publié pour l'année suivante : "
-            + ", ".join(miss) + ". Une priorité financée par ces programmes peut être classée en baisse faute "
-            "d'appels connus, sans qu'aucune baisse ne soit annoncée."]
+            + ", ".join(miss) + ". Une priorité financée par ces programmes peut être classée « "
+            + POSITION_LABELS["baisse"] + " » faute d'appels connus, sans qu'aucune réduction ne soit annoncée."]
 
 
 def coverage_lines(cm: dict) -> list[str]:

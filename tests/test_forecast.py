@@ -932,7 +932,8 @@ def test_note_no_trend_when_flag_false(monkeypatch, tmp_path):
     monkeypatch.setattr(N, "RESULTS", res)
     F, _ = N.facts("vX")
     assert not [k for k in F.items if not k.startswith("fiab_")            # fiab_*_tendance : mesure de fiabilité
-                and ("tendance" in k or "budget" in k or "prevues" in k or "_n_hausse" in k or "baisse" in k)]
+                and ("tendance" in k or "budget" in k or "prevues" in k or "_n_hausse" in k or "baisse" in k
+                     or "position" in k or "placee" in k or "moyenne" in k or "moins_bien" in k)]
     assert {"fiab_modele_spearman", "fiab_stabilite_spearman", "fiab_prolongement_top20",
             "fiab_retour_moyenne_tendance"} <= set(F.items)
     seen = {}
@@ -976,7 +977,7 @@ def test_note_shows_trends_when_flag_true(monkeypatch, tmp_path):
     res = _hidden_results(tmp_path, shown=True)
     monkeypatch.setattr(N, "RESULTS", res)
     F, _ = N.facts("vX")
-    assert {"court_top1_tendance", "court_top1_budget", "court_n_hausse", "fiab_sous_haut"} <= set(F.items)
+    assert {"court_top1_position", "court_top1_budget", "court_n_mieux_placees", "fiab_sous_haut"} <= set(F.items)
 
     class Fake:
         def json(self, **k):
@@ -987,7 +988,7 @@ def test_note_shows_trends_when_flag_true(monkeypatch, tmp_path):
     monkeypatch.setattr(N, "to_pdf", lambda p: None)
     N.build_note(SimpleNamespace(id="t", output=lambda *a, **k: None), "vX", llm=Fake())
     spec = json.loads((res / "forecast" / "vX" / "note.json").read_text())
-    assert any("Tendance" in b.get("colonnes", []) for b in spec["blocs"] if b["type"] == "table")
+    assert any("Position" in b.get("colonnes", []) for b in spec["blocs"] if b["type"] == "table")
     assert "bat les trois références" in json.dumps(spec, ensure_ascii=False)
 
 
@@ -1129,7 +1130,8 @@ def test_note_rejects_trend_words_when_flag_false():
     with pytest.raises(RuntimeError, match="augmenter"):
         note_commentary(F, Fake(), shown=False)
     assert len(seen) == 3 and not any("monter ou baisser" in u for u in seen)
-    assert note_commentary(F, Fake(), shown=True)["resume"] == ["Les aides de vX vont augmenter."]
+    with pytest.raises(RuntimeError, match="position"):     # tendances affichées : contrôle des positions
+        note_commentary(F, Fake(), shown=True)
     from eustrat.forecast.note import trend_words
     for w in ("hausse", "baisses", "augmentera", "diminution", "progressent", "recule", "croîtra", "montera"):
         assert trend_words(f"Les aides {w} ici."), w
@@ -1585,7 +1587,7 @@ def test_note_marks_unpublished_baisse_and_new_priorities(monkeypatch, tmp_path)
     t = [b for b in spec["blocs"] if b["type"] == "table" and b["titre"].startswith("Priorités les plus porteuses, 2027")][0]
     rows = {r[0].split(". ", 1)[1].split()[0]: r for r in t["lignes"]}
     assert rows["P1"][1] == NOT_PUBLISHED and "P7" not in rows
-    assert faits["court_n_baisse_non_publies"]["valeur"] == 1
+    assert faits["court_n_moins_bien_non_publies"]["valeur"] == 1
     new = [b for b in spec["blocs"] if b["type"] == "table" and b["titre"].startswith("Nouvelles priorités programmées")]
     assert new and new[0]["lignes"][0][0].startswith("P7") and "Tendance" not in new[0]["colonnes"]
     assert "<NA>" not in str(spec)
@@ -1640,7 +1642,7 @@ def test_export_coverage_warning_unpublished_baisse_and_medium_term(tmp_path, mo
     import eustrat.app.data as D
     monkeypatch.setattr(D, "RESULTS", res)
     df = export._forecast("priorites").set_index(["horizon", "priority_id"])
-    assert df.tendance[("2027-2028", "P1")] == NOT_PUBLISHED and df.tendance[("2027-2028", "P2")] == "hausse"
+    assert df.tendance[("2027-2028", "P1")] == NOT_PUBLISHED and df.tendance[("2027-2028", "P2")] == "mieux placée"
     assert df.groupe[("2027-2028", "P7")] == "nouvelle priorité programmée"
     assert not df.appels_annee_suivante_publies[("2027-2028", "P1")]
     cols = dict(next(c for n, src, c in export.SHEETS if src == "prev:priorites"))
@@ -1649,3 +1651,125 @@ def test_export_coverage_warning_unpublished_baisse_and_medium_term(tmp_path, mo
     assert "24 %" in w and "plus faible que dans tous les plis testés" in w and "LIFE" in w
     assert MEDIUM_COPY in w and "n'établit pas de lien de cause à effet" in w
     assert ("Prévisions avertissements", "prev:avertissements") in [(n, s) for n, s, c in export.SHEETS]
+
+
+# --- Libellés de position (spec 2026-12-06-j6-libelles-position) ------------------------------------------------
+
+def test_position_labels_map():
+    """Source unique : la valeur stockée (quartile de croissance prévue) s'affiche comme une position relative."""
+    from eustrat.forecast.coverage import NOT_PUBLISHED, POSITION_LABELS, trend_label
+    assert POSITION_LABELS == {"forte hausse": "très bien placée", "hausse": "mieux placée",
+                               "stable": "dans la moyenne", "baisse": "moins bien placée"}
+    assert NOT_PUBLISHED == "moins bien placée (appels de l'an prochain non publiés)"
+    assert trend_label("baisse", False) == NOT_PUBLISHED
+    assert trend_label("baisse", True) == trend_label("baisse", None) == "moins bien placée"
+    assert trend_label("forte hausse", True) == "très bien placée" and trend_label("hausse", False) == "mieux placée"
+    assert trend_label("stable", False) == "dans la moyenne"
+    assert trend_label("non affichée", None) == "non affichée"          # mode tendances masquées inchangé
+    assert trend_label(None, True) is None
+
+
+def test_export_position_column_and_labels(tmp_path, monkeypatch):
+    """Export : colonne « Position » et libellés de position ; mode masqué inchangé (colonne absente)."""
+    from eustrat import export
+    cols = dict(next(c for n, src, c in export.SHEETS if src == "prev:priorites"))
+    assert cols["tendance"] == "Position"
+    res = _c_results(tmp_path)
+    monkeypatch.setattr(export, "RESULTS", res)
+    monkeypatch.setattr(export, "_version", lambda: "vX")
+    import eustrat.app.data as D
+    monkeypatch.setattr(D, "RESULTS", res)
+    vals = set(export._forecast("priorites").tendance.dropna())
+    assert vals == {"mieux placée", "moins bien placée (appels de l'an prochain non publiés)"}
+
+
+def test_note_position_facts_table_and_prompt(monkeypatch, tmp_path):
+    """Note, tendances affichées : faits, tableau et consignes en libellés de position ; aucun libellé ni identifiant
+    de fait (hors mesures de fiabilité) ne parle de hausse ou de baisse."""
+    import re
+    from eustrat.forecast.coverage import NOT_PUBLISHED
+    spec, faits, seen = _build_note_c(monkeypatch, tmp_path)
+    assert {"court_top1_position", "court_n_tres_bien_placees", "court_n_mieux_placees", "court_n_dans_la_moyenne",
+            "court_n_moins_bien_placees", "court_n_moins_bien_non_publies", "court_moins_bien1"} <= set(faits)
+    assert faits["court_n_moins_bien_non_publies"]["valeur"] == 1
+    assert faits["court_top1_position"]["texte"] == "mieux placée"
+    bad = [k for k, v in faits.items() if not k.startswith("fiab_")
+           and re.search(r"hauss|baiss|tendance", f"{k} {v['libelle']} {v['texte']}", re.I)]
+    assert not bad, bad
+    t = [b for b in spec["blocs"] if b["type"] == "table" and b["titre"].startswith("Priorités les plus porteuses, 2027")][0]
+    assert t["colonnes"][1] == "Position" and "Tendance" not in t["colonnes"]
+    assert {r[1] for r in t["lignes"]} == {"mieux placée", NOT_PUBLISHED}
+    u = seen["user"]
+    assert "très bien placée" in u and "moins bien placée" in u and "pas le sens du montant" in u
+    assert "monter ou baisser" not in u
+    blob = json.dumps(spec, ensure_ascii=False).lower()
+    assert "classée en baisse" not in blob and "n'établit pas de lien de cause à effet" in blob
+
+
+def test_note_hidden_mode_prompt_has_no_position_wording(monkeypatch, tmp_path):
+    from eustrat.forecast import note as N
+    res = _hidden_results(tmp_path)
+    monkeypatch.setattr(N, "RESULTS", res)
+    F, _ = N.facts("vX")
+    seen = {}
+
+    class Fake:
+        def json(self, **k):
+            seen["user"] = k["user"]
+            r = "Version {F:version}."
+            return {"resume": [r], "priorites": [r], "aides": [r],
+                    "recommandations": {s: {"court": r, "moyen": r} for s in N.SEGS}}
+    N.note_commentary(F, Fake(), shown=False)
+    assert "placée" not in seen["user"] and "tendances ne sont pas affichées" in seen["user"]
+
+
+def test_note_rejects_position_told_as_hausse_or_baisse():
+    """Tendances affichées : une priorité dite « en hausse » (ou des aides qui augmentent) fait rejeter le texte ;
+    les noms de mesures « Top 20 des hausses », « vingt plus fortes hausses » restent permis."""
+    from eustrat.forecast.note import SEGS, note_commentary, position_words
+    from eustrat.report.facts import Facts
+    for t in ("La priorité P12 est en hausse.", "P3, en forte baisse.", "Les aides de P4 vont diminuer.",
+              "P5 augmentera.", "P6 recule."):
+        assert position_words(t), t
+    assert not position_words("Part des vingt plus fortes hausses retrouvées ; Top 20 des hausses ; tendance exacte.")
+    assert not position_words("P12 est mieux placée, P3 moins bien placée ; croissance prévue ; montant actuel.")
+    F = Facts()
+    F.txt("version", "Version", "vX", "x")
+    calls = []
+
+    def fake(text):
+        class Fake:
+            def json(self, **k):
+                calls.append(k["user"])
+                return {"resume": [text], "priorites": [], "aides": [],
+                        "recommandations": {s: {"court": "{F:version}", "moyen": "{F:version}"} for s in SEGS}}
+        return Fake()
+    with pytest.raises(RuntimeError, match="position"):
+        note_commentary(F, fake("La priorité {F:version} est en hausse."), shown=True)
+    assert len(calls) == 3 and "en hausse" in calls[-1]
+    assert note_commentary(F, fake("La priorité {F:version} est mieux placée."), shown=True)["resume"] == [
+        "La priorité vX est mieux placée."]
+
+
+def test_position_words_targets_amount_direction_only():
+    """I1 : seul un sens de montant attribué à une priorité ou aux aides est rejeté ; « augmenter leurs chances »,
+    « augmenter la part des PME » et les noms de mesures restent permis."""
+    from eustrat.forecast.note import position_words
+    for t in ("Les aides de P76 vont augmenter.", "Cette priorité est en hausse.", "Priorités en baisse.",
+              "Les financements devraient diminuer.", "Une hausse des aides est attendue.", "Recul des montants."):
+        assert position_words(t), t
+    for t in ("Les PME peuvent augmenter leurs chances.", "Il faut augmenter la part des PME dans les consortiums.",
+              "Part des plus fortes hausses réelles retrouvées.", "Top 20 des hausses.",
+              "Part des vingt plus fortes hausses retrouvées."):
+        assert not position_words(t), t
+
+
+def test_note_position_tables_carry_fixed_definition(monkeypatch, tmp_path):
+    """M2 : phrase fixe (hors modèle de langue) à côté des tableaux « Position », même texte que le tableau de bord."""
+    from eustrat.app.dashboard_forecast import TREND_NOTE
+    from eustrat.forecast.coverage import POSITION_NOTE
+    assert TREND_NOTE == POSITION_NOTE and "pas le sens du montant prévu" in POSITION_NOTE
+    spec, _, _ = _build_note_c(monkeypatch, tmp_path)
+    blocs = spec["blocs"]
+    i = next(k for k, b in enumerate(blocs) if b["type"] == "table" and "Position" in b.get("colonnes", []))
+    assert any(b["type"] == "p" and b["texte"] == POSITION_NOTE for b in blocs[i - 1:i + 4])

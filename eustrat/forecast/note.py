@@ -18,13 +18,17 @@ from ..config import RESULTS, settings
 from ..llm import LLM
 from ..report.facts import Facts, feur, fnum
 from ..report.write import HERE, REF, check, fill, to_pdf
-from .coverage import GROUP_NEW, NOT_PUBLISHED, PROG_NAMES, missing_programmes, trend_label
+from .coverage import (GROUP_NEW, NOT_PUBLISHED, POSITION_LABELS, POSITION_NOTE, PROG_NAMES, missing_programmes,
+                       trend_label)
 from .envelopes import remark
 
 SEGS = {"pme": "PME", "grandes": "grandes entreprises et ETI (non PME)", "ue13": "entreprises de l'UE-13",
         "nouveaux": "nouveaux entrants"}
 SEG_SRC = {"pme": "pme", "grandes": "non_pme", "ue13": "ue13", "nouveaux": "nouvel_entrant"}
 HZ = {"court": "2027-2028", "moyen": "2028-2034"}
+# Identifiants des faits de comptage par position (valeur stockée → identifiant lisible par le modèle de langue)
+POS_IDS = {"forte hausse": "tres_bien_placees", "hausse": "mieux_placees", "stable": "dans_la_moyenne",
+           "baisse": "moins_bien_placees"}
 NEW = {"B+": "bplus", "C": "c"}          # candidats de H-33 (variable des appels programmés de l'an prochain)
 
 SYSTEM = """Tu rédiges, en français, une note de stratégie pour un cabinet de conseil qui aide des entreprises de
@@ -39,7 +43,8 @@ Prudence : ce sont des prévisions. Un score n'établit pas de lien de cause à 
 vérifiée par des humains. Le moyen terme (2028-2034) n'a pas été testé : présente-le comme un scénario. Ne nomme
 aucune entreprise."""
 
-AIDES_SHOWN = "- aides : quelles aides devraient monter ou baisser et avec quelle fiabilité, 2 paragraphes ;"
+AIDES_SHOWN = ("- aides : quelles priorités sont les mieux et les moins bien placées, les aides prévues par an des "
+               "premières priorités et avec quelle fiabilité, 2 paragraphes ;")
 AIDES_HIDDEN = ("- aides : les aides actuelles, les appels déjà programmés et la fiabilité du test sur le passé, "
                 "sans aucune prévision, 2 paragraphes ;")
 USER = """FICHE DE FAITS (identifiant | libellé | valeur)
@@ -70,6 +75,37 @@ priorités par aides actuelles, les appels déjà programmés et les enveloppes,
 prévue de façon fiable. Pour la partie « aides », décris les aides actuelles et la fiabilité, sans prévision.
 N'emploie aucun mot de tendance (hausse, baisse, augmenter, diminuer, progresser, reculer, croître, monter, ni leurs
 formes) : un texte qui en contient est rejeté."""
+
+_P = POSITION_LABELS
+POSITION_USER = f"""
+
+Position des priorités : chaque priorité financée a une position relative parmi les priorités financées
+(« {_P['forte hausse']} », « {_P['hausse']} », « {_P['stable']} », « {_P['baisse']} ») : c'est le quartile de sa
+croissance prévue, pas le sens du montant ; une priorité « {_P['hausse']} » peut avoir des aides prévues
+inférieures à ses aides actuelles. Emploie ces libellés. Ne dis jamais qu'une priorité ou ses aides sont en hausse
+ou en baisse, ni qu'elles vont augmenter, diminuer ou reculer : n'emploie aucun de ces mots (« hausse », « baisse »,
+« augmenter », « diminuer », « reculer », ni leurs formes). Un texte qui en contient est rejeté."""
+
+# Tendances affichées : la position n'est pas un sens de montant. Refus des seules tournures qui attribuent un sens
+# de montant à une priorité ou aux aides : sujet (priorité, aides, financements, montants, budgets, crédits, Pnn,
+# fait {F:…}) suivi à quelques mots d'un verbe ou d'un « en hausse/baisse/recul » (« les aides de P76 vont augmenter »,
+# « priorités en baisse »), ou nom de tendance suivi de « des aides / des montants… » (« recul des montants »).
+# « augmenter leurs chances », « augmenter la part des PME » et les noms de mesures de fiabilité (« Top 20 des
+# hausses », « plus fortes hausses réelles ») restent permis.
+_SUBJ = r"(?:aides?|financements?|montants?|budgets?|crédits?|priorités?|P\d+|\{F:[^}]*\})"
+_PRED = (r"(?:augment\w*|diminu\w*|recul\w*|baiss(?:er|era|eront|e|ent|ait|aient|erait|eraient|é|ée|és|ées)|"
+         r"en\s+(?:(?:forte|légère|nette|net)\s+)?(?:hausse|baisse|recul))")
+POSITION_AS_TREND = re.compile(
+    rf"(?<!\w){_SUBJ}(?:[\s,]+(?:\{{F:[^}}]*\}}|[^\s.;:!?]+)){{0,4}}?[\s,]+{_PRED}\b"
+    r"(?!\s+(?:leurs?|la|le|les|sa|ses|son|l'|vos|votre|nos|notre)\b)"
+    rf"|\b(?:hausse|baisse|recul|augmentation|diminution)s?(?:\s+[^\s.;:!?,]+){{0,2}}?"
+    rf"\s+(?:des\s+|du\s+|de\s+la\s+|de\s+l'|de\s+|d')\s*{_SUBJ}(?!\w)", re.IGNORECASE)
+_MEASURE_NAMES = re.compile(r"\btop\s+20\s+des\s+hausses\b|\b(?:vingt|20)\s+plus\s+fortes\s+hausses\b", re.IGNORECASE)
+
+
+def position_words(text: str) -> list[str]:
+    return sorted({m.group(0).lower() for m in POSITION_AS_TREND.finditer(_MEASURE_NAMES.sub(" ", text))})
+
 
 # Mots de tendance refusés quand les tendances sont masquées (toutes formes ; « croissance » et « montant » restent
 # permis : la note dit que la croissance n'a pas pu être prévue et donne des montants actuels).
@@ -103,7 +139,7 @@ SCHEMA = {"type": "object", "properties": {
     "recommandations": {"type": "object", "properties": {k: _REC for k in SEGS}, "required": list(SEGS),
                         "additionalProperties": False}},
     "required": ["resume", "priorites", "aides", "recommandations"], "additionalProperties": False}
-PROMPT_VERSION = hashlib.sha256((SYSTEM + USER + AIDES_SHOWN + AIDES_HIDDEN + HIDDEN_USER + MEDIUM_USER
+PROMPT_VERSION = hashlib.sha256((SYSTEM + USER + AIDES_SHOWN + AIDES_HIDDEN + HIDDEN_USER + MEDIUM_USER + POSITION_USER
                                  + json.dumps(SCHEMA))
                                 .encode()).hexdigest()[:12]
 
@@ -116,7 +152,7 @@ def _texts(out: dict) -> list[str]:
 def note_commentary(F: Facts, llm, shown: bool = True, medium_copy: bool = False) -> dict:
     model = settings()["llm"]["models"]["taxonomy"]
     facts = "\n".join(f"{k} | {v['libelle']} | {v['texte']}" for k, v in F.items.items())
-    extra = ("" if shown else HIDDEN_USER) + (MEDIUM_USER if medium_copy else "")
+    extra = (POSITION_USER if shown else HIDDEN_USER) + (MEDIUM_USER if medium_copy else "")
     base = USER.format(facts=facts, aides=AIDES_SHOWN if shown else AIDES_HIDDEN) + extra
     user, ids = base, set(F.items)
     for attempt in range(3):
@@ -125,6 +161,9 @@ def note_commentary(F: Facts, llm, shown: bool = True, medium_copy: bool = False
         errs = [e for t in _texts(out) for e in check(t, ids)]
         if not shown:          # tendances masquées : aucun mot de tendance, contrôlé comme les chiffres en dur
             errs += [f"mot de tendance interdit : « {w} »" for t in _texts(out) for w in trend_words(t)]
+        else:                  # tendances affichées : une position n'est ni une hausse ni une baisse de montant
+            errs += [f"position présentée comme une hausse ou une baisse : « {w} »" for t in _texts(out)
+                     for w in position_words(t)]
         errs += [f"formulation sur le volume ou le total interdite : « {w} »" for t in _texts(out)
                  for w in volume_words(t)]
         if not errs:
@@ -135,7 +174,8 @@ def note_commentary(F: Facts, llm, shown: bool = True, medium_copy: bool = False
             return filled
         user = (base + "\n\nTa version précédente a été rejetée : "
                 + "; ".join(sorted(set(errs))[:20]) + ". Réécris sans aucun chiffre en dur, uniquement des {F:id}"
-                + ("" if shown else ", sans aucun mot de tendance")
+                + (", avec les libellés de position et sans « hausse », « baisse », « augmenter », « diminuer » ni "
+                   "« reculer »" if shown else ", sans aucun mot de tendance")
                 + ", et sans rien dire du volume ou du total des aides."
                 + f"\n(tentative {attempt + 2})")
     raise RuntimeError("note rejetée : " + "; ".join(sorted(set(errs))[:10]))
@@ -256,10 +296,11 @@ def facts(version: str) -> tuple[Facts, dict]:
             new, f = f[grp == GROUP_NEW], f[grp == "financée"]
             pub = f.appels_annee_suivante_publies if "appels_annee_suivante_publies" in f else pd.Series(
                 None, index=f.index)
-            for t in ("forte hausse", "hausse", "stable", "baisse"):
-                F.n(f"{h}_n_{t.replace(' ', '_')}", f"Priorités en {t} ({hz})", int((f.tendance == t).sum()),
-                    src + "/forecast.parquet")
-            F.n(f"{h}_n_baisse_non_publies", f"Priorités en baisse sans aucun appel de l'année suivante publié ({hz})",
+            for t, key in POS_IDS.items():
+                F.n(f"{h}_n_{key}", f"Priorités financées « {POSITION_LABELS[t]} » ({hz})",
+                    int((f.tendance == t).sum()), src + "/forecast.parquet")
+            F.n(f"{h}_n_moins_bien_non_publies", f"Priorités financées « {POSITION_LABELS['baisse']} » sans aucun "
+                f"appel de l'année suivante publié ({hz})",
                 int(((f.tendance == "baisse") & (pub == False)).sum()), src + "/forecast.parquet")  # noqa: E712
             F.n(f"{h}_n_nouvelles", f"Nouvelles priorités programmées : sans aide sur les douze derniers mois, avec "
                 f"des appels programmés ({hz})", len(new), src + "/forecast.parquet")
@@ -268,7 +309,8 @@ def facts(version: str) -> tuple[Facts, dict]:
             F.txt(f"{h}_top{i}", f"Priorité au rang {i}{rank_lab} ({hz})", f"{r.priority_id} {names[r.priority_id]}",
                   src + "/forecast.parquet")
             if shown:
-                F.txt(f"{h}_top{i}_tendance", f"Tendance de la priorité au rang {i} ({hz})",
+                F.txt(f"{h}_top{i}_position", f"Position de la priorité au rang {i} parmi les priorités financées "
+                      f"({hz})",
                       trend_label(r.tendance, getattr(r, "appels_annee_suivante_publies", None)),
                       src + "/forecast.parquet")
                 F.add(f"{h}_top{i}_budget", f"Aides prévues par an, priorité au rang {i} ({hz})", r.budget_central,
@@ -280,7 +322,8 @@ def facts(version: str) -> tuple[Facts, dict]:
         if shown:
             for i, r in enumerate(f[f.tendance == "baisse"].head(3).itertuples(), 1):
                 lab = trend_label(r.tendance, getattr(r, "appels_annee_suivante_publies", None))
-                F.txt(f"{h}_baisse{i}", f"Priorité en baisse n° {i} ({hz})", f"{r.priority_id} {names[r.priority_id]}"
+                F.txt(f"{h}_moins_bien{i}", f"Priorité « {POSITION_LABELS['baisse']} » n° {i} ({hz})",
+                      f"{r.priority_id} {names[r.priority_id]}"
                       + (" : appels de l'an prochain non publiés" if lab == NOT_PUBLISHED else ""),
                       src + "/forecast.parquet")
         for k, s in SEG_SRC.items():
@@ -358,8 +401,9 @@ def coverage_paragraph(F: Facts, cm: dict | None) -> str | None:
                   f"« retour vers la moyenne » ({{F:cov_pli_{c}_c}} contre {{F:cov_pli_{c}_rm}}).")
     if cm["production"].get("programmes_sans_appels_publies"):
         t += (" Programmes financés sur les douze derniers mois sans aucun appel publié pour l'année suivante : "
-              "{F:cov_non_publies}. Une priorité financée par ces programmes peut être classée en baisse faute "
-              "d'appels connus, sans qu'aucune baisse ne soit annoncée ; elle est marquée « " + NOT_PUBLISHED + " ».")
+              "{F:cov_non_publies}. Une priorité financée par ces programmes peut être classée « "
+              + POSITION_LABELS["baisse"] + " » faute d'appels connus, sans qu'aucune réduction ne soit annoncée ; "
+              "elle est marquée « " + NOT_PUBLISHED + " ».")
     t += " Couverture par programme : {F:cov_par_programme}."
     return _traced(t, F)
 
@@ -387,7 +431,7 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
                     "lignes": [[f"{r.rang}. {r.priority_id} {names[r.priority_id]}", feur(r.budget_actuel)]
                                for r in d.itertuples()],
                     "source": f"results/forecast/{version}/forecast.parquet", "petit": True}
-        return {"titre": titre, "colonnes": ["Priorité (rang)", "Tendance", "Confiance", "Aides par an, central",
+        return {"titre": titre, "colonnes": ["Priorité (rang)", "Position", "Confiance", "Aides par an, central",
                                              "Haut de fourchette"],
                 "lignes": [[f"{r.rang}. {r.priority_id} {names[r.priority_id]}",
                             trend_label(r.tendance, getattr(r, "appels_annee_suivante_publies", None)), r.confiance,
@@ -438,7 +482,8 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
             "mois), avec les appels déjà programmés et les enveloppes 2028-2034.", F)
     tables = ([{"type": "table", **top_table("2027-2028", "Priorités les plus porteuses, 2027-2028 (testé)")},
                {"type": "table", **top_table("2028-2034", "Priorités les plus porteuses, 2028-2034 (scénario non "
-                                                          "testé)")}] if shown else
+                                                          "testé)")},
+               {"type": "p", "texte": POSITION_NOTE}] if shown else
               [{"type": "table", **top_table("2027-2028", "Priorités par aides actuelles (douze derniers mois)")}])
     if shown and "groupe" in fc:
         nw = fc[(fc.horizon == "2027-2028") & (fc.groupe == GROUP_NEW)].sort_values("budget_central", ascending=False)

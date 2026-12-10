@@ -13,7 +13,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from ..forecast.coverage import GROUP_NEW, coverage_lines, trend_label
+from ..forecast.coverage import GROUP_NEW, NOT_PUBLISHED, coverage_lines, trend_label
 
 RANGE_NOTE = ("Le bas de fourchette est nul : une priorité sur dix a perdu tout financement d'une année à l'autre dans "
               "le passé.")
@@ -96,7 +96,7 @@ def folds_text(bt: dict, model: str) -> str:
 
 def intro(shown: bool) -> str:
     if shown:
-        return ("Quelles priorités de la Commission et quelles aides devraient monter, et quels types d'entreprises "
+        return ("Quelles priorités de la Commission sont les mieux placées pour l'an prochain, et quels types d'entreprises "
                 "viser en priorité. À lire comme une aide à la décision, pas comme une certitude.")
     return ("Quelles priorités de la Commission reçoivent aujourd'hui le plus d'aides, quels appels sont déjà "
             "programmés, et quels types d'entreprises viser en priorité. À lire comme une aide à la décision, pas "
@@ -217,12 +217,14 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
         pub = f.appels_annee_suivante_publies if "appels_annee_suivante_publies" in f else pd.Series(None, index=f.index)
         t = pd.DataFrame({
             "Rang": f.rang, "Priorité": prio(),
-            "Tendance": [trend_label(x, y) for x, y in zip(f.tendance, pub)], "Confiance": f.confiance,
+            "Position": [trend_label(x, y) for x, y in zip(f.tendance, pub)], "Confiance": f.confiance,
             "Aides prévues par an": f.budget_central.map(ui.eur), "Haut de fourchette": f.budget_haut.map(ui.eur)})
         st.dataframe(t.head(30), hide_index=True, use_container_width=True)
         st.caption("Priorités déjà financées (aides des 12 derniers mois), comme dans le test sur le passé. Montants : "
-                   f"aides par an des appels qui déclinent la priorité. {RANGE_NOTE} « Baisse (appels de l'an "
-                   "prochain non publiés) » : aucun appel de l'année suivante n'est encore publié pour cette priorité.")
+                   f"aides par an des appels qui déclinent la priorité. {RANGE_NOTE} Position : place relative parmi "
+                   "les priorités financées (quartile de la croissance prévue), pas le sens du montant prévu. "
+                   f"« {NOT_PUBLISHED[0].upper() + NOT_PUBLISHED[1:]} » : aucun appel de l'année suivante n'est "
+                   "encore publié pour cette priorité.")
         if not new.empty:
             st.subheader("Nouvelles priorités programmées", anchor=False)
             st.dataframe(pd.DataFrame({"Priorité": new.priority_id.map(lambda p: f"{p} {names.get(p, '')}"),

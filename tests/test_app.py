@@ -73,7 +73,7 @@ def test_forecast_page_renders():
     assert "n'établit pas de lien de cause à effet" in text
     assert "Stabilité" in text and "Retour vers la moyenne" in text        # modèle face aux références
     cols = [list(d.value.columns) for d in at.dataframe if "Priorité" in d.value.columns][0]
-    assert "Tendance" in cols and "Aides prévues par an" in cols
+    assert "Position" in cols and "Aides prévues par an" in cols
 
 
 def _forecast_page_hidden():
@@ -110,7 +110,7 @@ def test_page_hides_trend_columns_when_flag_false():
     assert not at.exception
     tables = [d.value for d in at.dataframe if "Priorité" in d.value.columns and "Rang" in d.value.columns]
     cols = list(tables[0].columns)
-    assert not {"Tendance", "Confiance", "Aides prévues par an", "Haut de fourchette"} & set(cols)
+    assert not {"Tendance", "Position", "Confiance", "Aides prévues par an", "Haut de fourchette"} & set(cols)
     assert "Aides des 12 derniers mois" in cols
     text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
     assert "ne bat pas les prévisions naïves" in text
@@ -217,7 +217,8 @@ def test_page_copy_follows_backtest_folds_and_flag():
     assert "réglé sur 2022 à 2025" not in text and "sous le haut de fourchette" not in text
     assert "hors pli sur les années cibles 2024 et 2025" in text
     assert "réajusté sur les années cibles 2022 à 2025" in text
-    assert "monter" not in pages_forecast.intro(False) and "monter" in pages_forecast.intro(True)
+    assert "monter" not in pages_forecast.intro(False) and "devraient monter" not in pages_forecast.intro(True)
+    assert "les mieux placées pour l'an prochain" in pages_forecast.intro(True)
 
 
 def test_j6_done_when_forecast_validated(monkeypatch, tmp_path):
@@ -341,12 +342,12 @@ def test_page_coverage_warning_unpublished_baisse_and_new_priorities():
     assert "plus faible que dans tous les plis testés" in box and "retour vers la moyenne" in box and "LIFE" in box
     text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
     assert "sous le haut de fourchette" not in text + html
-    main = [d.value for d in at.dataframe if "Tendance" in d.value.columns][0]
-    assert NOT_PUBLISHED in main.Tendance.tolist() and not main["Priorité"].str.startswith("P03").any()
+    main = [d.value for d in at.dataframe if "Position" in d.value.columns][0]
+    assert NOT_PUBLISHED in main.Position.tolist() and not main["Priorité"].str.startswith("P03").any()
     assert "Nouvelles priorités programmées" in " ".join(h.value for h in at.subheader)
     assert any(e.label.endswith(NOT_PUBLISHED) for e in at.expander)
     new = [d.value for d in at.dataframe if "Appels programmés par an" in d.value.columns][0]
-    assert new["Priorité"].tolist() == ["P03 Priorité 3"] and "Tendance" not in new.columns
+    assert new["Priorité"].tolist() == ["P03 Priorité 3"] and "Position" not in new.columns
 
 
 def test_page_medium_term_says_it_copies_short_term():
@@ -467,3 +468,30 @@ def test_forecast_tabs_dashboard_reliability_shows_lost_fold_and_missing_program
     assert "Au pli de la cible 2025 (couverture 38 %), C n'a pas battu" in text
     assert "sans aucun appel publié pour l'année suivante : LIFE" in text
     assert callable(lost_fold_lines) and callable(missing_programmes_line)
+
+
+# --- Libellés de position (spec 2026-12-06-j6-libelles-position) ------------------------------------------------
+
+def _no_position_trend(text: str) -> list[str]:
+    """Mots hausse/baisse restants, hors noms de mesures permis (« Top 20 des hausses »)."""
+    import re
+    t = text.lower().replace("top 20 des hausses", "")
+    return re.findall(r"\b(?:hauss|baiss)\w*", t)
+
+
+def test_forecast_tabs_position_labels_dashboard_and_detail():
+    from eustrat.forecast.coverage import NOT_PUBLISHED
+    at = AppTest.from_function(_forecast_tabs).run(timeout=30)
+    assert not at.exception
+    tiles = [x.label for x in at.tabs[0].metric]
+    assert tiles[:3] == ["Priorités financées mieux placées", "Priorités financées dans la moyenne",
+                         "Priorités financées moins bien placées"]
+    assert not _no_position_trend(_dash_text(at))
+    det = at.tabs[1]
+    main = [d.value for d in det.dataframe if "Position" in d.value.columns][0]
+    assert main.Position.tolist() == ["mieux placée", NOT_PUBLISHED] and "Tendance" not in main.columns
+    assert any(e.label.endswith(": mieux placée") for e in det.expander)
+    det_text = " ".join([m.value for m in det.markdown] + [c.value for c in det.caption]
+                        + [h.value for h in det.subheader] + [e.label for e in det.expander])
+    assert "« Moins bien placée (appels de l'an prochain non publiés) »" in det_text
+    assert not _no_position_trend(det_text)
