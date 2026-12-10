@@ -271,3 +271,24 @@ def test_pair_dark_is_well_separated_on_dark_paper():
         for c in (a, b):
             assert (_lum(c) + .05) / (_lum(bg) + .05) >= 3
     assert all(.48 <= _oklab(c)[0] <= .70 for c in (a, b))
+
+
+# --- Libellés de position (spec 2026-12-06-j6-libelles-position) ------------------------------------------------
+
+def test_position_labels_in_dashboard_legend_title_and_note():
+    """Légende du graphe 4, titre et note : position relative, plus « hausse » ni « baisse » ; couleurs inchangées."""
+    from eustrat.forecast.coverage import NOT_PUBLISHED
+    assert db.TREND_CATS == ["Mieux ou très bien placée", "Dans la moyenne", "Moins bien placée",
+                             NOT_PUBLISHED[0].upper() + NOT_PUBLISHED[1:]]
+    assert db.TITLES[4] == "Positions par domaine"
+    assert "« mieux placée »" in db.TREND_NOTE and "hausse" not in db.TREND_NOTE.lower()
+    s = _spec(db.trends_chart(db.trends_by_domain(_fc_strong(), {}, True), "light"))
+    assert "hausse" not in s.lower() and "baisse" not in s.lower() and '"title": "Position"' in s
+    assert db.TRENDS["light"] == ["#2A5FC0", "#878E9C", "#B84420", "#EA9471"]
+
+
+def test_position_legend_wraps_on_two_columns():
+    """Le libellé « Moins bien placée (appels de l'an prochain non publiés) » est long : légende sur deux colonnes,
+    sinon la dernière entrée est coupée à droite (capture du 10/12/2026)."""
+    d = db.trends_chart(db.trends_by_domain(_fc(), {}, True), "light").to_dict()
+    assert d["encoding"]["color"]["legend"]["columns"] == 2

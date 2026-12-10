@@ -160,37 +160,37 @@
   "texte": "7,11 Md€",
   "source": "results/forecast/2026-12/signals.parquet"
  },
- "court_n_forte_hausse": {
-  "id": "court_n_forte_hausse",
-  "libelle": "Priorités en forte hausse (2027-2028)",
+ "court_n_tres_bien_placees": {
+  "id": "court_n_tres_bien_placees",
+  "libelle": "Priorités financées « très bien placée » (2027-2028)",
   "valeur": 0,
   "texte": "0",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "court_n_hausse": {
-  "id": "court_n_hausse",
-  "libelle": "Priorités en hausse (2027-2028)",
+ "court_n_mieux_placees": {
+  "id": "court_n_mieux_placees",
+  "libelle": "Priorités financées « mieux placée » (2027-2028)",
   "valeur": 36,
   "texte": "36",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "court_n_stable": {
-  "id": "court_n_stable",
-  "libelle": "Priorités en stable (2027-2028)",
+ "court_n_dans_la_moyenne": {
+  "id": "court_n_dans_la_moyenne",
+  "libelle": "Priorités financées « dans la moyenne » (2027-2028)",
   "valeur": 18,
   "texte": "18",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "court_n_baisse": {
-  "id": "court_n_baisse",
-  "libelle": "Priorités en baisse (2027-2028)",
+ "court_n_moins_bien_placees": {
+  "id": "court_n_moins_bien_placees",
+  "libelle": "Priorités financées « moins bien placée » (2027-2028)",
   "valeur": 18,
   "texte": "18",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "court_n_baisse_non_publies": {
-  "id": "court_n_baisse_non_publies",
-  "libelle": "Priorités en baisse sans aucun appel de l'année suivante publié (2027-2028)",
+ "court_n_moins_bien_non_publies": {
+  "id": "court_n_moins_bien_non_publies",
+  "libelle": "Priorités financées « moins bien placée » sans aucun appel de l'année suivante publié (2027-2028)",
   "valeur": 12,
   "texte": "12",
   "source": "results/forecast/2026-12/forecast.parquet"
@@ -209,11 +209,11 @@
   "texte": "P76 Mobilité équitable de la main-d'œuvre et portabilité des compétences",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "court_top1_tendance": {
-  "id": "court_top1_tendance",
-  "libelle": "Tendance de la priorité au rang 1 (2027-2028)",
-  "valeur": "hausse",
-  "texte": "hausse",
+ "court_top1_position": {
+  "id": "court_top1_position",
+  "libelle": "Position de la priorité au rang 1 parmi les priorités financées (2027-2028)",
+  "valeur": "mieux placée",
+  "texte": "mieux placée",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
  "court_top1_budget": {
@@ -230,11 +230,11 @@
   "texte": "P66 Compétences de base et éducation de qualité (Union des compétences)",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "court_top2_tendance": {
-  "id": "court_top2_tendance",
-  "libelle": "Tendance de la priorité au rang 2 (2027-2028)",
-  "valeur": "hausse",
-  "texte": "hausse",
+ "court_top2_position": {
+  "id": "court_top2_position",
+  "libelle": "Position de la priorité au rang 2 parmi les priorités financées (2027-2028)",
+  "valeur": "mieux placée",
+  "texte": "mieux placée",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
  "court_top2_budget": {
@@ -251,11 +251,11 @@
   "texte": "P78 Union de l'égalité : lutte contre les discriminations et le racisme",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "court_top3_tendance": {
-  "id": "court_top3_tendance",
-  "libelle": "Tendance de la priorité au rang 3 (2027-2028)",
-  "valeur": "hausse",
-  "texte": "hausse",
+ "court_top3_position": {
+  "id": "court_top3_position",
+  "libelle": "Position de la priorité au rang 3 parmi les priorités financées (2027-2028)",
+  "valeur": "mieux placée",
+  "texte": "mieux placée",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
  "court_top3_budget": {
@@ -272,11 +272,11 @@
   "texte": "P83 Participation citoyenne et société civile",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "court_top4_tendance": {
-  "id": "court_top4_tendance",
-  "libelle": "Tendance de la priorité au rang 4 (2027-2028)",
-  "valeur": "hausse",
-  "texte": "hausse",
+ "court_top4_position": {
+  "id": "court_top4_position",
+  "libelle": "Position de la priorité au rang 4 parmi les priorités financées (2027-2028)",
+  "valeur": "mieux placée",
+  "texte": "mieux placée",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
  "court_top4_budget": {
@@ -293,11 +293,11 @@
   "texte": "P82 Résilience démocratique, désinformation et liberté des médias",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "court_top5_tendance": {
-  "id": "court_top5_tendance",
-  "libelle": "Tendance de la priorité au rang 5 (2027-2028)",
-  "valeur": "hausse",
-  "texte": "hausse",
+ "court_top5_position": {
+  "id": "court_top5_position",
+  "libelle": "Position de la priorité au rang 5 parmi les priorités financées (2027-2028)",
+  "valeur": "mieux placée",
+  "texte": "mieux placée",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
  "court_top5_budget": {
@@ -307,23 +307,23 @@
   "texte": "13,6 M€ (fourchette 0 € à 91,1 M€)",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "court_baisse1": {
-  "id": "court_baisse1",
-  "libelle": "Priorité en baisse n° 1 (2027-2028)",
+ "court_moins_bien1": {
+  "id": "court_moins_bien1",
+  "libelle": "Priorité « moins bien placée » n° 1 (2027-2028)",
   "valeur": "P48 Biotechnologie et biofabrication",
   "texte": "P48 Biotechnologie et biofabrication",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "court_baisse2": {
-  "id": "court_baisse2",
-  "libelle": "Priorité en baisse n° 2 (2027-2028)",
+ "court_moins_bien2": {
+  "id": "court_moins_bien2",
+  "libelle": "Priorité « moins bien placée » n° 2 (2027-2028)",
   "valeur": "P99 Migration légale et attraction des talents de pays tiers : appels de l'an prochain non publiés",
   "texte": "P99 Migration légale et attraction des talents de pays tiers : appels de l'an prochain non publiés",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "court_baisse3": {
-  "id": "court_baisse3",
-  "libelle": "Priorité en baisse n° 3 (2027-2028)",
+ "court_moins_bien3": {
+  "id": "court_moins_bien3",
+  "libelle": "Priorité « moins bien placée » n° 3 (2027-2028)",
   "valeur": "P74 Lutte contre la pauvreté et la pauvreté des enfants : appels de l'an prochain non publiés",
   "texte": "P74 Lutte contre la pauvreté et la pauvreté des enfants : appels de l'an prochain non publiés",
   "source": "results/forecast/2026-12/forecast.parquet"
@@ -531,37 +531,37 @@
   "texte": "7,11 Md€",
   "source": "results/forecast/2026-12/signals.parquet"
  },
- "moyen_n_forte_hausse": {
-  "id": "moyen_n_forte_hausse",
-  "libelle": "Priorités en forte hausse (2028-2034)",
+ "moyen_n_tres_bien_placees": {
+  "id": "moyen_n_tres_bien_placees",
+  "libelle": "Priorités financées « très bien placée » (2028-2034)",
   "valeur": 0,
   "texte": "0",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "moyen_n_hausse": {
-  "id": "moyen_n_hausse",
-  "libelle": "Priorités en hausse (2028-2034)",
+ "moyen_n_mieux_placees": {
+  "id": "moyen_n_mieux_placees",
+  "libelle": "Priorités financées « mieux placée » (2028-2034)",
   "valeur": 36,
   "texte": "36",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "moyen_n_stable": {
-  "id": "moyen_n_stable",
-  "libelle": "Priorités en stable (2028-2034)",
+ "moyen_n_dans_la_moyenne": {
+  "id": "moyen_n_dans_la_moyenne",
+  "libelle": "Priorités financées « dans la moyenne » (2028-2034)",
   "valeur": 18,
   "texte": "18",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "moyen_n_baisse": {
-  "id": "moyen_n_baisse",
-  "libelle": "Priorités en baisse (2028-2034)",
+ "moyen_n_moins_bien_placees": {
+  "id": "moyen_n_moins_bien_placees",
+  "libelle": "Priorités financées « moins bien placée » (2028-2034)",
   "valeur": 18,
   "texte": "18",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "moyen_n_baisse_non_publies": {
-  "id": "moyen_n_baisse_non_publies",
-  "libelle": "Priorités en baisse sans aucun appel de l'année suivante publié (2028-2034)",
+ "moyen_n_moins_bien_non_publies": {
+  "id": "moyen_n_moins_bien_non_publies",
+  "libelle": "Priorités financées « moins bien placée » sans aucun appel de l'année suivante publié (2028-2034)",
   "valeur": 12,
   "texte": "12",
   "source": "results/forecast/2026-12/forecast.parquet"
@@ -580,11 +580,11 @@
   "texte": "P76 Mobilité équitable de la main-d'œuvre et portabilité des compétences",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "moyen_top1_tendance": {
-  "id": "moyen_top1_tendance",
-  "libelle": "Tendance de la priorité au rang 1 (2028-2034)",
-  "valeur": "hausse",
-  "texte": "hausse",
+ "moyen_top1_position": {
+  "id": "moyen_top1_position",
+  "libelle": "Position de la priorité au rang 1 parmi les priorités financées (2028-2034)",
+  "valeur": "mieux placée",
+  "texte": "mieux placée",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
  "moyen_top1_budget": {
@@ -601,11 +601,11 @@
   "texte": "P66 Compétences de base et éducation de qualité (Union des compétences)",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "moyen_top2_tendance": {
-  "id": "moyen_top2_tendance",
-  "libelle": "Tendance de la priorité au rang 2 (2028-2034)",
-  "valeur": "hausse",
-  "texte": "hausse",
+ "moyen_top2_position": {
+  "id": "moyen_top2_position",
+  "libelle": "Position de la priorité au rang 2 parmi les priorités financées (2028-2034)",
+  "valeur": "mieux placée",
+  "texte": "mieux placée",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
  "moyen_top2_budget": {
@@ -622,11 +622,11 @@
   "texte": "P78 Union de l'égalité : lutte contre les discriminations et le racisme",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "moyen_top3_tendance": {
-  "id": "moyen_top3_tendance",
-  "libelle": "Tendance de la priorité au rang 3 (2028-2034)",
-  "valeur": "hausse",
-  "texte": "hausse",
+ "moyen_top3_position": {
+  "id": "moyen_top3_position",
+  "libelle": "Position de la priorité au rang 3 parmi les priorités financées (2028-2034)",
+  "valeur": "mieux placée",
+  "texte": "mieux placée",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
  "moyen_top3_budget": {
@@ -643,11 +643,11 @@
   "texte": "P83 Participation citoyenne et société civile",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "moyen_top4_tendance": {
-  "id": "moyen_top4_tendance",
-  "libelle": "Tendance de la priorité au rang 4 (2028-2034)",
-  "valeur": "hausse",
-  "texte": "hausse",
+ "moyen_top4_position": {
+  "id": "moyen_top4_position",
+  "libelle": "Position de la priorité au rang 4 parmi les priorités financées (2028-2034)",
+  "valeur": "mieux placée",
+  "texte": "mieux placée",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
  "moyen_top4_budget": {
@@ -664,11 +664,11 @@
   "texte": "P82 Résilience démocratique, désinformation et liberté des médias",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "moyen_top5_tendance": {
-  "id": "moyen_top5_tendance",
-  "libelle": "Tendance de la priorité au rang 5 (2028-2034)",
-  "valeur": "hausse",
-  "texte": "hausse",
+ "moyen_top5_position": {
+  "id": "moyen_top5_position",
+  "libelle": "Position de la priorité au rang 5 parmi les priorités financées (2028-2034)",
+  "valeur": "mieux placée",
+  "texte": "mieux placée",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
  "moyen_top5_budget": {
@@ -678,23 +678,23 @@
   "texte": "13,6 M€ (fourchette 0 € à 91,1 M€)",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "moyen_baisse1": {
-  "id": "moyen_baisse1",
-  "libelle": "Priorité en baisse n° 1 (2028-2034)",
+ "moyen_moins_bien1": {
+  "id": "moyen_moins_bien1",
+  "libelle": "Priorité « moins bien placée » n° 1 (2028-2034)",
   "valeur": "P48 Biotechnologie et biofabrication",
   "texte": "P48 Biotechnologie et biofabrication",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "moyen_baisse2": {
-  "id": "moyen_baisse2",
-  "libelle": "Priorité en baisse n° 2 (2028-2034)",
+ "moyen_moins_bien2": {
+  "id": "moyen_moins_bien2",
+  "libelle": "Priorité « moins bien placée » n° 2 (2028-2034)",
   "valeur": "P99 Migration légale et attraction des talents de pays tiers : appels de l'an prochain non publiés",
   "texte": "P99 Migration légale et attraction des talents de pays tiers : appels de l'an prochain non publiés",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
- "moyen_baisse3": {
-  "id": "moyen_baisse3",
-  "libelle": "Priorité en baisse n° 3 (2028-2034)",
+ "moyen_moins_bien3": {
+  "id": "moyen_moins_bien3",
+  "libelle": "Priorité « moins bien placée » n° 3 (2028-2034)",
   "valeur": "P74 Lutte contre la pauvreté et la pauvreté des enfants : appels de l'an prochain non publiés",
   "texte": "P74 Lutte contre la pauvreté et la pauvreté des enfants : appels de l'an prochain non publiés",
   "source": "results/forecast/2026-12/forecast.parquet"
