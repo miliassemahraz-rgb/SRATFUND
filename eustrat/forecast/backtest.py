@@ -269,6 +269,8 @@ def _write_rule_first(run) -> dict:
 
 
 def run_backtest(run) -> dict:
+    """Test sur le passé. `adoption_R.adopte` : le verdict de la règle d'adoption ; `adoption_R.applique` : R a
+    effectivement remplacé C (adopte ET modèle retenu par H-33 = C). `modele_retenu` fait foi."""
     inputs = check_inputs()
     if OUT.exists():
         try:
@@ -300,7 +302,8 @@ def run_backtest(run) -> dict:
         preds[f["o"]] = _preds(f, _fit(prior, dom) if prior else None)
         entry["modeles"] = {k: growth_metrics(p, f["g"]) for k, p in preds[f["o"]].items()}
         for k in preds[f["o"]]:
-            entry["appris_sur"][k] = [] if k in ("C", *J7_CANDIDATES) else [g["o"] for g in prior if k == "A" or g["pg"] is not None]
+            entry["appris_sur"][k] = ([] if k in ("C", *J7_CANDIDATES)
+                                      else [g["o"] for g in prior if k == "A" or g["pg"] is not None])
         plis[str(f["o"])] = entry
     every = [*names, *J7_CANDIDATES]
     evaluated = {k: [o for o in TUNE_ORIGINS if k in preds.get(o, {})] for k in every}
@@ -369,10 +372,12 @@ def run_backtest(run) -> dict:
     flag_R, det_R = final_flag(rule, m26["R"], r26, means_all["R"], ref_common)
     adopted, verdict = adoption_verdict(res["regle_adoption_R"], plis, m26, flag_R)
     modele = retained
-    if adopted and retained == "C":                        # R remplace C seulement s'il bat C ; sinon C et son verdict
+    applied = bool(adopted and retained == "C")            # R remplace C seulement s'il bat C ; sinon C et son verdict
+    if applied:
         modele, detail, ok = "R", det_R, flag_R
     res.update({"modele_retenu": modele, "mention_exploratoire": exploratory_mention(modele),
-                "adoption_R": {**verdict, "adopte": adopted},"mesure_2026": {"modeles": m26, "references": r26, "couverture_annee_suivante": _fold_coverage(f)},
+                "adoption_R": {**verdict, "adopte": adopted, "applique": applied},
+                "mesure_2026": {"modeles": m26, "references": r26, "couverture_annee_suivante": _fold_coverage(f)},
                 "regle_verdict": detail,
                 "tendances_affichees": ok, "n_priorites": int(len(final["sig"])),
                 "priorites_financees_2025": int(len(f["g"])),

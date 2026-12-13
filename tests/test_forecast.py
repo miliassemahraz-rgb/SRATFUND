@@ -1916,6 +1916,34 @@ def test_backtest_r_pli_2021_sans_rm(monkeypatch, tmp_path):
     assert set(disk["adoption_R"]["par_pli"]) == {"2021", "2022", "2023", "2024"}
 
 
+def _force_adoption(monkeypatch):
+    """Verdict d'adoption forcé à vrai ; final_flag rend un verdict distinct pour le modèle retenu puis pour R."""
+    from eustrat.forecast import backtest as B
+    calls = iter([(False, {"qui": "C"}), (True, {"qui": "R"})])
+    monkeypatch.setattr(B, "final_flag", lambda *a, **k: next(calls))
+    monkeypatch.setattr(B, "adoption_verdict", lambda *a, **k: (True, {"ok": True}))
+
+
+def test_backtest_r_adopte_bascule_modele_retenu(monkeypatch, tmp_path):
+    from eustrat.forecast.backtest import MENTION
+    from eustrat.forecast import backtest as B
+    _force_adoption(monkeypatch)
+    monkeypatch.setattr(B, "CANDIDATES", ["C", "A", "B", "A+B", "B+"])      # égalité parfaite : C d'abord
+    res, disk = _synthetic_backtest(monkeypatch, tmp_path, foresight=True)
+    assert disk["modele_retenu_H33"] == "C" and disk["adoption_R"]["adopte"] is True
+    assert disk["adoption_R"]["applique"] is True and disk["modele_retenu"] == "R"
+    assert disk["regle_verdict"] == {"qui": "R"} and disk["tendances_affichees"] is True
+    assert disk["mention_exploratoire"] == MENTION
+
+
+def test_backtest_r_adopte_mais_retenu_pas_c(monkeypatch, tmp_path):
+    _force_adoption(monkeypatch)
+    res, disk = _synthetic_backtest(monkeypatch, tmp_path)
+    assert disk["modele_retenu_H33"] != "C" and disk["adoption_R"]["adopte"] is True
+    assert disk["adoption_R"]["applique"] is False
+    assert disk["modele_retenu"] == disk["modele_retenu_H33"] and disk["regle_verdict"] == {"qui": "C"}
+
+
 def test_score_r_extremes():
     """κ = 1 partout : R = C (prog_suivante) ; κ = 0 sans appel connu : R ordonne comme le retour vers la moyenne."""
     from eustrat.forecast.models import score_r
