@@ -164,8 +164,17 @@ AUTRES = "autres"
 
 def nom_groupe(g: dict, ref: dict) -> str:
     """Nom par règles (aucun mot de tendance) ; `ref` = statistiques de l'ensemble des entreprises."""
-    base = "PME" if g["part_pme"] >= 0.5 else "Entreprises hors PME"
-    base += " primo-accédantes" if g["part_nouveaux"] >= 0.5 else " habituées"
+    pme = g["part_pme"]
+    if pme >= 0.75:
+        base = "PME"
+    elif pme <= 0.25:
+        base = "Entreprises hors PME"
+    else:
+        base = f"PME et hors PME ({round(100 * pme)} % de PME)"
+    if g["part_nouveaux"] >= 0.75:
+        base += " primo-accédantes"
+    elif g["part_nouveaux"] <= 0.25:
+        base += " habituées"
     parts = [base]
     if g["part_ue13"] >= 0.5:
         parts.append("surtout UE-13")
@@ -177,6 +186,8 @@ def nom_groupe(g: dict, ref: dict) -> str:
         parts.append("nombreuses priorités")
     if g["part_montant_bien_placees"] >= ref["part_montant_bien_placees"] + 0.10:
         parts.append("montant surtout dans les priorités bien placées par C")
+    if g["mediane_montant_eur"] == 0:
+        parts.append("montant reçu médian nul")
     return ", ".join(parts)
 
 

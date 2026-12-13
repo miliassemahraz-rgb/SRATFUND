@@ -194,13 +194,44 @@ REF = {"mediane_n_projets": 4, "p75_n_projets": 6, "p75_n_priorites": 5, "part_m
 
 def test_nom_groupe_regles():
     from eustrat.forecast.groupes import nom_groupe
-    g = {"part_pme": 0.8, "part_nouveaux": 0.7, "part_ue13": 0.1, "mediane_n_projets": 2,
-         "mediane_n_priorites": 2, "part_montant_bien_placees": 0.42}
+    g = {"part_pme": 0.8, "part_nouveaux": 0.8, "part_ue13": 0.1, "mediane_n_projets": 2,
+         "mediane_montant_eur": 5.0, "mediane_n_priorites": 2, "part_montant_bien_placees": 0.42}
     assert nom_groupe(g, REF) == "PME primo-accédantes, peu de projets"
     g2 = {**g, "part_pme": 0.2, "part_nouveaux": 0.1, "part_ue13": 0.6, "mediane_n_projets": 9,
           "mediane_n_priorites": 8, "part_montant_bien_placees": 0.6}
     assert nom_groupe(g2, REF) == ("Entreprises hors PME habituées, surtout UE-13, nombreux projets, "
                                    "nombreuses priorités, montant surtout dans les priorités bien placées par C")
+
+
+_G = {"part_pme": 0.8, "part_nouveaux": 0.8, "part_ue13": 0.1, "mediane_n_projets": 4,
+      "mediane_montant_eur": 5.0, "mediane_n_priorites": 2, "part_montant_bien_placees": 0.4}
+
+
+def test_nom_groupe_seuils_taille_experience():
+    from eustrat.forecast.groupes import nom_groupe
+    assert nom_groupe({**_G, "part_pme": 0.75, "part_nouveaux": 0.75}, REF) == "PME primo-accédantes"
+    assert nom_groupe({**_G, "part_pme": 0.25, "part_nouveaux": 0.25}, REF) == "Entreprises hors PME habituées"
+    assert nom_groupe({**_G, "part_pme": 0.749, "part_nouveaux": 0.5}, REF) == "PME et hors PME (75 % de PME)"
+    assert nom_groupe({**_G, "part_pme": 0.33, "part_nouveaux": 0.251}, REF) == "PME et hors PME (33 % de PME)"
+
+
+def test_nom_groupe_montant_median_nul():
+    from eustrat.forecast.groupes import nom_groupe
+    g = {**_G, "part_pme": 0.1, "part_nouveaux": 0.9, "mediane_montant_eur": 0.0, "mediane_n_projets": 2}
+    assert nom_groupe(g, REF) == "Entreprises hors PME primo-accédantes, peu de projets, montant reçu médian nul"
+    assert nom_groupe({**g, "mediane_n_projets": 4, "part_montant_bien_placees": 0.5}, REF).endswith(
+        "bien placées par C, montant reçu médian nul")
+
+
+def test_noms_distincts_sans_suffixe():
+    from eustrat.forecast.groupes import group_table
+    F = _F(40)
+    F["pme"] = 0
+    F["montant_eur"] = [5.0] * 20 + [0.0] * 20
+    cp = pd.DataFrame({"pic": F.index, "priority_id": "P1", "eur": 1.0})
+    lab = np.array([0] * 20 + [1] * 20)
+    t, _ = group_table(F, lab, cp, set(), {})
+    assert len(set(t.groupe)) == 2 and not any("(groupe" in x for x in t.groupe)
 
 
 def _F(n):
