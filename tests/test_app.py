@@ -501,7 +501,7 @@ def test_forecast_tabs_position_labels_dashboard_and_detail():
 
 # --- J7 : page et tableau de bord avec R, non classées, meta réduit -----------------------------------------------
 
-def _page_j7(adoption=None, reduced=False, with_r=True):
+def _page_j7(adoption=None, reduced=False, with_r=True, hidden=False):
     import pandas as pd
     from eustrat.app import pages_forecast, ui
     from eustrat.forecast.coverage import coverage_meta
@@ -512,16 +512,20 @@ def _page_j7(adoption=None, reduced=False, with_r=True):
         horizon="2027-2028", score=[.9, .1, -2.0], confiance="haute", budget_bas=0.0, budget_central=3e6,
         budget_haut=9e6, budget_actuel=2e6, modele="C", teste=True, signaux_principaux="[]", groupe="financée",
         appels_annee_suivante_publies=[True, True, False], rang=lambda d: d.rang.astype("Int64"))
+    if hidden:
+        fc = fc.assign(tendance="non affichée", budget_central=nan, budget_haut=nan, confiance="non affichée")
     if reduced:
         fc = fc.drop(columns=["couverture_priorite", "non_classee", "modele"]).assign(rang=[1, 2, 3])
     fa = fc[["priority_id", "horizon", "score"]]
+    if "non_classee" in fc:
+        fa = fa.assign(non_classee=fc.non_classee)
     m = lambda s, p, t: {"spearman_croissance": s, "precision_top20_hausse": p, "tendance_exacte": t, "n_base": 75}
     models = {"C": m(.93, .85, .88)}
     if with_r:
         models |= {"R": m(.94, .86, .89), "R-stab": m(.9, .8, .8)}
-    bt = {"modele_retenu": "C", "tendances_affichees": True,
+    bt = {"modele_retenu": "C", "tendances_affichees": not hidden,
           "mesure_2026": {"modeles": models, "references": {"stabilite": m(0, .25, .25)}}}
-    meta = {"modele": "C", "tendances_affichees": True, "backtest": bt}
+    meta = {"modele": "C", "tendances_affichees": not hidden, "backtest": bt}
     if not reduced:
         meta["mention_J7"] = "x"
         if adoption is not None:
@@ -579,3 +583,19 @@ def test_page_et_tableau_de_bord_tolerent_backtest_reduit(kwargs):
     assert not at.exception
     assert "Adoption de R" not in _page_blob(at)
     assert "n'établit pas de lien de cause à effet" in _page_blob(at)
+
+
+def test_modeles_a_b_excluent_non_classees():
+    at = AppTest.from_function(_page_j7, kwargs={"adoption": {"adopte": False, "applique": False}}).run(timeout=30)
+    assert not at.exception
+    ab = [d.value for d in at.dataframe if list(d.value.columns) == ["Rang", "Priorité"]]
+    assert len(ab) == 2 and all("P03" not in " ".join(t["Priorité"]) for t in ab)
+
+
+def test_non_classees_listees_a_part_tendances_masquees():
+    at = AppTest.from_function(_page_j7, kwargs={"hidden": True}).run(timeout=30)
+    assert not at.exception
+    assert "Non classées : programme sans appels publiés pour l'an prochain" in [h.value for h in at.tabs[1].subheader]
+    ranked = next(d.value for d in at.dataframe if "Aides des 12 derniers mois" in d.value.columns
+                  and "Rang" in d.value.columns)
+    assert "P03" not in " ".join(ranked["Priorité"])

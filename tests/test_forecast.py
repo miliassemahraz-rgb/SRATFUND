@@ -2136,3 +2136,16 @@ def test_export_j7_colonnes_remarque_et_fiabilite(tmp_path, monkeypatch):
     r = fiab[fiab["Modèle ou référence"].isin(["R", "R-stab"])]
     assert len(r) and r.Mention.str.contains(MENTION_J7, regex=False).all()
     assert (fiab["Modèle ou référence"] == "adoption de R").any()
+
+
+def test_opportunities_non_classee_jamais_priorite_d_action():
+    import pandas as pd
+    from eustrat.forecast import run
+    fc = pd.DataFrame({"priority_id": ["P1", "P2", "P3"], "groupe": ["financée"] * 3, "croissance": [.1, .2, .9],
+                       "score": [.1, .2, .9], "non_classee": [False, False, True]})
+    seg = pd.DataFrame({"priority_id": ["P1", "P2", "P3"], "segment": "pme", "n_entreprises": 3,
+                        "part_contribution": [.1, .2, .9], "concentration_top10": [.5, .4, .1],
+                        "part_nouveaux": [.1, .2, .9]})
+    o = run.opportunities(fc, seg, pd.DataFrame({"priority_id": [], "topic_id": []})).set_index("priority_id")
+    assert o.loc["P3", "quadrant"] == run.HORS_PREVISION
+    assert (o.quadrant == "priorité d'action").sum() <= 1 and o.loc["P3", "quadrant"] != "priorité d'action"

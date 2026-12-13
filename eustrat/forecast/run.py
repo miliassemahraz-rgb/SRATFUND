@@ -154,6 +154,8 @@ def opportunities(fc: pd.DataFrame, seg: pd.DataFrame, programmed: pd.DataFrame)
         s["score"] = s.priority_id.map(fc.score)
         # D4 : hors prévision = sans aide ni appel programmé ; exclu des médianes, jamais « priorité d'action »
         hp = (s.priority_id.map(fc.groupe) == GROUPS[2]) if "groupe" in fc.columns else pd.Series(False, index=s.index)
+        if "non_classee" in fc.columns:      # sans rang : jamais classée dans un quadrant (hors médianes)
+            hp = hp | s.priority_id.map(fc.non_classee).fillna(False).astype(bool)
         s["quadrant"] = HORS_PREVISION
         if (~hp).any():
             k = s[~hp]

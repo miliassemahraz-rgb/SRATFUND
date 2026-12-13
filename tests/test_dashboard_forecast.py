@@ -342,3 +342,13 @@ def test_tableaux_dashboard_tolerent_meta_reduit():
     assert db.coverage_frame({"backtest": {"modele_retenu": "C"}}) is None
     assert db.model_vs_refs_frame({"backtest": {"modele_retenu": "C"}}) is None
     assert db.programme_frame({"backtest": {}}) is None
+
+
+def test_couleur_non_classee_contraste_et_distincte():
+    from eustrat.app import ui
+    for mode in ("light", "dark"):
+        c = db.TRENDS[mode][4]
+        bg = ui.TOKENS[mode]["paper"]
+        hi, lo = max(_lum(c), _lum(bg)), min(_lum(c), _lum(bg))
+        assert (hi + .05) / (lo + .05) >= 3
+        assert c not in db.TRENDS[mode][:4]

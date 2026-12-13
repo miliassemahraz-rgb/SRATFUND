@@ -278,15 +278,6 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
                    "les priorités financées (quartile de la croissance prévue), pas le sens du montant prévu. "
                    f"« {NOT_PUBLISHED[0].upper() + NOT_PUBLISHED[1:]} » : aucun appel de l'année suivante n'est "
                    "encore publié pour cette priorité.")
-        if not nc.empty:
-            st.subheader(NON_CLASSEE_TITLE, anchor=False)
-            cur = nc.budget_actuel if "budget_actuel" in nc else pd.Series(float("nan"), index=nc.index)
-            st.dataframe(pd.DataFrame({"Priorité": nc.priority_id.map(lambda p: f"{p} {names.get(p, '')}"),
-                                       "Position": NON_CLASSEE, "Aides des 12 derniers mois": cur.map(ui.eur),
-                                       "Part de l'an prochain déjà publiée": [_part(c) for c in _cov(nc)]}),
-                         hide_index=True, use_container_width=True)
-            st.caption("Priorités financées dont moins de la moitié de l'an prochain est couverte par des appels "
-                       "publiés : sans rang, hors des classements ci-dessus.")
         if not new.empty:
             st.subheader("Nouvelles priorités programmées", anchor=False)
             st.dataframe(pd.DataFrame({"Priorité": new.priority_id.map(lambda p: f"{p} {names.get(p, '')}"),
@@ -303,6 +294,15 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
         st.caption("Classement par aides des 12 derniers mois (appels qui déclinent la priorité). Aucune tendance ni "
                    "aucun montant prévu : le modèle ne bat pas les prévisions naïves "
                    + ("en moyenne de ses prévisions hors pli." if oof_only_failure(meta) else "sur 2026."))
+    if not nc.empty:
+        st.subheader(NON_CLASSEE_TITLE, anchor=False)
+        cur = nc.budget_actuel if "budget_actuel" in nc else pd.Series(float("nan"), index=nc.index)
+        st.dataframe(pd.DataFrame({"Priorité": nc.priority_id.map(lambda p: f"{p} {names.get(p, '')}"),
+                                   "Position": NON_CLASSEE, "Aides des 12 derniers mois": cur.map(ui.eur),
+                                   "Part de l'an prochain déjà publiée": [_part(c) for c in _cov(nc)]}),
+                     hide_index=True, use_container_width=True)
+        st.caption("Priorités financées dont moins de la moitié de l'an prochain est couverte par des appels "
+                   "publiés : sans rang, hors des classements affichés.")
     for r in f.head(10).itertuples():
         with st.expander(f"{r.rang}. {r.priority_id} {names.get(r.priority_id, '')}"
                          + (f" : {trend_label(r.tendance, getattr(r, 'appels_annee_suivante_publies', None), getattr(r, 'couverture_priorite', None), getattr(r, 'modele', None) or model_used(meta))}"
@@ -330,7 +330,12 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
                    "divergent, la prévision est fragile.")
         ca, cb = st.columns(2)
         for col, df, lab in ((ca, fa, "Modèle A"), (cb, fb, "Modèle B")):
-            d = df[df.horizon == horizon].sort_values("score", ascending=False).head(15)
+            d = df[df.horizon == horizon]
+            if "non_classee" in d:
+                d = d[~d.non_classee.fillna(False).astype(bool)]
+            elif "non_classee" in fc:
+                d = d[~d.priority_id.isin(nc.priority_id)]
+            d = d.sort_values("score", ascending=False).head(15)
             col.markdown(f"**{lab}**")
             col.dataframe(pd.DataFrame({"Rang": range(1, len(d) + 1),
                                         "Priorité": d.priority_id.map(lambda p: f"{p} {names.get(p, '')}")}),
@@ -370,8 +375,8 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
     hp = o[o.quadrant == HORS_PREVISION]
     if not hp.empty:
         st.subheader("Hors prévision (sans aide ni appel programmé)", anchor=False)
-        st.caption("Ces priorités n'ont ni aide sur les douze derniers mois ni appel programmé : le modèle n'a rien à "
-                   "prévoir pour elles, elles ne sont donc jamais en priorité d'action.")
+        st.caption("Ces priorités n'ont ni aide sur les douze derniers mois ni appel programmé, ou ne sont pas classées "
+                   "(programme sans appels publiés pour l'an prochain) : elles ne sont jamais en priorité d'action.")
         st.dataframe(pd.DataFrame({"Priorité": hp.priorite, "Part du segment": hp.part_contribution.map(
             lambda x: f"{100 * x:.0f} %"), "Entreprises": hp.n_entreprises}), hide_index=True, use_container_width=True)
 

@@ -29,8 +29,8 @@ EMPH = {"light": ["#878E9C", "#2B4BB0"], "dark": ["#5F6675", "#7C96E6"]}
 PAIR = {"light": ["#6F8BD6", "#2B4BB0"], "dark": ["#3E5FE1", "#8199DA"]}
 # Divergente : mieux placée (froid), dans la moyenne (gris neutre), moins bien placée, moins bien placée sans appel
 # publié (pas plus proche du fond).
-TRENDS = {"light": ["#2A5FC0", "#878E9C", "#B84420", "#EA9471", "#C9CCD4"],
-          "dark": ["#4A86F0", "#5F6675", "#E57B4E", "#A24E2D", "#444957"]}
+TRENDS = {"light": ["#2A5FC0", "#878E9C", "#B84420", "#EA9471", "#6E6E6E"],
+          "dark": ["#4A86F0", "#5F6675", "#E57B4E", "#A24E2D", "#A8A8A8"]}
 TARGET = {"light": "#1F8A5B", "dark": "#3FA875"}        # couleur du quadrant « priorité d'action » (page Détail)
 
 _cap = lambda s: s[0].upper() + s[1:]
