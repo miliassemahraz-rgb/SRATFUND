@@ -288,3 +288,20 @@ dans la spec J8.
 
 **Agents.** Planification et relecture finale sur opus ; développement sur sonnet, effort moyen. Seul l'orchestrateur
 fait les commits.
+
+## 8. Précisions apportées par le plan (13/12/2026, choix de l'orchestrateur)
+
+- Numérotation : H-37 étant prise par le lissage, l'asymétrie entre test et production entre dans H-36 (3). Les hypothèses
+  J8 seront renumérotées H-38 et suivantes.
+- `backtest.json` est réécrit dans tous les cas (règle, R, R-stab) : son empreinte change même si C est gardé, et la
+  revalidation (`VALIDATED`) est prévue dans les deux cas.
+- « Top 20 affiché » s'entend de tous les classements affichés (tableau de bord, page, note) : une priorité non classée
+  en sort, avec un rang vide et une liste à part.
+- « Non classée » : toute priorité financée dont κ_i < 0,5, quelle que soit sa position (H-36).
+- Formule : log1p en M€ (/1e6), pour que κ = 1 donne exactement R = C ; κ_p = 1 par convention pour un programme sans
+  aides sur douze mois (sans effet sur le résultat).
+- Matrice (D4) : les médianes sont recalculées sans les priorités hors prévision ; l'accessibilité reste calculée sur
+  toutes les lignes.
+- R n'est jugé que contre C, modèle retenu par H-33.
+- Le module lissage (H-37) est relancé après J7, pour que ses empreintes et la colonne « position selon C » suivent le
+  modèle publié.
