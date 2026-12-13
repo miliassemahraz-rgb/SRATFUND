@@ -1555,6 +1555,9 @@ def _c_results(tmp_path):
                "mention_exploratoire": "test exploratoire"})
     bt["mesure_2026"]["modeles"]["C"] = {**bt["mesure_2026"]["modeles"]["A"], "sous_haut_fourchette": .97}
     bt["mesure_2026"]["couverture_annee_suivante"] = c["mesure_2026"]["couverture_annee_suivante"]
+    bt["mesure_2026"]["modeles"].update({k: c["mesure_2026"]["modeles"][k] for k in ("R", "R-stab")})
+    bt.update({"adoption_R": c["adoption_R"], "mention_J7": "test exploratoire : le pli 2025 était connu quand R a "
+                                                           "été conçu"})
     (res / "forecast" / "backtest.json").write_text(json.dumps(bt))
     meta = json.loads((d / "meta.json").read_text())
     meta.update({"couverture_annee_suivante": coverage_meta(_prod_coverage(), bt), "mention_moyen_terme": MEDIUM_COPY})
@@ -1562,10 +1565,12 @@ def _c_results(tmp_path):
     return res
 
 
-def _build_note_c(monkeypatch, tmp_path, llm_text="Version {F:version}."):
+def _build_note_c(monkeypatch, tmp_path, llm_text="Version {F:version}.", edit=None):
     import json
     from eustrat.forecast import note as N
     res = _c_results(tmp_path)
+    if edit:
+        edit(res)
     monkeypatch.setattr(N, "RESULTS", res)
     seen = {}
 
@@ -1589,6 +1594,116 @@ def _section(spec, title):
             break
         out.append(b)
     return out
+
+
+def _edit_bt(**changes):
+    """Modifie backtest.json (une valeur None retire la clé)."""
+    def edit(res):
+        import json
+        f = res / "forecast" / "backtest.json"
+        bt = json.loads(f.read_text())
+        for k, v in changes.items():
+            bt.pop(k, None) if v is None else bt.__setitem__(k, v)
+        f.write_text(json.dumps(bt))
+    return edit
+
+
+def test_note_faits_j7(monkeypatch, tmp_path):
+    """J7 : couverture par programme, R et R-stab face à C, verdict d'adoption et mention exacte, en faits tracés ;
+    aucun total prévu, aucun libellé de position détourné."""
+    from eustrat.forecast.note import position_words, volume_words
+    from eustrat.forecast.coverage import MENTION_J7
+    spec, faits, _ = _build_note_c(monkeypatch, tmp_path)
+    assert faits["adoption_r"]["texte"] == "non adopté : C gardé" and faits["mention_j7"]["texte"] == MENTION_J7
+    assert faits["hyp_h36"]["texte"] == "H-36"
+    assert faits["cov_prog_horizon_part"]["texte"].replace("\xa0", " ") == "30 %"
+    assert faits["cov_prog_horizon_nom"]["texte"] == "Horizon Europe"
+    assert faits["cov_prog_life_part"]["texte"].replace("\xa0", " ") == "0 %"
+    assert faits["cov_pli_2025_r"]["texte"] == "0,60" and faits["cov_pli_2025_c"]["texte"] == "0,43"
+    assert {"fiab_r_spearman", "fiab_rstab_top20", "fiab_rstab_tendance"} <= set(faits)
+    assert "candidat R (test exploratoire)" in faits["fiab_r_spearman"]["libelle"]
+    assert "candidat R-stab (test exploratoire)" in faits["fiab_rstab_spearman"]["libelle"]
+    fiab = " ".join(b.get("texte", "") for b in _section(spec, "Fiabilité")).replace("\xa0", " ").replace("\u202f", " ")
+    assert MENTION_J7 in fiab and "non adopté : C gardé" in fiab and "Horizon Europe" in fiab
+    assert "0,60" in fiab and "0,43" in fiab and "{F:" not in fiab
+    assert "Horizon Europe 30 %" in fiab and "LIFE 0 %" in fiab
+    assert "court_n_non_classees" in faits and "court_n_tendance_passee" not in faits
+    assert "non classée" in fiab
+    blob = " ".join(b.get("texte", "") for b in spec["blocs"] if "texte" in b)
+    assert not volume_words(blob) and not position_words(blob)
+    assert "Un score n'établit pas de lien de cause à effet" in spec["mention"]
+
+
+def test_note_non_classees_jamais_citees(monkeypatch, tmp_path):
+    """Une priorité non classée (modèle C, κ_i < 0,5) est comptée mais jamais citée dans un classement ni un tableau."""
+    def edit(res):
+        f = res / "forecast" / "vX" / "forecast.parquet"
+        fc = pd.read_parquet(f)
+        fc["couverture_priorite"], fc["non_classee"] = 0.8, False
+        fc.loc[fc.priority_id == "P6", ["couverture_priorite", "non_classee"]] = [0.2, True]
+        fc["rang"] = fc.rang.astype("Int64")
+        fc.loc[fc.priority_id == "P6", "rang"] = pd.NA
+        fc.to_parquet(f)
+    spec, faits, _ = _build_note_c(monkeypatch, tmp_path, edit=edit)
+    assert faits["court_n_non_classees"]["valeur"] == 1 and faits["moyen_n_non_classees"]["valeur"] == 1
+    cited = [v["texte"] for k, v in faits.items() if k.startswith(("court_top", "moyen_top", "court_moins_bien"))]
+    assert cited and not [t for t in cited if "P6" in t]
+    tables = " ".join(str(b.get("lignes")) for b in spec["blocs"] if b["type"] == "table" and "lignes" in b
+                      and "Faits cités" not in b.get("titre", ""))
+    assert "Priorité 6" not in tables and "Priorité 5" in tables
+
+
+def test_note_modele_r_applique(monkeypatch, tmp_path):
+    """R retenu (adoption_R.applique) : modèle lu dans applique, « adopté », R mesuré comme modèle, remarque sur la
+    tendance passée comptée, aucun candidat R en double."""
+    def edit(res):
+        f = res / "forecast" / "vX" / "forecast.parquet"
+        fc = pd.read_parquet(f)
+        fc["couverture_priorite"] = 0.8
+        fc.loc[fc.priority_id.isin(["P5", "P6"]), "couverture_priorite"] = 0.3
+        fc["modele"] = "R"
+        fc.to_parquet(f)
+        _edit_bt(modele_retenu="R", adoption_R={"adopte": True, "applique": True})(res)
+    spec, faits, _ = _build_note_c(monkeypatch, tmp_path, edit=edit)
+    assert faits["modele"]["texte"] == "R" and faits["adoption_r"]["texte"] == "adopté"
+    assert faits["fiab_modele_spearman"]["texte"] == "0,94"
+    assert "fiab_r_spearman" not in faits and "fiab_rstab_spearman" in faits
+    assert faits["court_n_tendance_passee"]["valeur"] == 2 and "court_n_non_classees" not in faits
+    fiab = " ".join(b.get("texte", "") for b in _section(spec, "Fiabilité"))
+    assert "il n'apprend aucun paramètre" in fiab and "estimée en partie par la tendance passée" in fiab
+    assert "adopté" in fiab
+
+
+def test_note_adopte_sans_applique_reste_non_adopte(monkeypatch, tmp_path):
+    spec, faits, _ = _build_note_c(monkeypatch, tmp_path,
+                                   edit=_edit_bt(adoption_R={"adopte": True}))
+    assert faits["adoption_r"]["texte"] == "non adopté : C gardé"
+
+
+def test_note_tolere_backtest_reduit(monkeypatch, tmp_path):
+    """backtest.json réduit (sans choix_du_modele, adoption_R, mention_J7 ni mesures de R) : aucune exception, faits
+    J7 absents plutôt qu'inventés."""
+    def edit(res):
+        import json
+        f = res / "forecast" / "backtest.json"
+        bt = json.loads(f.read_text())
+        for k in ("choix_du_modele", "adoption_R", "mention_J7"):
+            bt.pop(k, None)
+        for k in ("R", "R-stab"):
+            bt["mesure_2026"]["modeles"].pop(k, None)
+        for pl in bt["plis"].values():
+            pl["modeles"].pop("R", None)
+            pl["modeles"].pop("R-stab", None)
+        f.write_text(json.dumps(bt))
+        meta = json.loads((res / "forecast" / "vX" / "meta.json").read_text())
+        meta["couverture_annee_suivante"].pop("mention_J7", None)
+        for r in meta["couverture_annee_suivante"]["plis"]:
+            r.pop("spearman_R", None)
+        (res / "forecast" / "vX" / "meta.json").write_text(json.dumps(meta))
+    spec, faits, _ = _build_note_c(monkeypatch, tmp_path, edit=edit)
+    assert not {"adoption_r", "mention_j7", "fiab_r_spearman", "cov_pli_2025_r"} & set(faits)
+    assert faits["cov_prog_horizon_part"]["texte"].replace("\xa0", " ") == "30 %"
+    assert any(b["type"] == "h1" and b["texte"] == "Fiabilité" for b in spec["blocs"])
 
 
 def test_note_fiabilite_warns_on_production_coverage(monkeypatch, tmp_path):
