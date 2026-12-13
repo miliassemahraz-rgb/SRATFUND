@@ -73,3 +73,44 @@ def test_fiabilite_sans_fuite(monkeypatch):
     for c in (2024, 2025):
         assert ia["plis"][c]["parametres"] == ib["plis"][c]["parametres"]
         pd.testing.assert_frame_equal(a[a.cible == c].reset_index(drop=True), b[b.cible == c].reset_index(drop=True))
+
+
+def _P(rows):  # rows: {pid: [y2021..y2026] en M€}
+    from eustrat.forecast.lissage import panel_from
+    return panel_from({2021 + t: pd.Series({k: v[t] * 1e6 for k, v in rows.items()}) for t in range(6)})
+
+
+def _fc(pids):
+    return pd.DataFrame({"priority_id": pids, "tendance": "stable", "appels_annee_suivante_publies": True})
+
+
+def test_lissage_annees_a_zero():
+    from eustrat.forecast.lissage import lissage_table, tune, eligible
+    P = _P({"A": [9, 6, 3, 1, 0, 0], "B": [1, 2, 3, 4, 5, 6], "C": [2, 2, 2, 2, 2, 2], "D": [5, 0, 5, 0, 5, 0]})
+    t = lissage_table(P, tune(P.loc[eligible(P, 2026)].to_numpy()), _fc(list("ABCD")), {}).set_index("priority_id")
+    assert (t.statut == "prévue").all() and t.annees_financees["A"] == 4
+    assert (t[["ses_2027_meur", "holt_2027_meur", "holt_2028_meur"]] >= 0).all().all()
+    assert np.isfinite(t.score_holt).all()
+
+
+def test_lissage_historique_court():
+    from eustrat.forecast.lissage import lissage_table, tune, eligible, HISTORIQUE_COURT
+    P = _P({"A": [1, 2, 3, 4, 5, 6], "B": [0, 0, 0, 0, 1, 2], "Z": [0] * 6, "C": [3, 3, 3, 3, 3, 3],
+            "D": [1, 1, 1, 1, 1, 1]})
+    t = lissage_table(P, tune(P.loc[eligible(P, 2026)].to_numpy()), _fc(["A"]), {}).set_index("priority_id")
+    assert t.loc[["B", "Z"], "statut"].eq(HISTORIQUE_COURT).all()
+    assert t.loc[["B", "Z"], ["holt_2027_meur", "score_holt"]].isna().all().all()
+    assert t.loc[["B", "Z"], "position"].fillna("").eq("").all()
+    assert t.position_C["B"] == "non classée par C"
+
+
+def test_positions_egalites():
+    from eustrat.forecast.coverage import POSITION_LABELS
+    from eustrat.forecast.lissage import lissage_table
+    P = _P({f"P{i}": [2, 2, 2, 2, 2, 2] for i in (7, 3, 5, 1, 8, 2, 6, 4)})   # 8 scores égaux
+    params = {"ses": {"alpha": 0.5}, "holt": {"alpha": 0.5, "beta": 0.5, "phi": 0.9}}
+    t = lissage_table(P, params, _fc([]), {})
+    assert t.priority_id.tolist() == [f"P{i}" for i in range(1, 9)]
+    assert t.position.tolist() == [POSITION_LABELS[k] for k in ("baisse", "baisse", "stable", "stable",
+                                                                "hausse", "hausse", "forte hausse", "forte hausse")]
+    assert t.equals(lissage_table(P, params, _fc([]), {}))

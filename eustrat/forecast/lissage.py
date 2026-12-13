@@ -155,3 +155,57 @@ def fiabilite(P: pd.DataFrame, c_scores: Callable[[int], pd.Series]) -> tuple[pd
         avg.insert(0, "cible", "moyenne")
         tab = pd.concat([tab, avg[cols]], ignore_index=True)
     return tab, {"plis": plis, "plis_omis": omis}
+
+
+HISTORIQUE_COURT = "historique trop court"
+MENTION_HORIZON2 = "horizon deux ans : plus incertain"
+NON_CLASSEE = "non classée par C"
+_QUARTILES = ("baisse", "stable", "hausse", "forte hausse")   # clés de POSITION_LABELS, du quartile bas au haut
+_COLS = ["priority_id", "priority_name_fr", "annees_financees", "statut", "niveau_lisse_meur", "ses_2027_meur",
+         "holt_2027_meur", "holt_2028_meur", "mention_2028", "score_holt", "position", "position_C"]
+
+
+def _meur(v) -> np.ndarray:
+    """Valeur en échelle log -> M€, jamais négatif."""
+    return np.maximum(0.0, np.expm1(np.asarray(v, dtype=float)))
+
+
+def lissage_table(P: pd.DataFrame, params: dict, fc_c: pd.DataFrame, names: dict[str, str]) -> pd.DataFrame:
+    """Table de production : prévisions SES / Holt 2027-2028 (M€), score, position par quartile, position de C."""
+    from .coverage import POSITION_LABELS, trend_label
+    P = P.sort_index()
+    last = max(P.columns)
+    t = pd.DataFrame(index=P.index)
+    t["annees_financees"] = (P > 0).sum(axis=1).astype(int)
+    ok = P.index.isin(eligible(P, last))
+    t["statut"] = np.where(ok, "prévue", HISTORIQUE_COURT)
+    for c in ("niveau_lisse_meur", "ses_2027_meur", "holt_2027_meur", "holt_2028_meur", "score_holt"):
+        t[c] = np.nan
+    t["mention_2028"] = ""
+    t["position"] = ""
+    if ok.any():
+        Y = P.loc[ok, list(P.columns)].to_numpy(dtype=float)
+        h = params["holt"]
+        level_s, _ = ses(Y, params["ses"]["alpha"])
+        level_h, trend_h, _ = holt(Y, h["alpha"], h["beta"], h["phi"])
+        f1 = holt_forecast(level_h, trend_h, h["phi"], 1)
+        f2 = holt_forecast(level_h, trend_h, h["phi"], 2)
+        t.loc[ok, "niveau_lisse_meur"] = _meur(level_h)
+        t.loc[ok, "ses_2027_meur"] = _meur(level_s)
+        t.loc[ok, "holt_2027_meur"] = _meur(f1)
+        t.loc[ok, "holt_2028_meur"] = _meur(f2)
+        t.loc[ok, "score_holt"] = f1 - Y[:, -1]
+        t.loc[ok, "mention_2028"] = MENTION_HORIZON2
+        rang = t.loc[ok, "score_holt"].rank(method="first").to_numpy()
+        q = np.floor((rang - 1) * 4 / ok.sum()).astype(int)
+        t.loc[ok, "position"] = [POSITION_LABELS[_QUARTILES[i]] for i in q]
+    pos_c = {}
+    for r in fc_c.itertuples(index=False):
+        tend = r.tendance
+        if isinstance(tend, str) and tend:
+            pos_c[r.priority_id] = trend_label(tend, r.appels_annee_suivante_publies)
+    t["position_C"] = [pos_c.get(p, NON_CLASSEE) for p in t.index]
+    t.index.name = "priority_id"
+    t = t.reset_index()
+    t["priority_name_fr"] = [names.get(p, "") for p in t.priority_id]
+    return t[_COLS]
