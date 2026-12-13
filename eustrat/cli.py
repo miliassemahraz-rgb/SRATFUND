@@ -262,6 +262,8 @@ def cmd_forecast_backtest(args):
         print("condition hors pli (H-33) :", ((res.get("regle_verdict") or {}).get("hors_pli") or {}).get("ok"))
         if res.get("mention_exploratoire"):
             print("mention :", res["mention_exploratoire"])
+        print("adoption de R :", (res.get("adoption_R") or {}).get("adopte"))
+        print("mention :", res.get("mention_J7"))
         print("tendances affichées :", res["tendances_affichees"])
 
 

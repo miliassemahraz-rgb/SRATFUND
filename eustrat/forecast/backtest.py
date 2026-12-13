@@ -23,8 +23,8 @@ import pandas as pd
 from ..config import RESULTS
 from . import models as M
 from .models import (FEATURES, FEATURES_B_GROWTH, FEATURES_BPLUS, fit_b_growth, fit_bplus_growth, growth_metrics,
-                     growth_ref, score_a, score_c, tune_a_growth)
-from .signals import normalise, signals
+                     growth_ref, score_a, score_c, score_r, tune_a_growth)
+from .signals import normalise, r_inputs, signals
 
 TUNE_ORIGINS = (2021, 2022, 2023, 2024)
 FINAL_ORIGIN = 2025
@@ -87,7 +87,7 @@ def display_rule() -> dict:
 
 
 def exploratory_mention(retained: str) -> str | None:
-    return MENTION if retained in NEW_CANDIDATES else None
+    return MENTION if retained in (*NEW_CANDIDATES, *J7_CANDIDATES) else None
 
 
 def oof_flag(rule: dict, model: dict, refs: dict) -> tuple[bool, dict]:
@@ -119,6 +119,10 @@ def _coverage(asof: str) -> dict:
     return next_year_coverage(asof)
 
 
+def _r_inputs(asof: str) -> dict:
+    return r_inputs(asof)
+
+
 def _fold_coverage(f: dict) -> dict:
     """Part de l'année suivante couverte par des appels connus à l'origine (même calcul qu'en production : aides des
     12 derniers mois au dénominateur), plus la même part rapportée aux aides réalisées de o+1 (définition de H-33).
@@ -135,7 +139,7 @@ def _origin(o: int, dom: pd.Series) -> dict:
     pg = M.past_growth(o)
     prev = M.target(o - 1)
     ref = growth_ref(prev, base) if not prev.empty else pd.Series(dtype=float)
-    return {"o": o, "sig": sig, "base": base, "pg": pg, "ref": ref, "dom": dom}
+    return {"o": o, "sig": sig, "base": base, "pg": pg, "ref": ref, "dom": dom, "r_in": _r_inputs(f"{o}-12-31")}
 
 
 def _with_outcome(org: dict) -> dict:
@@ -162,6 +166,10 @@ def _preds(f: dict, fit: dict | None) -> dict[str, pd.Series]:
             out["A+B"] = (out["A"].rank(pct=True) + out["B"].rank(pct=True)) / 2
             out["B+"] = pd.Series(fit["B+"].predict(xb[FEATURES_BPLUS].to_numpy(float)), index=idx)
     out["C"] = score_c(f["sig"].loc[idx])
+    r_in, pg = f["r_in"], f["pg"]
+    rm = -pg if pg is not None else None                       # pas de retour vers la moyenne sans année o−1
+    for name, stab in (("R", False), ("R-stab", True)):
+        out[name] = score_r(r_in["connus"], r_in["aides_ip"], r_in["kappa_p"], rm, stab=stab)["score"].reindex(idx)
     return out
 
 
@@ -273,6 +281,7 @@ def run_backtest(run) -> dict:
         if h32 and not ARCHIVE_H32.exists():                 # test H-32 (A, B, A+B seulement) : archivé une fois
             ARCHIVE_H32.write_text(OUT.read_text(encoding="utf-8"), encoding="utf-8")
     rule_R = _write_rule_first(run)
+    r_after = datetime.now(timezone.utc).isoformat(timespec="seconds")      # R n'est calculé qu'à partir d'ici
     dom = _priorities().set_index("priority_id").domain_fr
     # --- validation à origine glissante : plis o = 2021 à 2024 (cibles 2022 à 2025) ---
     # Chaque pli o est prédit avec A réglé et B ajusté sur les seuls plis d'origine < o : aucune ligne de o (ni
@@ -291,23 +300,25 @@ def run_backtest(run) -> dict:
         preds[f["o"]] = _preds(f, _fit(prior, dom) if prior else None)
         entry["modeles"] = {k: growth_metrics(p, f["g"]) for k, p in preds[f["o"]].items()}
         for k in preds[f["o"]]:
-            entry["appris_sur"][k] = [] if k == "C" else [g["o"] for g in prior if k == "A" or g["pg"] is not None]
+            entry["appris_sur"][k] = [] if k in ("C", *J7_CANDIDATES) else [g["o"] for g in prior if k == "A" or g["pg"] is not None]
         plis[str(f["o"])] = entry
-    evaluated = {k: [o for o in TUNE_ORIGINS if k in preds.get(o, {})] for k in names}
+    every = [*names, *J7_CANDIDATES]
+    evaluated = {k: [o for o in TUNE_ORIGINS if k in preds.get(o, {})] for k in every}
     common = [o for o in TUNE_ORIGINS if all(o in evaluated[k] for k in names)]
-    means = {k: _mean([plis[str(o)]["modeles"][k] for o in common]) for k in names}
+    means_all = {k: _mean([plis[str(o)]["modeles"][k] for o in common]) for k in every}
+    means = {k: means_all[k] for k in names}                  # le choix H-33 ne regarde pas R
     ref_common = {r: _mean([plis[str(o)]["references"][r] for o in common if r in plis[str(o)]["references"]])
                   for r in REFERENCES}
     if not common:
         raise RuntimeError("aucun pli évalué hors échantillon par tous les candidats")
     retained = max(names, key=lambda k: (means[k]["spearman_croissance"], means[k]["precision_top20_hausse"]))
-    moyennes = {"modeles": {k: _mean([p["modeles"][k] for p in plis.values() if k in p["modeles"]]) for k in names},
+    moyennes = {"modeles": {k: _mean([p["modeles"][k] for p in plis.values() if k in p["modeles"]]) for k in every},
                 "references": {r: _mean([p["references"][r] for p in plis.values() if r in p["references"]])
                                for r in REFERENCES}}
-    shrink = {k: max(0.0, means[k]["spearman_croissance"]) for k in names}
+    shrink = {k: max(0.0, means_all[k]["spearman_croissance"]) for k in every}
     band = {}
     by_o = {f["o"]: f for f in folds}
-    for k in names:
+    for k in every:
         e = pd.concat([M.relative_errors(preds[o][k], by_o[o]["y"],
                                          by_o[o]["base"].reindex(by_o[o]["g"].index).fillna(0.0), by_o[o]["ref"],
                                          shrink[k])
@@ -324,12 +335,14 @@ def run_backtest(run) -> dict:
            "validation": "origine glissante : chaque pli évalué est prédit par A réglé et B ajusté sur les seuls "
                          "plis d'origine antérieure ; choix, retrait et fourchettes viennent de ces prévisions hors "
                          "pli ; A et B sont ensuite réajustés sur tous les plis de réglage pour 2026 et la production",
-           "plis_evalues": evaluated,
+           "plis_evalues": {k: evaluated[k] for k in names},
            "choix_du_modele": {"critere": "moyenne, sur les plis évalués hors échantillon par tous les candidats "
                                           "(A, B, A+B, B+, C), de la corrélation de rang de la croissance, puis de la "
                                           "précision du top 20 des hausses",
-                               "plis": common, "moyennes": means, "references": ref_common},
-           "modele_retenu": retained, "poids_A": w, "alpha_B": alpha,
+                               "plis": common, "moyennes": means, "moyennes_J7": {k: means_all[k] for k in J7_CANDIDATES},
+                               "references": ref_common},
+           "modele_retenu": retained, "modele_retenu_H33": retained, "mention_J7": MENTION_J7,
+           "R_calcule_apres": r_after, "poids_A": w, "alpha_B": alpha,
            "coefficients_B": dict(zip(FEATURES_B_GROWTH, map(float, model.coef_))),
            "intercept_B": float(model.intercept_), "alpha_B+": fit["alpha_B+"],
            "coefficients_B+": dict(zip(FEATURES_BPLUS, map(float, fit["B+"].coef_))),
@@ -353,7 +366,13 @@ def run_backtest(run) -> dict:
                 "sous_haut_fourchette", 0.0)
     r26 = {k: growth_metrics(p, f["g"]) for k, p in M.baselines(FINAL_ORIGIN, f["g"].index).items()}
     ok, detail = final_flag(rule, m26[retained], r26, means[retained], ref_common)
-    res.update({"mesure_2026": {"modeles": m26, "references": r26, "couverture_annee_suivante": _fold_coverage(f)},
+    flag_R, det_R = final_flag(rule, m26["R"], r26, means_all["R"], ref_common)
+    adopted, verdict = adoption_verdict(res["regle_adoption_R"], plis, m26, flag_R)
+    modele = retained
+    if adopted and retained == "C":                        # R remplace C seulement s'il bat C ; sinon C et son verdict
+        modele, detail, ok = "R", det_R, flag_R
+    res.update({"modele_retenu": modele, "mention_exploratoire": exploratory_mention(modele),
+                "adoption_R": {**verdict, "adopte": adopted},"mesure_2026": {"modeles": m26, "references": r26, "couverture_annee_suivante": _fold_coverage(f)},
                 "regle_verdict": detail,
                 "tendances_affichees": ok, "n_priorites": int(len(final["sig"])),
                 "priorites_financees_2025": int(len(f["g"])),

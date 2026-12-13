@@ -744,7 +744,7 @@ def test_fit_b_growth_uses_past_growth():
     assert model.coef_[-1] < -0.5                                       # retour vers la moyenne appris
 
 
-def _synthetic_backtest(monkeypatch, tmp_path, on_target=None, first_year=2021, foresight=False):
+def _synthetic_backtest(monkeypatch, tmp_path, on_target=None, first_year=2021, foresight=False, kappa=1.0):
     """foresight : prog_suivante égale à la croissance réelle o → o+1 (C parfait, pour tester son choix)."""
     import json
     from eustrat.forecast import backtest as B
@@ -767,6 +767,13 @@ def _synthetic_backtest(monkeypatch, tmp_path, on_target=None, first_year=2021, 
     monkeypatch.setattr(B, "_coverage", lambda asof: {"asof": asof, "appels_connus_eur": 5e6 * (int(asof[:4]) - 2019),
                                                       "aides_12_mois_eur": 1e8, "part": .05 * (int(asof[:4]) - 2019)})
     monkeypatch.setattr(B, "_sig", lambda asof: sigs[int(asof[:4])])
+
+    def r_in(asof):
+        o = int(asof[:4])
+        aides = ys[o].reindex(idx).fillna(0)
+        connus = (1e6 * np.expm1(sigs[o]["prog_suivante"] + np.log1p(aides / 1e6))) if kappa == 1 else aides * 0
+        return {"connus": connus, "aides_ip": pd.DataFrame({"HORIZON": aides}), "kappa_p": {"HORIZON": kappa}}
+    monkeypatch.setattr(B, "_r_inputs", r_in)
     monkeypatch.setattr(B, "_priorities", lambda: pd.DataFrame({"priority_id": idx,
                                                                 "domain_fr": [f"D{i % 5}" for i in range(40)]}))
     monkeypatch.setattr(M, "target", target)
@@ -792,7 +799,7 @@ def test_rule_written_before_2026(monkeypatch, tmp_path):
     assert read and "mesure_2026" not in read[0]                       # la mesure n'existait pas encore
     assert read[0]["regle_affichage"] == disk["regle_affichage"]       # règle inchangée après lecture de 2026
     assert isinstance(disk["tendances_affichees"], bool)
-    assert set(disk["mesure_2026"]["modeles"]) == {"A", "B", "A+B", "B+", "C"}
+    assert set(disk["mesure_2026"]["modeles"]) == {"A", "B", "A+B", "B+", "C", "R", "R-stab"}
     assert set(disk["mesure_2026"]["references"]) == {"stabilite", "prolongement", "retour_moyenne"}
 
 
@@ -813,10 +820,10 @@ def test_fold_without_past_growth_skips_naive_baselines(monkeypatch, tmp_path):
     res, disk = _synthetic_backtest(monkeypatch, tmp_path)
     p21, p22 = disk["plis"]["2021"], disk["plis"]["2022"]
     p23 = disk["plis"]["2023"]
-    assert set(p21["references"]) == {"stabilite"} and set(p21["modeles"]) == {"C"}   # aucun pli antérieur ; C
+    assert set(p21["references"]) == {"stabilite"} and set(p21["modeles"]) == {"C", "R", "R-stab"}   # aucun pli antérieur ; C
     assert set(p22["references"]) == {"stabilite", "prolongement", "retour_moyenne"}  # n'apprend rien
-    assert set(p22["modeles"]) == {"A", "C"}                           # B appris sur 2021 : pas de croissance passée
-    assert set(p23["modeles"]) == {"A", "B", "A+B", "B+", "C"}
+    assert set(p22["modeles"]) == {"A", "C", "R", "R-stab"}                           # B appris sur 2021 : pas de croissance passée
+    assert set(p23["modeles"]) == {"A", "B", "A+B", "B+", "C", "R", "R-stab"}
     ch = disk["choix_du_modele"]
     assert ch["plis"] == [2023, 2024]                                  # plis évalués hors pli par tous les modèles
     key = lambda k: (ch["moyennes"][k]["spearman_croissance"], ch["moyennes"][k]["precision_top20_hausse"])
@@ -1875,6 +1882,40 @@ def test_run_backtest_ecrit_la_regle_avant_les_plis(monkeypatch, tmp_path):
     assert disk["regle_adoption_R"] == seen[0]["regle_adoption_R"] == res["regle_adoption_R"]
 
 
+def test_rule_adoption_written_before_any_r(monkeypatch, tmp_path):
+    from eustrat.forecast import backtest as B
+    seen = []
+    real = B.score_r
+
+    def spy(*a, **k):
+        disk = json.loads((tmp_path / "backtest.json").read_text())
+        assert "regle_adoption_R" in disk, "R calculé avant l'écriture de la règle d'adoption"
+        seen.append(disk["regle_adoption_R"]["ecrite_le"])
+        return real(*a, **k)
+    monkeypatch.setattr(B, "score_r", spy)
+    res, disk = _synthetic_backtest(monkeypatch, tmp_path)
+    assert seen and disk["regle_adoption_R"]["ecrite_le"] == seen[0] <= disk["R_calcule_apres"]
+
+
+def test_backtest_r_egal_c_si_couverture_complete(monkeypatch, tmp_path):
+    from eustrat.forecast.backtest import MENTION_J7
+    res, disk = _synthetic_backtest(monkeypatch, tmp_path, kappa=1.0)
+    for pl in disk["plis"].values():
+        assert pl["modeles"]["R"]["spearman_croissance"] == pytest.approx(pl["modeles"]["C"]["spearman_croissance"])
+    assert disk["adoption_R"]["adopte"] is False                    # égalité : R ne bat pas C strictement
+    assert disk["modele_retenu"] == disk["modele_retenu_H33"] and disk["mention_J7"] == MENTION_J7
+
+
+def test_backtest_r_pli_2021_sans_rm(monkeypatch, tmp_path):
+    res, disk = _synthetic_backtest(monkeypatch, tmp_path, kappa=0.0)
+    p21, p23 = disk["plis"]["2021"]["modeles"], disk["plis"]["2023"]
+    assert p21["R"] == p21["R-stab"]                                  # pas de RM inventé en 2021
+    assert p23["modeles"]["R"]["spearman_croissance"] == pytest.approx(
+        p23["references"]["retour_moyenne"]["spearman_croissance"])  # κ = 0, aucun appel : R = RM
+    assert p23["modeles"]["R-stab"]["spearman_croissance"] == 0.0
+    assert set(disk["adoption_R"]["par_pli"]) == {"2021", "2022", "2023", "2024"}
+
+
 def test_score_r_extremes():
     """κ = 1 partout : R = C (prog_suivante) ; κ = 0 sans appel connu : R ordonne comme le retour vers la moyenne."""
     from eustrat.forecast.models import score_r
@@ -1897,6 +1938,21 @@ def test_score_r_melange_et_plafond():
     a_hat = 9e6 + .7 * 30e6 + 1.0 * 10e6
     expected = np.log1p(a_hat / 1e6) - np.log1p(40) + (1 - .225) * .4
     assert r.score["P1"] == pytest.approx(expected) and np.isfinite(r.score).all()
+
+
+def test_score_r_plafond_kappa():
+    """κ_p brut > 1 (appels connus > aides, aides > 0) plafonné à 1 : κ_i = 1, aucune part non couverte négative ;
+    κ_p brut < 0 ramené à 0."""
+    from eustrat.forecast.models import score_r
+    aides = pd.DataFrame({"FI": [10e6, 0.0], "H": [0.0, 10e6]}, index=["P1", "P2"])
+    connus = pd.Series([15e6, 2e6], index=aides.index)
+    rm = pd.Series([.4, .4], index=aides.index)
+    r = score_r(connus, aides, {"FI": 1.5, "H": -0.5}, rm)
+    assert r.couverture_priorite["P1"] == pytest.approx(1.0)
+    assert r.part_reference_naive["P1"] == pytest.approx(0.0)
+    assert r.score["P1"] == pytest.approx(np.log1p(15) - np.log1p(10))          # Â = connus : pas de part négative
+    assert r.couverture_priorite["P2"] == pytest.approx(0.0)
+    assert r.score["P2"] == pytest.approx(np.log1p((2e6 + 10e6) / 1e6) - np.log1p(10) + .4)
 
 
 def test_score_r_programme_sans_aides():
