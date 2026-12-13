@@ -114,3 +114,45 @@ def test_positions_egalites():
     assert t.position.tolist() == [POSITION_LABELS[k] for k in ("baisse", "baisse", "stable", "stable",
                                                                 "hausse", "hausse", "forte hausse", "forte hausse")]
     assert t.equals(lissage_table(P, params, _fc([]), {}))
+
+
+def _cp_co():
+    cp = pd.DataFrame({"pic": ["1", "1", "2", "3", "4", "5"], "priority_id": ["P1", "P2", "P1", "P2", "P1", "P1"],
+                       "signal": ["activité", "activité", "activité", "activité", "appel", "activité"],
+                       "eur": [6.0, 4.0, 0.0, 5.0, 9.0, 1.0], "n_projects": [1, 1, 1, 2, 1, 1]})
+    co = pd.DataFrame({"pic": ["1", "2", "3", "4", "5"], "country": ["FR", "PL", "DE", "FR", "FR"],
+                       "sme": pd.array([True, None, False, True, True], dtype="boolean"),
+                       "natural_person": [False, False, False, False, True], "n_projects": [1, 1, 2, 1, 1],
+                       "eu_contribution_eur": [12.0, 3.0, 5.0, 9.0, 1.0]})
+    return cp, co
+
+
+def test_features_univers():
+    from eustrat.forecast.groupes import company_features
+    cp, co = _cp_co()
+    F = company_features(cp, co, old={"3"}, bien_placees={"P1"})
+    assert sorted(F.index) == ["1", "2", "3"]          # 4 : appel seulement ; 5 : personne physique
+    assert F.part_bien_placees.to_dict() == {"1": 0.6, "2": 0.0, "3": 0.0}   # 2 : montant aligné nul → 0
+    assert F.pme.to_dict() == {"1": 1, "2": 0, "3": 0} and F.ue13["2"] == 1
+    assert F.nouveau.to_dict() == {"1": 1, "2": 1, "3": 0} and F.n_projets["3"] == 2 and F.n_priorites["1"] == 2
+
+
+def test_kmeans_blocs_et_graine():
+    from eustrat.forecast.groupes import kmeans
+    rng = np.random.default_rng(1)
+    X = np.vstack([rng.normal(c, 0.1, (30, 2)) for c in (0, 5, 10)])
+    lab, _ = kmeans(X, 3)
+    assert len(set(lab[:30])) == len(set(lab[30:60])) == len(set(lab[60:])) == 1 and len(set(lab)) == 3
+    assert (kmeans(X, 3)[0] == lab).all()
+
+
+def test_silhouette_a_la_main():
+    from eustrat.forecast.groupes import silhouette
+    assert silhouette(np.array([[0.0], [1], [10], [11]]), np.array([0, 0, 1, 1])) == pytest.approx(0.899749373433584)
+
+
+def test_choose_k_egalite(monkeypatch):
+    from eustrat.forecast import groupes as G
+    monkeypatch.setattr(G, "silhouette", lambda X, lab, **k: 0.5)
+    k, _, sil = G.choose_k(np.random.default_rng(0).normal(size=(40, 3)))
+    assert k == 3 and set(sil) == {3, 4, 5, 6}
