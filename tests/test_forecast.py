@@ -1470,13 +1470,17 @@ def _bt_with_coverage():
     couvert, cible 2025)."""
     m = lambda s: {"spearman_croissance": s, "precision_top20_hausse": .5, "tendance_exacte": .5, "n_base": 60}
     cov = lambda o, p, pc: {"asof": f"{o}-12-31", "part": p, "part_sur_aides_cible": pc}
-    plis = {"2021": {"cible": 2022, "modeles": {"C": m(.86)}, "references": {"stabilite": m(0)},
+    plis = {"2021": {"cible": 2022, "modeles": {"C": m(.86), "R": m(.88), "R-stab": m(.80)},
+                     "references": {"stabilite": m(0)},
                      "couverture_annee_suivante": cov(2021, .76, .71)},
-            "2024": {"cible": 2025, "modeles": {"C": m(.43)}, "references": {"retour_moyenne": m(.57)},
+            "2024": {"cible": 2025, "modeles": {"C": m(.43), "R": m(.60), "R-stab": m(.55)},
+                     "references": {"retour_moyenne": m(.57)},
                      "couverture_annee_suivante": cov(2024, .38, .31)}}
     return {"modele_retenu": "C", "plis": plis,
-            "mesure_2026": {"modeles": {"C": m(.93)}, "references": {"retour_moyenne": m(.10)},
-                            "couverture_annee_suivante": cov(2025, .61, .90)}}
+            "mesure_2026": {"modeles": {"C": m(.93), "R": m(.94), "R-stab": m(.90)},
+                            "references": {"retour_moyenne": m(.10)},
+                            "couverture_annee_suivante": cov(2025, .61, .90)},
+            "adoption_R": {"adopte": True, "applique": False}}
 
 
 def _prod_coverage():
@@ -1495,7 +1499,8 @@ def test_coverage_meta_and_warning_lines():
     cm = coverage_meta(_prod_coverage(), _bt_with_coverage())
     assert [p["cible"] for p in cm["plis"]] == [2022, 2025, 2026]
     assert cm["plis"][1] == {"cible": 2025, "usage": "validation hors pli", "part": .38, "part_sur_aides_cible": .31,
-                             "spearman_C": .43, "spearman_retour_moyenne": .57}
+                             "spearman_C": .43, "spearman_retour_moyenne": .57, "spearman_R": .60,
+                             "spearman_R_stab": .55}
     assert cm["sous_tous_les_plis"] is True and cm["plis_perdus_contre_retour_moyenne"] == [2025]
     text = " ".join(coverage_lines(cm))
     assert "24 %" in text and "38 %" in text and "0,43" in text and "0,57" in text
@@ -1503,6 +1508,7 @@ def test_coverage_meta_and_warning_lines():
     assert "LIFE (programme de travail 2027 adopté, appels non publiés)" in text
     assert "FED (aucun programme de travail 2027 connu)" in text
     assert "Horizon Europe : 30 %" in text
+    assert cm["mention_J7"] == "test exploratoire : le pli 2025 était connu quand R a été conçu"
 
 
 def test_forecast_meta_coverage_published_calls_and_medium_term(monkeypatch, tmp_path):
@@ -2064,3 +2070,69 @@ def test_prospective_c_r_figee(monkeypatch, tmp_path):
     d = d.set_index("priority_id")
     assert pd.isna(d.rang_C["P1"]) and pd.isna(d.rang_R["P1"]) and d.rang_C.dropna().min() == 1
     assert meta["mention_moyen_terme"] and "adoption_R" in meta
+
+
+# --- J7 tâche 6 : non classée, remarque, avertissement par programme, export ----------------------------------
+
+def test_position_label_seuil():
+    from eustrat.forecast.coverage import NON_CLASSEE, NOT_PUBLISHED, MENTION_TENDANCE, trend_label, position_remark
+    assert trend_label("forte hausse", True, .49, "C") == NON_CLASSEE
+    assert trend_label("baisse", False, .5, "C") == NOT_PUBLISHED                 # 0,5 : classée
+    assert trend_label("hausse", True, float("nan"), "C") == "mieux placée"
+    assert trend_label("non affichée", False, .1, "C") == "non affichée"
+    assert trend_label("baisse", False, .1, "R") == "moins bien placée"
+    assert position_remark(.1, "R") == MENTION_TENDANCE and position_remark(.1, "C") == "" == position_remark(.5, "R")
+
+
+def test_coverage_lines_par_programme():
+    from eustrat.forecast.coverage import MENTION_TENDANCE, coverage_lines, coverage_meta
+    cm = coverage_meta(_prod_coverage(), _bt_with_coverage())
+    lines = coverage_lines(cm)
+    assert lines[0].startswith("Horizon Europe : 30 %") and "d'appels connus pour" in lines[0]
+    assert any("de R" in x for x in lines)
+    for x in lines:
+        assert "hauss" not in x and "baiss" not in x, x
+    cm["modele"] = "R"
+    assert MENTION_TENDANCE in " ".join(coverage_lines(cm)) and "moins bien placée" not in " ".join(coverage_lines(cm))
+
+
+def test_mention_j7_identique_au_backtest():
+    from eustrat.forecast import backtest, coverage
+    assert coverage.MENTION_J7 == backtest.MENTION_J7
+
+
+def test_export_j7_colonnes_remarque_et_fiabilite(tmp_path, monkeypatch):
+    import json
+    from eustrat import export
+    from eustrat.forecast.coverage import MENTION_J7, MENTION_TENDANCE, NON_CLASSEE
+    res = _c_results(tmp_path)
+    d = res / "forecast" / "vX"
+    fc = pd.read_parquet(d / "forecast.parquet")
+    fc["modele"] = "C"
+    fc["couverture_priorite"] = [.2 if p == "P1" else .9 for p in fc.priority_id]
+    fc["part_reference_naive"], fc["non_classee"] = 0.0, fc.couverture_priorite < .5
+    fc.to_parquet(d / "forecast.parquet")
+    bt = json.loads((res / "forecast" / "backtest.json").read_text())
+    c = _bt_with_coverage()
+    bt["plis"], bt["adoption_R"] = c["plis"], {"adopte": True, "applique": False}
+    bt["mesure_2026"]["modeles"]["R"] = c["mesure_2026"]["modeles"]["R"]
+    (res / "forecast" / "backtest.json").write_text(json.dumps(bt))
+    monkeypatch.setattr(export, "RESULTS", res)
+    monkeypatch.setattr(export, "_version", lambda: "vX")
+    import eustrat.app.data as D
+    monkeypatch.setattr(D, "RESULTS", res)
+    cols = dict(next(c for n, src, c in export.SHEETS if src == "prev:priorites"))
+    assert cols["couverture_priorite"] == "Part de l'an prochain déjà publiée"
+    assert cols["part_reference_naive"] == "Part estimée par la tendance passée"
+    assert cols["non_classee"] == "Non classée" and cols["remarque"] == "Remarque"
+    df = export._forecast("priorites").set_index(["horizon", "priority_id"])
+    assert df.tendance[("2027-2028", "P1")] == NON_CLASSEE and df.tendance[("2027-2028", "P2")] == "mieux placée"
+    assert df.remarque.eq("").all()                                           # modèle C : pas de remarque
+    fc["modele"] = "R"
+    fc.to_parquet(d / "forecast.parquet")
+    df = export._forecast("priorites").set_index(["horizon", "priority_id"])
+    assert df.remarque[("2027-2028", "P1")] == MENTION_TENDANCE and df.remarque[("2027-2028", "P2")] == ""
+    fiab = export._forecast("fiabilite")
+    r = fiab[fiab["Modèle ou référence"].isin(["R", "R-stab"])]
+    assert len(r) and r.Mention.str.contains(MENTION_J7, regex=False).all()
+    assert (fiab["Modèle ou référence"] == "adoption de R").any()

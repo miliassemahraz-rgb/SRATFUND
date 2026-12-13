@@ -64,7 +64,9 @@ SHEETS = [
         "budget_central": "Aides par an, central (€)", "budget_haut": "Aides par an, haut (€)", "modele": "Modèle",
         "teste": "Testé sur le passé", "groupe": "Groupe (financée ou non)",
         "appels_annee_suivante_publies": "Appels de l'an prochain publiés",
-        "signaux_principaux": "Signaux principaux"}),
+        "couverture_priorite": "Part de l'an prochain déjà publiée",
+        "part_reference_naive": "Part estimée par la tendance passée", "non_classee": "Non classée",
+        "remarque": "Remarque", "signaux_principaux": "Signaux principaux"}),
     ("Prévisions segments", "prev:segments", {
         "priority_id": "Priorité", "priority_name_fr": "Nom de la priorité", "segment": "Segment",
         "part_contribution": "Part de la contribution", "part_projets": "Part des projets",
@@ -125,7 +127,7 @@ def _load(name: str) -> pd.DataFrame:
     return df
 
 
-HIDDEN_COLS = ["tendance", "confiance", "croissance", "budget_bas", "budget_central", "budget_haut"]
+HIDDEN_COLS = ["tendance", "confiance", "remarque", "croissance", "budget_bas", "budget_central", "budget_haut"]
 
 
 def _trends_shown(d) -> bool:
@@ -177,6 +179,17 @@ def _forecast(name: str) -> pd.DataFrame:
                  "Mention": bt.get("mention_exploratoire") or ""}
                 for an, usage, pl in folds for typ, grp in (("modèle", "modeles"), ("référence", "references"))
                 for m, ms in pl.get(grp, {}).items() for k, v in ms.items()]
+        from .forecast.coverage import MENTION_J7
+        for r in rows:
+            if r["Modèle ou référence"] in ("R", "R-stab"):
+                r["Mention"] = " ; ".join(x for x in (r["Mention"], MENTION_J7) if x)
+        adop = bt.get("adoption_R")
+        if adop:
+            verdict = "adopté" if adop.get("applique") else ("réussi, non appliqué" if adop.get("adopte") else "non adopté")
+            rows.append({"Modèle ou référence": "adoption de R", "Type": "verdict", "Cible": "",
+                         "Usage": "règle d'adoption", "Métrique": "verdict", "Valeur": verdict,
+                         "Retenu": bt["modele_retenu"] == "R", "Tendances affichées": bool(bt.get("tendances_affichees")),
+                         "Mention": MENTION_J7})
         return pd.DataFrame(rows)
     f = {"priorites": "forecast", "segments": "segments", "opportunites": "opportunities"}[name]
     p = d / f"{f}.parquet"
@@ -186,8 +199,12 @@ def _forecast(name: str) -> pd.DataFrame:
     if name == "priorites" and not _trends_shown(d):
         df = df.drop(columns=[c for c in HIDDEN_COLS if c in df.columns])
     elif name == "priorites" and "appels_annee_suivante_publies" in df:
-        from .forecast.coverage import trend_label
-        df["tendance"] = [trend_label(t, p) for t, p in zip(df.tendance, df.appels_annee_suivante_publies)]
+        from .forecast.coverage import position_remark, trend_label
+        kap = df["couverture_priorite"] if "couverture_priorite" in df else pd.Series(None, index=df.index, dtype=float)
+        mod = df["modele"] if "modele" in df else pd.Series("C", index=df.index)
+        df["tendance"] = [trend_label(t, p, k, m) for t, p, k, m in zip(df.tendance, df.appels_annee_suivante_publies,
+                                                                        kap, mod)]
+        df["remarque"] = [position_remark(k, m) for k, m in zip(kap, mod)]
     from .app.data import taxonomy
     tax = taxonomy()
     if tax:

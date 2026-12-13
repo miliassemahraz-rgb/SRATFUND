@@ -13,6 +13,9 @@ MEDIUM_COPY = ("avec ce modèle, le classement 2028-2034 reprend celui de 2027-2
                "2028-2034 n'y entre pas")
 GROUP_NEW = "nouvelle priorité programmée"
 SEUIL_COUVERTURE = 0.5                 # J7 : κ_i strictement inférieur → « non classée » (modèle C)
+NON_CLASSEE = "non classée : programme sans appels publiés pour l'an prochain"
+MENTION_TENDANCE = "position estimée en partie par la tendance passée"
+MENTION_J7 = "test exploratoire : le pli 2025 était connu quand R a été conçu"   # = backtest.MENTION_J7
 HORS_PREVISION = "hors prévision"      # D4 : sans aide ni appel programmé, jamais « priorité d'action »
 # Libellés affichés (page, tableau de bord, note, export) : la valeur stockée `tendance` est le quartile de la
 # croissance prévue parmi les priorités financées, une position relative, pas le sens du montant prévu.
@@ -43,12 +46,30 @@ def corr(x: float | None) -> str:
     return "n.d." if x is None else _num(x, 2)
 
 
-def trend_label(tendance, published) -> str:
-    """Libellé de position d'une valeur stockée ; une « baisse » sans aucun appel publié pour l'année suivante est
-    marquée comme telle. Toute autre valeur (« non affichée », vide) passe telle quelle."""
+def _faible(couverture) -> bool:
+    """κ_i connue et strictement sous le seuil (NaN, None : jamais « faible »)."""
+    return couverture is not None and couverture == couverture and couverture < SEUIL_COUVERTURE
+
+
+def trend_label(tendance, published, couverture=None, modele="C") -> str:
+    """Libellé de position d'une valeur stockée. Modèle C : une priorité financée dont κ_i < 0,5 est « non classée » ;
+    une « baisse » sans aucun appel publié pour l'année suivante est marquée comme telle. Modèle R : jamais
+    NOT_PUBLISHED (la remarque `position_remark` porte l'information). Toute autre valeur (« non affichée », vide)
+    passe telle quelle."""
+    if not isinstance(tendance, str):
+        return tendance
+    if modele == "R":
+        return POSITION_LABELS.get(tendance, tendance)
+    if tendance in POSITION_LABELS and _faible(couverture):
+        return NON_CLASSEE
     if tendance == "baisse" and published is not None and not bool(published):
         return NOT_PUBLISHED
-    return POSITION_LABELS.get(tendance, tendance) if isinstance(tendance, str) else tendance
+    return POSITION_LABELS.get(tendance, tendance)
+
+
+def position_remark(couverture, modele) -> str:
+    """Mention par priorité du modèle R quand la couverture est sous le seuil, sinon vide."""
+    return MENTION_TENDANCE if modele == "R" and _faible(couverture) else ""
 
 
 def coverage_meta(prod: dict, bt: dict) -> dict:
@@ -63,12 +84,14 @@ def coverage_meta(prod: dict, bt: dict) -> dict:
         sp = lambda grp, k: ((pl.get(grp) or {}).get(k) or {}).get("spearman_croissance")
         rows.append({"cible": int(cible), "usage": usage, "part": c.get("part"),
                      "part_sur_aides_cible": c.get("part_sur_aides_cible"), "spearman_C": sp("modeles", "C"),
-                     "spearman_retour_moyenne": sp("references", "retour_moyenne")})
+                     "spearman_retour_moyenne": sp("references", "retour_moyenne"),
+                     "spearman_R": sp("modeles", "R"), "spearman_R_stab": sp("modeles", "R-stab")})
     parts = [r["part"] for r in rows if r["part"] is not None]
     lost = [r["cible"] for r in rows if r["spearman_C"] is not None and r["spearman_retour_moyenne"] is not None
             and r["spearman_C"] <= r["spearman_retour_moyenne"]]
     p = prod.get("part")
-    return {"production": prod, "plis": rows, "modele": bt.get("modele_retenu"),
+    modele = "R" if (bt.get("adoption_R") or {}).get("applique") else bt.get("modele_retenu")
+    return {"production": prod, "plis": rows, "modele": modele, "mention_J7": MENTION_J7,
             "definition": "appels connus qui ouvrent dans les 12 mois suivant la date de l'information (budget "
                           "pondéré, liens déclinés) / aides des 12 derniers mois ; part_sur_aides_cible : même "
                           "numérateur / aides réalisées de l'année cible (définition de H-33, plis seulement)",
@@ -100,30 +123,34 @@ def missing_programmes_line(cm: dict) -> list[str]:
     miss = missing_programmes(cm) if cm.get("production") else []
     if not miss:
         return []
-    return ["Programmes financés sur les douze derniers mois sans aucun appel publié pour l'année suivante : "
-            + ", ".join(miss) + ". Une priorité financée par ces programmes peut être classée « "
-            + POSITION_LABELS["baisse"] + " » faute d'appels connus, sans qu'aucune réduction ne soit annoncée."]
+    base = ("Programmes financés sur les douze derniers mois sans aucun appel publié pour l'année suivante : "
+            + ", ".join(miss) + ". ")
+    if cm.get("modele") == "R":
+        return [base + "Pour une priorité financée par ces programmes, la " + MENTION_TENDANCE + "."]
+    return [base + "Une priorité financée par ces programmes peut être classée « " + POSITION_LABELS["baisse"]
+            + " » faute d'appels connus, sans qu'aucune réduction ne soit annoncée."]
 
 
 def coverage_lines(cm: dict) -> list[str]:
-    """Avertissement en texte simple (page, export) : couverture actuelle face aux plis testés."""
+    """Avertissement en texte simple (page, export) : couverture par programme, puis totale, face aux plis testés."""
     prod = cm["production"]
     f = prod.get("fenetre") or {}
     d = lambda s: "/".join(reversed(str(s).split("-")))
-    lines = [f"Part de l'année suivante déjà couverte par des appels publiés : {pct(prod.get('part'))} aujourd'hui "
-             f"({eur(prod.get('appels_connus_eur', 0))} d'appels connus qui ouvrent après le {d(f.get('apres'))} et "
-             f"jusqu'au {d(f.get('jusqu_au'))}, pour {eur(prod.get('aides_12_mois_eur', 0))} d'aides sur les douze "
-             "derniers mois)."]
+    lines = [f"{PROG_NAMES.get(p, p)} : {pct(v.get('part'))} de l'an prochain déjà publiée "
+             f"({eur(v.get('appels_connus_eur', 0))} d'appels connus pour {eur(v['aides_12_mois_eur'])} d'aides)"
+             for p, v in (prod.get("par_programme") or {}).items() if v.get("aides_12_mois_eur", 0) > 0]
+    lines.append(f"Part de l'année suivante déjà couverte par des appels publiés : {pct(prod.get('part'))} "
+                 f"aujourd'hui ({eur(prod.get('appels_connus_eur', 0))} d'appels connus qui ouvrent après le "
+                 f"{d(f.get('apres'))} et jusqu'au {d(f.get('jusqu_au'))}, pour "
+                 f"{eur(prod.get('aides_12_mois_eur', 0))} d'aides sur les douze derniers mois).")
     if cm["plis"]:
-        lines.append("Dans le test sur le passé, la même part valait : " + " ; ".join(
-            f"{r['cible']}{' (mesure)' if r['usage'] == 'mesure' else ''} : {pct(r['part'])}, corrélation de rang "
-            f"de C {corr(r['spearman_C'])}" for r in cm["plis"]) + ". La performance de C suit cette part.")
+        def fold(r):
+            t = f"{r['cible']}{' (mesure)' if r['usage'] == 'mesure' else ''} : {pct(r['part'])}, corrélation de rang " \
+                f"de C {corr(r['spearman_C'])}"
+            return t + (f", de R {corr(r['spearman_R'])}" if r.get("spearman_R") is not None else "")
+        lines.append("Dans le test sur le passé, la même part valait : " + " ; ".join(fold(r) for r in cm["plis"])
+                     + ". La performance de C suit cette part.")
     if cm["sous_tous_les_plis"]:
         lines.append(BELOW_ALL_FOLDS)
     lines += lost_fold_lines(cm) + missing_programmes_line(cm)
-    pp = prod.get("par_programme") or {}
-    if pp:
-        lines.append("Couverture par programme : " + " ; ".join(
-            f"{PROG_NAMES.get(p, p)} : {pct(v.get('part'))}" for p, v in pp.items()
-            if v.get("aides_12_mois_eur", 0) > 0) + ".")
     return lines
