@@ -66,27 +66,48 @@ def _plusplus(X: np.ndarray, k: int, rng: np.random.Generator) -> np.ndarray:
     return np.array(C)
 
 
+def _remplir_vides(X: np.ndarray, C: np.ndarray, lab: np.ndarray, dist: np.ndarray) -> None:
+    """Chaque groupe vide reprend un point distinct : le plus éloigné de son centre, hors singletons."""
+    k = len(C)
+    sizes = np.bincount(lab, minlength=k)
+    dist = dist.astype(float).copy()
+    for j in range(k):
+        if sizes[j] > 0:
+            continue
+        ok = sizes[lab] > 1
+        if not ok.any():
+            continue
+        far = int(np.where(ok, dist, -1.0).argmax())
+        sizes[lab[far]] -= 1
+        C[j] = X[far]
+        lab[far] = j
+        sizes[j] = 1
+        dist = np.minimum(dist, ((X - X[far]) ** 2).sum(axis=1))  # écarte aussi les doublons du point repris
+        dist[far] = -1.0
+
+
 def _lloyd(X: np.ndarray, C: np.ndarray, max_iter: int = 100) -> tuple[np.ndarray, float]:
     k = len(C)
+    n = len(X)
     lab = None
+    converged = False
     for _ in range(max_iter):
         D = _d2(X, C)
         new = D.argmin(axis=1)
         if lab is not None and (new == lab).all():
+            converged = True
             break
         lab = new
         for j in range(k):
             m = lab == j
             if m.any():
                 C[j] = X[m].mean(axis=0)
-            else:
-                dist = D[np.arange(len(X)), lab]
-                far = int(dist.argmax())
-                C[j] = X[far]
-                lab[far] = j
-    D = _d2(X, C)
-    lab = D.argmin(axis=1)
-    return lab, float(D[np.arange(len(X)), lab].sum())
+        _remplir_vides(X, C, lab, D[np.arange(n), lab])
+    if not converged:
+        D = _d2(X, C)
+        lab = D.argmin(axis=1)
+        _remplir_vides(X, C, lab, D[np.arange(n), lab])
+    return lab, float(((X - C[lab]) ** 2).sum())
 
 
 def kmeans(X: np.ndarray, k: int, n_init: int = 20, seed: int = SEED) -> tuple[np.ndarray, float]:
@@ -110,7 +131,7 @@ def silhouette(X: np.ndarray, labels: np.ndarray, sample: int = 3000, seed: int 
     if n > sample:
         idx = np.random.default_rng(seed).choice(n, sample, replace=False)
         X, labels = X[idx], labels[idx]
-    D = np.sqrt(_d2(X, X))
+    D = np.vstack([np.sqrt(_d2(X[i:i + 256], X)) for i in range(0, len(X), 256)])  # par blocs : pas de tenseur n x n x d
     groups = np.unique(labels)
     s = np.zeros(len(X))
     for i in range(len(X)):

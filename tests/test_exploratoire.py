@@ -156,3 +156,34 @@ def test_choose_k_egalite(monkeypatch):
     monkeypatch.setattr(G, "silhouette", lambda X, lab, **k: 0.5)
     k, _, sil = G.choose_k(np.random.default_rng(0).normal(size=(40, 3)))
     assert k == 3 and set(sil) == {3, 4, 5, 6}
+
+
+def test_silhouette_sans_tenseur_3d(monkeypatch):
+    from eustrat.forecast import groupes as G
+    orig = G._d2
+
+    def garde(A, B):
+        assert not (len(A) > 1000 and len(B) > 1000), "tenseur n x n x d interdit"
+        return orig(A, B)
+    monkeypatch.setattr(G, "_d2", garde)
+    rng = np.random.default_rng(3)
+    X = rng.normal(size=(1500, 7))
+    lab = rng.integers(0, 3, 1500)
+    s = G.silhouette(X, lab, sample=1500)
+    # référence naïve sur les 1500 points
+    D = np.sqrt(((X[:, None, :] - X[None, :, :]) ** 2).sum(axis=2))
+    tot = 0.0
+    for i in range(1500):
+        own = lab == lab[i]
+        a = D[i, own].sum() / (own.sum() - 1)
+        b = min(D[i, lab == g].mean() for g in range(3) if g != lab[i])
+        tot += (b - a) / max(a, b)
+    assert s == pytest.approx(tot / 1500)
+
+
+def test_lloyd_centres_vides_distincts():
+    from eustrat.forecast.groupes import _lloyd
+    X = np.repeat(np.array([[0.0], [1], [2], [3]]), 5, axis=0)
+    C = np.array([[0.0], [0.0], [0.0], [1.0]])   # deux groupes vides à la première itération
+    lab, _ = _lloyd(X, C.copy(), max_iter=1)
+    assert len(set(lab)) == 4
