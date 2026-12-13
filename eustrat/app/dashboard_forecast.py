@@ -75,7 +75,8 @@ def _funded(fc: pd.DataFrame) -> pd.DataFrame:
 
 def _trend_cat(tendance, published, couverture=None, modele=None) -> str | None:
     """« forte hausse » (forecast/run.py, « très bien placée ») est comptée avec « mieux placée » : même couleur.
-    Une priorité « non classée » (modèle C, κ_i < 0,5) a sa propre catégorie."""
+    Plus de catégorie « non classée » produite (amendement du 13/12) ; la colonne reste lisible pour d'anciennes
+    versions."""
     return {POSITION_LABELS["forte hausse"]: TREND_CATS[0], POSITION_LABELS["hausse"]: TREND_CATS[0],
             POSITION_LABELS["stable"]: TREND_CATS[1], POSITION_LABELS["baisse"]: TREND_CATS[2],
             NOT_PUBLISHED: TREND_CATS[3], NON_CLASSEE: TREND_CATS[4]}.get(
@@ -346,9 +347,11 @@ def trends_chart(f: pd.DataFrame, mode: str):
             y=y, x=x, tooltip=[alt.Tooltip("domaine:N", title="Domaine"), alt.Tooltip("n:Q", title="Priorités")])
         return _style(ch.properties(height=alt.Step(STEP), width="container"), mode)
     k = ui.TOKENS[mode]
+    used = [i for i, c in enumerate(TREND_CATS) if c in set(f.categorie)]      # pas de légende pour une catégorie vide
     ch = alt.Chart(f).mark_bar(size=BAR, stroke=k["paper"], strokeWidth=2).encode(
         y=y, x=x, order=alt.Order("ordre:Q"),
-        color=alt.Color("categorie:N", scale=alt.Scale(domain=TREND_CATS, range=TRENDS[mode]), sort=TREND_CATS,
+        color=alt.Color("categorie:N", scale=alt.Scale(domain=[TREND_CATS[i] for i in used],
+                                                       range=[TRENDS[mode][i] for i in used]), sort=TREND_CATS,
                         legend=alt.Legend(columns=2)),                 # libellés longs : deux colonnes
         tooltip=[alt.Tooltip("domaine:N", title="Domaine"), alt.Tooltip("categorie:N", title="Position"),
                  alt.Tooltip("n:Q", title="Priorités")])

@@ -1297,7 +1297,7 @@ def test_forecast_runs_with_new_candidates(monkeypatch, tmp_path):
     out, meta = _run_forecast(monkeypatch, tmp_path, shown=True, modele="C",
                               extra={"mention_exploratoire": MENTION})
     f = out["forecast"][out["forecast"].horizon == "2027-2028"].set_index("priority_id")
-    assert list(f.dropna(subset=["rang"]).sort_values("rang").index) == ["P3", "P5", "P4"]   # prog_suivante ; P2 (κ 0,2) non classée
+    assert list(f.dropna(subset=["rang"]).sort_values("rang").index) == ["P3", "P5", "P4", "P2"]   # prog_suivante ; P2 (κ 0,2) classée avec remarque
     assert f.groupe["P1"] == "nouvelle priorité programmée" and pd.isna(f.rang["P1"])     # sans aide : à part
     assert meta["modele"] == "C" and meta["mention_exploratoire"] == MENTION
     coef = {c: 0.0 for c in M.FEATURES_BPLUS}
@@ -1627,30 +1627,36 @@ def test_note_faits_j7(monkeypatch, tmp_path):
     assert MENTION_J7 in fiab and "non adopté : C gardé" in fiab and "Horizon Europe" in fiab
     assert "0,60" in fiab and "0,43" in fiab and "{F:" not in fiab
     assert "Horizon Europe 30 %" in fiab and "LIFE 0 %" in fiab
-    assert "court_n_non_classees" in faits and "court_n_tendance_passee" not in faits
-    assert "non classée" in fiab
+    assert "court_n_remarque_couverture" in faits and "court_n_tendance_passee" not in faits
+    assert "court_n_non_classees" not in faits and "non classée" not in fiab
     blob = " ".join(b.get("texte", "") for b in spec["blocs"] if "texte" in b)
     assert not volume_words(blob) and not position_words(blob)
     assert "Un score n'établit pas de lien de cause à effet" in spec["mention"]
 
 
-def test_note_non_classees_jamais_citees(monkeypatch, tmp_path):
-    """Une priorité non classée (modèle C, κ_i < 0,5) est comptée mais jamais citée dans un classement ni un tableau."""
+def test_note_remarque_couverture_fait(monkeypatch, tmp_path):
+    """Modèle C amendé : aucune priorité non classée ; le nombre de priorités classées portant la remarque de couverture
+    (κ_i < 0,5) est un fait tracé, cité dans la note ; la remarque figure dans le tableau ; la consigne ne parle plus
+    de « non classée »."""
+    from eustrat.forecast import note as N
+    from eustrat.forecast.coverage import REMARQUE_COUVERTURE_C
     def edit(res):
         f = res / "forecast" / "vX" / "forecast.parquet"
         fc = pd.read_parquet(f)
         fc["couverture_priorite"], fc["non_classee"] = 0.8, False
-        fc.loc[fc.priority_id == "P6", ["couverture_priorite", "non_classee"]] = [0.2, True]
+        fc.loc[fc.priority_id == "P6", "couverture_priorite"] = 0.2
         fc["rang"] = fc.rang.astype("Int64")
-        fc.loc[fc.priority_id == "P6", "rang"] = pd.NA
         fc.to_parquet(f)
-    spec, faits, _ = _build_note_c(monkeypatch, tmp_path, edit=edit)
-    assert faits["court_n_non_classees"]["valeur"] == 1 and faits["moyen_n_non_classees"]["valeur"] == 1
-    cited = [v["texte"] for k, v in faits.items() if k.startswith(("court_top", "moyen_top", "court_moins_bien"))]
-    assert cited and not [t for t in cited if "P6" in t]
+    spec, faits, seen = _build_note_c(monkeypatch, tmp_path, edit=edit)
+    fait = faits["court_n_remarque_couverture"]
+    assert fait["valeur"] == 1 and faits["moyen_n_remarque_couverture"]["valeur"] == 1
+    assert "forecast.parquet" in fait["source"] and "n_non_classees" not in " ".join(faits)
+    fiab = " ".join(b.get("texte", "") for b in _section(spec, "Fiabilité")).replace("\xa0", " ").replace("\u202f", " ")
+    assert REMARQUE_COUVERTURE_C in fiab and "non classée" not in fiab and "{F:" not in fiab
     tables = " ".join(str(b.get("lignes")) for b in spec["blocs"] if b["type"] == "table" and "lignes" in b
                       and "Faits cités" not in b.get("titre", ""))
-    assert "Priorité 6" not in tables and "Priorité 5" in tables
+    assert "Priorité 5" in tables
+    assert "non classée" not in N.J7_USER and REMARQUE_COUVERTURE_C in N.J7_USER
 
 
 def test_note_modele_r_applique(monkeypatch, tmp_path):
@@ -2130,19 +2136,19 @@ def test_r_inputs_coherent_with_signals():
     assert d["kappa_p"]["HORIZON"] == pytest.approx(.5) and d["kappa_p"]["LIFE"] == 0.0
 
 
-def test_assemble_non_classees_hors_rang(monkeypatch, tmp_path):
-    """Modèle C : κ_i < 0,5 (strict) sort du classement, tendance conservée ; 0,5 reste classée ; non financée NaN."""
+def test_assemble_c_sans_non_classee(monkeypatch, tmp_path):
+    """Modèle C : plus aucune priorité « non classée » (colonne conservée, False), rang présent même à κ_i < 0,5 ;
+    non financée NaN ; le paramètre `unranked` reste honoré par assemble (inutilisé en production)."""
     from eustrat.forecast import run as R
     from eustrat.forecast.coverage import SEUIL_COUVERTURE
     assert SEUIL_COUVERTURE == 0.5
     out, meta = _run_forecast(monkeypatch, tmp_path, shown=True, modele="C")
     f = out["forecast"][out["forecast"].horizon == "2027-2028"].set_index("priority_id")
-    assert list(f.index[f.non_classee]) == ["P2"] and pd.isna(f.rang["P2"]) and f.tendance["P2"] is not None
+    assert "non_classee" in f and not f.non_classee.any() and not pd.isna(f.rang["P2"]) and f.tendance["P2"] is not None
     assert f.couverture_priorite["P2"] == pytest.approx(0.2) and f.couverture_priorite["P3"] == pytest.approx(0.9)
-    assert pd.isna(f.couverture_priorite["P1"]) and not f.non_classee["P1"]
+    assert pd.isna(f.couverture_priorite["P1"])
     assert (f.part_reference_naive.dropna() == 0.0).all() and pd.isna(f.part_reference_naive["P1"])
-    assert set(f.rang.dropna().index) == {"P3", "P4", "P5"}
-    # seuil : exactement 0,5 reste classée
+    assert set(f.rang.dropna().index) == {"P2", "P3", "P4", "P5"}
     raw = pd.DataFrame({"aide_budget": [10e6, 10e6], "prog_budget": [0.0, 0.0], "sources": [{}, {}],
                        "aide_croissance": [0.0, 0.0]},
                        index=["X", "Y"])
@@ -2150,9 +2156,9 @@ def test_assemble_non_classees_hors_rang(monkeypatch, tmp_path):
     norm = pd.DataFrame(0.5, index=["X", "Y"], columns=FEATURES)
     k = pd.Series({"X": 0.5, "Y": 0.49})
     df = R.assemble(raw, norm, pd.Series({"X": 1.0, "Y": 2.0}), pd.Series(dtype=float), (-.1, .1), {"politique": .25, "aides": .25, "programmation": .25, "contexte": .25},
-                    "2027-2028", "C", True, 1.0, couverture=k, unranked=k < 0.5)
+                    "2027-2028", "C", True, 1.0, couverture=k)
     d = df.set_index("priority_id")
-    assert not d.non_classee["X"] and d.non_classee["Y"] and d.rang["X"] == 1 and pd.isna(d.rang["Y"])
+    assert not d.non_classee.any() and d.rang["Y"] == 1 and d.rang["X"] == 2
 
 
 def test_forecast_modele_r(monkeypatch, tmp_path):
@@ -2190,13 +2196,35 @@ def test_prospective_c_r_figee(monkeypatch, tmp_path):
 # --- J7 tâche 6 : non classée, remarque, avertissement par programme, export ----------------------------------
 
 def test_position_label_seuil():
-    from eustrat.forecast.coverage import NON_CLASSEE, NOT_PUBLISHED, MENTION_TENDANCE, trend_label, position_remark
-    assert trend_label("forte hausse", True, .49, "C") == NON_CLASSEE
-    assert trend_label("baisse", False, .5, "C") == NOT_PUBLISHED                 # 0,5 : classée
+    """Sous C la position habituelle est conservée quelle que soit κ_i (plus de « non classée »)."""
+    from eustrat.forecast.coverage import NOT_PUBLISHED, MENTION_TENDANCE, trend_label, position_remark
+    assert trend_label("forte hausse", True, .49, "C") == "très bien placée"
+    assert trend_label("baisse", False, .5, "C") == NOT_PUBLISHED
+    assert trend_label("baisse", False, .1, "C") == NOT_PUBLISHED                 # H-35 inchangé
     assert trend_label("hausse", True, float("nan"), "C") == "mieux placée"
     assert trend_label("non affichée", False, .1, "C") == "non affichée"
     assert trend_label("baisse", False, .1, "R") == "moins bien placée"
-    assert position_remark(.1, "R") == MENTION_TENDANCE and position_remark(.1, "C") == "" == position_remark(.5, "R")
+    assert position_remark(.1, "R") == MENTION_TENDANCE == position_remark(.1, "R")
+    assert position_remark(.5, "R") == ""
+
+
+def test_c_classe_avec_remarque_couverture(monkeypatch, tmp_path):
+    """Sous C, κ_i = 0,2 : position C normale, remarque de couverture, rang présent, aucune « non classée »."""
+    from eustrat.forecast.coverage import REMARQUE_COUVERTURE_C, trend_label, position_remark
+    assert REMARQUE_COUVERTURE_C == "appels de l'an prochain en majorité non publiés"
+    assert trend_label("hausse", True, .2, "C") == "mieux placée"
+    assert position_remark(.2, "C") == REMARQUE_COUVERTURE_C
+    assert position_remark(.2, "R") != REMARQUE_COUVERTURE_C
+    out, _ = _run_forecast(monkeypatch, tmp_path, shown=True, modele="C")
+    f = out["forecast"][out["forecast"].horizon == "2027-2028"].set_index("priority_id")
+    assert f.couverture_priorite["P2"] == pytest.approx(0.2)
+    assert not f.non_classee.any() and not pd.isna(f.rang["P2"])
+
+
+def test_c_remarque_seuil():
+    from eustrat.forecast.coverage import REMARQUE_COUVERTURE_C, position_remark
+    assert position_remark(.5, "C") == "" and position_remark(.49, "C") == REMARQUE_COUVERTURE_C
+    assert position_remark(float("nan"), "C") == "" and position_remark(None, "C") == ""
 
 
 def test_coverage_lines_par_programme():
@@ -2219,13 +2247,13 @@ def test_mention_j7_identique_au_backtest():
 def test_export_j7_colonnes_remarque_et_fiabilite(tmp_path, monkeypatch):
     import json
     from eustrat import export
-    from eustrat.forecast.coverage import MENTION_J7, MENTION_TENDANCE, NON_CLASSEE
+    from eustrat.forecast.coverage import MENTION_J7, MENTION_TENDANCE, REMARQUE_COUVERTURE_C
     res = _c_results(tmp_path)
     d = res / "forecast" / "vX"
     fc = pd.read_parquet(d / "forecast.parquet")
     fc["modele"] = "C"
     fc["couverture_priorite"] = [.2 if p == "P1" else .9 for p in fc.priority_id]
-    fc["part_reference_naive"], fc["non_classee"] = 0.0, fc.couverture_priorite < .5
+    fc["part_reference_naive"], fc["non_classee"] = 0.0, False
     fc.to_parquet(d / "forecast.parquet")
     bt = json.loads((res / "forecast" / "backtest.json").read_text())
     c = _bt_with_coverage()
@@ -2241,8 +2269,9 @@ def test_export_j7_colonnes_remarque_et_fiabilite(tmp_path, monkeypatch):
     assert cols["part_reference_naive"] == "Part estimée par la tendance passée"
     assert cols["non_classee"] == "Non classée" and cols["remarque"] == "Remarque"
     df = export._forecast("priorites").set_index(["horizon", "priority_id"])
-    assert df.tendance[("2027-2028", "P1")] == NON_CLASSEE and df.tendance[("2027-2028", "P2")] == "mieux placée"
-    assert df.remarque.eq("").all()                                           # modèle C : pas de remarque
+    assert df.tendance[("2027-2028", "P1")] != "non classée : programme sans appels publiés pour l'an prochain"
+    assert df.tendance[("2027-2028", "P2")] == "mieux placée" and not df.non_classee.any()
+    assert df.remarque[("2027-2028", "P1")] == REMARQUE_COUVERTURE_C and df.remarque[("2027-2028", "P2")] == ""
     fc["modele"] = "R"
     fc.to_parquet(d / "forecast.parquet")
     df = export._forecast("priorites").set_index(["horizon", "priority_id"])
@@ -2253,14 +2282,17 @@ def test_export_j7_colonnes_remarque_et_fiabilite(tmp_path, monkeypatch):
     assert (fiab["Modèle ou référence"] == "adoption de R").any()
 
 
-def test_opportunities_non_classee_jamais_priorite_d_action():
+def test_opportunities_hors_prevision_seulement_sans_aide_ni_appel():
+    """J7 amendé : non_classee ne rend plus une priorité « hors prévision » ; D4 reste (sans aide ni appel programmé)."""
     import pandas as pd
     from eustrat.forecast import run
-    fc = pd.DataFrame({"priority_id": ["P1", "P2", "P3"], "groupe": ["financée"] * 3, "croissance": [.1, .2, .9],
-                       "score": [.1, .2, .9], "non_classee": [False, False, True]})
-    seg = pd.DataFrame({"priority_id": ["P1", "P2", "P3"], "segment": "pme", "n_entreprises": 3,
-                        "part_contribution": [.1, .2, .9], "concentration_top10": [.5, .4, .1],
-                        "part_nouveaux": [.1, .2, .9]})
+    fc = pd.DataFrame({"priority_id": ["P1", "P2", "P3", "P4"],
+                       "groupe": ["financée", "financée", "financée", "sans aide ni appel programmé"],
+                       "croissance": [.1, .2, .9, .0], "score": [.1, .2, .9, .0],
+                       "non_classee": [False, False, True, False]})
+    seg = pd.DataFrame({"priority_id": ["P1", "P2", "P3", "P4"], "segment": "pme", "n_entreprises": 3,
+                        "part_contribution": [.1, .2, .9, .5], "concentration_top10": [.5, .4, .1, .5],
+                        "part_nouveaux": [.1, .2, .9, .5]})
     o = run.opportunities(fc, seg, pd.DataFrame({"priority_id": [], "topic_id": []})).set_index("priority_id")
-    assert o.loc["P3", "quadrant"] == run.HORS_PREVISION
-    assert (o.quadrant == "priorité d'action").sum() <= 1 and o.loc["P3", "quadrant"] != "priorité d'action"
+    assert o.loc["P4", "quadrant"] == run.HORS_PREVISION
+    assert (o.drop(index="P4").quadrant != run.HORS_PREVISION).all()

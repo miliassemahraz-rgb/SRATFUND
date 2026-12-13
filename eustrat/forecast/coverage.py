@@ -12,9 +12,10 @@ PROG_NAMES = {"HORIZON": "Horizon Europe", "DIGITAL": "Europe numérique", "LIFE
 MEDIUM_COPY = ("avec ce modèle, le classement 2028-2034 reprend celui de 2027-2028 ; la proposition de budget "
                "2028-2034 n'y entre pas")
 GROUP_NEW = "nouvelle priorité programmée"
-SEUIL_COUVERTURE = 0.5                 # J7 : κ_i strictement inférieur → « non classée » (modèle C)
-NON_CLASSEE = "non classée : programme sans appels publiés pour l'an prochain"
+SEUIL_COUVERTURE = 0.5                 # J7 : κ_i strictement inférieur → remarque de couverture (C) ou de tendance (R)
+NON_CLASSEE = "non classée : programme sans appels publiés pour l'an prochain"   # plus produite (amendement 13/12)
 MENTION_TENDANCE = "position estimée en partie par la tendance passée"
+REMARQUE_COUVERTURE_C = "appels de l'an prochain en majorité non publiés"   # modèle C, κ_i < 0,5
 MENTION_J7 = "test exploratoire : le pli 2025 était connu quand R a été conçu"   # = backtest.MENTION_J7
 HORS_PREVISION = "hors prévision"      # D4 : sans aide ni appel programmé, jamais « priorité d'action »
 # Libellés affichés (page, tableau de bord, note, export) : la valeur stockée `tendance` est le quartile de la
@@ -52,24 +53,26 @@ def _faible(couverture) -> bool:
 
 
 def trend_label(tendance, published, couverture=None, modele="C") -> str:
-    """Libellé de position d'une valeur stockée. Modèle C : une priorité financée dont κ_i < 0,5 est « non classée » ;
-    une « baisse » sans aucun appel publié pour l'année suivante est marquée comme telle. Modèle R : jamais
+    """Libellé de position d'une valeur stockée. Modèle C : position habituelle quelle que soit κ_i (amendement du
+    13/12 : plus de « non classée ») ; une « baisse » sans aucun appel publié pour l'année suivante est marquée
+    comme telle. Modèle R : jamais
     NOT_PUBLISHED (la remarque `position_remark` porte l'information). Toute autre valeur (« non affichée », vide)
     passe telle quelle."""
     if not isinstance(tendance, str):
         return tendance
     if modele == "R":
         return POSITION_LABELS.get(tendance, tendance)
-    if tendance in POSITION_LABELS and _faible(couverture):
-        return NON_CLASSEE
     if tendance == "baisse" and published is not None and not bool(published):
         return NOT_PUBLISHED
     return POSITION_LABELS.get(tendance, tendance)
 
 
 def position_remark(couverture, modele) -> str:
-    """Mention par priorité du modèle R quand la couverture est sous le seuil, sinon vide."""
-    return MENTION_TENDANCE if modele == "R" and _faible(couverture) else ""
+    """Remarque par priorité quand κ_i est sous le seuil (strict ; NaN, None : jamais) : MENTION_TENDANCE sous R,
+    REMARQUE_COUVERTURE_C sous C ; sinon vide."""
+    if not _faible(couverture):
+        return ""
+    return MENTION_TENDANCE if modele == "R" else REMARQUE_COUVERTURE_C
 
 
 def coverage_meta(prod: dict, bt: dict) -> dict:

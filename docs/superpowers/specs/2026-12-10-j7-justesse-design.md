@@ -305,3 +305,30 @@ fait les commits.
 - R n'est jugé que contre C, modèle retenu par H-33.
 - Le module lissage (H-37) est relancé après J7, pour que ses empreintes et la colonne « position selon C » suivent le
   modèle publié.
+
+## 9. Amendement du 13/12/2026 (décision de l'utilisateur)
+
+Constat chiffré (exécution réelle de la tâche 9, R non adopté, C gardé) : avec la règle « non classée si κ_i < 0,5 »,
+les 72 priorités financées étaient toutes non classées (144 lignes sur deux horizons). Au 31/12 seul Horizon Europe a
+des appels publiés pour l'an prochain (part 0,301) ; DIGITAL, EDF, EDIP et LIFE sont à 0. Les cibles « priorité
+d'action » passaient de 141 à 29 (seules les « nouvelles priorités programmées » restaient classées).
+
+Raison : la fiabilité de C (0,932 de corrélation de rang en 2026) a été mesurée avec cette même couverture partielle
+au 31/12, donc avec une information équivalente à celle de la production. Écarter toutes les priorités financées
+retirait des classements des priorités dont la fiabilité a précisément été mesurée dans ces conditions.
+
+Nouvelle règle (modèle C ; le chemin R est inchangé) :
+
+1. Plus aucune priorité n'est « non classée » : la colonne `non_classee` reste publiée (compatibilité des lecteurs) et
+   vaut `False` partout ; le rang, la position et les classements sont ceux de C. La constante `NON_CLASSEE` n'est plus
+   produite.
+2. Une priorité financée dont κ_i < 0,5 (strict ; NaN ou valeur absente : jamais) garde sa position de C (y compris
+   `NOT_PUBLISHED`, H-35, inchangé) et porte la remarque `REMARQUE_COUVERTURE_C` = « appels de l'an prochain en
+   majorité non publiés ». Sous R, la remarque reste `MENTION_TENDANCE`.
+3. Les colonnes « Part de l'an prochain déjà publiée » et « Remarque » restent affichées (page, tableau de bord,
+   export). Les sections et tuiles « Non classées » n'apparaissent que si une version en contient.
+4. La note ne décrit plus la position « non classée » ; elle donne, en fait tracé `{court|moyen}_n_remarque_couverture`
+   (source `forecast.parquet`), le nombre de priorités classées qui portent la remarque de couverture. Le contrôle
+   lexical est inchangé.
+5. Matrice (D4) : une priorité n'est plus « hors prévision » du seul fait de `non_classee` ; ne le sont que celles du
+   groupe « sans aide ni appel programmé ».

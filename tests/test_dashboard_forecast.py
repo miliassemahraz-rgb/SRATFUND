@@ -327,15 +327,16 @@ def test_coverage_frame_sans_r_ne_montre_que_c():
     assert f.spearman_R.isna().all() and '"R"' not in _spec(db.coverage_chart(f, "light"))
 
 
-def test_trend_cat_non_classee_pas_comptee_comme_moins_bien_placee():
-    from eustrat.forecast.coverage import NON_CLASSEE
+def test_trend_cat_c_classe_avec_remarque_pas_de_tuile_non_classees():
+    """Modèle C amendé : κ_i < 0,5 ne crée plus de catégorie « non classée » ; la priorité garde sa position."""
     fc = _fc().assign(couverture_priorite=.8, non_classee=False, modele="C")
-    fc.loc[fc.priority_id == "P05", ["couverture_priorite", "non_classee"]] = [.1, True]
-    assert db.TREND_CATS[4] == db._cap(NON_CLASSEE)
+    fc.loc[fc.priority_id == "P05", "couverture_priorite"] = .1
     k = db.key_counts(fc, shown=True)
-    assert k["baisse"] == 1 and k["non_classees"] == 1
-    assert db._trend_cat("baisse", False, .1, "C") == db.TREND_CATS[4]
+    assert "non_classees" not in k and db.non_classees(fc).empty
+    assert db._trend_cat("baisse", False, .1, "C") == db.TREND_CATS[3]
+    assert db._trend_cat("hausse", True, .1, "C") == db.TREND_CATS[0]
     assert db._trend_cat("baisse", False, .1, "R") == db.TREND_CATS[2]
+    assert db.TREND_CATS[4] not in set(db._cats(db._funded(fc)))
 
 
 def test_tableaux_dashboard_tolerent_meta_reduit():

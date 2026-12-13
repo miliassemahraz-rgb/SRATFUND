@@ -18,7 +18,7 @@ from ..config import RESULTS, settings
 from ..llm import LLM
 from ..report.facts import Facts, feur, fnum
 from ..report.write import HERE, REF, check, fill, to_pdf
-from .coverage import (GROUP_NEW, HORS_PREVISION, MENTION_J7, MENTION_TENDANCE, NON_CLASSEE, NOT_PUBLISHED,
+from .coverage import (GROUP_NEW, HORS_PREVISION, MENTION_J7, MENTION_TENDANCE, NOT_PUBLISHED, REMARQUE_COUVERTURE_C,
                        POSITION_LABELS, POSITION_NOTE, PROG_NAMES, SEUIL_COUVERTURE, missing_programmes,
                        position_remark, trend_label)
 from .envelopes import remark
@@ -85,9 +85,10 @@ formes) : un texte qui en contient est rejeté."""
 
 J7_USER = f"""
 
-Priorités « non classées » : une priorité financée dont la couverture de l'année suivante est trop faible n'a pas de
-position (« {NON_CLASSEE} ») et ne figure dans aucun classement : ne la cite jamais parmi les mieux ou les moins bien
-placées. Une remarque « {MENTION_TENDANCE} » signale une position moins fondée sur les appels publiés."""
+Remarques de couverture : toutes les priorités financées sont classées. Une priorité dont la couverture de l'année
+suivante est faible garde sa position et porte la remarque « {REMARQUE_COUVERTURE_C} » (modèle C) ou
+« {MENTION_TENDANCE} » (modèle R) : sa position est moins fondée sur les appels publiés. Ne dis jamais qu'une
+priorité n'est pas classée ; ne donne que les nombres fournis par les faits."""
 
 _P = POSITION_LABELS
 POSITION_USER = f"""
@@ -309,8 +310,8 @@ def facts(version: str) -> tuple[Facts, dict]:
     if "adoption_R" in bt:         # verdict de la règle d'adoption : « adopté » seulement si R est appliqué
         F.txt("adoption_r", "Verdict de la règle d'adoption de R", "adopté" if modele == "R" else "non adopté : C gardé",
               BT)
-    F.pct("cov_seuil", "Seuil de couverture d'une priorité financée : en dessous, sa position est « non classée » "
-          "(modèle C) ou porte une remarque (modèle R)", SEUIL_COUVERTURE, "eustrat/forecast/coverage.py", 0)
+    F.pct("cov_seuil", "Seuil de couverture d'une priorité financée : en dessous, sa position porte une remarque "
+          "de couverture", SEUIL_COUVERTURE, "eustrat/forecast/coverage.py", 0)
     F.n("fiab_n_base", "Priorités déjà financées en 2025 (base des mesures de croissance 2026)",
         who["modele"].get("n_base", 0), BT)
     if shown and "sous_haut_fourchette" in who["modele"] and bt["modele_retenu"] != "C":   # C : non informatif
@@ -320,7 +321,6 @@ def facts(version: str) -> tuple[Facts, dict]:
     for h, hz in HZ.items():
         f = fc[fc.horizon == hz].sort_values("rang")
         nc = f.non_classee.fillna(False).astype(bool) if "non_classee" in f else pd.Series(False, index=f.index)
-        n_nc = int(nc.sum())   # (la colonne ne vaut vrai que pour une priorité financée)
         f = f[~nc]             # H-36 : une priorité non classée n'est citée dans aucun classement
         cur = sig[sig.horizon == hz].aide_budget.sum()
         F.eur(f"{h}_aides_actuelles", "Aides des 12 derniers mois, toutes priorités", cur, src + "/signals.parquet")
@@ -342,8 +342,8 @@ def facts(version: str) -> tuple[Facts, dict]:
                     f"tendance passée (couverture sous le seuil) ({hz})", int((cov < SEUIL_COUVERTURE).sum()),
                     src + "/forecast.parquet")
             else:
-                F.n(f"{h}_n_non_classees", f"Priorités financées « non classées » (couverture sous le seuil), hors de "
-                    f"tout classement ({hz})", n_nc,
+                F.n(f"{h}_n_remarque_couverture", f"Priorités financées classées portant la remarque « "
+                    f"{REMARQUE_COUVERTURE_C} » (couverture sous le seuil) ({hz})", int((cov < SEUIL_COUVERTURE).sum()),
                     src + "/forecast.parquet")
             F.n(f"{h}_n_nouvelles", f"Nouvelles priorités programmées : sans aide sur les douze derniers mois, avec "
                 f"des appels programmés ({hz})", len(new), src + "/forecast.parquet")
@@ -478,10 +478,10 @@ def coverage_paragraph(F: Facts, cm: dict | None) -> str | None:
             t += (" Pour {F:court_n_tendance_passee} priorités financées dont la couverture est inférieure à "
                   "{F:cov_seuil}, la mention « " + MENTION_TENDANCE + " » est portée.")
     else:
-        if "court_n_non_classees" in F.items:
-            t += (" Une priorité financée dont la couverture est inférieure à {F:cov_seuil} reçoit la position « "
-                  + NON_CLASSEE + " » et ne figure dans aucun classement de cette note ({F:court_n_non_classees} "
-                  "priorités financées).")
+        if "court_n_remarque_couverture" in F.items:
+            t += (" Toutes les priorités financées sont classées ; {F:court_n_remarque_couverture} d'entre elles, "
+                  "dont la couverture est inférieure à {F:cov_seuil}, portent la remarque « " + REMARQUE_COUVERTURE_C
+                  + " ».")
     if modele != "R" and cm["production"].get("programmes_sans_appels_publies"):
         t += (" Programmes financés sur les douze derniers mois sans aucun appel publié pour l'année suivante : "
               "{F:cov_non_publies}. Une priorité financée par ces programmes peut être classée « "
