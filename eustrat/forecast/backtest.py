@@ -36,8 +36,14 @@ SEUIL_TENDANCE = 0.25
 OUT = RESULTS / "forecast" / "backtest.json"
 ARCHIVE = RESULTS / "forecast" / "backtest_2023.json"
 ARCHIVE_H32 = RESULTS / "forecast" / "backtest_h32.json"
+ARCHIVE_H33 = RESULTS / "forecast" / "backtest_h33.json"
 CANDIDATES = ["A", "B", "A+B", "B+", "C"]
 NEW_CANDIDATES = ("B+", "C")
+J7_CANDIDATES = ("R", "R-stab")
+MENTION_J7 = "test exploratoire : le pli 2025 était connu quand R a été conçu"
+SEUIL_NON_REGRESSION = 0.02
+PLIS_ADOPTION = TUNE_ORIGINS
+_TOL = 1e-9
 MENTION = "test exploratoire : 2026 était déjà connu quand la variable a été proposée"
 # Entrées sans lesquelles le test sur le passé n'a pas de sens (signaux 2021-2023 vides sinon).
 INPUTS = {"liens_historiques": RESULTS / "q1" / "historique" / "links.parquet",
@@ -175,6 +181,73 @@ def _fit(folds: list[dict], dom: pd.Series) -> dict:
     return {"w": w, "B": model, "alpha_B": alpha, "B+": plus, "alpha_B+": alpha_p}
 
 
+def adoption_rule() -> dict:
+    """Règle d'adoption de R (spec J7 § 4), fixée ici et écrite sur disque avant tout calcul de R."""
+    return {"texte": "R est adopté seulement si les quatre conditions sont réunies ; sinon C est gardé",
+            "candidat": "R", "contre": "C", "mesures": list(MEASURES), "plis_moyenne": list(PLIS_ADOPTION),
+            "seuil_non_regression": SEUIL_NON_REGRESSION,
+            "conditions": [
+                "moyenne des plis de réglage o = 2021 à 2024 (cibles 2022 à 2025) : R strictement supérieur à C en "
+                "corrélation de rang, et au moins égal sur precision_top20_hausse et tendance_exacte",
+                "non-régression par pli : aucune mesure de R inférieure de plus de 0,02 à celle de C, sur aucun pli",
+                "mesure 2026 : la règle d'affichage H-32/H-33 (final_flag) est passée par R, et aucune mesure de R "
+                "n'est inférieure de plus de 0,02 à celle de C",
+                "couverture et performance de R par pli publiées à côté de celles de C"],
+            "si_echec": "C est gardé ; une priorité financée dont la couverture κ_i est inférieure à 0,5 reçoit la "
+                        "position « non classée : programme sans appels publiés pour l'an prochain » et sort des "
+                        "classements affichés",
+            "seuil_couverture_non_classee": 0.5, "mention": MENTION_J7}
+
+
+def adoption_verdict(rule: dict, plis: dict, m26: dict, flag26: bool) -> tuple[bool, dict]:
+    """Applique la règle à des mesures données (fonction pure). Tolérance 1e-9 ; mesure absente = condition ratée."""
+    ms, seuil = list(rule["mesures"]), float(rule["seuil_non_regression"])
+
+    def val(d, k):
+        v = (d or {}).get(k)
+        return float(v) if v is not None and np.isfinite(v) else None
+
+    def no_regression(r, c):
+        return {k: (val(r, k) is not None and val(c, k) is not None and val(r, k) >= val(c, k) - seuil - _TOL)
+                for k in ms}
+
+    mean = {"C": {}, "R": {}, "condition_1": {}}
+    for name in ("C", "R"):
+        for k in ms:
+            vs = [val(((plis.get(str(o)) or {}).get("modeles") or {}).get(name), k) for o in rule["plis_moyenne"]]
+            mean[name][k] = None if any(v is None for v in vs) else float(np.mean(vs))
+    for k in ms:
+        r, c = mean["R"][k], mean["C"][k]
+        mean["condition_1"][k] = (r is not None and c is not None
+                                  and (r > c + _TOL if k == "spearman_croissance" else r >= c - _TOL))
+    par_pli = {str(o): no_regression(((plis.get(str(o)) or {}).get("modeles") or {}).get("R"),
+                                     ((plis.get(str(o)) or {}).get("modeles") or {}).get("C"))
+               for o in rule["plis_moyenne"]}
+    mesure_2026 = no_regression((m26 or {}).get("R"), (m26 or {}).get("C"))
+    ok = bool(all(mean["condition_1"].values()) and all(all(v.values()) for v in par_pli.values())
+              and all(mesure_2026.values()) and bool(flag26))
+    return ok, {"moyenne": mean, "par_pli": par_pli, "mesure_2026": mesure_2026,
+                "regle_affichage_2026": bool(flag26), "ok": ok}
+
+
+def _write_rule_first(run) -> dict:
+    """Archive l'ancien résultat H-33 (une fois), puis écrit la règle d'adoption : première écriture de run_backtest."""
+    if OUT.exists():
+        try:
+            old = json.loads(OUT.read_text(encoding="utf-8"))
+        except ValueError:
+            old = {}
+        if ("C" in ((old.get("choix_du_modele") or {}).get("moyennes") or {}) and "regle_adoption_R" not in old
+                and not ARCHIVE_H33.exists()):
+            ARCHIVE_H33.write_text(OUT.read_text(encoding="utf-8"), encoding="utf-8")
+    rule = {**adoption_rule(), "ecrite_le": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps({"regle_adoption_R": rule, "run_id": run.id,
+                               "etat": "règle d'adoption écrite ; R non calculé"}, indent=1, ensure_ascii=False),
+                   encoding="utf-8")
+    return rule
+
+
 def run_backtest(run) -> dict:
     inputs = check_inputs()
     if OUT.exists():
@@ -187,6 +260,7 @@ def run_backtest(run) -> dict:
         h32 = "choix_du_modele" in old and "C" not in (old["choix_du_modele"].get("moyennes") or {})
         if h32 and not ARCHIVE_H32.exists():                 # test H-32 (A, B, A+B seulement) : archivé une fois
             ARCHIVE_H32.write_text(OUT.read_text(encoding="utf-8"), encoding="utf-8")
+    rule_R = _write_rule_first(run)
     dom = _priorities().set_index("priority_id").domain_fr
     # --- validation à origine glissante : plis o = 2021 à 2024 (cibles 2022 à 2025) ---
     # Chaque pli o est prédit avec A réglé et B ajusté sur les seuls plis d'origine < o : aucune ligne de o (ni
@@ -232,7 +306,7 @@ def run_backtest(run) -> dict:
     w, model, alpha = fit["w"], fit["B"], fit["alpha_B"]
     final = _origin(FINAL_ORIGIN, dom)                    # signaux et aides au 31/12/2025 : pas de 2026
     rule = display_rule()
-    res = {"horizon": "un an", "plis_reglage": list(TUNE_ORIGINS), "origine_mesure": FINAL_ORIGIN, "mesure": 2026,
+    res = {"regle_adoption_R": rule_R, "horizon": "un an", "plis_reglage": list(TUNE_ORIGINS), "origine_mesure": FINAL_ORIGIN, "mesure": 2026,
            "cible": "log1p(aides[o+1]/1e6) − log1p(aides[o]/1e6), priorités financées en o",
            "references_definition": REFERENCES, "plis": plis, "moyennes_plis": moyennes,
            "validation": "origine glissante : chaque pli évalué est prédit par A réglé et B ajusté sur les seuls "

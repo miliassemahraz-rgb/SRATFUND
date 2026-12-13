@@ -773,6 +773,7 @@ def _synthetic_backtest(monkeypatch, tmp_path, on_target=None, first_year=2021, 
     monkeypatch.setattr(B, "OUT", tmp_path / "backtest.json")
     monkeypatch.setattr(B, "ARCHIVE", tmp_path / "backtest_2023.json")
     monkeypatch.setattr(B, "ARCHIVE_H32", tmp_path / "backtest_h32.json")
+    monkeypatch.setattr(B, "ARCHIVE_H33", tmp_path / "backtest_h33.json")
     res = B.run_backtest(SimpleNamespace(id="t"))
     return res, json.loads((tmp_path / "backtest.json").read_text())
 
@@ -1809,3 +1810,34 @@ def test_opportunities_hors_prevision_mediane_et_accessibilite():
     # P3 : score -0,2 > médiane des financées (-0,4) mais pas > médiane avec P5 (-0,2) ; accessibilité 8/15 > médiane
     # des financées (13/30) mais pas > médiane avec P5 (8/15)
     assert o.quadrant.loc["P3"] == "priorité d'action"
+
+
+def test_adoption_verdict_bornes():
+    from eustrat.forecast.backtest import adoption_rule, adoption_verdict
+    m = lambda s, p, t: {"spearman_croissance": s, "precision_top20_hausse": p, "tendance_exacte": t}
+    C = m(.60, .50, .40)
+    plis = {str(o): {"modeles": {"C": C, "R": m(.62, .50, .40)}} for o in (2021, 2022, 2023, 2024)}
+    m26 = {"C": m(.932, .850, .880), "R": m(.912, .830, .860)}           # exactement −0,02 : passe
+    assert adoption_verdict(adoption_rule(), plis, m26, True)[0] is True
+    assert adoption_verdict(adoption_rule(), plis, m26, False)[0] is False                    # règle 2026 ratée
+    eq = {o: {"modeles": {"C": C, "R": C}} for o in plis}
+    assert adoption_verdict(adoption_rule(), eq, m26, True)[0] is False                       # égalité ≠ battre
+    bad = {**plis, "2023": {"modeles": {"C": C, "R": m(.75, .47, .40)}}}                      # −0,03 sur un pli
+    assert adoption_verdict(adoption_rule(), bad, m26, True)[0] is False
+    low = {"C": m26["C"], "R": m(.932, .820, .880)}
+    assert adoption_verdict(adoption_rule(), plis, low, True)[0] is False                     # −0,03 en 2026
+
+
+def test_regle_adoption_ecrite_et_archive_h33(monkeypatch, tmp_path):
+    from eustrat.forecast import backtest as B
+    old = {"choix_du_modele": {"moyennes": {"C": {}}}, "modele_retenu": "C"}
+    (tmp_path / "backtest.json").write_text(json.dumps(old))
+    monkeypatch.setattr(B, "OUT", tmp_path / "backtest.json")
+    monkeypatch.setattr(B, "ARCHIVE_H33", tmp_path / "backtest_h33.json")
+    B._write_rule_first(SimpleNamespace(id="t"))
+    disk = json.loads((tmp_path / "backtest.json").read_text())
+    assert disk["regle_adoption_R"]["seuil_non_regression"] == 0.02 and disk["regle_adoption_R"]["ecrite_le"]
+    assert disk["regle_adoption_R"]["mention"] == B.MENTION_J7
+    assert json.loads((tmp_path / "backtest_h33.json").read_text()) == old
+    B._write_rule_first(SimpleNamespace(id="t"))                     # relance : archive non écrasée
+    assert json.loads((tmp_path / "backtest_h33.json").read_text()) == old
