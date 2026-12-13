@@ -1,0 +1,73 @@
+﻿Année cible,Méthode,Type,Mesure,Valeur,Priorités évaluées
+2024,SES,lissage,Corrélation de rang (croissance),0.1277213352685051,53
+2024,SES,lissage,Top 20 des hausses,0.55,53
+2024,SES,lissage,Tendance exacte,0.2830188679245283,53
+2024,Holt,lissage,Corrélation de rang (croissance),0.1759393646186099,53
+2024,Holt,lissage,Top 20 des hausses,0.5,53
+2024,Holt,lissage,Tendance exacte,0.2641509433962264,53
+2024,C,modèle,Corrélation de rang (croissance),0.8980809546847281,53
+2024,C,modèle,Top 20 des hausses,0.95,53
+2024,C,modèle,Tendance exacte,0.9245283018867925,53
+2024,stabilite,référence,Corrélation de rang (croissance),0.0,53
+2024,stabilite,référence,Top 20 des hausses,0.37735849056603776,53
+2024,stabilite,référence,Tendance exacte,0.24528301886792453,53
+2024,prolongement,référence,Corrélation de rang (croissance),-0.20214481535236248,53
+2024,prolongement,référence,Top 20 des hausses,0.3,53
+2024,prolongement,référence,Tendance exacte,0.18867924528301888,53
+2024,retour_moyenne,référence,Corrélation de rang (croissance),0.20214481535236248,53
+2024,retour_moyenne,référence,Top 20 des hausses,0.5,53
+2024,retour_moyenne,référence,Tendance exacte,0.32075471698113206,53
+2025,SES,lissage,Corrélation de rang (croissance),0.7955102040816326,49
+2025,SES,lissage,Top 20 des hausses,0.85,49
+2025,SES,lissage,Tendance exacte,0.6530612244897959,49
+2025,Holt,lissage,Corrélation de rang (croissance),0.2762244897959184,49
+2025,Holt,lissage,Top 20 des hausses,0.55,49
+2025,Holt,lissage,Tendance exacte,0.30612244897959184,49
+2025,C,modèle,Corrélation de rang (croissance),0.5040816326530612,49
+2025,C,modèle,Top 20 des hausses,0.7,49
+2025,C,modèle,Tendance exacte,0.2653061224489796,49
+2025,stabilite,référence,Corrélation de rang (croissance),0.0,49
+2025,stabilite,référence,Top 20 des hausses,0.40816326530612246,49
+2025,stabilite,référence,Tendance exacte,0.2857142857142857,49
+2025,prolongement,référence,Corrélation de rang (croissance),-0.6168367346938776,49
+2025,prolongement,référence,Top 20 des hausses,0.1,49
+2025,prolongement,référence,Tendance exacte,0.14285714285714285,49
+2025,retour_moyenne,référence,Corrélation de rang (croissance),0.6168367346938776,49
+2025,retour_moyenne,référence,Top 20 des hausses,0.8,49
+2025,retour_moyenne,référence,Tendance exacte,0.46938775510204084,49
+2026,SES,lissage,Corrélation de rang (croissance),0.40569530862312464,68
+2026,SES,lissage,Top 20 des hausses,0.45,68
+2026,SES,lissage,Tendance exacte,0.4411764705882353,68
+2026,Holt,lissage,Corrélation de rang (croissance),0.14925373134328362,68
+2026,Holt,lissage,Top 20 des hausses,0.3,68
+2026,Holt,lissage,Tendance exacte,0.27941176470588236,68
+2026,C,modèle,Corrélation de rang (croissance),0.9275489559873268,68
+2026,C,modèle,Top 20 des hausses,0.85,68
+2026,C,modèle,Tendance exacte,0.8529411764705882,68
+2026,stabilite,référence,Corrélation de rang (croissance),0.0,68
+2026,stabilite,référence,Top 20 des hausses,0.2941176470588235,68
+2026,stabilite,référence,Tendance exacte,0.2647058823529412,68
+2026,prolongement,référence,Corrélation de rang (croissance),-0.09008665114326068,68
+2026,prolongement,référence,Top 20 des hausses,0.25,68
+2026,prolongement,référence,Tendance exacte,0.29411764705882354,68
+2026,retour_moyenne,référence,Corrélation de rang (croissance),0.09008665114326068,68
+2026,retour_moyenne,référence,Top 20 des hausses,0.35,68
+2026,retour_moyenne,référence,Tendance exacte,0.29411764705882354,68
+moyenne,SES,lissage,Corrélation de rang (croissance),0.4429756159910874,57
+moyenne,SES,lissage,Top 20 des hausses,0.6166666666666667,57
+moyenne,SES,lissage,Tendance exacte,0.4590855210008531,57
+moyenne,Holt,lissage,Corrélation de rang (croissance),0.2004725285859373,57
+moyenne,Holt,lissage,Top 20 des hausses,0.45,57
+moyenne,Holt,lissage,Tendance exacte,0.2832283856939002,57
+moyenne,C,modèle,Corrélation de rang (croissance),0.7765705144417053,57
+moyenne,C,modèle,Top 20 des hausses,0.8333333333333334,57
+moyenne,C,modèle,Tendance exacte,0.6809252002687867,57
+moyenne,stabilite,référence,Corrélation de rang (croissance),0.0,57
+moyenne,stabilite,référence,Top 20 des hausses,0.35987980097699457,57
+moyenne,stabilite,référence,Tendance exacte,0.26523439564505047,57
+moyenne,prolongement,référence,Corrélation de rang (croissance),-0.30302273372983357,57
+moyenne,prolongement,référence,Top 20 des hausses,0.21666666666666667,57
+moyenne,prolongement,référence,Tendance exacte,0.20855134506632841,57
+moyenne,retour_moyenne,référence,Corrélation de rang (croissance),0.30302273372983357,57
+moyenne,retour_moyenne,référence,Top 20 des hausses,0.5499999999999999,57
+moyenne,retour_moyenne,référence,Tendance exacte,0.36142003971399883,57

@@ -227,3 +227,80 @@ def test_top5_egalites():
                        "eur": 1.0})
     t, _ = group_table(F, np.zeros(10, int), cp, set(), {"P1": "Un"})
     assert t.priorites_principales.iloc[0] == "P1 Un ; P2 ; P3 ; P4 ; P5"
+
+
+def _inputs():
+    from eustrat.forecast.lissage import panel_from
+    rng = np.random.default_rng(2)
+    P = panel_from({y: pd.Series({f"P{i}": float(rng.uniform(0, 9)) * 1e6 for i in range(8)}) for y in range(2021, 2027)},
+                   index=["P8"])
+    fc = pd.DataFrame({"priority_id": [f"P{i}" for i in range(8)], "horizon": "2027-2028",
+                       "tendance": ["forte hausse", "hausse", "stable", "baisse"] * 2, "appels_annee_suivante_publies": True})
+    n = 60
+    cp = pd.DataFrame({"pic": [str(i) for i in range(n)], "priority_id": [f"P{i % 8}" for i in range(n)],
+                       "signal": "activité", "eur": rng.uniform(0, 1e6, n), "n_projects": 1})
+    co = pd.DataFrame({"pic": [str(i) for i in range(n)], "country": ["FR", "PL"] * (n // 2), "sme": [True, False] * (n // 2),
+                       "natural_person": False, "n_projects": rng.integers(1, 9, n), "eu_contribution_eur": rng.uniform(0, 2e6, n),
+                       "name": [f"Société {i}" for i in range(n)]})
+    return {"P": P, "fc": fc, "cp": cp, "co": co, "old": {"1", "2"}, "names": {}}
+
+
+def _build(tmp_path, monkeypatch):
+    from eustrat.forecast import exploratoire as E
+    d = tmp_path / "forecast" / "vX"
+    d.mkdir(parents=True)
+    pd.DataFrame({"a": [1]}).to_parquet(d / "forecast.parquet")
+    monkeypatch.setattr(E, "RESULTS", tmp_path)
+    return E, E.build(SimpleNamespace(id="t"), "vX", c_scores=lambda o: pd.Series(dtype=float), inputs=_inputs()), d
+
+
+def test_build_fichiers_et_mentions(tmp_path, monkeypatch):
+    E, res, d = _build(tmp_path, monkeypatch)
+    for f in ("lissage.parquet", "lissage.csv", "lissage_fiabilite.csv", "groupes_entreprises.parquet",
+              "groupes_entreprises.csv", "lissage_meta.json"):
+        assert (d / f).exists()
+    for k in ("lissage", "groupes"):
+        assert (res[k].mention_exploratoire == "exploratoire : non retenu par le test d'adoption").all()
+        assert (res[k].mention_causalite == "un score n'établit pas de lien de cause à effet ; "
+                                            "fiabilité non vérifiée par des humains").all()
+    assert (d / "lissage.csv").read_bytes().startswith(b"\xef\xbb\xbf")
+
+
+def test_build_sorties_propres(tmp_path, monkeypatch):
+    import re
+    E, res, d = _build(tmp_path, monkeypatch)
+    allowed = {"Top 20 des hausses", "precision_top20_hausse"}
+    for f in ("lissage.csv", "lissage_fiabilite.csv", "groupes_entreprises.csv", "lissage_meta.json"):
+        txt = (d / f).read_text(encoding="utf-8-sig")
+        for a in allowed:
+            txt = txt.replace(a, "")
+        assert not re.search(r"hauss|baiss", txt, re.I), f
+        assert "Société" not in txt and not re.search(r"total", txt, re.I), f
+    for df in (res["lissage"], res["groupes"]):
+        assert not {"pic", "name"} & set(df.columns)
+    assert (res["groupes"].effectif >= 10).all()
+
+
+def test_build_garde_empreintes(tmp_path, monkeypatch):
+    from eustrat.forecast import exploratoire as E
+    calls = iter([{"x": "a"}, {"x": "b"}])
+    monkeypatch.setattr(E, "fingerprints", lambda paths: next(calls))
+    with pytest.raises(RuntimeError):
+        _build(tmp_path, monkeypatch)
+
+
+def test_cli_forecast_lissage(monkeypatch):
+    from contextlib import contextmanager
+    from eustrat import cli
+    from eustrat.forecast import exploratoire as E
+
+    @contextmanager
+    def fake_run(step):                                   # convention de test_cli_backtest_prints_models_…
+        yield SimpleNamespace(id="t", count=lambda *a: None, output=lambda *a, **k: None)
+    monkeypatch.setattr(cli, "run", fake_run)
+    seen = {}
+    monkeypatch.setattr(E, "build", lambda run, version, **k: seen.setdefault("v", version) and {
+        "lissage": pd.DataFrame(), "groupes": pd.DataFrame({"groupe": [], "effectif": []}),
+        "fiabilite": pd.DataFrame(), "meta": {"k": 3}})
+    cli.main(["forecast-lissage", "--version", "vX"])
+    assert seen["v"] == "vX"

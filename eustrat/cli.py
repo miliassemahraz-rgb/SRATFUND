@@ -275,6 +275,20 @@ def cmd_forecast(args):
         print(res["opportunities"].quadrant.value_counts().to_string())
 
 
+def cmd_forecast_lissage(args):
+    from .forecast.exploratoire import build
+    from .versions import results_version
+    with run("forecast-lissage") as r:
+        res = build(r, args.version or results_version())
+        meta, g, fiab = res["meta"], res["groupes"], res["fiabilite"]
+        print("k retenu :", meta.get("k"))
+        if len(g):
+            print(g[["groupe", "effectif"]].to_string(index=False))
+        if len(fiab):
+            moy = fiab[fiab["cible"] == "moyenne"]
+            print(moy.groupby("methode")["valeur"].mean().round(3).to_string())
+
+
 def cmd_forecast_note(args):
     from .forecast.note import build_note
     from .versions import results_version
@@ -388,6 +402,9 @@ def main(argv=None):
     s = sub.add_parser("forecast", help="J6 : prévisions, segments et opportunités (version publiée)")
     s.add_argument("--version", default=None)
     s.set_defaults(func=cmd_forecast)
+    s = sub.add_parser("forecast-lissage", help="exploratoire : lissage SES/Holt et groupes d'entreprises (H-37)")
+    s.add_argument("--version", default=None)
+    s.set_defaults(func=cmd_forecast_lissage)
     s = sub.add_parser("forecast-note", help="J6 : note stratégique (Word et PDF)")
     s.add_argument("--version", default=None)
     s.set_defaults(func=cmd_forecast_note)

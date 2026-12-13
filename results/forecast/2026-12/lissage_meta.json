@@ -1,0 +1,85 @@
+{
+  "version": "2026-12",
+  "run_id": "20261213T090027Z-e692d2",
+  "date": "2026-12-13",
+  "parametres": {
+    "ses": {
+      "alpha": 0.3
+    },
+    "holt": {
+      "alpha": 0.7,
+      "beta": 0.1,
+      "phi": 0.8
+    },
+    "sse_ses": 683.4072767530663,
+    "sse_holt": 935.8815848433574
+  },
+  "plis": {
+    "2024": {
+      "parametres": {
+        "ses": {
+          "alpha": 0.6
+        },
+        "holt": {
+          "alpha": 0.1,
+          "beta": 0.1,
+          "phi": 0.8
+        }
+      },
+      "n_base": 53
+    },
+    "2025": {
+      "parametres": {
+        "ses": {
+          "alpha": 0.5
+        },
+        "holt": {
+          "alpha": 0.7,
+          "beta": 0.1,
+          "phi": 0.8
+        }
+      },
+      "n_base": 49
+    },
+    "2026": {
+      "parametres": {
+        "ses": {
+          "alpha": 0.3
+        },
+        "holt": {
+          "alpha": 0.7,
+          "beta": 0.1,
+          "phi": 0.8
+        }
+      },
+      "n_base": 68
+    }
+  },
+  "plis_omis": {
+    "2023": "historique de moins de 3 points"
+  },
+  "k": 6,
+  "silhouettes": {
+    "3": 0.2773870576185104,
+    "4": 0.3119022518263756,
+    "5": 0.30869286925693656,
+    "6": 0.31742465622074556
+  },
+  "effectif_entreprises": 11961,
+  "entreprises_non_publiees": 0,
+  "groupes_fusionnes": 0,
+  "priorites_prevues": 75,
+  "priorites_historique_court": 42,
+  "mentions": {
+    "exploratoire": "exploratoire : non retenu par le test d'adoption",
+    "causalite": "un score n'établit pas de lien de cause à effet ; fiabilité non vérifiée par des humains",
+    "horizon2": "horizon deux ans : plus incertain",
+    "historique_court": "historique trop court"
+  },
+  "empreintes": {
+    "/home/user/eu-strat/results/forecast/backtest.json": "f7e401040caddb83",
+    "/home/user/eu-strat/results/forecast/VALIDATED": "956d500627b30937",
+    "/home/user/eu-strat/results/forecast/2026-12/forecast.parquet": "e977731f97ee7acf",
+    "/home/user/eu-strat/results/forecast/2026-12/meta.json": "3ff3c658b0b0d2c0"
+  }
+}
