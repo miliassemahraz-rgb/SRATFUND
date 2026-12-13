@@ -1,6 +1,6 @@
 # Lissage exponentiel, Holt amorti et groupes d'entreprises : module exploratoire
 
-Statut : proposée le 13/12/2026, en attente d'approbation.
+Statut : proposée et approuvée le 13/12/2026 (« planification opus niveau moyen, développement Sonnet »).
 
 ## 1. Intention
 
@@ -21,7 +21,7 @@ publié à côté, avec sa fiabilité mesurée sur le passé, pour que le lecteu
 ## 3. Contraintes
 
 - Série disponible : aides déclinées par priorité et par année d'ouverture des appels, 2021 à 2026 (`models.target`),
-  soit 6 points au plus. 56 à 80 priorités financées selon l'année.
+  soit 6 points au plus. 56 à 77 priorités financées selon l'année.
 - C, `backtest.json`, `VALIDATED` et `forecast.parquet` ne changent pas (empreinte f7e401040caddb83).
 - Aucun total des montants prévus. Jamais « hausse » ou « baisse » pour une priorité ; libellés de position H-35.
 - Aucune entreprise nommée, aucun PIC dans les sorties ; personnes physiques exclues ; groupes de moins de 10
@@ -95,3 +95,15 @@ fusionné dans « autres ».
 ## 8. Ordre avec J7
 
 Ce module ne dépend pas de J7 et peut être fait avant. La spec J7 reste en attente d'approbation.
+
+## 9. Précisions apportées par le plan (13/12/2026, choix de l'orchestrateur)
+
+- Fiabilité : la règle des 3 points l'emporte ; la cible 2023 est omise et signalée, plis calculés 2024, 2025, 2026.
+  C et les références sont recalculés sur la même base que chaque pli (lecture seule de C).
+- Positions Holt : un libellé H-35 par quartile, sans le seuil de 25 % propre à C ; colonnes Holt et C côte à côte,
+  avec la mention qu'elles ne sont pas strictement comparables.
+- Variables d'entreprise : projets = `companies_summary.n_projects` (sans doublons), montant = `eu_contribution_eur`,
+  part bien placée sur le montant des liens « activité » (0 si montant nul).
+- Groupes < 10 : fusionnés dans « autres » ; « autres » non publié s'il reste < 10, effectif non publié dans le meta.
+- Fiabilité publiée dans `lissage_fiabilite.csv` et `lissage_meta.json`.
+- Classeur Excel (`export.py`) non modifié dans ce lot.
