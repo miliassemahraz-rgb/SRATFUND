@@ -1873,3 +1873,44 @@ def test_run_backtest_ecrit_la_regle_avant_les_plis(monkeypatch, tmp_path):
     res, disk = _synthetic_backtest(monkeypatch, tmp_path)
     assert seen and "regle_adoption_R" in seen[0] and seen[0]["etat"].startswith("règle d'adoption écrite")
     assert disk["regle_adoption_R"] == seen[0]["regle_adoption_R"] == res["regle_adoption_R"]
+
+
+def test_score_r_extremes():
+    """κ = 1 partout : R = C (prog_suivante) ; κ = 0 sans appel connu : R ordonne comme le retour vers la moyenne."""
+    from eustrat.forecast.models import score_r
+    aides = pd.DataFrame({"HORIZON": [10e6, 20e6, 5e6]}, index=["P1", "P2", "P3"])
+    connus = pd.Series([12e6, 10e6, 5e6], index=aides.index)
+    rm = pd.Series([.3, -.2, .1], index=aides.index)
+    r = score_r(connus, aides, {"HORIZON": 1.0}, rm)
+    assert r.score.to_numpy() == pytest.approx((np.log1p(connus / 1e6) - np.log1p(aides.HORIZON / 1e6)).to_numpy())
+    r0 = score_r(connus * 0, aides, {"HORIZON": 0.0}, rm)
+    assert r0.score.to_numpy() == pytest.approx(rm.to_numpy()) and (r0.part_reference_naive == 1).all()
+    assert (score_r(connus * 0, aides, {"HORIZON": 0.0}, rm, stab=True).score == 0).all()
+
+
+def test_score_r_melange_et_plafond():
+    from eustrat.forecast.models import score_r
+    aides = pd.DataFrame({"HORIZON": [30e6], "LIFE": [10e6], "INNOVFUND": [0.0]}, index=["P1"])
+    r = score_r(pd.Series([9e6], index=["P1"]), aides, {"HORIZON": .3, "LIFE": 0.0, "INNOVFUND": 1.31},
+                pd.Series([.4], index=["P1"]))
+    assert r.couverture_priorite["P1"] == pytest.approx(.75 * .3)                   # parts 3/4 et 1/4
+    a_hat = 9e6 + .7 * 30e6 + 1.0 * 10e6
+    expected = np.log1p(a_hat / 1e6) - np.log1p(40) + (1 - .225) * .4
+    assert r.score["P1"] == pytest.approx(expected) and np.isfinite(r.score).all()
+
+
+def test_score_r_programme_sans_aides():
+    from eustrat.forecast.models import score_r
+    aides = pd.DataFrame({"EDIP": [0.0, 0.0], "HORIZON": [5e6, 0.0]}, index=["P1", "P2"])
+    r = score_r(pd.Series([1e6, 4e6], index=["P1", "P2"]), aides, {"EDIP": None, "HORIZON": .5}, None)
+    assert r.couverture_priorite["P1"] == pytest.approx(.5) and pd.isna(r.couverture_priorite["P2"])
+    assert r.score["P2"] == pytest.approx(np.log1p(4))                               # non financée : comme C
+
+
+def test_r_inputs_coherent_with_signals():
+    from eustrat.forecast.signals import r_inputs, signals
+    d = r_inputs("2026-12-05", raw=_raw_coverage())
+    s = signals("2026-12-05", raw=_raw_coverage()).set_index("priority_id")
+    assert d["aides_ip"].sum(axis=1).reindex(s.index).fillna(0).to_dict() == pytest.approx(s.aide_budget.to_dict())
+    assert d["connus"].reindex(s.index).fillna(0).to_dict() == pytest.approx(s.prog_suivante_eur.to_dict())
+    assert d["kappa_p"]["HORIZON"] == pytest.approx(.5) and d["kappa_p"]["LIFE"] == 0.0

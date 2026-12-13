@@ -225,3 +225,19 @@ def next_year_coverage(asof: str, raw: dict | None = None) -> dict:
             "par_programme": progs,
             "programmes_sans_appels_publies": [p for p, v in progs.items()
                                                if v["aides_12_mois_eur"] > 0 and v["appels_connus_eur"] == 0]}
+
+
+def r_inputs(asof: str, raw: dict | None = None) -> dict:
+    """Entrées de R à asof, toutes connues à asof : appels connus de la fenêtre par priorité, aides des 12 derniers
+    mois par priorité et par programme (liens déclinés), κ_p lu dans `next_year_coverage` (None : programme sans
+    aide sur douze mois)."""
+    raw = raw if raw is not None else raw_sources()
+    d = _load(asof, raw)
+    connus = next_window(_weighted(d["programmed"]), asof).groupby("priority_id").w.sum().astype(float)
+    w = _weighted(d["links"])
+    od = w.opening_date.astype(str).str[:10]
+    w = w[(od > _shift(asof, -12)) & (od <= asof)]
+    aides_ip = w.pivot_table(index="priority_id", columns="programme", values="w", aggfunc="sum",
+                             fill_value=0.0).astype(float)
+    cov = next_year_coverage(asof, raw)["par_programme"]
+    return {"connus": connus, "aides_ip": aides_ip, "kappa_p": {p: v["part"] for p, v in cov.items()}}

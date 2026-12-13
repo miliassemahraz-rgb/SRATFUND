@@ -238,3 +238,30 @@ def fit_bplus_growth(panel: pd.DataFrame):
 def score_c(sig: pd.DataFrame) -> pd.Series:
     """C : la croissance suit les appels déjà programmés. Aucun paramètre, rien n'est appris."""
     return sig["prog_suivante"]
+
+
+def score_r(connus: pd.Series, aides_ip: pd.DataFrame, kappa_p: dict, rm: pd.Series | None,
+            stab: bool = False) -> pd.DataFrame:
+    """R : mélange de C et du retour vers la moyenne pondéré par la couverture à asof ; aucun paramètre appris.
+
+    κ_p plafonné dans [0, 1] (None ou absent : 1, un programme sans aide n'entre dans aucune part) ;
+    Â_i = connus_i + Σ_p (1 − κ_p)·aides_ip ; κ_i = Σ_p s_ip·κ_p (s_ip = aides_ip / aides_i) ;
+    score = log1p(Â_i/1e6) − log1p(aides_i/1e6) + (1 − κ_i)·RM_i. Unité M€ : κ = 1 donne exactement C.
+    Priorité non financée (aides_i = 0) : κ_i et part de référence NaN, terme RM nul, score = C.
+    `rm` absent ou `stab` : terme RM nul (R-stab, la part non couverte prend la stabilité)."""
+    idx = connus.index.union(aides_ip.index)
+    con = connus.reindex(idx).astype(float).fillna(0.0)
+    a = aides_ip.reindex(idx).astype(float).fillna(0.0)
+    k = pd.Series({p: 1.0 if kappa_p.get(p) is None else min(1.0, max(0.0, float(kappa_p[p]))) for p in a.columns},
+                  dtype=float)
+    tot = a.sum(axis=1)
+    funded = tot > 0
+    a_hat = con + (a * (1.0 - k)).sum(axis=1)
+    kappa_i = (a * k).sum(axis=1).where(funded, np.nan) / tot.where(funded, np.nan)
+    gap = np.log1p(a_hat / 1e6) - np.log1p(tot / 1e6)
+    if rm is None or stab:
+        term = pd.Series(0.0, index=idx)
+    else:
+        term = (1.0 - kappa_i) * rm.reindex(idx).astype(float).fillna(0.0)
+    return pd.DataFrame({"score": gap + term.fillna(0.0), "couverture_priorite": kappa_i,
+                         "part_reference_naive": 1.0 - kappa_i}, index=idx)
