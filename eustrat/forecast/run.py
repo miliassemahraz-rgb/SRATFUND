@@ -17,7 +17,7 @@ from ..config import RESULTS
 from . import models as M
 from .models import FAMILIES, FEATURES, FEATURES_B_GROWTH, FEATURES_BPLUS, growth_ref, predict_budget
 from .programme import PROG_DIR
-from .coverage import GROUP_NEW, HORS_PREVISION, MEDIUM_COPY, SEUIL_COUVERTURE, coverage_meta
+from .coverage import GROUP_NEW, HORS_PREVISION, MEDIUM_COPY, coverage_meta
 from .signals import next_year_coverage, normalise, r_inputs, raw_sources, signals
 
 UP = {"forte hausse": 1, "hausse": 1, "stable": 0, "baisse": -1}
@@ -55,7 +55,8 @@ def assemble(raw: pd.DataFrame, norm: pd.DataFrame, score: pd.Series, ref: pd.Se
     modèle ; ref : croissances observées (growth_ref) ; band : quantiles (q10, q90) de l'erreur relative ;
     shown : drapeau `tendances_affichees` du test sur le passé (faux : tendances et montants prévus masqués) ;
     couverture, naive : κ_i et part de référence naïve par priorité (NaN si non financée) ; unranked : priorités
-    « non classées » (modèle C, κ_i < seuil), sorties du classement mais gardées avec leur tendance.
+    à sortir du classement (rang vide, `non_classee` vrai) ; None en production depuis l'amendement du 13/12/2026
+    (aucune priorité « non classée »), paramètre conservé pour la compatibilité.
 
     Comme dans le test sur le passé (cible mesurée sur les priorités financées en o), classement, tendances et
     montants prévus ne portent que sur les priorités financées (aides des 12 derniers mois > 0). Une priorité sans

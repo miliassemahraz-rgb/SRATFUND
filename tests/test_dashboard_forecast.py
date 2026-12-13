@@ -244,6 +244,19 @@ def test_top_priorities_carries_high_bound_in_tooltip_and_table():
     assert "haut" not in hidden and "Haut de fourchette" not in db.top_table(hidden, shown=False)
 
 
+def test_top_table_affiche_part_publiee_et_remarque():
+    """Tableau équivalent du graphe 5 : part de l'an prochain déjà publiée (κ_i) et remarque, comme la page."""
+    from eustrat.forecast.coverage import REMARQUE_COUVERTURE_C
+    fc = _fc().assign(couverture_priorite=.9, modele="C", non_classee=False)
+    fc.loc[fc.priority_id == "P02", "couverture_priorite"] = .2
+    f = db.top_priorities(fc, {}, n=5, shown=True)
+    t = db.top_table(f, shown=True).set_index("Priorité")
+    assert "Part de l'an prochain déjà publiée" in t and "Remarque" in t
+    low = t.loc[[i for i in t.index if i.startswith("P02")][0]]
+    assert low["Part de l'an prochain déjà publiée"].replace("\xa0", " ") == "20 %" and low["Remarque"] == REMARQUE_COUVERTURE_C
+    assert (t.drop(index=[i for i in t.index if i.startswith("P02")]).Remarque == "").all()
+
+
 def _oklab(h: str):
     c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     r, g, b = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c]

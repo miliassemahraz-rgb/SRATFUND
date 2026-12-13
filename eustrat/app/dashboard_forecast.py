@@ -190,6 +190,11 @@ def top_priorities(fc: pd.DataFrame, names: dict, n: int = 15, shown: bool = Tru
     out["montant_txt"] = out.montant.map(ui.eur)
     if shown and "budget_haut" in f:                                     # haut de fourchette : info-bulle et tableau
         out["haut_txt"] = out.priorite.map(dict(zip(lab, f.budget_haut.map(ui.eur))))
+    if shown and "couverture_priorite" in f:                            # κ_i et remarque de couverture, comme la page
+        mod = _col(f, "modele", "C")
+        out["part_txt"] = out.priorite.map(dict(zip(lab, f.couverture_priorite.map(_pct))))
+        out["remarque"] = out.priorite.map(dict(zip(lab, [position_remark(c, m) for c, m in
+                                                           zip(f.couverture_priorite, mod)])))
     return out
 
 
@@ -200,6 +205,10 @@ def top_table(top: pd.DataFrame, shown: bool) -> pd.DataFrame:
          .rename(columns={"rang": "Rang", "priorite": "Priorité"}).reindex(columns=cols))
     if shown and "haut_txt" in top:
         t["Haut de fourchette"] = t["Priorité"].map(top.drop_duplicates("priorite").set_index("priorite").haut_txt)
+    if shown and "part_txt" in top:
+        u = top.drop_duplicates("priorite").set_index("priorite")
+        t["Part de l'an prochain déjà publiée"] = t["Priorité"].map(u.part_txt)
+        t["Remarque"] = t["Priorité"].map(u.remarque)
     return t
 
 

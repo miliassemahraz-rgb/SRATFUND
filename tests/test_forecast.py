@@ -2137,8 +2137,8 @@ def test_r_inputs_coherent_with_signals():
 
 
 def test_assemble_c_sans_non_classee(monkeypatch, tmp_path):
-    """Modèle C : plus aucune priorité « non classée » (colonne conservée, False), rang présent même à κ_i < 0,5 ;
-    non financée NaN ; le paramètre `unranked` reste honoré par assemble (inutilisé en production)."""
+    """Modèle C : plus aucune priorité « non classée » (colonne conservée, False), rang présent même à κ_i < 0,5,
+    y compris à la frontière 0,49 / 0,5 ; non financée NaN."""
     from eustrat.forecast import run as R
     from eustrat.forecast.coverage import SEUIL_COUVERTURE
     assert SEUIL_COUVERTURE == 0.5
@@ -2204,8 +2204,8 @@ def test_position_label_seuil():
     assert trend_label("hausse", True, float("nan"), "C") == "mieux placée"
     assert trend_label("non affichée", False, .1, "C") == "non affichée"
     assert trend_label("baisse", False, .1, "R") == "moins bien placée"
-    assert position_remark(.1, "R") == MENTION_TENDANCE == position_remark(.1, "R")
-    assert position_remark(.5, "R") == ""
+    assert position_remark(.1, "R") == MENTION_TENDANCE and position_remark(.5, "R") == ""
+    assert position_remark(.1, "C") != MENTION_TENDANCE
 
 
 def test_c_classe_avec_remarque_couverture(monkeypatch, tmp_path):

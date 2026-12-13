@@ -308,14 +308,30 @@ fait les commits.
 
 ## 9. Amendement du 13/12/2026 (décision de l'utilisateur)
 
-Constat chiffré (exécution réelle de la tâche 9, R non adopté, C gardé) : avec la règle « non classée si κ_i < 0,5 »,
-les 72 priorités financées étaient toutes non classées (144 lignes sur deux horizons). Au 31/12 seul Horizon Europe a
-des appels publiés pour l'an prochain (part 0,301) ; DIGITAL, EDF, EDIP et LIFE sont à 0. Les cibles « priorité
-d'action » passaient de 141 à 29 (seules les « nouvelles priorités programmées » restaient classées).
+Ce paragraphe remplace la règle « si R échoue, une priorité financée dont κ_i < 0,5 est non classée » du § 4 et la
+précision « non classée » du § 8 (ligne « Non classée : toute priorité financée dont κ_i < 0,5 », H-36). La règle
+publiée dans `backtest.json` (`regle_adoption_R.si_echec`, `seuil_couverture_non_classee`), écrite avant le calcul de
+R, n'est volontairement pas réécrite : elle reste le témoignage de la règle d'origine.
 
-Raison : la fiabilité de C (0,932 de corrélation de rang en 2026) a été mesurée avec cette même couverture partielle
-au 31/12, donc avec une information équivalente à celle de la production. Écarter toutes les priorités financées
-retirait des classements des priorités dont la fiabilité a précisément été mesurée dans ces conditions.
+Constat chiffré (exécution réelle de la tâche 9, R non adopté, C gardé) : avec la règle « non classée si κ_i < 0,5 »,
+les 72 priorités financées étaient toutes non classées (144 lignes sur deux horizons). La couverture de production,
+au 13/12/2026 (date de l'exécution, `meta.json` : `couverture_annee_suivante.production`), est de 0,237 au global ;
+seul Horizon Europe a des appels publiés pour l'an prochain (part 0,301) ; DIGITAL, EDF, EDIP et LIFE sont à 0.
+Les cibles « priorité d'action » passaient de 141 à 29 (seules les « nouvelles priorités programmées » restaient
+classées).
+
+Raison : la fiabilité de C a été mesurée avec une couverture partielle de l'an suivant, et non complète. Valeurs lues
+en lecture seule (part globale de l'année suivante déjà publiée à la date de l'information) :
+- mesure 2026 (corrélation de rang de C : 0,932) : part 0,606 (`results/forecast/backtest.json`,
+  `mesure_2026.couverture_annee_suivante.part`) ;
+- plis de validation (cibles 2022 à 2025) : 0,759 ; 0,549 ; 0,915 ; 0,384 (`backtest.json`,
+  `plis.<année>.couverture_annee_suivante.part`, repris dans `results/forecast/2026-12/meta.json`,
+  `couverture_annee_suivante.plis[].part`) ;
+- production au 13/12/2026 : 0,237 (`meta.json`, `couverture_annee_suivante.production.part`).
+La couverture de production n'est donc pas équivalente à celle de la mesure 2026 : elle est plus faible que celle de
+tous les plis testés (minimum 0,384, cible 2025). Le pli 2025 (0,384) montre une corrélation de rang de C plus basse
+(0,434) : la fiabilité de C diminue quand la couverture est faible. Écarter toutes les priorités financées reste
+toutefois plus sévère que de les classer en signalant la fragilité : l'utilisateur a choisi de classer avec remarque.
 
 Nouvelle règle (modèle C ; le chemin R est inchangé) :
 
@@ -325,8 +341,9 @@ Nouvelle règle (modèle C ; le chemin R est inchangé) :
 2. Une priorité financée dont κ_i < 0,5 (strict ; NaN ou valeur absente : jamais) garde sa position de C (y compris
    `NOT_PUBLISHED`, H-35, inchangé) et porte la remarque `REMARQUE_COUVERTURE_C` = « appels de l'an prochain en
    majorité non publiés ». Sous R, la remarque reste `MENTION_TENDANCE`.
-3. Les colonnes « Part de l'an prochain déjà publiée » et « Remarque » restent affichées (page, tableau de bord,
-   export). Les sections et tuiles « Non classées » n'apparaissent que si une version en contient.
+3. Les colonnes « Part de l'an prochain déjà publiée » et « Remarque » restent affichées (page, tableau équivalent
+   du graphe 5 du tableau de bord, export). Les sections et tuiles « Non classées » n'apparaissent que si une version
+   en contient.
 4. La note ne décrit plus la position « non classée » ; elle donne, en fait tracé `{court|moyen}_n_remarque_couverture`
    (source `forecast.parquet`), le nombre de priorités classées qui portent la remarque de couverture. Le contrôle
    lexical est inchangé.
