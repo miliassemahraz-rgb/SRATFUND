@@ -1,6 +1,6 @@
 # J7 et J8 : des résultats plus justes (spec de conception)
 
-Rédigé le 10/12/2026 sur la branche j6 (HEAD 125d34dd). Document de planification : aucun code modifié, aucun
+Rédigé le 10/12/2026 sur la branche j6 (HEAD 125d34dd). Approuvée par l'utilisateur le 13/12/2026. Document de planification : aucun code modifié, aucun
 backtest lancé. Les chiffres viennent de `results/forecast/backtest.json`, `results/forecast/2026-12/meta.json` et
 `forecast.parquet`, ainsi que de calculs pandas en lecture seule faits le 10/12/2026 sur les liens Q1 v1 et
 historiques, avec `signals._weighted`, `signals.signals` et `models.growth`. Un score n'établit pas de cause.
