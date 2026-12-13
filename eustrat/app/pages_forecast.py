@@ -13,7 +13,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from ..forecast.coverage import GROUP_NEW, HORS_PREVISION, NOT_PUBLISHED, coverage_lines, trend_label
+from ..forecast.coverage import (GROUP_NEW, HORS_PREVISION, MENTION_J7, NON_CLASSEE, NOT_PUBLISHED, coverage_lines,
+                                 position_remark, trend_label)
 
 RANGE_NOTE = ("Le bas de fourchette est nul : une priorité sur dix a perdu tout financement d'une année à l'autre dans "
               "le passé.")
@@ -50,7 +51,7 @@ HIDDEN_MSG_OOF = ("Tendances et montants prévus non affichés : sur 2026, le mo
                   "(stabilité, prolongement, retour vers la moyenne) sur les trois mesures, mais pas en moyenne de ses "
                   "prévisions hors pli (condition ajoutée par H-33). Restent le classement par aides actuelles, les "
                   "appels programmés, les enveloppes 2028-2034, les segments et la matrice.")
-NEW_CANDIDATES = ("B+", "C")       # H-33 : variable des appels programmés de l'année suivante
+NEW_CANDIDATES = ("B+", "C", "R", "R-stab")       # H-33 : variable des appels programmés de l'année suivante
 
 
 def oof_only_failure(meta: dict) -> bool:
@@ -94,6 +95,34 @@ def folds_text(bt: dict, model: str) -> str:
             f"cibles {fit}")
 
 
+def _adoption(meta: dict) -> dict:
+    return meta.get("adoption_R") or (meta.get("backtest") or {}).get("adoption_R") or {}
+
+
+def adoption_text(meta: dict) -> str:
+    """« Adoption de R : oui » seulement si R est appliqué ; `adopte` seul (règle réussie) ne suffit pas."""
+    a = _adoption(meta)
+    if not a:
+        return ""
+    if a.get("applique"):
+        return "Adoption de R : oui."
+    return "Adoption de R : non" + (" (règle réussie mais non appliquée)." if a.get("adopte") else ".")
+
+
+def model_used(meta: dict) -> str:
+    """Modèle lu dans adoption_R.applique puis modele_retenu, jamais dans `adopte` seul."""
+    bt = meta.get("backtest") or {}
+    return "R" if _adoption(meta).get("applique") else bt.get("modele_retenu") or meta.get("modele") or "A"
+
+
+def _split(f: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Priorités classées, puis non classées (rang vide ; colonne absente d'une ancienne version : aucune)."""
+    if "non_classee" not in f:
+        return f, f.iloc[0:0]
+    nc = f.non_classee.fillna(False).astype(bool)
+    return f[~nc], f[nc]
+
+
 def intro(shown: bool) -> str:
     if shown:
         return ("Quelles priorités de la Commission sont les mieux placées pour l'an prochain, et quels types d'entreprises "
@@ -106,12 +135,12 @@ def intro(shown: bool) -> str:
 def reliability(meta: dict):
     bt = meta.get("backtest") or {}
     m26 = bt.get("mesure_2026") or {}
-    m = (m26.get("modeles") or {}).get(bt.get("modele_retenu", "A"), {})
+    k = model_used(meta)
+    m = (m26.get("modeles") or {}).get(k, {})
     if not m:
         ui.waiting("Fiabilité non mesurée", "Le test sur le passé n'a pas encore tourné. " + CAUSE)
         return
     pct = lambda x: f"{100 * x:.0f} %"
-    k = bt.get("modele_retenu", "A")
     body = (f"Fiabilité mesurée sur 2026, avec l'information disponible au 31/12/2025 (un an d'avance ; modèle "
             f"{folds_text(bt, k)}) : modèle retenu {k}, sur la croissance des aides des "
             f"{m.get('n_base', 0)} priorités déjà financées en 2025. Le tableau compare le modèle à trois "
@@ -119,10 +148,10 @@ def reliability(meta: dict):
             "exactes" + (", et aussi en moyenne de ses prévisions hors pli (H-33)"
                          if (bt.get("regle_affichage") or {}).get("condition_hors_pli") else "")
             + ", pour que ses tendances soient affichées.")
-    if "sous_haut_fourchette" in m and trends_shown(meta) and k != "C":   # C : fourchette non informative
+    if "sous_haut_fourchette" in m and trends_shown(meta) and k not in ("C", "R"):   # C : fourchette non informative
         body += f" Montant réel sous le haut de fourchette pour {pct(m['sous_haut_fourchette'])}."
     body += " Le moyen terme (2028-2034) n'a pas pu être testé. " + CAUSE
-    rows = ([(f"Modèle {bt.get('modele_retenu')}", m)]
+    rows = ([(f"Modèle {k}", m)]
             + [(f"Candidat {c} (test exploratoire)", (m26.get("modeles") or {})[c]) for c in NEW_CANDIDATES
                if c != k and c in (m26.get("modeles") or {})]
             + [(REFS.get(r, r), v) for r, v in (m26.get("references") or {}).items()])
@@ -140,8 +169,27 @@ def reliability(meta: dict):
                          f"{pct(v.get('tendance_exacte', 0))}." for lab, v in rows))
     if exploratory(meta):
         st.markdown(f"Mention obligatoire : {exploratory(meta)}.")
+    if any(c in (m26.get("modeles") or {}) for c in ("R", "R-stab")):
+        st.markdown(f"Mention obligatoire : {MENTION_J7}.")
+    if adoption_text(meta):
+        st.markdown(adoption_text(meta))
     if not trends_shown(meta):
         st.markdown(HIDDEN_MSG_OOF if oof_only_failure(meta) else HIDDEN_MSG)
+
+
+NON_CLASSEE_TITLE = "Non classées : programme sans appels publiés pour l'an prochain"
+
+
+def _cov(f: pd.DataFrame) -> list:
+    return f.couverture_priorite.tolist() if "couverture_priorite" in f else [None] * len(f)
+
+
+def _mod(f: pd.DataFrame, meta: dict) -> list:
+    return f.modele.tolist() if "modele" in f else [model_used(meta)] * len(f)
+
+
+def _part(c) -> str:
+    return "" if c is None or c != c else f"{100 * c:.0f} %"
 
 
 def _signals_text(js: str) -> str:
@@ -198,6 +246,7 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
                                                        else 0, _segment_label(s))) if not opp.empty else ["pme"]
     segment = c2.selectbox("Entreprises visées", segs, format_func=_segment_label)
     f = fc[fc.horizon == horizon].sort_values("rang")
+    f, nc = _split(f)
     if not HORIZONS[horizon].endswith("(testé sur le passé)"):
         st.caption("Non testé : la proposition de budget 2028-2034 est en négociation ; ce classement est un "
                    "scénario, pas une prévision mesurée.")
@@ -215,9 +264,13 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
         f = f[grp == "financée"]
         st.subheader("Priorités les plus porteuses", anchor=False)
         pub = f.appels_annee_suivante_publies if "appels_annee_suivante_publies" in f else pd.Series(None, index=f.index)
+        cov = _cov(f)
+        mod = _mod(f, meta)
         t = pd.DataFrame({
             "Rang": f.rang, "Priorité": prio(),
-            "Position": [trend_label(x, y) for x, y in zip(f.tendance, pub)], "Confiance": f.confiance,
+            "Position": [trend_label(x, y, c, m) for x, y, c, m in zip(f.tendance, pub, cov, mod)],
+            "Part de l'an prochain déjà publiée": [_part(c) for c in cov],
+            "Remarque": [position_remark(c, m) for c, m in zip(cov, mod)], "Confiance": f.confiance,
             "Aides prévues par an": f.budget_central.map(ui.eur), "Haut de fourchette": f.budget_haut.map(ui.eur)})
         st.dataframe(t.head(30), hide_index=True, use_container_width=True)
         st.caption("Priorités déjà financées (aides des 12 derniers mois), comme dans le test sur le passé. Montants : "
@@ -225,6 +278,15 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
                    "les priorités financées (quartile de la croissance prévue), pas le sens du montant prévu. "
                    f"« {NOT_PUBLISHED[0].upper() + NOT_PUBLISHED[1:]} » : aucun appel de l'année suivante n'est "
                    "encore publié pour cette priorité.")
+        if not nc.empty:
+            st.subheader(NON_CLASSEE_TITLE, anchor=False)
+            cur = nc.budget_actuel if "budget_actuel" in nc else pd.Series(float("nan"), index=nc.index)
+            st.dataframe(pd.DataFrame({"Priorité": nc.priority_id.map(lambda p: f"{p} {names.get(p, '')}"),
+                                       "Position": NON_CLASSEE, "Aides des 12 derniers mois": cur.map(ui.eur),
+                                       "Part de l'an prochain déjà publiée": [_part(c) for c in _cov(nc)]}),
+                         hide_index=True, use_container_width=True)
+            st.caption("Priorités financées dont moins de la moitié de l'an prochain est couverte par des appels "
+                       "publiés : sans rang, hors des classements ci-dessus.")
         if not new.empty:
             st.subheader("Nouvelles priorités programmées", anchor=False)
             st.dataframe(pd.DataFrame({"Priorité": new.priority_id.map(lambda p: f"{p} {names.get(p, '')}"),
@@ -243,7 +305,7 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
                    + ("en moyenne de ses prévisions hors pli." if oof_only_failure(meta) else "sur 2026."))
     for r in f.head(10).itertuples():
         with st.expander(f"{r.rang}. {r.priority_id} {names.get(r.priority_id, '')}"
-                         + (f" : {trend_label(r.tendance, getattr(r, 'appels_annee_suivante_publies', None))}"
+                         + (f" : {trend_label(r.tendance, getattr(r, 'appels_annee_suivante_publies', None), getattr(r, 'couverture_priorite', None), getattr(r, 'modele', None) or model_used(meta))}"
                             if shown else "")):
             st.markdown(f"**Domaine** : {domains.get(r.priority_id, '')}  \n"
                         f"**Signaux principaux** : {_signals_text(r.signaux_principaux)}")

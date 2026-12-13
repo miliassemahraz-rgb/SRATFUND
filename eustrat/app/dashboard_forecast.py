@@ -13,8 +13,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from ..forecast.coverage import (BELOW_ALL_FOLDS, GROUP_NEW, NOT_PUBLISHED, POSITION_LABELS, POSITION_NOTE,
-                                 PROG_NAMES, lost_fold_lines, missing_programmes_line, trend_label)
+from ..forecast.coverage import (BELOW_ALL_FOLDS, GROUP_NEW, NON_CLASSEE, NOT_PUBLISHED, POSITION_LABELS, POSITION_NOTE,
+                                 PROG_NAMES, lost_fold_lines, missing_programmes_line, position_remark, trend_label)
 from ..forecast.coverage import corr as fmt_corr
 from . import ui
 
@@ -29,18 +29,21 @@ EMPH = {"light": ["#878E9C", "#2B4BB0"], "dark": ["#5F6675", "#7C96E6"]}
 PAIR = {"light": ["#6F8BD6", "#2B4BB0"], "dark": ["#3E5FE1", "#8199DA"]}
 # Divergente : mieux placée (froid), dans la moyenne (gris neutre), moins bien placée, moins bien placée sans appel
 # publié (pas plus proche du fond).
-TRENDS = {"light": ["#2A5FC0", "#878E9C", "#B84420", "#EA9471"], "dark": ["#4A86F0", "#5F6675", "#E57B4E", "#A24E2D"]}
+TRENDS = {"light": ["#2A5FC0", "#878E9C", "#B84420", "#EA9471", "#C9CCD4"],
+          "dark": ["#4A86F0", "#5F6675", "#E57B4E", "#A24E2D", "#444957"]}
 TARGET = {"light": "#1F8A5B", "dark": "#3FA875"}        # couleur du quadrant « priorité d'action » (page Détail)
 
 _cap = lambda s: s[0].upper() + s[1:]
 # Catégories du graphe 4 (libellés de coverage.POSITION_LABELS) : « très bien placée » est comptée avec « mieux
 # placée » (même polarité, même couleur).
 TREND_CATS = [f"{_cap(POSITION_LABELS['hausse']).split(' ')[0]} ou {POSITION_LABELS['forte hausse']}",
-              _cap(POSITION_LABELS["stable"]), _cap(POSITION_LABELS["baisse"]), _cap(NOT_PUBLISHED)]
+              _cap(POSITION_LABELS["stable"]), _cap(POSITION_LABELS["baisse"]), _cap(NOT_PUBLISHED),
+              _cap(NON_CLASSEE)]
 AMOUNT_SERIES = ["Aides des 12 derniers mois", "Aides prévues par an"]
 MEASURES = {"spearman_croissance": "Corrélation de rang (croissance)", "precision_top20_hausse": "Top 20 des hausses",
             "tendance_exacte": "Tendance exacte"}
 NO_CALL = "aucun appel publié"
+NON_CLASSEE_TITLE = "Non classées : programme sans appels publiés pour l'an prochain"
 TREND_NOTE = POSITION_NOTE
 RANK_NOTE = "Rang : classement par croissance prévue, pas par taille des aides."
 TOP_SHOWN = "priorités financées les mieux classées (croissance prévue)"
@@ -70,16 +73,33 @@ def _funded(fc: pd.DataFrame) -> pd.DataFrame:
     return f[f.groupe == FUNDED] if "groupe" in f else f
 
 
-def _trend_cat(tendance, published) -> str | None:
-    """« forte hausse » (forecast/run.py, « très bien placée ») est comptée avec « mieux placée » : même couleur."""
+def _trend_cat(tendance, published, couverture=None, modele=None) -> str | None:
+    """« forte hausse » (forecast/run.py, « très bien placée ») est comptée avec « mieux placée » : même couleur.
+    Une priorité « non classée » (modèle C, κ_i < 0,5) a sa propre catégorie."""
     return {POSITION_LABELS["forte hausse"]: TREND_CATS[0], POSITION_LABELS["hausse"]: TREND_CATS[0],
             POSITION_LABELS["stable"]: TREND_CATS[1], POSITION_LABELS["baisse"]: TREND_CATS[2],
-            NOT_PUBLISHED: TREND_CATS[3]}.get(trend_label(tendance, published))
+            NOT_PUBLISHED: TREND_CATS[3], NON_CLASSEE: TREND_CATS[4]}.get(
+        trend_label(tendance, published, couverture, modele))
+
+
+def _col(f: pd.DataFrame, name: str, default=None) -> pd.Series:
+    return f[name] if name in f else pd.Series(default, index=f.index, dtype=object)
 
 
 def _cats(f: pd.DataFrame) -> pd.Series:
-    pub = f.appels_annee_suivante_publies if "appels_annee_suivante_publies" in f else pd.Series(None, index=f.index)
-    return pd.Series([_trend_cat(t, p) for t, p in zip(f.tendance, pub)], index=f.index)
+    pub, cov, mod = (_col(f, "appels_annee_suivante_publies"), _col(f, "couverture_priorite"), _col(f, "modele", "C"))
+    return pd.Series([_trend_cat(t, p, c, m) for t, p, c, m in zip(f.tendance, pub, cov, mod)], index=f.index)
+
+
+def _flag(f: pd.DataFrame) -> pd.Series:
+    """Priorités « non classées » (colonne absente d'une ancienne version : aucune)."""
+    return _col(f, "non_classee", False).fillna(False).astype(bool)
+
+
+def non_classees(fc: pd.DataFrame) -> pd.DataFrame:
+    """Priorités financées sans rang (modèle C, couverture sous le seuil), listées à part."""
+    f = _funded(fc)
+    return f[_flag(f)]
 
 
 def key_counts(fc: pd.DataFrame, shown: bool) -> dict:
@@ -90,7 +110,9 @@ def key_counts(fc: pd.DataFrame, shown: bool) -> dict:
         c = _cats(f)
         out |= {"hausse": int((c == TREND_CATS[0]).sum()), "forte_hausse": int((f.tendance == "forte hausse").sum()),
                 "stable": int((c == TREND_CATS[1]).sum()),
-                "baisse": int(c.isin(TREND_CATS[2:]).sum()), "baisse_non_publiee": int((c == TREND_CATS[3]).sum())}
+                "baisse": int(c.isin(TREND_CATS[2:4]).sum()), "baisse_non_publiee": int((c == TREND_CATS[3]).sum())}
+        if (c == TREND_CATS[4]).any():
+            out["non_classees"] = int((c == TREND_CATS[4]).sum())
     out["nouvelles"] = int((s.groupe == GROUP_NEW).sum()) if "groupe" in s else 0
     return out
 
@@ -102,15 +124,18 @@ def coverage_frame(meta: dict) -> pd.DataFrame | None:
     if not plis or prod.get("part") is None:
         return None
     rows = [{"libelle": f"{r['cible']}" + (" (mesure)" if r.get("usage") == "mesure" else ""), "part": r.get("part"),
-             "spearman_C": r.get("spearman_C"), "production": False} for r in plis]
+             "spearman_C": r.get("spearman_C"), "spearman_R": r.get("spearman_R"), "production": False}
+            for r in plis]
     y = prod.get("annee_suivante")
     rows.append({"libelle": f"{y} (aujourd'hui)" if y else "Aujourd'hui", "part": prod["part"],
-                 "spearman_C": None, "production": True})
+                 "spearman_C": None, "spearman_R": None, "production": True})
     f = pd.DataFrame(rows)
     f["spearman_C"] = f.spearman_C.astype(float)
+    f["spearman_R"] = f.spearman_R.astype(float)
     f["groupe"] = f.production.map({False: "Plis du test sur le passé", True: "Aujourd'hui (production)"})
     f["part_txt"] = f.part.map(_pct)
     f["corr_txt"] = ["sans objet" if pd.isna(x) else fmt_corr(x) for x in f.spearman_C]
+    f["corr_R_txt"] = ["sans objet" if pd.isna(x) else fmt_corr(x) for x in f.spearman_R]
     return f
 
 
@@ -150,6 +175,7 @@ def trends_by_domain(fc: pd.DataFrame, domains: dict, shown: bool) -> pd.DataFra
 def top_priorities(fc: pd.DataFrame, names: dict, n: int = 15, shown: bool = True) -> pd.DataFrame:
     """Les n premières priorités financées (rang) : aides actuelles, et aides prévues si affichées (format long)."""
     f = _funded(fc)
+    f = f[~_flag(f)]
     if shown and "budget_central" in f:
         f = f[f.budget_central.notna()]
     f = f.sort_values("rang").head(n)
@@ -263,11 +289,28 @@ def coverage_chart(f: pd.DataFrame, mode: str):
                 scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format=".0%", tickCount=5)), color=col)
     lab = base.transform_filter("datum.production").mark_text(align="left", dx=6).encode(
         x="part:Q", text="part_txt:N")
-    lo = min(0.0, float(f.spearman_C.min(skipna=True)) if f.spearman_C.notna().any() else 0.0)
-    corr = alt.Chart(f).mark_bar(size=BAR, cornerRadiusEnd=4, color=EMPH[mode][0]).encode(
-        y=alt.Y("libelle:N", sort=order, axis=None),
-        x=alt.X("spearman_C:Q", title="Corrélation de rang de C (1 = classement parfait)",
-                scale=alt.Scale(domain=[lo, 1]), axis=alt.Axis(format=".1f", tickCount=5)), tooltip=tip)
+    has_r = bool(f.spearman_R.notna().any()) if "spearman_R" in f else False
+    cols = ["spearman_C"] + (["spearman_R"] if has_r else [])
+    lo = min(0.0, float(f[cols].min(skipna=True).min()) if f[cols].notna().any().any() else 0.0)
+    xs = alt.Scale(domain=[lo, 1])
+    if has_r:
+        long = f.melt(id_vars=["libelle", "part_txt"], value_vars=cols, var_name="serie", value_name="corr")
+        long = long[long["corr"].notna()].assign(
+            serie=lambda d: d.serie.map({"spearman_C": "C", "spearman_R": "R"}),
+            corr_txt=lambda d: d["corr"].map(fmt_corr))
+        tip2 = [alt.Tooltip("libelle:N", title="Année cible"), alt.Tooltip("serie:N", title="Candidat"),
+                alt.Tooltip("corr_txt:N", title="Corrélation de rang")]
+        corr = alt.Chart(long).mark_bar(size=BAR // 2 + 2, cornerRadiusEnd=4).encode(
+            y=alt.Y("libelle:N", sort=order, axis=None), yOffset=alt.YOffset("serie:N", sort=["C", "R"]),
+            x=alt.X("corr:Q", title="Corrélation de rang (1 = classement parfait)", scale=xs,
+                    axis=alt.Axis(format=".1f", tickCount=5)),
+            color=alt.Color("serie:N", scale=alt.Scale(domain=["C", "R"], range=EMPH[mode]),
+                            legend=alt.Legend(title="Candidat")), tooltip=tip2)
+    else:
+        corr = alt.Chart(f).mark_bar(size=BAR, cornerRadiusEnd=4, color=EMPH[mode][0]).encode(
+            y=alt.Y("libelle:N", sort=order, axis=None),
+            x=alt.X("spearman_C:Q", title="Corrélation de rang de C (1 = classement parfait)", scale=xs,
+                    axis=alt.Axis(format=".1f", tickCount=5)), tooltip=tip)
     h = alt.Step(STEP)
     return _style(alt.hconcat((part + lab).properties(height=h, width=330), corr.properties(height=h, width=230),
                               spacing=28), mode)
@@ -394,6 +437,8 @@ def render(fc: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None):
                  ("Priorités financées moins bien placées", k["baisse"],
                   f"Dont {k['baisse_non_publiee']} sans appel de l'an prochain publié"),
                  ("Nouvelles priorités programmées", k["nouvelles"], None)]
+        if k.get("non_classees"):
+            tiles.insert(3, ("Priorités non classées", k["non_classees"], "Programme sans appels publiés"))
     else:
         tiles = [("Priorités financées", k["financees"], None),
                  ("Nouvelles priorités programmées", k["nouvelles"], None)]
@@ -424,8 +469,10 @@ def render(fc: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None):
         st.caption("Chaque barre grise est un pli du test sur le passé : la part de l'année cible déjà couverte par "
                    "des appels publiés au moment de la prévision. À droite, la corrélation de rang du candidat C "
                    "(classement par appels connus) sur ce pli : sa performance suit cette part.")
-        _table(cf[["libelle", "part_txt", "corr_txt"]].rename(columns={
-            "libelle": "Année cible", "part_txt": "Part déjà couverte", "corr_txt": "Corrélation de rang de C"}))
+        cols = ["libelle", "part_txt", "corr_txt"] + (["corr_R_txt"] if cf.spearman_R.notna().any() else [])
+        _table(cf[cols].rename(columns={
+            "libelle": "Année cible", "part_txt": "Part déjà couverte", "corr_txt": "Corrélation de rang de C",
+            "corr_R_txt": "Corrélation de rang de R"}))
 
     # 3. Modèle face aux références
     st.subheader(TITLES[3], anchor=False)
@@ -440,6 +487,8 @@ def render(fc: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None):
                    "retour vers la moyenne.")
         if pf.exploratory(meta):
             st.markdown(f"Mention obligatoire : {pf.exploratory(meta)}.")
+        if pf.adoption_text(meta):
+            st.markdown(pf.adoption_text(meta))
         _table(mf.pivot(index="serie", columns="mesure", values="valeur_txt").reindex(
             mf.drop_duplicates("serie").serie)[list(MEASURES.values())].reset_index().rename(
             columns={"serie": "Prévision"}))
@@ -473,6 +522,15 @@ def render(fc: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None):
                    + " Montants : aides par an des appels qui déclinent la priorité."
                    + (f" {pf.RANGE_NOTE} Le haut de fourchette figure dans l'info-bulle et le tableau." if shown else ""))
         _table(top_table(top, shown))
+
+    nc = non_classees(fc)
+    if not nc.empty:
+        st.subheader(NON_CLASSEE_TITLE, anchor=False)
+        st.caption("Priorités financées dont moins de la moitié de l'an prochain est couverte par des appels publiés : "
+                   "elles n'ont pas de rang. Un score n'établit pas de lien de cause à effet.")
+        _table(pd.DataFrame({"Priorité": nc.priority_id.map(lambda p: f"{p} {names.get(p, '')}".strip()),
+                             "Aides des 12 derniers mois": _col(nc, "budget_actuel").map(ui.eur),
+                             "Part de l'an prochain déjà publiée": _col(nc, "couverture_priorite").map(_pct)}))
 
     # 6. Par programme
     st.subheader(TITLES[6], anchor=False)

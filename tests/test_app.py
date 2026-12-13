@@ -1,6 +1,8 @@
 """Le tableau de bord s'affiche sans erreur, avec et sans données."""
 import json
 
+import pytest
+
 from streamlit.testing.v1 import AppTest
 
 
@@ -495,3 +497,85 @@ def test_forecast_tabs_position_labels_dashboard_and_detail():
                         + [h.value for h in det.subheader] + [e.label for e in det.expander])
     assert "« Moins bien placée (appels de l'an prochain non publiés) »" in det_text
     assert not _no_position_trend(det_text)
+
+
+# --- J7 : page et tableau de bord avec R, non classées, meta réduit -----------------------------------------------
+
+def _page_j7(adoption=None, reduced=False, with_r=True):
+    import pandas as pd
+    from eustrat.app import pages_forecast, ui
+    from eustrat.forecast.coverage import coverage_meta
+    ui.inject_css()
+    nan = float("nan")
+    rows = [("P01", 1, "hausse", .9, False), ("P02", 2, "stable", .8, False), ("P03", None, "baisse", .2, True)]
+    fc = pd.DataFrame(rows, columns=["priority_id", "rang", "tendance", "couverture_priorite", "non_classee"]).assign(
+        horizon="2027-2028", score=[.9, .1, -2.0], confiance="haute", budget_bas=0.0, budget_central=3e6,
+        budget_haut=9e6, budget_actuel=2e6, modele="C", teste=True, signaux_principaux="[]", groupe="financée",
+        appels_annee_suivante_publies=[True, True, False], rang=lambda d: d.rang.astype("Int64"))
+    if reduced:
+        fc = fc.drop(columns=["couverture_priorite", "non_classee", "modele"]).assign(rang=[1, 2, 3])
+    fa = fc[["priority_id", "horizon", "score"]]
+    m = lambda s, p, t: {"spearman_croissance": s, "precision_top20_hausse": p, "tendance_exacte": t, "n_base": 75}
+    models = {"C": m(.93, .85, .88)}
+    if with_r:
+        models |= {"R": m(.94, .86, .89), "R-stab": m(.9, .8, .8)}
+    bt = {"modele_retenu": "C", "tendances_affichees": True,
+          "mesure_2026": {"modeles": models, "references": {"stabilite": m(0, .25, .25)}}}
+    meta = {"modele": "C", "tendances_affichees": True, "backtest": bt}
+    if not reduced:
+        meta["mention_J7"] = "x"
+        if adoption is not None:
+            meta["adoption_R"] = adoption
+            bt["adoption_R"] = adoption
+        prod = {"asof": "2026-12-05", "annee_suivante": 2027, "appels_connus_eur": 1e9, "aides_12_mois_eur": 4e9,
+                "part": .25, "fenetre": {"apres": "2026-12-05", "jusqu_au": "2027-12-05"}, "par_programme": {}}
+        meta["couverture_annee_suivante"] = coverage_meta(prod, bt)
+    pages_forecast.page(fc, fa, fa, pd.DataFrame(), meta, {"priorities": []})
+
+
+def _page_blob(at) -> str:
+    html = " ".join(str(h.proto) for h in at.get("html")) if at.get("html") else ""
+    return (" ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
+            + " ".join(s.value for s in at.subheader) + html)
+
+
+def test_reliability_mentionne_r():
+    from eustrat.forecast.coverage import MENTION_J7
+    at = AppTest.from_function(_page_j7).run(timeout=30)
+    assert not at.exception
+    blob = _page_blob(at)
+    assert MENTION_J7 in blob and "R-stab" in blob and "Candidat R" in blob
+    assert "n'établit pas de lien de cause à effet" in blob
+
+
+@pytest.mark.parametrize("adoption,attendu,absent", [
+    ({"adopte": True, "applique": True}, "Adoption de R : oui", "non appliquée"),
+    ({"adopte": True, "applique": False}, "Adoption de R : non (règle réussie mais non appliquée)", "Adoption de R : oui"),
+    ({"adopte": False, "applique": False}, "Adoption de R : non", "Adoption de R : oui")])
+def test_adoption_r_lit_applique(adoption, attendu, absent):
+    at = AppTest.from_function(_page_j7, kwargs={"adoption": adoption}).run(timeout=30)
+    assert not at.exception
+    blob = _page_blob(at)
+    assert attendu in blob and absent not in blob
+
+
+def test_page_liste_non_classees_a_part():
+    from eustrat.forecast.coverage import NON_CLASSEE
+    at = AppTest.from_function(_page_j7, kwargs={"adoption": {"adopte": False, "applique": False}}).run(timeout=30)
+    assert not at.exception
+    blob = _page_blob(at)
+    assert "Non classées : programme sans appels publiés pour l'an prochain" in blob
+    tabs = [d.value for d in at.dataframe]
+    ranked = next(t for t in tabs if "Remarque" in t.columns)
+    assert "P03" not in " ".join(ranked["Priorité"]) and "Part de l'an prochain déjà publiée" in ranked.columns
+    assert any("P03" in " ".join(t["Priorité"]) and (t.get("Position") == NON_CLASSEE).all()
+               for t in tabs if "Position" in t.columns and "Remarque" not in t.columns)
+
+@pytest.mark.parametrize("kwargs", [{"reduced": True, "with_r": False}, {"reduced": True, "with_r": True},
+                                    {"with_r": False}])
+def test_page_et_tableau_de_bord_tolerent_backtest_reduit(kwargs):
+    """Sans choix_du_modele ni adoption_R (ni colonnes de couverture) : pas d'exception, ce qui existe est affiché."""
+    at = AppTest.from_function(_page_j7, kwargs=kwargs).run(timeout=30)
+    assert not at.exception
+    assert "Adoption de R" not in _page_blob(at)
+    assert "n'établit pas de lien de cause à effet" in _page_blob(at)

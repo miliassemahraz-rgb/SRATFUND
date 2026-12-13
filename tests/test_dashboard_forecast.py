@@ -277,14 +277,15 @@ def test_pair_dark_is_well_separated_on_dark_paper():
 
 def test_position_labels_in_dashboard_legend_title_and_note():
     """Légende du graphe 4, titre et note : position relative, plus « hausse » ni « baisse » ; couleurs inchangées."""
-    from eustrat.forecast.coverage import NOT_PUBLISHED
+    from eustrat.forecast.coverage import NON_CLASSEE, NOT_PUBLISHED
     assert db.TREND_CATS == ["Mieux ou très bien placée", "Dans la moyenne", "Moins bien placée",
-                             NOT_PUBLISHED[0].upper() + NOT_PUBLISHED[1:]]
+                             NOT_PUBLISHED[0].upper() + NOT_PUBLISHED[1:], NON_CLASSEE[0].upper() + NON_CLASSEE[1:]]
     assert db.TITLES[4] == "Positions par domaine"
     assert "« mieux placée »" in db.TREND_NOTE and "hausse" not in db.TREND_NOTE.lower()
     s = _spec(db.trends_chart(db.trends_by_domain(_fc_strong(), {}, True), "light"))
     assert "hausse" not in s.lower() and "baisse" not in s.lower() and '"title": "Position"' in s
-    assert db.TRENDS["light"] == ["#2A5FC0", "#878E9C", "#B84420", "#EA9471"]
+    assert db.TRENDS["light"][:4] == ["#2A5FC0", "#878E9C", "#B84420", "#EA9471"]
+    assert len(db.TRENDS["light"]) == len(db.TRENDS["dark"]) == len(db.TREND_CATS)
 
 
 def test_position_legend_wraps_on_two_columns():
@@ -299,3 +300,45 @@ def test_targets_by_type_ignore_hors_prevision():
                         "quadrant": ["priorité d'action", "priorité d'action", "hors prévision"]})
     f = db.targets_by_type(opp)
     assert dict(zip(f.code, f.n)) == {"pme": 2}
+
+
+# --- J7 : couverture par priorité, non classées, C et R par pli ---------------------------------------------------
+
+def test_top_priorities_exclut_non_classees():
+    fc = _fc().assign(non_classee=False, couverture_priorite=.8)
+    fc.loc[(fc.priority_id == "P01") & (fc.horizon == "2027-2028"), ["non_classee", "rang"]] = [True, pd.NA]
+    f = db.top_priorities(fc, {}, n=5, shown=True)
+    assert "P01" not in set(f.priorite) and f.priorite.nunique() == 4
+    assert db.non_classees(fc).priority_id.tolist() == ["P01"]
+
+
+def test_coverage_frame_c_et_r():
+    meta = _meta()
+    meta["couverture_annee_suivante"]["plis"][0]["spearman_R"] = .9
+    f = db.coverage_frame(meta)
+    assert f.spearman_R.iloc[0] == .9 and pd.isna(f.spearman_R.iloc[1]) and pd.isna(f.spearman_R.iloc[2])
+    assert f.corr_R_txt.tolist() == ["0,90", "sans objet", "sans objet"]
+    s = _spec(db.coverage_chart(f, "light"))
+    assert '"R"' in s and '"C"' in s
+
+
+def test_coverage_frame_sans_r_ne_montre_que_c():
+    f = db.coverage_frame(_meta())
+    assert f.spearman_R.isna().all() and '"R"' not in _spec(db.coverage_chart(f, "light"))
+
+
+def test_trend_cat_non_classee_pas_comptee_comme_moins_bien_placee():
+    from eustrat.forecast.coverage import NON_CLASSEE
+    fc = _fc().assign(couverture_priorite=.8, non_classee=False, modele="C")
+    fc.loc[fc.priority_id == "P05", ["couverture_priorite", "non_classee"]] = [.1, True]
+    assert db.TREND_CATS[4] == db._cap(NON_CLASSEE)
+    k = db.key_counts(fc, shown=True)
+    assert k["baisse"] == 1 and k["non_classees"] == 1
+    assert db._trend_cat("baisse", False, .1, "C") == db.TREND_CATS[4]
+    assert db._trend_cat("baisse", False, .1, "R") == db.TREND_CATS[2]
+
+
+def test_tableaux_dashboard_tolerent_meta_reduit():
+    assert db.coverage_frame({"backtest": {"modele_retenu": "C"}}) is None
+    assert db.model_vs_refs_frame({"backtest": {"modele_retenu": "C"}}) is None
+    assert db.programme_frame({"backtest": {}}) is None
