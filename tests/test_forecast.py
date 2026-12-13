@@ -1791,3 +1791,21 @@ def test_opportunities_hors_prevision():
     assert q.to_dict() == {"P1": "secondaire", "P2": "secondaire", "P3": "priorité d'action", "P4": HORS_PREVISION}
     only = opportunities(fc[fc.priority_id == "P4"], seg[seg.priority_id == "P4"], none)
     assert (only.quadrant == HORS_PREVISION).all()                    # Review Focus 5
+
+
+def test_opportunities_hors_prevision_mediane_et_accessibilite():
+    """Spec § 8 : médianes calculées sans les lignes hors prévision ; accessibilité calculée sur toutes les lignes."""
+    from eustrat.forecast.run import opportunities
+    seg = pd.DataFrame({"priority_id": ["P1", "P2", "P3", "P4", "P5"], "segment": "pme",
+                        "part_contribution": [.1, .2, .5, .6, .9], "part_projets": .5, "n_entreprises": 3,
+                        "concentration_top10": [.9, .8, .5, .4, .1], "part_nouveaux": [.1, .2, .5, .6, .9],
+                        "part_concordant": .5})
+    fc = pd.DataFrame({"priority_id": ["P1", "P2", "P3", "P4", "P5"], "horizon": "2027-2028",
+                       "croissance": [-.5, -.3, 0, .3, np.nan], "score": [-1., -.6, -.2, .5, 0.0],
+                       "groupe": ["financée"] * 4 + ["sans aide ni appel programmé"]})
+    o = opportunities(fc, seg, pd.DataFrame(columns=["priority_id", "topic_id"])).set_index("priority_id")
+    # rangs sur les 5 lignes (P5 compris) : l'accessibilité de P3 vaut 8/15
+    assert o.accessibilite.loc["P3"] == pytest.approx(8 / 15)
+    # P3 : score -0,2 > médiane des financées (-0,4) mais pas > médiane avec P5 (-0,2) ; accessibilité 8/15 > médiane
+    # des financées (13/30) mais pas > médiane avec P5 (8/15)
+    assert o.quadrant.loc["P3"] == "priorité d'action"

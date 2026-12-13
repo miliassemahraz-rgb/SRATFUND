@@ -296,11 +296,12 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
     st.altair_chart(ch.properties(height=380), use_container_width=True)
     st.caption("Accessibilité : place du segment dans les aides de la priorité, faible concentration sur les dix "
                "premières entreprises, part de nouveaux entrants (moyenne de rangs entre priorités). Les quadrants "
-               "coupent chaque axe à sa médiane.")
-    st.dataframe(pd.DataFrame({"Priorité": o.priorite, "Quadrant": o.quadrant,
-                               "Part du segment": o.part_contribution.map(lambda x: f"{100 * x:.0f} %"),
-                               "Entreprises": o.n_entreprises,
-                               "_o": o.quadrant.map(QUADRANTS.index), "_s": -o.score}
+               "coupent chaque axe à la médiane des priorités prévues (hors prévision exclues).")
+    om = o[o.quadrant != HORS_PREVISION]
+    st.dataframe(pd.DataFrame({"Priorité": om.priorite, "Quadrant": om.quadrant,
+                               "Part du segment": om.part_contribution.map(lambda x: f"{100 * x:.0f} %"),
+                               "Entreprises": om.n_entreprises,
+                               "_o": om.quadrant.map(QUADRANTS.index), "_s": -om.score}
                               ).sort_values(["_o", "_s"]).drop(columns=["_o", "_s"]),
                  hide_index=True, use_container_width=True)
 
