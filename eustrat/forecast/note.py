@@ -18,8 +18,9 @@ from ..config import RESULTS, settings
 from ..llm import LLM
 from ..report.facts import Facts, feur, fnum
 from ..report.write import HERE, REF, check, fill, to_pdf
-from .coverage import (GROUP_NEW, HORS_PREVISION, NOT_PUBLISHED, POSITION_LABELS, POSITION_NOTE, PROG_NAMES, missing_programmes,
-                       trend_label)
+from .coverage import (GROUP_NEW, HORS_PREVISION, MENTION_J7, MENTION_TENDANCE, NON_CLASSEE, NOT_PUBLISHED,
+                       POSITION_LABELS, POSITION_NOTE, PROG_NAMES, SEUIL_COUVERTURE, missing_programmes,
+                       position_remark, trend_label)
 from .envelopes import remark
 
 SEGS = {"pme": "PME", "grandes": "grandes entreprises et ETI (non PME)", "ue13": "entreprises de l'UE-13",
@@ -30,6 +31,12 @@ HZ = {"court": "2027-2028", "moyen": "2028-2034"}
 POS_IDS = {"forte hausse": "tres_bien_placees", "hausse": "mieux_placees", "stable": "dans_la_moyenne",
            "baisse": "moins_bien_placees"}
 NEW = {"B+": "bplus", "C": "c"}          # candidats de H-33 (variable des appels programmés de l'an prochain)
+NEW_J7 = {"R": "r", "R-stab": "rstab"}   # candidats de H-36 (test exploratoire)
+
+
+def _modele(bt: dict) -> str:
+    """Modèle appliqué : R seulement si la règle d'adoption l'a appliqué (jamais « adopte » seul)."""
+    return "R" if (bt.get("adoption_R") or {}).get("applique") else bt["modele_retenu"]
 
 SYSTEM = """Tu rédiges, en français, une note de stratégie pour un cabinet de conseil qui aide des entreprises de
 toute l'UE à obtenir des aides et subventions européennes. Lecteur : associé du cabinet, pressé, non spécialiste
@@ -75,6 +82,12 @@ priorités par aides actuelles, les appels déjà programmés et les enveloppes,
 prévue de façon fiable. Pour la partie « aides », décris les aides actuelles et la fiabilité, sans prévision.
 N'emploie aucun mot de tendance (hausse, baisse, augmenter, diminuer, progresser, reculer, croître, monter, ni leurs
 formes) : un texte qui en contient est rejeté."""
+
+J7_USER = f"""
+
+Priorités « non classées » : une priorité financée dont la couverture de l'année suivante est trop faible n'a pas de
+position (« {NON_CLASSEE} ») et ne figure dans aucun classement : ne la cite jamais parmi les mieux ou les moins bien
+placées. Une remarque « {MENTION_TENDANCE} » signale une position moins fondée sur les appels publiés."""
 
 _P = POSITION_LABELS
 POSITION_USER = f"""
@@ -140,7 +153,7 @@ SCHEMA = {"type": "object", "properties": {
                         "additionalProperties": False}},
     "required": ["resume", "priorites", "aides", "recommandations"], "additionalProperties": False}
 PROMPT_VERSION = hashlib.sha256((SYSTEM + USER + AIDES_SHOWN + AIDES_HIDDEN + HIDDEN_USER + MEDIUM_USER + POSITION_USER
-                                 + json.dumps(SCHEMA))
+                                 + J7_USER + json.dumps(SCHEMA))
                                 .encode()).hexdigest()[:12]
 
 
@@ -152,7 +165,7 @@ def _texts(out: dict) -> list[str]:
 def note_commentary(F: Facts, llm, shown: bool = True, medium_copy: bool = False) -> dict:
     model = settings()["llm"]["models"]["taxonomy"]
     facts = "\n".join(f"{k} | {v['libelle']} | {v['texte']}" for k, v in F.items.items())
-    extra = (POSITION_USER if shown else HIDDEN_USER) + (MEDIUM_USER if medium_copy else "")
+    extra = (POSITION_USER + J7_USER if shown else HIDDEN_USER) + (MEDIUM_USER if medium_copy else "")
     base = USER.format(facts=facts, aides=AIDES_SHOWN if shown else AIDES_HIDDEN) + extra
     user, ids = base, set(F.items)
     for attempt in range(3):
@@ -250,25 +263,32 @@ def facts(version: str) -> tuple[Facts, dict]:
     F.txt("version", "Version des résultats", version, src + "/meta.json")
     F.txt("date_coupure", "Date de l'information utilisée", "/".join(reversed(meta["asof"].split("-"))),
           src + "/meta.json")
-    F.txt("modele", "Modèle retenu après le test sur le passé", bt["modele_retenu"], "results/forecast/backtest.json")
+    modele = _modele(bt)
+    F.txt("modele", "Modèle retenu après le test sur le passé", modele, "results/forecast/backtest.json")
     # drapeau de la version (comme la page et l'export) ; backtest.json en secours seulement
     shown = bool(meta.get("tendances_affichees", bt.get("tendances_affichees", False)))
     BT = "results/forecast/backtest.json"
-    ev = (bt.get("plis_evalues") or {}).get(bt["modele_retenu"],
+    ev = (bt.get("plis_evalues") or {}).get(modele,
                                              bt.get("choix_du_modele", {}).get("plis", bt.get("plis_reglage", [])))
-    if bt["modele_retenu"] == "C":      # H-33 : C n'apprend rien ; il a été choisi sur les plis communs
+    if modele == "C":      # H-33 : C n'apprend rien ; il a été choisi sur les plis communs
         ev = bt.get("choix_du_modele", {}).get("plis", ev)
+    elif modele == "R":    # H-36 : R n'apprend rien ; il a été adopté sur les plis de réglage
+        ev = bt.get("plis_reglage", ev)
     F.txt("plis", "Années cibles prévues hors pli par le modèle retenu (appris sur les seules années antérieures)",
           ", ".join(str(o + 1) for o in ev), BT)
     F.txt("plis_reajustement", "Années cibles du réajustement final (avant la mesure 2026)",
           ", ".join(str(o + 1) for o in bt.get("plis_reglage", [])), BT)
     m26 = bt["mesure_2026"]
-    who = {"modele": m26["modeles"][bt["modele_retenu"]], **m26["references"]}
+    who = {"modele": m26["modeles"].get(modele) or m26["modeles"][bt["modele_retenu"]], **m26["references"]}
     lab = {"modele": "modèle retenu", "stabilite": "référence stabilité (croissance nulle)",
            "prolongement": "référence prolongement de la dernière croissance",
            "retour_moyenne": "référence retour vers la moyenne"}
     for c, key in NEW.items():          # H-33 : B+ et C face aux références (sauf s'il s'agit du modèle retenu)
-        if c in m26["modeles"] and c != bt["modele_retenu"]:
+        if c in m26["modeles"] and c != modele:
+            who[key] = m26["modeles"][c]
+            lab[key] = f"candidat {c} (test exploratoire)"
+    for c, key in NEW_J7.items():       # H-36 : R et R-stab face aux références (sauf s'il s'agit du modèle appliqué)
+        if c in m26["modeles"] and c != modele:
             who[key] = m26["modeles"][c]
             lab[key] = f"candidat {c} (test exploratoire)"
     for k, m in who.items():
@@ -280,6 +300,17 @@ def facts(version: str) -> tuple[Facts, dict]:
               m["tendance_exacte"], BT, 0)
     F.txt("hyp_h33", "Hypothèse de la variable des appels programmés de l'année suivante", "H-33",
           "docs/HYPOTHESES.md")
+    F.txt("hyp_h36", "Hypothèse du candidat R (mélange selon la couverture) et de la règle d'adoption", "H-36",
+          "docs/HYPOTHESES.md")
+    cm = meta.get("couverture_annee_suivante") or {}
+    mention = bt.get("mention_J7") or cm.get("mention_J7")
+    if mention:
+        F.txt("mention_j7", "Mention obligatoire du test exploratoire de R", mention, BT)
+    if "adoption_R" in bt:         # verdict de la règle d'adoption : « adopté » seulement si R est appliqué
+        F.txt("adoption_r", "Verdict de la règle d'adoption de R", "adopté" if modele == "R" else "non adopté : C gardé",
+              BT)
+    F.pct("cov_seuil", "Seuil de couverture d'une priorité financée : en dessous, sa position est « non classée » "
+          "(modèle C) ou porte une remarque (modèle R)", SEUIL_COUVERTURE, "eustrat/forecast/coverage.py", 0)
     F.n("fiab_n_base", "Priorités déjà financées en 2025 (base des mesures de croissance 2026)",
         who["modele"].get("n_base", 0), BT)
     if shown and "sous_haut_fourchette" in who["modele"] and bt["modele_retenu"] != "C":   # C : non informatif
@@ -288,6 +319,9 @@ def facts(version: str) -> tuple[Facts, dict]:
     sig = pd.read_parquet(d / "signals.parquet")
     for h, hz in HZ.items():
         f = fc[fc.horizon == hz].sort_values("rang")
+        nc = f.non_classee.fillna(False).astype(bool) if "non_classee" in f else pd.Series(False, index=f.index)
+        n_nc = int(nc.sum())   # (la colonne ne vaut vrai que pour une priorité financée)
+        f = f[~nc]             # H-36 : une priorité non classée n'est citée dans aucun classement
         cur = sig[sig.horizon == hz].aide_budget.sum()
         F.eur(f"{h}_aides_actuelles", "Aides des 12 derniers mois, toutes priorités", cur, src + "/signals.parquet")
         if shown:
@@ -302,6 +336,15 @@ def facts(version: str) -> tuple[Facts, dict]:
             F.n(f"{h}_n_moins_bien_non_publies", f"Priorités financées « {POSITION_LABELS['baisse']} » sans aucun "
                 f"appel de l'année suivante publié ({hz})",
                 int(((f.tendance == "baisse") & (pub == False)).sum()), src + "/forecast.parquet")  # noqa: E712
+            cov = f.couverture_priorite if "couverture_priorite" in f else pd.Series(float("nan"), index=f.index)
+            if modele == "R":
+                F.n(f"{h}_n_tendance_passee", f"Priorités financées dont la position est estimée en partie par la "
+                    f"tendance passée (couverture sous le seuil) ({hz})", int((cov < SEUIL_COUVERTURE).sum()),
+                    src + "/forecast.parquet")
+            else:
+                F.n(f"{h}_n_non_classees", f"Priorités financées « non classées » (couverture sous le seuil), hors de "
+                    f"tout classement ({hz})", n_nc,
+                    src + "/forecast.parquet")
             F.n(f"{h}_n_nouvelles", f"Nouvelles priorités programmées : sans aide sur les douze derniers mois, avec "
                 f"des appels programmés ({hz})", len(new), src + "/forecast.parquet")
         rank_lab = "" if shown else " par aides actuelles"
@@ -311,8 +354,8 @@ def facts(version: str) -> tuple[Facts, dict]:
             if shown:
                 F.txt(f"{h}_top{i}_position", f"Position de la priorité au rang {i} parmi les priorités financées "
                       f"({hz})",
-                      trend_label(r.tendance, getattr(r, "appels_annee_suivante_publies", None)),
-                      src + "/forecast.parquet")
+                      trend_label(r.tendance, getattr(r, "appels_annee_suivante_publies", None),
+                                  getattr(r, "couverture_priorite", None), modele), src + "/forecast.parquet")
                 F.add(f"{h}_top{i}_budget", f"Aides prévues par an, priorité au rang {i} ({hz})", r.budget_central,
                       f"{feur(r.budget_central)} (fourchette {feur(r.budget_bas)} à {feur(r.budget_haut)})",
                       src + "/forecast.parquet")
@@ -321,7 +364,8 @@ def facts(version: str) -> tuple[Facts, dict]:
                       r.budget_actuel, src + "/forecast.parquet")
         if shown:
             for i, r in enumerate(f[f.tendance == "baisse"].head(3).itertuples(), 1):
-                lab = trend_label(r.tendance, getattr(r, "appels_annee_suivante_publies", None))
+                lab = trend_label(r.tendance, getattr(r, "appels_annee_suivante_publies", None),
+                                  getattr(r, "couverture_priorite", None), modele)
                 F.txt(f"{h}_moins_bien{i}", f"Priorité « {POSITION_LABELS['baisse']} » n° {i} ({hz})",
                       f"{r.priority_id} {names[r.priority_id]}"
                       + (" : appels de l'an prochain non publiés" if lab == NOT_PUBLISHED else ""),
@@ -345,6 +389,11 @@ def facts(version: str) -> tuple[Facts, dict]:
         "prog_annees)",
         len({c for v in prog.appels_programmes for c in v.split(", ") if c}), src + "/opportunities.parquet")
     return F, {"fc": fc, "opp": opp, "names": names, "bt": bt, "meta": meta, "shown": shown}
+
+
+def _pid(p: str) -> str:
+    """Code de programme en identifiant de fait appelable par {F:...} (minuscules, [a-z0-9_])."""
+    return re.sub(r"[^a-z0-9_]", "_", str(p).lower())
 
 
 def _coverage_facts(F: Facts, cm: dict | None, src: str) -> None:
@@ -372,6 +421,9 @@ def _coverage_facts(F: Facts, cm: dict | None, src: str) -> None:
         if r["spearman_retour_moyenne"] is not None:
             F.add(f"cov_pli_{c}_rm", f"Corrélation de rang du retour vers la moyenne, cible {c}",
                   r["spearman_retour_moyenne"], fnum(r["spearman_retour_moyenne"], 2), "results/forecast/backtest.json")
+        if r.get("spearman_R") is not None:
+            F.add(f"cov_pli_{c}_r", f"Corrélation de rang de R (test exploratoire), cible {c}", r["spearman_R"],
+                  fnum(r["spearman_R"], 2), "results/forecast/backtest.json")
     miss = missing_programmes(cm)
     F.txt("cov_non_publies", "Programmes financés sur les douze derniers mois sans aucun appel publié pour l'année "
           "suivante", ", ".join(miss) or "aucun", src)
@@ -379,6 +431,12 @@ def _coverage_facts(F: Facts, cm: dict | None, src: str) -> None:
     F.txt("cov_par_programme", "Couverture de l'année suivante par programme", " ; ".join(
         f"{PROG_NAMES.get(p, p)} : {fnum(100 * (v.get('part') or 0.0))} %" for p, v in pp.items()
         if v.get("aides_12_mois_eur", 0) > 0) or "aucune", src)
+    for p, v in pp.items():       # H-36 : couverture κ de chaque programme financé (plafonnée à 100 %)
+        if v.get("aides_12_mois_eur", 0) > 0:
+            k = _pid(p)
+            F.txt(f"cov_prog_{k}_nom", f"Nom du programme {p}", PROG_NAMES.get(p, p), src)
+            F.pct(f"cov_prog_{k}_part", f"Couverture de l'année suivante, programme {p} (appels connus / aides des "
+                  "douze derniers mois, plafonnée à 100 %)", min(1.0, v.get("part") or 0.0), src, 0)
 
 
 def coverage_paragraph(F: Facts, cm: dict | None) -> str | None:
@@ -402,12 +460,35 @@ def coverage_paragraph(F: Facts, cm: dict | None) -> str | None:
             c = r["cible"]
             t += (f" Au pli de la cible {c} (couverture {{F:cov_pli_{c}_part}}), C n'a pas battu la prévision naïve "
                   f"« retour vers la moyenne » ({{F:cov_pli_{c}_c}} contre {{F:cov_pli_{c}_rm}}).")
-    if cm["production"].get("programmes_sans_appels_publies"):
+    progs = [p for p in (cm["production"].get("par_programme") or {}) if f"cov_prog_{_pid(p)}_part" in F.items]
+    if progs:
+        t += (" Couverture de l'année suivante par programme, plafonnée à la couverture complète : " + " ; ".join(
+            f"{{F:cov_prog_{_pid(p)}_nom}} {{F:cov_prog_{_pid(p)}_part}}" for p in progs) + ".")
+    rr = [r for r in rows if f"cov_pli_{r['cible']}_r" in F.items]
+    if rr:
+        t += (" Face à C, le candidat R (mélange de C et du retour vers la moyenne selon la couverture, "
+              "test exploratoire, {F:hyp_h36}) a une corrélation de rang de " + " ; ".join(
+                  f"{{F:cov_pli_{r['cible']}_r}} contre {{F:cov_pli_{r['cible']}_c}} pour C à la cible {r['cible']}"
+                  for r in rr) + ".")
+    if "adoption_r" in F.items:
+        t += " Règle d'adoption de R : {F:adoption_r}."
+    modele = F.items["modele"]["valeur"] if "modele" in F.items else None
+    if modele == "R":
+        if "court_n_tendance_passee" in F.items:
+            t += (" Pour {F:court_n_tendance_passee} priorités financées dont la couverture est inférieure à "
+                  "{F:cov_seuil}, la mention « " + MENTION_TENDANCE + " » est portée.")
+    else:
+        if "court_n_non_classees" in F.items:
+            t += (" Une priorité financée dont la couverture est inférieure à {F:cov_seuil} reçoit la position « "
+                  + NON_CLASSEE + " » et ne figure dans aucun classement de cette note ({F:court_n_non_classees} "
+                  "priorités financées).")
+    if modele != "R" and cm["production"].get("programmes_sans_appels_publies"):
         t += (" Programmes financés sur les douze derniers mois sans aucun appel publié pour l'année suivante : "
               "{F:cov_non_publies}. Une priorité financée par ces programmes peut être classée « "
               + POSITION_LABELS["baisse"] + " » faute d'appels connus, sans qu'aucune réduction ne soit annoncée ; "
               "elle est marquée « " + NOT_PUBLISHED + " ».")
-    t += " Couverture par programme : {F:cov_par_programme}."
+    if not progs:
+        t += " Couverture par programme : {F:cov_par_programme}."
     return _traced(t, F)
 
 
@@ -425,7 +506,17 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
 
     def funded(hz: str) -> pd.DataFrame:
         d = fc[fc.horizon == hz]
+        if "non_classee" in d:          # H-36 : une priorité non classée ne figure dans aucun classement
+            d = d[~d.non_classee.fillna(False).astype(bool)]
         return d[d.groupe == "financée"] if shown and "groupe" in d else d
+
+    modele = F.items["modele"]["valeur"]
+
+    def _position_cell(r, modele):
+        couv = getattr(r, "couverture_priorite", None)
+        lab = trend_label(r.tendance, getattr(r, "appels_annee_suivante_publies", None), couv, modele)
+        rem = position_remark(couv, modele)
+        return f"{lab} ({rem})" if rem else lab
 
     def top_table(hz: str, titre: str) -> dict:
         d = funded(hz).sort_values("rang").head(15)
@@ -437,13 +528,17 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
         return {"titre": titre, "colonnes": ["Priorité (rang)", "Position", "Confiance", "Aides par an, central",
                                              "Haut de fourchette"],
                 "lignes": [[f"{r.rang}. {r.priority_id} {names[r.priority_id]}",
-                            trend_label(r.tendance, getattr(r, "appels_annee_suivante_publies", None)), r.confiance,
+                            _position_cell(r, modele), r.confiance,
                             feur(r.budget_central), feur(r.budget_haut)] for r in d.itertuples()],
                 "source": f"results/forecast/{version}/forecast.parquet", "petit": True}
 
-    how = ("Il a été choisi sur ses prévisions hors pli (cibles {F:plis}) ; il n'apprend aucun paramètre de "
+    how_r = ("Il a été adopté sur ses prévisions hors pli des cibles {F:plis} par la règle écrite avant son calcul ; il "
+             "n'apprend aucun paramètre (mélange de C et du retour vers la moyenne selon la couverture de chaque "
+             "priorité), sans réglage, et prévoit avec la seule information de la fin de l'année précédente. Il a été "
+             "mesuré sur 2026 avec l'information de fin 2025,")
+    how = (how_r if modele == "R" else "Il a été choisi sur ses prévisions hors pli (cibles {F:plis}) ; il n'apprend aucun paramètre de "
            "classement (retrait et fourchette viennent des erreurs hors pli), sans réglage ni réajustement, et prévoit avec la seule information de la fin de l'année précédente. Il a été "
-           "mesuré sur 2026 avec l'information de fin 2025," if ctx["bt"]["modele_retenu"] == "C" else
+           "mesuré sur 2026 avec l'information de fin 2025," if modele == "C" else
            "Il a été choisi sur ses prévisions hors pli (cibles {F:plis}), chaque année prévue par un modèle appris "
            "sur les seules années antérieures et avec la seule information de la fin de l'année précédente, puis "
            "réajusté sur les cibles {F:plis_reajustement} et mesuré sur 2026 avec l'information de fin 2025,")
@@ -462,6 +557,12 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
             f"Candidat {c} (appels programmés de l'année suivante, {{F:hyp_h33}}) : corrélation "
             f"{{F:fiab_{key}_spearman}}, vingt plus fortes hausses {{F:fiab_{key}_top20}}, tendance exacte {{F:fiab_{key}_tendance}}."
             for c, key in cands), F)
+    cands_j7 = [(c, key) for c, key in NEW_J7.items() if f"fiab_{key}_spearman" in F.items]
+    if cands_j7:
+        fiab += " " + _traced(" ".join(
+            f"Candidat {c} (test exploratoire, {{F:hyp_h36}}) : corrélation {{F:fiab_{key}_spearman}}, vingt plus "
+            f"fortes hausses {{F:fiab_{key}_top20}}, tendance exacte {{F:fiab_{key}_tendance}}."
+            for c, key in cands_j7), F)
     bt = ctx["bt"]
     verdict = bt.get("regle_verdict") or {}
     oof = verdict.get("hors_pli")
@@ -521,6 +622,8 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
             {"type": "p", "texte": fiab},
             *([{"type": "p", "texte": _traced(f"Mention obligatoire ({{F:hyp_h33}}) : {bt['mention_exploratoire']}.",
                                               F)}] if bt.get("mention_exploratoire") else []),
+            *([{"type": "p", "texte": _traced("Mention obligatoire ({F:hyp_h36}) : {F:mention_j7}.", F)}]
+              if "mention_j7" in F.items else []),
             *horizons,
             {"type": "h1", "texte": "Où vont les priorités de l'UE"},
             *[{"type": "p", "texte": p} for p in text["priorites"]],
@@ -553,7 +656,7 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
                 "aides de l'année ; deux candidats de plus, B+ (la régression avec cette variable) et C (cette "
                 "variable seule, sans réglage). Tendances affichées seulement si le modèle retenu bat aussi les "
                 "trois prévisions naïves en moyenne de ses prévisions hors pli.",
-                "Hypothèses H-27 à H-33 : docs/HYPOTHESES.md."]},
+                "Hypothèses H-27 à H-36 : docs/HYPOTHESES.md."]},
             {"type": "saut"},
             {"type": "h1", "texte": "Annexe : faits cités"},
             {"type": "table", "titre": "Faits cités", "colonnes": ["Libellé", "Valeur", "Source"],
