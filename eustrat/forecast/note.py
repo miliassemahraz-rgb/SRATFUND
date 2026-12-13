@@ -18,7 +18,7 @@ from ..config import RESULTS, settings
 from ..llm import LLM
 from ..report.facts import Facts, feur, fnum
 from ..report.write import HERE, REF, check, fill, to_pdf
-from .coverage import (GROUP_NEW, NOT_PUBLISHED, POSITION_LABELS, POSITION_NOTE, PROG_NAMES, missing_programmes,
+from .coverage import (GROUP_NEW, HORS_PREVISION, NOT_PUBLISHED, POSITION_LABELS, POSITION_NOTE, PROG_NAMES, missing_programmes,
                        trend_label)
 from .envelopes import remark
 
@@ -330,6 +330,9 @@ def facts(version: str) -> tuple[Facts, dict]:
             o = opp[(opp.horizon == hz) & (opp.segment == s) & (opp.quadrant == "priorité d'action")]
             o = o.merge(f[["priority_id", "rang"]], on="priority_id").sort_values("rang")
             F.n(f"{h}_{k}_n_action", f"Priorités d'action pour les {SEGS[k]} ({hz})", len(o), src + "/opportunities.parquet")
+            nhp = int(((opp.horizon == hz) & (opp.segment == s) & (opp.quadrant == HORS_PREVISION)).sum())
+            F.n(f"{h}_{k}_n_hors_prevision", f"Priorités hors prévision (sans aide ni appel programmé) pour les "
+                f"{SEGS[k]} ({hz})", nhp, src + "/opportunities.parquet")
             for i, r in enumerate(o.head(3).itertuples(), 1):
                 F.txt(f"{h}_{k}_action{i}", f"Priorité d'action n° {i} pour les {SEGS[k]} ({hz})",
                       f"{r.priority_id} {names[r.priority_id]}", src + "/opportunities.parquet")

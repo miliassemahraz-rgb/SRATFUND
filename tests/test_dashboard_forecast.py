@@ -292,3 +292,10 @@ def test_position_legend_wraps_on_two_columns():
     sinon la dernière entrée est coupée à droite (capture du 10/12/2026)."""
     d = db.trends_chart(db.trends_by_domain(_fc(), {}, True), "light").to_dict()
     assert d["encoding"]["color"]["legend"]["columns"] == 2
+
+
+def test_targets_by_type_ignore_hors_prevision():
+    opp = pd.DataFrame({"segment": ["pme", "pme", "pme"], "horizon": ["2027-2028"] * 3,
+                        "quadrant": ["priorité d'action", "priorité d'action", "hors prévision"]})
+    f = db.targets_by_type(opp)
+    assert dict(zip(f.code, f.n)) == {"pme": 2}

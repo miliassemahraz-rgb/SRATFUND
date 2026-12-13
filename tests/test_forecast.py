@@ -1773,3 +1773,21 @@ def test_note_position_tables_carry_fixed_definition(monkeypatch, tmp_path):
     blocs = spec["blocs"]
     i = next(k for k, b in enumerate(blocs) if b["type"] == "table" and "Position" in b.get("colonnes", []))
     assert any(b["type"] == "p" and b["texte"] == POSITION_NOTE for b in blocs[i - 1:i + 4])
+
+
+def test_opportunities_hors_prevision():
+    """D4 : une priorité sans aide ni appel programmé n'est jamais « priorité d'action » ; elle reste visible à part."""
+    from eustrat.forecast.run import opportunities
+    from eustrat.forecast.coverage import HORS_PREVISION
+    seg = pd.DataFrame({"priority_id": ["P1", "P2", "P3", "P4"], "segment": "pme",
+                        "part_contribution": [.1, .2, .3, .9], "part_projets": .5, "n_entreprises": 3,
+                        "concentration_top10": [.9, .8, .7, .1], "part_nouveaux": [.1, .2, .3, .9],
+                        "part_concordant": .5})
+    fc = pd.DataFrame({"priority_id": ["P1", "P2", "P3", "P4"], "horizon": "2027-2028",
+                       "croissance": [-.5, -.2, .3, np.nan], "score": [-1.0, -.5, .5, 0.0],
+                       "groupe": ["financée"] * 3 + ["sans aide ni appel programmé"]})
+    none = pd.DataFrame(columns=["priority_id", "topic_id"])
+    q = opportunities(fc, seg, none).set_index("priority_id").quadrant
+    assert q.to_dict() == {"P1": "secondaire", "P2": "secondaire", "P3": "priorité d'action", "P4": HORS_PREVISION}
+    only = opportunities(fc[fc.priority_id == "P4"], seg[seg.priority_id == "P4"], none)
+    assert (only.quadrant == HORS_PREVISION).all()                    # Review Focus 5

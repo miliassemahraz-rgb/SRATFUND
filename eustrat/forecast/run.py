@@ -16,7 +16,7 @@ from ..config import RESULTS
 from . import models as M
 from .models import FAMILIES, FEATURES, FEATURES_B_GROWTH, FEATURES_BPLUS, growth_ref, predict_budget
 from .programme import PROG_DIR
-from .coverage import GROUP_NEW, MEDIUM_COPY, coverage_meta
+from .coverage import GROUP_NEW, HORS_PREVISION, MEDIUM_COPY, coverage_meta
 from .signals import next_year_coverage, normalise, raw_sources, signals
 
 UP = {"forte hausse": 1, "hausse": 1, "stable": 0, "baisse": -1}
@@ -141,9 +141,14 @@ def opportunities(fc: pd.DataFrame, seg: pd.DataFrame, programmed: pd.DataFrame)
         s["accessibilite"] = (r(s.part_contribution) + (1 - r(s.concentration_top10)) + r(s.part_nouveaux)) / 3
         s["croissance"] = s.priority_id.map(fc.croissance)
         s["score"] = s.priority_id.map(fc.score)
-        hi_g, hi_a = s.score > s.score.median(), s.accessibilite > s.accessibilite.median()
-        s["quadrant"] = np.select([hi_g & hi_a, hi_g, hi_a], ["priorité d'action", "à surveiller", "niche accessible"],
-                                  "secondaire")
+        # D4 : hors prévision = sans aide ni appel programmé ; exclu des médianes, jamais « priorité d'action »
+        hp = (s.priority_id.map(fc.groupe) == GROUPS[2]) if "groupe" in fc.columns else pd.Series(False, index=s.index)
+        s["quadrant"] = HORS_PREVISION
+        if (~hp).any():
+            k = s[~hp]
+            hi_g, hi_a = k.score > k.score.median(), k.accessibilite > k.accessibilite.median()
+            s.loc[~hp, "quadrant"] = np.select([hi_g & hi_a, hi_g, hi_a],
+                                               ["priorité d'action", "à surveiller", "niche accessible"], "secondaire")
         s["appels_programmes"] = s.priority_id.map(calls).fillna("")
         rows.append(s)
     cols = list(seg.columns) + ["accessibilite", "croissance", "score", "quadrant", "appels_programmes"]

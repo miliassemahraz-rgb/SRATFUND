@@ -13,7 +13,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from ..forecast.coverage import GROUP_NEW, NOT_PUBLISHED, coverage_lines, trend_label
+from ..forecast.coverage import GROUP_NEW, HORS_PREVISION, NOT_PUBLISHED, coverage_lines, trend_label
 
 RANGE_NOTE = ("Le bas de fourchette est nul : une priorité sur dix a perdu tout financement d'une année à l'autre dans "
               "le passé.")
@@ -26,8 +26,8 @@ HORIZONS = {"2027-2028": "Court terme, 2027-2028 (testé sur le passé)",
 SEGMENTS = {"pme": "PME", "non_pme": "Grandes entreprises et ETI (non PME)", "ue13": "Entreprises de l'UE-13",
             "ue15": "Entreprises de l'UE-15", "nouvel_entrant": "Nouveaux entrants (aucun projet signé avant 2024)",
             "habitue": "Habitués (projet signé avant 2024)"}
-QUADRANTS = ["priorité d'action", "à surveiller", "niche accessible", "secondaire"]
-QCOLORS = {"light": ["#1F8A5B", "#C08A1E", "#2A5FC0", "#9CA1AE"], "dark": ["#3FA875", "#C28E2C", "#4A86F0", "#6E7382"]}
+QUADRANTS = ["priorité d'action", "à surveiller", "niche accessible", "secondaire", HORS_PREVISION]
+QCOLORS = {"light": ["#1F8A5B", "#C08A1E", "#2A5FC0", "#9CA1AE", "#B8BCC6"], "dark": ["#3FA875", "#C28E2C", "#4A86F0", "#6E7382", "#555A68"]}
 SIGNAL_LABELS = {"pol_n": "engagements récents", "pol_docs": "textes récents", "pol_pente": "rythme des annonces",
                  "pol_poids": "poids des textes", "aide_budget": "aides des 12 derniers mois",
                  "aide_croissance": "croissance des aides", "aide_ecart": "annonce peu financée",
@@ -303,6 +303,14 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
                                "_o": o.quadrant.map(QUADRANTS.index), "_s": -o.score}
                               ).sort_values(["_o", "_s"]).drop(columns=["_o", "_s"]),
                  hide_index=True, use_container_width=True)
+
+    hp = o[o.quadrant == HORS_PREVISION]
+    if not hp.empty:
+        st.subheader("Hors prévision (sans aide ni appel programmé)", anchor=False)
+        st.caption("Ces priorités n'ont ni aide sur les douze derniers mois ni appel programmé : le modèle n'a rien à "
+                   "prévoir pour elles, elles ne sont donc jamais en priorité d'action.")
+        st.dataframe(pd.DataFrame({"Priorité": hp.priorite, "Part du segment": hp.part_contribution.map(
+            lambda x: f"{100 * x:.0f} %"), "Entreprises": hp.n_entreprises}), hide_index=True, use_container_width=True)
 
     act = o[o.quadrant == "priorité d'action"]
     st.subheader("Appels déjà programmés pour 2027-2028 sur les priorités d'action", anchor=False)
