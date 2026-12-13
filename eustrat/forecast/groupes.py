@@ -156,3 +156,92 @@ def choose_k(X: np.ndarray, ks=(3, 4, 5, 6)) -> tuple[int, np.ndarray, dict[int,
         sil[k] = silhouette(X, labs[k])
     best = min(ks, key=lambda k: (-sil[k], k))
     return best, labs[best], sil
+
+
+MIN_GROUPE = 10
+AUTRES = "autres"
+
+
+def nom_groupe(g: dict, ref: dict) -> str:
+    """Nom par règles (aucun mot de tendance) ; `ref` = statistiques de l'ensemble des entreprises."""
+    base = "PME" if g["part_pme"] >= 0.5 else "Entreprises hors PME"
+    base += " primo-accédantes" if g["part_nouveaux"] >= 0.5 else " habituées"
+    parts = [base]
+    if g["part_ue13"] >= 0.5:
+        parts.append("surtout UE-13")
+    if g["mediane_n_projets"] < ref["mediane_n_projets"]:
+        parts.append("peu de projets")
+    elif g["mediane_n_projets"] > ref["p75_n_projets"]:
+        parts.append("nombreux projets")
+    if g["mediane_n_priorites"] > ref["p75_n_priorites"]:
+        parts.append("nombreuses priorités")
+    if g["part_montant_bien_placees"] >= ref["part_montant_bien_placees"] + 0.10:
+        parts.append("montant surtout dans les priorités bien placées par C")
+    return ", ".join(parts)
+
+
+def _part_bien_placees(act: pd.DataFrame, bien_placees: set[str]) -> float:
+    tot = float(act["eur"].sum())
+    if tot <= 0:
+        return 0.0
+    return float(act.loc[act["priority_id"].isin(bien_placees), "eur"].sum()) / tot
+
+
+def group_table(F: pd.DataFrame, labels: np.ndarray, cp_act: pd.DataFrame, bien_placees: set[str],
+                names: dict[str, str]) -> tuple[pd.DataFrame, dict]:
+    """Profil par groupe ; groupes < MIN_GROUPE fusionnés dans « autres » (non publié s'il reste < MIN_GROUPE)."""
+    labels = np.asarray(labels)
+    cp_act = cp_act[cp_act["pic"].isin(F.index)]
+    tot_prio = cp_act.groupby("priority_id")["eur"].sum()
+    tot_prio = tot_prio[tot_prio > 0]
+    ref = {
+        "mediane_n_projets": float(F["n_projets"].median()),
+        "p75_n_projets": float(F["n_projets"].quantile(0.75)),
+        "p75_n_priorites": float(F["n_priorites"].quantile(0.75)),
+        "part_montant_bien_placees": _part_bien_placees(cp_act, bien_placees),
+    }
+    ids, counts = np.unique(labels, return_counts=True)
+    gros = [int(j) for j, c in zip(ids, counts) if c >= MIN_GROUPE]
+    gros.sort(key=lambda j: (-int((labels == j).sum()), j))
+    petits = [int(j) for j, c in zip(ids, counts) if c < MIN_GROUPE]
+    membres = {str(j): F.index[labels == j] for j in gros}
+    reste = F.index[np.isin(labels, petits)] if petits else F.index[:0]
+    publier_autres = len(reste) >= MIN_GROUPE
+    if publier_autres:
+        membres[AUTRES] = reste
+    info = {"entreprises_non_publiees": 0 if publier_autres else int(len(reste)),
+            "groupes_fusionnes": len(petits)}
+
+    rows = []
+    for nom, pics in membres.items():
+        Fg = F.loc[pics]
+        act = cp_act[cp_act["pic"].isin(pics)]
+        g = {
+            "effectif": int(len(Fg)),
+            "mediane_n_projets": float(Fg["n_projets"].median()),
+            "mediane_montant_eur": float(Fg["montant_eur"].median()),
+            "mediane_n_priorites": float(Fg["n_priorites"].median()),
+            "mediane_part_bien_placees": float(Fg["part_bien_placees"].median()),
+            "part_pme": float(Fg["pme"].mean()),
+            "part_ue13": float(Fg["ue13"].mean()),
+            "part_nouveaux": float(Fg["nouveau"].mean()),
+        }
+        eur_g = act.groupby("priority_id")["eur"].sum().reindex(tot_prio.index).fillna(0.0)
+        cls = pd.DataFrame({"pid": tot_prio.index, "part": (eur_g / tot_prio).to_numpy(), "eur": eur_g.to_numpy()})
+        cls = cls.sort_values(["part", "eur", "pid"], ascending=[False, False, True]).head(5)
+        g["priorites_principales"] = " ; ".join(f"{p} {names.get(p, '')}".strip() for p in cls["pid"])
+        g["part_montant_bien_placees"] = _part_bien_placees(act, bien_placees)
+        g["groupe"] = AUTRES if nom == AUTRES else nom_groupe(g, ref)
+        rows.append(g)
+
+    vus: dict[str, int] = {}
+    for g in rows:
+        if g["groupe"] == AUTRES:
+            continue
+        vus[g["groupe"]] = vus.get(g["groupe"], 0) + 1
+        if vus[g["groupe"]] > 1:
+            g["groupe"] = f"{g['groupe']} (groupe {vus[g['groupe']]})"
+    cols = ["groupe", "effectif", "mediane_n_projets", "mediane_montant_eur", "mediane_n_priorites",
+            "mediane_part_bien_placees", "part_pme", "part_ue13", "part_nouveaux", "priorites_principales",
+            "part_montant_bien_placees"]
+    return pd.DataFrame(rows, columns=cols), info

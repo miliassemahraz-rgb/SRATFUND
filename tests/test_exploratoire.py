@@ -187,3 +187,43 @@ def test_lloyd_centres_vides_distincts():
     C = np.array([[0.0], [0.0], [0.0], [1.0]])   # deux groupes vides à la première itération
     lab, _ = _lloyd(X, C.copy(), max_iter=1)
     assert len(set(lab)) == 4
+
+
+REF = {"mediane_n_projets": 4, "p75_n_projets": 6, "p75_n_priorites": 5, "part_montant_bien_placees": 0.4}
+
+
+def test_nom_groupe_regles():
+    from eustrat.forecast.groupes import nom_groupe
+    g = {"part_pme": 0.8, "part_nouveaux": 0.7, "part_ue13": 0.1, "mediane_n_projets": 2,
+         "mediane_n_priorites": 2, "part_montant_bien_placees": 0.42}
+    assert nom_groupe(g, REF) == "PME primo-accédantes, peu de projets"
+    g2 = {**g, "part_pme": 0.2, "part_nouveaux": 0.1, "part_ue13": 0.6, "mediane_n_projets": 9,
+          "mediane_n_priorites": 8, "part_montant_bien_placees": 0.6}
+    assert nom_groupe(g2, REF) == ("Entreprises hors PME habituées, surtout UE-13, nombreux projets, "
+                                   "nombreuses priorités, montant surtout dans les priorités bien placées par C")
+
+
+def _F(n):
+    return pd.DataFrame({"n_projets": 1, "montant_eur": 1.0, "n_priorites": 1, "part_bien_placees": 0.0,
+                         "pme": 1, "ue13": 0, "nouveau": 1}, index=[str(i) for i in range(n)])
+
+
+def test_fusion_petits_groupes():
+    from eustrat.forecast.groupes import group_table, AUTRES
+    F = _F(40)
+    cp = pd.DataFrame({"pic": F.index, "priority_id": "P1", "eur": 1.0})
+    lab = np.array([0] * 25 + [1] * 6 + [2] * 5 + [3] * 4)
+    t, info = group_table(F, lab, cp, set(), {})
+    assert t.groupe.iloc[-1] == AUTRES and t.effectif.tolist() == [25, 15] and info["entreprises_non_publiees"] == 0
+    t2, info2 = group_table(F.iloc[:31], lab[:31], cp.iloc[:31], set(), {})
+    assert AUTRES not in set(t2.groupe) and info2["entreprises_non_publiees"] == 6
+    assert not {"pic", "name"} & set(t.columns) and (t.effectif >= 10).all()
+
+
+def test_top5_egalites():
+    from eustrat.forecast.groupes import group_table
+    F = _F(10)
+    cp = pd.DataFrame({"pic": list(F.index) * 6, "priority_id": [f"P{j}" for j in (6, 5, 4, 3, 2, 1) for _ in range(10)],
+                       "eur": 1.0})
+    t, _ = group_table(F, np.zeros(10, int), cp, set(), {"P1": "Un"})
+    assert t.priorites_principales.iloc[0] == "P1 Un ; P2 ; P3 ; P4 ; P5"
