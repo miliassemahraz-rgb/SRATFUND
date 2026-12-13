@@ -6,6 +6,7 @@ suivante. Il n'établit pas de causalité et sa fiabilité n'a pas été vérifi
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import date, datetime, timezone
 
@@ -16,8 +17,8 @@ from ..config import RESULTS
 from . import models as M
 from .models import FAMILIES, FEATURES, FEATURES_B_GROWTH, FEATURES_BPLUS, growth_ref, predict_budget
 from .programme import PROG_DIR
-from .coverage import GROUP_NEW, HORS_PREVISION, MEDIUM_COPY, coverage_meta
-from .signals import next_year_coverage, normalise, raw_sources, signals
+from .coverage import GROUP_NEW, HORS_PREVISION, MEDIUM_COPY, SEUIL_COUVERTURE, coverage_meta
+from .signals import next_year_coverage, normalise, r_inputs, raw_sources, signals
 
 UP = {"forte hausse": 1, "hausse": 1, "stable": 0, "baisse": -1}
 HIDDEN = "non affichée"
@@ -48,10 +49,13 @@ GROUPS = ("financée", GROUP_NEW, "sans aide ni appel programmé")
 
 def assemble(raw: pd.DataFrame, norm: pd.DataFrame, score: pd.Series, ref: pd.Series, band: tuple,
              weights: dict, horizon: str, modele: str, teste: bool, shrink: float = 1.0,
-             shown: bool = True) -> pd.DataFrame:
+             shown: bool = True, couverture: pd.Series | None = None, naive: pd.Series | None = None,
+             unranked: pd.Series | None = None) -> pd.DataFrame:
     """raw : signaux bruts (index priority_id, avec `sources`) ; norm : signaux normalisés ; score : score du
     modèle ; ref : croissances observées (growth_ref) ; band : quantiles (q10, q90) de l'erreur relative ;
-    shown : drapeau `tendances_affichees` du test sur le passé (faux : tendances et montants prévus masqués).
+    shown : drapeau `tendances_affichees` du test sur le passé (faux : tendances et montants prévus masqués) ;
+    couverture, naive : κ_i et part de référence naïve par priorité (NaN si non financée) ; unranked : priorités
+    « non classées » (modèle C, κ_i < seuil), sorties du classement mais gardées avec leur tendance.
 
     Comme dans le test sur le passé (cible mesurée sur les priorités financées en o), classement, tendances et
     montants prévus ne portent que sur les priorités financées (aides des 12 derniers mois > 0). Une priorité sans
@@ -107,11 +111,18 @@ def assemble(raw: pd.DataFrame, norm: pd.DataFrame, score: pd.Series, ref: pd.Se
                      "signaux_principaux": _contributions(norm.loc[p], weights, fams, raw.sources[p])})
     out = pd.DataFrame(rows)
     out["budget_actuel"] = cur.to_numpy()
+    nan = pd.Series(np.nan, index=score.index)
+    out["couverture_priorite"] = (couverture.reindex(score.index) if couverture is not None else nan).to_numpy(float)
+    out["part_reference_naive"] = (naive.reindex(score.index) if naive is not None else nan).to_numpy(float)
+    unr = (unranked.reindex(score.index).fillna(False).astype(bool) if unranked is not None
+           else pd.Series(False, index=score.index))
+    out["non_classee"] = (unr & funded).to_numpy()
     if not shown:
         out = hide_trends(out, prog.to_numpy())
-        rank = out.budget_actuel.rank(ascending=False, method="min").astype("Int64")
+        rank = out.budget_actuel.where(~out.non_classee).rank(ascending=False, method="min").astype("Int64")
     else:
-        rank = out.score.where(out.groupe == GROUPS[0]).rank(ascending=False, method="min").astype("Int64")
+        rank = out.score.where((out.groupe == GROUPS[0]) & ~out.non_classee).rank(
+            ascending=False, method="min").astype("Int64")
     out.insert(3, "rang", rank)
     return out.sort_values(["rang", "budget_central"], ascending=[True, False], na_position="last"
                            ).reset_index(drop=True)
@@ -186,7 +197,7 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
     ref = growth_ref(M.target(ref_year - 1), M.target(ref_year))       # croissances observées sur un an
     pg = M.past_growth(ref_year)                                        # croissance passée, variable de B
     coef = pd.Series(bt["coefficients_B"])[FEATURES_B_GROWTH]
-    frames, sig_all, fa, fb = [], [], [], []
+    frames, sig_all, fa, fb, prosp = [], [], [], [], None
     sources = raw_sources(version)
     for horizon, kind, teste in (("2027-2028", "court", True), ("2028-2034", "moyen", False)):
         raw = signals(asof, kind, raw=sources).set_index("priority_id")
@@ -202,6 +213,14 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
         b = X[FEATURES_B_GROWTH].astype(float) @ coef + float(bt["intercept_B"])
         scores = {"A": a, "B": b, "A+B": (a.rank(pct=True) + b.rank(pct=True)) / 2,
                   "C": raw["prog_suivante"].astype(float)}          # H-33 : C sans réglage
+        rin = r_inputs(asof, raw=sources)                            # J7 : R, κ_i, prévision prospective
+        rr = M.score_r(rin["connus"], rin["aides_ip"], rin["kappa_p"], -pg if pg is not None else None)
+        scores["R"] = rr.score.reindex(a.index)
+        couverture = rr.couverture_priorite.reindex(a.index)
+        funded = raw.aide_budget.astype(float).reindex(a.index).fillna(0.0) > 0
+        naive = (rr.part_reference_naive.reindex(a.index) if modele == "R"
+                 else pd.Series(0.0, index=a.index).where(funded))
+        unranked = (couverture < SEUIL_COUVERTURE) if modele == "C" else None
         if modele == "B+":
             X["prog_suivante"] = norm["prog_suivante"]
             coef_p = pd.Series(bt["coefficients_B+"])[FEATURES_BPLUS]
@@ -209,7 +228,14 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
         score = scores[modele]
         band = bt["fourchettes_relatives"][modele]
         frames.append(assemble(raw, norm, score, ref, band, w, horizon, modele, teste,
-                               bt["retrait_vers_mediane"][modele], shown=shown))
+                               bt["retrait_vers_mediane"][modele], shown=shown, couverture=couverture, naive=naive,
+                               unranked=unranked))
+        if horizon == "2027-2028":
+            rk = lambda x: x.where(funded).rank(ascending=False, method="min").astype("Int64")
+            prosp = pd.DataFrame({"priority_id": a.index, "score_C": scores["C"].to_numpy(float),
+                                  "score_R": scores["R"].to_numpy(float),
+                                  "couverture_priorite": couverture.to_numpy(float),
+                                  "rang_C": rk(scores["C"]).to_numpy(), "rang_R": rk(scores["R"]).to_numpy()})
         sig_all.append(raw.reset_index().assign(horizon=horizon, sources=lambda d: d.sources.map(json.dumps)))
         fa.append(pd.DataFrame({"priority_id": a.index, "horizon": horizon, "score": a.values}))
         fb.append(pd.DataFrame({"priority_id": b.index, "horizon": horizon, "score": b.values}))
@@ -221,6 +247,8 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
     for name, df in (("signals", pd.concat(sig_all)), ("forecast_a", pd.concat(fa)), ("forecast_b", pd.concat(fb)),
                      ("forecast", fc), ("segments", seg), ("opportunities", opp)):
         df.to_parquet(out / f"{name}.parquet", index=False)
+    prosp.to_parquet(out / "prospective_c_r.parquet", index=False)      # figée : comparée à la cible 2027
+    sha = hashlib.sha256((out / "prospective_c_r.parquet").read_bytes()).hexdigest()
     m26 = bt["mesure_2026"]
     meta = {"version": version, "asof": asof, "run_id": run.id, "modele": modele, "poids_A": w,
             "alpha_B": bt.get("alpha_B"), "croissances_reference": f"{ref_year - 1}-{ref_year}",
@@ -234,7 +262,10 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
             "score_matrice": MATRIX_SCORE[shown],
             "backtest_2026": m26["modeles"][modele], "references_2026": m26["references"],
             "couverture_annee_suivante": coverage_meta(next_year_coverage(asof, raw=sources), bt),
-            "mention_moyen_terme": MEDIUM_COPY if modele == "C" else None,
+            "mention_moyen_terme": MEDIUM_COPY if modele in ("C", "R") else None,
+            "mention_J7": bt.get("mention_J7"), "adoption_R": bt.get("adoption_R"),
+            "prospective": {"fichier": "prospective_c_r.parquet", "sha256": sha, "cible": 2027,
+                            "comparaison": "aides 2027, lisibles vers janvier 2028"},
             "avertissement": "Un score n'établit pas de causalité ; fiabilité non vérifiée par des humains.",
             "date": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     (out / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")

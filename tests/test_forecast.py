@@ -837,6 +837,14 @@ def test_old_backtest_archived(monkeypatch, tmp_path):
     assert json.loads((tmp_path / "backtest_2023.json").read_text()) == {"asof": "2023-12-31", "x": 1}
 
 
+def _r_in_fake():
+    """Deux programmes : PA couverte à 0,2 (P2), PB à 0,9 (P3, P4, P5) ; P1 sans aide."""
+    return {"connus": pd.Series({"P1": 8e6, "P2": 2e6, "P3": 20e6, "P5": 9e6}),
+            "aides_ip": pd.DataFrame({"PA": [0.0, 10e6, 0.0, 0.0, 0.0], "PB": [0.0, 0.0, 20e6, 40e6, 5e6]},
+                                     index=["P1", "P2", "P3", "P4", "P5"]),
+            "kappa_p": {"PA": 0.2, "PB": 0.9}}
+
+
 def _run_forecast(monkeypatch, tmp_path, shown, modele="A+B", extra=None):
     import json
     from eustrat.forecast import models as M
@@ -871,6 +879,7 @@ def _run_forecast(monkeypatch, tmp_path, shown, modele="A+B", extra=None):
     monkeypatch.setattr(R, "_programmed", lambda: pd.DataFrame(columns=["priority_id", "topic_id"]))
     monkeypatch.setattr(R, "programmed_coverage", lambda: {"n": 0, "annees": []})
     monkeypatch.setattr(R, "next_year_coverage", lambda asof, raw=None: _prod_coverage(), raising=False)
+    monkeypatch.setattr(R, "r_inputs", lambda asof, raw=None: _r_in_fake(), raising=False)
     out = R.forecast(SimpleNamespace(id="t", count=lambda *a: None), "vX", asof="2026-12-05")
     return out, json.loads((res / "forecast" / "vX" / "meta.json").read_text())
 
@@ -1288,7 +1297,7 @@ def test_forecast_runs_with_new_candidates(monkeypatch, tmp_path):
     out, meta = _run_forecast(monkeypatch, tmp_path, shown=True, modele="C",
                               extra={"mention_exploratoire": MENTION})
     f = out["forecast"][out["forecast"].horizon == "2027-2028"].set_index("priority_id")
-    assert list(f.dropna(subset=["rang"]).sort_values("rang").index) == ["P3", "P5", "P4", "P2"]   # prog_suivante
+    assert list(f.dropna(subset=["rang"]).sort_values("rang").index) == ["P3", "P5", "P4"]   # prog_suivante ; P2 (κ 0,2) non classée
     assert f.groupe["P1"] == "nouvelle priorité programmée" and pd.isna(f.rang["P1"])     # sans aide : à part
     assert meta["modele"] == "C" and meta["mention_exploratoire"] == MENTION
     coef = {c: 0.0 for c in M.FEATURES_BPLUS}
@@ -1998,3 +2007,60 @@ def test_r_inputs_coherent_with_signals():
     assert d["aides_ip"].sum(axis=1).reindex(s.index).fillna(0).to_dict() == pytest.approx(s.aide_budget.to_dict())
     assert d["connus"].reindex(s.index).fillna(0).to_dict() == pytest.approx(s.prog_suivante_eur.to_dict())
     assert d["kappa_p"]["HORIZON"] == pytest.approx(.5) and d["kappa_p"]["LIFE"] == 0.0
+
+
+def test_assemble_non_classees_hors_rang(monkeypatch, tmp_path):
+    """Modèle C : κ_i < 0,5 (strict) sort du classement, tendance conservée ; 0,5 reste classée ; non financée NaN."""
+    from eustrat.forecast import run as R
+    from eustrat.forecast.coverage import SEUIL_COUVERTURE
+    assert SEUIL_COUVERTURE == 0.5
+    out, meta = _run_forecast(monkeypatch, tmp_path, shown=True, modele="C")
+    f = out["forecast"][out["forecast"].horizon == "2027-2028"].set_index("priority_id")
+    assert list(f.index[f.non_classee]) == ["P2"] and pd.isna(f.rang["P2"]) and f.tendance["P2"] is not None
+    assert f.couverture_priorite["P2"] == pytest.approx(0.2) and f.couverture_priorite["P3"] == pytest.approx(0.9)
+    assert pd.isna(f.couverture_priorite["P1"]) and not f.non_classee["P1"]
+    assert (f.part_reference_naive.dropna() == 0.0).all() and pd.isna(f.part_reference_naive["P1"])
+    assert set(f.rang.dropna().index) == {"P3", "P4", "P5"}
+    # seuil : exactement 0,5 reste classée
+    raw = pd.DataFrame({"aide_budget": [10e6, 10e6], "prog_budget": [0.0, 0.0], "sources": [{}, {}],
+                       "aide_croissance": [0.0, 0.0]},
+                       index=["X", "Y"])
+    from eustrat.forecast.models import FEATURES
+    norm = pd.DataFrame(0.5, index=["X", "Y"], columns=FEATURES)
+    k = pd.Series({"X": 0.5, "Y": 0.49})
+    df = R.assemble(raw, norm, pd.Series({"X": 1.0, "Y": 2.0}), pd.Series(dtype=float), (-.1, .1), {"politique": .25, "aides": .25, "programmation": .25, "contexte": .25},
+                    "2027-2028", "C", True, 1.0, couverture=k, unranked=k < 0.5)
+    d = df.set_index("priority_id")
+    assert not d.non_classee["X"] and d.non_classee["Y"] and d.rang["X"] == 1 and pd.isna(d.rang["Y"])
+
+
+def test_forecast_modele_r(monkeypatch, tmp_path):
+    from eustrat.forecast.backtest import MENTION_J7
+    out, meta = _run_forecast(monkeypatch, tmp_path, shown=True, modele="R",
+                              extra={"mention_J7": MENTION_J7, "adoption_R": {"adopte": True, "applique": True}})
+    f = out["forecast"][out["forecast"].horizon == "2027-2028"].set_index("priority_id")
+    assert not f.non_classee.any() and (f.modele == "R").all()
+    fin = f[f.budget_actuel > 0]
+    assert fin.part_reference_naive.to_numpy() == pytest.approx((1 - fin.couverture_priorite).to_numpy())
+    assert pd.isna(f.part_reference_naive["P1"])
+    from eustrat.forecast import models as M
+    rin = _r_in_fake()
+    rr = M.score_r(rin["connus"], rin["aides_ip"], rin["kappa_p"], None)
+    assert list(fin.sort_values("rang").index) == list(rr.score[fin.index].sort_values(ascending=False).index)
+    assert meta["mention_J7"] == MENTION_J7 and meta["adoption_R"] == {"adopte": True, "applique": True}
+    assert meta["mention_moyen_terme"]
+
+
+def test_prospective_c_r_figee(monkeypatch, tmp_path):
+    import hashlib
+    out, meta = _run_forecast(monkeypatch, tmp_path, shown=True, modele="C")
+    p = tmp_path / "results" / "forecast" / "vX" / "prospective_c_r.parquet"
+    d = pd.read_parquet(p)
+    assert list(d.columns) == ["priority_id", "score_C", "score_R", "couverture_priorite", "rang_C", "rang_R"]
+    pr = meta["prospective"]
+    assert pr["fichier"] == "prospective_c_r.parquet" and pr["cible"] == 2027
+    assert pr["sha256"] == hashlib.sha256(p.read_bytes()).hexdigest() and len(pr["sha256"]) == 64
+    assert pr["comparaison"] == "aides 2027, lisibles vers janvier 2028"
+    d = d.set_index("priority_id")
+    assert pd.isna(d.rang_C["P1"]) and pd.isna(d.rang_R["P1"]) and d.rang_C.dropna().min() == 1
+    assert meta["mention_moyen_terme"] and "adoption_R" in meta

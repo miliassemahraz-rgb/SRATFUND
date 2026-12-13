@@ -12,6 +12,7 @@ PROG_NAMES = {"HORIZON": "Horizon Europe", "DIGITAL": "Europe numérique", "LIFE
 MEDIUM_COPY = ("avec ce modèle, le classement 2028-2034 reprend celui de 2027-2028 ; la proposition de budget "
                "2028-2034 n'y entre pas")
 GROUP_NEW = "nouvelle priorité programmée"
+SEUIL_COUVERTURE = 0.5                 # J7 : κ_i strictement inférieur → « non classée » (modèle C)
 HORS_PREVISION = "hors prévision"      # D4 : sans aide ni appel programmé, jamais « priorité d'action »
 # Libellés affichés (page, tableau de bord, note, export) : la valeur stockée `tendance` est le quartile de la
 # croissance prévue parmi les priorités financées, une position relative, pas le sens du montant prévu.
