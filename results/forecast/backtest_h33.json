@@ -1,0 +1,849 @@
+{
+ "horizon": "un an",
+ "plis_reglage": [
+  2021,
+  2022,
+  2023,
+  2024
+ ],
+ "origine_mesure": 2025,
+ "mesure": 2026,
+ "cible": "log1p(aides[o+1]/1e6) − log1p(aides[o]/1e6), priorités financées en o",
+ "references_definition": {
+  "stabilite": "croissance nulle (revient au hasard pour un classement)",
+  "prolongement": "la croissance de o−1 à o continue",
+  "retour_moyenne": "l'opposé de la croissance de o−1 à o"
+ },
+ "plis": {
+  "2021": {
+   "cible": 2022,
+   "n_base": 71,
+   "croissance_passee_disponible": false,
+   "modeles": {
+    "C": {
+     "spearman_croissance": 0.8596244131455402,
+     "precision_top20_hausse": 0.85,
+     "tendance_exacte": 0.7605633802816901,
+     "n_base": 71
+    }
+   },
+   "appris_sur": {
+    "C": []
+   },
+   "references": {
+    "stabilite": {
+     "spearman_croissance": 0.0,
+     "precision_top20_hausse": 0.2816901408450704,
+     "tendance_exacte": 0.19718309859154928,
+     "n_base": 71
+    }
+   },
+   "couverture_annee_suivante": {
+    "asof": "2021-12-31",
+    "fenetre": {
+     "apres": "2021-12-31",
+     "jusqu_au": "2022-12-31"
+    },
+    "annee_suivante": 2022,
+    "appels_connus_eur": 5005795350.961156,
+    "aides_12_mois_eur": 6596716340.042364,
+    "part": 0.758831378056345,
+    "par_programme": {
+     "DIGITAL": {
+      "appels_connus_eur": 276633009.5110416,
+      "aides_12_mois_eur": 298579387.94538796,
+      "part": 0.9264973426820725,
+      "programme_de_travail_adopte": true
+     },
+     "EDF": {
+      "appels_connus_eur": 0.0,
+      "aides_12_mois_eur": 409777925.29760075,
+      "part": 0.0,
+      "programme_de_travail_adopte": false
+     },
+     "HORIZON": {
+      "appels_connus_eur": 4502407235.689349,
+      "aides_12_mois_eur": 4621600023.9998665,
+      "part": 0.9742096270357556,
+      "programme_de_travail_adopte": true
+     },
+     "INNOVFUND": {
+      "appels_connus_eur": 0.0,
+      "aides_12_mois_eur": 954545454.5454544,
+      "part": 0.0,
+      "programme_de_travail_adopte": false
+     },
+     "LIFE": {
+      "appels_connus_eur": 226755105.76076555,
+      "aides_12_mois_eur": 312213548.2540547,
+      "part": 0.726282081699575,
+      "programme_de_travail_adopte": true
+     }
+    },
+    "programmes_sans_appels_publies": [
+     "EDF",
+     "INNOVFUND"
+    ],
+    "aides_cible_eur": 7051617860.869249,
+    "part_sur_aides_cible": 0.7098789880176652
+   }
+  },
+  "2022": {
+   "cible": 2023,
+   "n_base": 77,
+   "croissance_passee_disponible": true,
+   "modeles": {
+    "A": {
+     "spearman_croissance": 0.3743887691256113,
+     "precision_top20_hausse": 0.4,
+     "tendance_exacte": 0.33766233766233766,
+     "n_base": 77
+    },
+    "C": {
+     "spearman_croissance": 0.6676832074188409,
+     "precision_top20_hausse": 0.65,
+     "tendance_exacte": 0.5064935064935064,
+     "n_base": 77
+    }
+   },
+   "appris_sur": {
+    "A": [
+     2021
+    ],
+    "C": []
+   },
+   "references": {
+    "stabilite": {
+     "spearman_croissance": 0.0,
+     "precision_top20_hausse": 0.2597402597402597,
+     "tendance_exacte": 0.22077922077922077,
+     "n_base": 77
+    },
+    "prolongement": {
+     "spearman_croissance": -0.3579470394619575,
+     "precision_top20_hausse": 0.1,
+     "tendance_exacte": 0.23376623376623376,
+     "n_base": 77
+    },
+    "retour_moyenne": {
+     "spearman_croissance": 0.3579470394619575,
+     "precision_top20_hausse": 0.4,
+     "tendance_exacte": 0.2987012987012987,
+     "n_base": 77
+    }
+   },
+   "couverture_annee_suivante": {
+    "asof": "2022-12-31",
+    "fenetre": {
+     "apres": "2022-12-31",
+     "jusqu_au": "2023-12-31"
+    },
+    "annee_suivante": 2023,
+    "appels_connus_eur": 3868638098.2571707,
+    "aides_12_mois_eur": 7051617860.869249,
+    "part": 0.5486170939189671,
+    "par_programme": {
+     "DIGITAL": {
+      "appels_connus_eur": 0.0,
+      "aides_12_mois_eur": 276633009.5110416,
+      "part": 0.0,
+      "programme_de_travail_adopte": false
+     },
+     "EDF": {
+      "appels_connus_eur": 0.0,
+      "aides_12_mois_eur": 229272393.35797688,
+      "part": 0.0,
+      "programme_de_travail_adopte": false
+     },
+     "HORIZON": {
+      "appels_connus_eur": 3643737194.7137275,
+      "aides_12_mois_eur": 4502407235.689349,
+      "part": 0.8092864558831597,
+      "programme_de_travail_adopte": true
+     },
+     "INNOVFUND": {
+      "appels_connus_eur": 0.0,
+      "aides_12_mois_eur": 1816550116.5501165,
+      "part": 0.0,
+      "programme_de_travail_adopte": false
+     },
+     "LIFE": {
+      "appels_connus_eur": 224900903.54344356,
+      "aides_12_mois_eur": 226755105.76076555,
+      "part": 0.9918228865846213,
+      "programme_de_travail_adopte": true
+     }
+    },
+    "programmes_sans_appels_publies": [
+     "DIGITAL",
+     "EDF",
+     "INNOVFUND"
+    ],
+    "aides_cible_eur": 8059096188.054389,
+    "part_sur_aides_cible": 0.48003374174779884
+   }
+  },
+  "2023": {
+   "cible": 2024,
+   "n_base": 67,
+   "croissance_passee_disponible": true,
+   "modeles": {
+    "A": {
+     "spearman_croissance": 0.5645359220482303,
+     "precision_top20_hausse": 0.65,
+     "tendance_exacte": 0.43283582089552236,
+     "n_base": 67
+    },
+    "B": {
+     "spearman_croissance": 0.2775787930020124,
+     "precision_top20_hausse": 0.35,
+     "tendance_exacte": 0.3582089552238806,
+     "n_base": 67
+    },
+    "A+B": {
+     "spearman_croissance": 0.5725818625832909,
+     "precision_top20_hausse": 0.6,
+     "tendance_exacte": 0.43283582089552236,
+     "n_base": 67
+    },
+    "B+": {
+     "spearman_croissance": 0.783869262043782,
+     "precision_top20_hausse": 0.85,
+     "tendance_exacte": 0.582089552238806,
+     "n_base": 67
+    },
+    "C": {
+     "spearman_croissance": 0.9171106455153146,
+     "precision_top20_hausse": 0.95,
+     "tendance_exacte": 0.9402985074626866,
+     "n_base": 67
+    }
+   },
+   "appris_sur": {
+    "A": [
+     2021,
+     2022
+    ],
+    "B": [
+     2022
+    ],
+    "A+B": [
+     2022
+    ],
+    "B+": [
+     2022
+    ],
+    "C": []
+   },
+   "references": {
+    "stabilite": {
+     "spearman_croissance": 0.0,
+     "precision_top20_hausse": 0.29850746268656714,
+     "tendance_exacte": 0.208955223880597,
+     "n_base": 67
+    },
+    "prolongement": {
+     "spearman_croissance": -0.20309086012324643,
+     "precision_top20_hausse": 0.25,
+     "tendance_exacte": 0.208955223880597,
+     "n_base": 67
+    },
+    "retour_moyenne": {
+     "spearman_croissance": 0.20309086012324643,
+     "precision_top20_hausse": 0.35,
+     "tendance_exacte": 0.3283582089552239,
+     "n_base": 67
+    }
+   },
+   "couverture_annee_suivante": {
+    "asof": "2023-12-31",
+    "fenetre": {
+     "apres": "2023-12-31",
+     "jusqu_au": "2024-12-31"
+    },
+    "annee_suivante": 2024,
+    "appels_connus_eur": 7374636983.856813,
+    "aides_12_mois_eur": 8059096188.054389,
+    "part": 0.9150699795329262,
+    "par_programme": {
+     "DIGITAL": {
+      "appels_connus_eur": 169246757.64238155,
+      "aides_12_mois_eur": 134691366.37523052,
+      "part": 1.256552384886235,
+      "programme_de_travail_adopte": true
+     },
+     "EDF": {
+      "appels_connus_eur": 0.0,
+      "aides_12_mois_eur": 1327343544.2619653,
+      "part": 0.0,
+      "programme_de_travail_adopte": false
+     },
+     "HORIZON": {
+      "appels_connus_eur": 4507573841.176605,
+      "aides_12_mois_eur": 3643737194.7137275,
+      "part": 1.23707435533938,
+      "programme_de_travail_adopte": true
+     },
+     "INNOVFUND": {
+      "appels_connus_eur": 2370594601.219475,
+      "aides_12_mois_eur": 2728423179.1600213,
+      "part": 0.8688515107650169,
+      "programme_de_travail_adopte": true
+     },
+     "LIFE": {
+      "appels_connus_eur": 327221783.81835127,
+      "aides_12_mois_eur": 224900903.54344356,
+      "part": 1.4549598452597707,
+      "programme_de_travail_adopte": true
+     }
+    },
+    "programmes_sans_appels_publies": [
+     "EDF"
+    ],
+    "aides_cible_eur": 8095137501.762327,
+    "part_sur_aides_cible": 0.9109958888593728
+   }
+  },
+  "2024": {
+   "cible": 2025,
+   "n_base": 56,
+   "croissance_passee_disponible": true,
+   "modeles": {
+    "A": {
+     "spearman_croissance": -0.15933014354066988,
+     "precision_top20_hausse": 0.2,
+     "tendance_exacte": 0.21428571428571427,
+     "n_base": 56
+    },
+    "B": {
+     "spearman_croissance": 0.4398496240601505,
+     "precision_top20_hausse": 0.5,
+     "tendance_exacte": 0.375,
+     "n_base": 56
+    },
+    "A+B": {
+     "spearman_croissance": 0.1712546881725549,
+     "precision_top20_hausse": 0.4,
+     "tendance_exacte": 0.23214285714285715,
+     "n_base": 56
+    },
+    "B+": {
+     "spearman_croissance": 0.4995898838004103,
+     "precision_top20_hausse": 0.55,
+     "tendance_exacte": 0.32142857142857145,
+     "n_base": 56
+    },
+    "C": {
+     "spearman_croissance": 0.43431305536568693,
+     "precision_top20_hausse": 0.5,
+     "tendance_exacte": 0.26785714285714285,
+     "n_base": 56
+    }
+   },
+   "appris_sur": {
+    "A": [
+     2021,
+     2022,
+     2023
+    ],
+    "B": [
+     2022,
+     2023
+    ],
+    "A+B": [
+     2022,
+     2023
+    ],
+    "B+": [
+     2022,
+     2023
+    ],
+    "C": []
+   },
+   "references": {
+    "stabilite": {
+     "spearman_croissance": 0.0,
+     "precision_top20_hausse": 0.35714285714285715,
+     "tendance_exacte": 0.30357142857142855,
+     "n_base": 56
+    },
+    "prolongement": {
+     "spearman_croissance": -0.5731373889268627,
+     "precision_top20_hausse": 0.1,
+     "tendance_exacte": 0.10714285714285714,
+     "n_base": 56
+    },
+    "retour_moyenne": {
+     "spearman_croissance": 0.5731373889268627,
+     "precision_top20_hausse": 0.7,
+     "tendance_exacte": 0.5357142857142857,
+     "n_base": 56
+    }
+   },
+   "couverture_annee_suivante": {
+    "asof": "2024-12-31",
+    "fenetre": {
+     "apres": "2024-12-31",
+     "jusqu_au": "2025-12-31"
+    },
+    "annee_suivante": 2025,
+    "appels_connus_eur": 3111966583.124478,
+    "aides_12_mois_eur": 8095137501.762327,
+    "part": 0.38442417839684584,
+    "par_programme": {
+     "DIGITAL": {
+      "appels_connus_eur": 0.0,
+      "aides_12_mois_eur": 169246757.64238155,
+      "part": 0.0,
+      "programme_de_travail_adopte": false
+     },
+     "EDF": {
+      "appels_connus_eur": 0.0,
+      "aides_12_mois_eur": 540995063.3600599,
+      "part": 0.0,
+      "programme_de_travail_adopte": false
+     },
+     "EDIRPA": {
+      "appels_connus_eur": 0.0,
+      "aides_12_mois_eur": 179505454.54545453,
+      "part": 0.0,
+      "programme_de_travail_adopte": false
+     },
+     "HORIZON": {
+      "appels_connus_eur": 0.0,
+      "aides_12_mois_eur": 4507573841.176605,
+      "part": 0.0,
+      "programme_de_travail_adopte": false
+     },
+     "INNOVFUND": {
+      "appels_connus_eur": 3111966583.124478,
+      "aides_12_mois_eur": 2370594601.219475,
+      "part": 1.3127367207887963,
+      "programme_de_travail_adopte": true
+     },
+     "LIFE": {
+      "appels_connus_eur": 0.0,
+      "aides_12_mois_eur": 327221783.81835127,
+      "part": 0.0,
+      "programme_de_travail_adopte": false
+     }
+    },
+    "programmes_sans_appels_publies": [
+     "DIGITAL",
+     "EDF",
+     "EDIRPA",
+     "HORIZON",
+     "LIFE"
+    ],
+    "aides_cible_eur": 9972955373.444927,
+    "part_sur_aides_cible": 0.3120405603549313
+   }
+  }
+ },
+ "moyennes_plis": {
+  "modeles": {
+   "A": {
+    "spearman_croissance": 0.25986484921105724,
+    "precision_top20_hausse": 0.4166666666666667,
+    "tendance_exacte": 0.3282612909478581,
+    "n_base": 66.66666666666667
+   },
+   "B": {
+    "spearman_croissance": 0.35871420853108144,
+    "precision_top20_hausse": 0.425,
+    "tendance_exacte": 0.36660447761194026,
+    "n_base": 61.5
+   },
+   "A+B": {
+    "spearman_croissance": 0.3719182753779229,
+    "precision_top20_hausse": 0.5,
+    "tendance_exacte": 0.33248933901918976,
+    "n_base": 61.5
+   },
+   "B+": {
+    "spearman_croissance": 0.6417295729220962,
+    "precision_top20_hausse": 0.7,
+    "tendance_exacte": 0.45175906183368875,
+    "n_base": 61.5
+   },
+   "C": {
+    "spearman_croissance": 0.7196828303613457,
+    "precision_top20_hausse": 0.7375,
+    "tendance_exacte": 0.6188031342737564,
+    "n_base": 67.75
+   }
+  },
+  "references": {
+   "stabilite": {
+    "spearman_croissance": 0.0,
+    "precision_top20_hausse": 0.2992701801036886,
+    "tendance_exacte": 0.2326222429556989,
+    "n_base": 67.75
+   },
+   "prolongement": {
+    "spearman_croissance": -0.3780584295040222,
+    "precision_top20_hausse": 0.15,
+    "tendance_exacte": 0.18328810492989597,
+    "n_base": 66.66666666666667
+   },
+   "retour_moyenne": {
+    "spearman_croissance": 0.3780584295040222,
+    "precision_top20_hausse": 0.48333333333333334,
+    "tendance_exacte": 0.3875912644569361,
+    "n_base": 66.66666666666667
+   }
+  }
+ },
+ "validation": "origine glissante : chaque pli évalué est prédit par A réglé et B ajusté sur les seuls plis d'origine antérieure ; choix, retrait et fourchettes viennent de ces prévisions hors pli ; A et B sont ensuite réajustés sur tous les plis de réglage pour 2026 et la production",
+ "plis_evalues": {
+  "A": [
+   2022,
+   2023,
+   2024
+  ],
+  "B": [
+   2023,
+   2024
+  ],
+  "A+B": [
+   2023,
+   2024
+  ],
+  "B+": [
+   2023,
+   2024
+  ],
+  "C": [
+   2021,
+   2022,
+   2023,
+   2024
+  ]
+ },
+ "choix_du_modele": {
+  "critere": "moyenne, sur les plis évalués hors échantillon par tous les candidats (A, B, A+B, B+, C), de la corrélation de rang de la croissance, puis de la précision du top 20 des hausses",
+  "plis": [
+   2023,
+   2024
+  ],
+  "moyennes": {
+   "A": {
+    "spearman_croissance": 0.20260288925378023,
+    "precision_top20_hausse": 0.42500000000000004,
+    "tendance_exacte": 0.3235607675906183,
+    "n_base": 61.5
+   },
+   "B": {
+    "spearman_croissance": 0.35871420853108144,
+    "precision_top20_hausse": 0.425,
+    "tendance_exacte": 0.36660447761194026,
+    "n_base": 61.5
+   },
+   "A+B": {
+    "spearman_croissance": 0.3719182753779229,
+    "precision_top20_hausse": 0.5,
+    "tendance_exacte": 0.33248933901918976,
+    "n_base": 61.5
+   },
+   "B+": {
+    "spearman_croissance": 0.6417295729220962,
+    "precision_top20_hausse": 0.7,
+    "tendance_exacte": 0.45175906183368875,
+    "n_base": 61.5
+   },
+   "C": {
+    "spearman_croissance": 0.6757118504405007,
+    "precision_top20_hausse": 0.725,
+    "tendance_exacte": 0.6040778251599147,
+    "n_base": 61.5
+   }
+  },
+  "references": {
+   "stabilite": {
+    "spearman_croissance": 0.0,
+    "precision_top20_hausse": 0.32782515991471217,
+    "tendance_exacte": 0.2562633262260128,
+    "n_base": 61.5
+   },
+   "prolongement": {
+    "spearman_croissance": -0.38811412452505456,
+    "precision_top20_hausse": 0.175,
+    "tendance_exacte": 0.15804904051172708,
+    "n_base": 61.5
+   },
+   "retour_moyenne": {
+    "spearman_croissance": 0.38811412452505456,
+    "precision_top20_hausse": 0.5249999999999999,
+    "tendance_exacte": 0.43203624733475476,
+    "n_base": 61.5
+   }
+  }
+ },
+ "modele_retenu": "C",
+ "poids_A": {
+  "politique": 0.1,
+  "aides": 0.1,
+  "programmation": 0.5,
+  "contexte": 0.3
+ },
+ "alpha_B": 10,
+ "coefficients_B": {
+  "pol_n": 0.17040362778513043,
+  "pol_docs": 0.1701394287559214,
+  "pol_pente": 0.10607243874030724,
+  "pol_poids": 0.21452867678122928,
+  "aide_budget": -0.23327532050844693,
+  "aide_croissance": 0.021610236872663287,
+  "aide_ecart": 0.13958821689348214,
+  "prog_budget": 0.5974215400021867,
+  "mff_poids": 0.0,
+  "eco": 0.06688898543620232,
+  "soc": 0.25370174775790466,
+  "geo": 0.23020458383760078,
+  "croissance_passee": -0.3518633951340627
+ },
+ "intercept_B": -1.1803972138944607,
+ "alpha_B+": 0.1,
+ "coefficients_B+": {
+  "pol_n": -1.149045753658468,
+  "pol_docs": 0.40993496416288566,
+  "pol_pente": 0.3508226562756046,
+  "pol_poids": 3.1656035173801,
+  "aide_budget": -0.9027180001837255,
+  "aide_croissance": 0.297635641795149,
+  "aide_ecart": -2.7685244022440227,
+  "prog_budget": -1.0338329437292189,
+  "mff_poids": 0.0,
+  "eco": -0.1016215626226657,
+  "soc": 0.3403226612931237,
+  "geo": 0.7196269189376467,
+  "croissance_passee": -0.3285679991326285,
+  "prog_suivante": 2.738107593824375
+ },
+ "intercept_B+": -1.2792943829903614,
+ "variable_H33": "prog_suivante = log1p(appels programmés connus au 31/12/o ouvrant en o+1, M€) − log1p(aides de o, M€) ; B+ = B avec cette variable ; C = cette variable seule, sans réglage",
+ "mention_exploratoire": "test exploratoire : 2026 était déjà connu quand la variable a été proposée",
+ "fourchettes_relatives": {
+  "A": [
+   -1.0,
+   6.705230970524081
+  ],
+  "B": [
+   -1.0,
+   7.729346766413164
+  ],
+  "A+B": [
+   -1.0,
+   9.941717738127577
+  ],
+  "B+": [
+   -1.0,
+   7.330974225619208
+  ],
+  "C": [
+   -1.0,
+   5.7085164775515835
+  ]
+ },
+ "retrait_vers_mediane": {
+  "A": 0.20260288925378023,
+  "B": 0.35871420853108144,
+  "A+B": 0.3719182753779229,
+  "B+": 0.6417295729220962,
+  "C": 0.6757118504405007
+ },
+ "entrees": {
+  "liens_historiques": {
+   "chemin": "results/q1/historique/links.parquet",
+   "lignes": 25316,
+   "sha256": "24f550d81f76fdce"
+  },
+  "engagements_historiques": {
+   "chemin": "results/taxonomy/v1/historique/commitments_assigned.parquet",
+   "lignes": 17407,
+   "sha256": "f034dd4ac8dbd30d"
+  },
+  "contexte": {
+   "chemin": "results/forecast/context.parquet",
+   "lignes": 198,
+   "sha256": "5f1e0c3fcffe0fad"
+  }
+ },
+ "regle_affichage": {
+  "texte": "Les étiquettes de tendance et les montants prévus (court et moyen terme) ne s'affichent que si le modèle retenu bat, sur 2026, chacune des trois références naïves sur chacune des trois mesures (strictement), et si sa part de tendances exactes dépasse 25 %.",
+  "mesures": [
+   "spearman_croissance",
+   "precision_top20_hausse",
+   "tendance_exacte"
+  ],
+  "references": [
+   "stabilite",
+   "prolongement",
+   "retour_moyenne"
+  ],
+  "comparaison": "strictement supérieur",
+  "seuil_tendance_exacte": 0.25,
+  "condition_hors_pli": {
+   "texte": "Condition ajoutée par H-33 (ET logique, la règle ci-dessus est inchangée) : le modèle retenu doit aussi battre strictement chacune des trois références sur chacune des trois mesures, en moyenne de ses prévisions hors pli sur les plis communs (cibles 2024 et 2025).",
+   "comparaison": "strictement supérieur",
+   "plis": "choix_du_modele.plis"
+  },
+  "mention_exploratoire": {
+   "texte": "test exploratoire : 2026 était déjà connu quand la variable a été proposée",
+   "si_modele_retenu": [
+    "B+",
+    "C"
+   ]
+  },
+  "ecrite_le": "2026-12-05T20:08:46+00:00"
+ },
+ "run_id": "20261205T200841Z-aac1fa",
+ "mesure_2026": {
+  "modeles": {
+   "A": {
+    "spearman_croissance": 0.22523470839260312,
+    "precision_top20_hausse": 0.3,
+    "tendance_exacte": 0.3466666666666667,
+    "n_base": 75,
+    "sous_haut_fourchette": 0.9733333333333334
+   },
+   "B": {
+    "spearman_croissance": 0.13687055476529164,
+    "precision_top20_hausse": 0.35,
+    "tendance_exacte": 0.37333333333333335,
+    "n_base": 75,
+    "sous_haut_fourchette": 0.9733333333333334
+   },
+   "A+B": {
+    "spearman_croissance": 0.19863423163033472,
+    "precision_top20_hausse": 0.375,
+    "tendance_exacte": 0.3333333333333333,
+    "n_base": 75,
+    "sous_haut_fourchette": 0.9733333333333334
+   },
+   "B+": {
+    "spearman_croissance": 0.8112091038406828,
+    "precision_top20_hausse": 0.8,
+    "tendance_exacte": 0.5866666666666667,
+    "n_base": 75,
+    "sous_haut_fourchette": 0.9866666666666667
+   },
+   "C": {
+    "spearman_croissance": 0.9323755334281654,
+    "precision_top20_hausse": 0.85,
+    "tendance_exacte": 0.88,
+    "n_base": 75,
+    "sous_haut_fourchette": 0.9733333333333334
+   }
+  },
+  "references": {
+   "stabilite": {
+    "spearman_croissance": 0.0,
+    "precision_top20_hausse": 0.2666666666666667,
+    "tendance_exacte": 0.26666666666666666,
+    "n_base": 75
+   },
+   "prolongement": {
+    "spearman_croissance": -0.0992603129445235,
+    "precision_top20_hausse": 0.2,
+    "tendance_exacte": 0.30666666666666664,
+    "n_base": 75
+   },
+   "retour_moyenne": {
+    "spearman_croissance": 0.0992603129445235,
+    "precision_top20_hausse": 0.35,
+    "tendance_exacte": 0.29333333333333333,
+    "n_base": 75
+   }
+  },
+  "couverture_annee_suivante": {
+   "asof": "2025-12-31",
+   "fenetre": {
+    "apres": "2025-12-31",
+    "jusqu_au": "2026-12-31"
+   },
+   "annee_suivante": 2026,
+   "appels_connus_eur": 6060180997.059961,
+   "aides_12_mois_eur": 9996836325.82588,
+   "part": 0.6062098847616478,
+   "par_programme": {
+    "DIGITAL": {
+     "appels_connus_eur": 126441915.87029316,
+     "aides_12_mois_eur": 293727266.39475864,
+     "part": 0.4304738794673555,
+     "programme_de_travail_adopte": true
+    },
+    "EDF": {
+     "appels_connus_eur": 412842325.9674935,
+     "aides_12_mois_eur": 528821576.7481948,
+     "part": 0.7806835880376221,
+     "programme_de_travail_adopte": true
+    },
+    "HORIZON": {
+     "appels_connus_eur": 5218987956.710744,
+     "aides_12_mois_eur": 5750311050.49574,
+     "part": 0.9076009820826666,
+     "programme_de_travail_adopte": true
+    },
+    "INNOVFUND": {
+     "appels_connus_eur": 0.0,
+     "aides_12_mois_eur": 3111966583.124478,
+     "part": 0.0,
+     "programme_de_travail_adopte": false
+    },
+    "LIFE": {
+     "appels_connus_eur": 301908798.5114301,
+     "aides_12_mois_eur": 312009849.06270945,
+     "part": 0.967625859947616,
+     "programme_de_travail_adopte": true
+    }
+   },
+   "programmes_sans_appels_publies": [
+    "INNOVFUND"
+   ],
+   "aides_cible_eur": 6726927537.72168,
+   "part_sur_aides_cible": 0.9008839419002369
+  }
+ },
+ "regle_verdict": {
+  "stabilite": {
+   "spearman_croissance": true,
+   "precision_top20_hausse": true,
+   "tendance_exacte": true
+  },
+  "prolongement": {
+   "spearman_croissance": true,
+   "precision_top20_hausse": true,
+   "tendance_exacte": true
+  },
+  "retour_moyenne": {
+   "spearman_croissance": true,
+   "precision_top20_hausse": true,
+   "tendance_exacte": true
+  },
+  "tendance_exacte_au_dessus_du_seuil": true,
+  "ok_2026": true,
+  "hors_pli": {
+   "stabilite": {
+    "spearman_croissance": true,
+    "precision_top20_hausse": true,
+    "tendance_exacte": true
+   },
+   "prolongement": {
+    "spearman_croissance": true,
+    "precision_top20_hausse": true,
+    "tendance_exacte": true
+   },
+   "retour_moyenne": {
+    "spearman_croissance": true,
+    "precision_top20_hausse": true,
+    "tendance_exacte": true
+   },
+   "ok": true
+  }
+ },
+ "tendances_affichees": true,
+ "n_priorites": 117,
+ "priorites_financees_2025": 75,
+ "date": "2026-12-05T20:08:46+00:00"
+}
