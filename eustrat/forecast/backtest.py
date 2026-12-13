@@ -232,6 +232,7 @@ def adoption_verdict(rule: dict, plis: dict, m26: dict, flag26: bool) -> tuple[b
 
 def _write_rule_first(run) -> dict:
     """Archive l'ancien résultat H-33 (une fois), puis écrit la règle d'adoption : première écriture de run_backtest."""
+    old = {}
     if OUT.exists():
         try:
             old = json.loads(OUT.read_text(encoding="utf-8"))
@@ -240,7 +241,18 @@ def _write_rule_first(run) -> dict:
         if ("C" in ((old.get("choix_du_modele") or {}).get("moyennes") or {}) and "regle_adoption_R" not in old
                 and not ARCHIVE_H33.exists()):
             ARCHIVE_H33.write_text(OUT.read_text(encoding="utf-8"), encoding="utf-8")
-    rule = {**adoption_rule(), "ecrite_le": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    new = adoption_rule()
+    prev = old.get("regle_adoption_R") if isinstance(old, dict) else None
+    if isinstance(prev, dict) and prev.get("ecrite_le"):
+        core = {k: v for k, v in prev.items() if k not in ("ecrite_le", "regles_precedentes")}
+        if core == json.loads(json.dumps(new)):
+            rule = prev                    # règle identique : l'horodatage d'origine est conservé (preuve d'antériorité)
+        else:
+            rule = {**new, "ecrite_le": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    "regles_precedentes": [*prev.get("regles_precedentes", []),
+                                           {k: v for k, v in prev.items() if k != "regles_precedentes"}]}
+    else:
+        rule = {**new, "ecrite_le": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"regle_adoption_R": rule, "run_id": run.id,
                                "etat": "règle d'adoption écrite ; R non calculé"}, indent=1, ensure_ascii=False),

@@ -1841,3 +1841,35 @@ def test_regle_adoption_ecrite_et_archive_h33(monkeypatch, tmp_path):
     assert json.loads((tmp_path / "backtest_h33.json").read_text()) == old
     B._write_rule_first(SimpleNamespace(id="t"))                     # relance : archive non écrasée
     assert json.loads((tmp_path / "backtest_h33.json").read_text()) == old
+
+
+def test_regle_adoption_horodatage_conserve(monkeypatch, tmp_path):
+    from eustrat.forecast import backtest as B
+    monkeypatch.setattr(B, "OUT", tmp_path / "backtest.json")
+    monkeypatch.setattr(B, "ARCHIVE_H33", tmp_path / "backtest_h33.json")
+    same = {**B.adoption_rule(), "ecrite_le": "2026-01-01T00:00:00+00:00"}
+    (tmp_path / "backtest.json").write_text(json.dumps({"regle_adoption_R": same, "R": "calculé"}))
+    B._write_rule_first(SimpleNamespace(id="t"))
+    disk = json.loads((tmp_path / "backtest.json").read_text())
+    assert disk["regle_adoption_R"] == same                         # règle et horodatage inchangés
+    changed = {**same, "seuil_non_regression": 0.05}
+    (tmp_path / "backtest.json").write_text(json.dumps({"regle_adoption_R": changed}))
+    B._write_rule_first(SimpleNamespace(id="t"))
+    new = json.loads((tmp_path / "backtest.json").read_text())["regle_adoption_R"]
+    assert new["seuil_non_regression"] == 0.02 and new["ecrite_le"] > "2026-01-01T00:00:00+00:00"
+    assert new["regles_precedentes"] == [changed]
+
+
+def test_run_backtest_ecrit_la_regle_avant_les_plis(monkeypatch, tmp_path):
+    from eustrat.forecast import backtest as B
+    seen = []
+    orig = B._origin
+
+    def spy(o, dom):
+        if not seen:                                    # premier calcul d'un pli : la règle est déjà sur disque
+            seen.append(json.loads((tmp_path / "backtest.json").read_text()))
+        return orig(o, dom)
+    monkeypatch.setattr(B, "_origin", spy)
+    res, disk = _synthetic_backtest(monkeypatch, tmp_path)
+    assert seen and "regle_adoption_R" in seen[0] and seen[0]["etat"].startswith("règle d'adoption écrite")
+    assert disk["regle_adoption_R"] == seen[0]["regle_adoption_R"] == res["regle_adoption_R"]
