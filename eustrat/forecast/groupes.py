@@ -159,6 +159,7 @@ def choose_k(X: np.ndarray, ks=(3, 4, 5, 6)) -> tuple[int, np.ndarray, dict[int,
 
 
 MIN_GROUPE = 10
+SANS_OBJET = "sans objet (aucun montant reçu)"
 AUTRES = "autres"
 
 
@@ -239,9 +240,13 @@ def group_table(F: pd.DataFrame, labels: np.ndarray, cp_act: pd.DataFrame, bien_
         }
         eur_g = act.groupby("priority_id")["eur"].sum().reindex(tot_prio.index).fillna(0.0)
         cls = pd.DataFrame({"pid": tot_prio.index, "part": (eur_g / tot_prio).to_numpy(), "eur": eur_g.to_numpy()})
-        cls = cls.sort_values(["part", "eur", "pid"], ascending=[False, False, True]).head(5)
-        g["priorites_principales"] = " ; ".join(f"{p} {names.get(p, '')}".strip() for p in cls["pid"])
-        g["part_montant_bien_placees"] = _part_bien_placees(act, bien_placees)
+        cls = cls[cls["eur"] > 0].sort_values(["part", "eur", "pid"], ascending=[False, False, True]).head(5)
+        g["priorites_principales"] = (" ; ".join(f"{p} {names.get(p, '')}".strip() for p in cls["pid"])
+                                      or SANS_OBJET)
+        if float(act["eur"].sum()) > 0:
+            g["part_montant_bien_placees"] = _part_bien_placees(act, bien_placees)
+        else:                                       # aucun montant aligné : parts non définies, pas 0
+            g["part_montant_bien_placees"] = g["mediane_part_bien_placees"] = float("nan")
         g["groupe"] = AUTRES if nom == AUTRES else nom_groupe(g, ref)
         rows.append(g)
 

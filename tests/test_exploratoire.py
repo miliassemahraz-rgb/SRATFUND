@@ -88,9 +88,50 @@ def test_lissage_annees_a_zero():
     from eustrat.forecast.lissage import lissage_table, tune, eligible
     P = _P({"A": [9, 6, 3, 1, 0, 0], "B": [1, 2, 3, 4, 5, 6], "C": [2, 2, 2, 2, 2, 2], "D": [5, 0, 5, 0, 5, 0]})
     t = lissage_table(P, tune(P.loc[eligible(P, 2026)].to_numpy()), _fc(list("ABCD")), {}).set_index("priority_id")
-    assert (t.statut == "prévue").all() and t.annees_financees["A"] == 4
+    assert t.statut.tolist() == ["non financée en 2026 : position non évaluée", "prévue", "prévue",
+                                 "non financée en 2026 : position non évaluée"]
+    assert t.annees_financees["A"] == 4
     assert (t[["ses_2027_meur", "holt_2027_meur", "holt_2028_meur"]] >= 0).all().all()
-    assert np.isfinite(t.score_holt).all()
+    assert t[["ses_2027_meur", "holt_2027_meur", "holt_2028_meur"]].notna().all().all()
+    assert np.isfinite(t.score_ses[["B", "C"]]).all()
+
+
+def test_priorite_non_financee_2026_hors_quartiles():
+    from eustrat.forecast.coverage import POSITION_LABELS
+    from eustrat.forecast.lissage import lissage_table, NON_FINANCEE_2026
+    P = _P({"Z": [3, 4, 5, 6, 7, 0], "A": [1, 2, 3, 4, 5, 6], "B": [6, 5, 4, 3, 2, 2], "C": [2, 2, 2, 2, 2, 2],
+            "D": [1, 3, 2, 4, 3, 5]})
+    params = {"ses": {"alpha": 0.5}, "holt": {"alpha": 0.5, "beta": 0.5, "phi": 0.9}}
+    t = lissage_table(P, params, _fc([]), {}).set_index("priority_id")
+    assert NON_FINANCEE_2026 == "non financée en 2026 : position non évaluée"
+    assert t.statut["Z"] == NON_FINANCEE_2026 and t.annees_financees["Z"] == 5
+    assert t.loc["Z", ["ses_2027_meur", "holt_2027_meur", "holt_2028_meur"]].notna().all()
+    assert np.isnan(t.score_ses["Z"]) and t.position["Z"] == ""
+    # quartiles sur A, B, C, D seulement : une priorité par quartile
+    assert sorted(t.loc[list("ABCD"), "position"]) == sorted(POSITION_LABELS[k] for k in
+                                                              ("baisse", "stable", "hausse", "forte hausse"))
+
+
+def test_position_selon_ses_et_non_holt():
+    from eustrat.forecast import lissage as L
+    from eustrat.forecast.coverage import POSITION_LABELS
+    P = _P({"A": [1, 2, 3, 4, 5, 6], "B": [6, 5, 4, 3, 2, 3], "C": [2, 2, 2, 2, 2, 2.5], "D": [1, 4, 1, 4, 1, 4],
+            "E": [3, 1, 4, 1, 5, 9], "F": [2, 7, 1, 8, 2, 8], "G": [5, 5, 5, 1, 1, 1], "H": [1, 1, 1, 5, 5, 5]})
+    params = {"ses": {"alpha": 0.9}, "holt": {"alpha": 0.9, "beta": 0.9, "phi": 0.98}}
+    Y = P.to_numpy(dtype=float)
+    ls, _ = L.ses(Y, 0.9)
+    lh, th, _ = L.holt(Y, 0.9, 0.9, 0.98)
+    s_ses = pd.Series(ls - Y[:, -1], index=P.index)
+    s_holt = pd.Series(L.holt_forecast(lh, th, 0.98, 1) - Y[:, -1], index=P.index)
+    quart = ("baisse", "stable", "hausse", "forte hausse")
+
+    def pos(s):
+        r = s.rank(method="first").to_numpy()
+        return pd.Series([POSITION_LABELS[quart[i]] for i in np.floor((r - 1) * 4 / len(s)).astype(int)], index=s.index)
+    assert not pos(s_ses).equals(pos(s_holt))                  # les deux méthodes divergent bien
+    t = L.lissage_table(P, params, _fc([]), {}).set_index("priority_id")
+    assert t.position.equals(pos(s_ses)) and np.allclose(t.score_ses, s_ses)
+    assert "score_holt" not in t.columns
 
 
 def test_lissage_historique_court():
@@ -99,7 +140,7 @@ def test_lissage_historique_court():
             "D": [1, 1, 1, 1, 1, 1]})
     t = lissage_table(P, tune(P.loc[eligible(P, 2026)].to_numpy()), _fc(["A"]), {}).set_index("priority_id")
     assert t.loc[["B", "Z"], "statut"].eq(HISTORIQUE_COURT).all()
-    assert t.loc[["B", "Z"], ["holt_2027_meur", "score_holt"]].isna().all().all()
+    assert t.loc[["B", "Z"], ["holt_2027_meur", "score_ses"]].isna().all().all()
     assert t.loc[["B", "Z"], "position"].fillna("").eq("").all()
     assert t.position_C["B"] == "non classée par C"
 
@@ -260,6 +301,21 @@ def test_top5_egalites():
     assert t.priorites_principales.iloc[0] == "P1 Un ; P2 ; P3 ; P4 ; P5"
 
 
+def test_groupe_montant_nul_sans_priorites_principales():
+    from eustrat.forecast.groupes import group_table
+    F = _F(30)
+    F["montant_eur"] = [0.0] * 10 + [5.0] * 20
+    cp = pd.DataFrame({"pic": list(F.index[10:]) * 2, "priority_id": ["P2"] * 20 + ["P3"] * 20, "eur": 1.0})
+    cp.loc[cp.priority_id == "P3", "eur"] = 0.0
+    lab = np.array([0] * 10 + [1] * 20)
+    t, _ = group_table(F, lab, cp, {"P2"}, {})
+    nul, plein = t.iloc[1], t.iloc[0]                         # effectifs 20 puis 10
+    assert plein.effectif == 20 and plein.priorites_principales == "P2"
+    assert nul.effectif == 10 and nul.priorites_principales == "sans objet (aucun montant reçu)"
+    assert np.isnan(nul.part_montant_bien_placees) and np.isnan(nul.mediane_part_bien_placees)
+    assert not np.isnan(plein.part_montant_bien_placees)
+
+
 def _inputs():
     from eustrat.forecast.lissage import panel_from
     rng = np.random.default_rng(2)
@@ -310,6 +366,36 @@ def test_build_sorties_propres(tmp_path, monkeypatch):
     for df in (res["lissage"], res["groupes"]):
         assert not {"pic", "name"} & set(df.columns)
     assert (res["groupes"].effectif >= 10).all()
+
+
+def test_build_mention_comparaison(tmp_path, monkeypatch):
+    import json
+    E, res, d = _build(tmp_path, monkeypatch)
+    m = ("positions du lissage et de C non strictement comparables : C exige en plus une croissance prévue "
+         "supérieure à 25 % pour « très bien placée »")
+    assert E.MENTION_COMPARAISON == m
+    cols = list(res["lissage"].columns)
+    assert (res["lissage"].mention_comparaison == m).all()
+    assert cols[cols.index("position_C") + 1] == "mention_comparaison"
+    head = (d / "lissage.csv").read_text(encoding="utf-8-sig").splitlines()[0].split(",")
+    assert head[head.index("Position selon C") + 1] == "Mention de comparaison"
+    assert json.loads((d / "lissage_meta.json").read_text(encoding="utf-8"))["mentions"]["comparaison"] == m
+    assert head[head.index("Position (lissage simple SES)")] and "Position (lissage de Holt)" not in head
+
+
+def test_build_position_c_horizon_2027_2028(tmp_path, monkeypatch):
+    from eustrat.forecast import exploratoire as E
+    from eustrat.forecast.coverage import trend_label
+    inp = _inputs()
+    autre = inp["fc"].assign(horizon="2028-2034", tendance="baisse")
+    inp["fc"] = pd.concat([inp["fc"], autre], ignore_index=True)       # lignes 2028-2034 en dernier
+    d = tmp_path / "forecast" / "vX"
+    d.mkdir(parents=True)
+    pd.DataFrame({"a": [1]}).to_parquet(d / "forecast.parquet")
+    monkeypatch.setattr(E, "RESULTS", tmp_path)
+    res = E.build(SimpleNamespace(id="t"), "vX", c_scores=lambda o: pd.Series(dtype=float), inputs=inp)
+    pc = res["lissage"].set_index("priority_id").position_C
+    assert pc["P0"] == trend_label("forte hausse", True) and pc["P2"] == trend_label("stable", True)
 
 
 def test_build_garde_empreintes(tmp_path, monkeypatch):

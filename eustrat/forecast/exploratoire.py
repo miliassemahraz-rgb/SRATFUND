@@ -16,7 +16,7 @@ import pandas as pd
 from ..config import RESULTS
 from . import groupes as G
 from . import lissage as L
-from .lissage import HISTORIQUE_COURT, MENTION_HORIZON2  # noqa: F401  (réexportés)
+from .lissage import HISTORIQUE_COURT, MENTION_COMPARAISON, MENTION_HORIZON2, NON_FINANCEE_2026  # noqa: F401  (réexportés)
 from .segments import habitues
 
 MENTION_EXPLORATOIRE = "exploratoire : non retenu par le test d'adoption"
@@ -26,8 +26,8 @@ HEADERS_LISSAGE = {
     "priority_id": "Priorité", "priority_name_fr": "Nom de la priorité", "annees_financees": "Années financées",
     "statut": "Statut", "niveau_lisse_meur": "Niveau lissé (M€)", "ses_2027_meur": "SES 2027 (M€)",
     "holt_2027_meur": "Holt 2027 (M€)", "holt_2028_meur": "Holt 2028 (M€)", "mention_2028": "Mention 2028",
-    "score_holt": "Score (Holt 2027 moins 2026, échelle log)", "position": "Position (lissage de Holt)",
-    "position_C": "Position selon C", "mention_exploratoire": "Mention", "mention_causalite": "Avertissement"}
+    "score_ses": "Score (SES 2027 moins 2026, échelle log)", "position": "Position (lissage simple SES)",
+    "position_C": "Position selon C", "mention_comparaison": "Mention de comparaison", "mention_exploratoire": "Mention", "mention_causalite": "Avertissement"}
 HEADERS_GROUPES = {
     "groupe": "Groupe", "effectif": "Entreprises", "mediane_n_projets": "Projets (médiane)",
     "mediane_montant_eur": "Contribution UE (médiane, €)", "mediane_n_priorites": "Priorités (médiane)",
@@ -85,7 +85,7 @@ def build(run, version: str, c_scores=None, inputs=None) -> dict:
     P, fc, names = inp["P"], inp["fc"], inp["names"]
 
     params = L.tune(P.loc[L.eligible(P, 2026)].to_numpy())
-    lissage = _mentions(L.lissage_table(P, params, fc, names))
+    lissage = _mentions(L.lissage_table(P, params, fc[fc.horizon == "2027-2028"], names))
     fiab, info = L.fiabilite(P, c_scores or L.c_scores_backtest)
 
     bien = set(fc[(fc.horizon == "2027-2028") & fc.tendance.isin(["forte hausse", "hausse"])].priority_id)
@@ -109,10 +109,12 @@ def build(run, version: str, c_scores=None, inputs=None) -> dict:
         "k": int(k), "silhouettes": {str(c): float(v) for c, v in sil.items()},
         "effectif_entreprises": int(len(F)), "entreprises_non_publiees": ginfo["entreprises_non_publiees"],
         "groupes_fusionnes": ginfo["groupes_fusionnes"],
-        "priorites_prevues": int((lissage.statut == "prévue").sum()),
+        "priorites_prevues": int((lissage.statut != HISTORIQUE_COURT).sum()),
+        "priorites_classees": int((lissage.statut == "prévue").sum()),
+        "priorites_non_financees_2026": int((lissage.statut == NON_FINANCEE_2026).sum()),
         "priorites_historique_court": int((lissage.statut == HISTORIQUE_COURT).sum()),
         "mentions": {"exploratoire": MENTION_EXPLORATOIRE, "causalite": MENTION_CAUSALITE,
-                     "horizon2": MENTION_HORIZON2, "historique_court": HISTORIQUE_COURT},
+                     "horizon2": MENTION_HORIZON2, "comparaison": MENTION_COMPARAISON, "historique_court": HISTORIQUE_COURT},
         "empreintes": before,
     }
     after = fingerprints(protected(version))

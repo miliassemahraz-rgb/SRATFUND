@@ -1,6 +1,6 @@
 {
   "version": "2026-12",
-  "run_id": "20261213T090347Z-ee580f",
+  "run_id": "20261213T141721Z-be7a37",
   "date": "2026-12-13",
   "parametres": {
     "ses": {
@@ -69,11 +69,14 @@
   "entreprises_non_publiees": 0,
   "groupes_fusionnes": 0,
   "priorites_prevues": 75,
+  "priorites_classees": 66,
+  "priorites_non_financees_2026": 9,
   "priorites_historique_court": 42,
   "mentions": {
     "exploratoire": "exploratoire : non retenu par le test d'adoption",
     "causalite": "un score n'établit pas de lien de cause à effet ; fiabilité non vérifiée par des humains",
     "horizon2": "horizon deux ans : plus incertain",
+    "comparaison": "positions du lissage et de C non strictement comparables : C exige en plus une croissance prévue supérieure à 25 % pour « très bien placée »",
     "historique_court": "historique trop court"
   },
   "empreintes": {
