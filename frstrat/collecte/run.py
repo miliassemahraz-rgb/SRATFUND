@@ -68,6 +68,19 @@ def _raw_info(record: dict, df: pd.DataFrame) -> tuple[list[str], str | None]:
     return cols, sha
 
 
+def _ids_connus(journal_dir: Path, version: str) -> set[str]:
+    """Identifiants d'actualités déjà parus dans les journaux des semaines précédentes."""
+    ids: set[str] = set()
+    for p in sorted(journal_dir.glob("*.json")) if journal_dir.is_dir() else []:
+        if p.stem >= version:
+            continue
+        try:
+            ids |= {str(x["id"]) for x in json.loads(p.read_text(encoding="utf-8")).get("actualites", [])}
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return ids
+
+
 def hebdo(today: date, base: Path | None = None, sources: list[str] | None = None, *,
           collectors: dict[str, Callable] | None = None, sirene_fetch: Callable | None = None,
           sirene_max: int | None = None, journal_dir: Path | None = None, alert: Callable | None = None,
@@ -96,19 +109,33 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
     manifest_src: dict[str, dict] = {}
     alertes: list[str] = []
 
+    # versions où chercher la dernière donnée valide d'une source : (a) la version de la même semaine déjà publiée
+    # (relance après un échec partiel), sinon (b) la version précédente. Lues avant tout remplacement de `final`.
+    candidates: list[tuple[Path, dict, str]] = []
+    if (base / version / "manifest.json").is_file():
+        try:
+            candidates.append((base / version, json.loads((base / version / "manifest.json").read_text(
+                encoding="utf-8")), version))
+        except (OSError, ValueError):
+            pass
+    if prev_v and prev_m:
+        candidates.append((prev_dir, prev_m, prev_v))
+
     def reprise(name: str, cause: str, statut: str = "reprise") -> None:
-        prev = ((prev_m or {}).get("sources") or {}).get(name)
         table = TABLE_OF[name]
-        src_file = prev_dir / table / f"{name}.parquet" if prev_dir else None
-        if prev and src_file is not None and src_file.is_file():
-            (tmp / table).mkdir(exist_ok=True)
-            shutil.copy2(src_file, tmp / table / f"{name}.parquet")
-            manifest_src[name] = {**{k: prev.get(k) for k in ("lignes", "colonnes_sha", "colonnes", "sha256_brut")},
-                                  "statut": statut, "reprise_de": prev.get("reprise_de") or prev_v,
-                                  "erreur": cause}
-        else:
-            manifest_src[name] = {"statut": "echec", "lignes": 0, "colonnes_sha": None, "sha256_brut": None,
-                                  "reprise_de": None, "erreur": cause}
+        for vdir, vman, vlabel in candidates:
+            prev = (vman.get("sources") or {}).get(name)
+            src_file = vdir / table / f"{name}.parquet"
+            # une source valide : ok, reprise ou simplement non demandée (donnée recopiée) avec son parquet
+            if prev and prev.get("statut") in ("ok", "reprise", "non_demandee") and src_file.is_file():
+                (tmp / table).mkdir(exist_ok=True)
+                shutil.copy2(src_file, tmp / table / f"{name}.parquet")
+                manifest_src[name] = {**{k: prev.get(k) for k in ("lignes", "colonnes_sha", "colonnes", "sha256_brut")},
+                                      "statut": statut, "reprise_de": prev.get("reprise_de") or vlabel,
+                                      "erreur": cause}
+                return
+        manifest_src[name] = {"statut": "echec", "lignes": 0, "colonnes_sha": None, "sha256_brut": None,
+                              "reprise_de": None, "erreur": cause}
 
     for name in [n for n in chosen if n != "sirene"]:
         t0 = time.monotonic()
@@ -202,7 +229,7 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
                                 "sources": {k: {x: v.get(x) for x in ("statut", "lignes", "reprise_de")}
                                             for k, v in manifest_src.items()}})
     jr["actualites"] = actualites.actualites(aides_pub, publies["contexte"], publies["budget"], manifest, jr,
-                                             precedent=prev_m)
+                                             precedent=prev_m, connues=_ids_connus(journal_dir, version))
     journal.ecrire(jr, version, journal_dir)
 
     final = base / version

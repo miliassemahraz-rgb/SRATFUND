@@ -31,7 +31,8 @@ def _comptes(s: pd.Series, vide: str) -> list[dict]:
 
 def _actualites(v: str, jr: dict, jd: Path, aides, ctx, bud, man, base) -> list[dict]:
     """Actualités de la version courante (journal, sinon calculées) + celles des 8 journaux précédents,
-    dédupliquées par id (la plus récente gagne), les plus récentes d'abord."""
+    dédupliquées par id : un fait « événement » (dispositif, secteurs) garde sa PREMIÈRE semaine (pas de nouvelle carte
+    chaque semaine), un fait « état » (contexte, budget, de minimis, sources) la plus récente. Plus récentes d'abord."""
     cour = jr.get("actualites")
     if cour is None:
         prec = next((x for x in reversed(lecture.versions(base)) if x < v), None)
@@ -45,7 +46,8 @@ def _actualites(v: str, jr: dict, jd: Path, aides, ctx, bud, man, base) -> list[
             continue
     vus: dict[str, dict] = {}
     for x in sorted(toutes, key=lambda x: x["version"], reverse=True):
-        vus.setdefault(x["id"], x)
+        if x["id"] not in vus or moteur.est_evenement(x["id"]):      # événement : l'écrasement garde la plus ancienne
+            vus[x["id"]] = x
     ordre = sorted(vus.values(), key=lambda x: (-x["importance"], x["id"]))
     return sorted(ordre, key=lambda x: x["version"], reverse=True)       # tri stable : version, puis importance
 
@@ -95,7 +97,7 @@ def donnees(version: str | None = None, base: Path | None = None, journal_dir: P
         "version": v,
         "genere": date.today().isoformat(),
         "manifeste": {
-            "version": v, "date": man["date"], "statut": man["statut"], "alertes": [str(x) for x in man["alertes"]],
+            "version": v, "date": man["date"], "statut": man["statut"], "alertes": [moteur.alerte_lisible(x) for x in man["alertes"]],
             "lignes": {k: int(n) for k, n in man["lignes"].items()},
             "sources": [{"nom": k, "statut": s.get("statut"), "lignes": int(s.get("lignes") or 0),
                          "duree_s": float(s["duree_s"]) if s.get("duree_s") is not None else None,

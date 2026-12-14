@@ -38,6 +38,13 @@ Rubriques et règles
 * De minimis : dernier mois complet (mois précédant celui de la date du manifeste) contre le mois d'avant,
   nombre et montant des aides à la date d'octroi.
 
+Faits « événement » et faits « état » : les dispositifs (nouveau, hausse, baisse, arrêté) et les secteurs sont des
+événements : leur identifiant ne paraît qu'une fois (`connues` dans `actualites`, et première semaine conservée par le
+tableau de bord). Contexte, budget, de minimis et sources sont des états : la version la plus récente est affichée.
+Aucune actualité ne contient de message d'erreur brut ni d'adresse : les échecs sont classés (`classer_erreur`) en
+erreur réseau, accès refusé, format changé ou autre erreur. Les réserves sur un dispositif (libellé changeant, part
+renseignée inférieure à 50 %) sont dans `detail.a_savoir`, affichées sous « À savoir » dans le panneau de détail.
+
 Confidentialité : ni aide individuelle, ni SIREN, ni nom. Dans `secteurs` et `regions`, les effectifs
 inférieurs à 3 sont supprimés.
 
@@ -49,6 +56,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import re
 from datetime import date
 
 import pandas as pd
@@ -135,6 +143,36 @@ def _court(t: str) -> str:
     return t if len(t) <= TITRE_MAX else t[:TITRE_MAX - 1].rstrip() + "…"
 
 
+def classer_erreur(texte: str) -> str:
+    """Catégorie simple d'une erreur de collecte : « erreur réseau », « accès refusé », « format changé » ou
+    « autre erreur ». Le message brut (qui peut contenir une adresse) n'est jamais publié."""
+    t = re.sub(r"https?://\S+", " ", str(texte or "")).lower()      # l'adresse (« format=JSON »...) ne classe pas
+    if re.search(r"http (401|403|429)|\b(401|403|429)\b|captcha|anti-robot|just a moment", t):
+        return "accès refusé"
+    if any(k in t for k in ("schemaerror", "colonnes changées", "colonne", "non json", "format", "parsererror",
+                            "keyerror", "badzipfile", "xml")):
+        return "format changé"
+    if any(k in t for k in ("réseau", "connection", "connexion", "timeout", "timed out", "http 5", "resolution",
+                            "name or service", "ssl", "unreachable", "reset by peer", "oserror")):
+        return "erreur réseau"
+    return "autre erreur"
+
+
+def alerte_lisible(alerte: str) -> str:
+    """Alerte sans message d'erreur brut ni adresse : les alertes d'échec sont réduites à leur catégorie."""
+    a = str(alerte)
+    if controles.COLONNES in a or controles.PERTE in a:
+        return re.sub(r"https?://\S+", "", a).strip()
+    src = a.split(" : ")[0]
+    return f"{_nom(src)} : la collecte a échoué cette semaine ({classer_erreur(a)})."
+
+
+def est_evenement(id_: str) -> bool:
+    """Un fait « événement » (dispositif nouveau / hausse / baisse / arrêté, secteurs) garde sa première semaine ;
+    les faits « état » (contexte, budget, de minimis, sources) gardent la plus récente."""
+    return str(id_).startswith(("dispositif-", "secteurs:"))
+
+
 def _hash(*parts) -> str:
     return hashlib.sha1("\x1f".join(str(p) for p in parts).encode("utf-8")).hexdigest()[:8]
 
@@ -184,28 +222,28 @@ def _dispositifs(a: pd.DataFrame, man: dict, Y: int) -> list[dict]:
         lib = _court(disp)
         cle = _hash(src, disp)
         part = renseigne.get(str(src), 1.0)
-        note = " Le libellé du dispositif a pu changer d'une année à l'autre dans la source." if (
-            premiere in (Y, Y - 1) or n0 >= SEUIL_ARRET_AIDES) else ""
+        savoir = []                  # réserves : dans le panneau de détail (« À savoir »), pas dans la carte
+        if premiere in (Y, Y - 1) or n0 >= SEUIL_ARRET_AIDES:
+            savoir.append("Le libellé du dispositif a pu changer d'une année à l'autre dans la source.")
         if part < PART_RENSEIGNEE_MIN:
-            note += (f" Le dispositif n'est renseigné que pour {_pct(part, False)} des aides de cette source "
-                    f"(les lignes masquées n'en portent pas) : ce décompte est partiel.")
+            savoir.append(f"Le dispositif n'est renseigné que pour {_pct(part, False)} des aides de cette source "
+                          f"(les lignes masquées n'en portent pas) : ce décompte est partiel.")
         base_c = [("Source", nom)]
 
         def fait(kind, titre, resume, chiffres, base):
             cand.append((kind, base, _item(man, f"dispositif-{kind}:{src}:{cle}" + (f":{Y}" if kind in ("hausse", "baisse", "arrete") else ""),
-                             "Dispositifs", titre, resume + note, base_c + chiffres, base, serie=serie,
-                             secteurs=sect, regions=reg, source_url=url)))
+                             "Dispositifs", titre, resume, base_c + chiffres, base, serie=serie,
+                             secteurs=sect, regions=reg, source_url=url, a_savoir=savoir)))
 
         arrete = n0 >= SEUIL_ARRET_AIDES and n1 == 0 and nY == 0
         if premiere in (Y, Y - 1) and total >= SEUIL_NOUVEAU_AIDES and any(y < premiere for y in annees_source.get(src, ())):
             fait("nouveau", f"{nom} : « {lib} », un dispositif apparu en {premiere}",
-                 f"Premières aides de ce dispositif en {premiere} dans les données de {nom} : {_fr(total)} aides, "
-                 f"{_eur(sum(m.values()))} au total.",
+                 f"{_fr(total)} aides pour {_eur(sum(m.values()))} depuis {premiere}.",
                  [("Première année", str(premiere)), ("Aides", _fr(total)), ("Montant", _eur(sum(m.values())))],
                  sum(m.values()))
         if arrete:
             fait("arrete", f"{nom} : « {lib} », aucune aide en {Y - 1} ni en {Y}",
-                 f"{_fr(n0)} aides en {Y - 2}, aucune en {Y - 1} ni en {Y} dans les données de {nom}.",
+                 f"{_fr(n0)} aides en {Y - 2}, aucune depuis.",
                  [(f"Aides {Y - 2}", _fr(n0)), (f"Aides {Y - 1}", "0"), ("Montant " + str(Y - 2), _eur(m.get(Y - 2, 0)))],
                  m.get(Y - 2, 0))
         elif n0 > 0 and max(n1, n0) >= SEUIL_VARIATION_AIDES:
@@ -214,8 +252,8 @@ def _dispositifs(a: pd.DataFrame, man: dict, Y: int) -> list[dict]:
                 hausse = var > 0
                 fait("hausse" if hausse else "baisse",
                      f"{nom} : « {lib} », {'hausse' if hausse else 'baisse'} de {_pct(abs(var), False)} du nombre d'aides en {Y - 1}",
-                     f"{_fr(n1)} aides en {Y - 1} contre {_fr(n0)} en {Y - 2} dans les données de {nom}, "
-                     f"soit {_pct(var)} en nombre ; montant {_eur(m.get(Y - 1, 0))} contre {_eur(m.get(Y - 2, 0))}.",
+                     f"{_fr(n1)} aides en {Y - 1} contre {_fr(n0)} en {Y - 2} ({_pct(var)}), "
+                     f"pour {_eur(m.get(Y - 1, 0))} contre {_eur(m.get(Y - 2, 0))}.",
                      [(f"Aides {Y - 1}", _fr(n1)), (f"Aides {Y - 2}", _fr(n0)), ("Variation", _pct(var)),
                       (f"Montant {Y - 1}", _eur(m.get(Y - 1, 0))), (f"Montant {Y - 2}", _eur(m.get(Y - 2, 0)))],
                      m.get(Y - 1, 0))
@@ -299,16 +337,15 @@ def _sources(man: dict, jr: dict, precedent: dict | None) -> list[dict]:
             continue
         couvertes.add(src)
         prec = ((precedent or {}).get("sources") or {}).get(src, {}).get("statut")
+        cat = classer_erreur(s.get("erreur"))
         if st == "reprise":
             titre = f"{_nom(src)} : reprise de la version {s.get('reprise_de') or 'précédente'}"
-            res = "La collecte de la semaine a échoué ou a été arrêtée : la dernière version valide est republiée."
+            res = f"{_nom(src)} : la collecte a échoué cette semaine ({cat}) ; dernière version valide reprise."
         else:
             titre = f"{_nom(src)} : source en échec, aucune version à reprendre"
-            res = "La collecte de la semaine a échoué et aucune version antérieure n'était disponible."
+            res = f"{_nom(src)} : la collecte a échoué cette semaine ({cat}) ; aucune version antérieure disponible."
         if prec == "ok":
             res += " La semaine précédente, la source était à jour."
-        if s.get("erreur"):
-            res += " Erreur relevée : " + _court(str(s["erreur"]))[:200] + "."
         out.append(_item(man, f"sources:{st}:{src}:{v}", "Sources", titre, res,
                          [("Statut", "reprise" if st == "reprise" else "en échec"), ("Lignes", _fr(int(s.get("lignes") or 0)))], BASE_ALERTE))
     for al in man.get("alertes", []):
@@ -323,7 +360,7 @@ def _sources(man: dict, jr: dict, precedent: dict | None) -> list[dict]:
             titre = f"Perte de lignes : {_nom(src)}"
         else:
             titre = f"Alerte de collecte : {_nom(src)}"
-        out.append(_item(man, f"sources:alerte:{_hash(al)}:{v}", "Sources", titre, _court(al)[:300],
+        out.append(_item(man, f"sources:alerte:{_hash(al)}:{v}", "Sources", titre, alerte_lisible(al)[:300],
                          [("Source", _nom(src))], BASE_ALERTE))
     return out
 
@@ -415,10 +452,12 @@ def _de_minimis(a: pd.DataFrame, man: dict, d: date) -> list[dict]:
 
 # --- point d'entrée ------------------------------------------------------------------------------------------
 def actualites(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame, manifeste: dict,
-               journal: dict, precedent: dict | None = None) -> list[dict]:
+               journal: dict, precedent: dict | None = None, connues=None) -> list[dict]:
     """Actualités de la version décrite par `manifeste` (voir la docstring du module).
 
-    `aides` : table publiée (masquée) ; `precedent` : manifeste de la version précédente, ou None.
+    `aides` : table publiée (masquée) ; `precedent` : manifeste de la version précédente, ou None ;
+    `connues` : identifiants déjà parus dans une semaine précédente : les faits « événement » (voir
+    `est_evenement`) qui y figurent ne sont pas répétés.
     """
     a = aides.copy()
     for c in _COLONNES_UTILES:
@@ -438,5 +477,7 @@ def actualites(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame
     res += _contexte(contexte, manifeste)
     res += _budget(budget, manifeste)
     res += _de_minimis(a, manifeste, d)
+    if connues:
+        res = [x for x in res if not (est_evenement(x["id"]) and x["id"] in connues)]
     res.sort(key=lambda x: (-x["importance"], x["id"]))
     return res

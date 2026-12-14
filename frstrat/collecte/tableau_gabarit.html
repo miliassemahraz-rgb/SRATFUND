@@ -172,6 +172,8 @@ a:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
 #detail .cle dd{margin:0;font:600 17px/1.25 var(--corps);overflow-wrap:anywhere}
 #detail .cols{height:170px}
 #detail .cols.dense .val{display:none}
+#detail .savoir{margin:0;padding-left:1.1em;color:var(--texte2)}
+#detail .savoir li{margin:0 0 6px}
 #detail .legende-g{color:var(--texte2);font-size:14px;margin:8px 0 0}
 #detail .hbar{grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em}
 #detail .piste{background:var(--fond)}
@@ -840,6 +842,10 @@ function rendreDetail() {
   const dt = x.detail || {};
   if ((dt.secteurs || []).length) { d.appendChild(h('h4', null, 'Secteurs d\'activité (SIREN vérifié, effectifs d\'au moins 3)')); d.appendChild(barresDetail(dt.secteurs, l => NAF[l.section] || l.section)); }
   if ((dt.regions || []).length) { d.appendChild(h('h4', null, 'Régions (effectifs d\'au moins 3)')); d.appendChild(barresDetail(dt.regions, l => REGIONS[l.region_code] || 'Région ' + l.region_code)); }
+  if ((dt.a_savoir || []).length) {
+    d.appendChild(h('h4', null, 'À savoir'));
+    const ul = h('ul', {class: 'savoir'}); dt.a_savoir.forEach(t => ul.appendChild(h('li', null, t))); d.appendChild(ul);
+  }
   if (lienSur(dt.source_url)) {
     const p = h('p', {class: 'bas-det'}); p.style.marginTop = '24px';
     const a = h('a', {href: dt.source_url, target: '_blank', rel: 'noopener noreferrer'}, 'Consulter la source officielle');

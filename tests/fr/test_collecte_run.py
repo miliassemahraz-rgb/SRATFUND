@@ -323,3 +323,32 @@ def test_alert_error_in_journal_json(tmp_path):
         raise OSError("gh absent")
     go(tmp_path, W50, f, alert=boom)
     assert "gh absent" in json.loads((tmp_path / "journal/2026-S50.json").read_text(encoding="utf-8"))["alerte_erreur"]
+
+
+def test_reprise_dans_la_meme_semaine(tmp_path):
+    """Relance de la même semaine : la source qui échoue reprend la version DE LA SEMAINE, pas la précédente."""
+    f = Fake()
+    go(tmp_path, W50, f)                                   # semaine précédente : 3 lignes ademe
+    f.ademe_rows = f.ademe_rows + [("4", "383474814", 2026, 10), ("5", "383474814", 2026, 20)]
+    m1, _ = go(tmp_path, W51, f)                           # 5 lignes ademe, publiées en S51
+    assert m1["sources"]["ademe"]["lignes"] == 5
+    f.fail.add("ademe")
+    m2, alerts = go(tmp_path, W51, f)                      # même semaine, ademe échoue
+    s = m2["sources"]["ademe"]
+    assert s["statut"] == "reprise" and s["lignes"] == 5 and s["reprise_de"] == "2026-S51"
+    assert alerts
+    pub = lecture.load("aides", base=tmp_path / "data/collecte")
+    assert (pub["source"] == "ademe").sum() == 5 and {"ademe:4", "ademe:5"} <= set(pub["aide_id"])
+    # une troisième exécution de la semaine reste fidèle à l'origine de la reprise
+    m3, _ = go(tmp_path, W51, f)
+    assert m3["sources"]["ademe"]["lignes"] == 5 and m3["sources"]["ademe"]["reprise_de"] == "2026-S51"
+
+
+def test_reprise_meme_semaine_echec_sans_donnee_retombe_sur_la_precedente(tmp_path):
+    f = Fake()
+    go(tmp_path, W50, f)
+    f.fail.add("ademe")
+    go(tmp_path, W51, f)                                   # S51 : ademe repris de S50
+    m, _ = go(tmp_path, W51, f)                            # relance : toujours repris de S50
+    assert m["sources"]["ademe"]["statut"] == "reprise" and m["sources"]["ademe"]["reprise_de"] == "2026-S50"
+    assert m["sources"]["ademe"]["lignes"] == 3

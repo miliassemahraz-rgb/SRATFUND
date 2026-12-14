@@ -10,6 +10,7 @@ BRANCHE_DONNEES=donnees-fr
 COLLECTE=data/fr/collecte
 CACHE=data/fr/cache/sirene
 JOURNAL=results/fr/collecte/journal
+TABLEAU=results/fr/collecte/tableau.html
 WORK=$(git rev-parse --abbrev-ref HEAD)
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -56,6 +57,10 @@ rc=$?
 [ "$rc" -ne 0 ] && { alert "collecte (code $rc)"; exit "$rc"; }
 V=$(cat "$COLLECTE/LATEST")
 
+# 3 bis. Tableau de bord : un échec n'empêche pas la publication des données (alerte seulement)
+TABLEAU_OK=1
+"$PY" -m frstrat.collecte.tableau --out "$TABLEAU" || { alert "génération du tableau de bord"; TABLEAU_OK=0; }
+
 # 4. Branche des données : un commit orphelin unique, sans toucher à la branche de travail
 STAGE="$TMP/stage"
 mkdir -p "$STAGE/collecte"
@@ -77,11 +82,13 @@ push push -q "--force-with-lease=refs/heads/$BRANCHE_DONNEES:$OLD" origin "$COMM
   || { alert "push de la branche $BRANCHE_DONNEES"; exit 3; }
 echo "branche $BRANCHE_DONNEES : $COMMIT"
 
-# 5. Journal sur la branche de travail
-[ -e "$JOURNAL" ] && git add -A "$JOURNAL"
-if git diff --cached --quiet -- "$JOURNAL"; then
+# 5. Journal (et tableau de bord, s'il a été régénéré) sur la branche de travail
+PUB=("$JOURNAL")
+[ "$TABLEAU_OK" -eq 1 ] && [ -e "$TABLEAU" ] && PUB+=("$TABLEAU")
+for f in "${PUB[@]}"; do [ -e "$f" ] && git add -A "$f"; done
+if git diff --cached --quiet -- "${PUB[@]}"; then
   echo "aucun changement de journal à publier"
-elif git commit -q -m "Journal de collecte $V" -- "$JOURNAL"; then
+elif git commit -q -m "Journal de collecte $V" -- "${PUB[@]}"; then
   push push -q origin "HEAD:$WORK" || { alert "push du journal sur $WORK"; exit 4; }
 else
   alert "commit du journal"; exit 4

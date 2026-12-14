@@ -70,7 +70,9 @@ def test_dispositif_part_renseignee_et_effectifs():
     res = rub(run(df(BASE, masque, lignes("ademe", "Neuf", 2025, 25, region="11") +
                      lignes("ademe", "Neuf", 2025, 2, region="76"))), "Dispositifs")
     x = [y for y in res if "Neuf" in y["titre"]][0]
-    assert "partiel" in x["resume"]                                    # part renseignée < 50 %
+    assert "partiel" not in x["resume"]                                # la réserve va dans le panneau de détail
+    assert any("partiel" in t for t in x["detail"]["a_savoir"])        # part renseignée < 50 %
+    assert any("libellé" in t for t in x["detail"]["a_savoir"])
     assert x["detail"]["regions"] == [{"region_code": "11", "nombre": 25}]    # 76 : 2 aides, supprimé (< 3)
     assert all(r["nombre"] >= 3 for r in x["detail"]["secteurs"] + x["detail"]["regions"])
 
@@ -170,3 +172,45 @@ def test_aucun_siren_ni_nom():
     txt = json.dumps(run(a), ensure_ascii=False)
     assert "383474814" not in txt and "ACME" not in txt and "aide_id" not in txt
     assert not re.search(r"\b\d{9}\b", txt)
+
+
+def test_resume_dispositif_court_sans_reserve():
+    res = rub(run(df(BASE, lignes("ademe", "Neuf", 2025, 25))), "Dispositifs")
+    x = res[0]
+    assert x["resume"].count(".") == 1 and "libellé" not in x["resume"]
+    assert x["detail"]["a_savoir"] and "libellé" in x["detail"]["a_savoir"][0]
+
+
+def test_erreurs_classees_sans_message_brut_ni_url():
+    url = "https://static.data.gouv.fr/resources/x/fonds-vert-2025-export.csv?format=JSON"
+    cas = {f"SourceError: {url} -> échec réseau : ('Connection aborted.', ConnectionResetError(104))": "erreur réseau",
+           f"SourceError: {url} -> HTTP 503": "erreur réseau",
+           f"SourceError: {url} -> HTTP 403": "accès refusé",
+           f"SourceError: {url} -> HTTP 429": "accès refusé",
+           "SchemaError: colonne montant absente": "format changé",
+           "colonnes changées : source arrêtée, aucune ligne lue": "format changé",
+           "RuntimeError: boum": "autre erreur"}
+    for err, cat in cas.items():
+        assert A.classer_erreur(err) == cat, err
+    man = {**MAN, "sources": {"fonds_vert": {"statut": "reprise", "lignes": 3, "reprise_de": "2026-S50",
+                                             "erreur": list(cas)[0]},
+                              "ademe": {"statut": "echec", "lignes": 0, "erreur": list(cas)[2]}},
+           "alertes": [f"fonds_vert : échec ({list(cas)[0]}).", f"ademe : échec ({list(cas)[2]})."]}
+    res = rub(run(df(BASE), man=man), "Sources")
+    textes = " ".join(x["titre"] + " " + x["resume"] for x in res)
+    assert "http" not in textes.lower() and "Connection" not in textes and "SourceError" not in textes
+    rep = [x for x in res if x["id"].startswith("sources:reprise:fonds_vert")][0]
+    assert rep["resume"].startswith("Fonds Vert : la collecte a échoué cette semaine (erreur réseau) ; "
+                                    "dernière version valide reprise")
+    ech = [x for x in res if x["id"].startswith("sources:echec:ademe")][0]
+    assert "accès refusé" in ech["resume"] and "aucune version antérieure disponible" in ech["resume"]
+
+
+def test_evenements_deja_parus_ne_reviennent_pas():
+    aides = df(BASE, lignes("ademe", "Neuf", 2025, 25), lignes("ademe", "H", 2024, 40), lignes("ademe", "H", 2025, 60))
+    tous = run(aides)
+    ev = {x["id"] for x in tous if A.est_evenement(x["id"])}
+    assert len(ev) >= 2
+    avec = A.actualites(aides, pd.DataFrame(), pd.DataFrame(), MAN, {}, connues=ev)
+    assert not {x["id"] for x in avec} & ev
+    assert not A.est_evenement("contexte:eurostat.x:2024") and not A.est_evenement("sources:ok:x:2026-S51")

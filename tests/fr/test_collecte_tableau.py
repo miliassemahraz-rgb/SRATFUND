@@ -126,3 +126,21 @@ def test_actualites_echappees(base, tmp_path, monkeypatch):
     monkeypatch.setattr(tableau, "donnees", lambda *a, **k: d)
     html = tableau.ecrire(tmp_path / "o.html", base=base).read_text(encoding="utf-8")
     assert html.count("</script>") == 1 and "<\\/script>" in html
+
+
+def test_historique_evenement_garde_premiere_semaine_etat_garde_la_plus_recente(base, tmp_path):
+    jdir = tmp_path / "journal"
+    f = jdir / "2026-S51.json"
+    jr = json.loads(f.read_text(encoding="utf-8"))
+    ev = {"id": "dispositif-nouveau:ademe:abcd1234", "version": "2026-S51", "date": "2026-12-14", "rubrique": "Dispositifs",
+          "titre": "récent", "resume": "x", "chiffres": [], "detail": {}, "importance": 5.0}
+    etat = {**ev, "id": "budget:2025", "rubrique": "Budget"}
+    jr["actualites"] = [ev, etat]
+    f.write_text(json.dumps(jr), encoding="utf-8")
+    for v, t in (("2026-S45", "premier"), ("2026-S48", "deuxième")):
+        (jdir / f"{v}.json").write_text(json.dumps({"actualites": [
+            {**ev, "version": v, "titre": t}, {**etat, "version": v, "titre": t}]}), encoding="utf-8")
+    d = tableau.donnees(base=base, journal_dir=jdir)
+    par_id = {x["id"]: x for x in d["actualites"]}
+    assert par_id["dispositif-nouveau:ademe:abcd1234"]["version"] == "2026-S45"     # événement : première semaine
+    assert par_id["budget:2025"]["version"] == "2026-S51"                           # état : la plus récente
