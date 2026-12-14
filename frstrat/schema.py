@@ -18,7 +18,7 @@ AIDES_COLUMNS: dict[str, str] = {
     "annee": "Int64", "date_octroi": "datetime64[ns]", "montant_eur": "float64",
     "montant_type": "string", "siren": "string", "naf": "string", "region_code": "string",
     "categorie": "string", "beneficiaire_type": "string", "instrument": "string",
-    "objectif": "string", "source_url": "string", "source_sha256": "string",
+    "objectif": "string", "siren_statut": "string", "source_url": "string", "source_sha256": "string",
 }
 ENTREPRISES_COLUMNS: dict[str, str] = {
     "siren": "string", "naf": "string", "section_naf": "string", "tranche_effectif": "string",
@@ -46,6 +46,7 @@ ALLOWED: dict[str, dict[str, tuple[str, ...]]] = {
     "aides": {
         "montant_type": ("subvention", "avance", "pret", "credit_impot", "esb", "garantie", "autre"),
         "categorie": ("PME", "ETI", "GE"),
+        "siren_statut": ("verifie", "masque_personne_physique", "masque_non_verifie"),
         "beneficiaire_type": ("entreprise", "collectivite", "association", "public",
                               "personne_physique", "autre"),
     },

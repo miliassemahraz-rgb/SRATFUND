@@ -38,7 +38,7 @@ def parse_result(js: dict) -> dict:
         "region_code": _s((js.get("siege") or {}).get("region")),
         "date_creation": _s(js.get("date_creation")),
         "nature_juridique": nj,
-        "personne_physique": None if nj is None else nj.startswith("1"),
+        "personne_physique": None if nj is None else nj.startswith("1"),   # None = inconnu (masqué en aval)
     }
 
 

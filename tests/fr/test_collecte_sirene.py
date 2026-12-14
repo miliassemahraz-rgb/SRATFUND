@@ -108,3 +108,58 @@ def test_existing_values_not_overwritten():
     out, _ = masque.apply(aides, ent)
     assert out.loc[0, "naf"] == "01.11Z" and out.loc[0, "beneficiaire_type"] == "association"
     assert out.loc[0, "categorie"] == "GE"
+
+
+def _aides(rows):
+    d = pd.DataFrame(rows)
+    base = {"source": "a", "annee": 2024, "montant_eur": 1.0, "source_url": "u", "source_sha256": "s"}
+    for k, v in base.items():
+        d[k] = v
+    d["aide_id"] = [f"a:{i}" for i in range(len(d))]
+    return d
+
+
+def _ent(*items):
+    e = pd.DataFrame([sirene.parse_result(x) for x in items])
+    e["date_creation"] = pd.to_datetime(e["date_creation"])
+    return e
+
+
+def test_failsafe_masking_statuses():
+    ent = _ent(AIRBUS,
+               {**AIRBUS, "siren": "100000001", "nature_juridique": None},       # nature inconnue
+               {**AIRBUS, "siren": "100000002", "nature_juridique": "5499"},     # Sirene : société...
+               {**AIRBUS, "siren": "100000003", "nature_juridique": "1000"})     # Sirene : personne physique
+    ent.loc[ent["siren"] == "100000001", "personne_physique"] = pd.NA
+    aides = _aides({
+        "siren": ["383474814", "555555555", "100000001", "100000002", "100000003", "100000009"],
+        "beneficiaire_type": [pd.NA, pd.NA, pd.NA, "personne_physique", pd.NA, pd.NA],
+        "objectif": ["o"] * 6, "dispositif_source": ["d"] * 6})
+    out, pub = masque.apply(aides, ent)
+    assert out["siren_statut"].tolist() == ["verifie", "masque_non_verifie", "masque_non_verifie",
+                                            "masque_personne_physique", "masque_personne_physique",
+                                            "masque_non_verifie"]
+    assert out["siren"].tolist() == ["383474814"] + ["masque"] * 5
+    assert out.loc[1:, ["objectif", "dispositif_source"]].isna().all().all()
+    assert out.loc[0, "objectif"] == "o" and out.loc[0, "beneficiaire_type"] == "entreprise"
+    assert pd.isna(out.loc[2, "beneficiaire_type"])            # nature inconnue : type reste NA
+    # publiées : seulement les entités vérifiées non masquées (100000002 est marquée pp par la source)
+    assert set(pub["siren"]) == {"383474814"}
+    validate(out, AIDES_COLUMNS, "aides")
+
+
+def test_fill_robust_to_dtypes():
+    ent = _ent(AIRBUS)
+    aides = _aides({"siren": ["383474814"], "naf": [1.0], "region_code": [pd.NA]})
+    aides["siren"] = aides["siren"].astype(object)
+    aides["region_code"] = aides["region_code"].astype(object)
+    out, _ = masque.apply(aides, ent)
+    assert out.loc[0, "region_code"] == "76" and out["region_code"].dtype == "string"
+
+
+def test_update_prefers_never_seen_over_stale(tmp_path):
+    write_cache(tmp_path, "111111111", 200)
+    calls = []
+    sirene.update(Run("t"), {"111111111", "222222222"}, tmp_path, max_new=1, today=TODAY,
+                  fetch=fake_fetch({}, calls))
+    assert calls == ["222222222"]
