@@ -267,9 +267,9 @@
  },
  "court_n_remarque_couverture": {
   "id": "court_n_remarque_couverture",
-  "libelle": "Priorités financées classées portant la remarque « appels de l'an prochain en majorité non publiés » (couverture sous le seuil) (2027-2028)",
-  "valeur": 72,
-  "texte": "72",
+  "libelle": "Priorités financées classées portant la remarque « programmes financeurs : appels de l'an prochain en majorité non publiés » (couverture sous le seuil) (2027-2028)",
+  "valeur": 59,
+  "texte": "59",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
  "court_n_nouvelles": {
@@ -673,9 +673,9 @@
  },
  "moyen_n_remarque_couverture": {
   "id": "moyen_n_remarque_couverture",
-  "libelle": "Priorités financées classées portant la remarque « appels de l'an prochain en majorité non publiés » (couverture sous le seuil) (2028-2034)",
-  "valeur": 72,
-  "texte": "72",
+  "libelle": "Priorités financées classées portant la remarque « programmes financeurs : appels de l'an prochain en majorité non publiés » (couverture sous le seuil) (2028-2034)",
+  "valeur": 59,
+  "texte": "59",
   "source": "results/forecast/2026-12/forecast.parquet"
  },
  "moyen_n_nouvelles": {
