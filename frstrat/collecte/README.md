@@ -47,6 +47,13 @@ Placer le fichier dans `data/fr/depot/tam/` (`*.csv` ou `*.xlsx`) puis passer `s
 Les entrepreneurs individuels et autres personnes physiques sont masqués avant toute publication (aucun nom de
 personne physique dans les tables publiées, le journal ou la branche `donnees-fr`).
 
+## Tableau de bord
+
+`python -m frstrat.collecte.tableau [--out CHEMIN] [--version V]` écrit `results/fr/collecte/tableau.html`, une page
+autonome (gabarit `tableau_gabarit.html`, seules ressources externes : Google Fonts). Elle ne contient que des
+agrégats : aucun SIREN, aucun nom de bénéficiaire, aucune ligne individuelle (ni la liste `plus_grosses` du journal).
+`tableau.donnees()` renvoie ces agrégats en JSON ; tests : `tests/fr/test_collecte_tableau.py`.
+
 ## Skills de projet
 
 Trois skills Claude Code (`.claude/skills/`) encadrent tout travail sur cet outil, y compris la tâche

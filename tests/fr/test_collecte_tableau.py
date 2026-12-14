@@ -1,0 +1,89 @@
+"""Tableau de bord de la collecte : agrégats seulement (aucun SIREN, aucun nom), sans réseau."""
+import json
+import re
+
+import pandas as pd
+import pytest
+
+import eustrat.runlog as runlog
+from frstrat.collecte import lecture, tableau
+from tests.fr.test_collecte_run import W51, Fake, go
+
+
+@pytest.fixture(autouse=True)
+def _runs(tmp_path, monkeypatch):
+    monkeypatch.setattr(runlog, "RUNS", tmp_path / "runs")
+    monkeypatch.setattr(runlog, "ensure_dirs", lambda: (tmp_path / "runs").mkdir(exist_ok=True))
+
+
+@pytest.fixture
+def base(tmp_path):
+    go(tmp_path, W51, Fake())
+    return tmp_path / "data" / "collecte"
+
+
+def test_donnees_cles_et_json(base, tmp_path):
+    d = tableau.donnees(base=base, journal_dir=tmp_path / "journal")
+    for k in ("manifeste", "aides", "siren", "entreprises", "contexte", "budget", "journal", "prochaine", "genere"):
+        assert k in d
+    json.dumps(d, allow_nan=False)                         # sérialisable, sans NaN
+    m = d["manifeste"]
+    assert m["version"] == "2026-S51" and m["date"] == "2026-12-14" and m["statut"] in ("complete", "partielle")
+    assert {s["nom"] for s in m["sources"]} >= {"ademe", "minimis", "sirene"}
+    assert d["prochaine"] == "2026-12-21"                  # lundi suivant
+    assert d["journal"]["nouvelles"] == 4 and d["journal"]["premiere_collecte"] is True
+
+
+def test_totaux_coherents(base, tmp_path):
+    d = tableau.donnees(base=base, journal_dir=tmp_path / "journal")
+    a = lecture.load("aides", base=base)
+    a = a[a["annee"] >= 2021]
+    n = sum(p["n"] for s in d["aides"]["sources"] for p in s["annees"])
+    assert n == len(a) == d["aides"]["total_n"]
+    assert sum(p["montant_eur"] for s in d["aides"]["sources"] for p in s["annees"]) == pytest.approx(
+        float(a["montant_eur"].sum()))
+    assert d["aides"]["annee_en_cours"] == 2026 and 2026 in d["aides"]["annees"]
+    sir = {x["statut"]: x for x in d["siren"]}
+    assert sum(x["n"] for x in sir.values()) == len(lecture.load("aides", base=base))
+    assert sum(x["part"] for x in sir.values()) == pytest.approx(1.0)
+    e = lecture.load("entreprises", base=base)
+    assert sum(x["n"] for x in d["entreprises"]["par_section"]) == len(e)
+    assert sum(x["n"] for x in d["entreprises"]["par_categorie"]) == len(e)
+    assert d["contexte"][0]["serie"][0]["valeur"] == 1.0
+    assert d["budget"] == [{"annee": 2025, "cp_eur": 1.0}]
+
+
+def test_html_sans_siren_ni_nom(base, tmp_path):
+    out = tableau.ecrire(tmp_path / "t.html", base=base, journal_dir=tmp_path / "journal")
+    html = out.read_text(encoding="utf-8")
+    assert "/*DONNEES*/null" not in html and html.count("const DONNEES") == 1
+    a = lecture.load("aides", base=base)
+    for s in set(a["siren"].dropna()):
+        if s != "masque":
+            assert s not in html
+    trouves = set(re.findall(r"\b\d{9}\b", html))
+    assert not trouves & {"383474814", "552123457"}
+    for mot in ("plus_grosses", "nomBeneficiaire", "Dispositif confidentiel"):
+        assert mot not in html
+
+
+def test_script_echappe(base, tmp_path, monkeypatch):
+    gab = tmp_path / "g.html"
+    gab.write_text("<script>const DONNEES = /*DONNEES*/null;</script>", encoding="utf-8")
+    monkeypatch.setattr(tableau, "GABARIT", gab)
+    d = tableau.donnees(base=base, journal_dir=tmp_path / "journal")
+    d["manifeste"]["alertes"] = ["x </script><b>"]
+    monkeypatch.setattr(tableau, "donnees", lambda *a, **k: d)
+    html = tableau.ecrire(tmp_path / "o.html", base=base).read_text(encoding="utf-8")
+    assert html.count("</script>") == 1 and "<\\/script>" in html
+
+
+def test_partielle_reprise(tmp_path):
+    f = Fake()
+    go(tmp_path, pd.Timestamp("2026-12-07").date(), f)
+    f.fail.add("ademe")
+    go(tmp_path, W51, f)
+    d = tableau.donnees(base=tmp_path / "data" / "collecte", journal_dir=tmp_path / "journal")
+    s = {x["nom"]: x for x in d["manifeste"]["sources"]}
+    assert d["manifeste"]["statut"] == "partielle" and s["ademe"]["statut"] == "reprise"
+    assert s["ademe"]["reprise_de"] == "2026-S50"

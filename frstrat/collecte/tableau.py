@@ -1,0 +1,118 @@
+"""Tableau de bord HTML de la collecte : agrégats uniquement (aucun SIREN, aucun nom, aucune ligne individuelle)."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+import pandas as pd
+
+from frstrat.collecte import lecture
+from frstrat.config import RESULTS
+
+GABARIT = Path(__file__).with_name("tableau_gabarit.html")
+MARQUEUR = "/*DONNEES*/null"
+ANNEE_MIN = 2021
+SOURCES_AIDES = ("ademe", "fonds_vert", "minimis", "cordis_fr")
+STATUTS_SIREN = ("verifie", "masque_personne_physique", "masque_non_verifie")
+
+
+def _lundi_suivant(d: date) -> date:
+    return d + timedelta(days=7 - d.weekday())
+
+
+def _comptes(s: pd.Series, vide: str) -> list[dict]:
+    c = s.astype("object").where(s.notna(), vide).value_counts()
+    return [{"cle": str(k), "n": int(v)} for k, v in c.items()]
+
+
+def donnees(version: str | None = None, base: Path | None = None, journal_dir: Path | None = None) -> dict:
+    """Agrégats JSON-sérialisables de la version (dernière par défaut)."""
+    man = lecture.manifest(version, base)
+    v = man["version"]
+    jd = Path(journal_dir) if journal_dir is not None else RESULTS / "collecte" / "journal"
+    jr = man.get("journal")
+    if not jr and (jd / f"{v}.json").is_file():
+        jr = json.loads((jd / f"{v}.json").read_text(encoding="utf-8"))
+    jr = jr or {}
+    d_man = date.fromisoformat(man["date"])
+    annee_cours = d_man.year
+
+    aides = lecture.load("aides", v, base)
+    a = aides[aides["annee"].notna() & (aides["annee"] >= ANNEE_MIN)].copy()
+    a["annee"] = a["annee"].astype(int)
+    a["montant_eur"] = a["montant_eur"].astype(float).fillna(0.0)
+    annees = sorted(int(x) for x in a["annee"].unique())
+    if annee_cours not in annees:
+        annees.append(annee_cours)
+    srcs = [s for s in SOURCES_AIDES if s in set(a["source"].astype(str))]
+    srcs += sorted(set(a["source"].astype(str)) - set(srcs))
+    g = a.groupby([a["source"].astype(str), "annee"])["montant_eur"].agg(["size", "sum"])
+    sources_aides = [{"nom": s, "annees": [
+        {"annee": y, "n": int(g.loc[(s, y), "size"]) if (s, y) in g.index else 0,
+         "montant_eur": float(g.loc[(s, y), "sum"]) if (s, y) in g.index else 0.0} for y in annees]} for s in srcs]
+
+    tot = len(aides)
+    st = aides["siren_statut"].astype("object").fillna("masque_non_verifie").value_counts()
+    siren = [{"statut": k, "n": int(st.get(k, 0)), "part": (int(st.get(k, 0)) / tot) if tot else 0.0}
+             for k in STATUTS_SIREN]
+
+    ent = lecture.load("entreprises", v, base)
+    ctx = lecture.load("contexte", v, base).sort_values(["indicateur_id", "annee"])
+    contexte = [{"id": str(i), "unite": str(x["unite"].dropna().iloc[0]) if x["unite"].notna().any() else "",
+                 "serie": [{"annee": int(r.annee), "valeur": float(r.valeur)} for r in x.itertuples()]}
+                for i, x in ctx.groupby("indicateur_id")]
+    bud = lecture.load("budget", v, base)
+    cp = bud.assign(annee=bud["annee"].astype(int), cp_eur=bud["cp_eur"].astype(float)).groupby("annee")["cp_eur"].sum()
+
+    return {
+        "version": v,
+        "genere": date.today().isoformat(),
+        "manifeste": {
+            "version": v, "date": man["date"], "statut": man["statut"], "alertes": [str(x) for x in man["alertes"]],
+            "lignes": {k: int(n) for k, n in man["lignes"].items()},
+            "sources": [{"nom": k, "statut": s.get("statut"), "lignes": int(s.get("lignes") or 0),
+                         "duree_s": float(s["duree_s"]) if s.get("duree_s") is not None else None,
+                         "reprise_de": s.get("reprise_de")} for k, s in man["sources"].items()]},
+        "aides": {"annees": annees, "annee_en_cours": annee_cours, "sources": sources_aides,
+                  "total_n": int(len(a)), "total_publie_n": tot,
+                  "total_montant_eur": float(aides["montant_eur"].astype(float).sum())},
+        "siren": siren,
+        "entreprises": {"total": int(len(ent)),
+                        "par_section": [{"code": x["cle"], "n": x["n"]} for x in _comptes(ent["section_naf"], "n/d")],
+                        "par_categorie": [{"categorie": x["cle"], "n": x["n"]}
+                                          for x in _comptes(ent["categorie"], "n/d")]},
+        "contexte": contexte,
+        "budget": [{"annee": int(y), "cp_eur": float(c)} for y, c in cp.items()],
+        "journal": {"nouvelles": int(jr.get("nouvelles", 0)), "montant_eur": float(jr.get("montant_eur", 0.0)),
+                    "premiere_collecte": bool(jr.get("premiere_collecte", False))},
+        "prochaine": _lundi_suivant(d_man).isoformat(),
+    }
+
+
+def ecrire(out: Path = Path("results/fr/collecte/tableau.html"), version: str | None = None,
+           base: Path | None = None, journal_dir: Path | None = None) -> Path:
+    gab = GABARIT.read_text(encoding="utf-8")
+    if gab.count(MARQUEUR) != 1:
+        raise ValueError(f"Le gabarit doit contenir exactement un marqueur {MARQUEUR}.")
+    d = donnees(version, base) if journal_dir is None else donnees(version, base, journal_dir)
+    js = json.dumps(d, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("</", "<\\/")
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(gab.replace(MARQUEUR, js), encoding="utf-8")
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m frstrat.collecte.tableau", description="Tableau de bord de la collecte.")
+    ap.add_argument("--out", default="results/fr/collecte/tableau.html")
+    ap.add_argument("--version")
+    a = ap.parse_args(argv)
+    print(ecrire(Path(a.out), a.version))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

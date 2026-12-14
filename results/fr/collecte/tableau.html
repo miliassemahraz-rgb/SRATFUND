@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Collecte fr-strat</title>
+<meta name="claude:search" content="Tableau de bord de l'outil de collecte hebdomadaire fr-strat : état des sources de données publiques, volumes d'aides par source et par année, confidentialité, profil des entreprises et contexte économique. Thème sombre pétrole façon station orbitale, avec un schéma orbital des sources.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{
+  color-scheme:dark;
+  --fond:#04252b;--panneau:#0a3640;--texte:#d7efec;--texte2:#8fb3b2;
+  --ok:#5fd3c4;--corail:#ff6b4a;--gris:#6c8f93;--trait:#1b525b;
+  --ok2:#2f7f86;--ok3:#a9c9c6;
+  --titre:'Unbounded',system-ui,sans-serif;--corps:'Inter Tight',system-ui,sans-serif;
+}
+html,body{margin:0;background:#04252b;color:#d7efec;color-scheme:dark}
+html{min-height:100%}
+body{min-height:100vh;font:400 16.5px/1.55 var(--corps);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--titre);font-weight:600;line-height:1.05;margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(32px,3.5vw,46px)}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:12px}
+h3{font-size:17px;line-height:1.2}
+p{margin:0}
+.sec{color:var(--texte2)}
+.bande{width:100%;padding:72px 0;border-top:1px solid var(--trait)}
+.bande:first-of-type{border-top:0;padding-top:48px}
+.cadre{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+.intro{max-width:62ch;margin-bottom:32px;color:var(--texte2)}
+.panneau{background:var(--panneau);border-radius:12px;padding:20px}
+button{font:600 16px/1 var(--corps);color:var(--texte);background:transparent;border:1px solid var(--gris);border-radius:8px;min-height:44px;min-width:44px;padding:0 18px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ok);color:#04252b;border-color:var(--ok)}
+button:focus-visible,.sat:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+.sat:focus{outline:none}
+
+/* bande 1 */
+.heros{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.constat{display:flex;flex-direction:column;gap:32px}
+.chiffres{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px;margin:0}
+.chiffres div{background:var(--panneau);border-radius:12px;padding:16px}
+.chiffres dt{color:var(--texte2);font-size:15px;margin-bottom:8px}
+.chiffres dd{margin:0;font:600 clamp(22px,2.4vw,30px)/1.1 var(--titre);overflow-wrap:anywhere}
+.chiffres dd.date{font-size:clamp(18px,1.8vw,22px);line-height:1.2}
+.etat{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.etat span{display:inline-flex;align-items:center;gap:8px}
+.puce{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.puce.corail{background:var(--corail)}
+.orbite-boite{width:100%}
+#orbite{width:100%;display:block}
+#orbite svg{display:block;width:100%;height:auto;overflow:visible}
+.sat{cursor:pointer}
+#orbite-detail{min-height:3.4em;margin-top:8px;color:var(--texte)}
+#orbite-detail b{font-weight:600}
+.legende{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:8px;color:var(--texte2);font-size:14px}
+.legende span{display:inline-flex;align-items:center;gap:8px}
+.lpuce{width:12px;height:12px;border-radius:50%;flex:none}
+
+/* bande 2 */
+.outils{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-bottom:24px}
+.bascule{display:flex;gap:8px}
+.hach{width:18px;height:14px;display:inline-block;vertical-align:middle;margin-right:6px}
+.incomplet,.hach{background:repeating-linear-gradient(45deg,var(--corail) 0 3px,transparent 3px 7px);border:1px solid var(--corail)}
+.multiples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.multiple h3{margin-bottom:4px}
+.multiple .tot{color:var(--texte2);font-size:14px;margin-bottom:16px}
+.cols{display:flex;gap:8px;align-items:flex-end;height:190px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.col .val{font-size:13px;color:var(--texte2);white-space:nowrap;line-height:1.2}
+.col .barre{width:100%;background:var(--ok);border-radius:4px 4px 0 0;min-height:2px}
+.col.vide .barre{background:var(--trait)}
+.col.cours .barre{background:repeating-linear-gradient(45deg,var(--corail) 0 3px,transparent 3px 7px);border:1px solid var(--corail);border-bottom:0}
+.col .an{font-size:13px;color:var(--texte2);line-height:1.2}
+.col.cours .an,.col.cours .val{color:var(--corail)}
+
+/* bande 3 */
+.pile{display:flex;gap:3px;height:44px;border-radius:8px;overflow:hidden}
+.pile div{height:100%;min-width:3px}
+.l-verifie{background:var(--ok)}.l-masque_non_verifie{background:var(--ok2)}.l-masque_personne_physique{background:var(--ok3)}
+.pile-leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:24px}
+.pile-leg>div{display:flex;gap:12px;align-items:flex-start}
+.pile-leg .carre{width:16px;height:16px;border-radius:4px;flex:none;margin-top:5px}
+.pile-leg b{display:block;white-space:nowrap;font:600 24px/1.1 var(--titre)}
+.pile-leg span{color:var(--texte2)}
+.phrase{margin-top:28px;max-width:62ch}
+
+/* bande 4 */
+.deux{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
+.hbar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.5em;gap:6px 12px;align-items:center;margin-top:16px}
+.hbar .lib{font-size:15px;line-height:1.25}
+.hbar .piste{height:14px;background:var(--fond);border-radius:7px;overflow:hidden}
+.hbar .piste i{display:block;height:100%;background:var(--ok);border-radius:7px}
+.hbar .nb{text-align:right;font-size:15px}
+
+/* bande 5 */
+.courbes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.courbe h3{font:600 16px/1.25 var(--corps);margin-bottom:8px;overflow-wrap:normal}
+.courbe svg{display:block;width:100%;height:auto;margin:8px 0}
+.courbe .dern{font:600 26px/1.1 var(--titre)}
+.courbe .ann{color:var(--texte2);font-size:14px}
+
+/* bande 6 */
+.chaine{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.chaine li{background:var(--panneau);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.chaine .n{font:600 22px/1 var(--titre);color:var(--ok)}
+.chaine b{font:600 17px/1.2 var(--corps)}
+.chaine span{color:var(--texte2);font-size:15px}
+.cadence{margin-top:24px;font-size:18px}
+
+/* pied */
+footer{border-top:1px solid var(--trait);padding:48px 0 64px;color:var(--texte2);font-size:15px}
+footer ul{margin:12px 0 24px;padding-left:20px}
+footer li{margin-bottom:4px}
+footer h2{font-size:22px;color:var(--texte)}
+
+@media (max-width:1000px){
+  .chaine{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .deux{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:700px){
+  .heros{grid-template-columns:minmax(0,1fr)}
+  .bande{padding:48px 0}
+  .hbar{grid-template-columns:minmax(0,1fr) 3.5em}
+  .hbar .lib{grid-column:1 / -1;margin-top:6px}
+  .hbar .piste{grid-column:1}
+  .chaine{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<noscript><p class="cadre" style="padding-top:24px">Ce tableau de bord nécessite JavaScript.</p></noscript>
+<main>
+<section class="bande" aria-labelledby="t-constat">
+  <div class="cadre heros">
+    <div class="constat">
+      <h1 id="t-constat"></h1>
+      <dl class="chiffres" id="chiffres"></dl>
+      <p class="etat" id="etat"></p>
+    </div>
+    <div class="orbite-boite">
+      <div id="orbite"></div>
+      <p id="orbite-detail" aria-live="polite"></p>
+      <p class="legende" id="orbite-legende"></p>
+    </div>
+  </div>
+</section>
+
+<section class="bande" aria-labelledby="t-aides">
+  <div class="cadre">
+    <h2 id="t-aides">Aides collectées par source et par année</h2>
+    <p class="intro">Nombre d'aides ou montant engagé, par année d'octroi depuis 2021. L'échelle de chaque graphique est propre à sa source.</p>
+    <div class="outils">
+      <div class="bascule" role="group" aria-label="Mesure affichée">
+        <button type="button" id="bascule-nombre" aria-pressed="true">Nombre</button>
+        <button type="button" id="bascule-montant" aria-pressed="false">Montant</button>
+      </div>
+      <p class="sec" id="aides-legende"></p>
+    </div>
+    <div class="multiples" id="multiples"></div>
+  </div>
+</section>
+
+<section class="bande" aria-labelledby="t-conf">
+  <div class="cadre">
+    <h2 id="t-conf">Confidentialité</h2>
+    <p class="intro" id="conf-intro"></p>
+    <div class="pile" id="pile" role="img" aria-label="Répartition des aides selon le statut du SIREN"></div>
+    <div class="pile-leg" id="pile-leg"></div>
+    <p class="phrase">Les SIREN non vérifiés sont masqués avant publication. Cette page ne contient que des agrégats : aucun identifiant, aucun nom de bénéficiaire, aucune ligne individuelle.</p>
+  </div>
+</section>
+
+<section class="bande" aria-labelledby="t-prof">
+  <div class="cadre">
+    <h2 id="t-prof">Profil des entreprises vérifiées</h2>
+    <p class="intro" id="prof-intro"></p>
+    <div class="deux">
+      <div class="panneau"><h3>Par section d'activité (NAF)</h3><div class="hbar" id="naf"></div></div>
+      <div class="panneau"><h3>Par catégorie d'entreprise</h3><div class="hbar" id="cat"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="bande" aria-labelledby="t-ctx">
+  <div class="cadre">
+    <h2 id="t-ctx">Contexte économique</h2>
+    <p class="intro">Indicateurs de cadrage collectés avec les aides : Eurostat et INSEE, une valeur par année.</p>
+    <div class="courbes" id="courbes"></div>
+  </div>
+</section>
+
+<section class="bande" aria-labelledby="t-chaine">
+  <div class="cadre">
+    <h2 id="t-chaine">Chaîne de collecte</h2>
+    <p class="intro">Huit étapes, toujours dans le même ordre. Une source en échec n'arrête pas les autres : elle reprend sa dernière version valide.</p>
+    <ol class="chaine" id="chaine"></ol>
+    <p class="cadence">Cadence : chaque lundi.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="cadre">
+    <h2>Sources et licences</h2>
+    <ul>
+      <li>ADEME et Fonds Vert : données publiées sur data.gouv.fr, Licence Ouverte 2.0.</li>
+      <li>Aides de minimis : data.gouv.fr, Licence Ouverte 2.0.</li>
+      <li>CORDIS : réutilisation autorisée par la Commission européenne.</li>
+      <li>Eurostat : réutilisation autorisée par la Commission européenne.</li>
+      <li>INSEE : climat des affaires, données publiques de l'INSEE.</li>
+      <li>Sirene : base des entreprises de l'INSEE, Licence Ouverte 2.0.</li>
+      <li>Budget PLF : projet de loi de finances, data.gouv.fr, Licence Ouverte 2.0.</li>
+    </ul>
+    <p id="pied"></p>
+  </div>
+</footer>
+
+<script>
+{
+const DONNEES = {"version":"2026-S51","genere":"2026-12-14","manifeste":{"version":"2026-S51","date":"2026-12-14","statut":"complete","alertes":[],"lignes":{"aides":97484,"entreprises":1867,"contexte":41,"budget":506},"sources":[{"nom":"ademe","statut":"ok","lignes":41345,"duree_s":3.8,"reprise_de":null},{"nom":"fonds_vert","statut":"ok","lignes":25240,"duree_s":57.5,"reprise_de":null},{"nom":"minimis","statut":"ok","lignes":28246,"duree_s":2.7,"reprise_de":null},{"nom":"cordis_fr","statut":"ok","lignes":3554,"duree_s":10.4,"reprise_de":null},{"nom":"eurostat","statut":"ok","lignes":32,"duree_s":3.2,"reprise_de":null},{"nom":"insee_climat","statut":"ok","lignes":9,"duree_s":0.7,"reprise_de":null},{"nom":"budget_plf","statut":"ok","lignes":506,"duree_s":2.2,"reprise_de":null},{"nom":"sirene","statut":"ok","lignes":2000,"duree_s":0.7,"reprise_de":null}]},"aides":{"annees":[2021,2022,2023,2024,2025,2026],"annee_en_cours":2026,"sources":[{"nom":"ademe","annees":[{"annee":2021,"n":7881,"montant_eur":1384115802.52},{"annee":2022,"n":8210,"montant_eur":1673770363.9},{"annee":2023,"n":6461,"montant_eur":2204779117.25},{"annee":2024,"n":8549,"montant_eur":2209097357.56},{"annee":2025,"n":6747,"montant_eur":2356641863.58},{"annee":2026,"n":3497,"montant_eur":2517991170.65}]},{"nom":"fonds_vert","annees":[{"annee":2021,"n":0,"montant_eur":0.0},{"annee":2022,"n":0,"montant_eur":0.0},{"annee":2023,"n":10619,"montant_eur":1909959736.15},{"annee":2024,"n":8549,"montant_eur":1517682416.05},{"annee":2025,"n":5393,"montant_eur":827979531.54},{"annee":2026,"n":0,"montant_eur":0.0}]},{"nom":"minimis","annees":[{"annee":2021,"n":0,"montant_eur":0.0},{"annee":2022,"n":0,"montant_eur":0.0},{"annee":2023,"n":0,"montant_eur":0.0},{"annee":2024,"n":0,"montant_eur":0.0},{"annee":2025,"n":0,"montant_eur":0.0},{"annee":2026,"n":28024,"montant_eur":288235066.2916}]},{"nom":"cordis_fr","annees":[{"annee":2021,"n":2,"montant_eur":9427445.5},{"annee":2022,"n":1135,"montant_eur":799833114.18},{"annee":2023,"n":852,"montant_eur":452703103.77},{"annee":2024,"n":660,"montant_eur":366540576.94},{"annee":2025,"n":358,"montant_eur":366225367.38},{"annee":2026,"n":547,"montant_eur":317996520.06}]}],"total_n":97484,"total_publie_n":97484,"total_montant_eur":19202978553.3216},"siren":[{"statut":"verifie","n":7253,"part":0.07440195314102827},{"statut":"masque_personne_physique","n":157,"part":0.0016105207008329573},{"statut":"masque_non_verifie","n":90074,"part":0.9239875261581387}],"entreprises":{"total":1867,"par_section":[{"code":"O","n":580},{"code":"S","n":226},{"code":"I","n":179},{"code":"P","n":170},{"code":"G","n":144},{"code":"C","n":135},{"code":"M","n":75},{"code":"F","n":71},{"code":"E","n":41},{"code":"N","n":37},{"code":"R","n":32},{"code":"J","n":30},{"code":"D","n":29},{"code":"Q","n":28},{"code":"K","n":26},{"code":"H","n":23},{"code":"A","n":17},{"code":"L","n":15},{"code":"n/d","n":7},{"code":"B","n":2}],"par_categorie":[{"categorie":"n/d","n":761},{"categorie":"PME","n":721},{"categorie":"ETI","n":328},{"categorie":"GE","n":57}]},"contexte":[{"id":"eurostat.irt_lt_mcby_a","unite":"%","serie":[{"annee":2018,"valeur":0.78},{"annee":2019,"valeur":0.13},{"annee":2020,"valeur":-0.15},{"annee":2021,"valeur":0.01},{"annee":2022,"valeur":1.7},{"annee":2023,"valeur":2.99},{"annee":2024,"valeur":2.97},{"annee":2025,"valeur":3.34979}]},{"id":"eurostat.nama_10_gdp","unite":"Chain linked volumes (2010), million euro","serie":[{"annee":2018,"valeur":2205470.1},{"annee":2019,"valeur":2250184.8},{"annee":2020,"valeur":2082756.5},{"annee":2021,"valeur":2226098.8},{"annee":2022,"valeur":2286576.7},{"annee":2023,"valeur":2323916.2},{"annee":2024,"valeur":2358878.2},{"annee":2025,"valeur":2377855.8}]},{"id":"eurostat.rd_e_gerdtot","unite":"Million euro","serie":[{"annee":2018,"valeur":51913.8},{"annee":2019,"valeur":53427.81},{"annee":2020,"valeur":52722.272},{"annee":2021,"valeur":55498.859},{"annee":2022,"valeur":58933.996},{"annee":2023,"valeur":61481.967},{"annee":2024,"valeur":64128.639},{"annee":2025,"valeur":65475.161}]},{"id":"eurostat.sts_inpr_a","unite":"Index, 2021=100","serie":[{"annee":2018,"valeur":106.0},{"annee":2019,"valeur":106.5},{"annee":2020,"valeur":94.7},{"annee":2021,"valeur":100.0},{"annee":2022,"valeur":100.8},{"annee":2023,"valeur":101.5},{"annee":2024,"valeur":101.8},{"annee":2025,"valeur":102.4}]},{"id":"insee.climat_affaires","unite":"indice (100 = moyenne longue)","serie":[{"annee":2018,"valeur":109.02},{"annee":2019,"valeur":106.51},{"annee":2020,"valeur":86.19},{"annee":2021,"valeur":107.03},{"annee":2022,"valeur":105.68},{"annee":2023,"valeur":100.94},{"annee":2024,"valeur":97.96},{"annee":2025,"valeur":96.52},{"annee":2026,"valeur":96.51}]}],"budget":[{"annee":2023,"cp_eur":787215885500.0},{"annee":2024,"cp_eur":812095043818.0},{"annee":2025,"cp_eur":823043976041.0}],"journal":{"nouvelles":97484,"montant_eur":19202978553.3216,"premiere_collecte":true},"prochaine":"2026-12-21"};
+
+const NOMS = {ademe:'ADEME',fonds_vert:'Fonds Vert',minimis:'de minimis',cordis_fr:'CORDIS FR',eurostat:'Eurostat',
+  insee_climat:'INSEE climat',budget_plf:'Budget PLF',sirene:'Sirene'};
+const STATUTS = {ok:'à jour',reprise:'reprise de la semaine précédente',echec:'en échec',non_demandee:'non demandée'};
+const NAF = {A:'A Agriculture, sylviculture et pêche',B:'B Industries extractives',C:'C Industrie manufacturière',
+  D:'D Énergie',E:'E Eau, déchets et dépollution',F:'F Construction',G:'G Commerce et réparation automobile',
+  H:'H Transports et entreposage',I:'I Hébergement et restauration',J:'J Information et communication',
+  K:'K Finance et assurance',L:'L Immobilier',M:'M Activités scientifiques et techniques',
+  N:'N Services administratifs et de soutien',O:'O Administration publique',P:'P Enseignement',
+  Q:'Q Santé et action sociale',R:'R Arts et loisirs',S:'S Autres services',T:'T Ménages employeurs',
+  U:'U Activités extraterritoriales','n/d':'Non renseignée'};
+const CATEGORIES = {PME:'PME',ETI:'ETI, taille intermédiaire',GE:'GE, grande entreprise','n/d':'Non renseignée'};
+const STATUTS_SIREN = {verifie:'SIREN vérifié',masque_personne_physique:'Masqué : personne physique',
+  masque_non_verifie:'Masqué : SIREN non vérifié'};
+const CHAINE = [
+  ['Téléchargement','Fichiers et API ouverts, une requête par seconde et par hôte.'],
+  ['Normalisation','Schéma canonique, types et valeurs contrôlés.'],
+  ['Déduplication','Un identifiant stable par aide.'],
+  ['Sirene','Vérification des SIREN, cache incrémental.'],
+  ['Masquage','Personnes physiques et SIREN non vérifiés masqués.'],
+  ['Contrôles','Volumes, colonnes et alertes automatiques.'],
+  ['Publication donnees-fr','Un commit unique sur la branche donnees-fr.'],
+  ['Journal','Nouveautés par rapport à la semaine précédente.']];
+const INDICATEURS = {
+  'eurostat.nama_10_gdp':{lib:'Produit intérieur brut (volume)',fmt:v=>nb(v/1e3,0)+' Md€'},
+  'eurostat.sts_inpr_a':{lib:'Production industrielle (indice, 2021 = 100)',fmt:v=>nb(v,1)},
+  'eurostat.irt_lt_mcby_a':{lib:'Taux d\'intérêt à long terme',fmt:v=>nb(v,2)+' %'},
+  'eurostat.rd_e_gerdtot':{lib:'Dépenses de recherche et développement',fmt:v=>nb(v/1e3,1)+' Md€'},
+  'insee.climat_affaires':{lib:'Climat des affaires (INSEE, 100 = moyenne longue)',fmt:v=>nb(v,1)}};
+const ORDRE_IND = Object.keys(INDICATEURS);
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const fr = new Intl.NumberFormat('fr-FR');
+function nb(v, d) { return new Intl.NumberFormat('fr-FR', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0}).format(v); }
+function md(v) {
+  if (v >= 1e9) return nb(v / 1e9, 1) + ' Md€';
+  if (v >= 1e6) return nb(v / 1e6, 0) + ' M€';
+  if (v >= 1e3) return nb(v / 1e3, 0) + ' k€';
+  return nb(v, 0) + ' €';
+}
+function court(v) { return v >= 1e4 ? nb(v / 1e3, 0) + ' k' : v >= 1e3 ? nb(v / 1e3, 1) + ' k' : nb(v, 0); }
+function jourMois(iso) {
+  return new Intl.DateTimeFormat('fr-FR', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC'}).format(new Date(iso + 'T00:00:00Z'));
+}
+function dateLongue(iso) {
+  return new Intl.DateTimeFormat('fr-FR', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}).format(new Date(iso + 'T00:00:00Z'));
+}
+function nom(k) { return NOMS[k] || k; }
+function h(tag, attrs, texte) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (texte !== undefined) e.textContent = texte;
+  return e;
+}
+function s(tag, attrs, texte) {
+  const e = document.createElementNS(NS, tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (texte !== undefined) e.textContent = texte;
+  return e;
+}
+function pl(n, un, plus) { return n + ' ' + (n > 1 ? plus : un); }
+
+const M = DONNEES.manifeste;
+const srcOk = M.sources.filter(x => x.statut === 'ok').length;
+const srcRep = M.sources.filter(x => x.statut === 'reprise').length;
+const srcEch = M.sources.filter(x => x.statut === 'echec').length;
+const totalAides = DONNEES.aides.total_publie_n;
+const partVerifie = (DONNEES.siren.find(x => x.statut === 'verifie') || {part: 0}).part;
+
+/* bande 1 : constat, chiffres, état */
+function rendreConstat() {
+  let t = 'Semaine ' + M.version + ' : ' + pl(srcOk, 'source à jour', 'sources à jour') + ', ' + fr.format(totalAides) + ' aides publiées';
+  if (srcRep) t += ', ' + pl(srcRep, 'source reprise', 'sources reprises') + ' de la semaine précédente';
+  if (srcEch) t += ', ' + pl(srcEch, 'source en échec', 'sources en échec');
+  $('t-constat').textContent = t;
+  const cles = [
+    ['Aides publiées', fr.format(totalAides), ''],
+    ['Montant total', md(DONNEES.aides.total_montant_eur), ''],
+    ['SIREN vérifiés', nb(partVerifie * 100, partVerifie < 0.1 ? 1 : 0) + ' %', ''],
+    ['Prochaine collecte', jourMois(DONNEES.prochaine), 'date']];
+  const dl = $('chiffres');
+  cles.forEach(c => { const d = h('div'); d.appendChild(h('dt', null, c[0])); d.appendChild(h('dd', c[2] ? {class: c[2]} : null, c[1])); dl.appendChild(d); });
+  const et = $('etat');
+  const complete = M.statut === 'complete';
+  const a = h('span'); a.appendChild(h('i', {class: 'puce' + (complete ? '' : ' corail')}));
+  a.appendChild(h('span', null, complete ? 'Collecte complète' : 'Collecte partielle'));
+  const na = M.alertes.length;
+  const b = h('span'); b.appendChild(h('i', {class: 'puce' + (na ? ' corail' : '')}));
+  b.appendChild(h('span', null, na ? pl(na, 'alerte', 'alertes') : 'Aucune alerte'));
+  et.appendChild(a); et.appendChild(b);
+}
+
+/* schéma orbital */
+const ORBITE = {anime: false, dessine: false};
+const COUL = {ok: '#5fd3c4', reprise: '#ff6b4a', echec: '#ff6b4a', non_demandee: '#6c8f93'};
+function detailParDefaut() { $('orbite-detail').textContent = 'Survolez ou sélectionnez un satellite pour voir son statut, ses lignes et sa durée.'; }
+function afficherDetail(x) {
+  const p = $('orbite-detail'); p.textContent = '';
+  p.appendChild(h('b', null, nom(x.nom)));
+  let t = ' : ' + (STATUTS[x.statut] || x.statut) + ', ' + fr.format(x.lignes) + ' lignes';
+  if (x.duree_s !== null && x.duree_s !== undefined) t += ', ' + nb(x.duree_s, 1) + ' s de durée';
+  if (x.reprise_de) t += ', reprise de la version ' + x.reprise_de;
+  p.appendChild(document.createTextNode(t + '.'));
+}
+function dessinerOrbite() {
+  const boite = $('orbite');
+  const w = Math.floor(boite.clientWidth);
+  if (!w) return;
+  const src = M.sources, n = src.length;
+  const compact = w < 480;
+  const marge = compact ? 104 : 108;
+  const R = Math.max(70, Math.min(230, (w / 2 - marge) / 0.93));
+  const echelle = Math.max(0.78, Math.min(1.1, R / 190));
+  const rayon = x => (5 + 3.6 * Math.log10(Math.max(x.lignes, 1))) * echelle;
+  const rmax = Math.max.apply(null, src.map(rayon));
+  const H = Math.round(2 * (0.93 * R + rmax + 30));
+  const cx = w / 2, cy = H / 2;
+  const coeur = Math.max(38, 42 * echelle);
+  const svg = s('svg', {viewBox: '0 0 ' + w + ' ' + H, width: w, height: H, role: 'group', 'aria-label': 'Schéma orbital des sources de la version ' + M.version});
+  [0.38, 0.69].forEach(f => svg.appendChild(s('circle', {cx, cy, r: R * f, fill: 'none', stroke: '#1b525b', 'stroke-width': 1})));
+  svg.appendChild(s('circle', {cx, cy, r: R, fill: 'none', stroke: '#2f6a70', 'stroke-width': 1.25}));
+  const lignes = [], sats = [];
+  src.forEach(x => {
+    const ln = s('line', {x1: cx, y1: cy, x2: cx, y2: cy, stroke: COUL[x.statut] || '#6c8f93', 'stroke-width': 1, 'stroke-opacity': 0.55});
+    svg.appendChild(ln); lignes.push(ln);
+  });
+  svg.appendChild(s('circle', {cx, cy, r: coeur + 9, fill: 'none', stroke: '#ff6b4a', 'stroke-opacity': 0.4, 'stroke-width': 1}));
+  svg.appendChild(s('circle', {cx, cy, r: coeur, fill: '#ff6b4a'}));
+  svg.appendChild(s('text', {x: cx, y: cy + 5, 'text-anchor': 'middle', fill: '#04252b', 'font-size': 13, 'font-weight': 600, 'font-family': 'Inter Tight, system-ui, sans-serif'}, M.version));
+  src.forEach((x, i) => {
+    const c = COUL[x.statut] || '#6c8f93';
+    const r = rayon(x);
+    const g = s('g', {class: 'sat', tabindex: 0, role: 'img', 'aria-label': nom(x.nom) + ' : ' + (STATUTS[x.statut] || x.statut) + ', ' + fr.format(x.lignes) + ' lignes'});
+    g.appendChild(s('circle', {r: r + 10, fill: 'transparent', class: 'cible'}));
+    g.appendChild(s('circle', {r, fill: x.statut === 'ok' ? c : '#04252b', stroke: c, 'stroke-width': x.statut === 'ok' ? 0 : 2.5, 'stroke-dasharray': x.statut === 'reprise' ? '4 3' : 'none'}));
+    const cosA = Math.cos((-90 + 22.5 + 45 * i) * Math.PI / 180);
+    const dir = cosA >= 0 ? 1 : -1;
+    const ancre = dir > 0 ? 'start' : 'end';
+    const halo = {fill: '#d7efec', stroke: '#04252b', 'stroke-width': 4, 'paint-order': 'stroke', 'text-anchor': ancre, 'font-family': 'Inter Tight, system-ui, sans-serif'};
+    g.appendChild(s('text', Object.assign({x: dir * (r + 8), y: -2, 'font-size': 15, 'font-weight': 600}, halo), nom(x.nom)));
+    g.appendChild(s('text', Object.assign({x: dir * (r + 8), y: 15, 'font-size': 13}, halo, {fill: '#8fb3b2'}), fr.format(x.lignes) + ' lignes'));
+    const act = () => afficherDetail(x);
+    g.addEventListener('pointerenter', act); g.addEventListener('focus', act); g.addEventListener('click', act);
+    g.addEventListener('pointerleave', detailParDefaut); g.addEventListener('blur', detailParDefaut);
+    svg.appendChild(g); sats.push(g);
+  });
+  boite.textContent = ''; boite.appendChild(svg);
+  const poser = (i, deg) => {
+    const a = deg * Math.PI / 180, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+    sats[i].setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
+    lignes[i].setAttribute('x2', x.toFixed(1)); lignes[i].setAttribute('y2', y.toFixed(1));
+  };
+  const final = i => -90 + 22.5 + 45 * i;
+  const reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (ORBITE.anime || reduit) { src.forEach((x, i) => poser(i, final(i))); ORBITE.anime = true; return; }
+  ORBITE.anime = true;
+  const debut = performance.now(), duree = 1200;
+  src.forEach((x, i) => poser(i, final(i) - 80));
+  const pas = t => {
+    const k = Math.min(1, (t - debut) / duree), e = 1 - Math.pow(1 - k, 3);
+    src.forEach((x, i) => poser(i, final(i) - 80 * (1 - e)));
+    if (k < 1) requestAnimationFrame(pas);
+  };
+  requestAnimationFrame(pas);
+}
+function rendreOrbite() {
+  detailParDefaut();
+  const l = $('orbite-legende');
+  [['#5fd3c4', 'À jour'], ['#ff6b4a', 'Reprise ou échec'], ['#6c8f93', 'Non demandée']].forEach(a => {
+    const sp = h('span'); const p = h('i', {class: 'lpuce'}); p.style.background = a[0];
+    sp.appendChild(p); sp.appendChild(h('span', null, a[1])); l.appendChild(sp);
+  });
+  l.appendChild(h('span', null, 'Rayon : nombre de lignes (échelle logarithmique)'));
+  let largeur = 0;
+  function surRedimension(entrees) {
+    const w = Math.floor(entrees[0].contentRect.width);
+    if (w === largeur) return;
+    largeur = w; dessinerOrbite();
+  }
+  new ResizeObserver(surRedimension).observe($('orbite'));
+  dessinerOrbite();
+}
+
+/* bande 2 */
+let mesure = 'n';
+function rendreMultiples() {
+  const A = DONNEES.aides, cours = A.annee_en_cours;
+  $('aides-legende').textContent = '';
+  const hh = h('span', {class: 'hach'}); $('aides-legende').appendChild(hh);
+  $('aides-legende').appendChild(document.createTextNode('Année ' + cours + ' incomplète : collecte en cours'));
+  const zone = $('multiples'); zone.textContent = '';
+  A.sources.forEach(sr => {
+    const val = p => mesure === 'n' ? p.n : p.montant_eur;
+    const max = Math.max.apply(null, sr.annees.map(val).concat([1]));
+    const tot = sr.annees.reduce((a, p) => a + val(p), 0);
+    const c = h('article', {class: 'panneau multiple'});
+    c.appendChild(h('h3', null, nom(sr.nom)));
+    c.appendChild(h('p', {class: 'tot'}, mesure === 'n' ? fr.format(tot) + ' aides depuis ' + A.annees[0] : md(tot) + ' depuis ' + A.annees[0]));
+    const cols = h('div', {class: 'cols'});
+    sr.annees.forEach(p => {
+      const v = val(p);
+      const col = h('div', {class: 'col' + (p.annee === cours ? ' cours' : '') + (v === 0 ? ' vide' : '')});
+      col.setAttribute('title', nom(sr.nom) + ' ' + p.annee + (p.annee === cours ? ' (incomplète)' : '') + ' : ' + (mesure === 'n' ? fr.format(v) + ' aides' : md(v)));
+      col.appendChild(h('span', {class: 'val'}, v === 0 ? '0' : mesure === 'n' ? court(v) : md(v)));
+      const b = h('div', {class: 'barre'}); b.style.height = 'calc(' + (v / max * 100).toFixed(2) + '% * 0.78)';
+      col.appendChild(b);
+      col.appendChild(h('span', {class: 'an'}, String(p.annee)));
+      cols.appendChild(col);
+    });
+    c.appendChild(cols); zone.appendChild(c);
+  });
+}
+function brancherBascule() {
+  const bn = $('bascule-nombre'), bm = $('bascule-montant');
+  const choisir = m => { mesure = m; bn.setAttribute('aria-pressed', m === 'n'); bm.setAttribute('aria-pressed', m === 'm'); rendreMultiples(); };
+  bn.addEventListener('click', () => choisir('n'));
+  bm.addEventListener('click', () => choisir('m'));
+}
+
+/* bande 3 */
+function rendreConfidentialite() {
+  const tot = DONNEES.siren.reduce((a, x) => a + x.n, 0);
+  $('conf-intro').textContent = 'Statut du SIREN des ' + fr.format(tot) + ' aides publiées.';
+  const pile = $('pile'), leg = $('pile-leg');
+  DONNEES.siren.forEach(x => {
+    const seg = h('div', {class: 'l-' + x.statut}); seg.style.width = (x.part * 100).toFixed(3) + '%';
+    pile.appendChild(seg);
+    const d = h('div'); d.appendChild(h('i', {class: 'carre l-' + x.statut}));
+    const t = h('div'); t.appendChild(h('b', null, nb(x.part * 100, x.part < 0.1 ? 1 : 0) + ' %'));
+    t.appendChild(h('span', null, (STATUTS_SIREN[x.statut] || x.statut) + ' : ' + fr.format(x.n) + ' aides'));
+    d.appendChild(t); leg.appendChild(d);
+  });
+}
+
+/* bande 4 */
+function barres(id, lignes, lib) {
+  const z = $(id), max = Math.max.apply(null, lignes.map(l => l.n).concat([1]));
+  lignes.forEach(l => {
+    z.appendChild(h('div', {class: 'lib'}, lib(l)));
+    const p = h('div', {class: 'piste'}); const i = h('i'); i.style.width = (l.n / max * 100).toFixed(2) + '%'; p.appendChild(i);
+    z.appendChild(p); z.appendChild(h('div', {class: 'nb'}, fr.format(l.n)));
+  });
+}
+function rendreProfil() {
+  const E = DONNEES.entreprises;
+  $('prof-intro').textContent = fr.format(E.total) + ' entreprises dont le SIREN est vérifié dans Sirene, par section d\'activité et par taille.';
+  barres('naf', E.par_section, l => NAF[l.code] || l.code);
+  barres('cat', E.par_categorie, l => CATEGORIES[l.categorie] || l.categorie);
+}
+
+/* bande 5 */
+function rendreContexte() {
+  const z = $('courbes');
+  const liste = DONNEES.contexte.slice().sort((a, b) => {
+    const i = ORDRE_IND.indexOf(a.id), j = ORDRE_IND.indexOf(b.id);
+    return (i < 0 ? 99 : i) - (j < 0 ? 99 : j);
+  });
+  liste.forEach(ind => {
+    const def = INDICATEURS[ind.id] || {lib: ind.id, fmt: v => nb(v, 2)};
+    const ser = ind.serie, W = 240, Hh = 80, m = 6;
+    const vs = ser.map(p => p.valeur), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), pas = (hi - lo) || 1;
+    const x = i => m + i * (W - 2 * m) / Math.max(ser.length - 1, 1);
+    const y = v => Hh - m - (v - lo) / pas * (Hh - 2 * m);
+    const d = ser.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.valeur).toFixed(1)).join('');
+    const svg = s('svg', {viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', 'aria-label': def.lib + ' de ' + ser[0].annee + ' à ' + ser[ser.length - 1].annee});
+    svg.appendChild(s('path', {d, fill: 'none', stroke: '#5fd3c4', 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke'}));
+    svg.appendChild(s('circle', {cx: x(ser.length - 1), cy: y(vs[vs.length - 1]), r: 4.5, fill: '#5fd3c4'}));
+    const dern = ser[ser.length - 1];
+    const c = h('article', {class: 'panneau courbe'});
+    c.appendChild(h('h3', null, def.lib)); c.appendChild(svg);
+    c.appendChild(h('p', {class: 'dern'}, def.fmt(dern.valeur)));
+    c.appendChild(h('p', {class: 'ann'}, 'en ' + dern.annee + ', depuis ' + ser[0].annee));
+    z.appendChild(c);
+  });
+}
+
+/* bande 6 et pied */
+function rendreChaine() {
+  const ol = $('chaine');
+  CHAINE.forEach((e, i) => {
+    const li = h('li'); li.appendChild(h('span', {class: 'n'}, String(i + 1)));
+    li.appendChild(h('b', null, e[0])); li.appendChild(h('span', null, e[1])); ol.appendChild(li);
+  });
+}
+function rendrePied() {
+  $('pied').textContent = 'Page générée le ' + dateLongue(DONNEES.genere) + ' depuis la version ' + DONNEES.version + '.';
+}
+
+rendreConstat(); rendreOrbite(); rendreMultiples(); brancherBascule(); rendreConfidentialite();
+rendreProfil(); rendreContexte(); rendreChaine(); rendrePied();
+}
+</script>
+</body>
+</html>
