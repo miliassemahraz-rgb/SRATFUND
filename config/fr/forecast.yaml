@@ -1,0 +1,32 @@
+# Réglages du banc de test temporel, des références naïves et du modèle A (Task 7). Séparé de settings.yaml à dessein.
+
+# Années cibles du test glissant ; une année est écartée si moins de `part_min_complete_cible` des dispositifs y sont
+# complets (2026 est incomplète : elle n'est donc jamais une cible).
+annees_cible: [2024, 2025, 2026]
+part_min_complete_cible: 0.5
+horizons: [2027, 2028, 2029]
+
+# Modèle A. Poids de départ (utilisés tant qu'aucun réglage n'existe), `a` de départ, grille de réglage.
+poids_depart:
+  s_tendance: 0.35
+  s_budget: 0.20
+  s_reglementation: 0.20
+  s_contexte: 0.10
+  s_programmation: 0.10
+  s_europe: 0.05
+a_depart: 0.4
+a_grille: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+pas_poids: 0.05
+poids_min: 0.05          # poids minimal d'un signal actif (non entièrement manquant) ; 0 pour un signal 100 % manquant
+amortissement: 0.5       # croissance amortie de 50 % par année au-delà de la première
+
+seuils_tendance:         # croissance annuelle g
+  forte_hausse: 0.15
+  hausse: 0.05
+  baisse: -0.05
+  forte_baisse: -0.15
+
+quantiles_fourchette: [0.1, 0.9]
+min_erreurs_fourchette: 5   # nombre minimal d'erreurs relatives pour publier une fourchette
+min_annees_completes: 2     # sous ce seuil : « non testé », pas de fourchette (HF-10)
+top_n: 10
