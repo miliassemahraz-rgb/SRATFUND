@@ -247,3 +247,9 @@ def test_fonds_vert_collect_skips_p113_exports(tmp_path, monkeypatch):
     df = fonds_vert.collect(run, tmp_path)
     assert seen == [base + "fonds-vert-2025-export.csv"] and len(df) > 0
     assert any("P113" in w for w in run.record["warnings"])
+
+
+def test_user_agent_fr_strat():
+    import frstrat.collecte  # noqa: F401  (pose le User-Agent)
+    from eustrat import http
+    assert http.session().headers["User-Agent"].startswith("fr-strat-collecte/")

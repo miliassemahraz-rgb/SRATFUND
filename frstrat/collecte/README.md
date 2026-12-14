@@ -46,3 +46,15 @@ Placer le fichier dans `data/fr/depot/tam/` (`*.csv` ou `*.xlsx`) puis passer `s
 
 Les entrepreneurs individuels et autres personnes physiques sont masqués avant toute publication (aucun nom de
 personne physique dans les tables publiées, le journal ou la branche `donnees-fr`).
+
+## Skills de projet
+
+Trois skills Claude Code (`.claude/skills/`) encadrent tout travail sur cet outil, y compris la tâche
+planifiée du lundi :
+
+- `collecte-web-scraping` : acquisition respectueuse (fichier > API > HTML, débit, robots.txt, refus
+  d'accès jamais contournés) et `scripts/sonde.py` pour sonder une nouvelle source ;
+- `collecte-pipeline-donnees` : contrat d'un collecteur, ids stables, masquage, contrôles, versions,
+  reprise, journal, lecture par la plateforme ;
+- `open-data-fr` : où trouver les données ouvertes françaises et européennes, points d'entrée vérifiés,
+  sources fermées connues.
