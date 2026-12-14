@@ -193,7 +193,7 @@ _B = "SA.2,552123457,2000,01/02/2024,M\n"
 
 def test_tam_ids_unique_across_files_and_order_independent(tmp_path, monkeypatch):
     f1 = _depot(tmp_path, monkeypatch, {"a.csv": _H + _A, "b.csv": _H + _A + _B})
-    assert len(f1) == 3 and f1["aide_id"].is_unique
+    assert len(f1) == 2 and f1["aide_id"].is_unique      # A figure dans les deux exports cumulatifs : comptée une fois
     f2 = _depot(tmp_path, monkeypatch, {"a.csv": _H + _A + _B, "b.csv": _H + _A})
     assert set(f1["aide_id"]) == set(f2["aide_id"])
 
@@ -219,3 +219,31 @@ def test_dedup_zero_amounts_not_merged():
 def test_fonds_vert_natural_person_forms():
     for f in ("Artisan", "Exploitant agricole à titre individuel", "Profession libérale", "entrepreneur individuel à responsabilité limitée"):
         assert fonds_vert.beneficiaire_type(f) == "personne_physique"
+
+
+def test_tam_cumulative_reexports_not_double_counted(tmp_path, monkeypatch):
+    df = _depot(tmp_path, monkeypatch, {"2025.csv": _H + _A + _B, "2026.csv": _H + _A + _B + "SA.3,552123458,500,01/03/2024,M\n"})
+    assert len(df) == 3 and df["montant_eur"].sum() == 3500
+    # deux lignes identiques DANS un même fichier restent deux aides (rang), mais pas répétées entre fichiers
+    d2 = _depot(tmp_path, monkeypatch, {"a.csv": _H + _A + _A, "b.csv": _H + _A + _A})
+    assert len(d2) == 2 and d2["aide_id"].is_unique
+
+
+def test_fonds_vert_collect_skips_p113_exports(tmp_path, monkeypatch):
+    base = "https://static.exemple.test/"
+    meta = {"resources": [{"format": "csv", "url": base + "fonds-vert-p113-2025-export.csv.csv"},
+                          {"format": "csv", "url": base + "fonds-vert-2025-export.csv"}]}
+    monkeypatch.setattr(fonds_vert, "fetch_json", lambda url: meta)
+    seen = []
+
+    class F:
+        content, sha256 = raw("fonds_vert_2025.csv"), SHA
+
+    def fake_download(run, name, url, raw_dir, filename, **kw):
+        seen.append(url)
+        return F
+    monkeypatch.setattr(fonds_vert.c, "download", fake_download)
+    run = Run("test")
+    df = fonds_vert.collect(run, tmp_path)
+    assert seen == [base + "fonds-vert-2025-export.csv"] and len(df) > 0
+    assert any("P113" in w for w in run.record["warnings"])

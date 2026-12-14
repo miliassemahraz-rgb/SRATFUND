@@ -48,10 +48,31 @@ def keep_valid_amounts(df: pd.DataFrame, strictly_positive: bool = False) -> tup
     return df[ok].copy(), int((~ok).sum())
 
 
+def raw_columns(content: bytes) -> list[str]:
+    """Colonnes de l'en-tête brut d'un CSV (ou des CSV d'un zip), lues AVANT tout traitement : sert à détecter
+    un changement de format de la source (`schema.validate` écarte sans bruit les colonnes inconnues)."""
+    import io
+    import zipfile
+
+    def head(b: bytes) -> list[str]:
+        line = b.decode("utf-8-sig", errors="replace").split("\n", 1)[0].strip("\r")
+        sep = ";" if line.count(";") > line.count(",") else ","
+        return [x.strip().strip('"') for x in line.split(sep)]
+    if content[:2] == b"PK":
+        try:
+            z = zipfile.ZipFile(io.BytesIO(content))
+        except zipfile.BadZipFile:
+            return []
+        return sorted(f"{n}:{col}" for n in z.namelist() if n.lower().endswith(".csv")
+                      for col in head(z.read(n)[:65536]))
+    return head(content[:65536])
+
+
 def download(run: Run, name: str, url: str, raw_dir: Path, filename: str, **kw):
     """Télécharge via eustrat.http.fetch (1 requête/s/hôte), note l'entrée dans le journal."""
     f = fetch(url, save_to=Path(raw_dir) / filename, **kw)
-    run.input(name, url=url, sha256=f.sha256, fetched_at=f.fetched_at, bytes=len(f.content))
+    run.input(name, url=url, sha256=f.sha256, fetched_at=f.fetched_at, bytes=len(f.content),
+              colonnes=raw_columns(f.content))
     return f
 
 

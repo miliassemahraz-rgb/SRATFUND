@@ -1,0 +1,214 @@
+"""Exécutant hebdomadaire de la collecte.
+
+`hebdo(today)` calcule la version (semaine ISO `AAAA-Sss`, date UTC du lancement), collecte chaque source active
+(une source en échec n'arrête pas les autres : on recopie sa dernière version valide, marquée `reprise_de`),
+contrôle chaque source (colonnes brutes changées -> source arrêtée et reprise ; perte de plus de 20 % de lignes
+-> alerte, données publiées), dédoublonne, interroge Sirene (incrémental), masque, écrit les tables publiées,
+le manifeste, `LATEST`, et le journal des nouveautés. Une relance la même semaine reconstruit la même version.
+Seule la sortie de `masque.apply` est publiée.
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import shutil
+import time
+from datetime import date
+from pathlib import Path
+from typing import Callable
+
+import pandas as pd
+
+from eustrat import runlog
+from frstrat.collecte import controles, dedup, journal, lecture, masque
+from frstrat.collecte.sources import sirene
+from frstrat.config import DATA, RESULTS, settings
+from frstrat.schema import (AIDES_COLUMNS, BUDGET_COLUMNS, CONTEXTE_COLUMNS, ENTREPRISES_COLUMNS, validate)
+
+TABLE_OF = {"ademe": "aides", "fonds_vert": "aides", "minimis": "aides", "cordis_fr": "aides", "tam": "aides",
+            "eurostat": "contexte", "insee_climat": "contexte", "budget_plf": "budget"}
+COLUMNS = {"aides": AIDES_COLUMNS, "contexte": CONTEXTE_COLUMNS, "budget": BUDGET_COLUMNS}
+ORDRE = ("ademe", "fonds_vert", "minimis", "cordis_fr", "tam", "eurostat", "insee_climat", "budget_plf", "sirene")
+
+
+def version_of(today: date) -> str:
+    iso = today.isocalendar()
+    return f"{iso.year}-S{iso.week:02d}"
+
+
+def default_collectors() -> dict[str, Callable]:
+    from frstrat.collecte.sources import (ademe, budget_plf, cordis_fr, eurostat, fonds_vert, insee, minimis, tam)
+    return {m.NAME: m.collect for m in (ademe, fonds_vert, minimis, cordis_fr, tam, eurostat, insee, budget_plf)}
+
+
+def _alert_default(title: str, body: str):
+    from eustrat.update.alert import open_issue
+    return open_issue(title, body)
+
+
+def _empty(columns: dict) -> pd.DataFrame:
+    return pd.DataFrame({c: pd.Series(dtype="object") for c in columns})
+
+
+def _concat(frames: list[pd.DataFrame], table: str) -> pd.DataFrame:
+    cols = COLUMNS[table]
+    frames = [f for f in frames if len(f)]
+    if not frames:
+        return _empty(cols)
+    return pd.concat(frames, ignore_index=True)
+
+
+def _raw_info(record: dict, df: pd.DataFrame) -> tuple[list[str], str | None]:
+    """Colonnes brutes (relevées par le collecteur dans `inputs`) et empreinte du brut ; à défaut, `df`."""
+    ins = record.get("inputs", {}).values()
+    cols = sorted({str(c) for i in ins for c in (i.get("colonnes") or [])}) or list(df.columns)
+    shas = sorted(i["sha256"] for i in ins if i.get("sha256"))
+    sha = shas[0] if len(shas) == 1 else (hashlib.sha256("".join(shas).encode()).hexdigest() if shas else None)
+    return cols, sha
+
+
+def hebdo(today: date, base: Path | None = None, sources: list[str] | None = None, *,
+          collectors: dict[str, Callable] | None = None, sirene_fetch: Callable | None = None,
+          sirene_max: int | None = None, journal_dir: Path | None = None, alert: Callable | None = None,
+          raw_dir: Path | None = None, cache_dir: Path | None = None) -> dict:
+    base = Path(base) if base is not None else lecture.BASE
+    raw_dir = Path(raw_dir) if raw_dir is not None else base.parent / "raw"
+    cache_dir = Path(cache_dir) if cache_dir is not None else base.parent / "cache" / "sirene"
+    journal_dir = Path(journal_dir) if journal_dir is not None else RESULTS / "collecte" / "journal"
+    alert = alert or _alert_default
+    collectors = collectors if collectors is not None else default_collectors()
+    cfg = copy.deepcopy(settings()["collecte"])        # `settings()` est partagé (lru_cache) : jamais modifié
+    enabled = [n for n in ORDRE if cfg["sources"].get(n, {}).get("enabled")]
+    chosen = [n for n in ORDRE if n in sources] if sources is not None else enabled
+    partielle_voulue = sorted(chosen) != sorted(enabled)
+    if sirene_max is not None:
+        cfg["sources"]["sirene"]["max_par_semaine"] = sirene_max
+
+    version = version_of(today)
+    prev_v = max((v for v in lecture.versions(base) if v < version), default=None)
+    prev_m = lecture.manifest(prev_v, base) if prev_v else None
+    prev_dir = base / prev_v if prev_v else None
+    tmp = base / f"{version}.tmp"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+
+    manifest_src: dict[str, dict] = {}
+    alertes: list[str] = []
+
+    def reprise(name: str, cause: str) -> None:
+        prev = ((prev_m or {}).get("sources") or {}).get(name)
+        table = TABLE_OF[name]
+        src_file = prev_dir / table / f"{name}.parquet" if prev_dir else None
+        if prev and src_file is not None and src_file.is_file():
+            (tmp / table).mkdir(exist_ok=True)
+            shutil.copy2(src_file, tmp / table / f"{name}.parquet")
+            manifest_src[name] = {**{k: prev.get(k) for k in ("lignes", "colonnes_sha", "colonnes", "sha256_brut")},
+                                  "statut": "reprise", "reprise_de": prev.get("reprise_de") or prev_v,
+                                  "erreur": cause}
+        else:
+            manifest_src[name] = {"statut": "echec", "lignes": 0, "colonnes_sha": None, "sha256_brut": None,
+                                  "reprise_de": None, "erreur": cause}
+
+    for name in [n for n in chosen if n != "sirene"]:
+        t0 = time.monotonic()
+        if name not in collectors:
+            reprise(name, "collecteur inconnu")
+            alertes.append(f"{name} : collecteur inconnu.")
+            continue
+        try:
+            with runlog.run(f"collecte.{name}") as r:
+                df = collectors[name](r, raw_dir)
+            cols, sha = _raw_info(r.record, df)
+            ctl = controles.compare(prev_m, name, df, cols)
+            alertes += ctl
+            if any(controles.COLONNES in a for a in ctl):
+                reprise(name, "colonnes changées : source arrêtée, aucune ligne lue")
+                continue
+            table = TABLE_OF[name]
+            df = validate(df, COLUMNS[table], table) if len(df) else df
+            (tmp / table).mkdir(exist_ok=True)
+            df.to_parquet(tmp / table / f"{name}.parquet", index=False)
+            manifest_src[name] = {"statut": "ok", "lignes": int(len(df)), "colonnes_sha": controles.colonnes_sha(cols),
+                                  "colonnes": cols, "sha256_brut": sha, "reprise_de": None,
+                                  "duree_s": round(time.monotonic() - t0, 1)}
+        except Exception as e:      # une source en échec n'arrête pas les autres
+            cause = f"{type(e).__name__}: {e}"
+            alertes.append(f"{name} : échec ({cause}).")
+            reprise(name, cause)
+
+    # --- aides : dédoublonnage, Sirene, masquage -------------------------------------------------------------
+    parts = []
+    for name, table in TABLE_OF.items():
+        p = tmp / table / f"{name}.parquet"
+        if table == "aides" and p.is_file():
+            parts.append(validate(pd.read_parquet(p), AIDES_COLUMNS, "aides"))
+    aides = _concat(parts, "aides")
+    if len(aides):
+        aides = dedup.cross_source(validate(aides, AIDES_COLUMNS, "aides"))
+    sirens = set(aides["siren"].dropna().astype(str)) - {masque.MASQUE} if len(aides) else set()
+    t0 = time.monotonic()
+    scfg = cfg["sources"]["sirene"]
+    sirene_actif = "sirene" in chosen
+    try:
+        with runlog.run("collecte.sirene") as r:
+            ent = sirene.update(r, sirens, cache_dir, scfg["max_par_semaine"] if sirene_actif else 0, today,
+                                fetch=sirene_fetch)
+        restants = r.record["counts"].get("sirene_restants", 0)
+        if sirene_actif:
+            manifest_src["sirene"] = {"statut": "ok", "lignes": int(len(ent)), "restants": int(restants),
+                                      "colonnes_sha": None, "sha256_brut": None, "reprise_de": None,
+                                      "duree_s": round(time.monotonic() - t0, 1)}
+    except Exception as e:
+        cause = f"{type(e).__name__}: {e}"
+        alertes.append(f"sirene : échec ({cause}).")
+        with runlog.run("collecte.sirene.cache") as r:     # le cache existant reste utilisable
+            ent = sirene.update(r, sirens, cache_dir, 0, today, fetch=sirene_fetch)
+        manifest_src["sirene"] = {"statut": "echec", "lignes": int(len(ent)), "colonnes_sha": None,
+                                  "sha256_brut": None, "reprise_de": None, "erreur": cause}
+    if len(aides):
+        aides_pub, ent_pub = masque.apply(aides, ent)
+    else:
+        aides_pub, ent_pub = aides, ent
+    doublons = aides_pub["doublons"] if "doublons" in aides_pub.columns else None
+    aides_pub = validate(aides_pub, AIDES_COLUMNS, "aides").reset_index(drop=True)
+    if doublons is not None:
+        aides_pub["doublons"] = doublons.astype("string").values
+    ent_pub = validate(ent_pub, ENTREPRISES_COLUMNS, "entreprises")
+
+    publies = {"aides": aides_pub, "entreprises": ent_pub}
+    for table in ("contexte", "budget"):
+        frames = [pd.read_parquet(p) for p in sorted((tmp / table).glob("*.parquet"))] if (tmp / table).is_dir() else []
+        publies[table] = validate(_concat(frames, table), COLUMNS[table], table).reset_index(drop=True)
+    for table, df in publies.items():
+        df.to_parquet(tmp / f"{table}.parquet", index=False)
+
+    ok = all(v["statut"] in ("ok",) for v in manifest_src.values())
+    statut = "complete" if ok and not partielle_voulue else "partielle"
+    manifest = {"version": version, "date": today.isoformat(), "statut": statut, "sources": manifest_src,
+                "alertes": alertes, "lignes": {t: int(len(d)) for t, d in publies.items()}}
+    (tmp / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
+
+    # --- journal : sur les aides masquées, comparées à la semaine précédente ---------------------------------
+    prev_aides = None
+    if prev_v and (prev_dir / "aides.parquet").is_file():
+        prev_aides = pd.read_parquet(prev_dir / "aides.parquet")
+    jr = journal.semaine(prev_aides, aides_pub, version, journal_dir,
+                         extra={"statut": statut, "alertes": alertes,
+                                "sources": {k: {x: v.get(x) for x in ("statut", "lignes", "reprise_de")}
+                                            for k, v in manifest_src.items()}})
+
+    final = base / version
+    shutil.rmtree(final, ignore_errors=True)
+    tmp.rename(final)
+    (base / "LATEST").write_text(version, encoding="utf-8")
+    if alertes:
+        try:
+            url = alert(f"fr-strat collecte {version} : {len(alertes)} alerte(s)", "\n".join(f"- {a}" for a in alertes))
+        except Exception as e:     # l'alerte ne doit jamais faire échouer la collecte
+            url = None
+            manifest["alerte_erreur"] = str(e)
+        manifest["alerte_url"] = url
+        (final / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
+    manifest["journal"] = jr
+    return manifest

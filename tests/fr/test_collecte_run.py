@@ -1,0 +1,279 @@
+"""Exécutant hebdomadaire, contrôles, journal, lecture et sources de contexte (sans réseau ; sources simulées)."""
+import json
+from datetime import date
+
+import pandas as pd
+import pytest
+
+import eustrat.runlog as runlog
+from frstrat.collecte import controles, journal, lecture, run as crun
+from frstrat.collecte.sources import budget_plf, eurostat, insee
+from frstrat.config import settings
+from frstrat.schema import AIDES_COLUMNS, SchemaError, validate
+
+W50, W51, W52 = date(2026, 12, 7), date(2026, 12, 14), date(2026, 12, 21)
+FIRM = {"siren": "383474814", "nature_juridique": "5710", "activite_principale": "70.10Z",
+        "section_activite_principale": "M", "categorie_entreprise": "GE", "siege": {"region": "76"}}
+INDIV = {"siren": "552123457", "nature_juridique": "1000", "activite_principale": "01.11Z",
+         "section_activite_principale": "A", "categorie_entreprise": "PME", "siege": {"region": "11"}}
+
+
+@pytest.fixture(autouse=True)
+def _runs(tmp_path, monkeypatch):
+    monkeypatch.setattr(runlog, "RUNS", tmp_path / "runs")
+    monkeypatch.setattr(runlog, "ensure_dirs", lambda: (tmp_path / "runs").mkdir(exist_ok=True))
+
+
+def aides(source, rows):
+    """rows : (id, siren, annee, montant)."""
+    return validate(pd.DataFrame([{
+        "aide_id": f"{source}:{i}", "source": source, "annee": a, "montant_eur": m, "siren": s,
+        "dispositif_source": "Dispositif confidentiel", "objectif": "texte libre",
+        "source_url": "https://x.test", "source_sha256": "ab" * 32} for i, s, a, m in rows]), AIDES_COLUMNS, "aides")
+
+
+def contexte():
+    return pd.DataFrame({"indicateur_id": ["eurostat.x"], "annee": [2024], "valeur": [1.0], "unite": ["u"],
+                         "source_url": ["https://x.test"]})
+
+
+def budget():
+    return pd.DataFrame({"programme": ["172"], "annee": [2025], "etape": ["PLF"], "ae_eur": [1.0], "cp_eur": [1.0],
+                         "source_url": ["https://x.test"]})
+
+
+class Fake:
+    """Collecteurs simulés ; `state` change d'une semaine à l'autre."""
+    def __init__(self):
+        self.ademe_rows = [("1", "383474814", 2025, 1_000_000), ("2", "552123457", 2025, 5_000_000),
+                           ("3", "383474814", 2024, 200_000)]
+        self.fail = set()
+        self.cols = None
+
+    def collectors(self):
+        def ademe(r, raw):
+            if "ademe" in self.fail:
+                raise RuntimeError("HTTP 503")
+            if self.cols:
+                r.input("ademe", colonnes=self.cols)
+            return aides("ademe", self.ademe_rows)
+
+        def minimis(r, raw):
+            return aides("minimis", [("m1", "383474814", 2026, 3_000)])
+        return {"ademe": ademe, "minimis": minimis, "eurostat": lambda r, raw: contexte(),
+                "budget_plf": lambda r, raw: budget()}
+
+
+def go(tmp_path, today, fake, **kw):
+    alerts = []
+    kw.setdefault("alert", lambda t, b: alerts.append((t, b)))
+    m = crun.hebdo(today, base=tmp_path / "data" / "collecte", sources=["ademe", "minimis", "eurostat", "budget_plf",
+                                                                    "sirene"],
+                   collectors=fake.collectors(), sirene_fetch=lambda s: {"results": [FIRM, INDIV]},
+                   journal_dir=tmp_path / "journal", **kw)
+    return m, alerts
+
+
+def test_first_run_no_previous(tmp_path):
+    m, alerts = go(tmp_path, W50, Fake())
+    assert m["version"] == "2026-S50" and (tmp_path / "data/collecte/LATEST").read_text() == "2026-S50"
+    assert m["journal"]["premiere_collecte"] is True and alerts == []
+    assert not any("perte" in a for a in m["alertes"])
+    assert "Première collecte" in (tmp_path / "journal/2026-S50.md").read_text(encoding="utf-8")
+
+
+def test_failed_source_reuses_previous(tmp_path):
+    f = Fake()
+    m1, _ = go(tmp_path, W50, f)
+    n_ademe = m1["sources"]["ademe"]["lignes"]
+    f.fail.add("ademe")
+    m2, alerts = go(tmp_path, W51, f)
+    s = m2["sources"]["ademe"]
+    assert s["statut"] == "reprise" and s["reprise_de"] == "2026-S50" and s["lignes"] == n_ademe
+    assert m2["statut"] == "partielle" and alerts and "ademe" in alerts[0][1]
+    pub = lecture.load("aides", base=tmp_path / "data/collecte")
+    assert (pub["source"] == "ademe").sum() == n_ademe          # jamais une table vide
+    # la reprise se propage telle quelle la semaine suivante
+    m3, _ = go(tmp_path, W52, f)
+    assert m3["sources"]["ademe"]["reprise_de"] == "2026-S50"
+
+
+def test_failed_source_without_previous_is_echec(tmp_path):
+    f = Fake()
+    f.fail.add("ademe")
+    m, _ = go(tmp_path, W50, f)
+    assert m["sources"]["ademe"]["statut"] == "echec" and m["statut"] == "partielle"
+    assert m["sources"]["minimis"]["statut"] == "ok"
+
+
+def test_schema_change_alerts(tmp_path):
+    f = Fake()
+    f.cols = ["a", "b", "c"]
+    go(tmp_path, W50, f)
+    f.cols = ["a", "b", "c", "nouvelle_colonne"]      # colonne ignorée en silence par validate : doit alerter
+    f.ademe_rows = [("9", "383474814", 2025, 1)]
+    m, alerts = go(tmp_path, W51, f)
+    assert any("colonnes changées" in a for a in m["alertes"]) and alerts
+    s = m["sources"]["ademe"]
+    assert s["statut"] == "reprise" and s["reprise_de"] == "2026-S50"
+    pub = lecture.load("aides", base=tmp_path / "data/collecte")
+    assert "ademe:9" not in set(pub["aide_id"])        # aucune ligne du fichier modifié n'est lue
+
+
+def test_volume_loss_alerts_but_keeps_data(tmp_path):
+    f = Fake()
+    go(tmp_path, W50, f)
+    f.ademe_rows = f.ademe_rows[:1]
+    m, alerts = go(tmp_path, W51, f)
+    assert any("perte de lignes" in a for a in m["alertes"]) and m["sources"]["ademe"]["statut"] == "ok"
+
+
+def test_rerun_same_week_idempotent(tmp_path):
+    f = Fake()
+    go(tmp_path, W50, f)
+    m1, _ = go(tmp_path, W51, f)
+    a1 = lecture.load("aides", base=tmp_path / "data/collecte").sort_values("aide_id").reset_index(drop=True)
+    m2, _ = go(tmp_path, W51, f)
+    a2 = lecture.load("aides", base=tmp_path / "data/collecte").sort_values("aide_id").reset_index(drop=True)
+    pd.testing.assert_frame_equal(a1, a2)
+    assert a1["aide_id"].is_unique and lecture.versions(tmp_path / "data/collecte") == ["2026-S50", "2026-S51"]
+    assert m1["journal"] == m2["journal"]
+    assert not list((tmp_path / "data/collecte").glob("*.tmp"))
+
+
+def test_published_tables_masked(tmp_path):
+    m, _ = go(tmp_path, W50, Fake())
+    base = tmp_path / "data/collecte"
+    a = lecture.load("aides", base=base)
+    e = lecture.load("entreprises", base=base)
+    ind = a[a["aide_id"] == "ademe:2"].iloc[0]
+    assert ind["siren"] == "masque" and ind["siren_statut"] == "masque_personne_physique"
+    assert pd.isna(ind["dispositif_source"]) and pd.isna(ind["objectif"])
+    ok = a[a["aide_id"] == "ademe:1"].iloc[0]
+    assert ok["siren"] == "383474814" and ok["siren_statut"] == "verifie"
+    assert "552123457" not in set(e["siren"]) and "383474814" in set(e["siren"])
+    assert "552123457" not in a.to_csv()
+    assert set(lecture.load("contexte", base=base)["indicateur_id"]) == {"eurostat.x"}
+    assert lecture.load("budget", base=base)["programme"].tolist() == ["172"]
+
+
+def test_journal_counts_new_aids(tmp_path):
+    f = Fake()
+    go(tmp_path, W50, f)
+    f.ademe_rows = f.ademe_rows + [("4", "383474814", 2026, 9_000_000), ("5", "552123457", 2026, 99_000_000)]
+    m, _ = go(tmp_path, W51, f)
+    j = m["journal"]
+    assert j["premiere_collecte"] is False and j["nouvelles"] == 2
+    assert j["par_source"]["ademe"]["n"] == 2 and j["par_source"]["ademe"]["montant_eur"] == 108_000_000
+    assert j["par_section_naf"]["M"]["n"] == 1 and j["par_section_naf"]["A"]["n"] == 1   # NAF conservé, SIREN masqué
+    ids = [x["aide_id"] for x in j["plus_grosses"]]
+    assert ids == ["ademe:4"]                       # la personne physique (99 M) n'est jamais listée
+    assert j["non_listees_siren_non_verifie"] == 1
+    txt = (tmp_path / "journal/2026-S51.md").read_text(encoding="utf-8")
+    assert "383474814" in txt and "552123457" not in txt
+    assert json.loads((tmp_path / "journal/2026-S51.json").read_text(encoding="utf-8"))["nouvelles"] == 2
+
+
+def test_journal_top20_and_famille():
+    rows = [(str(i), "383474814", 2025, 1000 + i) for i in range(30)]
+    a = aides("ademe", rows)
+    a["siren_statut"] = "verifie"
+    a["famille"] = "climat"
+    j = journal.semaine(None, a)
+    assert len(j["plus_grosses"]) == 20 and j["plus_grosses"][0]["montant_eur"] == 1029
+    assert "par_famille" in j and "par_source" not in j
+
+
+def test_load_latest(tmp_path):
+    base = tmp_path / "data/collecte"
+    f = Fake()
+    go(tmp_path, W50, f)
+    go(tmp_path, W51, f)
+    assert lecture.versions(base) == ["2026-S50", "2026-S51"]
+    assert lecture.manifest(base=base)["version"] == "2026-S51"
+    assert lecture.manifest("2026-S50", base=base)["version"] == "2026-S50"
+    assert len(lecture.load("aides", base=base)) == len(lecture.load("aides", "2026-S51", base=base))
+    with pytest.raises(FileNotFoundError):
+        lecture.load("aides", "2000-S01", base=base)
+    with pytest.raises(FileNotFoundError):
+        lecture.load("aides", base=tmp_path / "vide")
+    with pytest.raises(ValueError):
+        lecture.load("inconnue", base=base)
+
+
+def test_settings_not_mutated_and_sirene_max(tmp_path):
+    before = json.dumps(settings(), sort_keys=True)
+    f = Fake()
+    calls = []
+    crun.hebdo(W50, base=tmp_path / "data" / "collecte", sources=["ademe", "sirene"], collectors=f.collectors(),
+               sirene_fetch=lambda s: calls.append(s) or {"results": [FIRM, INDIV]}, sirene_max=1,
+               journal_dir=tmp_path / "j", alert=lambda t, b: None)
+    assert len(calls) == 1 and json.dumps(settings(), sort_keys=True) == before
+
+
+def test_alert_failure_does_not_crash(tmp_path):
+    f = Fake()
+    f.fail.add("ademe")
+
+    def boom(t, b):
+        raise OSError("gh absent")
+    m, _ = go(tmp_path, W50, f, alert=boom)
+    assert m["sources"]["ademe"]["statut"] == "echec"
+
+
+def test_controles_compare():
+    df = pd.DataFrame({"a": range(100)})
+    prev = {"sources": {"s": {"lignes": 100, "colonnes_sha": controles.colonnes_sha(["a"])}}}
+    assert controles.compare(None, "s", df) == [] and controles.compare(prev, "autre", df) == []
+    assert controles.compare(prev, "s", df) == []
+    assert any("perte" in a for a in controles.compare(prev, "s", df.head(79)))
+    assert controles.compare(prev, "s", df.head(80)) == []
+    assert any("colonnes" in a for a in controles.compare(prev, "s", df, colonnes=["a", "b"]))
+
+
+# --- sources de contexte -------------------------------------------------------------------------------------
+def jsonstat(values, unit=None, extra_dim=False):
+    dims = {"time": {"category": {"index": {str(2017 + i): i for i in range(len(values))}}}}
+    ids, size = ["freq", "geo", "time"], [1, 1, len(values)]
+    if unit:
+        ids.insert(0, "unit")
+        size.insert(0, 1)
+        dims["unit"] = {"category": {"index": {"U": 0}, "label": {"U": unit}}}
+    if extra_dim:
+        size[0] = 2
+    return {"id": ids, "size": size, "dimension": dims, "updated": "2026-12-09T23:00:00+0100",
+            "value": {str(i): v for i, v in enumerate(values) if v is not None}}
+
+
+def test_eurostat_parse():
+    df = eurostat.parse(jsonstat([1.0, 2.0, None, 4.0], unit="Million euro"), "nama_10_gdp", "https://e.test")
+    assert set(df["annee"]) == {2018, 2020}      # 2017 écartée (avant 2018), valeur manquante 2019 absente
+    assert df["indicateur_id"].eq("eurostat.nama_10_gdp").all() and df["unite"].eq("Million euro").all()
+    with pytest.raises(SchemaError):
+        eurostat.parse(jsonstat([1.0, 2.0], extra_dim=True), "x", "u")
+
+
+def test_insee_parse():
+    obs = "".join(f'<Obs TIME_PERIOD="2024-{m:02d}" OBS_VALUE="{100 + m}"/>' for m in range(1, 13))
+    obs += '<Obs TIME_PERIOD="2026-01" OBS_VALUE="90"/><Obs TIME_PERIOD="2026-02" OBS_VALUE="94"/>'
+    obs += '<Obs TIME_PERIOD="2010-01" OBS_VALUE="50"/>'
+    xml = f'<m:Message xmlns:m="urn:x"><m:DataSet><Series IDBANK="1" LAST_UPDATE="2026-11-20">{obs}</Series></m:DataSet></m:Message>'
+    df = insee.parse(xml.encode(), "https://i.test")
+    assert df["annee"].tolist() == [2024, 2026] and df["valeur"].tolist() == [106.5, 92.0]
+    assert "2 mois" in df["unite"].iloc[1]
+    with pytest.raises(SchemaError):
+        insee.parse(b"<a/>", "u")
+
+
+def test_budget_parse_aggregates_per_programme():
+    rows = [{"exercice": 2025, "programme": "172", "autorisation_engagement": 10.0, "credit_de_paiement": 4.0},
+            {"exercice": 2025, "programme": "172", "autorisation_engagement": 5.0, "credit_de_paiement": 1.0},
+            {"exercice": 2025, "programme": "134", "autorisation_engagement": 1.0, "credit_de_paiement": 2.0}]
+    df = budget_plf.parse(rows, "plf25-depenses-2025-selon-destination", "https://b.test")
+    d = df.set_index("programme")
+    assert d.loc["172", "ae_eur"] == 15 and d.loc["172", "cp_eur"] == 5 and df["etape"].eq("PLF").all()
+    old = [{"programme": 224.0, "ae_plf": 7.0, "cp_plf": 8.0}]       # PLF 2024 : année déduite du nom du jeu
+    d24 = budget_plf.parse(old, "plf-2024-depenses-2024-selon-nomenclatures-destination-et-nature", "u")
+    assert d24["annee"].tolist() == [2024] and d24["programme"].tolist() == ["224"]
+    with pytest.raises(SchemaError):
+        budget_plf.parse([{"programme": "1"}], "plf25-x", "u")

@@ -106,6 +106,10 @@ def collect(run: Run, raw_dir: Path) -> pd.DataFrame:
         url = res.get("url") or ""
         if (res.get("format") or "").lower() != "csv" or not url.lower().endswith(".csv"):
             continue
+        if "p113" in url.rsplit("/", 1)[-1].lower():
+            # exports du programme 113 (fournisseur, sans SIRET ni SIREN) : autre format, non joignable à Sirene
+            run.warn(f"fonds_vert : ressource P113 ignorée (pas d'identifiant de bénéficiaire) : {url}")
+            continue
         m = re.search(r"(20\d\d)", url.rsplit("/", 1)[-1]) or re.search(r"(20\d\d)", res.get("title") or "")
         if not m:
             run.warn(f"fonds_vert : ressource ignorée, année introuvable : {url}")

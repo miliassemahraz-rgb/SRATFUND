@@ -159,13 +159,23 @@ def collect(run: Run, raw_dir: Path) -> pd.DataFrame:
     for p in files:
         raw = p.read_bytes()
         sha = hashlib.sha256(raw).hexdigest()
-        run.input(f"{NAME}:{p.name}", path=str(p), sha256=sha, bytes=len(raw))
         f, k = _parse(raw, f"file://{p.relative_to(ROOT)}", sha)
+        run.input(f"{NAME}:{p.name}", path=str(p), sha256=sha, bytes=len(raw), colonnes=list(_read(raw).columns))
         frames.append(f)
         keys.append(k)
     df = pd.concat(frames, ignore_index=True)
-    # ids calculés après concaténation : deux fichiers peuvent contenir la même ligne
-    df["aide_id"] = c.stable_ids(NAME, pd.concat(keys, ignore_index=True)).values
+    allkeys = pd.concat(keys, ignore_index=True)
+    # Exports cumulatifs : une ligne déjà vue dans un fichier précédent (même clé, même rang dans son fichier)
+    # est la même aide ré-exportée ; les lignes identiques d'un MÊME fichier restent distinctes.
+    sig = allkeys.fillna("").astype(str).agg("|".join, axis=1)
+    fileno = pd.Series([i for i, k in enumerate(keys) for _ in range(len(k))], index=sig.index)
+    rank = sig.groupby([fileno, sig]).cumcount()
+    dup = pd.DataFrame({"s": sig, "r": rank}).duplicated(keep="first")
+    n_dup = int(dup.sum())
+    df, allkeys = df[~dup.values].reset_index(drop=True), allkeys[~dup.values].reset_index(drop=True)
+    if n_dup:
+        run.warn(f"tam : {n_dup} ligne(s) identique(s) entre fichiers déposés (exports cumulatifs) ignorée(s).")
+    df["aide_id"] = c.stable_ids(NAME, allkeys).values
     df.attrs["dropped"] = sum(x.attrs.get("dropped", 0) for x in frames)
     c.report_dropped(run, NAME, df)
     return df

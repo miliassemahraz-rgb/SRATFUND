@@ -1,0 +1,409 @@
+{
+ "alertes": [],
+ "montant_eur": 19202978553.3216,
+ "non_listees_siren_non_verifie": 90231,
+ "nouvelles": 97484,
+ "par_categorie": {
+  "ETI": {
+   "montant_eur": 899343420.61,
+   "n": 2497
+  },
+  "GE": {
+   "montant_eur": 1090588899.91,
+   "n": 756
+  },
+  "PME": {
+   "montant_eur": 1430446479.54,
+   "n": 4640
+  },
+  "inconnu": {
+   "montant_eur": 15782599753.2616,
+   "n": 89591
+  }
+ },
+ "par_region_code": {
+  "01": {
+   "montant_eur": 4120202.22,
+   "n": 42
+  },
+  "02": {
+   "montant_eur": 7013722.4,
+   "n": 52
+  },
+  "03": {
+   "montant_eur": 5232338.77,
+   "n": 41
+  },
+  "04": {
+   "montant_eur": 54553947.52,
+   "n": 83
+  },
+  "06": {
+   "montant_eur": 7209282.91,
+   "n": 167
+  },
+  "11": {
+   "montant_eur": 252636942.8,
+   "n": 1093
+  },
+  "24": {
+   "montant_eur": 27639631.150000002,
+   "n": 200
+  },
+  "27": {
+   "montant_eur": 63142304.82,
+   "n": 371
+  },
+  "28": {
+   "montant_eur": 111793923.4,
+   "n": 448
+  },
+  "32": {
+   "montant_eur": 63989773.69,
+   "n": 424
+  },
+  "44": {
+   "montant_eur": 167191541.2,
+   "n": 696
+  },
+  "52": {
+   "montant_eur": 61742773.57,
+   "n": 321
+  },
+  "53": {
+   "montant_eur": 71339883.08,
+   "n": 356
+  },
+  "75": {
+   "montant_eur": 836029175.62,
+   "n": 698
+  },
+  "76": {
+   "montant_eur": 126677367.67,
+   "n": 691
+  },
+  "84": {
+   "montant_eur": 493367092.45,
+   "n": 1074
+  },
+  "93": {
+   "montant_eur": 109300468.92,
+   "n": 413
+  },
+  "94": {
+   "montant_eur": 45262672.51,
+   "n": 153
+  },
+  "inconnu": {
+   "montant_eur": 16694735508.6216,
+   "n": 90161
+  }
+ },
+ "par_section_naf": {
+  "A": {
+   "montant_eur": 9572089.72,
+   "n": 886
+  },
+  "B": {
+   "montant_eur": 1439291.41,
+   "n": 24
+  },
+  "C": {
+   "montant_eur": 305873993.27,
+   "n": 2940
+  },
+  "D": {
+   "montant_eur": 33601514.22,
+   "n": 107
+  },
+  "E": {
+   "montant_eur": 105071155.23,
+   "n": 283
+  },
+  "F": {
+   "montant_eur": 16019641.932,
+   "n": 8443
+  },
+  "G": {
+   "montant_eur": 27756385.45,
+   "n": 4088
+  },
+  "H": {
+   "montant_eur": 17508351.972,
+   "n": 267
+  },
+  "I": {
+   "montant_eur": 33272253.7936,
+   "n": 4330
+  },
+  "J": {
+   "montant_eur": 7947057.06,
+   "n": 427
+  },
+  "K": {
+   "montant_eur": 10527933.8,
+   "n": 4
+  },
+  "L": {
+   "montant_eur": 4043658.79,
+   "n": 39
+  },
+  "M": {
+   "montant_eur": 56069022.38,
+   "n": 377
+  },
+  "N": {
+   "montant_eur": 1475082.94,
+   "n": 20
+  },
+  "O": {
+   "montant_eur": 1811483562.69,
+   "n": 4116
+  },
+  "P": {
+   "montant_eur": 138567177.26,
+   "n": 754
+  },
+  "Q": {
+   "montant_eur": 1936777.82,
+   "n": 43
+  },
+  "R": {
+   "montant_eur": 10158302.950000001,
+   "n": 59
+  },
+  "S": {
+   "montant_eur": 77313850.38,
+   "n": 611
+  },
+  "inconnu": {
+   "montant_eur": 16533341450.254,
+   "n": 69666
+  }
+ },
+ "par_source": {
+  "ademe": {
+   "montant_eur": 12346395675.46,
+   "n": 41345
+  },
+  "cordis_fr": {
+   "montant_eur": 2312726127.83,
+   "n": 3554
+  },
+  "fonds_vert": {
+   "montant_eur": 4255621683.74,
+   "n": 24561
+  },
+  "minimis": {
+   "montant_eur": 288235066.2916,
+   "n": 28024
+  }
+ },
+ "plus_grosses": [
+  {
+   "aide_id": "ademe:e9342ad16faefa",
+   "annee": 2026,
+   "dispositif": null,
+   "montant_eur": 380582690.75,
+   "siren": "130006372",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:53312fb600a194",
+   "annee": 2025,
+   "dispositif": null,
+   "montant_eur": 350000000.0,
+   "siren": "130006372",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:3c57e16dfc203c",
+   "annee": 2026,
+   "dispositif": "Appel d’offres - Grands Projets Industriels de Décarbonation 2024",
+   "montant_eur": 189929935.0,
+   "siren": "057505539",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:7483f1f0682f8c",
+   "annee": 2023,
+   "dispositif": null,
+   "montant_eur": 24090000.0,
+   "siren": "200052264",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:f266f6355ba519",
+   "annee": 2026,
+   "dispositif": "Extension et création de réseaux de chaleur ou de froid",
+   "montant_eur": 23700000.0,
+   "siren": "200066009",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:e1d37be9c3ff45",
+   "annee": 2023,
+   "dispositif": "Création, extension ou modernisation d’un centre de tri de déchets et valorisation de la matière",
+   "montant_eur": 21217164.0,
+   "siren": "200009827",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:55fe76c3a69672",
+   "annee": 2024,
+   "dispositif": null,
+   "montant_eur": 20335000.0,
+   "siren": "200053759",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:2f7cbbba67a223",
+   "annee": 2021,
+   "dispositif": "AMI Aide à l'émergence de la mobilité hydrogène dans le secteur ferroviaire",
+   "montant_eur": 16785600.0,
+   "siren": "200052264",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:e030445f093378",
+   "annee": 2024,
+   "dispositif": "Réalisation d'installations de production de chaleur biomasse/bois",
+   "montant_eur": 15542000.0,
+   "siren": "200040715",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:2bb85cd06a13c0",
+   "annee": 2021,
+   "dispositif": null,
+   "montant_eur": 11501083.28,
+   "siren": "200045342",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:7f996934f6b78c",
+   "annee": 2022,
+   "dispositif": "AAP DECARB IND (PDR-FDI)",
+   "montant_eur": 11194400.0,
+   "siren": "057505539",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:aacb792c53a5a9",
+   "annee": 2026,
+   "dispositif": "Infrastructures portuaires métropolitaines pour l’industrie de l’éolien flottant",
+   "montant_eur": 10500000.0,
+   "siren": "200006096",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:50d278e7a6c069",
+   "annee": 2021,
+   "dispositif": "AMI Aide à l'émergence de la mobilité hydrogène dans le secteur ferroviaire",
+   "montant_eur": 10071360.0,
+   "siren": "200053726",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:92674811607bcb",
+   "annee": 2021,
+   "dispositif": "AMI Aide à l'émergence de la mobilité hydrogène dans le secteur ferroviaire",
+   "montant_eur": 10071360.0,
+   "siren": "200053767",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:f29748f23e8299",
+   "annee": 2021,
+   "dispositif": "AMI Aide à l'émergence de la mobilité hydrogène dans le secteur ferroviaire",
+   "montant_eur": 10071360.0,
+   "siren": "200053791",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:35b5a78b3802f6",
+   "annee": 2023,
+   "dispositif": "Favoriser le développement de Zones Industrielles Bas Carbone (ZIBaC)",
+   "montant_eur": 10037286.2,
+   "siren": "130026503",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:9844c03ee240e4",
+   "annee": 2024,
+   "dispositif": null,
+   "montant_eur": 10000000.0,
+   "siren": "180020026",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:db1c63f9de7fce",
+   "annee": 2024,
+   "dispositif": "Création, extension ou modernisation d’un centre de tri de déchets et valorisation de la matière",
+   "montant_eur": 9998917.72,
+   "siren": "200045342",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:856218a5c8fc9b",
+   "annee": 2023,
+   "dispositif": "Contrat Chaleur Renouvelable",
+   "montant_eur": 9909000.0,
+   "siren": "200046977",
+   "source": "ademe"
+  },
+  {
+   "aide_id": "ademe:b3f4e851986795",
+   "annee": 2024,
+   "dispositif": "Réalisation d’installations de méthanisation (injection, cogénération, chaleur)",
+   "montant_eur": 8828759.0,
+   "siren": "200045342",
+   "source": "ademe"
+  }
+ ],
+ "premiere_collecte": true,
+ "sources": {
+  "ademe": {
+   "lignes": 41345,
+   "reprise_de": null,
+   "statut": "ok"
+  },
+  "budget_plf": {
+   "lignes": 506,
+   "reprise_de": null,
+   "statut": "ok"
+  },
+  "cordis_fr": {
+   "lignes": 3554,
+   "reprise_de": null,
+   "statut": "ok"
+  },
+  "eurostat": {
+   "lignes": 32,
+   "reprise_de": null,
+   "statut": "ok"
+  },
+  "fonds_vert": {
+   "lignes": 25240,
+   "reprise_de": null,
+   "statut": "ok"
+  },
+  "insee_climat": {
+   "lignes": 9,
+   "reprise_de": null,
+   "statut": "ok"
+  },
+  "minimis": {
+   "lignes": 28246,
+   "reprise_de": null,
+   "statut": "ok"
+  },
+  "sirene": {
+   "lignes": 2000,
+   "reprise_de": null,
+   "statut": "ok"
+  }
+ },
+ "statut": "complete",
+ "version": "2026-S51"
+}
