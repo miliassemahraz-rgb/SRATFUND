@@ -1687,6 +1687,9 @@ def test_note_remarque_couverture_fait(monkeypatch, tmp_path):
         fc = pd.read_parquet(f)
         fc["couverture_priorite"], fc["non_classee"] = 0.8, False
         fc.loc[fc.priority_id == "P6", "couverture_priorite"] = 0.2
+        # N-1 : P1 (baisse, appels de l'an prochain non publiés : position NOT_PUBLISHED) est aussi sous le seuil ;
+        # elle ne porte pas la remarque (pas de double mention), donc n'est pas comptée
+        fc.loc[fc.priority_id == "P1", "couverture_priorite"] = 0.2
         fc["rang"] = fc.rang.astype("Int64")
         fc.to_parquet(f)
     spec, faits, seen = _build_note_c(monkeypatch, tmp_path, edit=edit)
@@ -1698,6 +1701,11 @@ def test_note_remarque_couverture_fait(monkeypatch, tmp_path):
     tables = " ".join(str(b.get("lignes")) for b in spec["blocs"] if b["type"] == "table" and "lignes" in b
                       and "Faits cités" not in b.get("titre", ""))
     assert "Priorité 5" in tables
+    rows = [str(r) for b in spec["blocs"] if b["type"] == "table" and "lignes" in b
+            and "Faits cités" not in b.get("titre", "") for r in b["lignes"]]
+    p1 = [r for r in rows if "Priorité 1" in r]
+    assert p1 and all(REMARQUE_COUVERTURE_C not in r for r in p1)
+    assert any("Priorité 6" in r and REMARQUE_COUVERTURE_C in r for r in rows)
     assert "non classée" not in N.J7_USER and REMARQUE_COUVERTURE_C in N.J7_USER
 
 

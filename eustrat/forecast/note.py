@@ -339,13 +339,14 @@ def facts(version: str) -> tuple[Facts, dict]:
                 f"appel de l'année suivante publié ({hz})",
                 int(((f.tendance == "baisse") & (pub == False)).sum()), src + "/forecast.parquet")  # noqa: E712
             cov = f.couverture_priorite if "couverture_priorite" in f else pd.Series(float("nan"), index=f.index)
+            n_rem = sum(bool(position_remark(c, modele, t, p)) for c, t, p in zip(cov, f.tendance, pub))
             if modele == "R":
                 F.n(f"{h}_n_tendance_passee", f"Priorités financées dont la position est estimée en partie par la "
-                    f"tendance passée (couverture sous le seuil) ({hz})", int((cov < SEUIL_COUVERTURE).sum()),
+                    f"tendance passée (couverture sous le seuil) ({hz})", n_rem,
                     src + "/forecast.parquet")
             else:
                 F.n(f"{h}_n_remarque_couverture", f"Priorités financées classées portant la remarque « "
-                    f"{REMARQUE_COUVERTURE_C} » (couverture sous le seuil) ({hz})", int((cov < SEUIL_COUVERTURE).sum()),
+                    f"{REMARQUE_COUVERTURE_C} » (couverture sous le seuil) ({hz})", n_rem,
                     src + "/forecast.parquet")
             F.n(f"{h}_n_nouvelles", f"Nouvelles priorités programmées : sans aide sur les douze derniers mois, avec "
                 f"des appels programmés ({hz})", len(new), src + "/forecast.parquet")
