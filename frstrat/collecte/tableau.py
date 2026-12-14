@@ -9,12 +9,13 @@ from pathlib import Path
 
 import pandas as pd
 
-from frstrat.collecte import lecture
+from frstrat.collecte import actualites as moteur, lecture
 from frstrat.config import RESULTS
 
 GABARIT = Path(__file__).with_name("tableau_gabarit.html")
 MARQUEUR = "/*DONNEES*/null"
 ANNEE_MIN = 2021
+JOURNAUX_PRECEDENTS = 8
 SOURCES_AIDES = ("ademe", "fonds_vert", "minimis", "cordis_fr")
 STATUTS_SIREN = ("verifie", "masque_personne_physique", "masque_non_verifie")
 
@@ -26,6 +27,27 @@ def _lundi_suivant(d: date) -> date:
 def _comptes(s: pd.Series, vide: str) -> list[dict]:
     c = s.astype("object").where(s.notna(), vide).value_counts()
     return [{"cle": str(k), "n": int(v)} for k, v in c.items()]
+
+
+def _actualites(v: str, jr: dict, jd: Path, aides, ctx, bud, man, base) -> list[dict]:
+    """Actualités de la version courante (journal, sinon calculées) + celles des 8 journaux précédents,
+    dédupliquées par id (la plus récente gagne), les plus récentes d'abord."""
+    cour = jr.get("actualites")
+    if cour is None:
+        prec = next((x for x in reversed(lecture.versions(base)) if x < v), None)
+        cour = moteur.actualites(aides, ctx, bud, man, jr, precedent=lecture.manifest(prec, base) if prec else None)
+    toutes = list(cour)
+    anciens = sorted((p for p in jd.glob("*.json") if p.stem < v), reverse=True)[:JOURNAUX_PRECEDENTS] if jd.is_dir() else []
+    for p in anciens:
+        try:
+            toutes += json.loads(p.read_text(encoding="utf-8")).get("actualites", [])
+        except (OSError, ValueError):
+            continue
+    vus: dict[str, dict] = {}
+    for x in sorted(toutes, key=lambda x: x["version"], reverse=True):
+        vus.setdefault(x["id"], x)
+    ordre = sorted(vus.values(), key=lambda x: (-x["importance"], x["id"]))
+    return sorted(ordre, key=lambda x: x["version"], reverse=True)       # tri stable : version, puis importance
 
 
 def donnees(version: str | None = None, base: Path | None = None, journal_dir: Path | None = None) -> dict:
@@ -60,11 +82,13 @@ def donnees(version: str | None = None, base: Path | None = None, journal_dir: P
              for k in STATUTS_SIREN]
 
     ent = lecture.load("entreprises", v, base)
-    ctx = lecture.load("contexte", v, base).sort_values(["indicateur_id", "annee"])
+    ctx_brut = lecture.load("contexte", v, base)
+    ctx = ctx_brut.sort_values(["indicateur_id", "annee"])
     contexte = [{"id": str(i), "unite": str(x["unite"].dropna().iloc[0]) if x["unite"].notna().any() else "",
                  "serie": [{"annee": int(r.annee), "valeur": float(r.valeur)} for r in x.itertuples()]}
                 for i, x in ctx.groupby("indicateur_id")]
     bud = lecture.load("budget", v, base)
+    actus = _actualites(v, jr, jd, aides, ctx_brut, bud, man, base)
     cp = bud.assign(annee=bud["annee"].astype(int), cp_eur=bud["cp_eur"].astype(float)).groupby("annee")["cp_eur"].sum()
 
     return {
@@ -75,7 +99,8 @@ def donnees(version: str | None = None, base: Path | None = None, journal_dir: P
             "lignes": {k: int(n) for k, n in man["lignes"].items()},
             "sources": [{"nom": k, "statut": s.get("statut"), "lignes": int(s.get("lignes") or 0),
                          "duree_s": float(s["duree_s"]) if s.get("duree_s") is not None else None,
-                         "reprise_de": s.get("reprise_de")} for k, s in man["sources"].items()]},
+                         "reprise_de": s.get("reprise_de"),
+                         "empreinte": (s.get("sha256_brut") or "")[:12] or None} for k, s in man["sources"].items()]},
         "aides": {"annees": annees, "annee_en_cours": annee_cours, "sources": sources_aides,
                   "total_n": int(len(a)), "total_publie_n": tot,
                   "total_montant_eur": float(aides["montant_eur"].astype(float).sum())},
@@ -88,6 +113,7 @@ def donnees(version: str | None = None, base: Path | None = None, journal_dir: P
         "budget": [{"annee": int(y), "cp_eur": float(c)} for y, c in cp.items()],
         "journal": {"nouvelles": int(jr.get("nouvelles", 0)), "montant_eur": float(jr.get("montant_eur", 0.0)),
                     "premiere_collecte": bool(jr.get("premiere_collecte", False))},
+        "actualites": actus,
         "prochaine": _lundi_suivant(d_man).isoformat(),
     }
 

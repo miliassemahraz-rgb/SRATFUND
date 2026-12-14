@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Collecte fr-strat</title>
-<meta name="claude:search" content="Tableau de bord de l'outil de collecte hebdomadaire fr-strat : état des sources de données publiques, volumes d'aides par source et par année, confidentialité, profil des entreprises et contexte économique. Thème sombre pétrole façon station orbitale, avec un schéma orbital des sources.">
+<meta name="claude:search" content="Plateforme de collecte hebdomadaire fr-strat, dynamique : six sections (vue d'ensemble, actualités, sources, aides, entreprises, contexte). Les actualités présentent sous forme de fil, avec filtres, recherche et détail chiffré, les faits observés dans les données publiques : nouveaux dispositifs, hausses et baisses, secteurs, budget, de minimis, état des sources. Thème sombre pétrole façon station orbitale, avec un schéma orbital des sources.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,6 +18,7 @@
   --ok2:#2f7f86;--ok3:#a9c9c6;
   --titre:'Unbounded',system-ui,sans-serif;--corps:'Inter Tight',system-ui,sans-serif;
 }
+html.fige,html.fige body{overflow:hidden}
 html,body{margin:0;background:#04252b;color:#d7efec;color-scheme:dark}
 html{min-height:100%}
 body{min-height:100vh;font:400 16.5px/1.55 var(--corps);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
@@ -111,10 +112,98 @@ button:focus-visible,.sat:focus-visible{outline:3px solid var(--texte);outline-o
 .cadence{margin-top:24px;font-size:18px}
 
 /* pied */
-footer{border-top:1px solid var(--trait);padding:48px 0 64px;color:var(--texte2);font-size:15px}
+footer{border-top:1px solid var(--trait);padding:32px 0 48px;color:var(--texte2);font-size:15px}
 footer ul{margin:12px 0 24px;padding-left:20px}
 footer li{margin-bottom:4px}
 footer h2{font-size:22px;color:var(--texte)}
+
+
+/* navigation */
+.barre{position:sticky;top:0;z-index:10;background:var(--fond);border-bottom:1px solid var(--trait)}
+.barre-i{display:flex;align-items:center;gap:20px;min-height:60px}
+.marque{font:600 15px/1.1 var(--titre);flex:none;white-space:nowrap}
+.barre nav{flex:1;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--gris) transparent}
+.barre ul{list-style:none;margin:0;padding:0;display:flex;gap:4px;width:max-content}
+.barre a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:8px;color:var(--texte2);text-decoration:none;font-weight:600;white-space:nowrap}
+.barre a:hover{color:var(--texte)}
+.barre a[aria-current=page]{background:var(--panneau);color:var(--texte)}
+a:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+.pastille{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--ok);color:var(--fond);font-size:14px;line-height:24px;text-align:center}
+.pastille[hidden]{display:none}
+.vue .bande:first-child{border-top:0;padding-top:48px}
+
+/* à la une */
+.unes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.une,.actu{font:400 16.5px/1.45 var(--corps);color:var(--texte);text-align:left;border:1px solid transparent;border-radius:12px;background:var(--panneau);cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:44px;padding:18px;width:100%;transition:border-color .15s}
+.une:hover,.actu:hover{border-color:var(--ok2)}
+.meta{font-size:14px;color:var(--texte2);margin:0}
+.une .t,.actu .t{font:600 18px/1.25 var(--corps);margin:0;overflow-wrap:anywhere}
+.une .r,.actu .r{margin:0;color:var(--texte2);font-size:15px;overflow-wrap:anywhere}
+.une .k{margin:0;font:600 15px/1.3 var(--corps);color:var(--ok)}
+
+/* actualités */
+.actus{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px;align-items:start}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.filtres button .n{margin-left:8px;opacity:.85;font-weight:400}
+.recherche{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;max-width:420px}
+.recherche input{font:400 16px/1.2 var(--corps);color:var(--texte);background:var(--panneau);border:1px solid var(--gris);border-radius:8px;min-height:44px;padding:0 12px;width:100%}
+.recherche input:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
+.compte{margin:0 0 8px;color:var(--texte2);font-size:15px}
+.semaine{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:28px 0 12px;font:600 18px/1.2 var(--titre)}
+.semaine:first-child{margin-top:12px}
+.semaine .d{font:400 15px/1.3 var(--corps);color:var(--texte2)}
+.semaine .cour{font:600 15px/1.3 var(--corps);color:var(--corail);display:inline-flex;align-items:center;gap:8px}
+.fil{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.actu[aria-current=true]{border-color:var(--texte)}
+.actu .tete{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.nouveau{background:var(--ok);color:var(--fond);border-radius:6px;font:600 13px/1 var(--corps);padding:4px 8px}
+.actu .ch{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;font-size:15px}
+.actu .ch b{font-weight:600}
+.aucun{background:var(--panneau);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.aucun p{margin:0;font:600 18px/1.3 var(--corps)}
+#detail{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;background:var(--panneau);border-radius:12px;padding:22px;transition:opacity .18s,transform .18s}
+#detail .haut{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
+#detail h3{font-size:21px;line-height:1.2;margin:4px 0 12px}
+#detail .resume{margin-bottom:20px;overflow-wrap:anywhere}
+#detail h4{font:600 16px/1.3 var(--corps);margin:24px 0 8px}
+#detail .cle{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin:0}
+#detail .cle div{background:var(--fond);border-radius:8px;padding:12px}
+#detail .cle dt{color:var(--texte2);font-size:14px;margin-bottom:4px}
+#detail .cle dd{margin:0;font:600 17px/1.25 var(--corps);overflow-wrap:anywhere}
+#detail .cols{height:170px}
+#detail .cols.dense .val{display:none}
+#detail .legende-g{color:var(--texte2);font-size:14px;margin:8px 0 0}
+#detail .hbar{grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em}
+#detail .piste{background:var(--fond)}
+#detail.ouvert .cle div,#detail.ouvert .piste{background:var(--panneau)}
+#detail a{color:var(--ok);font-weight:600}
+.entree{animation:entree .18s ease-out}
+@keyframes entree{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.vide-detail{color:var(--texte2);margin:0}
+
+/* sources */
+.liste-src{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.src h3{margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.src dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0}
+.src dt{color:var(--texte2);font-size:15px}
+.src dd{margin:0;overflow-wrap:anywhere}
+.chiffre-src{font-weight:600}
+
+/* licences */
+.licences{margin:12px 0 0;padding-left:20px;color:var(--texte2);font-size:15px}
+.licences li{margin-bottom:4px}
+.bas{margin-top:48px}
+
+@media (max-width:1000px){.unes{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .actus{grid-template-columns:minmax(0,1fr)}
+  #detail{display:none}
+  #detail.ouvert{display:block;position:fixed;inset:0;z-index:30;max-height:none;border-radius:0;padding:16px 16px 48px;background:var(--fond)}
+  #detail .hbar{grid-template-columns:minmax(0,1fr) 3.5em}
+  #detail .hbar .lib{grid-column:1 / -1;margin-top:6px}
+}
+@media (max-width:700px){.marque{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;animation:none !important}}
 
 @media (max-width:1000px){
   .chaine{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -132,88 +221,147 @@ footer h2{font-size:22px;color:var(--texte)}
 </head>
 <body>
 <noscript><p class="cadre" style="padding-top:24px">Ce tableau de bord nécessite JavaScript.</p></noscript>
+<header class="barre">
+  <div class="cadre barre-i">
+    <p class="marque">Collecte fr-strat</p>
+    <nav aria-label="Sections de la plateforme">
+      <ul id="nav">
+        <li><a href="#vue-ensemble" data-route="vue-ensemble">Vue d'ensemble</a></li>
+        <li><a href="#actualites" data-route="actualites">Actualités<span class="pastille" id="pastille" hidden></span></a></li>
+        <li><a href="#sources" data-route="sources">Sources</a></li>
+        <li><a href="#aides" data-route="aides">Aides</a></li>
+        <li><a href="#entreprises" data-route="entreprises">Entreprises</a></li>
+        <li><a href="#contexte" data-route="contexte">Contexte</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
 <main>
-<section class="bande" aria-labelledby="t-constat">
-  <div class="cadre heros">
-    <div class="constat">
-      <h1 id="t-constat"></h1>
-      <dl class="chiffres" id="chiffres"></dl>
-      <p class="etat" id="etat"></p>
-    </div>
-    <div class="orbite-boite">
-      <div id="orbite"></div>
-      <p id="orbite-detail" aria-live="polite"></p>
-      <p class="legende" id="orbite-legende"></p>
-    </div>
-  </div>
-</section>
-
-<section class="bande" aria-labelledby="t-aides">
-  <div class="cadre">
-    <h2 id="t-aides">Aides collectées par source et par année</h2>
-    <p class="intro">Nombre d'aides ou montant engagé, par année d'octroi depuis 2021. L'échelle de chaque graphique est propre à sa source.</p>
-    <div class="outils">
-      <div class="bascule" role="group" aria-label="Mesure affichée">
-        <button type="button" id="bascule-nombre" aria-pressed="true">Nombre</button>
-        <button type="button" id="bascule-montant" aria-pressed="false">Montant</button>
+<section class="vue" id="v-vue-ensemble" aria-label="Vue d'ensemble">
+  <div class="bande">
+    <div class="cadre heros">
+      <div class="constat">
+        <h1 id="t-constat"></h1>
+        <dl class="chiffres" id="chiffres"></dl>
+        <p class="etat" id="etat"></p>
       </div>
-      <p class="sec" id="aides-legende"></p>
+      <div class="orbite-boite">
+        <div id="orbite"></div>
+        <p id="orbite-detail" aria-live="polite"></p>
+        <p class="legende" id="orbite-legende"></p>
+      </div>
     </div>
-    <div class="multiples" id="multiples"></div>
   </div>
-</section>
-
-<section class="bande" aria-labelledby="t-conf">
-  <div class="cadre">
-    <h2 id="t-conf">Confidentialité</h2>
-    <p class="intro" id="conf-intro"></p>
-    <div class="pile" id="pile" role="img" aria-label="Répartition des aides selon le statut du SIREN"></div>
-    <div class="pile-leg" id="pile-leg"></div>
-    <p class="phrase">Les SIREN non vérifiés sont masqués avant publication. Cette page ne contient que des agrégats : aucun identifiant, aucun nom de bénéficiaire, aucune ligne individuelle.</p>
-  </div>
-</section>
-
-<section class="bande" aria-labelledby="t-prof">
-  <div class="cadre">
-    <h2 id="t-prof">Profil des entreprises vérifiées</h2>
-    <p class="intro" id="prof-intro"></p>
-    <div class="deux">
-      <div class="panneau"><h3>Par section d'activité (NAF)</h3><div class="hbar" id="naf"></div></div>
-      <div class="panneau"><h3>Par catégorie d'entreprise</h3><div class="hbar" id="cat"></div></div>
+  <div class="bande" aria-labelledby="t-une">
+    <div class="cadre">
+      <h2 id="t-une">À la une</h2>
+      <p class="intro" id="une-intro"></p>
+      <div class="unes" id="unes"></div>
     </div>
   </div>
 </section>
 
-<section class="bande" aria-labelledby="t-ctx">
-  <div class="cadre">
-    <h2 id="t-ctx">Contexte économique</h2>
-    <p class="intro">Indicateurs de cadrage collectés avec les aides : Eurostat et INSEE, une valeur par année.</p>
-    <div class="courbes" id="courbes"></div>
+<section class="vue" id="v-actualites" aria-labelledby="t-actus" hidden>
+  <div class="bande">
+    <div class="cadre">
+      <h2 id="t-actus">Actualités de la collecte</h2>
+      <p class="intro">Des faits observés dans les données publiées : ce qui apparaît, change ou s'arrête d'une année ou d'une semaine à l'autre. Aucune prévision, aucune explication : seulement ce que les tables contiennent.</p>
+      <div class="actus">
+        <div>
+          <div class="filtres" id="filtres" role="group" aria-label="Filtrer par rubrique"></div>
+          <div class="recherche">
+            <label for="recherche-actualites">Rechercher dans les actualités</label>
+            <input type="search" id="recherche-actualites" autocomplete="off" placeholder="Un dispositif, une source, un mot du titre">
+          </div>
+          <p class="compte" id="compte" aria-live="polite"></p>
+          <div id="fil"></div>
+        </div>
+        <aside id="detail" role="region" aria-label="Détail de l'actualité" tabindex="-1"></aside>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="bande" aria-labelledby="t-chaine">
-  <div class="cadre">
-    <h2 id="t-chaine">Chaîne de collecte</h2>
-    <p class="intro">Huit étapes, toujours dans le même ordre. Une source en échec n'arrête pas les autres : elle reprend sa dernière version valide.</p>
-    <ol class="chaine" id="chaine"></ol>
-    <p class="cadence">Cadence : chaque lundi.</p>
+<section class="vue" id="v-sources" aria-labelledby="t-sources" hidden>
+  <div class="bande">
+    <div class="cadre">
+      <h2 id="t-sources">Sources collectées</h2>
+      <p class="intro">Les huit sources de la dernière collecte : statut, volume, durée, reprise éventuelle, empreinte du fichier brut et licence. Survolez le schéma orbital de la vue d'ensemble pour les retrouver en un coup d'œil.</p>
+      <div class="liste-src" id="liste-src"></div>
+    </div>
+  </div>
+</section>
+
+<section class="vue" id="v-aides" aria-labelledby="t-aides" hidden>
+  <div class="bande">
+    <div class="cadre">
+      <h2 id="t-aides">Aides collectées par source et par année</h2>
+      <p class="intro">Nombre d'aides ou montant engagé, par année d'octroi depuis 2021. L'échelle de chaque graphique est propre à sa source.</p>
+      <div class="outils">
+        <div class="bascule" role="group" aria-label="Mesure affichée">
+          <button type="button" id="bascule-nombre" aria-pressed="true">Nombre</button>
+          <button type="button" id="bascule-montant" aria-pressed="false">Montant</button>
+        </div>
+        <p class="sec" id="aides-legende"></p>
+      </div>
+      <div class="multiples" id="multiples"></div>
+    </div>
+  </div>
+  <div class="bande" aria-labelledby="t-conf">
+    <div class="cadre">
+      <h2 id="t-conf">Confidentialité</h2>
+      <p class="intro" id="conf-intro"></p>
+      <div class="pile" id="pile" role="img" aria-label="Répartition des aides selon le statut du SIREN"></div>
+      <div class="pile-leg" id="pile-leg"></div>
+      <p class="phrase">Les SIREN non vérifiés sont masqués avant publication. Cette page ne contient que des agrégats : aucun identifiant, aucun nom de bénéficiaire, aucune ligne individuelle.</p>
+    </div>
+  </div>
+</section>
+
+<section class="vue" id="v-entreprises" aria-labelledby="t-prof" hidden>
+  <div class="bande">
+    <div class="cadre">
+      <h2 id="t-prof">Profil des entreprises vérifiées</h2>
+      <p class="intro" id="prof-intro"></p>
+      <div class="deux">
+        <div class="panneau"><h3>Par section d'activité (NAF)</h3><div class="hbar" id="naf"></div></div>
+        <div class="panneau"><h3>Par catégorie d'entreprise</h3><div class="hbar" id="cat"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="vue" id="v-contexte" aria-labelledby="t-ctx" hidden>
+  <div class="bande">
+    <div class="cadre">
+      <h2 id="t-ctx">Contexte économique</h2>
+      <p class="intro">Indicateurs de cadrage collectés avec les aides : Eurostat et INSEE, une valeur par année.</p>
+      <div class="courbes" id="courbes"></div>
+    </div>
+  </div>
+  <div class="bande" aria-labelledby="t-chaine">
+    <div class="cadre">
+      <h2 id="t-chaine">Chaîne de collecte</h2>
+      <p class="intro">Huit étapes, toujours dans le même ordre. Une source en échec n'arrête pas les autres : elle reprend sa dernière version valide.</p>
+      <ol class="chaine" id="chaine"></ol>
+      <p class="cadence">Cadence : chaque lundi.</p>
+      <h2 class="bas" id="t-lic">Sources et licences</h2>
+      <ul class="licences">
+        <li>ADEME et Fonds Vert : données publiées sur data.gouv.fr, Licence Ouverte 2.0.</li>
+        <li>Aides de minimis : data.gouv.fr, Licence Ouverte 2.0.</li>
+        <li>CORDIS : réutilisation autorisée par la Commission européenne.</li>
+        <li>Eurostat : réutilisation autorisée par la Commission européenne.</li>
+        <li>INSEE : climat des affaires, données publiques de l'INSEE.</li>
+        <li>Sirene : base des entreprises de l'INSEE, Licence Ouverte 2.0.</li>
+        <li>Budget PLF : projet de loi de finances, data.gouv.fr, Licence Ouverte 2.0.</li>
+      </ul>
+    </div>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="cadre">
-    <h2>Sources et licences</h2>
-    <ul>
-      <li>ADEME et Fonds Vert : données publiées sur data.gouv.fr, Licence Ouverte 2.0.</li>
-      <li>Aides de minimis : data.gouv.fr, Licence Ouverte 2.0.</li>
-      <li>CORDIS : réutilisation autorisée par la Commission européenne.</li>
-      <li>Eurostat : réutilisation autorisée par la Commission européenne.</li>
-      <li>INSEE : climat des affaires, données publiques de l'INSEE.</li>
-      <li>Sirene : base des entreprises de l'INSEE, Licence Ouverte 2.0.</li>
-      <li>Budget PLF : projet de loi de finances, data.gouv.fr, Licence Ouverte 2.0.</li>
-    </ul>
     <p id="pied"></p>
   </div>
 </footer>
@@ -510,8 +658,258 @@ function rendrePied() {
   $('pied').textContent = 'Page générée le ' + dateLongue(DONNEES.genere) + ' depuis la version ' + DONNEES.version + '.';
 }
 
-rendreConstat(); rendreOrbite(); rendreMultiples(); brancherBascule(); rendreConfidentialite();
-rendreProfil(); rendreContexte(); rendreChaine(); rendrePied();
+/* sources : liste détaillée */
+const LICENCES = {ademe:'Licence Ouverte 2.0 (data.gouv.fr)',fonds_vert:'Licence Ouverte 2.0 (data.gouv.fr)',
+  minimis:'Licence Ouverte 2.0 (data.gouv.fr)',cordis_fr:'Réutilisation autorisée par la Commission européenne',
+  eurostat:'Réutilisation autorisée par la Commission européenne',insee_climat:'Données publiques de l\'INSEE',
+  budget_plf:'Licence Ouverte 2.0 (data.gouv.fr)',sirene:'Licence Ouverte 2.0 (INSEE)'};
+function rendreSources() {
+  const z = $('liste-src');
+  M.sources.forEach(x => {
+    const c = h('article', {class: 'panneau src'});
+    const t = h('h3'); t.appendChild(h('i', {class: 'puce' + (x.statut === 'ok' ? '' : x.statut === 'non_demandee' ? '' : ' corail')}));
+    t.appendChild(document.createTextNode(nom(x.nom))); c.appendChild(t);
+    const dl = h('dl');
+    const ligne = (a, b) => { dl.appendChild(h('dt', null, a)); dl.appendChild(h('dd', null, b)); };
+    ligne('Statut', STATUTS[x.statut] || x.statut);
+    ligne('Lignes', fr.format(x.lignes));
+    ligne('Durée', x.duree_s !== null && x.duree_s !== undefined ? nb(x.duree_s, 1) + ' s' : 'Non mesurée');
+    ligne('Reprise', x.reprise_de ? 'Version ' + x.reprise_de : 'Aucune');
+    ligne('Empreinte du brut', x.empreinte || 'Sans objet');
+    ligne('Licence', LICENCES[x.nom] || 'Non précisée');
+    c.appendChild(dl); z.appendChild(c);
+  });
+}
+
+/* actualités */
+const REGIONS = {'01':'Guadeloupe','02':'Martinique','03':'Guyane','04':'La Réunion','06':'Mayotte','11':'Île-de-France',
+  '24':'Centre-Val de Loire','27':'Bourgogne-Franche-Comté','28':'Normandie','32':'Hauts-de-France','44':'Grand Est',
+  '52':'Pays de la Loire','53':'Bretagne','75':'Nouvelle-Aquitaine','76':'Occitanie','84':'Auvergne-Rhône-Alpes',
+  '93':'Provence-Alpes-Côte d\'Azur','94':'Corse'};
+const RUBRIQUES = ['Dispositifs','Secteurs','Sources','Contexte','Budget','De minimis'];
+const ACTUS = DONNEES.actualites || [];
+const CLE_LUS = 'frstrat.collecte.lus';
+let lus = new Set();
+try { lus = new Set(JSON.parse(localStorage.getItem(CLE_LUS) || '[]')); } catch (e) { lus = new Set(); }
+function sauverLus() { try { localStorage.setItem(CLE_LUS, JSON.stringify(Array.from(lus).slice(-500))); } catch (e) { /* stockage indisponible */ } }
+const etat = {rubriques: new Set(), q: '', choisi: null, decl: null};
+const mobile = () => window.matchMedia('(max-width:900px)').matches;
+function norm(t) { return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+function parId(id) { return ACTUS.find(x => x.id === id) || null; }
+function nonLus() { return ACTUS.filter(x => !lus.has(x.id)).length; }
+function majPastille() {
+  const p = $('pastille'), n = nonLus();
+  p.hidden = n === 0; p.textContent = n > 99 ? '99+' : String(n);
+  if (n) p.setAttribute('aria-label', pl(n, 'actualité non lue', 'actualités non lues'));
+}
+function visibles(sansRubrique) {
+  const q = norm(etat.q.trim());
+  return ACTUS.filter(x => (sansRubrique || !etat.rubriques.size || etat.rubriques.has(x.rubrique)) &&
+    (!q || norm(x.titre + ' ' + x.resume).includes(q)));
+}
+function filtreActif() { return etat.rubriques.size > 0 || etat.q.trim() !== ''; }
+function reinitialiser() {
+  etat.rubriques.clear(); etat.q = ''; $('recherche-actualites').value = '';
+  rendreFiltres(); rendreFil();
+}
+function rendreFiltres() {
+  const z = $('filtres');
+  if (!z.childNodes.length) {
+    RUBRIQUES.forEach(r => {
+      const b = h('button', {type: 'button', 'aria-pressed': 'false', 'data-rubrique': r});
+      b.appendChild(document.createTextNode(r)); b.appendChild(h('span', {class: 'n'}, '0'));
+      b.addEventListener('click', () => {
+        if (etat.rubriques.has(r)) etat.rubriques.delete(r); else etat.rubriques.add(r);
+        rendreFiltres(); rendreFil();
+      });
+      z.appendChild(b);
+    });
+  }
+  const base = visibles(true);
+  z.childNodes.forEach(b => {
+    const r = b.getAttribute('data-rubrique');
+    b.setAttribute('aria-pressed', etat.rubriques.has(r) ? 'true' : 'false');
+    b.querySelector('.n').textContent = String(base.filter(x => x.rubrique === r).length);
+  });
+}
+function carteActu(x) {
+  const li = h('li');
+  const b = h('button', {type: 'button', class: 'actu', 'data-id': x.id});
+  if (etat.choisi === x.id) b.setAttribute('aria-current', 'true');
+  const tete = h('p', {class: 'tete meta'});
+  tete.appendChild(document.createTextNode(x.rubrique + ' · ' + dateLongue(x.date)));
+  if (!lus.has(x.id)) tete.appendChild(h('span', {class: 'nouveau'}, 'Nouveau'));
+  b.appendChild(tete);
+  b.appendChild(h('p', {class: 't'}, x.titre));
+  b.appendChild(h('p', {class: 'r'}, x.resume));
+  const ch = h('p', {class: 'ch'});
+  x.chiffres.filter(c => c.libelle !== 'Source').slice(0, 3).forEach(c => {
+    const sp = h('span'); sp.appendChild(document.createTextNode(c.libelle + ' : ')); sp.appendChild(h('b', null, c.valeur)); ch.appendChild(sp);
+  });
+  b.appendChild(ch);
+  b.addEventListener('click', () => ouvrirActu(x.id, b));
+  li.appendChild(b); return li;
+}
+function rendreFil() {
+  const z = $('fil'), liste = visibles(false);
+  z.textContent = '';
+  $('compte').textContent = pl(liste.length, 'actualité', 'actualités') + (filtreActif() ? ' pour ce filtre' : '');
+  if (!liste.length) {
+    const v = h('div', {class: 'aucun'});
+    v.appendChild(h('p', null, ACTUS.length ? 'Aucune actualité pour ce filtre' : 'Aucune actualité pour cette collecte'));
+    if (filtreActif()) { const b = h('button', {type: 'button', id: 'reinit'}, 'Réinitialiser les filtres'); b.addEventListener('click', reinitialiser); v.appendChild(b); }
+    z.appendChild(v); return;
+  }
+  const groupes = [];
+  liste.forEach(x => { let g = groupes[groupes.length - 1]; if (!g || g.v !== x.version) { g = {v: x.version, d: x.date, items: []}; groupes.push(g); } g.items.push(x); });
+  groupes.forEach(g => {
+    const t = h('h3', {class: 'semaine'}); t.appendChild(document.createTextNode('Semaine ' + g.v));
+    t.appendChild(h('span', {class: 'd'}, dateLongue(g.d)));
+    if (g.v === DONNEES.version) { const c = h('span', {class: 'cour'}); c.appendChild(h('i', {class: 'puce corail'})); c.appendChild(document.createTextNode('semaine courante')); t.appendChild(c); }
+    z.appendChild(t);
+    const ul = h('ul', {class: 'fil'}); g.items.forEach(x => ul.appendChild(carteActu(x))); z.appendChild(ul);
+  });
+}
+function graphique(x) {
+  const serie = x.detail.serie || [];
+  if (!serie.length) return null;
+  const mode = serie.every(p => p.nombre !== null && p.nombre !== undefined) ? 'nombre' :
+    serie.every(p => p.montant_eur !== null && p.montant_eur !== undefined) ? 'montant' :
+    serie.every(p => p.valeur !== null && p.valeur !== undefined) ? 'valeur' : null;
+  if (!mode) return null;
+  const idInd = x.id.split(':')[1];
+  const def = INDICATEURS[idInd];
+  const val = p => mode === 'nombre' ? p.nombre : mode === 'montant' ? p.montant_eur : p.valeur;
+  const fmt = v => mode === 'nombre' ? fr.format(v) : mode === 'montant' ? md(v) : (def ? def.fmt(v) : nb(v, 2));
+  const court2 = v => mode === 'nombre' ? court(v) : mode === 'montant' ? md(v) : (def ? def.fmt(v) : nb(v, 1));
+  const max = Math.max.apply(null, serie.map(val).concat([1e-9]));
+  const mois = serie.some(p => typeof p.annee === 'string');
+  const anneeItem = Number(x.date.slice(0, 4));
+  const boite = h('div');
+  const cols = h('div', {class: 'cols' + (serie.length > 8 ? ' dense' : '')});
+  serie.forEach(p => {
+    const v = val(p);
+    const cours = !mois && mode !== 'valeur' && p.annee === anneeItem;
+    const col = h('div', {class: 'col' + (cours ? ' cours' : '') + (v === 0 ? ' vide' : '')});
+    col.setAttribute('title', (mois ? p.annee : p.annee) + (cours ? ' (incomplète)' : '') + ' : ' + fmt(v));
+    col.appendChild(h('span', {class: 'val'}, v === 0 ? '0' : court2(v)));
+    const b = h('div', {class: 'barre'}); b.style.height = 'calc(' + (Math.max(v, 0) / max * 100).toFixed(2) + '% * 0.78)';
+    col.appendChild(b);
+    col.appendChild(h('span', {class: 'an'}, mois ? String(p.annee).slice(5) : String(p.annee)));
+    cols.appendChild(col);
+  });
+  boite.appendChild(cols);
+  const lib = mode === 'nombre' ? 'Nombre d\'aides' : mode === 'montant' ? 'Montant' : 'Valeur';
+  const l = h('p', {class: 'legende-g'});
+  if (mois) l.textContent = lib + ' par mois d\'octroi, de ' + serie[0].annee + ' à ' + serie[serie.length - 1].annee + '.';
+  else if (serie.some(p => p.annee === anneeItem) && mode !== 'valeur') {
+    l.appendChild(h('span', {class: 'hach'})); l.appendChild(document.createTextNode(lib + ' par année. Année ' + anneeItem + ' incomplète : collecte en cours.'));
+  } else l.textContent = lib + ' par année.';
+  boite.appendChild(l);
+  return boite;
+}
+function barresDetail(lignes, lib) {
+  const z = h('div', {class: 'hbar'}), max = Math.max.apply(null, lignes.map(l => l.nombre).concat([1]));
+  lignes.forEach(l => {
+    z.appendChild(h('div', {class: 'lib'}, lib(l)));
+    const p = h('div', {class: 'piste'}), i = h('i'); i.style.width = (l.nombre / max * 100).toFixed(2) + '%'; p.appendChild(i);
+    z.appendChild(p); z.appendChild(h('div', {class: 'nb'}, fr.format(l.nombre)));
+  });
+  return z;
+}
+function lienSur(u) { return typeof u === 'string' && /^https:\/\//.test(u); }
+function rendreDetail() {
+  const d = $('detail'), x = etat.choisi ? parId(etat.choisi) : null;
+  d.textContent = '';
+  if (!x) {
+    d.classList.remove('ouvert'); document.documentElement.classList.remove('fige');
+    d.appendChild(h('p', {class: 'vide-detail'}, 'Sélectionnez une actualité pour voir son détail : chiffres, évolution, secteurs, régions et source.'));
+    return;
+  }
+  const haut = h('div', {class: 'haut'});
+  haut.appendChild(h('p', {class: 'meta'}, x.rubrique + ' · ' + dateLongue(x.date) + ' · version ' + x.version));
+  const f = h('button', {type: 'button', id: 'fermer-detail'}, 'Fermer'); f.addEventListener('click', fermerDetail);
+  haut.appendChild(f); d.appendChild(haut);
+  d.appendChild(h('h3', {id: 'detail-titre'}, x.titre));
+  d.appendChild(h('p', {class: 'resume'}, x.resume));
+  const dl = h('dl', {class: 'cle'});
+  x.chiffres.forEach(c => { const e = h('div'); e.appendChild(h('dt', null, c.libelle)); e.appendChild(h('dd', null, c.valeur)); dl.appendChild(e); });
+  if (x.chiffres.length) d.appendChild(dl);
+  const g = graphique(x);
+  if (g) { d.appendChild(h('h4', null, 'Évolution')); d.appendChild(g); }
+  const dt = x.detail || {};
+  if ((dt.secteurs || []).length) { d.appendChild(h('h4', null, 'Secteurs d\'activité (SIREN vérifié, effectifs d\'au moins 3)')); d.appendChild(barresDetail(dt.secteurs, l => NAF[l.section] || l.section)); }
+  if ((dt.regions || []).length) { d.appendChild(h('h4', null, 'Régions (effectifs d\'au moins 3)')); d.appendChild(barresDetail(dt.regions, l => REGIONS[l.region_code] || 'Région ' + l.region_code)); }
+  if (lienSur(dt.source_url)) {
+    const p = h('p', {class: 'bas-det'}); p.style.marginTop = '24px';
+    const a = h('a', {href: dt.source_url, target: '_blank', rel: 'noopener noreferrer'}, 'Consulter la source officielle');
+    p.appendChild(a); d.appendChild(p);
+  }
+  d.classList.remove('entree'); void d.offsetWidth; d.classList.add('entree');
+  if (mobile()) { d.classList.add('ouvert'); document.documentElement.classList.add('fige'); d.scrollTop = 0; } else d.classList.remove('ouvert');
+}
+function ouvrirActu(id, declencheur) {
+  const x = parId(id); if (!x) return;
+  etat.choisi = id; etat.decl = declencheur || null;
+  if (!visibles(false).some(y => y.id === id)) { etat.rubriques.clear(); etat.q = ''; $('recherche-actualites').value = ''; }
+  if (!lus.has(id)) { lus.add(id); sauverLus(); majPastille(); }
+  if (ROUTE_COURANTE !== 'actualites') { location.hash = 'actualites'; return; }
+  rendreFiltres(); rendreFil(); rendreDetail();
+  if (mobile()) { const f = $('fermer-detail'); if (f) f.focus(); }
+}
+function fermerDetail() {
+  if (!etat.choisi) return;
+  const retour = etat.decl; etat.choisi = null;
+  rendreDetail(); rendreFil();
+  const cible = retour && retour.getAttribute ? document.querySelector('[data-id="' + retour.getAttribute('data-id') + '"]') : null;
+  if (cible) cible.focus();
+}
+function rendreUnes() {
+  const z = $('unes'), cour = ACTUS.filter(x => x.version === DONNEES.version).slice(0, 3);
+  $('une-intro').textContent = cour.length ? 'Les trois faits les plus marquants de la semaine ' + DONNEES.version + '. Sélectionnez-en un pour voir son détail.' : 'Aucune actualité pour la semaine ' + DONNEES.version + '.';
+  cour.forEach(x => {
+    const b = h('button', {type: 'button', class: 'une'});
+    b.appendChild(h('p', {class: 'meta'}, x.rubrique));
+    b.appendChild(h('p', {class: 't'}, x.titre));
+    b.appendChild(h('p', {class: 'r'}, x.resume));
+    const c = x.chiffres.find(k => k.libelle !== 'Source');
+    if (c) b.appendChild(h('p', {class: 'k'}, c.libelle + ' : ' + c.valeur));
+    b.addEventListener('click', () => ouvrirActu(x.id, null));
+    z.appendChild(b);
+  });
+}
+
+/* routage par hash */
+const ROUTES = ['vue-ensemble', 'actualites', 'sources', 'aides', 'entreprises', 'contexte'];
+const TITRES = {'vue-ensemble': 'Vue d\'ensemble', actualites: 'Actualités', sources: 'Sources', aides: 'Aides', entreprises: 'Entreprises', contexte: 'Contexte'};
+let ROUTE_COURANTE = null;
+function route() {
+  let r = (location.hash || '').replace(/^#/, '');
+  if (ROUTES.indexOf(r) < 0) r = 'vue-ensemble';
+  const change = r !== ROUTE_COURANTE;
+  ROUTE_COURANTE = r;
+  ROUTES.forEach(id => { $('v-' + id).hidden = id !== r; });
+  document.querySelectorAll('#nav a').forEach(a => {
+    if (a.getAttribute('data-route') === r) {
+      a.setAttribute('aria-current', 'page');
+      const nav = a.closest('nav'), g = a.getBoundingClientRect(), n = nav.getBoundingClientRect();
+      if (g.left < n.left) nav.scrollLeft += g.left - n.left - 8; else if (g.right > n.right) nav.scrollLeft += g.right - n.right + 8;
+    } else a.removeAttribute('aria-current');
+  });
+  document.title = TITRES[r] + ' · Collecte fr-strat';
+  if (r === 'actualites') { rendreFiltres(); rendreFil(); rendreDetail(); }
+  else if (document.documentElement.classList.contains('fige')) document.documentElement.classList.remove('fige');
+  if (change) window.scrollTo(0, 0);
+}
+function brancherActualites() {
+  $('recherche-actualites').addEventListener('input', e => { etat.q = e.target.value; rendreFiltres(); rendreFil(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && ROUTE_COURANTE === 'actualites' && etat.choisi) { e.preventDefault(); fermerDetail(); } });
+  window.addEventListener('hashchange', route);
+  window.matchMedia('(max-width:900px)').addEventListener('change', () => { if (ROUTE_COURANTE === 'actualites') rendreDetail(); });
+}
+
+rendreConstat(); rendreOrbite(); rendreUnes(); rendreSources(); rendreMultiples(); brancherBascule(); rendreConfidentialite();
+rendreProfil(); rendreContexte(); rendreChaine(); rendrePied(); majPastille(); brancherActualites(); route();
 }
 </script>
 </body>

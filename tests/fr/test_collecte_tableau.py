@@ -87,3 +87,42 @@ def test_partielle_reprise(tmp_path):
     s = {x["nom"]: x for x in d["manifeste"]["sources"]}
     assert d["manifeste"]["statut"] == "partielle" and s["ademe"]["statut"] == "reprise"
     assert s["ademe"]["reprise_de"] == "2026-S50"
+
+
+def test_actualites_dans_donnees(base, tmp_path):
+    d = tableau.donnees(base=base, journal_dir=tmp_path / "journal")
+    ids = [x["id"] for x in d["actualites"]]
+    assert ids and len(ids) == len(set(ids))
+    assert any(x["rubrique"] == "Sources" and x["version"] == "2026-S51" for x in d["actualites"])
+    jr = json.loads((tmp_path / "journal" / "2026-S51.json").read_text(encoding="utf-8"))
+    assert [x["id"] for x in jr["actualites"]] == [x["id"] for x in d["actualites"]]     # écrites dans le journal
+    json.dumps(d, allow_nan=False)
+
+
+def test_actualites_calculees_a_la_volee_et_historique(base, tmp_path):
+    jdir = tmp_path / "journal"
+    f = jdir / "2026-S51.json"
+    jr = json.loads(f.read_text(encoding="utf-8"))
+    jr.pop("actualites")
+    f.write_text(json.dumps(jr), encoding="utf-8")                  # journal ancien, sans actualités
+    ancien = {"id": "sources:alerte:abc:2026-S43", "version": "2026-S43", "date": "2026-10-19", "rubrique": "Sources",
+              "titre": "Ancienne", "resume": "x", "chiffres": [], "detail": {}, "importance": 1.0}
+    doublon = {**ancien, "id": "budget:2025", "version": "2026-S42", "titre": "Plus vieux"}
+    (jdir / "2026-S43.json").write_text(json.dumps({"actualites": [ancien, doublon]}), encoding="utf-8")
+    d = tableau.donnees(base=base, journal_dir=jdir)
+    par_id = {x["id"]: x for x in d["actualites"]}
+    assert par_id["sources:alerte:abc:2026-S43"]["version"] == "2026-S43"
+    assert any(x["version"] == "2026-S51" for x in d["actualites"])
+    assert d["actualites"][0]["version"] == "2026-S51"              # version courante en tête
+    assert par_id["budget:2025"]["version"] == "2026-S51"            # doublon : la plus récente gagne
+
+
+def test_actualites_echappees(base, tmp_path, monkeypatch):
+    gab = tmp_path / "g.html"
+    gab.write_text("<script>const DONNEES = /*DONNEES*/null;</script>", encoding="utf-8")
+    monkeypatch.setattr(tableau, "GABARIT", gab)
+    d = tableau.donnees(base=base, journal_dir=tmp_path / "journal")
+    d["actualites"][0]["titre"] = "x </script><img src=x onerror=1>"
+    monkeypatch.setattr(tableau, "donnees", lambda *a, **k: d)
+    html = tableau.ecrire(tmp_path / "o.html", base=base).read_text(encoding="utf-8")
+    assert html.count("</script>") == 1 and "<\\/script>" in html

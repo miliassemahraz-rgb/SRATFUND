@@ -54,6 +54,16 @@ autonome (gabarit `tableau_gabarit.html`, seules ressources externes : Google Fo
 agrégats : aucun SIREN, aucun nom de bénéficiaire, aucune ligne individuelle (ni la liste `plus_grosses` du journal).
 `tableau.donnees()` renvoie ces agrégats en JSON ; tests : `tests/fr/test_collecte_tableau.py`.
 
+### Actualités et sections
+
+La page est dynamique : six sections (vue d'ensemble, actualités, sources, aides, entreprises, contexte),
+navigation par hash (`#actualites`...). Le moteur `actualites.py` (pur, sans réseau) déduit des tables publiées
+des faits observés, jamais de prévision ni de cause : dispositifs nouveaux, en forte hausse ou baisse, arrêtés ;
+secteurs dont la part progresse ; sources (première collecte, reprise, colonnes, alertes) ; contexte ; budget ;
+de minimis. Seuils en constantes en tête du module. Les actualités sont écrites dans le journal
+(`journal/<version>.json`, clé `actualites`) et la page affiche celles de la version courante et des huit journaux
+précédents (dédupliquées par id). Effectifs inférieurs à 3 supprimés ; aucun SIREN ni nom.
+
 ## Skills de projet
 
 Trois skills Claude Code (`.claude/skills/`) encadrent tout travail sur cet outil, y compris la tâche

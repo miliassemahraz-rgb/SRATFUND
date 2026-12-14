@@ -21,7 +21,7 @@ from typing import Callable
 import pandas as pd
 
 from eustrat import runlog
-from frstrat.collecte import controles, dedup, journal, lecture, masque
+from frstrat.collecte import actualites, controles, dedup, journal, lecture, masque
 from frstrat.collecte.sources import sirene
 from frstrat.config import DATA, RESULTS, settings
 from frstrat.schema import (AIDES_COLUMNS, BUDGET_COLUMNS, CONTEXTE_COLUMNS, ENTREPRISES_COLUMNS, validate)
@@ -197,10 +197,13 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
     prev_aides = None
     if prev_v and (prev_dir / "aides.parquet").is_file():
         prev_aides = pd.read_parquet(prev_dir / "aides.parquet")
-    jr = journal.semaine(prev_aides, aides_pub, version, journal_dir,
+    jr = journal.semaine(prev_aides, aides_pub, version, None,
                          extra={"statut": statut, "alertes": alertes,
                                 "sources": {k: {x: v.get(x) for x in ("statut", "lignes", "reprise_de")}
                                             for k, v in manifest_src.items()}})
+    jr["actualites"] = actualites.actualites(aides_pub, publies["contexte"], publies["budget"], manifest, jr,
+                                             precedent=prev_m)
+    journal.ecrire(jr, version, journal_dir)
 
     final = base / version
     old_alertes, old_url = None, None

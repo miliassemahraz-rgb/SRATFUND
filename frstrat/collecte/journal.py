@@ -93,6 +93,9 @@ def ecrire(res: dict, version: str, out_dir: Path) -> None:
                        ("par_region_code", "Par région")):
         if key in res:
             md += _tab(title, res[key])
+    if res.get("actualites"):
+        md += ["### Actualités", ""]
+        md += [f"- **{x['rubrique']}** : {x['titre']}" for x in res["actualites"]] + [""]
     md += ["### Vingt plus grosses nouvelles aides (SIREN vérifié uniquement)", "",
            "| SIREN | Source | Année | Montant (EUR) | Dispositif |", "|---|---|---:|---:|---|"]
     md += [f"| {r['siren']} | {r['source']} | {r['annee']} | {_n(r['montant_eur'])} | {r['dispositif'] or ''} |"
