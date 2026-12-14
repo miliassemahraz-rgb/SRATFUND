@@ -4,15 +4,15 @@
    "chiffres": [
     {
      "libelle": "Aides",
-     "valeur": "102 182"
+     "valeur": "126 743"
     },
     {
      "libelle": "Montant",
-     "valeur": "24,6 Md€"
+     "valeur": "28,9 Md€"
     },
     {
      "libelle": "Sources",
-     "valeur": "0"
+     "valeur": "1"
     }
    ],
    "date": "2026-12-14",
@@ -23,35 +23,10 @@
     "source_url": ""
    },
    "id": "sources:premiere-collecte:2026-S51",
-   "importance": 11.43,
-   "resume": "Aucune semaine précédente : toutes les aides publiées sont comptées comme nouvelles (0 sources collectées).",
+   "importance": 11.506,
+   "resume": "Aucune semaine précédente : toutes les aides publiées sont comptées comme nouvelles (1 sources collectées).",
    "rubrique": "Sources",
-   "titre": "Première collecte : 102 182 aides, 24,6 Md€",
-   "version": "2026-S51"
-  },
-  {
-   "chiffres": [
-    {
-     "libelle": "Statut",
-     "valeur": "en échec"
-    },
-    {
-     "libelle": "Lignes",
-     "valeur": "0"
-    }
-   ],
-   "date": "2026-12-14",
-   "detail": {
-    "regions": [],
-    "secteurs": [],
-    "serie": [],
-    "source_url": ""
-   },
-   "id": "sources:echec:fonds_vert:2026-S51",
-   "importance": 9.9,
-   "resume": "Fonds Vert : la collecte a échoué cette semaine (erreur réseau) ; aucune version antérieure disponible.",
-   "rubrique": "Sources",
-   "titre": "Fonds Vert : source en échec, aucune version à reprendre",
+   "titre": "Première collecte : 126 743 aides, 28,9 Md€",
    "version": "2026-S51"
   },
   {
@@ -97,6 +72,278 @@
    "resume": "Crédits de paiement de 823,0 Md€ pour l'exercice 2025 (PLF). Variation de +1,3 % par rapport à l'exercice 2024 (812,1 Md€).",
    "rubrique": "Budget",
    "titre": "Budget : 823,0 Md€ de crédits de paiement pour 2025",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Fonds Vert"
+    },
+    {
+     "libelle": "Aides 2024",
+     "valeur": "1 281"
+    },
+    {
+     "libelle": "Aides 2025",
+     "valeur": "0"
+    },
+    {
+     "libelle": "Montant 2024",
+     "valeur": "389 M€"
+    }
+   ],
+   "date": "2026-12-14",
+   "detail": {
+    "a_savoir": [
+     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
+    ],
+    "regions": [
+     {
+      "nombre": 509,
+      "region_code": "76"
+     },
+     {
+      "nombre": 403,
+      "region_code": "84"
+     },
+     {
+      "nombre": 339,
+      "region_code": "75"
+     },
+     {
+      "nombre": 198,
+      "region_code": "93"
+     },
+     {
+      "nombre": 197,
+      "region_code": "44"
+     },
+     {
+      "nombre": 190,
+      "region_code": "28"
+     },
+     {
+      "nombre": 165,
+      "region_code": "11"
+     },
+     {
+      "nombre": 147,
+      "region_code": "52"
+     },
+     {
+      "nombre": 146,
+      "region_code": "32"
+     },
+     {
+      "nombre": 144,
+      "region_code": "24"
+     },
+     {
+      "nombre": 128,
+      "region_code": "53"
+     },
+     {
+      "nombre": 111,
+      "region_code": "27"
+     },
+     {
+      "nombre": 13,
+      "region_code": "02"
+     },
+     {
+      "nombre": 10,
+      "region_code": "04"
+     },
+     {
+      "nombre": 8,
+      "region_code": "01"
+     },
+     {
+      "nombre": 7,
+      "region_code": "94"
+     },
+     {
+      "nombre": 3,
+      "region_code": "03"
+     }
+    ],
+    "secteurs": [
+     {
+      "nombre": 2707,
+      "section": "O"
+     },
+     {
+      "nombre": 10,
+      "section": "E"
+     },
+     {
+      "nombre": 4,
+      "section": "S"
+     },
+     {
+      "nombre": 3,
+      "section": "M"
+     },
+     {
+      "nombre": 3,
+      "section": "R"
+     }
+    ],
+    "serie": [
+     {
+      "annee": 2022,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 471333146.02,
+      "nombre": 1448
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 389253528.47,
+      "nombre": 1281
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 0.0,
+      "nombre": 0
+     }
+    ],
+    "source_url": "https://static.data.gouv.fr/resources/fonds-vert-liste-des-projets-subventionnes-en-2023/20240731-110636/fonds-vert-2023-export.csv"
+   },
+   "id": "dispositif-arrete:fonds_vert:c6462b17:2026",
+   "importance": 8.59,
+   "resume": "1 281 aides en 2024, aucune depuis.",
+   "rubrique": "Dispositifs",
+   "titre": "Fonds Vert : « Rénovation énergétique des bâtiments publics locaux », aucune aide en 2025 ni en 2026",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Fonds Vert"
+    },
+    {
+     "libelle": "Première année",
+     "valeur": "2025"
+    },
+    {
+     "libelle": "Aides",
+     "valeur": "694"
+    },
+    {
+     "libelle": "Montant",
+     "valeur": "135 M€"
+    }
+   ],
+   "date": "2026-12-14",
+   "detail": {
+    "a_savoir": [
+     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
+    ],
+    "regions": [
+     {
+      "nombre": 111,
+      "region_code": "84"
+     },
+     {
+      "nombre": 97,
+      "region_code": "11"
+     },
+     {
+      "nombre": 74,
+      "region_code": "44"
+     },
+     {
+      "nombre": 72,
+      "region_code": "32"
+     },
+     {
+      "nombre": 66,
+      "region_code": "76"
+     },
+     {
+      "nombre": 63,
+      "region_code": "75"
+     },
+     {
+      "nombre": 48,
+      "region_code": "53"
+     },
+     {
+      "nombre": 43,
+      "region_code": "28"
+     },
+     {
+      "nombre": 42,
+      "region_code": "52"
+     },
+     {
+      "nombre": 34,
+      "region_code": "24"
+     },
+     {
+      "nombre": 33,
+      "region_code": "27"
+     },
+     {
+      "nombre": 6,
+      "region_code": "06"
+     },
+     {
+      "nombre": 3,
+      "region_code": "04"
+     }
+    ],
+    "secteurs": [
+     {
+      "nombre": 694,
+      "section": "O"
+     }
+    ],
+    "serie": [
+     {
+      "annee": 2022,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 134824463.46,
+      "nombre": 694
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 0.0,
+      "nombre": 0
+     }
+    ],
+    "source_url": "https://static.data.gouv.fr/resources/fonds-vert-liste-des-projets-subventionnes/20260622-085623/fonds-vert-2025-export.csv"
+   },
+   "id": "dispositif-nouveau:fonds_vert:19a3452d",
+   "importance": 8.13,
+   "resume": "694 aides pour 135 M€ depuis 2025.",
+   "rubrique": "Dispositifs",
+   "titre": "Fonds Vert : « PCAET », un dispositif apparu en 2025",
    "version": "2026-S51"
   },
   {
@@ -157,6 +404,1058 @@
    "resume": "Sur les aides à SIREN vérifié (29 % du total des aides de 2026 des sources suivies depuis 2024), la part de P Enseignement, C Industrie manufacturière dépasse d'au moins 3 points la moyenne de 2024 et 2025. L'année 2026 est en cours, donc incomplète. Les aides sans SIREN vérifié ne sont pas classées par secteur.",
    "rubrique": "Secteurs",
    "titre": "2 secteurs en hausse de part dans les aides 2026",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Fonds Vert"
+    },
+    {
+     "libelle": "Première année",
+     "valeur": "2025"
+    },
+    {
+     "libelle": "Aides",
+     "valeur": "528"
+    },
+    {
+     "libelle": "Montant",
+     "valeur": "110 M€"
+    }
+   ],
+   "date": "2026-12-14",
+   "detail": {
+    "a_savoir": [
+     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
+    ],
+    "regions": [
+     {
+      "nombre": 91,
+      "region_code": "76"
+     },
+     {
+      "nombre": 84,
+      "region_code": "75"
+     },
+     {
+      "nombre": 51,
+      "region_code": "84"
+     },
+     {
+      "nombre": 43,
+      "region_code": "93"
+     },
+     {
+      "nombre": 38,
+      "region_code": "44"
+     },
+     {
+      "nombre": 36,
+      "region_code": "24"
+     },
+     {
+      "nombre": 36,
+      "region_code": "28"
+     },
+     {
+      "nombre": 36,
+      "region_code": "32"
+     },
+     {
+      "nombre": 29,
+      "region_code": "52"
+     },
+     {
+      "nombre": 26,
+      "region_code": "11"
+     },
+     {
+      "nombre": 26,
+      "region_code": "53"
+     },
+     {
+      "nombre": 16,
+      "region_code": "27"
+     },
+     {
+      "nombre": 5,
+      "region_code": "94"
+     }
+    ],
+    "secteurs": [
+     {
+      "nombre": 519,
+      "section": "O"
+     },
+     {
+      "nombre": 3,
+      "section": "M"
+     }
+    ],
+    "serie": [
+     {
+      "annee": 2022,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 110327672.57,
+      "nombre": 528
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 0.0,
+      "nombre": 0
+     }
+    ],
+    "source_url": "https://static.data.gouv.fr/resources/fonds-vert-liste-des-projets-subventionnes/20260622-085623/fonds-vert-2025-export.csv"
+   },
+   "id": "dispositif-nouveau:fonds_vert:439336db",
+   "importance": 8.043,
+   "resume": "528 aides pour 110 M€ depuis 2025.",
+   "rubrique": "Dispositifs",
+   "titre": "Fonds Vert : « Rénovation bâtiment », un dispositif apparu en 2025",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Fonds Vert"
+    },
+    {
+     "libelle": "Aides 2024",
+     "valeur": "214"
+    },
+    {
+     "libelle": "Aides 2025",
+     "valeur": "0"
+    },
+    {
+     "libelle": "Montant 2024",
+     "valeur": "109 M€"
+    }
+   ],
+   "date": "2026-12-14",
+   "detail": {
+    "a_savoir": [
+     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
+    ],
+    "regions": [
+     {
+      "nombre": 50,
+      "region_code": "32"
+     },
+     {
+      "nombre": 48,
+      "region_code": "75"
+     },
+     {
+      "nombre": 46,
+      "region_code": "44"
+     },
+     {
+      "nombre": 45,
+      "region_code": "84"
+     },
+     {
+      "nombre": 42,
+      "region_code": "76"
+     },
+     {
+      "nombre": 33,
+      "region_code": "52"
+     },
+     {
+      "nombre": 32,
+      "region_code": "24"
+     },
+     {
+      "nombre": 31,
+      "region_code": "27"
+     },
+     {
+      "nombre": 27,
+      "region_code": "53"
+     },
+     {
+      "nombre": 24,
+      "region_code": "93"
+     },
+     {
+      "nombre": 19,
+      "region_code": "28"
+     },
+     {
+      "nombre": 16,
+      "region_code": "11"
+     },
+     {
+      "nombre": 7,
+      "region_code": "04"
+     },
+     {
+      "nombre": 5,
+      "region_code": "94"
+     }
+    ],
+    "secteurs": [
+     {
+      "nombre": 390,
+      "section": "O"
+     },
+     {
+      "nombre": 39,
+      "section": "L"
+     },
+     {
+      "nombre": 5,
+      "section": "E"
+     },
+     {
+      "nombre": 5,
+      "section": "S"
+     },
+     {
+      "nombre": 4,
+      "section": "F"
+     }
+    ],
+    "serie": [
+     {
+      "annee": 2022,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 118358914.55,
+      "nombre": 231
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 108716149.11,
+      "nombre": 214
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 0.0,
+      "nombre": 0
+     }
+    ],
+    "source_url": "https://static.data.gouv.fr/resources/fonds-vert-liste-des-projets-subventionnes-en-2023/20240731-110636/fonds-vert-2023-export.csv"
+   },
+   "id": "dispositif-arrete:fonds_vert:89c4e552:2026",
+   "importance": 8.036,
+   "resume": "214 aides en 2024, aucune depuis.",
+   "rubrique": "Dispositifs",
+   "titre": "Fonds Vert : « Recyclage foncier », aucune aide en 2025 ni en 2026",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Fonds Vert"
+    },
+    {
+     "libelle": "Aides 2024",
+     "valeur": "589"
+    },
+    {
+     "libelle": "Aides 2025",
+     "valeur": "0"
+    },
+    {
+     "libelle": "Montant 2024",
+     "valeur": "94 M€"
+    }
+   ],
+   "date": "2026-12-14",
+   "detail": {
+    "a_savoir": [
+     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
+    ],
+    "regions": [
+     {
+      "nombre": 167,
+      "region_code": "75"
+     },
+     {
+      "nombre": 148,
+      "region_code": "84"
+     },
+     {
+      "nombre": 130,
+      "region_code": "76"
+     },
+     {
+      "nombre": 85,
+      "region_code": "11"
+     },
+     {
+      "nombre": 74,
+      "region_code": "52"
+     },
+     {
+      "nombre": 66,
+      "region_code": "28"
+     },
+     {
+      "nombre": 64,
+      "region_code": "24"
+     },
+     {
+      "nombre": 63,
+      "region_code": "93"
+     },
+     {
+      "nombre": 52,
+      "region_code": "53"
+     },
+     {
+      "nombre": 50,
+      "region_code": "27"
+     },
+     {
+      "nombre": 43,
+      "region_code": "44"
+     },
+     {
+      "nombre": 42,
+      "region_code": "32"
+     },
+     {
+      "nombre": 17,
+      "region_code": "94"
+     },
+     {
+      "nombre": 13,
+      "region_code": "04"
+     },
+     {
+      "nombre": 4,
+      "region_code": "02"
+     },
+     {
+      "nombre": 3,
+      "region_code": "01"
+     },
+     {
+      "nombre": 3,
+      "region_code": "03"
+     }
+    ],
+    "secteurs": [
+     {
+      "nombre": 1014,
+      "section": "O"
+     },
+     {
+      "nombre": 7,
+      "section": "L"
+     },
+     {
+      "nombre": 3,
+      "section": "E"
+     }
+    ],
+    "serie": [
+     {
+      "annee": 2022,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 94447906.11,
+      "nombre": 438
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 94487574.77,
+      "nombre": 589
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 0.0,
+      "nombre": 0
+     }
+    ],
+    "source_url": "https://static.data.gouv.fr/resources/fonds-vert-liste-des-projets-subventionnes/20250731-095516/fonds-vert-2024-export.csv"
+   },
+   "id": "dispositif-arrete:fonds_vert:adb065b7:2026",
+   "importance": 7.975,
+   "resume": "589 aides en 2024, aucune depuis.",
+   "rubrique": "Dispositifs",
+   "titre": "Fonds Vert : « Renaturation des villes et des villages », aucune aide en 2025 ni en 2026",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Fonds Vert"
+    },
+    {
+     "libelle": "Aides 2024",
+     "valeur": "195"
+    },
+    {
+     "libelle": "Aides 2025",
+     "valeur": "0"
+    },
+    {
+     "libelle": "Montant 2024",
+     "valeur": "71 M€"
+    }
+   ],
+   "date": "2026-12-14",
+   "detail": {
+    "a_savoir": [
+     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
+    ],
+    "regions": [
+     {
+      "nombre": 125,
+      "region_code": "84"
+     },
+     {
+      "nombre": 66,
+      "region_code": "44"
+     },
+     {
+      "nombre": 52,
+      "region_code": "28"
+     },
+     {
+      "nombre": 52,
+      "region_code": "76"
+     },
+     {
+      "nombre": 22,
+      "region_code": "93"
+     },
+     {
+      "nombre": 19,
+      "region_code": "52"
+     },
+     {
+      "nombre": 18,
+      "region_code": "11"
+     },
+     {
+      "nombre": 16,
+      "region_code": "53"
+     },
+     {
+      "nombre": 14,
+      "region_code": "24"
+     },
+     {
+      "nombre": 11,
+      "region_code": "75"
+     },
+     {
+      "nombre": 7,
+      "region_code": "32"
+     },
+     {
+      "nombre": 5,
+      "region_code": "27"
+     }
+    ],
+    "secteurs": [
+     {
+      "nombre": 396,
+      "section": "O"
+     },
+     {
+      "nombre": 7,
+      "section": "H"
+     },
+     {
+      "nombre": 4,
+      "section": "S"
+     }
+    ],
+    "serie": [
+     {
+      "annee": 2022,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 120120644.26,
+      "nombre": 212
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 70535940.09,
+      "nombre": 195
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 0.0,
+      "nombre": 0
+     }
+    ],
+    "source_url": "https://static.data.gouv.fr/resources/fonds-vert-liste-des-projets-subventionnes-en-2023/20240731-110636/fonds-vert-2023-export.csv"
+   },
+   "id": "dispositif-arrete:fonds_vert:4b02f796:2026",
+   "importance": 7.848,
+   "resume": "195 aides en 2024, aucune depuis.",
+   "rubrique": "Dispositifs",
+   "titre": "Fonds Vert : « Accompagnement du déploiement des zones à faibles émissions mobilité (ZFE) », aucune aide en 2025 ni en 2026",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Fonds Vert"
+    },
+    {
+     "libelle": "Première année",
+     "valeur": "2025"
+    },
+    {
+     "libelle": "Aides",
+     "valeur": "134"
+    },
+    {
+     "libelle": "Montant",
+     "valeur": "54 M€"
+    }
+   ],
+   "date": "2026-12-14",
+   "detail": {
+    "a_savoir": [
+     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
+    ],
+    "regions": [
+     {
+      "nombre": 22,
+      "region_code": "75"
+     },
+     {
+      "nombre": 15,
+      "region_code": "44"
+     },
+     {
+      "nombre": 14,
+      "region_code": "93"
+     },
+     {
+      "nombre": 13,
+      "region_code": "32"
+     },
+     {
+      "nombre": 12,
+      "region_code": "53"
+     },
+     {
+      "nombre": 11,
+      "region_code": "27"
+     },
+     {
+      "nombre": 10,
+      "region_code": "52"
+     },
+     {
+      "nombre": 10,
+      "region_code": "76"
+     },
+     {
+      "nombre": 10,
+      "region_code": "84"
+     },
+     {
+      "nombre": 8,
+      "region_code": "28"
+     },
+     {
+      "nombre": 3,
+      "region_code": "24"
+     }
+    ],
+    "secteurs": [
+     {
+      "nombre": 114,
+      "section": "O"
+     },
+     {
+      "nombre": 16,
+      "section": "L"
+     }
+    ],
+    "serie": [
+     {
+      "annee": 2022,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 54284129.84,
+      "nombre": 134
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 0.0,
+      "nombre": 0
+     }
+    ],
+    "source_url": "https://static.data.gouv.fr/resources/fonds-vert-liste-des-projets-subventionnes/20260622-085623/fonds-vert-2025-export.csv"
+   },
+   "id": "dispositif-nouveau:fonds_vert:c14f219a",
+   "importance": 7.735,
+   "resume": "134 aides pour 54 M€ depuis 2025.",
+   "rubrique": "Dispositifs",
+   "titre": "Fonds Vert : « Friche – recyclage foncier », un dispositif apparu en 2025",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Fonds Vert"
+    },
+    {
+     "libelle": "Première année",
+     "valeur": "2025"
+    },
+    {
+     "libelle": "Aides",
+     "valeur": "414"
+    },
+    {
+     "libelle": "Montant",
+     "valeur": "51 M€"
+    }
+   ],
+   "date": "2026-12-14",
+   "detail": {
+    "a_savoir": [
+     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
+    ],
+    "regions": [
+     {
+      "nombre": 62,
+      "region_code": "84"
+     },
+     {
+      "nombre": 56,
+      "region_code": "76"
+     },
+     {
+      "nombre": 52,
+      "region_code": "75"
+     },
+     {
+      "nombre": 30,
+      "region_code": "11"
+     },
+     {
+      "nombre": 29,
+      "region_code": "24"
+     },
+     {
+      "nombre": 28,
+      "region_code": "53"
+     },
+     {
+      "nombre": 26,
+      "region_code": "28"
+     },
+     {
+      "nombre": 24,
+      "region_code": "32"
+     },
+     {
+      "nombre": 24,
+      "region_code": "44"
+     },
+     {
+      "nombre": 24,
+      "region_code": "52"
+     },
+     {
+      "nombre": 23,
+      "region_code": "27"
+     },
+     {
+      "nombre": 21,
+      "region_code": "93"
+     },
+     {
+      "nombre": 3,
+      "region_code": "01"
+     },
+     {
+      "nombre": 3,
+      "region_code": "04"
+     },
+     {
+      "nombre": 3,
+      "region_code": "94"
+     }
+    ],
+    "secteurs": [
+     {
+      "nombre": 410,
+      "section": "O"
+     },
+     {
+      "nombre": 3,
+      "section": "L"
+     }
+    ],
+    "serie": [
+     {
+      "annee": 2022,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 51429807.08,
+      "nombre": 414
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 0.0,
+      "nombre": 0
+     }
+    ],
+    "source_url": "https://static.data.gouv.fr/resources/fonds-vert-liste-des-projets-subventionnes/20260622-085623/fonds-vert-2025-export.csv"
+   },
+   "id": "dispositif-nouveau:fonds_vert:512333a0",
+   "importance": 7.711,
+   "resume": "414 aides pour 51 M€ depuis 2025.",
+   "rubrique": "Dispositifs",
+   "titre": "Fonds Vert : « Renaturation », un dispositif apparu en 2025",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Fonds Vert"
+    },
+    {
+     "libelle": "Aides 2024",
+     "valeur": "550"
+    },
+    {
+     "libelle": "Aides 2025",
+     "valeur": "0"
+    },
+    {
+     "libelle": "Montant 2024",
+     "valeur": "40 M€"
+    }
+   ],
+   "date": "2026-12-14",
+   "detail": {
+    "a_savoir": [
+     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
+    ],
+    "regions": [
+     {
+      "nombre": 330,
+      "region_code": "75"
+     },
+     {
+      "nombre": 318,
+      "region_code": "76"
+     },
+     {
+      "nombre": 207,
+      "region_code": "44"
+     },
+     {
+      "nombre": 172,
+      "region_code": "32"
+     },
+     {
+      "nombre": 159,
+      "region_code": "93"
+     },
+     {
+      "nombre": 135,
+      "region_code": "24"
+     },
+     {
+      "nombre": 128,
+      "region_code": "84"
+     },
+     {
+      "nombre": 106,
+      "region_code": "28"
+     },
+     {
+      "nombre": 76,
+      "region_code": "27"
+     },
+     {
+      "nombre": 59,
+      "region_code": "53"
+     },
+     {
+      "nombre": 44,
+      "region_code": "11"
+     },
+     {
+      "nombre": 29,
+      "region_code": "52"
+     },
+     {
+      "nombre": 5,
+      "region_code": "94"
+     },
+     {
+      "nombre": 3,
+      "region_code": "04"
+     }
+    ],
+    "secteurs": [
+     {
+      "nombre": 1698,
+      "section": "O"
+     },
+     {
+      "nombre": 96,
+      "section": "D"
+     }
+    ],
+    "serie": [
+     {
+      "annee": 2022,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 123474789.4,
+      "nombre": 1244
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 40196462.17,
+      "nombre": 550
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 0.0,
+      "nombre": 0
+     }
+    ],
+    "source_url": "https://static.data.gouv.fr/resources/fonds-vert-liste-des-projets-subventionnes-en-2023/20240731-110636/fonds-vert-2023-export.csv"
+   },
+   "id": "dispositif-arrete:fonds_vert:9fc6cc89:2026",
+   "importance": 7.604,
+   "resume": "550 aides en 2024, aucune depuis.",
+   "rubrique": "Dispositifs",
+   "titre": "Fonds Vert : « Rénovation des parcs de luminaires d’éclairage public », aucune aide en 2025 ni en 2026",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Fonds Vert"
+    },
+    {
+     "libelle": "Aides 2024",
+     "valeur": "275"
+    },
+    {
+     "libelle": "Aides 2025",
+     "valeur": "0"
+    },
+    {
+     "libelle": "Montant 2024",
+     "valeur": "35 M€"
+    }
+   ],
+   "date": "2026-12-14",
+   "detail": {
+    "a_savoir": [
+     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
+    ],
+    "regions": [
+     {
+      "nombre": 148,
+      "region_code": "84"
+     },
+     {
+      "nombre": 101,
+      "region_code": "93"
+     },
+     {
+      "nombre": 75,
+      "region_code": "76"
+     },
+     {
+      "nombre": 56,
+      "region_code": "32"
+     },
+     {
+      "nombre": 37,
+      "region_code": "75"
+     },
+     {
+      "nombre": 28,
+      "region_code": "53"
+     },
+     {
+      "nombre": 26,
+      "region_code": "52"
+     },
+     {
+      "nombre": 24,
+      "region_code": "27"
+     },
+     {
+      "nombre": 22,
+      "region_code": "11"
+     },
+     {
+      "nombre": 20,
+      "region_code": "44"
+     },
+     {
+      "nombre": 17,
+      "region_code": "28"
+     },
+     {
+      "nombre": 7,
+      "region_code": "24"
+     },
+     {
+      "nombre": 6,
+      "region_code": "03"
+     },
+     {
+      "nombre": 5,
+      "region_code": "01"
+     },
+     {
+      "nombre": 5,
+      "region_code": "04"
+     },
+     {
+      "nombre": 5,
+      "region_code": "94"
+     },
+     {
+      "nombre": 4,
+      "region_code": "02"
+     }
+    ],
+    "secteurs": [
+     {
+      "nombre": 553,
+      "section": "O"
+     },
+     {
+      "nombre": 28,
+      "section": "E"
+     },
+     {
+      "nombre": 9,
+      "section": "F"
+     }
+    ],
+    "serie": [
+     {
+      "annee": 2022,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 33963203.4,
+      "nombre": 318
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 35400908.61,
+      "nombre": 275
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 0.0,
+      "nombre": 0
+     }
+    ],
+    "source_url": "https://static.data.gouv.fr/resources/fonds-vert-liste-des-projets-subventionnes-en-2023/20240731-110636/fonds-vert-2023-export.csv"
+   },
+   "id": "dispositif-arrete:fonds_vert:5fcaec54:2026",
+   "importance": 7.549,
+   "resume": "275 aides en 2024, aucune depuis.",
+   "rubrique": "Dispositifs",
+   "titre": "Fonds Vert : « Renforcement des aides apportées par les PAPI et appui financier aux collectivités, gesti… », aucune aide en 2025 ni en 2026",
    "version": "2026-S51"
   },
   {
@@ -260,7 +1559,7 @@
    "chiffres": [
     {
      "libelle": "Source",
-     "valeur": "ADEME"
+     "valeur": "Fonds Vert"
     },
     {
      "libelle": "Première année",
@@ -268,294 +1567,67 @@
     },
     {
      "libelle": "Aides",
-     "valeur": "40"
+     "valeur": "135"
     },
     {
      "libelle": "Montant",
-     "valeur": "15 M€"
+     "valeur": "26 M€"
     }
    ],
    "date": "2026-12-14",
    "detail": {
     "a_savoir": [
-     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source.",
-     "Le dispositif n'est renseigné que pour 22 % des aides de cette source (les lignes masquées n'en portent pas) : ce décompte est partiel."
+     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
     ],
     "regions": [
      {
-      "nombre": 4,
-      "region_code": "04"
-     },
-     {
-      "nombre": 4,
-      "region_code": "53"
-     },
-     {
-      "nombre": 4,
+      "nombre": 23,
       "region_code": "75"
-     },
-     {
-      "nombre": 3,
-      "region_code": "02"
-     },
-     {
-      "nombre": 3,
-      "region_code": "24"
-     },
-     {
-      "nombre": 3,
-      "region_code": "84"
-     }
-    ],
-    "secteurs": [
-     {
-      "nombre": 31,
-      "section": "S"
-     },
-     {
-      "nombre": 9,
-      "section": "O"
-     }
-    ],
-    "serie": [
-     {
-      "annee": 2022,
-      "montant_eur": 0.0,
-      "nombre": 0
-     },
-     {
-      "annee": 2023,
-      "montant_eur": 0.0,
-      "nombre": 0
-     },
-     {
-      "annee": 2024,
-      "montant_eur": 0.0,
-      "nombre": 0
-     },
-     {
-      "annee": 2025,
-      "montant_eur": 801362.21,
-      "nombre": 6
-     },
-     {
-      "annee": 2026,
-      "montant_eur": 14316924.78,
-      "nombre": 34
-     }
-    ],
-    "source_url": "https://data.ademe.fr/data-fair/api/v1/datasets/les-aides-financieres-de-l'ademe/convert"
-   },
-   "id": "dispositif-nouveau:ademe:f0cd6b64",
-   "importance": 7.18,
-   "resume": "40 aides pour 15 M€ depuis 2025.",
-   "rubrique": "Dispositifs",
-   "titre": "ADEME : « PACTE Entreprises : Phase de dépôt », un dispositif apparu en 2025",
-   "version": "2026-S51"
-  },
-  {
-   "chiffres": [
-    {
-     "libelle": "Source",
-     "valeur": "ADEME"
-    },
-    {
-     "libelle": "Première année",
-     "valeur": "2025"
-    },
-    {
-     "libelle": "Aides",
-     "valeur": "51"
-    },
-    {
-     "libelle": "Montant",
-     "valeur": "15 M€"
-    }
-   ],
-   "date": "2026-12-14",
-   "detail": {
-    "a_savoir": [
-     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source.",
-     "Le dispositif n'est renseigné que pour 22 % des aides de cette source (les lignes masquées n'en portent pas) : ce décompte est partiel."
-    ],
-    "regions": [
-     {
-      "nombre": 10,
-      "region_code": "52"
-     },
-     {
-      "nombre": 8,
-      "region_code": "11"
-     },
-     {
-      "nombre": 7,
-      "region_code": "84"
-     },
-     {
-      "nombre": 6,
-      "region_code": "32"
-     },
-     {
-      "nombre": 5,
-      "region_code": "53"
-     },
-     {
-      "nombre": 4,
-      "region_code": "44"
-     },
-     {
-      "nombre": 4,
-      "region_code": "76"
-     },
-     {
-      "nombre": 3,
-      "region_code": "27"
-     }
-    ],
-    "secteurs": [
-     {
-      "nombre": 17,
-      "section": "O"
-     },
-     {
-      "nombre": 16,
-      "section": "H"
-     },
-     {
-      "nombre": 5,
-      "section": "E"
-     },
-     {
-      "nombre": 4,
-      "section": "F"
-     },
-     {
-      "nombre": 3,
-      "section": "K"
-     },
-     {
-      "nombre": 3,
-      "section": "S"
-     }
-    ],
-    "serie": [
-     {
-      "annee": 2022,
-      "montant_eur": 0.0,
-      "nombre": 0
-     },
-     {
-      "annee": 2023,
-      "montant_eur": 0.0,
-      "nombre": 0
-     },
-     {
-      "annee": 2024,
-      "montant_eur": 0.0,
-      "nombre": 0
-     },
-     {
-      "annee": 2025,
-      "montant_eur": 14710000.0,
-      "nombre": 51
-     },
-     {
-      "annee": 2026,
-      "montant_eur": 0.0,
-      "nombre": 0
-     }
-    ],
-    "source_url": "https://data.ademe.fr/data-fair/api/v1/datasets/les-aides-financieres-de-l'ademe/convert"
-   },
-   "id": "dispositif-nouveau:ademe:6a071503",
-   "importance": 7.168,
-   "resume": "51 aides pour 15 M€ depuis 2025.",
-   "rubrique": "Dispositifs",
-   "titre": "ADEME : « Appel à projets - Véhicules lourds électriques 2024 - Programme CEE E-Trans », un dispositif apparu en 2025",
-   "version": "2026-S51"
-  },
-  {
-   "chiffres": [
-    {
-     "libelle": "Source",
-     "valeur": "ADEME"
-    },
-    {
-     "libelle": "Première année",
-     "valeur": "2025"
-    },
-    {
-     "libelle": "Aides",
-     "valeur": "175"
-    },
-    {
-     "libelle": "Montant",
-     "valeur": "11 M€"
-    }
-   ],
-   "date": "2026-12-14",
-   "detail": {
-    "a_savoir": [
-     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source.",
-     "Le dispositif n'est renseigné que pour 22 % des aides de cette source (les lignes masquées n'en portent pas) : ce décompte est partiel."
-    ],
-    "regions": [
-     {
-      "nombre": 33,
-      "region_code": "76"
-     },
-     {
-      "nombre": 26,
-      "region_code": "11"
      },
      {
       "nombre": 22,
-      "region_code": "75"
-     },
-     {
-      "nombre": 16,
-      "region_code": "52"
-     },
-     {
-      "nombre": 14,
-      "region_code": "28"
-     },
-     {
-      "nombre": 13,
-      "region_code": "32"
-     },
-     {
-      "nombre": 11,
-      "region_code": "93"
-     },
-     {
-      "nombre": 9,
-      "region_code": "53"
-     },
-     {
-      "nombre": 6,
       "region_code": "44"
      },
      {
-      "nombre": 6,
+      "nombre": 16,
       "region_code": "84"
      },
      {
-      "nombre": 5,
-      "region_code": "04"
+      "nombre": 14,
+      "region_code": "11"
      },
      {
-      "nombre": 4,
+      "nombre": 11,
       "region_code": "27"
      },
      {
-      "nombre": 3,
-      "region_code": "01"
+      "nombre": 11,
+      "region_code": "76"
+     },
+     {
+      "nombre": 8,
+      "region_code": "24"
+     },
+     {
+      "nombre": 7,
+      "region_code": "28"
+     },
+     {
+      "nombre": 7,
+      "region_code": "32"
+     },
+     {
+      "nombre": 7,
+      "region_code": "52"
+     },
+     {
+      "nombre": 6,
+      "region_code": "53"
      }
     ],
     "secteurs": [
      {
-      "nombre": 175,
+      "nombre": 133,
       "section": "O"
      }
     ],
@@ -577,8 +1649,8 @@
      },
      {
       "annee": 2025,
-      "montant_eur": 10767865.28,
-      "nombre": 175
+      "montant_eur": 26414347.94,
+      "nombre": 135
      },
      {
       "annee": 2026,
@@ -586,13 +1658,13 @@
       "nombre": 0
      }
     ],
-    "source_url": "https://data.ademe.fr/data-fair/api/v1/datasets/les-aides-financieres-de-l'ademe/convert"
+    "source_url": "https://static.data.gouv.fr/resources/fonds-vert-liste-des-projets-subventionnes/20260622-085623/fonds-vert-2025-export.csv"
    },
-   "id": "dispositif-nouveau:ademe:b16acf6f",
-   "importance": 7.032,
-   "resume": "175 aides pour 11 M€ depuis 2025.",
+   "id": "dispositif-nouveau:fonds_vert:14dbf943",
+   "importance": 7.422,
+   "resume": "135 aides pour 26 M€ depuis 2025.",
    "rubrique": "Dispositifs",
-   "titre": "ADEME : « AVELO 3 - 2ⁿᵈ relevé », un dispositif apparu en 2025",
+   "titre": "Fonds Vert : « Aménagements cyclables », un dispositif apparu en 2025",
    "version": "2026-S51"
   },
   {
@@ -878,220 +1950,6 @@
    "resume": "66 aides en 2025 contre 26 en 2024 (+154 %), pour 6 M€ contre 3 M€.",
    "rubrique": "Dispositifs",
    "titre": "ADEME : « Installations de production de chaleur et de froid renouvelable à partir de géothermie de… », hausse de 154 % du nombre d'aides en 2025",
-   "version": "2026-S51"
-  },
-  {
-   "chiffres": [
-    {
-     "libelle": "Source",
-     "valeur": "ADEME"
-    },
-    {
-     "libelle": "Première année",
-     "valeur": "2026"
-    },
-    {
-     "libelle": "Aides",
-     "valeur": "41"
-    },
-    {
-     "libelle": "Montant",
-     "valeur": "5 M€"
-    }
-   ],
-   "date": "2026-12-14",
-   "detail": {
-    "a_savoir": [
-     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source.",
-     "Le dispositif n'est renseigné que pour 22 % des aides de cette source (les lignes masquées n'en portent pas) : ce décompte est partiel."
-    ],
-    "regions": [
-     {
-      "nombre": 7,
-      "region_code": "53"
-     },
-     {
-      "nombre": 7,
-      "region_code": "76"
-     },
-     {
-      "nombre": 4,
-      "region_code": "28"
-     },
-     {
-      "nombre": 4,
-      "region_code": "75"
-     },
-     {
-      "nombre": 4,
-      "region_code": "84"
-     },
-     {
-      "nombre": 4,
-      "region_code": "93"
-     },
-     {
-      "nombre": 3,
-      "region_code": "44"
-     },
-     {
-      "nombre": 3,
-      "region_code": "52"
-     }
-    ],
-    "secteurs": [
-     {
-      "nombre": 27,
-      "section": "O"
-     },
-     {
-      "nombre": 13,
-      "section": "E"
-     }
-    ],
-    "serie": [
-     {
-      "annee": 2022,
-      "montant_eur": 0.0,
-      "nombre": 0
-     },
-     {
-      "annee": 2023,
-      "montant_eur": 0.0,
-      "nombre": 0
-     },
-     {
-      "annee": 2024,
-      "montant_eur": 0.0,
-      "nombre": 0
-     },
-     {
-      "annee": 2025,
-      "montant_eur": 0.0,
-      "nombre": 0
-     },
-     {
-      "annee": 2026,
-      "montant_eur": 4936119.93,
-      "nombre": 41
-     }
-    ],
-    "source_url": "https://data.ademe.fr/data-fair/api/v1/datasets/les-aides-financieres-de-l'ademe/convert"
-   },
-   "id": "dispositif-nouveau:ademe:a4251fe4",
-   "importance": 6.693,
-   "resume": "41 aides pour 5 M€ depuis 2026.",
-   "rubrique": "Dispositifs",
-   "titre": "ADEME : « Économie circulaire – Collectivités », un dispositif apparu en 2026",
-   "version": "2026-S51"
-  },
-  {
-   "chiffres": [
-    {
-     "libelle": "Source",
-     "valeur": "ADEME"
-    },
-    {
-     "libelle": "Première année",
-     "valeur": "2025"
-    },
-    {
-     "libelle": "Aides",
-     "valeur": "67"
-    },
-    {
-     "libelle": "Montant",
-     "valeur": "5 M€"
-    }
-   ],
-   "date": "2026-12-14",
-   "detail": {
-    "a_savoir": [
-     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source.",
-     "Le dispositif n'est renseigné que pour 22 % des aides de cette source (les lignes masquées n'en portent pas) : ce décompte est partiel."
-    ],
-    "regions": [
-     {
-      "nombre": 12,
-      "region_code": "44"
-     },
-     {
-      "nombre": 10,
-      "region_code": "75"
-     },
-     {
-      "nombre": 9,
-      "region_code": "76"
-     },
-     {
-      "nombre": 8,
-      "region_code": "84"
-     },
-     {
-      "nombre": 5,
-      "region_code": "11"
-     },
-     {
-      "nombre": 5,
-      "region_code": "24"
-     },
-     {
-      "nombre": 5,
-      "region_code": "32"
-     },
-     {
-      "nombre": 4,
-      "region_code": "27"
-     }
-    ],
-    "secteurs": [
-     {
-      "nombre": 58,
-      "section": "S"
-     },
-     {
-      "nombre": 4,
-      "section": "M"
-     },
-     {
-      "nombre": 3,
-      "section": "G"
-     }
-    ],
-    "serie": [
-     {
-      "annee": 2022,
-      "montant_eur": 0.0,
-      "nombre": 0
-     },
-     {
-      "annee": 2023,
-      "montant_eur": 0.0,
-      "nombre": 0
-     },
-     {
-      "annee": 2024,
-      "montant_eur": 0.0,
-      "nombre": 0
-     },
-     {
-      "annee": 2025,
-      "montant_eur": 4725283.2,
-      "nombre": 67
-     },
-     {
-      "annee": 2026,
-      "montant_eur": 0.0,
-      "nombre": 0
-     }
-    ],
-    "source_url": "https://data.ademe.fr/data-fair/api/v1/datasets/les-aides-financieres-de-l'ademe/convert"
-   },
-   "id": "dispositif-nouveau:ademe:43540f79",
-   "importance": 6.674,
-   "resume": "67 aides pour 5 M€ depuis 2025.",
-   "rubrique": "Dispositifs",
-   "titre": "ADEME : « Accompagnement des agriculteurs face au changement climatique - Action : Accompagnement i… », un dispositif apparu en 2025",
    "version": "2026-S51"
   },
   {
@@ -2897,106 +3755,104 @@
    "version": "2026-S51"
   }
  ],
- "alertes": [
-  "fonds_vert : échec (SourceError: https://static.data.gouv.fr/resources/fonds-vert-liste-des-projets-subventionnes/20260622-085623/fonds-vert-2025-export.csv -> échec réseau : ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))."
- ],
- "montant_eur": 24594619125.229298,
- "non_listees_siren_non_verifie": 84826,
- "nouvelles": 102182,
+ "alertes": [],
+ "montant_eur": 28850240808.9693,
+ "non_listees_siren_non_verifie": 96787,
+ "nouvelles": 126743,
  "par_categorie": {
   "ETI": {
-   "montant_eur": 1901431298.3048,
-   "n": 5313
+   "montant_eur": 2971557946.6148,
+   "n": 9181
   },
   "GE": {
-   "montant_eur": 2108777388.5446,
-   "n": 1602
+   "montant_eur": 2506223578.3346,
+   "n": 2026
   },
   "PME": {
-   "montant_eur": 2250415977.0744,
-   "n": 10941
+   "montant_eur": 3220543826.8744,
+   "n": 19156
   },
   "inconnu": {
-   "montant_eur": 18333994461.3055,
-   "n": 84326
+   "montant_eur": 20151915457.1455,
+   "n": 96380
   }
  },
  "par_region_code": {
   "01": {
-   "montant_eur": 11204099.54,
-   "n": 92
+   "montant_eur": 23748775.740000002,
+   "n": 154
   },
   "02": {
-   "montant_eur": 30778914.58,
-   "n": 216
+   "montant_eur": 47213025.7,
+   "n": 274
   },
   "03": {
-   "montant_eur": 16546289.96,
-   "n": 77
+   "montant_eur": 28018420.96,
+   "n": 110
   },
   "04": {
-   "montant_eur": 78913160.88,
-   "n": 257
+   "montant_eur": 116094460.58,
+   "n": 349
   },
   "06": {
-   "montant_eur": 8313549.819999999,
-   "n": 182
+   "montant_eur": 61795379.86,
+   "n": 207
   },
   "11": {
-   "montant_eur": 1350026067.392,
-   "n": 2326
+   "montant_eur": 1710146563.252,
+   "n": 2946
   },
   "24": {
-   "montant_eur": 68554465.5178,
-   "n": 841
+   "montant_eur": 167754067.8978,
+   "n": 1479
   },
   "27": {
-   "montant_eur": 173269960.7731,
-   "n": 1129
+   "montant_eur": 265094268.7131,
+   "n": 1694
   },
   "28": {
-   "montant_eur": 145394018.6498,
-   "n": 709
+   "montant_eur": 285965864.7198,
+   "n": 1583
   },
   "32": {
-   "montant_eur": 356915469.8643,
-   "n": 1054
+   "montant_eur": 520245712.3243,
+   "n": 1841
   },
   "44": {
-   "montant_eur": 326843431.2153,
-   "n": 1325
+   "montant_eur": 523866484.8653,
+   "n": 2371
   },
   "52": {
-   "montant_eur": 188906877.9496,
-   "n": 904
+   "montant_eur": 322407278.7396,
+   "n": 1591
   },
   "53": {
-   "montant_eur": 183906756.7287,
-   "n": 899
+   "montant_eur": 288569630.4687,
+   "n": 1516
   },
   "75": {
-   "montant_eur": 1098619157.8108,
-   "n": 2423
+   "montant_eur": 1289779283.3008,
+   "n": 3980
   },
   "76": {
-   "montant_eur": 325587553.1638,
-   "n": 1914
+   "montant_eur": 553658272.5038,
+   "n": 3795
   },
   "84": {
-   "montant_eur": 787067298.7141,
-   "n": 2168
+   "montant_eur": 1094686634.5741,
+   "n": 4047
   },
   "93": {
-   "montant_eur": 186428445.787,
-   "n": 785
+   "montant_eur": 430538748.487,
+   "n": 1759
   },
   "94": {
-   "montant_eur": 44726083.644,
-   "n": 204
+   "montant_eur": 74896456.824,
+   "n": 303
   },
   "inconnu": {
-   "montant_eur": 19212617523.239,
-   "n": 84677
+   "montant_eur": 21045761479.459,
+   "n": 96744
   }
  },
  "par_section_naf": {
@@ -3009,28 +3865,28 @@
    "n": 33
   },
   "C": {
-   "montant_eur": 1140516428.4859,
-   "n": 3477
+   "montant_eur": 1141706428.4859,
+   "n": 3481
   },
   "D": {
-   "montant_eur": 63063937.73,
-   "n": 157
+   "montant_eur": 73728755.97,
+   "n": 253
   },
   "E": {
-   "montant_eur": 213585672.84,
-   "n": 703
+   "montant_eur": 284977681.23,
+   "n": 803
   },
   "F": {
-   "montant_eur": 29661722.12,
-   "n": 8548
+   "montant_eur": 39725182.93,
+   "n": 8577
   },
   "G": {
    "montant_eur": 39236747.9,
    "n": 4308
   },
   "H": {
-   "montant_eur": 45234558.9921,
-   "n": 338
+   "montant_eur": 50811245.8221,
+   "n": 366
   },
   "I": {
    "montant_eur": 35377872.0836,
@@ -3045,40 +3901,40 @@
    "n": 55
   },
   "L": {
-   "montant_eur": 17938636.98,
-   "n": 238
+   "montant_eur": 39624047.03,
+   "n": 307
   },
   "M": {
-   "montant_eur": 209935883.6094,
-   "n": 784
+   "montant_eur": 219168491.2594,
+   "n": 799
   },
   "N": {
-   "montant_eur": 3211165.4723,
-   "n": 49
+   "montant_eur": 3568665.4723,
+   "n": 51
   },
   "O": {
-   "montant_eur": 2787974161.527,
-   "n": 9479
+   "montant_eur": 5097493494.327,
+   "n": 21633
   },
   "P": {
-   "montant_eur": 513788183.8187,
-   "n": 1466
+   "montant_eur": 517490516.5987,
+   "n": 1476
   },
   "Q": {
-   "montant_eur": 125857227.90239999,
-   "n": 445
+   "montant_eur": 127663770.7824,
+   "n": 453
   },
   "R": {
-   "montant_eur": 22390065.1964,
-   "n": 197
+   "montant_eur": 32573046.3664,
+   "n": 251
   },
   "S": {
-   "montant_eur": 183563114.1407,
-   "n": 1028
+   "montant_eur": 190126525.6807,
+   "n": 1059
   },
   "inconnu": {
-   "montant_eur": 19065401840.1914,
-   "n": 64994
+   "montant_eur": 20859086430.7914,
+   "n": 76955
   }
  },
  "par_source": {
@@ -3089,6 +3945,10 @@
   "cordis_fr": {
    "montant_eur": 2312726127.83,
    "n": 3554
+  },
+  "fonds_vert": {
+   "montant_eur": 4255621683.74,
+   "n": 24561
   },
   "fts_fr": {
    "montant_eur": 8916021400.3777,
@@ -3288,9 +4148,9 @@
    "statut": "non_demandee"
   },
   "fonds_vert": {
-   "lignes": 0,
+   "lignes": 25240,
    "reprise_de": null,
-   "statut": "echec"
+   "statut": "ok"
   },
   "fts_fr": {
    "lignes": 8609,
