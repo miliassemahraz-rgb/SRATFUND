@@ -1,0 +1,104 @@
+# Aide à la décision multicritère (avenant v2, D8 ; Task 10).
+# STATUT : PROPOSÉ, À VALIDER AU JALON J3 (critères, matrice AHP, seuils). Tout est modifiable ici ; le test
+# `test_default_matrix_is_coherent_and_justified` refuse une matrice au ratio de cohérence ≥ 0,10.
+statut: "proposé, à valider au jalon J3"
+
+# Points de vue : celui d'un cabinet de conseil en aides publiques, qui vend du temps de montage de dossiers et
+# vit de la répétition (clients récurrents) et de la réussite (honoraires liés au succès). Ce qui compte :
+# (1) ne pas conseiller un dispositif qui s'effondre ou dont la prévision est peu fiable, (2) viser des dispositifs
+# où l'on a une vraie chance d'obtenir l'aide (probabilité, accessibilité), (3) des montants qui justifient un
+# dossier, (4) agir à temps (fenêtre d'ouverture).
+ciblage:
+  min_beneficiaires: 10     # en dessous, l'accessibilité d'un dispositif n'est pas calculée (NA)
+
+promethee:
+  quantile_indifference: 0.10   # q = quantile 10 % des écarts absolus entre options, critère par critère
+  quantile_preference: 0.90     # p = quantile 90 %
+
+robustesse:
+  tirages: 2000
+  concentration: 50             # Dirichlet(concentration × poids AHP)
+  top_k: 10
+  seuil_robuste: 0.7
+  graine: 20261214
+
+criteres:
+  - {id: C1, libelle: "Croissance prévue du dispositif", sens: 1, unite: "% par an",
+     source: "prévision par dispositif (Task 8, forecast_dispositifs), croissance de l'horizon"}
+  - {id: C2, libelle: "Probabilité de financement ou d'ouverture", sens: 1, unite: "probabilité 0-1",
+     source: "prévision par cellule (Task 8) et prévision des appels à projets (Task 8b), probabilité calibrée"}
+  - {id: C3, libelle: "Montant prévu", sens: 1, unite: "euros par an",
+     source: "prévision par dispositif (Task 8) ; à défaut, montant de la dernière année complète"}
+  - {id: C4, libelle: "Accessibilité pour le profil visé", sens: 1, unite: "indice 0-1",
+     source: "frstrat.targeting.accessibilite (part du profil, faible concentration, part de primo-bénéficiaires)"}
+  - {id: C5, libelle: "Concentration des bénéficiaires", sens: -1, unite: "part des montants des 10 premiers",
+     source: "frstrat.targeting.accessibilite, concentration_top10"}
+  - {id: C6, libelle: "Fiabilité du modèle de prévision", sens: 1, unite: "indice 0-1 (1 − erreur relative médiane du test glissant, bornée)",
+     source: "test glissant (Task 7/8), métrique du modèle retenu ; NA si dispositif non testé"}
+  - {id: C7, libelle: "Ticket moyen par aide", sens: 1, unite: "euros par aide",
+     source: "table des aides (collecte) : montant moyen par ligne d'aide sur les années complètes"}
+  - {id: C8, libelle: "Proximité de la fenêtre d'ouverture", sens: 1, unite: "indice 0-1 (1 = ouverture dans le mois)",
+     source: "prévision des appels à projets (Task 8b), mois médian de la fenêtre ; NA pour un dispositif sans appel"}
+
+# Matrice AHP : un jugement par paire (28). `plus_important` = identifiant du critère jugé le plus important, ou
+# `egal` ; `intensite` = échelle de Saaty (1 égal, 3 modérément, 5 fortement, 7 très fortement, 9 absolument ; 2, 4,
+# 6, 8 intermédiaires). La matrice réciproque en est déduite (frstrat.mcda.ahp.matrice_depuis_jugements).
+ahp:
+  ordre: [C1, C2, C3, C4, C5, C6, C7, C8]
+  jugements:
+    - {a: C1, b: C2, plus_important: C2, intensite: 2,
+       justification: "Une probabilité de financement élevée vaut mieux qu'une forte croissance : un dispositif qui grandit mais où l'on n'obtient presque jamais l'aide ne rapporte rien au client ni au cabinet."}
+    - {a: C1, b: C3, plus_important: C3, intensite: 2,
+       justification: "Le montant en jeu fait l'honoraire ; la croissance est une tendance, le montant est un revenu possible, donc légèrement plus décisif."}
+    - {a: C1, b: C4, plus_important: C4, intensite: 2,
+       justification: "Un dispositif accessible à nos clients se vend dès maintenant, alors qu'une croissance profite surtout à ceux qui y entrent déjà : l'accessibilité passe légèrement devant."}
+    - {a: C1, b: C5, plus_important: C1, intensite: 2,
+       justification: "Une forte croissance élargit le marché et finit par ouvrir l'accès aux nouveaux entrants ; elle compte un peu plus que la concentration actuelle, qui peut se diluer."}
+    - {a: C1, b: C6, plus_important: C6, intensite: 4,
+       justification: "Une croissance annoncée par un modèle peu fiable est un pari : mieux vaut un dispositif à la prévision vérifiée qu'une forte croissance incertaine (fiabilité entre modérément et fortement plus importante)."}
+    - {a: C1, b: C7, plus_important: C7, intensite: 2,
+       justification: "Le ticket moyen mesure ce que rapporte un dossier ; la croissance du dispositif ne le garantit pas, d'où un avantage léger au ticket."}
+    - {a: C1, b: C8, plus_important: egal, intensite: 1,
+       justification: "Une croissance forte et une fenêtre d'ouverture proche sont deux raisons d'agir cette année ; aucune n'en dispense l'autre, on les juge équivalentes."}
+    - {a: C2, b: C3, plus_important: egal, intensite: 1,
+       justification: "Un gros montant improbable et un petit montant presque certain rapportent à peu près autant en espérance : probabilité et montant se compensent, jugés équivalents."}
+    - {a: C2, b: C4, plus_important: C2, intensite: 2,
+       justification: "La probabilité estime directement la chance d'obtenir l'aide ; l'accessibilité n'en est qu'un indice indirect (profil, concentration), un peu moins précis."}
+    - {a: C2, b: C5, plus_important: C2, intensite: 5,
+       justification: "Savoir si l'aide sera réellement accordée prime fortement sur la concentration des bénéficiaires, qui n'en est qu'une des causes possibles."}
+    - {a: C2, b: C6, plus_important: egal, intensite: 1,
+       justification: "Une probabilité n'a de valeur que si le modèle qui la produit est fiable, et une fiabilité sans probabilité utile ne sert à rien : les deux sont jugées d'égale importance."}
+    - {a: C2, b: C7, plus_important: C2, intensite: 2,
+       justification: "Avant de regarder ce que rapporte un dossier, il faut avoir une chance sérieuse de le voir aboutir : la probabilité passe légèrement devant le ticket."}
+    - {a: C2, b: C8, plus_important: C2, intensite: 3,
+       justification: "Mieux vaut un appel presque certain à ouvrir plus tard qu'un appel proche mais aléatoire ; la probabilité est modérément plus importante que la proximité."}
+    - {a: C3, b: C4, plus_important: egal, intensite: 1,
+       justification: "Un montant important n'a d'intérêt que s'il est accessible à nos clients, et un dispositif accessible mais minuscule ne justifie pas un dossier : jugés équivalents."}
+    - {a: C3, b: C5, plus_important: C3, intensite: 4,
+       justification: "L'enveloppe prévue conditionne le chiffre d'affaires du cabinet ; la concentration ne fait que moduler la part qu'un nouvel entrant peut espérer, d'où un net avantage au montant."}
+    - {a: C3, b: C6, plus_important: C6, intensite: 2,
+       justification: "Un montant prévu avec un modèle peu fiable ne sert pas à bâtir un plan d'activité ; la fiabilité l'emporte légèrement."}
+    - {a: C3, b: C7, plus_important: egal, intensite: 1,
+       justification: "Le montant prévu (taille du dispositif) et le ticket moyen (taille d'un dossier) décrivent la même ressource sous deux angles ; on ne départage pas."}
+    - {a: C3, b: C8, plus_important: C3, intensite: 2,
+       justification: "La fenêtre d'ouverture règle le moment d'agir, le montant règle si cela vaut la peine d'agir : le montant est un peu plus structurant."}
+    - {a: C4, b: C5, plus_important: C4, intensite: 3,
+       justification: "L'accessibilité intègre déjà la concentration (via son indice) mais aussi la part du profil et l'entrée de primo-bénéficiaires ; elle est modérément plus riche et donc plus importante."}
+    - {a: C4, b: C6, plus_important: C6, intensite: 2,
+       justification: "Une accessibilité mesurée sur un petit nombre de bénéficiaires reste fragile ; la fiabilité du modèle de prévision pèse un peu plus lourd pour décider."}
+    - {a: C4, b: C7, plus_important: egal, intensite: 1,
+       justification: "Un client accède plus facilement à un dispositif accessible, mais un ticket élevé rémunère mieux le dossier : l'un facilite la vente, l'autre la rentabilité, jugés équivalents."}
+    - {a: C4, b: C8, plus_important: C4, intensite: 2,
+       justification: "L'accessibilité détermine si un dossier peut être déposé avec succès ; la proximité de la fenêtre détermine seulement quand : légèrement moins importante."}
+    - {a: C5, b: C6, plus_important: C6, intensite: 7,
+       justification: "La concentration est une caractéristique descriptive du marché, alors que la fiabilité décide de la confiance qu'on peut accorder à toute la prévision : très fortement plus importante."}
+    - {a: C5, b: C7, plus_important: C7, intensite: 3,
+       justification: "Un ticket moyen élevé rémunère le dossier même si quelques gros bénéficiaires concentrent les montants ; modérément plus important que la concentration."}
+    - {a: C5, b: C8, plus_important: C8, intensite: 2,
+       justification: "Une fenêtre qui s'ouvre bientôt est une occasion commerciale concrète ; la concentration est un risque de fond, un peu moins pressant."}
+    - {a: C6, b: C7, plus_important: C6, intensite: 2,
+       justification: "Un ticket moyen élevé ne sert à rien si le dispositif disparaît ou si la prévision est fausse ; la fiabilité garantit la durée du revenu."}
+    - {a: C6, b: C8, plus_important: C6, intensite: 4,
+       justification: "La fiabilité est la condition de tout le reste, alors que la proximité de la fenêtre ne change que le calendrier de prospection : nettement plus importante."}
+    - {a: C7, b: C8, plus_important: C7, intensite: 2,
+       justification: "Le revenu par dossier est une propriété durable du dispositif, la fenêtre d'ouverture un facteur de calendrier qui se déplace d'une année à l'autre : le ticket est un peu plus important."}
