@@ -93,17 +93,39 @@ def _mesurer(o: backtest.Origine, prevoir, reglages: dict) -> tuple[dict, pd.Dat
     d["reel"] = d["dispositif_id"].map(o.reel)
     d = d[d["reel"].notna() & (d["dernier"] > 0)]
     d["bas"] = d["haut"] = np.nan
-    e = backtest._erreurs_internes(o.apprentissage, prevoir).dropna()
-    bas, haut = conformal.intervalle(e.to_numpy(), reglages["modeles_dispositifs"]["alpha_conforme"], 1)
+    e = _erreurs_internes_log(o.apprentissage, prevoir)
+    bas, haut = conformal.intervalle(e, reglages["modeles_dispositifs"]["alpha_conforme"], 1)
     if not math.isnan(bas):
-        d["bas"] = np.maximum(0.0, d["central"] * (1 + bas))
-        d["haut"] = d["central"] * (1 + haut)
-    return backtest.metriques(d, reglages["top_n"], None), d
+        d["bas"] = d["central"] * math.exp(bas)
+        d["haut"] = d["central"] * math.exp(haut)
+    m = backtest.metriques(d, reglages["top_n"], None)
+    m["biais"] = biais_agrege(d)
+    return m, d
+
+
+def biais_agrege(d: pd.DataFrame) -> float:
+    """Σ prévu / Σ réel − 1 sur les dispositifs évalués (négatif : le modèle sous-estime le total)."""
+    d = d[d["central"].notna() & d["reel"].notna()]
+    return float(d["central"].sum() / d["reel"].sum() - 1.0) if len(d) and d["reel"].sum() > 0 else float("nan")
+
+
+def _erreurs_internes_log(apprentissage: pd.DataFrame, prevoir) -> np.ndarray:
+    """Résidus log des prévisions à un an faites à l'intérieur de l'apprentissage (années de base antérieures)."""
+    annees = sorted(apprentissage["annee"].unique())
+    out = []
+    for y in annees[2:]:
+        d = prevoir(apprentissage[apprentissage["annee"] < y], y - 1)
+        d = d[d["teste"] & d["central"].notna()]
+        reel = apprentissage[apprentissage["annee"] == y].set_index("dispositif_id")["montant"]
+        j = pd.Index(d["dispositif_id"]).intersection(reel.index)
+        c = d.set_index("dispositif_id")["central"]
+        out.append(conformal.residu_log(reel[j], c[j]))
+    return np.concatenate(out) if out else np.array([])
 
 
 def _residus(d: pd.DataFrame) -> np.ndarray:
-    d = d[d["central"] > 0]
-    return ((d["reel"] - d["central"]) / d["central"]).to_numpy(float)
+    d = d[d["central"].notna()]
+    return conformal.residu_log(d["reel"], d["central"])
 
 
 def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = None, reglages: dict | None = None) -> dict:
@@ -134,7 +156,10 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
             dernier_d[n] = d
     candidats = {}
     for n in CANDIDATS:
-        candidats[n] = {"famille": FAMILLE[n], "par_origine": par_origine[n], "moyenne": backtest._moyennes(par_origine[n])}
+        moy = backtest._moyennes(par_origine[n])
+        bs = [m["biais"] for m in par_origine[n].values() if m.get("biais") is not None and not math.isnan(m["biais"])]
+        moy["biais"] = float(np.mean(bs)) if bs else None
+        candidats[n] = {"famille": FAMILLE[n], "par_origine": par_origine[n], "moyenne": moy}
     for n in CANDIDATS:
         if FAMILLE[n] != "reference":
             candidats[n]["bat_reference"], candidats[n]["bat_reference_detail"] = backtest._bat(
@@ -247,7 +272,7 @@ def prevoir(panel: pd.DataFrame, choix: dict, version_collecte: str | None = Non
             if r["teste"] and pd.notna(c):
                 lo, hi = conformal.intervalle(res, choix.get("alpha", par["modeles_dispositifs"]["alpha_conforme"]), h)
                 if not math.isnan(lo):
-                    bas, haut = max(0.0, c * (1 + lo)), c * (1 + hi)
+                    bas, haut = c * math.exp(lo), c * math.exp(hi)
             lignes.append({"dispositif_id": r["dispositif_id"], "horizon": an, "modele": nom, "montant_central": c,
                            "montant_bas": bas, "montant_haut": haut,
                            "croissance": c / r["dernier"] - 1 if pd.notna(c) and r["dernier"] > 0 else float("nan"),
@@ -265,11 +290,12 @@ def tableau(res: dict) -> str:
     f = lambda v, pct=False: "  n/d " if v is None or (isinstance(v, float) and math.isnan(v)) else (f"{100 * v:5.1f}%" if pct else f"{v:6.3f}")
     L = [f"Cibles : {res['cibles']} ; paires d'apprentissage : "
          + "; ".join(f"{c} : {e['paires_apprentissage']}" for c, e in res["effectifs"].items()), "",
-         f"{'candidat':20}{'origine':>8}{'n':>5}{'MdAPE':>8}{'MASE':>8}{'Spearman':>9}{'top10':>8}{'tendance':>9}{'couv.':>8}"]
+         f"{'candidat':20}{'origine':>8}{'n':>5}{'MdAPE':>8}{'MASE':>8}{'Spearman':>9}{'top10':>8}{'tendance':>9}{'couv.':>8}{'biais':>8}"]
     for nom, c in res["candidats"].items():
         for o, v in [*c["par_origine"].items(), ("moy.", c["moyenne"])]:
             L.append(f"{nom:20}{o:>8}{v['n']:>5}{f(v['mdape'], True):>8}{f(v['mase']):>8}{f(v['spearman']):>9}"
-                     f"{f(v['precision_top'], True):>8}{f(v['exactitude_tendance'], True):>9}{f(v['couverture'], True):>8}")
+                     f"{f(v['precision_top'], True):>8}{f(v['exactitude_tendance'], True):>9}{f(v['couverture'], True):>8}"
+                     f"{f(v.get('biais'), True):>8}")
     ch = res["choix"]
     L += ["", f"Modèle retenu : {ch['retenu']} - {ch['raison']}"]
     return "\n".join(L)

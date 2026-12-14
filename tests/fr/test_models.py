@@ -138,15 +138,25 @@ def test_importance_permutation_finds_signal():
 
 def test_conformal_coverage_synthetic():
     rng = np.random.default_rng(0)
-    for tirage in (lambda n: rng.normal(0, 0.2, n), lambda n: np.exp(rng.normal(0, 0.5, n)) - 1.0):   # symétrique, asymétrique
+    for tirage in (lambda n: rng.normal(0, 0.5, n), lambda n: rng.normal(0.3, 0.4, n) * rng.choice([1, 2], n)):
         cal = tirage(200)
         bas, haut = conformal.intervalle(cal, alpha=0.2, h=1)
         test = tirage(20000)
-        couv = np.mean((test >= bas) & (test <= haut))
-        assert 0.75 <= couv <= 0.85, couv
+        assert 0.75 <= np.mean((test >= bas) & (test <= haut)) <= 0.85
+    # montants log-normaux : fourchette = central × exp(q), toujours > 0, couverture 75-85 %
+    central = rng.uniform(100, 1000, 3000)
+    reel = (central + 1) * np.exp(rng.normal(0, 0.6, 3000)) - 1
+    q = conformal.intervalle(conformal.residu_log(reel[:200], central[:200]), 0.2, 1)
+    lo, hi = central[200:] * np.exp(q[0]), central[200:] * np.exp(q[1])
+    assert (lo > 0).all() and 0.75 <= np.mean((reel[200:] >= lo) & (reel[200:] <= hi)) <= 0.85
     # élargissement en racine de l'horizon
     b4, h4 = conformal.intervalle(cal, alpha=0.2, h=4)
     assert h4 == pytest.approx(2 * haut) and b4 == pytest.approx(2 * bas)
+
+
+def test_biais_agrege():
+    d = pd.DataFrame({"central": [90.0, 50.0], "reel": [100.0, 100.0]})
+    assert dispositifs.biais_agrege(d) == pytest.approx(140 / 200 - 1)
 
 
 def test_conformal_na_when_too_few_residuals():
@@ -204,7 +214,7 @@ def test_prevision_non_testee():
     assert u["montant_central"].notna().all()
     t = prev[prev["dispositif_id"] == "d001"]
     assert t["teste"].all() and t[["montant_bas", "montant_haut"]].notna().all().all()
-    assert (t["montant_bas"] <= t["montant_central"]).all() and (t["montant_central"] <= t["montant_haut"]).all()
+    assert (t["montant_bas"] > 0).all() and (t["montant_bas"] <= t["montant_central"]).all() and (t["montant_central"] <= t["montant_haut"]).all()
     assert list(prev["horizon"].unique()) == [2027, 2028, 2029] and set(prev["version_collecte"]) == {"2026-S50"}
     assert list(prev.columns) == ["dispositif_id", "horizon", "modele", "montant_central", "montant_bas", "montant_haut",
                                   "croissance", "tendance", "teste", "top_variables", "version_collecte"]

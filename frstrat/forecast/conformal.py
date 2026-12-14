@@ -1,12 +1,10 @@
 """Intervalles de prédiction conformes (split conformal), Task 8a, décision D5.
 
-À partir des résidus relatifs (réel − prévu) / prévu des prévisions à un an du test glissant, bornes bilatérales
-de niveau 1 − α avec la correction de population finie : la borne haute est la statistique d'ordre
-⌈(n+1)(1−α/2)⌉ (soit le quantile de niveau (n+1)(1−α/2)/n), la basse ⌊(n+1)α/2⌋ ; hors des n valeurs, on
-prend l'extrémité (intervalle conservateur). Les bornes sont asymétriques (les erreurs relatives le sont : −100 %
-au plus bas, sans plafond au plus haut) et élargies par √h pour un horizon de h années (hypothèse HF-23 : l'erreur
-croît comme la racine de l'horizon, non vérifiée au-delà d'un an). Sans hypothèse de loi ; la couverture est vérifiée
-sur données simulées (`test_conformal_coverage_synthetic`).
+Résidus en échelle log : r = log((réel + 1) / (prévu + 1)) pour les prévisions à un an du test glissant. Bornes
+bilatérales de niveau 1 − α avec correction de population finie : borne haute = statistique d'ordre
+⌈(n+1)(1−α/2)⌉, basse = ⌊(n+1)α/2⌋ (hors des n valeurs : l'extrémité, intervalle conservateur), asymétriques,
+élargies par √h pour un horizon de h années (hypothèse HF-23, non vérifiée au-delà d'un an). Fourchette =
+central × exp(q_bas) … central × exp(q_haut) : toujours strictement positive. Couverture vérifiée sur données simulées.
 """
 from __future__ import annotations
 
@@ -17,11 +15,17 @@ import numpy as np
 from frstrat.forecast import load_reglages
 
 
-def intervalle(residus_relatifs, alpha: float = 0.2, h: int = 1, min_erreurs: int | None = None) -> tuple[float, float]:
-    """Renvoie (bas, haut), écarts relatifs : fourchette = central × (1 + bas) … central × (1 + haut).
+def residu_log(reel, prevu):
+    """log((réel + 1) / (prévu + 1))."""
+    return np.log1p(np.asarray(reel, float)) - np.log1p(np.asarray(prevu, float))
+
+
+def intervalle(residus_log, alpha: float = 0.2, h: int = 1, min_erreurs: int | None = None) -> tuple[float, float]:
+    """Renvoie (q_bas, q_haut) déjà multipliés par √h : bornes = central × exp(q_bas) et central × exp(q_haut).
 
     (nan, nan) s'il y a moins de `min_erreurs_fourchette` résidus (réglage forecast.yaml)."""
-    r = np.sort(np.asarray(residus_relatifs, float)[np.isfinite(np.asarray(residus_relatifs, float))])
+    x = np.asarray(residus_log, float)
+    r = np.sort(x[np.isfinite(x)])
     mini = load_reglages()["min_erreurs_fourchette"] if min_erreurs is None else min_erreurs
     if r.size < max(1, mini):
         return float("nan"), float("nan")
