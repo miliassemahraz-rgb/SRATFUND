@@ -74,8 +74,14 @@ réglementaire et budgétaire, et recalculées à chaque mise à jour (« à l'�
 - C. Page web unique (artifact) avec données figées : rapide, mais pas de mise à jour automatique ni de modèle
   testé. Écartée.
 
+**Ajout du 14/12/2026 (demande du commanditaire)** : le modèle B est une **régression logistique** qui donne la
+probabilité qu'un domaine (famille) et un type d'entreprise (section NAF × catégorie PME/ETI/GE) soient financés
+dans les 6 prochains mois et en 2027, 2028, 2029. Corrélations retenues : point-bisériale et AUC univariée pour
+choisir les variables face à une cible binaire, Spearman pour la redondance entre variables et pour juger le
+classement des prévisions. Détail dans le plan, Task 8.
+
 Modèle de prévision : celui conçu pour eu-strat J6, appliqué aux dispositifs français. Grille de signaux pondérés
-(modèle A, principal, lisible), modèle appris (B, ridge / boosting, contrôle), combinaison publiée seulement si
+(modèle A, principal, lisible), modèle B (régression logistique par domaine × profil, voir ci-dessus), combinaison publiée seulement si
 elle bat A sur le test passé. Le modèle de langue ne fait que commenter des faits calculés.
 
 ## Conception
