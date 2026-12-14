@@ -495,9 +495,10 @@ function dessinerOrbite() {
   const echelle = Math.max(0.78, Math.min(1.1, R / 190));
   const rayon = x => (5 + 3.6 * Math.log10(Math.max(x.lignes, 1))) * echelle;
   const rmax = Math.max.apply(null, src.map(rayon));
-  const H = Math.round(2 * (0.93 * R + rmax + 30));
+  const H = Math.round(2 * (0.93 * R + rmax + 30) + (n > 8 ? 40 : 0));
   const cx = w / 2, cy = H / 2;
   const coeur = Math.max(38, 42 * echelle);
+  const pasA = 360 / Math.max(n, 1), angle = i => -90 + pasA / 2 + pasA * i;  // répartition selon le nombre réel de sources
   const svg = s('svg', {viewBox: '0 0 ' + w + ' ' + H, width: w, height: H, role: 'group', 'aria-label': 'Schéma orbital des sources de la version ' + M.version});
   [0.38, 0.69].forEach(f => svg.appendChild(s('circle', {cx, cy, r: R * f, fill: 'none', stroke: '#1b525b', 'stroke-width': 1})));
   svg.appendChild(s('circle', {cx, cy, r: R, fill: 'none', stroke: '#2f6a70', 'stroke-width': 1.25}));
@@ -515,7 +516,7 @@ function dessinerOrbite() {
     const g = s('g', {class: 'sat', tabindex: 0, role: 'img', 'aria-label': nom(x.nom) + ' : ' + (STATUTS[x.statut] || x.statut) + ', ' + fr.format(x.lignes) + ' lignes'});
     g.appendChild(s('circle', {r: r + 10, fill: 'transparent', class: 'cible'}));
     g.appendChild(s('circle', {r, fill: x.statut === 'ok' ? c : '#04252b', stroke: c, 'stroke-width': x.statut === 'ok' ? 0 : 2.5, 'stroke-dasharray': x.statut === 'reprise' ? '4 3' : 'none'}));
-    const cosA = Math.cos((-90 + 22.5 + 45 * i) * Math.PI / 180);
+    const cosA = Math.cos(angle(i) * Math.PI / 180);
     const dir = cosA >= 0 ? 1 : -1;
     const ancre = dir > 0 ? 'start' : 'end';
     const halo = {fill: '#d7efec', stroke: '#04252b', 'stroke-width': 4, 'paint-order': 'stroke', 'text-anchor': ancre, 'font-family': 'Inter Tight, system-ui, sans-serif'};
@@ -532,7 +533,7 @@ function dessinerOrbite() {
     sats[i].setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
     lignes[i].setAttribute('x2', x.toFixed(1)); lignes[i].setAttribute('y2', y.toFixed(1));
   };
-  const final = i => -90 + 22.5 + 45 * i;
+  const final = angle;
   const reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (ORBITE.anime || reduit) { src.forEach((x, i) => poser(i, final(i))); ORBITE.anime = true; return; }
   ORBITE.anime = true;
