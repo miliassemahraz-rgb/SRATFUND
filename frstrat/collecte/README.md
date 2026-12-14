@@ -15,7 +15,7 @@ de lignes ou change de colonnes.
 ## Sources
 
 Actives : `ademe`, `fonds_vert`, `minimis` (contexte et ciblage seulement), `cordis_fr`, `eurostat`,
-`insee_climat`, `insee_creations`, `insee_defaillances`, `budget_plf`, `sirene` (incrémental, cache par SIREN, au plus `max_par_semaine` nouveaux SIREN,
+`insee_climat`, `insee_creations`, `insee_defaillances`, `scdl_subventions` (subventions des collectivités, schéma SCDL, une ressource illisible est sautée et comptée), `fts_fr` (subventions directes de l'UE à des bénéficiaires français, hors Horizon), `budget_plf`, `sirene` (incrémental, cache par SIREN, au plus `max_par_semaine` nouveaux SIREN,
 rafraîchis après 90 jours). `tam` est désactivée tant qu'aucun export n'est fourni. Configuration :
 `config/fr/settings.yaml` (section `collecte`). Seules des API ouvertes et des fichiers publiés sont utilisés.
 

@@ -53,6 +53,13 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
       enabled: true
       url: "https://api.insee.fr/series/BDM/V1/data/SERIES_BDM/001656164"   # défaillances d'entreprises, France, trimestriel brut
       idbank: "001656164"
+    scdl_subventions:
+      enabled: true
+      url: "https://www.data.gouv.fr/api/1/datasets/"       # ?schema=scdl/subventions : un jeu par collectivité, licences variées
+    fts_fr:
+      enabled: true
+      url: "https://ec.europa.eu/budget/financial-transparency-system/download/{year}_FTS_dataset_en.xlsx"
+      annees: [2021, 2022, 2023, 2024, 2025, 2026]       # un classeur par exercice ; un exercice absent est sauté
     budget_plf:
       enabled: true
       url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets"

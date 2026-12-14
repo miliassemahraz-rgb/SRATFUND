@@ -88,3 +88,5 @@ Portails : `data.economie.gouv.fr` (de minimis, PLF, France Relance), `data.ense
 | Eurostat | 5 jeux ci-dessus | contexte macro |
 | INSEE | `001565530` (climat), `001656164` (défaillances), Melodi `DS_SIDE_CREA_ENT_SERIES` (créations) | contexte conjoncture |
 | Sirene | Recherche d'entreprises | profil bénéficiaires, masquage |
+| Subventions des collectivités (SCDL) | data.gouv `?schema=scdl/subventions` (52 jeux ; ressources CSV `type=main`) | cible (aides avec SIRET, hétérogène) |
+| FTS (subventions directes UE) | `ec.europa.eu/budget/financial-transparency-system/download/<année>_FTS_dataset_en.xlsx` | cible (FR, hors Horizon) |

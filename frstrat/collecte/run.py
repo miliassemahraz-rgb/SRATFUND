@@ -27,11 +27,12 @@ from frstrat.config import DATA, RESULTS, settings
 from frstrat.schema import (AIDES_COLUMNS, BUDGET_COLUMNS, CONTEXTE_COLUMNS, ENTREPRISES_COLUMNS, validate)
 
 TABLE_OF = {"ademe": "aides", "fonds_vert": "aides", "minimis": "aides", "cordis_fr": "aides", "tam": "aides",
+            "scdl_subventions": "aides", "fts_fr": "aides",
             "eurostat": "contexte", "insee_climat": "contexte", "insee_creations": "contexte",
             "insee_defaillances": "contexte", "budget_plf": "budget"}
 COLUMNS = {"aides": AIDES_COLUMNS, "contexte": CONTEXTE_COLUMNS, "budget": BUDGET_COLUMNS}
-ORDRE = ("ademe", "fonds_vert", "minimis", "cordis_fr", "tam", "eurostat", "insee_climat", "insee_creations",
-         "insee_defaillances", "budget_plf", "sirene")
+ORDRE = ("ademe", "fonds_vert", "minimis", "cordis_fr", "tam", "scdl_subventions", "fts_fr", "eurostat",
+         "insee_climat", "insee_creations", "insee_defaillances", "budget_plf", "sirene")
 
 
 def version_of(today: date) -> str:
@@ -40,10 +41,10 @@ def version_of(today: date) -> str:
 
 
 def default_collectors() -> dict[str, Callable]:
-    from frstrat.collecte.sources import (ademe, budget_plf, cordis_fr, eurostat, fonds_vert, insee, insee_creations,
-                                          insee_defaillances, minimis, tam)
-    return {m.NAME: m.collect for m in (ademe, fonds_vert, minimis, cordis_fr, tam, eurostat, insee, insee_creations,
-                                        insee_defaillances, budget_plf)}
+    from frstrat.collecte.sources import (ademe, budget_plf, cordis_fr, eurostat, fonds_vert, fts_fr, insee,
+                                          insee_creations, insee_defaillances, minimis, scdl_subventions, tam)
+    return {m.NAME: m.collect for m in (ademe, fonds_vert, minimis, cordis_fr, tam, scdl_subventions, fts_fr, eurostat,
+                                        insee, insee_creations, insee_defaillances, budget_plf)}
 
 
 def _alert_default(title: str, body: str):

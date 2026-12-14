@@ -81,7 +81,8 @@ BASE_CONTEXTE = 1e8               # base conventionnelle (euros) des indicateurs
 
 NOMS = {"ademe": "ADEME", "fonds_vert": "Fonds Vert", "minimis": "de minimis", "cordis_fr": "CORDIS FR",
         "eurostat": "Eurostat", "insee_climat": "INSEE climat", "budget_plf": "Budget PLF", "sirene": "Sirene",
-        "tam": "TAM", "insee_creations": "INSEE créations", "insee_defaillances": "INSEE défaillances"}
+        "tam": "TAM", "insee_creations": "INSEE créations", "insee_defaillances": "INSEE défaillances",
+        "scdl_subventions": "Subventions des collectivités", "fts_fr": "Subventions UE (FTS)"}
 NAF = {"A": "A Agriculture, sylviculture et pêche", "B": "B Industries extractives",
        "C": "C Industrie manufacturière", "D": "D Énergie", "E": "E Eau, déchets et dépollution",
        "F": "F Construction", "G": "G Commerce et réparation automobile", "H": "H Transports et entreposage",

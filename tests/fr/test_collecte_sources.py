@@ -253,3 +253,96 @@ def test_user_agent_fr_strat():
     import frstrat.collecte  # noqa: F401  (pose le User-Agent)
     from eustrat import http
     assert http.session().headers["User-Agent"].startswith("fr-strat-collecte/")
+
+
+# --- SCDL (subventions des collectivités) --------------------------------------------------------------------
+def test_scdl_savoie_cp1252_virgule_decimale_exercice():
+    from frstrat.collecte.sources import scdl_subventions as scdl
+    df = scdl.parse(raw("scdl_savoie.csv"), URL, SHA, "ds1")
+    assert len(df) == 6 and df.attrs["dropped"] == 2            # montant négatif et montant vide écartés
+    assert df["annee"].eq(2021).all()
+    assert df["montant_eur"].iloc[0] == 60782.25                 # « 60 782,25 »
+    assert df["siren"].iloc[0] == "383482296"                    # 9 premiers chiffres du SIRET
+    assert df["dispositif_source"].eq("Département de la Savoie").all()   # cp1252 décodé
+    assert pd.Timestamp(df["date_octroi"].iloc[0]) == pd.Timestamp("2021-09-10")   # datesPeriodeVersement
+    assert "nomBeneficiaire" not in df.columns and "nombeneficiaire" not in df.columns
+
+
+def test_scdl_quimper_horodatage_unix_sans_identifiant():
+    from frstrat.collecte.sources import scdl_subventions as scdl
+    df = scdl.parse(raw("scdl_quimper.csv"), URL, SHA, "ds2")
+    assert len(df) == 10 and df["annee"].eq(2025).all()          # 1735689600 = 1er janvier 2025
+    assert df["siren"].isna().all() and df["montant_type"].eq("subvention").all()
+    assert df["dispositif_source"].eq("QUIMPER BRETAGNE OCCIDENTALE").all()
+
+
+def test_scdl_assemble_ids_stables_et_doublons_entre_ressources():
+    from frstrat.collecte.sources import scdl_subventions as scdl
+    a = scdl.parse(raw("scdl_savoie.csv"), URL, SHA, "ds1")
+    b = scdl.parse(raw("scdl_savoie.csv"), URL + "2", SHA, "ds1")          # même jeu, cumul republié
+    c = scdl.parse(raw("scdl_savoie.csv"), URL, SHA, "ds9")                # autre jeu : lignes distinctes
+    out = scdl.assemble([a, b, c])
+    assert len(out) == 12 and out.attrs["doublons_entre_ressources"] == 6
+    assert out["aide_id"].is_unique and out["aide_id"].str.startswith("scdl_subventions:").all()
+    assert scdl.assemble([a, b, c])["aide_id"].tolist() == out["aide_id"].tolist()      # stable
+    assert out.attrs["dropped"] == 6
+    assert list(out.columns) == list(AIDES_COLUMNS)
+
+
+def test_scdl_ressource_illisible():
+    from frstrat.collecte.sources import scdl_subventions as scdl
+    with pytest.raises(SchemaError):
+        scdl.parse(b"a;b\n1;2\n", URL, SHA, "x")
+    with pytest.raises(SchemaError):
+        scdl.parse(b"idBeneficiaire;montant\n1;2\n", URL, SHA, "x")        # aucune colonne de date
+
+
+def test_scdl_selection_des_ressources():
+    from frstrat.collecte.sources import scdl_subventions as scdl
+    ds = [{"id": "b", "resources": [{"id": "1", "type": "main", "format": "csv", "url": "https://h/a.csv"},
+                                    {"id": "2", "type": "documentation", "format": "csv", "url": "https://h/b.csv"},
+                                    {"id": "3", "type": "main", "format": "pdf", "url": "https://h/c.pdf"},
+                                    {"id": "4", "type": "main", "format": "", "url": "https://h/d.CSV?x=1"},
+                                    {"id": "5", "type": "main", "format": "csv", "url": "https://h/e.csv", "filesize": 10**9}]},
+          {"id": "a", "resources": [{"id": "9", "type": "main", "format": "csv", "url": "https://h/z.csv"}]}]
+    assert [(d, r["id"]) for d, r in scdl.ressources(ds)] == [("a", "9"), ("b", "1"), ("b", "4")]
+
+
+def test_scdl_variantes_reelles_utf16_en_tetes_libres_dates_hors_bornes():
+    from frstrat.collecte.sources import scdl_subventions as scdl
+    csv = ("Nom attributaire*;Identification de l'attributaire*;Date de convention*;Référence de la décision;"
+           "Identification du bénéficiaire*;Objet de la convention;Montant total de la subvention*;Nature\n"
+           "Ville X;21750001600019;12/03/2021;D1;38348229600035;Aide au commerce;1 500,00;aide en numéraire\n"
+           "Ville X;21750001600019;08/03/5019;D2;38348229600035;Date aberrante;900,00;aide en numéraire\n")
+    for raw_csv in (csv.encode("utf-8"), b"\xff\xfe" + csv.encode("utf-16-le")):
+        df = scdl.parse(raw_csv, URL, SHA, "ds")
+        assert len(df) == 1 and df.attrs["dropped"] == 1               # date de l'an 5019 : ligne écartée, pas d'erreur
+        assert df["annee"].iloc[0] == 2021 and df["montant_eur"].iloc[0] == 1500.0
+        assert df["siren"].iloc[0] == "383482296" and df["dispositif_source"].iloc[0] == "Ville X"
+
+
+# --- FTS : bénéficiaires français des subventions directes de l'UE ---------------------------------------------
+def test_fts_fr_filtres_et_correspondances():
+    from frstrat.collecte.sources import fts_fr
+    df = fts_fr.assemble([fts_fr.parse(raw("fts_fr.xlsx"), URL, SHA)])
+    assert list(df.columns) == list(AIDES_COLUMNS) and df["source"].eq("fts_fr").all()
+    assert len(df) == 8 and df.attrs["dropped"] == 1                  # montant négatif écarté et compté
+    assert df["aide_id"].is_unique and df["aide_id"].str.startswith("fts_fr:").all()
+    assert not df["dispositif_source"].str.contains("Horizon", na=False).any()      # Horizon : déjà dans cordis_fr
+    assert df["instrument"].eq("Action Grant").all()                  # le contrat informatique et la Belgique sont écartés
+    assert (df["montant_eur"] > 0).all() and df["annee"].eq(2024).all()
+    assert {"Erasmus+", "Connecting Europe Facility (CEF) - Transport"} <= set(df["dispositif_source"])
+    cef = df[df["dispositif_source"].str.startswith("Connecting")].iloc[0]
+    assert cef["siren"] == "439556952"                                 # TVA FR03439556952
+    pp = df[df["beneficiaire_type"] == "personne_physique"]
+    assert len(pp) == 1 and pp["siren"].iloc[0] == "masque"            # personne physique : masquée dès la source
+    assert df["siren"].isna().sum() == 3                               # TVA « - » : pas de SIREN
+
+
+def test_fts_fr_colonnes_changees():
+    from frstrat.collecte.sources import fts_fr
+    import io
+    b = io.BytesIO()
+    pd.DataFrame({"Year": ["2024"], "Autre": ["x"]}).to_excel(b, index=False)
+    with pytest.raises(SchemaError):
+        fts_fr.parse(b.getvalue(), URL, SHA)
