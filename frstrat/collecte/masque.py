@@ -28,6 +28,9 @@ def apply(aides: pd.DataFrame, entreprises: pd.DataFrame) -> tuple[pd.DataFrame,
     Masquage fail-safe : une aide garde son SIREN seulement si ce SIREN est dans `entreprises` avec
     `personne_physique` explicitement False et si la source ne l'a pas marquée personne_physique. Tout le reste
     (Sirene dit oui, non encore interrogé, introuvable, nature juridique inconnue, SIREN absent) est masqué.
+    Sur une ligne masquée, `objectif` (texte libre) et toute colonne dont le nom contient « nom » sont vidés ;
+    `dispositif_source` est CONSERVÉ (nom de programme, de régime ou d'attribuant), sans lui la plupart des aides
+    n'auraient plus de dispositif.
     """
     out = aides.copy()
     ent = entreprises.drop_duplicates("siren").set_index("siren")
@@ -55,7 +58,8 @@ def apply(aides: pd.DataFrame, entreprises: pd.DataFrame) -> tuple[pd.DataFrame,
     out.loc[src_pp | pp_sirene, "beneficiaire_type"] = "personne_physique"
     masked_sirens = set(sir[masked].dropna()) - {MASQUE}
     out.loc[masked, "siren"] = MASQUE
-    blank = [c for c in out.columns if c in ("objectif", "dispositif_source") or "nom" in c.lower()]
+    # `dispositif_source` est conservé : nom de programme, de régime ou d'attribuant, jamais une personne.
+    blank = [c for c in out.columns if c == "objectif" or "nom" in c.lower()]
     for c in blank:
         out.loc[masked, c] = pd.NA
     keep = entreprises["personne_physique"].eq(False).fillna(False).astype(bool) \

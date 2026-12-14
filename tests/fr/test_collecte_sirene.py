@@ -91,12 +91,23 @@ def test_published_tables_masked():
     assert out["beneficiaire_type"].tolist() == ["entreprise", "personne_physique", "personne_physique",
                                                  "collectivite"]
     m = out["siren"] == "masque"
-    assert out.loc[m, ["objectif", "dispositif_source", "nom_beneficiaire"]].isna().all().all()
+    assert out.loc[m, ["objectif", "nom_beneficiaire"]].isna().all().all()
+    assert out["dispositif_source"].tolist() == ["d", "Aide à Jean Dupont", "d3", "d4"]   # conservé
     assert out.loc[~m, "objectif"].notna().all()
     assert out.loc[0, ["naf", "categorie", "region_code"]].tolist() == ["70.10Z", "GE", "76"]
     assert "123456789" not in set(ent_pub["siren"]) and len(ent_pub) == 2
     assert not ent_pub["personne_physique"].any()
     validate(out[list(AIDES_COLUMNS)], AIDES_COLUMNS, "aides")
+
+
+def test_masque_garde_dispositif_source():
+    """Le dispositif (nom de programme) survit au masquage ; l'objectif (texte libre) est vidé."""
+    aides = _aides({"siren": ["555555555"], "objectif": ["projet de M. X"],
+                    "dispositif_source": ["Fonds Chaleur"], "nom_attribuant": ["Région Y"]})
+    out, _ = masque.apply(aides, _ent(AIRBUS))
+    assert out.loc[0, "siren"] == "masque"
+    assert out.loc[0, "dispositif_source"] == "Fonds Chaleur"
+    assert pd.isna(out.loc[0, "objectif"]) and pd.isna(out.loc[0, "nom_attribuant"])
 
 
 def test_existing_values_not_overwritten():
@@ -140,7 +151,8 @@ def test_failsafe_masking_statuses():
                                             "masque_personne_physique", "masque_personne_physique",
                                             "masque_non_verifie"]
     assert out["siren"].tolist() == ["383474814"] + ["masque"] * 5
-    assert out.loc[1:, ["objectif", "dispositif_source"]].isna().all().all()
+    assert out.loc[1:, "objectif"].isna().all()
+    assert (out["dispositif_source"] == "d").all()
     assert out.loc[0, "objectif"] == "o" and out.loc[0, "beneficiaire_type"] == "entreprise"
     assert pd.isna(out.loc[2, "beneficiaire_type"])            # nature inconnue : type reste NA
     # publiées : seulement les entités vérifiées non masquées (100000002 est marquée pp par la source)

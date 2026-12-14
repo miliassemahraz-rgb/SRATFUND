@@ -148,7 +148,7 @@ def test_published_tables_masked(tmp_path):
     e = lecture.load("entreprises", base=base)
     ind = a[a["aide_id"] == "ademe:2"].iloc[0]
     assert ind["siren"] == "masque" and ind["siren_statut"] == "masque_personne_physique"
-    assert pd.isna(ind["dispositif_source"]) and pd.isna(ind["objectif"])
+    assert ind["dispositif_source"] == "Dispositif confidentiel" and pd.isna(ind["objectif"])   # dispositif conservé
     ok = a[a["aide_id"] == "ademe:1"].iloc[0]
     assert ok["siren"] == "383474814" and ok["siren_statut"] == "verifie"
     assert "552123457" not in set(e["siren"]) and "383474814" in set(e["siren"])

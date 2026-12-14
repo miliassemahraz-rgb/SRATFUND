@@ -45,7 +45,11 @@ Placer le fichier dans `data/fr/depot/tam/` (`*.csv` ou `*.xlsx`) puis passer `s
 ## Règle de confidentialité
 
 Les entrepreneurs individuels et autres personnes physiques sont masqués avant toute publication (aucun nom de
-personne physique dans les tables publiées, le journal ou la branche `donnees-fr`).
+personne physique dans les tables publiées, le journal ou la branche `donnees-fr`). Sur une ligne masquée, le SIREN
+devient `masque`, `objectif` (texte libre) et toute colonne dont le nom contient « nom » sont vidés ;
+`dispositif_source` est conservé : c'est un nom de programme, de régime ou d'attribuant (ADEME `dispositifAide`,
+Fonds Vert `demarche`, minimis `regime`, CORDIS `fundingScheme`, SCDL `nomAttribuant`, FTS programme), jamais une
+personne.
 
 ## Tableau de bord
 

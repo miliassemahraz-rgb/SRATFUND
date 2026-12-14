@@ -1,0 +1,1360 @@
+# Référentiel des dispositifs fr-strat (Task 5).
+# Une entrée = un dispositif. `regles` : première règle qui correspond (ordre du fichier, puis ordre des règles) ;
+# `motif` = expression régulière insensible à la casse appliquée à la colonne `champ` de la table des aides, pour la
+# `source` donnée. Du plus spécifique au plus général. Sans règle : dispositif de référence seulement (pas de données
+# ouvertes). `debut`/`fin` : premières et dernières années observées (2022-2026), à régénérer avec les données.
+# `programmes_lfi` : programmes budgétaires liés ; à faire valider (liens non vérifiés ligne à ligne).
+- id: ademe_territoires_industrie
+  nom: Fonds vert - Territoires d'industrie en transition écologique (ADEME)
+  famille: industrie_decarbonation
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: territoires?.{0,3}industrie
+  debut: 2024
+  fin: 2026
+- id: ademe_pacte_industrie
+  nom: PACTE Industrie et opérations collectives de décarbonation (ADEME)
+  famille: industrie_decarbonation
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: PACTE (industrie|entreprises)
+  - source: ademe
+    champ: dispositif_source
+    motif: op[ée]rations? collectives?.*d[ée]carbon
+  - source: ademe
+    champ: dispositif_source
+    motif: \bACT®
+  debut: 2023
+  fin: 2026
+- id: ademe_decarbonation_industrie
+  nom: Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)
+  famille: industrie_decarbonation
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: d[ée]carb.{0,12}(l.industrie|ind\b)
+  - source: ademe
+    champ: dispositif_source
+    motif: d[ée]carb ?ind
+  - source: ademe
+    champ: dispositif_source
+    motif: grands projets industriels
+  - source: ademe
+    champ: dispositif_source
+    motif: z[ée]ro fossile
+  - source: ademe
+    champ: dispositif_source
+    motif: decarb flash
+  - source: ademe
+    champ: dispositif_source
+    motif: IBaC
+  - source: ademe
+    champ: dispositif_source
+    motif: ZIBaC|zones industrielles bas carbone
+  - source: ademe
+    champ: dispositif_source
+    motif: PDR-FDI
+  - source: ademe
+    champ: dispositif_source
+    motif: d[ée]carbonation de l.industrie
+  debut: 2022
+  fin: 2026
+- id: ademe_audit_efficacite_industrie
+  nom: Audits et études d'efficacité énergétique des entreprises (ADEME)
+  famille: industrie_decarbonation
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: audit [ée]nerg[ée]tique
+  - source: ademe
+    champ: dispositif_source
+    motif: performance [ée]nerg[ée]tique ou de d[ée]carbonation
+  - source: ademe
+    champ: dispositif_source
+    motif: '[ée]co-?efficience'
+  debut: 2022
+  fin: 2026
+- id: ademe_tremplin_pme
+  nom: Tremplin pour la transition écologique des PME (ADEME)
+  famille: industrie_decarbonation
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: tremplin
+  debut: 2022
+  fin: 2026
+- id: ademe_fonds_tourisme_durable
+  nom: Fonds Tourisme Durable (ADEME)
+  famille: territoires
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: tourisme durable
+  - source: ademe
+    champ: dispositif_source
+    motif: formes [ée]mergentes de tourisme
+  - source: ademe
+    champ: dispositif_source
+    motif: v[ée]lotourisme
+  debut: 2022
+  fin: 2025
+- id: ademe_avelo
+  nom: AVELO - vélo et territoires (ADEME)
+  famille: territoires
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: \bAVELO
+  debut: 2022
+  fin: 2025
+- id: ademe_industrie_velo_vehicules
+  nom: Industries du vélo et véhicules intermédiaires (ADEME)
+  famille: industrie_decarbonation
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: industries? du v[ée]lo
+  - source: ademe
+    champ: dispositif_source
+    motif: v[ée]hicules interm[ée]diaires
+  - source: ademe
+    champ: dispositif_source
+    motif: extr[êe]me d[ée]fi
+  debut: 2022
+  fin: 2026
+- id: ademe_fonds_chaleur_reseaux
+  nom: Fonds Chaleur - réseaux de chaleur et de froid (ADEME)
+  famille: energie
+  operateur: ADEME
+  programmes_lfi:
+  - '181'
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: r[ée]seaux? de chaleur
+  - source: ademe
+    champ: dispositif_source
+    motif: chaleur ou de froid
+  debut: 2022
+  fin: 2026
+- id: ademe_fonds_chaleur_biomasse
+  nom: Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)
+  famille: energie
+  operateur: ADEME
+  programmes_lfi:
+  - '181'
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: biomasse
+  - source: ademe
+    champ: dispositif_source
+    motif: BCIAT
+  - source: ademe
+    champ: dispositif_source
+    motif: BCIB
+  - source: ademe
+    champ: dispositif_source
+    motif: chaufferie
+  - source: ademe
+    champ: dispositif_source
+    motif: granul[ée]s
+  - source: ademe
+    champ: dispositif_source
+    motif: combustibles? bois
+  - source: ademe
+    champ: dispositif_source
+    motif: aide [àa] l.installation de production de chaleur
+  debut: 2022
+  fin: 2026
+- id: ademe_fonds_chaleur_geothermie
+  nom: Fonds Chaleur - géothermie et aérothermie (ADEME)
+  famille: energie
+  operateur: ADEME
+  programmes_lfi:
+  - '181'
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: g[ée]othermie
+  - source: ademe
+    champ: dispositif_source
+    motif: a[ée]rothermie
+  - source: ademe
+    champ: dispositif_source
+    motif: boucle d.eau temp[ée]r[ée]e
+  debut: 2022
+  fin: 2026
+- id: ademe_fonds_chaleur_solaire_thermique
+  nom: Fonds Chaleur - solaire thermique (ADEME)
+  famille: energie
+  operateur: ADEME
+  programmes_lfi:
+  - '181'
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: solaires? thermiques?
+  debut: 2022
+  fin: 2026
+- id: ademe_fonds_chaleur_chaleur_fatale
+  nom: Fonds Chaleur - récupération de chaleur fatale (ADEME)
+  famille: energie
+  operateur: ADEME
+  programmes_lfi:
+  - '181'
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: chaleur fatale
+  debut: 2022
+  fin: 2026
+- id: ademe_contrat_chaleur_renouvelable
+  nom: Contrat Chaleur Renouvelable et contrats territoriaux d'énergies renouvelables thermiques (ADEME)
+  famille: energie
+  operateur: ADEME
+  programmes_lfi:
+  - '181'
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: contrat (de d[ée]veloppement|patrimonial|chaleur)
+  - source: ademe
+    champ: dispositif_source
+    motif: chaleur renouvelable
+  - source: ademe
+    champ: dispositif_source
+    motif: '[ée]nergies? renouvelables? thermiques'
+  debut: 2022
+  fin: 2026
+- id: ademe_methanisation
+  nom: Méthanisation (ADEME)
+  famille: energie
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: m[ée]thani
+  debut: 2022
+  fin: 2026
+- id: ademe_hydrogene
+  nom: 'Hydrogène : briques technologiques et écosystèmes territoriaux (ADEME)'
+  famille: energie
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: hydrog[èe]ne
+  - source: ademe
+    champ: dispositif_source
+    motif: ecosysh
+  - source: ademe
+    champ: dispositif_source
+    motif: METHA\b
+  debut: 2022
+  fin: 2026
+- id: ademe_mobilite_decarbonee
+  nom: 'Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)'
+  famille: industrie_decarbonation
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: v[ée]hicules? (lourds?|[ée]lectriques?)
+  - source: ademe
+    champ: dispositif_source
+    motif: recharge
+  - source: ademe
+    champ: dispositif_source
+    motif: logistique
+  - source: ademe
+    champ: dispositif_source
+    motif: transport
+  - source: ademe
+    champ: dispositif_source
+    motif: navires?
+  - source: ademe
+    champ: dispositif_source
+    motif: CORIFER|CORIMER|CORIAIR
+  - source: ademe
+    champ: dispositif_source
+    motif: ADEIP
+  - source: ademe
+    champ: dispositif_source
+    motif: mobilit[ée] durable et intelligente
+  - source: ademe
+    champ: dispositif_source
+    motif: ReMo
+  debut: 2022
+  fin: 2026
+- id: ademe_numerique_responsable
+  nom: Numérique responsable et circulaire (ADEME)
+  famille: numerique
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: num[ée]rique
+  debut: 2022
+  fin: 2026
+- id: ademe_friches_depollution
+  nom: Friches et dépollution - Fonds vert (ADEME)
+  famille: territoires
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: friche
+  - source: ademe
+    champ: dispositif_source
+    motif: d[ée]pollution
+  - source: ademe
+    champ: dispositif_source
+    motif: d[ée]charges littorales
+  - source: ademe
+    champ: dispositif_source
+    motif: fonds vert
+  debut: 2022
+  fin: 2026
+- id: ademe_economie_circulaire_entreprises
+  nom: 'Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)'
+  famille: industrie_decarbonation
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: ORMAT|ORPLAST
+  - source: ademe
+    champ: dispositif_source
+    motif: recycl
+  - source: ademe
+    champ: dispositif_source
+    motif: r[ée]emploi|r[ée]utilisation|r[ée]paration
+  - source: ademe
+    champ: dispositif_source
+    motif: emballage
+  - source: ademe
+    champ: dispositif_source
+    motif: '[ée]co-?conception'
+  - source: ademe
+    champ: dispositif_source
+    motif: fonctionnalit[ée]
+  - source: ademe
+    champ: dispositif_source
+    motif: gaspillage
+  - source: ademe
+    champ: dispositif_source
+    motif: mati[èe]re premi[èe]re
+  - source: ademe
+    champ: dispositif_source
+    motif: '[ée]conomie circulaire'
+  - source: ademe
+    champ: dispositif_source
+    motif: CSR
+  debut: 2022
+  fin: 2026
+- id: ademe_dechets_biodechets_collectivites
+  nom: 'Déchets et biodéchets : tri à la source, tarification incitative, centres de tri (ADEME)'
+  famille: territoires
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: d[ée]chets?
+  - source: ademe
+    champ: dispositif_source
+    motif: biod[ée]chets?
+  - source: ademe
+    champ: dispositif_source
+    motif: tri [àa] la source
+  - source: ademe
+    champ: dispositif_source
+    motif: tarification
+  - source: ademe
+    champ: dispositif_source
+    motif: centre de tri
+  debut: 2022
+  fin: 2026
+- id: ademe_qualite_air
+  nom: 'Qualité de l''air : AQACIA, Fonds Air Bois (ADEME)'
+  famille: territoires
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: qualit[ée] de l.air
+  - source: ademe
+    champ: dispositif_source
+    motif: AQACIA
+  - source: ademe
+    champ: dispositif_source
+    motif: air bois
+  - source: ademe
+    champ: dispositif_source
+    motif: AACT
+  - source: ademe
+    champ: dispositif_source
+    motif: polluants?
+  - source: ademe
+    champ: dispositif_source
+    motif: ozone
+  debut: 2022
+  fin: 2026
+- id: ademe_batiment_construction
+  nom: 'Bâtiment : rénovation, construction bas carbone, ORENO, CRHOS (ADEME)'
+  famille: energie
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: ORENO
+  - source: ademe
+    champ: dispositif_source
+    motif: CRHOS|hors site
+  - source: ademe
+    champ: dispositif_source
+    motif: r[ée]novation
+  - source: ademe
+    champ: dispositif_source
+    motif: construction
+  - source: ademe
+    champ: dispositif_source
+    motif: b[âa]timent
+  - source: ademe
+    champ: dispositif_source
+    motif: mixit[ée]
+  - source: ademe
+    champ: dispositif_source
+    motif: retrait.gonflement
+  debut: 2022
+  fin: 2026
+- id: ademe_renouvellement_forestier
+  nom: Renouvellement forestier (ADEME)
+  famille: autre
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: renouvellement forestier
+  debut: 2023
+  fin: 2026
+- id: ademe_filiere_bois_biosource
+  nom: Filière bois, forêt et produits biosourcés (ADEME)
+  famille: industrie_decarbonation
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: for[êe]t|foresti|sylvicult
+  - source: ademe
+    champ: dispositif_source
+    motif: \bbois\b
+  - source: ademe
+    champ: dispositif_source
+    motif: biosourc
+  - source: ademe
+    champ: dispositif_source
+    motif: haie
+  - source: ademe
+    champ: dispositif_source
+    motif: IPPB
+  - source: ademe
+    champ: dispositif_source
+    motif: bio[ée]conomie
+  debut: 2022
+  fin: 2026
+- id: ademe_agriculture_climat
+  nom: Agriculture et climat (ADEME)
+  famille: autre
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: agriculteurs?
+  - source: ademe
+    champ: dispositif_source
+    motif: agri
+  - source: ademe
+    champ: dispositif_source
+    motif: RESONA|ressources organiques
+  debut: 2022
+  fin: 2026
+- id: ademe_recherche_innovation
+  nom: Appels à projets de recherche et d'innovation (APR, RDI, R&D) (ADEME)
+  famille: recherche
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: recherche
+  - source: ademe
+    champ: dispositif_source
+    motif: \bAPR\b
+  - source: ademe
+    champ: dispositif_source
+    motif: \bRDI\b
+  - source: ademe
+    champ: dispositif_source
+    motif: R&D|d[ée]veloppement ou innovation
+  - source: ademe
+    champ: dispositif_source
+    motif: GRAINE|GESIPOL|PERFECTO|TenMod|NATI|ITTECOP
+  - source: ademe
+    champ: dispositif_source
+    motif: '\bCI '
+  - source: ademe
+    champ: dispositif_source
+    motif: ^AAP (PNA|ECi)
+  debut: 2022
+  fin: 2026
+- id: ademe_innovation_energie
+  nom: 'Innovation énergie : briques technologiques, systèmes énergétiques, carburants, éolien (ADEME)'
+  famille: energie
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: briques technologiques
+  - source: ademe
+    champ: dispositif_source
+    motif: syst[èe]mes [ée]nerg[ée]tiques
+  - source: ademe
+    champ: dispositif_source
+    motif: '[ée]nergie durable'
+  - source: ademe
+    champ: dispositif_source
+    motif: carburants
+  - source: ademe
+    champ: dispositif_source
+    motif: '[ée]olien'
+  - source: ademe
+    champ: dispositif_source
+    motif: '[ée]nergies? renouvelables?'
+  - source: ademe
+    champ: dispositif_source
+    motif: '[ée]nergie'
+  - source: ademe
+    champ: dispositif_source
+    motif: portuaires
+  debut: 2022
+  fin: 2026
+- id: ademe_eau
+  nom: Innov'Eau (ADEME)
+  famille: autre
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: innov.?eau
+  debut: 2024
+  fin: 2026
+- id: ademe_accompagnement_collectivites
+  nom: 'Accompagnement des collectivités : Territoire Engagé, CEP, observatoires, actions de transition (ADEME)'
+  famille: territoires
+  operateur: ADEME
+  programmes_lfi: []
+  regles:
+  - source: ademe
+    champ: dispositif_source
+    motif: territoires? engag
+  - source: ademe
+    champ: dispositif_source
+    motif: conseil en [ée]nergie partag
+  - source: ademe
+    champ: dispositif_source
+    motif: \bCEP\b
+  - source: ademe
+    champ: dispositif_source
+    motif: observatoires
+  - source: ademe
+    champ: dispositif_source
+    motif: relais
+  - source: ademe
+    champ: dispositif_source
+    motif: actions? ponctuelles?
+  - source: ademe
+    champ: dispositif_source
+    motif: transition [ée]cologique
+  - source: ademe
+    champ: dispositif_source
+    motif: changement de comportement
+  - source: ademe
+    champ: dispositif_source
+    motif: march[ée] du quotidien
+  - source: ademe
+    champ: dispositif_source
+    motif: conseillers? [ée]nergie
+  - source: ademe
+    champ: dispositif_source
+    motif: mobilit[ée]s? actives?
+  - source: ademe
+    champ: dispositif_source
+    motif: CPIER
+  debut: 2022
+  fin: 2026
+- id: fv_territoires_industrie
+  nom: Fonds vert - Territoires d'industrie en transition écologique
+  famille: industrie_decarbonation
+  operateur: Direction générale des collectivités locales / préfets (instruction par les services déconcentrés)
+  programmes_lfi:
+  - '380'
+  regles:
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: territoires?.{0,3}industrie
+  debut: 2024
+  fin: 2025
+- id: fv_zfe_mobilites
+  nom: Fonds vert - ZFE, covoiturage, mobilités cyclables et rurales
+  famille: territoires
+  operateur: Direction générale des collectivités locales / préfets (instruction par les services déconcentrés)
+  programmes_lfi:
+  - '380'
+  regles:
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: \bZFE\b|faibles [ée]missions
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: covoiturage
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: cyclable
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: mobilit
+  debut: 2023
+  fin: 2025
+- id: fv_eclairage_public
+  nom: Fonds vert - rénovation de l'éclairage public
+  famille: energie
+  operateur: Direction générale des collectivités locales / préfets (instruction par les services déconcentrés)
+  programmes_lfi:
+  - '380'
+  regles:
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: luminaires|[ée]clairage
+  debut: 2023
+  fin: 2024
+- id: fv_renovation_energetique
+  nom: Fonds vert - rénovation énergétique des bâtiments publics locaux
+  famille: energie
+  operateur: Direction générale des collectivités locales / préfets (instruction par les services déconcentrés)
+  programmes_lfi:
+  - '380'
+  regles:
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: r[ée]novation
+  debut: 2023
+  fin: 2025
+- id: fv_recyclage_foncier
+  nom: Fonds vert - recyclage foncier et friches
+  famille: territoires
+  operateur: Direction générale des collectivités locales / préfets (instruction par les services déconcentrés)
+  programmes_lfi:
+  - '380'
+  regles:
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: recyclage foncier
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: friche
+  debut: 2023
+  fin: 2025
+- id: fv_renaturation
+  nom: Fonds vert - renaturation des villes et des villages
+  famille: territoires
+  operateur: Direction générale des collectivités locales / préfets (instruction par les services déconcentrés)
+  programmes_lfi:
+  - '380'
+  regles:
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: renatur
+  debut: 2023
+  fin: 2025
+- id: fv_biodiversite
+  nom: Fonds vert - stratégie nationale biodiversité
+  famille: territoires
+  operateur: Direction générale des collectivités locales / préfets (instruction par les services déconcentrés)
+  programmes_lfi:
+  - '380'
+  regles:
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: biodiversit
+  debut: 2023
+  fin: 2025
+- id: fv_biodechets
+  nom: Fonds vert - tri à la source et valorisation des biodéchets
+  famille: territoires
+  operateur: Direction générale des collectivités locales / préfets (instruction par les services déconcentrés)
+  programmes_lfi:
+  - '380'
+  regles:
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: biod[ée]chets?
+  debut: 2023
+  fin: 2025
+- id: fv_adaptation_risques
+  nom: Fonds vert - adaptation et prévention des risques (inondations, incendies, littoral, montagne, cyclones)
+  famille: territoires
+  operateur: Direction générale des collectivités locales / préfets (instruction par les services déconcentrés)
+  programmes_lfi:
+  - '380'
+  regles:
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: PAPI|inondation
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: incendie
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: cyclon
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: trait de c[ôo]te|littoral|mer et littoral
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: montagne
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: risques?
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: plan eau
+  debut: 2023
+  fin: 2025
+- id: fv_ingenierie_pcaet
+  nom: Fonds vert - ingénierie et plans climat (PCAET)
+  famille: territoires
+  operateur: Direction générale des collectivités locales / préfets (instruction par les services déconcentrés)
+  programmes_lfi:
+  - '380'
+  regles:
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: ing[ée]nierie
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: PCAET
+  debut: 2023
+  fin: 2025
+- id: fv_maires_batisseurs
+  nom: Fonds vert - Maires bâtisseurs
+  famille: territoires
+  operateur: Direction générale des collectivités locales / préfets (instruction par les services déconcentrés)
+  programmes_lfi:
+  - '380'
+  regles:
+  - source: fonds_vert
+    champ: dispositif_source
+    motif: maires? b[aâ]tisseurs
+  debut: 2025
+  fin: 2025
+- id: minimis_sieg
+  nom: Minimis - services d'intérêt économique général (SIEG)
+  famille: autre
+  operateur: Attribuants divers (régime de minimis déclaré)
+  programmes_lfi: []
+  regles:
+  - source: minimis
+    champ: dispositif_source
+    motif: SIEG
+  debut: 2026
+  fin: 2026
+- id: minimis_peche
+  nom: Minimis - pêche et aquaculture
+  famille: autre
+  operateur: Attribuants divers (régime de minimis déclaré)
+  programmes_lfi: []
+  regles:
+  - source: minimis
+    champ: dispositif_source
+    motif: p[êe]che
+  debut: 2026
+  fin: 2026
+- id: minimis_general
+  nom: Minimis - régime général
+  famille: autre
+  operateur: Attribuants divers (régime de minimis déclaré)
+  programmes_lfi: []
+  regles:
+  - source: minimis
+    champ: dispositif_source
+    motif: ^minimis
+  debut: 2026
+  fin: 2026
+- id: horizon_eic_accelerator
+  nom: Horizon Europe - EIC Accelerator
+  famille: innovation
+  operateur: Commission européenne (CORDIS)
+  programmes_lfi: []
+  regles:
+  - source: cordis_fr
+    champ: dispositif_source
+    motif: HORIZON-EIC-ACC
+  debut: 2022
+  fin: 2026
+- id: horizon_eic_pathfinder_transition
+  nom: Horizon Europe - EIC Pathfinder et Transition
+  famille: innovation
+  operateur: Commission européenne (CORDIS)
+  programmes_lfi: []
+  regles:
+  - source: cordis_fr
+    champ: dispositif_source
+    motif: ^HORIZON-EIC$
+  debut: 2022
+  fin: 2026
+- id: horizon_ju_ia
+  nom: Horizon Europe - actions d'innovation des entreprises communes (JU-IA)
+  famille: innovation
+  operateur: Commission européenne (CORDIS)
+  programmes_lfi: []
+  regles:
+  - source: cordis_fr
+    champ: dispositif_source
+    motif: ^HORIZON-JU-IA$
+  debut: 2022
+  fin: 2026
+- id: horizon_ju_ria
+  nom: Horizon Europe - actions de recherche et d'innovation des entreprises communes (JU-RIA)
+  famille: recherche
+  operateur: Commission européenne (CORDIS)
+  programmes_lfi: []
+  regles:
+  - source: cordis_fr
+    champ: dispositif_source
+    motif: ^HORIZON-JU-RIA$
+  debut: 2022
+  fin: 2026
+- id: horizon_ju_csa
+  nom: Horizon Europe - actions de coordination et de soutien des entreprises communes (JU-CSA)
+  famille: recherche
+  operateur: Commission européenne (CORDIS)
+  programmes_lfi: []
+  regles:
+  - source: cordis_fr
+    champ: dispositif_source
+    motif: ^HORIZON-JU-CSA$
+  debut: 2022
+  fin: 2026
+- id: horizon_ria
+  nom: Horizon Europe - actions de recherche et d'innovation (RIA)
+  famille: recherche
+  operateur: Commission européenne (CORDIS)
+  programmes_lfi: []
+  regles:
+  - source: cordis_fr
+    champ: dispositif_source
+    motif: ^HORIZON-RIA$
+  debut: 2022
+  fin: 2026
+- id: horizon_ia
+  nom: Horizon Europe - actions d'innovation (IA)
+  famille: innovation
+  operateur: Commission européenne (CORDIS)
+  programmes_lfi: []
+  regles:
+  - source: cordis_fr
+    champ: dispositif_source
+    motif: ^HORIZON-IA$
+  debut: 2022
+  fin: 2026
+- id: horizon_csa
+  nom: Horizon Europe - actions de coordination et de soutien (CSA)
+  famille: recherche
+  operateur: Commission européenne (CORDIS)
+  programmes_lfi: []
+  regles:
+  - source: cordis_fr
+    champ: dispositif_source
+    motif: ^HORIZON-CSA$
+  debut: 2022
+  fin: 2026
+- id: horizon_msca
+  nom: Horizon Europe - actions Marie Sklodowska-Curie (MSCA)
+  famille: recherche
+  operateur: Commission européenne (CORDIS)
+  programmes_lfi: []
+  regles:
+  - source: cordis_fr
+    champ: dispositif_source
+    motif: MSCA
+  debut: 2022
+  fin: 2026
+- id: horizon_erc
+  nom: Horizon Europe - Conseil européen de la recherche (ERC)
+  famille: recherche
+  operateur: Commission européenne (CORDIS)
+  programmes_lfi: []
+  regles:
+  - source: cordis_fr
+    champ: dispositif_source
+    motif: ERC
+  debut: 2022
+  fin: 2025
+- id: horizon_cofund
+  nom: Horizon Europe - cofinancement de programmes (COFUND)
+  famille: recherche
+  operateur: Commission européenne (CORDIS)
+  programmes_lfi: []
+  regles:
+  - source: cordis_fr
+    champ: dispositif_source
+    motif: ^HORIZON-COFUND$
+  debut: 2022
+  fin: 2026
+- id: horizon_pcp
+  nom: Horizon Europe - marchés publics précommerciaux (PCP)
+  famille: innovation
+  operateur: Commission européenne (CORDIS)
+  programmes_lfi: []
+  regles:
+  - source: cordis_fr
+    champ: dispositif_source
+    motif: ^HORIZON-PCP$
+  debut: 2024
+  fin: 2026
+- id: euratom
+  nom: Euratom - recherche et innovation nucléaire (RIA, IA, CSA, COFUND)
+  famille: recherche
+  operateur: Commission européenne (CORDIS)
+  programmes_lfi: []
+  regles:
+  - source: cordis_fr
+    champ: dispositif_source
+    motif: ^EURATOM
+  debut: 2022
+  fin: 2025
+- id: fts_cef_transport
+  nom: Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports
+  famille: territoires
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: CEF.*Transport
+  debut: 2022
+  fin: 2025
+- id: fts_cef_energie
+  nom: Mécanisme pour l'interconnexion en Europe (MIE/CEF) - énergie
+  famille: energie
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: CEF.*Energy
+  debut: 2023
+  fin: 2025
+- id: fts_cef_numerique
+  nom: Mécanisme pour l'interconnexion en Europe (MIE/CEF) - numérique
+  famille: numerique
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: CEF.*Digital
+  debut: 2022
+  fin: 2025
+- id: fts_innovation_fund
+  nom: Fonds pour l'innovation (Innovation Fund)
+  famille: industrie_decarbonation
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: Innovation Fund
+  debut: 2022
+  fin: 2025
+- id: fts_life
+  nom: LIFE - programme pour l'environnement et l'action pour le climat
+  famille: energie
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: \(LIFE\)|LIFE
+  debut: 2022
+  fin: 2025
+- id: fts_digital_europe
+  nom: Programme pour une Europe numérique
+  famille: numerique
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: Digital Europe
+  debut: 2022
+  fin: 2025
+- id: fts_erasmus
+  nom: Erasmus+
+  famille: emploi_formation
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: Erasmus
+  debut: 2022
+  fin: 2025
+- id: fts_solidarity_corps
+  nom: Corps européen de solidarité
+  famille: emploi_formation
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: Solidarity Corps
+  debut: 2022
+  fin: 2025
+- id: fts_esf_emploi
+  nom: FSE+ et emploi et innovation sociale
+  famille: emploi_formation
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: Social Fund|Employment and Social
+  debut: 2022
+  fin: 2025
+- id: fts_single_market
+  nom: Programme pour le marché unique (dont PME)
+  famille: innovation
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: Single Market
+  debut: 2022
+  fin: 2025
+- id: fts_creative_europe
+  nom: Europe créative
+  famille: autre
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: Creative Europe
+  debut: 2022
+  fin: 2025
+- id: fts_eu4health
+  nom: EU4Health
+  famille: autre
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: EU4Health
+  debut: 2022
+  fin: 2025
+- id: fts_defence_research
+  nom: Fonds européen de la défense - recherche
+  famille: recherche
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: Defence Fund \(Research\)
+  debut: 2022
+  fin: 2025
+- id: fts_defence_industrie
+  nom: Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire
+  famille: industrie_decarbonation
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: Defence Fund \(Non Research\)|Defence Industrial|Defence instrument|Military Mobility
+  debut: 2022
+  fin: 2025
+- id: fts_espace
+  nom: Programme spatial européen
+  famille: recherche
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: Space Programme
+  debut: 2022
+  fin: 2025
+- id: fts_erdf_transition_juste
+  nom: FEDER et mécanisme pour une transition juste
+  famille: territoires
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: Regional Development|Just Transition|Recovery and Resilience
+  debut: 2022
+  fin: 2025
+- id: fts_agences_entreprises_communes
+  nom: Agences décentralisées, entreprises communes et institutions de l'UE
+  famille: recherche
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: DA/JU/EUI
+  debut: 2025
+  fin: 2025
+- id: fts_aide_humanitaire_securite_civile
+  nom: Aide humanitaire et protection civile (HUMA, RescEU)
+  famille: autre
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: Humanitarian|Civil Protection
+  debut: 2022
+  fin: 2025
+- id: fts_action_exterieure
+  nom: Action extérieure (NDICI, IPA, FED, voisinage, sûreté nucléaire)
+  famille: export
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: NDICI|Neighbourhood|Pre-Accession|Development Fund|Eastern Europe|Nuclear Safety
+  debut: 2022
+  fin: 2025
+- id: fts_agriculture_peche
+  nom: Agriculture et pêche (FEAGA, FEAMPA)
+  famille: autre
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: Agricultural Guarantee|Maritime, Fisheries
+  debut: 2022
+  fin: 2025
+- id: fts_justice_valeurs_securite
+  nom: Justice, droits et valeurs, sécurité intérieure, frontières, asile, douane
+  famille: autre
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: Justice|Rights and Values|Security Fund|Border Management|Asylum|Customs|Fiscalis|Foreign and Security
+  debut: 2022
+  fin: 2025
+- id: fts_projets_pilotes_autres
+  nom: Projets pilotes, actions préparatoires et autres actions de la Commission
+  famille: autre
+  operateur: Commission européenne (Financial Transparency System)
+  programmes_lfi: []
+  regles:
+  - source: fts_fr
+    champ: dispositif_source
+    motif: Pilot projects|Other actions|prerogatives of the Commission
+  debut: 2022
+  fin: 2025
+- id: scdl_region
+  nom: Subventions des régions (SCDL)
+  famille: territoires
+  operateur: Collectivités et établissements publics (SCDL)
+  programmes_lfi: []
+  regles:
+  - source: scdl_subventions
+    champ: dispositif_source
+    motif: r[ée]gion|conseil r[ée]gional
+  debut: null
+  fin: null
+- id: scdl_departement
+  nom: Subventions des départements (SCDL)
+  famille: territoires
+  operateur: Collectivités et établissements publics (SCDL)
+  programmes_lfi: []
+  regles:
+  - source: scdl_subventions
+    champ: dispositif_source
+    motif: d.{1,2}partement
+  debut: 2022
+  fin: 2023
+- id: scdl_intercommunalite
+  nom: Subventions des intercommunalités et métropoles (SCDL)
+  famille: territoires
+  operateur: Collectivités et établissements publics (SCDL)
+  programmes_lfi: []
+  regles:
+  - source: scdl_subventions
+    champ: dispositif_source
+    motif: communaut[ée]
+  - source: scdl_subventions
+    champ: dispositif_source
+    motif: agglom[ée]ration
+  - source: scdl_subventions
+    champ: dispositif_source
+    motif: m[ée]tropole
+  - source: scdl_subventions
+    champ: dispositif_source
+    motif: intercommunal
+  - source: scdl_subventions
+    champ: dispositif_source
+    motif: EPCI
+  - source: scdl_subventions
+    champ: dispositif_source
+    motif: quimper bretagne occidentale
+  debut: 2023
+  fin: 2025
+- id: scdl_commune
+  nom: Subventions des communes (SCDL)
+  famille: territoires
+  operateur: Collectivités et établissements publics (SCDL)
+  programmes_lfi: []
+  regles:
+  - source: scdl_subventions
+    champ: dispositif_source
+    motif: \bville\b
+  - source: scdl_subventions
+    champ: dispositif_source
+    motif: commune
+  - source: scdl_subventions
+    champ: dispositif_source
+    motif: mairie
+  debut: 2022
+  fin: 2026
+- id: scdl_autres_attribuants
+  nom: 'Subventions d''autres attribuants publics : GIP, écoles, libellés non typés (SCDL)'
+  famille: autre
+  operateur: Collectivités et établissements publics (SCDL)
+  programmes_lfi: []
+  regles:
+  - source: scdl_subventions
+    champ: dispositif_source
+    motif: .
+  debut: 2022
+  fin: 2025
+- id: cdc_laureats
+  nom: Lauréats Banque des Territoires / Caisse des Dépôts (règle générique, source prévue)
+  famille: territoires
+  operateur: Caisse des Dépôts - Banque des Territoires
+  programmes_lfi: []
+  regles:
+  - source: cdc_laureats
+    champ: dispositif_source
+    motif: .
+  debut: null
+  fin: null
+- id: cir
+  nom: Crédit d'impôt recherche (CIR)
+  famille: recherche
+  operateur: DGFiP / MESR
+  programmes_lfi:
+  - '172'
+  regles: []
+  debut: null
+  fin: null
+- id: cii
+  nom: Crédit d'impôt innovation (CII)
+  famille: innovation
+  operateur: DGFiP / MESR
+  programmes_lfi:
+  - '172'
+  regles: []
+  debut: null
+  fin: null
+- id: i_nov
+  nom: i-Nov (concours d'innovation, France 2030)
+  famille: innovation
+  operateur: Bpifrance / ADEME
+  programmes_lfi:
+  - '424'
+  regles: []
+  debut: null
+  fin: null
+- id: france_2030_bpifrance
+  nom: France 2030 - volet opéré par Bpifrance
+  famille: innovation
+  operateur: Bpifrance
+  programmes_lfi:
+  - '424'
+  regles: []
+  debut: null
+  fin: null
+- id: france_2030_ademe
+  nom: France 2030 - volet opéré par l'ADEME (hors lignes déjà visibles dans les données ADEME)
+  famille: industrie_decarbonation
+  operateur: ADEME
+  programmes_lfi:
+  - '424'
+  regles: []
+  debut: null
+  fin: null
+- id: france_2030_anr
+  nom: France 2030 - volet opéré par l'ANR
+  famille: recherche
+  operateur: ANR
+  programmes_lfi:
+  - '424'
+  regles: []
+  debut: null
+  fin: null
+- id: france_2030_cdc
+  nom: France 2030 - volet opéré par la Banque des Territoires
+  famille: territoires
+  operateur: Caisse des Dépôts
+  programmes_lfi:
+  - '424'
+  regles: []
+  debut: null
+  fin: null
