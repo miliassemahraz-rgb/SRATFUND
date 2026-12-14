@@ -15,7 +15,7 @@ de lignes ou change de colonnes.
 ## Sources
 
 Actives : `ademe`, `fonds_vert`, `minimis` (contexte et ciblage seulement), `cordis_fr`, `eurostat`,
-`insee_climat`, `insee_creations`, `insee_defaillances`, `bodacc` (ouvertures de procédures collectives par année, une requête d'agrégation, aucune annonce individuelle), `cdc_laureats` (réalisé cumulé du plan de relance de la Banque des Territoires, en contexte : aucun jeu de lauréats de la Caisse des Dépôts n'a d'identifiant), `scdl_subventions` (subventions des collectivités, schéma SCDL, une ressource illisible est sautée et comptée), `fts_fr` (subventions directes de l'UE à des bénéficiaires français, hors Horizon), `budget_plf`, `sirene` (incrémental, cache par SIREN, au plus `max_par_semaine` nouveaux SIREN,
+`insee_climat`, `insee_creations`, `insee_defaillances`, `bodacc` (ouvertures de procédures collectives par année, une requête d'agrégation, aucune annonce individuelle), `cdc_laureats` (réalisé cumulé du plan de relance de la Banque des Territoires, en contexte : aucun jeu de lauréats de la Caisse des Dépôts n'a d'identifiant), `scdl_subventions` (subventions des collectivités, schéma SCDL, une ressource illisible est sautée et comptée), `fts_fr` (subventions directes de l'UE à des bénéficiaires français, hors Horizon), `aap_eu`, `aap_idf`, `aap_occitanie`, `aap_anr_dgpie`, `aap_tee` (appels à projets, table `aap` : une ligne par édition d'appel, catalogues officiels avec dates quand elles existent ; `aap_eu` lit en local les appels d'eu-strat ; aucun nom ni contact de personne), `budget_plf`, `sirene` (incrémental, cache par SIREN, au plus `max_par_semaine` nouveaux SIREN,
 rafraîchis après 90 jours). `tam` est désactivée tant qu'aucun export n'est fourni. Configuration :
 `config/fr/settings.yaml` (section `collecte`). Seules des API ouvertes et des fichiers publiés sont utilisés ; les portails Opendatasoft (`Disallow: /api/`) ne sont lus que par téléchargement ciblé de l'accès officiel du jeu (`frstrat/docs/SOURCES.md`, « Décision robots.txt »).
 
@@ -33,7 +33,7 @@ commitées sur la branche de travail. Un échec du script ouvre une issue « Col
 ```python
 from frstrat.collecte import lecture
 lecture.sync()                       # si pas de données locales : fetch de donnees-fr
-df = lecture.load("aides")           # aides, entreprises, contexte, budget ; version=... pour une version précise
+df = lecture.load("aides")           # aides, entreprises, contexte, budget, aap ; version=... pour une version précise
 lecture.manifest()                   # sources, statuts, lignes, alertes
 ```
 

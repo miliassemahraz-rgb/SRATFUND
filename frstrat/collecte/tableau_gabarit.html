@@ -356,6 +356,7 @@ a:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
         <li>INSEE : climat des affaires, données publiques de l'INSEE.</li>
         <li>Sirene : base des entreprises de l'INSEE, Licence Ouverte 2.0.</li>
         <li>Budget PLF : projet de loi de finances, data.gouv.fr, Licence Ouverte 2.0.</li>
+        <li>Appels à projets : catalogues des Régions Île-de-France et Occitanie et catalogue des aides à la transition écologique (Licence Ouverte 2.0), ANR (Open Database License), appels de la Commission européenne (réutilisation autorisée).</li>
       </ul>
     </div>
   </div>
@@ -487,7 +488,9 @@ function afficherDetail(x) {
 /* noms courts, pour l'orbite seulement : le nom complet reste dans aria-label et dans le détail */
 const ORBITE_NOMS = {scdl_subventions: 'Collectivités', fts_fr: 'UE directes', insee_creations: 'Créations',
   insee_defaillances: 'Défaillances', insee_climat: 'Climat INSEE', budget_plf: 'Budget PLF', cordis_fr: 'CORDIS',
-  minimis: 'De minimis', bodacc: 'BODACC', cdc_laureats: 'Caisse des Dépôts'};
+  minimis: 'De minimis', bodacc: 'BODACC', cdc_laureats: 'Caisse des Dépôts',
+  aap_eu: 'Appels UE', aap_idf: 'Appels IdF', aap_occitanie: 'Appels Occitanie', aap_anr_dgpie: 'Appels ANR',
+  aap_tee: 'Appels transition'};
 const POLICE = 'Inter Tight, system-ui, sans-serif';
 let toile = null;
 function largeurTexte(t, taille, poids) {      // mesure par canvas (hors DOM) ; à défaut 7,2 px/caractère à 13 px
@@ -760,7 +763,7 @@ const REGIONS = {'01':'Guadeloupe','02':'Martinique','03':'Guyane','04':'La Réu
   '24':'Centre-Val de Loire','27':'Bourgogne-Franche-Comté','28':'Normandie','32':'Hauts-de-France','44':'Grand Est',
   '52':'Pays de la Loire','53':'Bretagne','75':'Nouvelle-Aquitaine','76':'Occitanie','84':'Auvergne-Rhône-Alpes',
   '93':'Provence-Alpes-Côte d\'Azur','94':'Corse'};
-const RUBRIQUES = ['Dispositifs','Secteurs','Sources','Contexte','Budget','De minimis'];
+const RUBRIQUES = ['Dispositifs','Secteurs','Sources','Contexte','Budget','De minimis','Appels à projets'];
 const ACTUS = DONNEES.actualites || [];
 const CLE_LUS = 'frstrat.collecte.lus';
 let lus = new Set();

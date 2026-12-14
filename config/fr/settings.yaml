@@ -66,6 +66,25 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
       enabled: true
       url: "https://ec.europa.eu/budget/financial-transparency-system/download/{year}_FTS_dataset_en.xlsx"
       annees: [2021, 2022, 2023, 2024, 2025, 2026]       # un classeur par exercice ; un exercice absent est sauté
+    aap_eu:
+      enabled: true
+      url: "results/q1/{version}/links.parquet"         # lecture LOCALE d'eu-strat (version de results/CURRENT) : aucune requête réseau
+    aap_idf:
+      enabled: true
+      url: "https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/aides-appels-a-projets/exports/csv"   # un export (SOURCES.md, Décision robots.txt) ; jeu data.gouv 5ee1acbe92bb5d9e13179ef2
+    aap_occitanie:
+      enabled: true
+      url: "https://data.laregion.fr/api/explore/v2.1/catalog/datasets/aides-et-appels-a-projets-de-la-region-occitanie/exports/csv"   # un export ; jeu data.gouv 5bd89d5906e3e738ef8c0eba
+    aap_anr_dgpie:
+      enabled: true
+      dataset_id: "60ca244980d5c4f0aecd07d1"            # data.gouv, ANR_02 DGPIE (ODbL)
+      resource_id: "aca6972b-577c-496a-aa26-009f81256dcb"   # CSV « projets » ; son adresse change à chaque mise à jour
+      url: "https://www.data.gouv.fr/api/1/datasets/{id}/"
+    aap_tee:
+      enabled: true
+      dataset_id: "6859c780b3bad4fe6445a50e"            # data.gouv, catalogue des aides à la transition écologique (Licence Ouverte 2.0)
+      resource_id: "5bd8053f-35fa-439d-bf5e-4ae8cdbdb1e3"
+      url: "https://www.data.gouv.fr/api/1/datasets/{id}/"
     budget_plf:
       enabled: true
       url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets"

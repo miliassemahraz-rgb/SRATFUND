@@ -32,14 +32,19 @@ Rubriques et règles
   cinq sections au plus, regroupées en une actualité.
 * Sources : première collecte (nombre d'aides, montant) ou nouvelles aides par source depuis la semaine
   précédente ; source reprise ou en échec ; changement de colonnes et perte de lignes ; autres alertes.
+* Appels à projets (table `aap`, voir `_appels`) : un état (nombre d'appels ouverts et à venir, par financeur) et un
+  événement par financeur à la première semaine où un `aap_id` apparaît (comparaison avec la table `aap` de la version
+  précédente, limitée aux sources déjà présentes la semaine précédente ; aucun événement à la première collecte de la
+  table). Le statut « ouvert » exige une date de clôture connue : les appels UE, ANR et Occitanie, sans clôture dans
+  leur source, n'y figurent que s'ils sont « à venir », et le résumé le dit.
 * Contexte : dernière valeur de chaque indicateur et variation par rapport à l'année précédente.
 * Budget : crédits de paiement par année d'exercice (LFI si présente, sinon PLF), variation dernière année
   contre précédente.
 * De minimis : dernier mois complet (mois précédant celui de la date du manifeste) contre le mois d'avant,
   nombre et montant des aides à la date d'octroi.
 
-Faits « événement » et faits « état » : les dispositifs (nouveau, hausse, baisse, arrêté) et les secteurs sont des
-événements : leur identifiant ne paraît qu'une fois (`connues` dans `actualites`, et première semaine conservée par le
+Faits « événement » et faits « état » : les dispositifs (nouveau, hausse, baisse, arrêté), les secteurs et les
+nouveaux appels sont des événements : leur identifiant ne paraît qu'une fois (`connues` dans `actualites`, et première semaine conservée par le
 tableau de bord). Contexte, budget, de minimis et sources sont des états : la version la plus récente est affichée.
 Aucune actualité ne contient de message d'erreur brut ni d'adresse : les échecs sont classés (`classer_erreur`) en
 erreur réseau, accès refusé, format changé ou autre erreur. Les réserves sur un dispositif (libellé changeant, part
@@ -57,6 +62,7 @@ from __future__ import annotations
 import hashlib
 import math
 import re
+import unicodedata
 from datetime import date
 
 import pandas as pd
@@ -75,7 +81,7 @@ EFFECTIF_MIN = 3                  # effectifs inférieurs supprimés dans secteu
 PART_RENSEIGNEE_MIN = 0.5         # sous ce seuil, le résumé signale que le dispositif est peu renseigné
 HISTORIQUE_ANNEES = 5
 TITRE_MAX = 90
-POIDS = {"Dispositifs": 1.0, "Secteurs": 0.9, "Sources": 1.1, "Budget": 0.8, "De minimis": 0.7, "Contexte": 0.6}
+POIDS = {"Appels à projets": 1.0, "Dispositifs": 1.0, "Secteurs": 0.9, "Sources": 1.1, "Budget": 0.8, "De minimis": 0.7, "Contexte": 0.6}
 BASE_ALERTE = 1e9                 # base conventionnelle (euros) des alertes et sources reprises
 BASE_CONTEXTE = 1e8               # base conventionnelle (euros) des indicateurs de contexte
 
@@ -83,7 +89,9 @@ NOMS = {"ademe": "ADEME", "fonds_vert": "Fonds Vert", "minimis": "de minimis", "
         "eurostat": "Eurostat", "insee_climat": "INSEE climat", "budget_plf": "Budget PLF", "sirene": "Sirene",
         "tam": "TAM", "insee_creations": "INSEE créations", "insee_defaillances": "INSEE défaillances",
         "scdl_subventions": "Subventions des collectivités", "fts_fr": "Subventions UE (FTS)",
-        "bodacc": "BODACC procédures collectives", "cdc_laureats": "Caisse des Dépôts relance"}
+        "bodacc": "BODACC procédures collectives", "cdc_laureats": "Caisse des Dépôts relance",
+        "aap_eu": "Appels UE (eu-strat)", "aap_idf": "Appels Île-de-France", "aap_occitanie": "Appels Occitanie",
+        "aap_anr_dgpie": "Appels ANR (investissements)", "aap_tee": "Aides transition écologique (appels)"}
 NAF = {"A": "A Agriculture, sylviculture et pêche", "B": "B Industries extractives",
        "C": "C Industrie manufacturière", "D": "D Énergie", "E": "E Eau, déchets et dépollution",
        "F": "F Construction", "G": "G Commerce et réparation automobile", "H": "H Transports et entreposage",
@@ -187,7 +195,7 @@ def alerte_lisible(alerte: str) -> str:
 def est_evenement(id_: str) -> bool:
     """Un fait « événement » (dispositif nouveau / hausse / baisse / arrêté, secteurs) garde sa première semaine ;
     les faits « état » (contexte, budget, de minimis, sources) gardent la plus récente."""
-    return str(id_).startswith(("dispositif-", "secteurs:"))
+    return str(id_).startswith(("dispositif-", "secteurs:", "aap-nouveau:"))
 
 
 def _hash(*parts) -> str:
@@ -472,14 +480,78 @@ def _de_minimis(a: pd.DataFrame, man: dict, d: date) -> list[dict]:
                   chiffres, mt1, serie=serie, source_url=str(urls.mode().iloc[0]) if len(urls) else "")]
 
 
+# --- appels à projets ----------------------------------------------------------------------------------------
+def _slug(t: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", str(t)).encode("ascii", "ignore").decode().lower()).strip("-")
+
+
+def _appels(aap: pd.DataFrame | None, aap_prec: pd.DataFrame | None, man: dict) -> list[dict]:
+    """Actualités « appels à projets » : état par financeur + nouveaux `aap_id` depuis la version précédente."""
+    if aap is None or aap.empty:
+        return []
+    t = aap.copy()
+    for c in ("aap_id", "titre", "financeur", "statut", "source", "url", "source_url"):
+        t[c] = t[c].astype("object").where(t[c].notna(), None) if c in t.columns else None
+    t["budget_eur"] = pd.to_numeric(t.get("budget_eur"), errors="coerce")
+    t["annee"] = pd.to_numeric(t.get("annee"), errors="coerce")
+    Y = date.fromisoformat(man["date"]).year
+    res: list[dict] = []
+    # état : ouverts / à venir par financeur
+    ouv = t[t["statut"].isin(["ouvert", "a_venir"])]
+    par = t.groupby("financeur").agg(total=("aap_id", "size"))
+    par["ouverts"] = ouv[ouv["statut"] == "ouvert"].groupby("financeur").size()
+    par["a_venir"] = ouv[ouv["statut"] == "a_venir"].groupby("financeur").size()
+    par = par.fillna(0).astype(int).sort_values(["ouverts", "a_venir", "total"], ascending=False)
+    n_o, n_a = int(par["ouverts"].sum()), int(par["a_venir"].sum())
+    chiffres = [("Appels ouverts", _fr(n_o)), ("Appels à venir", _fr(n_a)), ("Appels catalogués", _fr(len(t)))]
+    chiffres += [(f"{f}", f"{_fr(r.ouverts)} ouverts, {_fr(r.a_venir)} à venir") for f, r in par.head(8).iterrows()]
+    sans_cloture = sorted(t.loc[t["date_cloture"].isna(), "financeur"].dropna().unique()) if "date_cloture" in t else []
+    savoir = ["Le statut « ouvert » suppose une date de clôture connue. Financeurs dont certains appels n'en ont pas "
+              "dans leur source : " + ", ".join(sans_cloture[:8]) + "."] if sans_cloture else []
+    ya = t[t["annee"].between(Y - 5, Y + 1)]
+    serie = [{"annee": int(a), "nombre": int(len(g)),
+              "montant_eur": round(float(g["budget_eur"].sum()), 2) if g["budget_eur"].notna().any() else None}
+             for a, g in sorted(ya.groupby("annee"))]
+    base = float(ouv["budget_eur"].sum()) if len(ouv) else 0.0
+    urls = t["source_url"].dropna()
+    res.append(_item(man, "aap:etat", "Appels à projets",
+                     f"Appels à projets : {_fr(n_o)} ouverts, {_fr(n_a)} à venir",
+                     f"{_fr(n_o)} appels ouverts et {_fr(n_a)} à venir sur {_fr(len(t))} appels catalogués "
+                     f"({_fr(par.shape[0])} financeurs).", chiffres, max(base, 1e7), serie=serie,
+                     source_url=str(urls.mode().iloc[0]) if len(urls) else "", a_savoir=savoir))
+    # événements : appels apparus depuis la version précédente
+    if aap_prec is not None and "aap_id" in aap_prec.columns and "source" in aap_prec.columns:
+        connus = set(aap_prec["aap_id"].dropna().astype(str))
+        sources_prec = set(aap_prec["source"].dropna().astype(str))
+        nouveaux = t[~t["aap_id"].astype(str).isin(connus) & t["source"].astype(str).isin(sources_prec)]
+        for f, g in sorted(nouveaux.groupby("financeur"), key=lambda kv: str(kv[0])):
+            g = g.sort_values("aap_id")
+            n_ov, n_av = int((g["statut"] == "ouvert").sum()), int((g["statut"] == "a_venir").sum())
+            budget = float(g["budget_eur"].sum())
+            titres = [_court(x) for x in g["titre"].dropna().head(3)]
+            ch = [("Nouveaux appels", _fr(len(g))), ("dont ouverts", _fr(n_ov)), ("dont à venir", _fr(n_av))]
+            if g["budget_eur"].notna().any():
+                ch.append(("Budget annoncé", _eur(budget)))
+            resume = (f"{_fr(len(g))} " + ("nouveaux appels" if len(g) > 1 else "nouvel appel") + f" au catalogue de {f} "
+                      f"({_fr(n_ov)} ouvert(s), {_fr(n_av)} à venir) : " + " ; ".join(titres)
+                      + (" ; ..." if len(g) > len(titres) else "") + ".")
+            res.append(_item(man, f"aap-nouveau:{_slug(f)}:{_hash(*g['aap_id'])}", "Appels à projets",
+                             _court(f"Nouveaux appels : {f}, {_fr(len(g))} édition" + ("s" if len(g) > 1 else "")),
+                             resume, ch, max(budget, 1e6), source_url=str(g["source_url"].dropna().iloc[0])
+                             if g["source_url"].notna().any() else ""))
+    return res
+
+
 # --- point d'entrée ------------------------------------------------------------------------------------------
 def actualites(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame, manifeste: dict,
-               journal: dict, precedent: dict | None = None, connues=None) -> list[dict]:
+               journal: dict, precedent: dict | None = None, connues=None, aap: pd.DataFrame | None = None,
+               aap_precedent: pd.DataFrame | None = None) -> list[dict]:
     """Actualités de la version décrite par `manifeste` (voir la docstring du module).
 
     `aides` : table publiée (masquée) ; `precedent` : manifeste de la version précédente, ou None ;
     `connues` : identifiants déjà parus dans une semaine précédente : les faits « événement » (voir
-    `est_evenement`) qui y figurent ne sont pas répétés.
+    `est_evenement`) qui y figurent ne sont pas répétés ; `aap` / `aap_precedent` : table des appels à projets de
+    la version et de la version précédente (None : pas d'actualité d'appels, respectivement pas de nouveaux appels).
     """
     a = aides.copy()
     for c in _COLONNES_UTILES:
@@ -499,6 +571,7 @@ def actualites(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame
     res += _contexte(contexte, manifeste)
     res += _budget(budget, manifeste)
     res += _de_minimis(a, manifeste, d)
+    res += _appels(aap, aap_precedent, manifeste)
     if connues:
         res = [x for x in res if not (est_evenement(x["id"]) and x["id"] in connues)]
     res.sort(key=lambda x: (-x["importance"], x["id"]))

@@ -24,15 +24,17 @@ from eustrat import runlog
 from frstrat.collecte import actualites, controles, dedup, journal, lecture, masque
 from frstrat.collecte.sources import sirene
 from frstrat.config import DATA, RESULTS, settings
-from frstrat.schema import (AIDES_COLUMNS, BUDGET_COLUMNS, CONTEXTE_COLUMNS, ENTREPRISES_COLUMNS, validate)
+from frstrat.schema import (AAP_COLUMNS, AIDES_COLUMNS, BUDGET_COLUMNS, CONTEXTE_COLUMNS, ENTREPRISES_COLUMNS, validate)
 
 TABLE_OF = {"ademe": "aides", "fonds_vert": "aides", "minimis": "aides", "cordis_fr": "aides", "tam": "aides",
             "scdl_subventions": "aides", "fts_fr": "aides",
             "eurostat": "contexte", "insee_climat": "contexte", "insee_creations": "contexte",
             "insee_defaillances": "contexte", "bodacc": "contexte", "cdc_laureats": "contexte",
-            "budget_plf": "budget"}
-COLUMNS = {"aides": AIDES_COLUMNS, "contexte": CONTEXTE_COLUMNS, "budget": BUDGET_COLUMNS}
-ORDRE = ("ademe", "fonds_vert", "minimis", "cordis_fr", "tam", "scdl_subventions", "fts_fr", "eurostat",
+            "budget_plf": "budget",
+            "aap_eu": "aap", "aap_idf": "aap", "aap_occitanie": "aap", "aap_anr_dgpie": "aap", "aap_tee": "aap"}
+COLUMNS = {"aides": AIDES_COLUMNS, "contexte": CONTEXTE_COLUMNS, "budget": BUDGET_COLUMNS, "aap": AAP_COLUMNS}
+ORDRE = ("ademe", "fonds_vert", "minimis", "cordis_fr", "tam", "scdl_subventions", "fts_fr", "aap_eu", "aap_idf",
+         "aap_occitanie", "aap_anr_dgpie", "aap_tee", "eurostat",
          "insee_climat", "insee_creations", "insee_defaillances", "bodacc", "cdc_laureats", "budget_plf", "sirene")
 
 
@@ -42,10 +44,11 @@ def version_of(today: date) -> str:
 
 
 def default_collectors() -> dict[str, Callable]:
-    from frstrat.collecte.sources import (ademe, bodacc, budget_plf, cdc_laureats, cordis_fr, eurostat, fonds_vert,
-                                          fts_fr, insee, insee_creations, insee_defaillances, minimis,
-                                          scdl_subventions, tam)
-    return {m.NAME: m.collect for m in (ademe, fonds_vert, minimis, cordis_fr, tam, scdl_subventions, fts_fr, eurostat,
+    from frstrat.collecte.sources import (aap_anr_dgpie, aap_eu, aap_idf, aap_occitanie, aap_tee, ademe, bodacc,
+                                          budget_plf, cdc_laureats, cordis_fr, eurostat, fonds_vert, fts_fr, insee,
+                                          insee_creations, insee_defaillances, minimis, scdl_subventions, tam)
+    return {m.NAME: m.collect for m in (ademe, fonds_vert, minimis, cordis_fr, tam, scdl_subventions, fts_fr,
+                                        aap_eu, aap_idf, aap_occitanie, aap_anr_dgpie, aap_tee, eurostat,
                                         insee, insee_creations, insee_defaillances, bodacc, cdc_laureats, budget_plf)}
 
 
@@ -235,7 +238,7 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
     ent_pub = validate(ent_pub, ENTREPRISES_COLUMNS, "entreprises")
 
     publies = {"aides": aides_pub, "entreprises": ent_pub}
-    for table in ("contexte", "budget"):
+    for table in ("contexte", "budget", "aap"):
         frames = [pd.read_parquet(p) for p in sorted((tmp / table).glob("*.parquet"))] if (tmp / table).is_dir() else []
         publies[table] = validate(_concat(frames, table), COLUMNS[table], table).reset_index(drop=True)
     for table, df in publies.items():
@@ -251,12 +254,16 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
     prev_aides = None
     if prev_v and (prev_dir / "aides.parquet").is_file():
         prev_aides = pd.read_parquet(prev_dir / "aides.parquet")
+    prev_aap = None
+    if prev_v and (prev_dir / "aap.parquet").is_file():
+        prev_aap = pd.read_parquet(prev_dir / "aap.parquet")
     jr = journal.semaine(prev_aides, aides_pub, version, None,
                          extra={"statut": statut, "alertes": alertes,
                                 "sources": {k: {x: v.get(x) for x in ("statut", "lignes", "reprise_de")}
                                             for k, v in manifest_src.items()}})
     jr["actualites"] = actualites.actualites(aides_pub, publies["contexte"], publies["budget"], manifest, jr,
-                                             precedent=prev_m, connues=_ids_connus(journal_dir, version))
+                                             precedent=prev_m, connues=_ids_connus(journal_dir, version),
+                                             aap=publies["aap"], aap_precedent=prev_aap)
     journal.ecrire(jr, version, journal_dir)
 
     final = base / version

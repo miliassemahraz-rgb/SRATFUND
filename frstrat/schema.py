@@ -33,6 +33,15 @@ BUDGET_COLUMNS: dict[str, str] = {
     "programme": "string", "annee": "Int64", "etape": "string", "ae_eur": "float64",
     "cp_eur": "float64", "source_url": "string",
 }
+AAP_COLUMNS: dict[str, str] = {
+    "aap_id": "string", "titre": "string", "financeur": "string", "programme": "string",
+    "famille": "string",                    # famille de config/fr/dispositifs.yaml (`autre` si le rattachement n'est pas net)
+    "dispositif_id": "string",              # seulement si une règle évidente existe
+    "annee": "Int64",                       # année de l'édition : ouverture si connue, sinon année d'édition de la source
+    "date_ouverture": "datetime64[ns]", "date_cloture": "datetime64[ns]", "budget_eur": "float64",
+    "beneficiaires_cibles": "string", "secteurs": "string", "region_code": "string", "url": "string",
+    "statut": "string", "origine": "string", "source": "string", "source_url": "string", "source_sha256": "string",
+}
 
 # colonnes obligatoires par table
 REQUIRED: dict[str, tuple[str, ...]] = {
@@ -40,6 +49,7 @@ REQUIRED: dict[str, tuple[str, ...]] = {
     "entreprises": ("siren",),
     "contexte": ("indicateur_id", "annee", "valeur"),
     "budget": ("programme", "annee", "etape"),
+    "aap": ("aap_id", "titre", "financeur", "famille", "origine", "source", "source_url", "source_sha256"),
 }
 # valeurs autorisées (NA toujours admis pour une colonne facultative)
 ALLOWED: dict[str, dict[str, tuple[str, ...]]] = {
@@ -51,9 +61,12 @@ ALLOWED: dict[str, dict[str, tuple[str, ...]]] = {
                               "personne_physique", "autre"),
     },
     "budget": {"etape": ("PLF", "LFI")},
+    "aap": {"statut": ("ouvert", "clos", "a_venir"), "origine": ("catalogue", "deduite"),
+            "famille": ("innovation", "industrie_decarbonation", "energie", "numerique", "recherche",
+                        "territoires", "export", "emploi_formation", "autre")},
 }
-UNIQUE: dict[str, str] = {"aides": "aide_id"}
-NON_NEGATIVE: dict[str, tuple[str, ...]] = {"aides": ("montant_eur",)}
+UNIQUE: dict[str, str] = {"aides": "aide_id", "aap": "aap_id"}
+NON_NEGATIVE: dict[str, tuple[str, ...]] = {"aides": ("montant_eur",), "aap": ("budget_eur",)}
 
 _SIREN = re.compile(r"^(\d{9}|masque)$")
 
