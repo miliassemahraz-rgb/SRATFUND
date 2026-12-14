@@ -12,7 +12,7 @@
     },
     {
      "libelle": "Sources",
-     "valeur": "11"
+     "valeur": "0"
     }
    ],
    "date": "2026-12-14",
@@ -24,7 +24,7 @@
    },
    "id": "sources:premiere-collecte:2026-S51",
    "importance": 11.43,
-   "resume": "Aucune semaine précédente : toutes les aides publiées sont comptées comme nouvelles (11 sources collectées).",
+   "resume": "Aucune semaine précédente : toutes les aides publiées sont comptées comme nouvelles (0 sources collectées).",
    "rubrique": "Sources",
    "titre": "Première collecte : 102 182 aides, 24,6 Md€",
    "version": "2026-S51"
@@ -2898,7 +2898,7 @@
   }
  ],
  "alertes": [
-  "fonds_vert : échec (SourceError: https://www.data.gouv.fr/api/1/datasets/66a215a463a9da4fb801b8cf/ -> échec réseau : ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))."
+  "fonds_vert : échec (SourceError: https://static.data.gouv.fr/resources/fonds-vert-liste-des-projets-subventionnes/20260622-085623/fonds-vert-2025-export.csv -> échec réseau : ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))."
  ],
  "montant_eur": 24594619125.229298,
  "non_listees_siren_non_verifie": 84826,
@@ -3269,23 +3269,23 @@
  "sources": {
   "ademe": {
    "lignes": 41345,
-   "reprise_de": null,
-   "statut": "ok"
+   "reprise_de": "2026-S51",
+   "statut": "non_demandee"
   },
   "budget_plf": {
    "lignes": 506,
-   "reprise_de": null,
-   "statut": "ok"
+   "reprise_de": "2026-S51",
+   "statut": "non_demandee"
   },
   "cordis_fr": {
    "lignes": 3554,
-   "reprise_de": null,
-   "statut": "ok"
+   "reprise_de": "2026-S51",
+   "statut": "non_demandee"
   },
   "eurostat": {
    "lignes": 40,
-   "reprise_de": null,
-   "statut": "ok"
+   "reprise_de": "2026-S51",
+   "statut": "non_demandee"
   },
   "fonds_vert": {
    "lignes": 0,
@@ -3294,38 +3294,33 @@
   },
   "fts_fr": {
    "lignes": 8609,
-   "reprise_de": null,
-   "statut": "ok"
+   "reprise_de": "2026-S51",
+   "statut": "non_demandee"
   },
   "insee_climat": {
    "lignes": 9,
-   "reprise_de": null,
-   "statut": "ok"
+   "reprise_de": "2026-S51",
+   "statut": "non_demandee"
   },
   "insee_creations": {
    "lignes": 88,
-   "reprise_de": null,
-   "statut": "ok"
+   "reprise_de": "2026-S51",
+   "statut": "non_demandee"
   },
   "insee_defaillances": {
    "lignes": 8,
-   "reprise_de": null,
-   "statut": "ok"
+   "reprise_de": "2026-S51",
+   "statut": "non_demandee"
   },
   "minimis": {
    "lignes": 28246,
-   "reprise_de": null,
-   "statut": "ok"
+   "reprise_de": "2026-S51",
+   "statut": "non_demandee"
   },
   "scdl_subventions": {
    "lignes": 20803,
-   "reprise_de": null,
-   "statut": "ok"
-  },
-  "sirene": {
-   "lignes": 9360,
-   "reprise_de": null,
-   "statut": "ok"
+   "reprise_de": "2026-S51",
+   "statut": "non_demandee"
   }
  },
  "statut": "partielle",
