@@ -335,13 +335,13 @@ def test_reprise_dans_la_meme_semaine(tmp_path):
     f.fail.add("ademe")
     m2, alerts = go(tmp_path, W51, f)                      # même semaine, ademe échoue
     s = m2["sources"]["ademe"]
-    assert s["statut"] == "reprise" and s["lignes"] == 5 and s["reprise_de"] == "2026-S51"
+    assert s["statut"] == "ok" and s["lignes"] == 5 and s["reprise_de"] is None   # donnée de la même semaine
     assert alerts
     pub = lecture.load("aides", base=tmp_path / "data/collecte")
     assert (pub["source"] == "ademe").sum() == 5 and {"ademe:4", "ademe:5"} <= set(pub["aide_id"])
     # une troisième exécution de la semaine reste fidèle à l'origine de la reprise
     m3, _ = go(tmp_path, W51, f)
-    assert m3["sources"]["ademe"]["lignes"] == 5 and m3["sources"]["ademe"]["reprise_de"] == "2026-S51"
+    assert m3["sources"]["ademe"]["lignes"] == 5 and m3["sources"]["ademe"]["statut"] == "ok"
 
 
 def test_reprise_meme_semaine_echec_sans_donnee_retombe_sur_la_precedente(tmp_path):
@@ -352,3 +352,40 @@ def test_reprise_meme_semaine_echec_sans_donnee_retombe_sur_la_precedente(tmp_pa
     m, _ = go(tmp_path, W51, f)                            # relance : toujours repris de S50
     assert m["sources"]["ademe"]["statut"] == "reprise" and m["sources"]["ademe"]["reprise_de"] == "2026-S50"
     assert m["sources"]["ademe"]["lignes"] == 3
+
+
+def _monkey_sources(monkeypatch):
+    monkeypatch.setitem(settings()["collecte"]["sources"]["minimis"], "enabled", True)
+    monkeypatch.setitem(settings()["collecte"]["sources"]["ademe"], "enabled", True)
+    for n in set(settings()["collecte"]["sources"]) - {"ademe", "minimis", "eurostat", "budget_plf", "sirene"}:
+        monkeypatch.setitem(settings()["collecte"]["sources"][n], "enabled", False)
+
+
+def test_sources_meme_semaine_garde_les_statuts(tmp_path, monkeypatch):
+    _monkey_sources(monkeypatch)
+    f = Fake()
+    base = tmp_path / "data/collecte"
+    kw = dict(collectors=f.collectors(), sirene_fetch=lambda s: {"results": [FIRM, INDIV]},
+              journal_dir=tmp_path / "j", alert=lambda t, b: None)
+    m1 = crun.hebdo(W50, base=base, **kw)
+    assert m1["statut"] == "complete"
+    m2 = crun.hebdo(W50, base=base, sources=["ademe"], **kw)
+    assert m2["statut"] == "complete"
+    for n in ("ademe", "minimis", "eurostat", "budget_plf"):
+        s, s1 = m2["sources"][n], m1["sources"][n]
+        assert s["statut"] == "ok" and s["reprise_de"] is None
+        assert s["lignes"] == s1["lignes"] and s.get("colonnes") == s1.get("colonnes") and "duree_s" in s
+
+
+def test_sources_semaine_anterieure_reste_reprise(tmp_path, monkeypatch):
+    _monkey_sources(monkeypatch)
+    f = Fake()
+    base = tmp_path / "data/collecte"
+    kw = dict(collectors=f.collectors(), sirene_fetch=lambda s: {"results": [FIRM, INDIV]},
+              journal_dir=tmp_path / "j", alert=lambda t, b: None)
+    crun.hebdo(W50, base=base, **kw)
+    m = crun.hebdo(W51, base=base, sources=["ademe"], **kw)
+    assert m["statut"] == "partielle"
+    assert m["sources"]["minimis"]["statut"] == "non_demandee" and m["sources"]["minimis"]["reprise_de"] == "2026-S50"
+    m2 = crun.hebdo(W51, base=base, sources=["ademe"], **kw)      # même semaine ensuite : statuts d'origine gardés
+    assert m2["statut"] == "partielle" and m2["sources"]["minimis"]["statut"] == "non_demandee"

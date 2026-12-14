@@ -99,7 +99,6 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
     cfg = copy.deepcopy(settings()["collecte"])        # `settings()` est partagé (lru_cache) : jamais modifié
     enabled = [n for n in ORDRE if cfg["sources"].get(n, {}).get("enabled")]
     chosen = [n for n in ORDRE if n in sources] if sources is not None else enabled
-    partielle_voulue = sorted(chosen) != sorted(enabled)
     if sirene_max is not None:
         cfg["sources"]["sirene"]["max_par_semaine"] = sirene_max
 
@@ -135,6 +134,16 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
             if prev and prev.get("statut") in ("ok", "reprise", "non_demandee") and src_file.is_file():
                 (tmp / table).mkdir(exist_ok=True)
                 shutil.copy2(src_file, tmp / table / f"{name}.parquet")
+                if vlabel == version:
+                    # même semaine : la donnée est celle de cette semaine, elle garde son statut d'origine
+                    # (ok reste ok, avec durée, colonnes, sha) ; seul `reprise_de` d'origine est conservé
+                    keep = {k: v for k, v in prev.items() if k != "erreur"}
+                    if keep.get("reprise_de") == version:      # manifeste hérité : donnée déjà de cette semaine
+                        keep.update(statut="ok", reprise_de=None)
+                    if cause != "non demandée":
+                        keep["erreur"] = cause
+                    manifest_src[name] = keep
+                    return
                 manifest_src[name] = {**{k: prev.get(k) for k in ("lignes", "colonnes_sha", "colonnes", "sha256_brut")},
                                       "statut": statut, "reprise_de": prev.get("reprise_de") or vlabel,
                                       "erreur": cause}
@@ -192,6 +201,16 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
             ent = sirene.update(r, sirens, cache_dir, scfg["max_par_semaine"] if sirene_actif else 0, today,
                                 fetch=sirene_fetch)
         restants = r.record["counts"].get("sirene_restants", 0)
+        if not sirene_actif and "sirene" in enabled:
+            for vdir, vman, vlabel in candidates:        # non demandée : statut de la version reprise (même semaine)
+                prev = (vman.get("sources") or {}).get("sirene")
+                if prev:
+                    manifest_src["sirene"] = (dict(prev) if vlabel == version else
+                                              {**prev, "statut": "non_demandee", "reprise_de": vlabel})
+                    break
+            else:
+                manifest_src["sirene"] = {"statut": "non_demandee", "lignes": int(len(ent)), "colonnes_sha": None,
+                                          "sha256_brut": None, "reprise_de": None, "erreur": "non demandée"}
         if sirene_actif:
             manifest_src["sirene"] = {"statut": "ok", "lignes": int(len(ent)), "restants": int(restants),
                                       "colonnes_sha": None, "sha256_brut": None, "reprise_de": None,
@@ -220,8 +239,8 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
     for table, df in publies.items():
         df.to_parquet(tmp / f"{table}.parquet", index=False)
 
-    ok = all(v["statut"] in ("ok",) for v in manifest_src.values())
-    statut = "complete" if ok and not partielle_voulue else "partielle"
+    ok = all(v["statut"] == "ok" for v in manifest_src.values())
+    statut = "complete" if ok else "partielle"
     manifest = {"version": version, "date": today.isoformat(), "statut": statut, "sources": manifest_src,
                 "alertes": alertes, "lignes": {t: int(len(d)) for t, d in publies.items()}}
     (tmp / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")

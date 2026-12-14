@@ -484,21 +484,79 @@ function afficherDetail(x) {
   if (x.reprise_de) t += ', reprise de la version ' + x.reprise_de;
   p.appendChild(document.createTextNode(t + '.'));
 }
+/* noms courts, pour l'orbite seulement : le nom complet reste dans aria-label et dans le détail */
+const ORBITE_NOMS = {scdl_subventions: 'Collectivités', fts_fr: 'UE directes', insee_creations: 'Créations',
+  insee_defaillances: 'Défaillances', insee_climat: 'Climat INSEE', budget_plf: 'Budget PLF', cordis_fr: 'CORDIS',
+  minimis: 'De minimis'};
+const POLICE = 'Inter Tight, system-ui, sans-serif';
+let toile = null;
+function largeurTexte(t, taille, poids) {      // mesure par canvas (hors DOM) ; à défaut 7,2 px/caractère à 13 px
+  try {
+    toile = toile || document.createElement('canvas').getContext('2d');
+    toile.font = poids + ' ' + taille + 'px ' + POLICE;
+    const m = toile.measureText(t).width;
+    if (m > 0) return m * 1.04;
+  } catch (e) {}
+  return t.length * 7.2 * taille / 13;
+}
 function dessinerOrbite() {
   const boite = $('orbite');
   const w = Math.floor(boite.clientWidth);
   if (!w) return;
   const src = M.sources, n = src.length;
-  const compact = w < 480;
-  const marge = compact ? 104 : 108;
-  const R = Math.max(70, Math.min(230, (w / 2 - marge) / 0.93));
-  const echelle = Math.max(0.78, Math.min(1.1, R / 190));
-  const rayon = x => (5 + 3.6 * Math.log10(Math.max(x.lignes, 1))) * echelle;
-  const rmax = Math.max.apply(null, src.map(rayon));
-  const H = Math.round(2 * (0.93 * R + rmax + 30) + (n > 8 ? 40 : 0));
-  const cx = w / 2, cy = H / 2;
-  const coeur = Math.max(38, 42 * echelle);
+  const compact = w < 480;                       // une seule ligne d'étiquette, police 13
+  const fn = compact ? 13 : 15;
+  const noms = src.map(x => ORBITE_NOMS[x.nom] || nom(x.nom));
+  const lignesTxt = src.map(x => fr.format(x.lignes) + ' lignes');
+  const wNom = noms.map(t => largeurTexte(t, fn, 600)), wLig = lignesTxt.map(t => largeurTexte(t, 13, 400));
   const pasA = 360 / Math.max(n, 1), angle = i => -90 + pasA / 2 + pasA * i;  // répartition selon le nombre réel de sources
+  const recoupe = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  /* disposition pour un rayon R : positions, étiquettes (rectangles) et étendue ; les étiquettes centrées
+     (satellites proches du haut ou du bas) sont décalées verticalement tant qu'elles en recouvrent une autre */
+  function disposer(R) {
+    const echelle = Math.max(0.78, Math.min(1.1, R / 190));
+    const rayon = x => (5 + 3.6 * Math.log10(Math.max(x.lignes, 1))) * echelle;
+    const coeur = Math.max(38, 42 * echelle);
+    const items = src.map((x, i) => {
+      const a = angle(i) * Math.PI / 180, cosA = Math.cos(a), sinA = Math.sin(a), r = rayon(x);
+      return {i, r, px: R * cosA, py: R * sinA, cosA, centre: Math.abs(cosA) < 0.35, haut: sinA < 0,
+              dir: cosA >= 0 ? 1 : -1, dy: 0, rect: null};
+    });
+    const rects = [[-(coeur + 11), -(coeur + 11), coeur + 11, coeur + 11]];
+    items.forEach(t => rects.push([t.px - t.r - 2, t.py - t.r - 2, t.px + t.r + 2, t.py + t.r + 2]));
+    const poserRect = (t, dy) => {              // rectangle de l'étiquette en coordonnées du schéma
+      const lw = compact ? wNom[t.i] : Math.max(wNom[t.i], wLig[t.i]), h = compact ? 15 : 36;
+      let x0, y0;
+      if (!t.centre) { x0 = t.dir > 0 ? t.px + t.r + 8 : t.px - t.r - 8 - lw; y0 = t.py - (compact ? 8 : 17); }
+      else {
+        x0 = t.px - lw / 2;
+        y0 = t.haut ? t.py - t.r - 8 - h - dy : t.py + t.r + 8 + dy;
+      }
+      return [x0 - 2, y0 - 2, x0 + lw + 2, y0 + h + 2];
+    };
+    const places = [];
+    items.filter(t => !t.centre).concat(items.filter(t => t.centre)).forEach(t => {
+      let dy = 0, rc = poserRect(t, dy);
+      for (let k = 0; k < 6 && t.centre && (places.some(q => recoupe(rc, q)) || rects.some(q => recoupe(rc, q))); k++) {
+        dy += 16; rc = poserRect(t, dy);
+      }
+      t.dy = dy; t.rect = rc; places.push(rc);
+    });
+    let xmin = -R, xmax = R, ymin = -R, ymax = R;
+    items.forEach(t => {
+      xmin = Math.min(xmin, t.rect[0], t.px - t.r); xmax = Math.max(xmax, t.rect[2], t.px + t.r);
+      ymin = Math.min(ymin, t.rect[1], t.py - t.r); ymax = Math.max(ymax, t.rect[3], t.py + t.r);
+    });
+    return {echelle, coeur, items, xmin, xmax, ymin, ymax};
+  }
+  let R = Math.max(40, Math.min(230, w / 2 - 12)), D = disposer(R);
+  for (let k = 0; k < 60 && R > 40 && (w / 2 + D.xmin < 4 || w / 2 + D.xmax > w - 4); k++) {
+    R = Math.max(40, R - 4); D = disposer(R);
+  }
+  const echelle = D.echelle, coeur = D.coeur, rayon = x => (5 + 3.6 * Math.log10(Math.max(x.lignes, 1))) * echelle;
+  const marge = 14;
+  const H = Math.ceil(D.ymax - D.ymin + 2 * marge);
+  const cx = w / 2, cy = marge - D.ymin;
   const svg = s('svg', {viewBox: '0 0 ' + w + ' ' + H, width: w, height: H, role: 'group', 'aria-label': 'Schéma orbital des sources de la version ' + M.version});
   [0.38, 0.69].forEach(f => svg.appendChild(s('circle', {cx, cy, r: R * f, fill: 'none', stroke: '#1b525b', 'stroke-width': 1})));
   svg.appendChild(s('circle', {cx, cy, r: R, fill: 'none', stroke: '#2f6a70', 'stroke-width': 1.25}));
@@ -516,12 +574,16 @@ function dessinerOrbite() {
     const g = s('g', {class: 'sat', tabindex: 0, role: 'img', 'aria-label': nom(x.nom) + ' : ' + (STATUTS[x.statut] || x.statut) + ', ' + fr.format(x.lignes) + ' lignes'});
     g.appendChild(s('circle', {r: r + 10, fill: 'transparent', class: 'cible'}));
     g.appendChild(s('circle', {r, fill: x.statut === 'ok' ? c : '#04252b', stroke: c, 'stroke-width': x.statut === 'ok' ? 0 : 2.5, 'stroke-dasharray': x.statut === 'reprise' ? '4 3' : 'none'}));
-    const cosA = Math.cos(angle(i) * Math.PI / 180);
-    const dir = cosA >= 0 ? 1 : -1;
-    const ancre = dir > 0 ? 'start' : 'end';
-    const halo = {fill: '#d7efec', stroke: '#04252b', 'stroke-width': 4, 'paint-order': 'stroke', 'text-anchor': ancre, 'font-family': 'Inter Tight, system-ui, sans-serif'};
-    g.appendChild(s('text', Object.assign({x: dir * (r + 8), y: -2, 'font-size': 15, 'font-weight': 600}, halo), nom(x.nom)));
-    g.appendChild(s('text', Object.assign({x: dir * (r + 8), y: 15, 'font-size': 13}, halo, {fill: '#8fb3b2'}), fr.format(x.lignes) + ' lignes'));
+    const t = D.items[i];
+    const halo = {fill: '#d7efec', stroke: '#04252b', 'stroke-width': 4, 'paint-order': 'stroke', 'font-family': POLICE};
+    const ancre = t.centre ? 'middle' : (t.dir > 0 ? 'start' : 'end');
+    const lx = t.centre ? 0 : t.dir * (r + 8);
+    let yn, yl;
+    if (!t.centre) { yn = compact ? 4 : -2; yl = 15; }
+    else if (t.haut) { yl = -(r + 8) - t.dy - 3; yn = compact ? yl : yl - 17; }
+    else { yn = r + 8 + t.dy + (compact ? 11 : 14); yl = yn + 17; }
+    g.appendChild(s('text', Object.assign({x: lx, y: yn, 'font-size': fn, 'font-weight': 600, 'text-anchor': ancre, class: 'etiq'}, halo), noms[i]));
+    if (!compact) g.appendChild(s('text', Object.assign({x: lx, y: yl, 'font-size': 13, 'text-anchor': ancre, class: 'etiq'}, halo, {fill: '#8fb3b2'}), lignesTxt[i]));
     const act = () => afficherDetail(x);
     g.addEventListener('pointerenter', act); g.addEventListener('focus', act); g.addEventListener('click', act);
     g.addEventListener('pointerleave', detailParDefaut); g.addEventListener('blur', detailParDefaut);
