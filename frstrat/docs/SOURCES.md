@@ -24,6 +24,8 @@ Version 0.1, 14 décembre 2026. Vérifications faites le 14 décembre 2026 par r
 | 5 | CIR / CII | data.enseignementsup-recherche.gouv.fr | JSON/CSV | listes d'agréments ; R&D des entreprises jusqu'en 2024 | organismes et experts agréés ; dépenses de R&D | sans objet | Licence Ouverte 2.0 | R&D entreprises : année 2024 en novembre 2026, soit environ 11 mois |
 | 6 | France Relance | data.economie.gouv.fr `france-relance-donnees-agregees`, `plan-de-relance-tableau-de-bord` | JSON/CSV | 2020-2021 (maj 2021) | mesure, indicateur, valeur, région, département | aucun (agrégé) | Licence Ouverte 2.0 | figé |
 | 7 | Contexte | Eurostat (API), INSEE BDM (API sans jeton), Banque de France Webstat | JSON / SDMX XML | 2025 (annuel), 2026-11 (mensuel) | séries macro | sans objet | libres | Eurostat : maj du 09/12/2026 pour 2025 ; INSEE : mois m publié en m ; Webstat non mesuré |
+| 7b | BODACC (procédures collectives, agrégées) | `bodacc-datadila.opendatasoft.com` API explore v2.1, une requête d'agrégation (décision robots.txt, § 8) | JSON | 2018-2026 (2026 incomplète) | ouvertures de procédures collectives par année de parution | sans objet (aucune annonce individuelle) | Licence Ouverte (DILA) | quotidien |
+| 7c | Caisse des Dépôts, plan de relance (réalisé cumulé) | `opendata.caissedesdepots.fr`, export CSV (décision robots.txt, § 8) ; aucun jeu de lauréats avec identifiant | CSV | fin 2020 à fin 2023 (figé) | réalisé cumulé par volet, fin de trimestre | sans objet (agrégé) | Licence Ouverte 2.0 (Etalab) | figé (maj 04/02/2025) |
 | 8 | Recherche d'entreprises | `recherche-entreprises.api.gouv.fr/search?q=<SIREN>`, sans clé | JSON | état courant | NAF, nature juridique, tranche d'effectif, catégorie, région du siège | clé d'entrée | Licence Ouverte 2.0 (Sirene) | sans objet (état courant) |
 | 9 | Bpifrance | `data.bpifrance.fr` : pas de réponse à travers le proxy ; data.gouv : indicateurs seulement | — | — | — | — | — | — |
 | 10 | Réglementation | Légifrance : défi anti-robot (HTTP 403) ; PISTE sur compte | — | — | — | — | — | — |
@@ -249,9 +251,9 @@ Programmes à suivre : dans `plf25-depenses-2025-selon-destination`, 134, 172, 1
 `fts_fr` : sous-ensemble des 7 050 lignes françaises de l'exercice 2024 : subventions (« Action Grant », « Operating Grant », « Prizes ») hors Horizon Europe et Euratom (déjà dans `cordis_fr`) ; 376 lignes à montant nul écartées sur l'ensemble. Programmes : Erasmus+, Creative Europe, MIE (CEF), LIFE, Europe numérique, Marché unique, Fonds de défense, NDICI... Les bénéficiaires de type « Other public bodies » (45 %) n'ont souvent pas de TVA, donc pas de SIREN.
 
 Écartées au lot 1 :
-- **`france_relance`** : les trois jeux cités (`601aa4ef…`, `604b4137…`, `63ca4ba3…`) listent des projets de l'État et des collectivités (bâtiments de l'État, transformation numérique, guichets DITP) sans identifiant de bénéficiaire ni SIREN ; le premier n'a même pas de montant et se télécharge par redirection vers l'API Opendatasoft (chemin interdit par `robots.txt`) ; les deux autres sont des classeurs Excel multi-feuilles (en-têtes décalés). Hors périmètre des aides aux entreprises et sans clé de jointure : non collecté.
+- **`france_relance`** : les trois jeux cités (`601aa4ef…`, `604b4137…`, `63ca4ba3…`) listent des projets de l'État et des collectivités (bâtiments de l'État, transformation numérique, guichets DITP) sans identifiant de bénéficiaire ni SIREN ; le premier n'a même pas de montant et se télécharge par redirection vers l'API Opendatasoft (admis par la décision robots.txt, mais sans montant) ; les deux autres sont des classeurs Excel multi-feuilles (en-têtes décalés). Hors périmètre des aides aux entreprises et sans clé de jointure : non collecté.
 - **`kohesio`** : `kohesio.ec.europa.eu` est une application Angular dont les données passent par une API interne non documentée ; aucun export officiel n'a été trouvé, et le portail de données européen (`data.europa.eu`) est hors liste d'hôtes du proxy. Non collecté. Voie légitime : demander l'ajout de `cohesiondata.ec.europa.eu` / `data.europa.eu` à l'environnement et rechercher l'export FEDER/FSE+ publié par la Commission.
-- **`cdc_laureats`** : les lauréats « Démonstrateurs ville durable » (data.gouv `636c418c159330f20df64c85`, Licence Ouverte 2.0) ne sont téléchargeables que par l'API Opendatasoft de `opendata.caissedesdepots.fr` (chemin `/api/` interdit par `robots.txt`) ; même jeu de filtres. Non collecté.
+- **`cdc_laureats` (lauréats avec identifiant)** : aucun jeu de lauréats de la Caisse des Dépôts n'a de SIREN/SIRET : voir 8.10. Rien n'est ajouté à `aides`.
 
 ### Lot 3 : référentiel des dispositifs
 
@@ -259,8 +261,49 @@ La « Base de données des Aides aux Entreprises » (DGE, data.gouv `5ac5d2e5c75
 
 ### 8.9 Écartées ou reportées (C6)
 
-- **BODACC (procédures collectives agrégées)** : le seul accès pratique est l'API Opendatasoft `bodacc-datadila.opendatasoft.com`, dont `robots.txt` déclare `Disallow: /api/` pour les agents génériques (la sonde répond « INTERDIT ») ; l'autre voie officielle, les flux XML de la DILA (`echanges.dila.gouv.fr/OPENDATA/BODACC/`), est hors liste d'hôtes du proxy (HTTP 403 du proxy). Non collecté. Voie légitime : demander l'ajout de l'hôte `echanges.dila.gouv.fr` à l'environnement `sratfund-fr`, puis agréger les flux XML hors ligne (aucune annonce individuelle publiée). En attendant, les défaillances annuelles viennent de l'INSEE (`insee_defaillances`).
-- **Portails Opendatasoft et `robots.txt`** : tous (`data.economie.gouv.fr`, `data.enseignementsup-recherche.gouv.fr`, `opendata.caissedesdepots.fr`, `bodacc-datadila…`) publient `Disallow: /api/` pour `User-agent: *`. Les collecteurs existants `minimis` (export CSV) et `budget_plf` (API explore) utilisent ce chemin depuis J0 : point à trancher par le commanditaire (voir rapport C6). Les nouvelles sources évitent ce chemin quand le même fichier existe sur data.gouv.fr ou un autre hôte.
+- **Portails Opendatasoft et `robots.txt`** : voir « Décision robots.txt » ci-dessous. Elle remplace la mise en attente de C6 : `minimis`, `budget_plf`, `bodacc` et `cdc_laureats` sont collectées par téléchargement ciblé.
+
+### Décision robots.txt (14 décembre 2026)
+
+**Constat.** Les portails Opendatasoft `data.economie.gouv.fr`, `bodacc-datadila.opendatasoft.com` et `opendata.caissedesdepots.fr` déclarent `Disallow: /api/` pour `User-agent: *`. C'est pourtant par ce chemin que leurs ressources data.gouv, leurs exports et leur API explore documentée servent les données.
+
+**Décision du commanditaire : lecture « téléchargement ciblé ».** `robots.txt` régit l'exploration (parcours, indexation de pages), pas la réutilisation des données qu'un producteur publie lui-même sous Licence Ouverte. Le téléchargement ciblé d'une URL que le producteur publie comme accès officiel au jeu (ressource data.gouv, export ou API documentée d'un portail open data) est donc admis, aux conditions cumulatives suivantes :
+1. une exécution par semaine ;
+2. 1 requête par seconde et par hôte ;
+3. User-Agent honnête `fr-strat-collecte/0.1 (open data reuse)` ;
+4. aucune énumération, aucun parcours de pages ;
+5. le moins de requêtes possible : une requête d'agrégation ou un export unique plutôt qu'une pagination ;
+6. décision tracée ici et dans la docstring de chaque source concernée.
+
+Les autres règles ne changent pas : aucun contournement de 401/403/429, de captcha, de défi JavaScript, ni usage d'une API interne non documentée d'une application (TAM, Kohesio, Légifrance restent écartés). La sonde (`scripts/sonde.py`) l'affiche désormais ainsi : « exploration interdite par robots.txt : téléchargement ciblé admis seulement pour une URL publiée comme accès officiel au jeu ».
+
+**Sources concernées.**
+
+| Source | Portail | URL officielle utilisée | Requêtes par exécution |
+|---|---|---|---|
+| `minimis` | data.economie.gouv.fr | export CSV du jeu `aides_minimis` (ressource data.gouv `6970b7d98239ebec02a4c6df`) | 1 |
+| `budget_plf` | data.economie.gouv.fr | export JSON de chacun des 3 jeux PLF (`.../exports/json`) | 3 |
+| `bodacc` | bodacc-datadila.opendatasoft.com | API explore v2.1, requête d'agrégation sur `annonces-commerciales` | 1 |
+| `cdc_laureats` | opendata.caissedesdepots.fr | export CSV du jeu `plan-de-relance-volets-geres-par-la-bdt` | 1 |
+
+Les sondes de C6 (catalogue, métadonnées, comptes de familles d'annonces, tests de filtre) ont été faites une fois le 14/12/2026, au même débit, sans parcours d'annonces.
+
+### 8.10 `bodacc` et `cdc_laureats` (C6, 14 décembre 2026)
+
+| Source | Accès | Années | Licence | SIREN | Lignes (essai du 14/12/2026) |
+|---|---|---|---|---|---|
+| `bodacc` | API explore v2.1 `bodacc-datadila.opendatasoft.com/.../datasets/annonces-commerciales/records`, une requête d'agrégation (compte par année de parution) | 2018-2026 (2026 incomplète, signalée dans `unite` : « année en cours, incomplète au 13/12/2026 ») | Licence Ouverte (`fr-lo` sur data.gouv.fr, jeu « BODACC » de la DILA, `559395f1c751df0f51a453b9`) ; le champ `license` des métadonnées du portail est vide | sans objet (aucune annonce individuelle, aucun nom) | 9 (contexte, `bodacc.procedures_collectives`) |
+| `cdc_laureats` | export CSV `opendata.caissedesdepots.fr/.../plan-de-relance-volets-geres-par-la-bdt/exports/csv` | fin 2020 à fin 2023 (plan terminé, série figée, jeu modifié le 04/02/2025) | Licence Ouverte 2.0 (Etalab) | sans objet (agrégé par volet) | 4 (contexte, `cdc.plan_relance_realise`) |
+
+`bodacc` : la famille d'annonces « collective » (3,4 M d'annonces depuis 2008) ne contient pas que des ouvertures : dépôts d'états de créances, plans, clôtures (174 971 annonces en 2024 contre 73 341 ouvertures). Compter toutes les annonces compterait plusieurs fois la même procédure ; la requête retient donc `familleavis="collective"`, `typeavis="annonce"` (hors annulations et rectificatifs) et `jugement` de famille « Jugement d'ouverture » (texte JSON du champ `jugement`), groupés par `year(dateparution)` : 60 178 en 2018, 36 039 en 2021, 76 769 en 2025, 71 793 au 13/12/2026. Date de parution, pas date du jugement. Écarts avec l'INSEE (`insee_defaillances`, jugements) : définitions différentes, ne pas additionner ni comparer terme à terme. Les sous-types (redressement, liquidation, sauvegarde) et les séries par région ou département ne sont pas collectés : le sous-type n'existe que dans le texte JSON de `jugement` (pas de champ regroupable ; `case(...)` et `if(...)` sont refusés dans `group_by` par ODSQL, essai du 14/12/2026), l'obtenir coûterait une requête par sous-type, et les régions ajouteraient dix-huit séries au tableau ; la décision exige le moins de requêtes possible. Les flux XML de la DILA (`echanges.dila.gouv.fr`, hors liste d'hôtes) ne sont plus nécessaires.
+
+`cdc_laureats` : le catalogue `opendata.caissedesdepots.fr` (une requête, filtre `laureat`, `lauréat`, `France 2030`, `relance`) renvoie six jeux, dont aucun ne porte à la fois montant et identifiant :
+- `liste-des-laureats` et `dvd_filtres` (Démonstrateurs ville durable, France 2030, 39 lauréats) : montants engagés (incubation, réalisation) mais bénéficiaires désignés par un nom de collectivité ou d'aménageur, sans SIREN ni SIRET (colonnes : `beneficiaire`, `porteur_projet`, `insee_com`...) ; apparier par nom serait une jointure non fiable. Non collectés ;
+- `v0_ami-france-2030-dtaa-copie` (AMI transitions agricoles et alimentaires, 155 projets) : ni montant ni identifiant. Non collecté ;
+- `mesuresphares_ind_extrafi` : indicateurs extra-financiers aux libellés variables, pas une série. Écarté ;
+- `pdr_mesures_phares_regions` : réalisé cumulé de quatre mesures phares par région (6 Mo avec géométries, 2023 limité au T4), sous-ensemble du jeu retenu. Écarté ;
+- `plan-de-relance-volets-geres-par-la-bdt` : réalisé financier cumulé de neuf volets (habitat, TEE, santé, tourisme, justice, réindustrialisation, commerces, très haut débit, inclusion numérique), fin de trimestre, T4 2020 à T4 2023. Retenu comme série annuelle de contexte : somme des neuf volets au 4e trimestre, 10 894 M€ fin 2020, 25 893 fin 2021, 37 977 fin 2022, 46 779 fin 2023. Limite : plan terminé, aucune année nouvelle à attendre ; utile comme repère de l'effet de relance, pas pour prévoir 2027-2029.
+**Aucune ligne n'est ajoutée à `aides`** par `cdc_laureats`. Le nom de la source reste celui du plan C6.
 
 ## Décisions demandées au commanditaire
 

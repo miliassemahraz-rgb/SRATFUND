@@ -15,9 +15,9 @@ de lignes ou change de colonnes.
 ## Sources
 
 Actives : `ademe`, `fonds_vert`, `minimis` (contexte et ciblage seulement), `cordis_fr`, `eurostat`,
-`insee_climat`, `insee_creations`, `insee_defaillances`, `scdl_subventions` (subventions des collectivités, schéma SCDL, une ressource illisible est sautée et comptée), `fts_fr` (subventions directes de l'UE à des bénéficiaires français, hors Horizon), `budget_plf`, `sirene` (incrémental, cache par SIREN, au plus `max_par_semaine` nouveaux SIREN,
+`insee_climat`, `insee_creations`, `insee_defaillances`, `bodacc` (ouvertures de procédures collectives par année, une requête d'agrégation, aucune annonce individuelle), `cdc_laureats` (réalisé cumulé du plan de relance de la Banque des Territoires, en contexte : aucun jeu de lauréats de la Caisse des Dépôts n'a d'identifiant), `scdl_subventions` (subventions des collectivités, schéma SCDL, une ressource illisible est sautée et comptée), `fts_fr` (subventions directes de l'UE à des bénéficiaires français, hors Horizon), `budget_plf`, `sirene` (incrémental, cache par SIREN, au plus `max_par_semaine` nouveaux SIREN,
 rafraîchis après 90 jours). `tam` est désactivée tant qu'aucun export n'est fourni. Configuration :
-`config/fr/settings.yaml` (section `collecte`). Seules des API ouvertes et des fichiers publiés sont utilisés.
+`config/fr/settings.yaml` (section `collecte`). Seules des API ouvertes et des fichiers publiés sont utilisés ; les portails Opendatasoft (`Disallow: /api/`) ne sont lus que par téléchargement ciblé de l'accès officiel du jeu (`frstrat/docs/SOURCES.md`, « Décision robots.txt »).
 
 ## Calendrier et publication
 

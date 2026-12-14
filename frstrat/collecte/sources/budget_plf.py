@@ -1,5 +1,8 @@
 """Budget de l'État par programme : PLF 2023, 2024 et 2025 (Opendatasoft de data.economie.gouv.fr).
 
+Accès : export JSON officiel de chaque jeu (trois requêtes par exécution). `robots.txt` du portail déclare
+`Disallow: /api/` ; téléchargement ciblé admis par la décision du 14/12/2026 (`frstrat/docs/SOURCES.md`,
+« Décision robots.txt »).
 Un jeu = un exercice. Les lignes (action, sous-action, titre, budget général et annexes) sont agrégées par
 programme : `ae_eur` = somme des autorisations d'engagement, `cp_eur` = somme des crédits de paiement, `etape` = PLF.
 Noms de champs relevés sur les jeux réels (J0 puis C4) :

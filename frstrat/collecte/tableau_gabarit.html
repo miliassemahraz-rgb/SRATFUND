@@ -487,7 +487,7 @@ function afficherDetail(x) {
 /* noms courts, pour l'orbite seulement : le nom complet reste dans aria-label et dans le détail */
 const ORBITE_NOMS = {scdl_subventions: 'Collectivités', fts_fr: 'UE directes', insee_creations: 'Créations',
   insee_defaillances: 'Défaillances', insee_climat: 'Climat INSEE', budget_plf: 'Budget PLF', cordis_fr: 'CORDIS',
-  minimis: 'De minimis'};
+  minimis: 'De minimis', bodacc: 'BODACC', cdc_laureats: 'Caisse des Dépôts'};
 const POLICE = 'Inter Tight, system-ui, sans-serif';
 let toile = null;
 function largeurTexte(t, taille, poids) {      // mesure par canvas (hors DOM) ; à défaut 7,2 px/caractère à 13 px
@@ -509,13 +509,17 @@ function dessinerOrbite() {
   const noms = src.map(x => ORBITE_NOMS[x.nom] || nom(x.nom));
   const lignesTxt = src.map(x => fr.format(x.lignes) + ' lignes');
   const wNom = noms.map(t => largeurTexte(t, fn, 600)), wLig = lignesTxt.map(t => largeurTexte(t, 13, 400));
+  /* rayon d'un astre : fonction du nombre de lignes, plafonné pour que deux voisins ne se recouvrent jamais
+     (distance entre voisins = 2 R sin(pi/n), marge de 1,5 px de chaque côté) */
+  const rayonAstre = (x, echelle, R) => Math.max(4, Math.min((5 + 3.6 * Math.log10(Math.max(x.lignes, 1))) * echelle,
+                                                          R * Math.sin(Math.PI / Math.max(n, 2)) - 1.5));
   const pasA = 360 / Math.max(n, 1), angle = i => -90 + pasA / 2 + pasA * i;  // répartition selon le nombre réel de sources
   const recoupe = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
   /* disposition pour un rayon R : positions, étiquettes (rectangles) et étendue ; les étiquettes centrées
      (satellites proches du haut ou du bas) sont décalées verticalement tant qu'elles en recouvrent une autre */
   function disposer(R) {
     const echelle = Math.max(0.78, Math.min(1.1, R / 190));
-    const rayon = x => (5 + 3.6 * Math.log10(Math.max(x.lignes, 1))) * echelle;
+    const rayon = x => rayonAstre(x, echelle, R);
     const coeur = Math.max(38, 42 * echelle);
     const items = src.map((x, i) => {
       const a = angle(i) * Math.PI / 180, cosA = Math.cos(a), sinA = Math.sin(a), r = rayon(x);
@@ -553,7 +557,7 @@ function dessinerOrbite() {
   for (let k = 0; k < 60 && R > 40 && (w / 2 + D.xmin < 4 || w / 2 + D.xmax > w - 4); k++) {
     R = Math.max(40, R - 4); D = disposer(R);
   }
-  const echelle = D.echelle, coeur = D.coeur, rayon = x => (5 + 3.6 * Math.log10(Math.max(x.lignes, 1))) * echelle;
+  const echelle = D.echelle, coeur = D.coeur, rayon = x => rayonAstre(x, echelle, R);
   const marge = 14;
   const H = Math.ceil(D.ymax - D.ymin + 2 * marge);
   const cx = w / 2, cy = marge - D.ymin;

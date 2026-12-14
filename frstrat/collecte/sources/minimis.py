@@ -1,5 +1,7 @@
 """Registre de minimis (export CSV data.economie.gouv.fr `aides_minimis`, séparateur « ; », BOM UTF-8).
 
+Accès : export officiel du jeu (une requête). `robots.txt` du portail déclare `Disallow: /api/` ; téléchargement ciblé admis
+par la décision du 14/12/2026 (`frstrat/docs/SOURCES.md`, « Décision robots.txt »).
 Sert au contexte et au ciblage seulement (décision J0) ; une seule année (2026) pour l'instant.
 Règles de correspondance (décisions C2) :
 - `aide_id` = `minimis:<index>` (colonne `index` du registre, unique).

@@ -53,6 +53,12 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
       enabled: true
       url: "https://api.insee.fr/series/BDM/V1/data/SERIES_BDM/001656164"   # défaillances d'entreprises, France, trimestriel brut
       idbank: "001656164"
+    bodacc:
+      enabled: true
+      url: "https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/annonces-commerciales/records"   # UNE requête d'agrégation (SOURCES.md, Décision robots.txt)
+    cdc_laureats:
+      enabled: true
+      url: "https://opendata.caissedesdepots.fr/api/explore/v2.1/catalog/datasets/plan-de-relance-volets-geres-par-la-bdt/exports/csv"   # un export ; aucun jeu de lauréats avec identifiant
     scdl_subventions:
       enabled: true
       url: "https://www.data.gouv.fr/api/1/datasets/"       # ?schema=scdl/subventions : un jeu par collectivité, licences variées

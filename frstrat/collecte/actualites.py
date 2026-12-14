@@ -82,7 +82,8 @@ BASE_CONTEXTE = 1e8               # base conventionnelle (euros) des indicateurs
 NOMS = {"ademe": "ADEME", "fonds_vert": "Fonds Vert", "minimis": "de minimis", "cordis_fr": "CORDIS FR",
         "eurostat": "Eurostat", "insee_climat": "INSEE climat", "budget_plf": "Budget PLF", "sirene": "Sirene",
         "tam": "TAM", "insee_creations": "INSEE créations", "insee_defaillances": "INSEE défaillances",
-        "scdl_subventions": "Subventions des collectivités", "fts_fr": "Subventions UE (FTS)"}
+        "scdl_subventions": "Subventions des collectivités", "fts_fr": "Subventions UE (FTS)",
+        "bodacc": "BODACC procédures collectives", "cdc_laureats": "Caisse des Dépôts relance"}
 NAF = {"A": "A Agriculture, sylviculture et pêche", "B": "B Industries extractives",
        "C": "C Industrie manufacturière", "D": "D Énergie", "E": "E Eau, déchets et dépollution",
        "F": "F Construction", "G": "G Commerce et réparation automobile", "H": "H Transports et entreposage",
@@ -102,6 +103,9 @@ INDICATEURS = {
     "insee.creations_entreprises": ("Créations d'entreprises (unités légales)", lambda v: _fr(v, 0)),
     "insee.creations_micro": ("Créations de micro-entreprises", lambda v: _fr(v, 0)),
     "insee.defaillances_entreprises": ("Défaillances d'entreprises (jugements)", lambda v: _fr(v, 0)),
+    "bodacc.procedures_collectives": ("Ouvertures de procédures collectives (BODACC)", lambda v: _fr(v, 0)),
+    "cdc.plan_relance_realise": ("Plan de relance : réalisé cumulé de la Banque des Territoires",
+                                 lambda v: _fr(v / 1e3, 1) + " Md€"),
 }
 ACTIVITES_CREATIONS = {"BE": "industrie hors construction", "FZ": "construction",
                        "GI": "commerce, transports, hébergement et restauration", "JZ": "information et communication",
@@ -393,7 +397,10 @@ def _contexte(ctx: pd.DataFrame, man: dict) -> list[dict]:
         an, val = int(g["annee"].iloc[-1]), float(g["valeur"].iloc[-1])
         chiffres = [(f"Valeur {an}", fmt(val))]
         resume = f"Dernière valeur disponible : {fmt(val)} en {an}."
-        if len(g) > 1:
+        incomplete = "incomplète" in str(g["unite"].iloc[-1])      # année en cours : pas de variation contre une année pleine
+        if incomplete:
+            resume = f"Valeur de l'année en cours, incomplète : {fmt(val)} en {an}."
+        elif len(g) > 1:
             pa, pv = int(g["annee"].iloc[-2]), float(g["valeur"].iloc[-2])
             chiffres.append((f"Valeur {pa}", fmt(pv)))
             if pv != 0:
@@ -406,7 +413,7 @@ def _contexte(ctx: pd.DataFrame, man: dict) -> list[dict]:
                  for r in g.itertuples()]
         out.append(_item(man, f"contexte:{ind}:{an}", "Contexte", f"{lib} : {fmt(val)} en {an}", resume, chiffres,
                          BASE_CONTEXTE, serie=serie, source_url=str(urls.iloc[-1]) if len(urls) else "",
-                         unite=str(unite.iloc[0]) if len(unite) else ""))
+                         unite=str(unite.iloc[-1 if incomplete else 0]) if len(unite) else ""))
     return out
 
 
