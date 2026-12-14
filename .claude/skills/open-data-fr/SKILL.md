@@ -40,6 +40,7 @@ Points d'entrée détaillés et exemples de requêtes : `references/sources.md`.
 | Légifrance | 403 anti-robot | `config/fr/reglementation.yaml` tenu à la main ; API PISTE sur compte |
 | Aides-territoires | 401 (jeton JWT) | jeton demandé au service, saisi via `request_credential` |
 | budget.gouv.fr | défi JavaScript | jeux PLF sur data.economie.gouv.fr |
+| Portails Opendatasoft (`Disallow: /api/` dans robots.txt) | pas un refus de réutilisation : robots.txt régit l'exploration | téléchargement ciblé de l'URL officielle du jeu (export, API explore documentée), 1 exécution/semaine, 1 requête/s, sans parcours de pages ; décision du 14/12/2026 (`SOURCES.md`) |
 | CIR/CII montants | pas de données ouvertes | dépense fiscale PLF (contexte seulement) |
 
 Un hôte absent de la liste du proxy (« Host not in allowlist ») n'est pas une source fermée : demander
@@ -63,5 +64,5 @@ son ajout à l'environnement `sratfund-fr`.
 ## Idées de sources à explorer (non sondées)
 
 Listes FEDER/FSE régionales (data.gouv, couverture partielle), France 2030 (Caisse des Dépôts, SGPI),
-Banque de France Webstat (crédit aux entreprises), BODACC (flux XML DILA, hôte à autoriser), base Sirene en
+Banque de France Webstat (crédit aux entreprises), BODACC (API Opendatasoft, agrégée : source `bodacc`), base Sirene en
 fichier (data.gouv) si le volume de SIREN dépasse ce que l'API à 1 requête/s permet.

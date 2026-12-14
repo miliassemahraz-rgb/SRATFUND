@@ -33,7 +33,7 @@ Base : `https://<portail>/api/explore/v2.1/catalog/datasets`
 - Export complet : `/<dataset_id>/exports/csv` (séparateur `;`, BOM UTF-8) ou `/exports/json`
 - Échantillon : `/<dataset_id>/records?limit=20` (plafonné, ne pas paginer pour tout lire)
 
-**Attention : `robots.txt` de ces portails déclare `Disallow: /api/` pour les agents génériques** (la sonde le signale) ; préférer le même fichier sur data.gouv.fr ou l'hôte du producteur, et ne pas collecter un chemin interdit sans accord. BODACC : API Opendatasoft interdite, flux XML DILA hors liste d'hôtes.
+**`robots.txt` de ces portails déclare `Disallow: /api/` pour les agents génériques** (la sonde le signale). Décision du 14/12/2026 (`frstrat/docs/SOURCES.md`, « Décision robots.txt ») : `robots.txt` régit l'exploration ; un téléchargement ciblé d'une URL que le producteur publie comme accès officiel au jeu (ressource data.gouv, export, API explore documentée) est admis, à raison d'une exécution par semaine, 1 requête/s/hôte, sans énumération, avec le moins de requêtes possible (agrégation ou export unique plutôt que pagination). Aucun parcours de pages. Voir le skill `collecte-web-scraping` § 2.
 
 Portails : `data.economie.gouv.fr` (de minimis, PLF, France Relance), `data.enseignementsup-recherche.gouv.fr`
 (agréments CIR/CII, R&D des entreprises), `webstat.banque-france.fr` (43 602 jeux ; format des séries à explorer).
@@ -90,3 +90,5 @@ Portails : `data.economie.gouv.fr` (de minimis, PLF, France Relance), `data.ense
 | Sirene | Recherche d'entreprises | profil bénéficiaires, masquage |
 | Subventions des collectivités (SCDL) | data.gouv `?schema=scdl/subventions` (52 jeux ; ressources CSV `type=main`) | cible (aides avec SIRET, hétérogène) |
 | FTS (subventions directes UE) | `ec.europa.eu/budget/financial-transparency-system/download/<année>_FTS_dataset_en.xlsx` | cible (FR, hors Horizon) |
+| BODACC (procédures collectives) | ODS `bodacc-datadila.opendatasoft.com`, jeu `annonces-commerciales` ; requête d'agrégation : `select=count(*) as n, max(dateparution) as derniere`, `group_by=year(dateparution) as annee`, `where=familleavis="collective" and typeavis="annonce" and jugement like '%"famille": "Jugement d\'ouverture"%'` (sous-type seulement dans le texte JSON de `jugement`) | contexte (ouvertures par année de parution, une requête) |
+| Caisse des Dépôts, plan de relance | ODS `opendata.caissedesdepots.fr`, jeu `plan-de-relance-volets-geres-par-la-bdt` (export CSV) ; les jeux « lauréats » (`liste-des-laureats`, `v0_ami-france-2030-dtaa-copie`) n'ont pas de SIREN | contexte (réalisé cumulé 2020-2023, figé) |

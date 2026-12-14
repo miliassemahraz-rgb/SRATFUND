@@ -33,7 +33,9 @@ def robots_ok(url: str, ua: str) -> str:
     if f.status != 200:
         return "pas de robots.txt (aucune restriction déclarée)"
     rp.parse(f.content.decode("utf-8", "replace").splitlines())
-    return "autorisé" if rp.can_fetch(ua, url) else "INTERDIT par robots.txt : ne pas collecter ce chemin"
+    return "autorisé" if rp.can_fetch(ua, url) else (
+        "exploration interdite par robots.txt : téléchargement ciblé admis seulement pour une URL publiée "
+        "comme accès officiel au jeu (voir SKILL.md § 2)")
 
 
 def main() -> int:

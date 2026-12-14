@@ -31,8 +31,26 @@ deux buts, pas la seule prudence.
 - Lire les CGU / la licence du jeu. Licence Ouverte 2.0, ODbL ou réutilisation Commission : OK avec
   attribution. Licence absente (« notspecified ») : collecter, mais le noter dans `SOURCES.md` et dans le
   manifeste comme limite.
-- Lire `robots.txt` du site HTML ciblé (`scripts/sonde.py` le fait). Un `Disallow` sur le chemin = on
-  ne collecte pas ce chemin.
+- Lire `robots.txt` de l'hôte ciblé (`scripts/sonde.py` le fait). Deux cas, selon ce qu'on demande :
+  - **explorer** (parcourir des pages, suivre des liens, énumérer, indexer) : un `Disallow` sur le chemin =
+    on ne collecte pas ce chemin ;
+  - **téléchargement ciblé** d'une URL que le producteur publie lui-même comme accès officiel au jeu
+    (ressource listée sur data.gouv.fr, export ou API documentée d'un portail open data) : admis, même si
+    `robots.txt` déclare `Disallow: /api/`, aux conditions ci-dessous.
+
+  *Pourquoi.* `robots.txt` règle l'exploration par des robots qui découvrent des pages ; il ne dit pas
+  qu'un producteur interdit la réutilisation de ses propres données. Les portails Opendatasoft
+  (data.economie.gouv.fr, bodacc-datadila, opendata.caissedesdepots.fr) déclarent `Disallow: /api/` pour
+  tous les agents, alors que leurs ressources data.gouv, leurs exports et leur API explore documentée
+  passent précisément par ce chemin : sans cette lecture, aucun de ces jeux ne serait collectable, et la
+  réutilisation que la Licence Ouverte organise serait impossible. Décision du commanditaire du
+  14/12/2026, tracée dans `frstrat/docs/SOURCES.md` (« Décision robots.txt »).
+
+  Conditions cumulatives : une exécution par semaine ; 1 requête par seconde et par hôte ; User-Agent
+  honnête `fr-strat` ; aucune énumération ni parcours de pages ; le moins de requêtes possible (une requête
+  d'agrégation ou un export unique plutôt qu'une pagination) ; décision tracée dans `SOURCES.md`. Cela ne
+  lève rien d'autre : 401/403/429, captcha, défi JavaScript, API interne non documentée d'une application
+  restent des arrêts (§ 4).
 - Vérifier que l'hôte est dans la liste d'autorisation du proxy de l'environnement `sratfund-fr`. Une
   réponse « Host not in allowlist » / `[agent-proxy]` n'est pas un refus du site : demander l'ajout de
   l'hôte à l'utilisateur (outil `update_environment`), ne pas passer par un miroir non officiel.
@@ -94,7 +112,8 @@ de la sonde dans `phase0_fr/` si la source est retenue, puis documenter la ligne
 ## Liste de contrôle
 
 - [ ] canal le plus haut possible (fichier > API > HTML) ; rien de contourné
-- [ ] licence et robots.txt lus, notés dans `SOURCES.md`
+- [ ] licence et robots.txt lus, notés dans `SOURCES.md` ; si `Disallow` sur le chemin : accès officiel
+  du jeu seulement (§ 2), 1 exécution par semaine, 1 requête/s/hôte, aucune énumération, requêtes minimales
 - [ ] requêtes via `eustrat.http` (débit, UA, reprises), brut + sha256 conservés
 - [ ] erreurs d'accès remontées en `SourceError`, pas masquées
 - [ ] colonnes minimales, pas de données de personnes physiques
