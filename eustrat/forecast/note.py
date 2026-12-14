@@ -88,7 +88,9 @@ J7_USER = f"""
 Remarques de couverture : toutes les priorités financées sont classées. Une priorité dont la couverture de l'année
 suivante est faible garde sa position et porte la remarque « {REMARQUE_COUVERTURE_C} » (modèle C) ou
 « {MENTION_TENDANCE} » (modèle R) : sa position est moins fondée sur les appels publiés. Ne dis jamais qu'une
-priorité n'est pas classée ; ne donne que les nombres fournis par les faits."""
+priorité n'est pas classée ; ne donne que les nombres fournis par les faits. La note porte déjà une mention de la
+couverture de production, sous tous les cas testés : ne la contredis pas et ne présente jamais ces classements comme
+aussi fiables que la fiabilité mesurée."""
 
 _P = POSITION_LABELS
 POSITION_USER = f"""
@@ -411,6 +413,10 @@ def _coverage_facts(F: Facts, cm: dict | None, src: str) -> None:
           src)
     F.txt("cov_debut", "Début (exclu) de la fenêtre des appels connus", date_fr(prod["fenetre"]["apres"]), src)
     F.txt("cov_fin", "Fin de la fenêtre des appels connus", date_fr(prod["fenetre"]["jusqu_au"]), src)
+    parts = [r["part"] for r in cm["plis"] if r.get("part") is not None]
+    if parts:
+        F.pct("cov_min_plis", "Plus faible part de l'année suivante couverte à l'origine parmi les plis testés et la "
+              "mesure", min(parts), "results/forecast/backtest.json", 0)
     for r in cm["plis"]:
         c = r["cible"]
         F.pct(f"cov_pli_{c}_part", f"Part de l'année {c} couverte par des appels connus à l'origine (même calcul)",
@@ -439,6 +445,19 @@ def _coverage_facts(F: Facts, cm: dict | None, src: str) -> None:
                   "douze derniers mois, plafonnée à 100 %)", min(1.0, v.get("part") or 0.0), src, 0)
 
 
+def below_all_folds_sentence(F: Facts, cm: dict | None) -> str | None:
+    """Mention renforcée (décision du 14/12/2026) en faits tracés ; None si la couverture n'est pas sous tous les cas
+    testés ou si un fait manque."""
+    mesure = next((r for r in (cm or {}).get("plis") or [] if r.get("usage") == "mesure"), None)
+    if not cm or not cm.get("sous_tous_les_plis") or not mesure or "cov_min_plis" not in F.items \
+            or f"cov_pli_{mesure['cible']}_c" not in F.items:
+        return None
+    return ("Couverture de production : {F:cov_part} des appels de l'an prochain publiés, plus faible que dans tous les "
+            "cas du test sur le passé (minimum {F:cov_min_plis}). La fiabilité mesurée (corrélation de rang de C : "
+            f"{{F:cov_pli_{mesure['cible']}_c}} en {mesure['cible']}) ne s'applique donc pas directement à ces "
+            "classements : à lire comme fragiles.")
+
+
 def coverage_paragraph(F: Facts, cm: dict | None) -> str | None:
     """Avertissement de la section Fiabilité, entièrement en faits tracés."""
     if not cm or "cov_part" not in F.items:
@@ -453,8 +472,9 @@ def coverage_paragraph(F: Facts, cm: dict | None) -> str | None:
             f" (corrélation de rang de C : {{F:cov_pli_{r['cible']}_c}})" for r in rows)
             + ". La performance de C suit cette part.")
     if cm.get("sous_tous_les_plis"):
-        t += (" La couverture actuelle est plus faible que dans tous les plis testés : les tendances de cette note "
-              "reposent sur une information plus mince que celle du test et sont à lire comme fragiles.")
+        mention = below_all_folds_sentence(F, cm)
+        if mention:
+            t += " " + mention
     for r in rows:
         if r["cible"] in cm.get("plis_perdus_contre_retour_moyenne", []) and f"cov_pli_{r['cible']}_rm" in F.items:
             c = r["cible"]
@@ -602,6 +622,7 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
         mm = ctx["meta"]["mention_moyen_terme"]
         tables.append({"type": "p", "texte": "Moyen terme : " + mm + "."})
     cov_p = coverage_paragraph(F, ctx["meta"].get("couverture_annee_suivante"))
+    mention_cov = below_all_folds_sentence(F, ctx["meta"].get("couverture_annee_suivante"))
 
     recs = text["recommandations"]
     spec = {
@@ -626,6 +647,7 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
               if "mention_j7" in F.items else []),
             *horizons,
             {"type": "h1", "texte": "Où vont les priorités de l'UE"},
+            *([{"type": "p", "texte": _traced(mention_cov, F)}] if mention_cov else []),
             *[{"type": "p", "texte": p} for p in text["priorites"]],
             *tables,
             {"type": "h1", "texte": "Les aides à venir" if shown else "Les aides actuelles"},

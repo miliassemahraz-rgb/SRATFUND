@@ -27,8 +27,6 @@ POSITION_NOTE = ("Position : place relative de la priorité parmi les priorités
                  f"prévue), pas le sens du montant prévu ; une priorité « {POSITION_LABELS['hausse']} » peut avoir des "
                  "aides prévues inférieures à ses aides actuelles.")
 NOT_PUBLISHED = POSITION_LABELS["baisse"] + " (appels de l'an prochain non publiés)"
-BELOW_ALL_FOLDS = ("La couverture actuelle est plus faible que dans tous les plis testés : les tendances ci-dessous "
-                   "reposent sur une information plus mince que celle du test et sont à lire comme fragiles.")
 
 
 def _num(x: float, dec: int) -> str:
@@ -134,6 +132,25 @@ def missing_programmes_line(cm: dict) -> list[str]:
             + " » faute d'appels connus, sans qu'aucune réduction ne soit annoncée."]
 
 
+def fold_stats(cm: dict) -> tuple[float | None, float | None, float | None]:
+    """(part de production, plus faible part des plis y compris la mesure, corrélation de rang de C à la mesure),
+    lues dans cm."""
+    parts = [r["part"] for r in cm.get("plis") or [] if r.get("part") is not None]
+    mesure = next((r for r in cm.get("plis") or [] if r.get("usage") == "mesure"), None) or {}
+    return (cm["production"].get("part"), min(parts) if parts else None, mesure.get("spearman_C"))
+
+
+def below_all_folds_line(cm: dict) -> str:
+    """Mention renforcée (décision du 14/12/2026) : la couverture de production est sous tous les cas testés, donc la
+    fiabilité mesurée ne s'applique pas directement aux classements. Vide si ce n'est pas le cas. Chiffres lus de cm."""
+    if not cm.get("sous_tous_les_plis"):
+        return ""
+    prod, mini, c26 = fold_stats(cm)
+    return (f"Couverture de production : {pct(prod)} des appels de l'an prochain publiés, plus faible que dans tous "
+            f"les cas du test sur le passé (minimum {pct(mini)}). La fiabilité mesurée (corrélation de rang de C : "
+            f"{corr(c26)} en 2026) ne s'applique donc pas directement à ces classements : à lire comme fragiles.")
+
+
 def coverage_lines(cm: dict) -> list[str]:
     """Avertissement en texte simple (page, export) : couverture par programme, puis totale, face aux plis testés."""
     prod = cm["production"]
@@ -154,6 +171,6 @@ def coverage_lines(cm: dict) -> list[str]:
         lines.append("Dans le test sur le passé, la même part valait : " + " ; ".join(fold(r) for r in cm["plis"])
                      + ". La performance de C suit cette part.")
     if cm["sous_tous_les_plis"]:
-        lines.append(BELOW_ALL_FOLDS)
+        lines.append(below_all_folds_line(cm))
     lines += lost_fold_lines(cm) + missing_programmes_line(cm)
     return lines

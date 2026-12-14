@@ -1504,11 +1504,53 @@ def test_coverage_meta_and_warning_lines():
     assert cm["sous_tous_les_plis"] is True and cm["plis_perdus_contre_retour_moyenne"] == [2025]
     text = " ".join(coverage_lines(cm))
     assert "24 %" in text and "38 %" in text and "0,43" in text and "0,57" in text
-    assert "retour vers la moyenne" in text and "plus faible que dans tous les plis testés" in text
+    assert "retour vers la moyenne" in text and "plus faible que dans tous les cas du test sur le passé" in text
     assert "LIFE (programme de travail 2027 adopté, appels non publiés)" in text
     assert "FED (aucun programme de travail 2027 connu)" in text
     assert "Horizon Europe : 30 %" in text
     assert cm["mention_J7"] == "test exploratoire : le pli 2025 était connu quand R a été conçu"
+
+
+def test_below_all_folds_line_chiffres():
+    """Ajustement 2 : la ligne de mention renforcée lit tous ses chiffres de cm (part de production, minimum des plis
+    mesure comprise, corrélation de rang de C à la mesure) ; vide si la couverture n'est pas sous tous les plis."""
+    from eustrat.forecast.coverage import below_all_folds_line, coverage_lines, coverage_meta
+    cm = coverage_meta(_prod_coverage(), _bt_with_coverage())
+    line = below_all_folds_line(cm).replace("\xa0", " ").replace("\u202f", " ")
+    assert line == ("Couverture de production : 24 % des appels de l'an prochain publiés, plus faible que dans tous "
+                    "les cas du test sur le passé (minimum 38 %). La fiabilité mesurée (corrélation de rang de C : "
+                    "0,93 en 2026) ne s'applique donc pas directement à ces classements : à lire comme fragiles.")
+    assert below_all_folds_line(cm) in coverage_lines(cm)
+    cm2 = {**cm, "production": {**cm["production"], "part": .42},
+           "plis": [{**r, "part": .30} if r["usage"] == "mesure" else r for r in cm["plis"]]}
+    other = below_all_folds_line(cm2).replace("\xa0", " ")
+    assert "42 %" in other and "minimum 30 %" in other and "24 %" not in other
+    assert below_all_folds_line({**cm, "sous_tous_les_plis": False}) == ""
+    assert below_all_folds_line({**cm, "sous_tous_les_plis": False}) not in coverage_lines(
+        {**cm, "sous_tous_les_plis": False})
+
+
+def test_note_mention_couverture_faits(monkeypatch, tmp_path):
+    """Ajustement 2 : la note porte la mention renforcée en faits tracés (part de production, minimum des plis,
+    corrélation 2026 de C), au début de la section des classements et dans la section de fiabilité ; la consigne
+    au modèle de langue change donc de version."""
+    from eustrat.forecast import note as N
+    spec, faits, seen = _build_note_c(monkeypatch, tmp_path)
+    assert faits["cov_min_plis"]["valeur"] == pytest.approx(.38) and "backtest.json" in faits["cov_min_plis"]["source"]
+    assert faits["cov_part"]["valeur"] == pytest.approx(1.7 / 7.1)
+    c26 = faits["cov_pli_2026_c"]          # corrélation de C à la mesure 2026, telle que lue dans backtest.json
+    assert "backtest.json" in c26["source"]
+    norm = lambda t: t.replace("\xa0", " ").replace("\u202f", " ")
+    cle = "ne s'applique donc pas directement à ces classements"
+    fiab = norm(" ".join(b.get("texte", "") for b in _section(spec, "Fiabilité")))
+    assert "plus faible que dans tous les cas du test sur le passé (minimum 38 %)" in fiab and cle in fiab
+    assert f"{c26['texte']} en 2026" in fiab and "{F:" not in fiab
+    classements = _section(spec, "Où vont les priorités de l'UE")
+    assert classements[0]["type"] == "p" and cle in norm(classements[0]["texte"])
+    assert "Couverture de production : 24 %" in norm(classements[0]["texte"])
+    assert "couverture de production" in N.J7_USER.lower() and "sous tous les cas" in N.J7_USER
+    assert len(N.PROMPT_VERSION) > 0
+    assert N.PROMPT_VERSION != "9e1a9d5d6d8e"       # valeur avant l'ajustement 2
 
 
 def test_forecast_meta_coverage_published_calls_and_medium_term(monkeypatch, tmp_path):
@@ -1717,7 +1759,7 @@ def test_note_fiabilite_warns_on_production_coverage(monkeypatch, tmp_path):
     retour vers la moyenne, programmes sans appel publié ; faits tracés {F:id} (fiche en annexe)."""
     spec, faits, _ = _build_note_c(monkeypatch, tmp_path)
     fiab = " ".join(b.get("texte", "") for b in _section(spec, "Fiabilité")).replace("\xa0", " ").replace("\u202f", " ")
-    assert "24 %" in fiab and "38 %" in fiab and "plus faible que dans tous les plis testés" in fiab
+    assert "24 %" in fiab and "38 %" in fiab and "plus faible que dans tous les cas du test sur le passé" in fiab
     assert "retour vers la moyenne" in fiab and "0,43" in fiab and "LIFE" in fiab
     assert {"cov_part", "cov_appels", "cov_aides", "cov_non_publies", "cov_pli_2025_part", "cov_pli_2025_c"} <= set(faits)
     annex = [r[0] for b in spec["blocs"] if b.get("titre") == "Faits cités" for r in b["lignes"]]
@@ -1792,9 +1834,36 @@ def test_export_coverage_warning_unpublished_baisse_and_medium_term(tmp_path, mo
     cols = dict(next(c for n, src, c in export.SHEETS if src == "prev:priorites"))
     assert cols["appels_annee_suivante_publies"] and cols["groupe"]
     w = " ".join(export._forecast("avertissements")["Avertissement"]).replace("\xa0", " ")
-    assert "24 %" in w and "plus faible que dans tous les plis testés" in w and "LIFE" in w
+    assert "24 %" in w and "plus faible que dans tous les cas du test sur le passé" in w and "LIFE" in w
     assert MEDIUM_COPY in w and "n'établit pas de lien de cause à effet" in w
     assert ("Prévisions avertissements", "prev:avertissements") in [(n, s) for n, s, c in export.SHEETS]
+
+
+def test_export_mention_feuille_previsions(tmp_path, monkeypatch):
+    """Ajustement 2 : la ligne de mention renforcée figure en tête (cellule A1) de la feuille des prévisions, l'en-tête
+    des colonnes passe en ligne 2 ; absente quand la couverture n'est pas sous tous les plis."""
+    import json
+    from openpyxl import load_workbook
+    from eustrat import export
+    from eustrat.forecast.coverage import below_all_folds_line
+    res = _c_results(tmp_path)
+    monkeypatch.setattr(export, "RESULTS", res)
+    monkeypatch.setattr(export, "_version", lambda: "vX")
+    import eustrat.app.data as D
+    monkeypatch.setattr(D, "RESULTS", res)
+    real = export._load
+    monkeypatch.setattr(export, "_load", lambda n: real(n) if n.startswith("prev:") else pd.DataFrame())
+    meta = json.loads((res / "forecast" / "vX" / "meta.json").read_text())
+    line = below_all_folds_line(meta["couverture_annee_suivante"])
+    assert line.startswith("Couverture de production : 24 %") or "24" in line
+    out = export.build(tmp_path / "out")
+    ws = load_workbook(out["xlsx"])["Prévisions priorités"]
+    assert ws["A1"].value == line and ws["A2"].value == "Priorité" and ws["A3"].value
+    assert load_workbook(out["xlsx"])["Prévisions segments"]["A1"].value != line
+    meta["couverture_annee_suivante"]["sous_tous_les_plis"] = False
+    (res / "forecast" / "vX" / "meta.json").write_text(json.dumps(meta))
+    out = export.build(tmp_path / "out2")
+    assert load_workbook(out["xlsx"])["Prévisions priorités"]["A1"].value == "Priorité"
 
 
 # --- Libellés de position (spec 2026-12-06-j6-libelles-position) ------------------------------------------------

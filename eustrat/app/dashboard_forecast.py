@@ -13,8 +13,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from ..forecast.coverage import (BELOW_ALL_FOLDS, GROUP_NEW, NON_CLASSEE, NOT_PUBLISHED, POSITION_LABELS, POSITION_NOTE,
-                                 PROG_NAMES, lost_fold_lines, missing_programmes_line, position_remark, trend_label)
+from ..forecast.coverage import (GROUP_NEW, NON_CLASSEE, NOT_PUBLISHED, POSITION_LABELS, POSITION_NOTE,
+                                 PROG_NAMES, below_all_folds_line, lost_fold_lines, missing_programmes_line, position_remark, trend_label)
 from ..forecast.coverage import corr as fmt_corr
 from . import ui
 
@@ -475,7 +475,7 @@ def render(fc: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None):
         cov = meta["couverture_annee_suivante"]
         st.markdown(production_text(cov.get("production") or {}))
         if cov.get("sous_tous_les_plis"):
-            st.markdown(f"**{BELOW_ALL_FOLDS}**")
+            st.markdown(f"**{below_all_folds_line(cov)}**")
         for line in lost_fold_lines(cov) + missing_programmes_line(cov):
             st.markdown(line)
         st.caption("Chaque barre grise est un pli du test sur le passé : la part de l'année cible déjà couverte par "
@@ -533,6 +533,9 @@ def render(fc: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None):
                     "Classement par aides des douze derniers mois, sans montant prévu.")
                    + " Montants : aides par an des appels qui déclinent la priorité."
                    + (f" {pf.RANGE_NOTE} Le haut de fourchette figure dans l'info-bulle et le tableau." if shown else ""))
+        mention = below_all_folds_line(meta.get("couverture_annee_suivante") or {}) if shown else ""
+        if mention:
+            st.markdown(f"**{mention}**")
         _table(top_table(top, shown))
 
     nc = non_classees(fc)

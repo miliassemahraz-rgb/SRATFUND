@@ -341,7 +341,7 @@ def test_page_coverage_warning_unpublished_baisse_and_new_priorities():
     html = " ".join(m.value for m in at.markdown)
     box = html[html.index("Lire avant d"):]
     assert "24 %" in box or "24 %" in box
-    assert "plus faible que dans tous les plis testés" in box and "retour vers la moyenne" in box and "LIFE" in box
+    assert "plus faible que dans tous les cas du test sur le passé" in box and "retour vers la moyenne" in box and "LIFE" in box
     text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
     assert "sous le haut de fourchette" not in text + html
     main = [d.value for d in at.dataframe if "Position" in d.value.columns][0]
@@ -417,7 +417,6 @@ def _dash_text(at) -> str:
 def test_forecast_tabs_dashboard_first_with_seven_titles_and_warnings():
     from eustrat.app import dashboard_forecast as db
     from eustrat.forecast.backtest import MENTION
-    from eustrat.forecast.coverage import BELOW_ALL_FOLDS
     at = AppTest.from_function(_forecast_tabs).run(timeout=30)
     assert not at.exception
     assert [t.label for t in at.tabs] == ["Tableau de bord", "Détail"]
@@ -425,10 +424,43 @@ def test_forecast_tabs_dashboard_first_with_seven_titles_and_warnings():
     heads = [h.value for h in at.tabs[0].subheader]
     assert len(heads) == 7 and heads[0] == db.TITLES[1] and heads[-1] == db.TITLES[7]
     assert "n'établit pas de lien de cause à effet" in text
-    assert BELOW_ALL_FOLDS in text and "24 %" in text
+    assert _mention_line() in text and "24 %" in text
     assert MENTION in text
     assert len(at.tabs[0].get("vega_lite_chart")) == 6
     assert "Fiabilité mesurée sur 2026" in " ".join(m.value for m in at.tabs[1].markdown)   # Détail = view()
+
+
+def _ordered(tab):
+    """(type, texte) des éléments d'un onglet, dans l'ordre d'affichage."""
+    return [(e.type, e.value if e.type in ("markdown", "subheader", "caption") else "") for e in tab.children.values()]
+
+
+def _mention_line():
+    from eustrat.forecast.backtest import MENTION  # noqa: F401
+    return "plus faible que dans tous les cas du test sur le passé"
+
+
+def test_page_mention_au_dessus_classements():
+    """Ajustement 2 : la page répète la ligne de couverture juste au-dessus du tableau classé des priorités."""
+    at = AppTest.from_function(_forecast_tabs).run(timeout=30)
+    assert not at.exception
+    els = _ordered(at.tabs[1])
+    i = next(k for k, (t, v) in enumerate(els) if t == "subheader" and v == "Priorités les plus porteuses")
+    j = next(k for k in range(i, len(els)) if els[k][0] == "dataframe")
+    assert any(_mention_line() in v and "ne s'applique donc pas directement" in v for t, v in els[i + 1:j])
+
+
+def test_dashboard_mention_au_dessus_classements():
+    """Ajustement 2 : le tableau de bord met la ligne en gras juste au-dessus du tableau des premières priorités."""
+    at = AppTest.from_function(_forecast_tabs).run(timeout=30)
+    assert not at.exception
+    els = _ordered(at.tabs[0])
+    i = next(k for k, (t, v) in enumerate(els) if t == "subheader" and v.startswith("Les 2 "))
+    j = next(k for k in range(i, len(els)) if els[k][0] == "expander")      # le tableau est dans un dépliant
+    bold = [v for t, v in els[i + 1:j] if _mention_line() in v]
+    assert els[j - 1][0] == "markdown" and _mention_line() in els[j - 1][1]       # juste au-dessus du tableau
+    assert bold and bold[0].startswith("**") and bold[0].endswith("**")
+    assert "0,93 en 2026" in bold[0].replace("\xa0", " ") and "minimum 38 %" in bold[0].replace("\xa0", " ")
 
 
 def test_forecast_tabs_dashboard_hidden_mode_has_no_trend():

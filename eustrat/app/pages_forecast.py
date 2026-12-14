@@ -13,8 +13,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from ..forecast.coverage import (GROUP_NEW, HORS_PREVISION, MENTION_J7, NON_CLASSEE, NOT_PUBLISHED, coverage_lines,
-                                 position_remark, trend_label)
+from ..forecast.coverage import (GROUP_NEW, HORS_PREVISION, MENTION_J7, NON_CLASSEE, NOT_PUBLISHED,
+                                 below_all_folds_line, coverage_lines, position_remark, trend_label)
 
 RANGE_NOTE = ("Le bas de fourchette est nul : une priorité sur dix a perdu tout financement d'une année à l'autre dans "
               "le passé.")
@@ -263,6 +263,9 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
         new = f[grp == GROUP_NEW]
         f = f[grp == "financée"]
         st.subheader("Priorités les plus porteuses", anchor=False)
+        mention = below_all_folds_line(meta.get("couverture_annee_suivante") or {})
+        if mention:
+            st.markdown(mention)
         pub = f.appels_annee_suivante_publies if "appels_annee_suivante_publies" in f else pd.Series(None, index=f.index)
         cov = _cov(f)
         mod = _mod(f, meta)

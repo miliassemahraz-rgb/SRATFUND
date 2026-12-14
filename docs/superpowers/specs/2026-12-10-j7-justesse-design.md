@@ -349,3 +349,21 @@ Nouvelle règle (modèle C ; le chemin R est inchangé) :
    lexical est inchangé.
 5. Matrice (D4) : une priorité n'est plus « hors prévision » du seul fait de `non_classee` ; ne le sont que celles du
    groupe « sans aide ni appel programmé ».
+
+### Décision du 14/12/2026 : « garder, mention renforcée »
+
+La justification initiale de l'amendement, selon laquelle la couverture de production serait « équivalente » à celle de
+la mesure 2026, était inexacte : production 0,237 contre 0,606 pour la mesure 2026 et 0,759 / 0,549 / 0,915 / 0,384
+pour les plis (`meta.json`, `couverture_annee_suivante`, `sous_tous_les_plis` vrai). La couverture de production est
+sous tous les cas testés, donc la fiabilité mesurée (corrélation de rang de C : 0,932 en 2026) ne s'applique pas
+directement aux classements publiés.
+
+Décision de l'utilisateur : garder le classement (toutes les priorités restent classées, avec la remarque de couverture
+par priorité), avec une mention renforcée. La ligne, construite par `coverage.below_all_folds_line(cm)` (chiffres lus
+de `meta.json`, aucun en dur, vide si `sous_tous_les_plis` est faux), dit : couverture de production, minimum des plis,
+corrélation de rang de C à la mesure, et que les classements sont à lire comme fragiles. Elle figure : dans la section
+de couverture (page, tableau de bord, export), juste au-dessus des tableaux classés de priorités (page ; tableau de bord,
+en gras), en tête de la feuille « Prévisions priorités » de l'export (cellule A1, en-tête des colonnes en ligne 2 ; les
+CSV restent sans cette ligne), et dans la note, en faits tracés (`cov_part`, `cov_min_plis`, `cov_pli_2026_c`), en
+section de fiabilité et au début de la section des classements. La consigne au modèle de langue change (version de
+prompt).

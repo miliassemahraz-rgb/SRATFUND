@@ -159,6 +159,17 @@ def _warnings(d) -> pd.DataFrame:
     return pd.DataFrame({"Avertissement": lines})
 
 
+def _forecast_mention() -> str:
+    """Ligne de mention renforcée (couverture de production sous tous les cas testés), vide sinon ; elle figure en tête
+    de la feuille des prévisions de priorités."""
+    p = RESULTS / "forecast" / str(_version()) / "meta.json"
+    if not p.exists():
+        return ""
+    from .forecast.coverage import below_all_folds_line
+    cm = json.loads(p.read_text(encoding="utf-8")).get("couverture_annee_suivante")
+    return below_all_folds_line(cm) if cm else ""
+
+
 def _forecast(name: str) -> pd.DataFrame:
     d = RESULTS / "forecast" / str(_version())
     if name == "avertissements":
@@ -222,21 +233,25 @@ def _frame(src: pd.DataFrame, cols: dict | None) -> pd.DataFrame:
 def build(out_dir=None) -> dict:
     out_dir = out_dir or RESULTS / "exports" / date.today().isoformat()
     out_dir.mkdir(parents=True, exist_ok=True)
-    frames, missing = {}, []
+    frames, missing, notes = {}, [], {}
     for sheet, src, cols in SHEETS:
         df = _frame(_load(src), cols)
         if df.empty:
             missing.append(sheet)
             continue
         frames[sheet] = df
+        if src == "prev:priorites" and _forecast_mention():
+            notes[sheet] = _forecast_mention()
         df.to_csv(out_dir / f"{src.replace(':', '_')}.csv", index=False, encoding="utf-8-sig")
     readme = _readme(frames, missing)
     xlsx = out_dir / f"eu-strat_{date.today().isoformat()}.xlsx"
     with pd.ExcelWriter(xlsx, engine="openpyxl") as w:
         readme.to_excel(w, sheet_name="Lisez-moi", index=False, header=False)
         for sheet, df in frames.items():
-            df.to_excel(w, sheet_name=sheet, index=False)
-        _format(w.book)
+            df.to_excel(w, sheet_name=sheet, index=False, startrow=1 if sheet in notes else 0)
+            if sheet in notes:
+                w.sheets[sheet].cell(row=1, column=1, value=notes[sheet])
+        _format(w.book, notes)
     return {"xlsx": xlsx, "sheets": list(frames), "missing": missing}
 
 
@@ -265,7 +280,7 @@ def _readme(frames: dict, missing: list) -> pd.DataFrame:
     return pd.DataFrame(lines)
 
 
-def _format(book):
+def _format(book, notes: dict | None = None):
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
     head = PatternFill("solid", fgColor="E3E8F6")
@@ -280,9 +295,12 @@ def _format(book):
                 if ws.cell(row=row, column=1).value == "À lire avant d'utiliser les chiffres":
                     ws.cell(row=row, column=1).font = Font(bold=True)
             continue
-        ws.freeze_panes = "A2"
-        ws.auto_filter.ref = ws.dimensions
-        for i, c in enumerate(ws[1], start=1):
+        h = 2 if ws.title in (notes or {}) else 1       # ligne d'en-tête (la ligne 1 porte la mention)
+        if h == 2:
+            ws.cell(row=1, column=1).font = Font(bold=True)
+        ws.freeze_panes = f"A{h + 1}"
+        ws.auto_filter.ref = f"A{h}:{get_column_letter(ws.max_column)}{ws.max_row}"
+        for i, c in enumerate(ws[h], start=1):
             c.font = Font(bold=True)
             c.fill = head
             c.alignment = Alignment(wrap_text=True, vertical="top")
@@ -290,7 +308,7 @@ def _format(book):
             ws.column_dimensions[get_column_letter(i)].width = WIDTHS.get(name, max(12, min(28, len(name) + 4)))
             wrap = name in WIDTHS
             fmt = "#,##0" if "(€)" in name else ("0.00" if name in ("Score", "Confiance") else None)
-            for cell in ws.iter_cols(min_col=i, max_col=i, min_row=2):
+            for cell in ws.iter_cols(min_col=i, max_col=i, min_row=h + 1):
                 for x in cell:
                     if fmt:
                         x.number_format = fmt
