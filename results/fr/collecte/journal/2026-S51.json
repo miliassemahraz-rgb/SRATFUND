@@ -3041,6 +3041,85 @@
    "chiffres": [
     {
      "libelle": "Valeur 2025",
+     "valeur": "0,209 €/kWh"
+    },
+    {
+     "libelle": "Valeur 2024",
+     "valeur": "0,226 €/kWh"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "−7,6 %"
+    }
+   ],
+   "date": "2026-12-14",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2018,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.1234
+     },
+     {
+      "annee": 2019,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.1291
+     },
+     {
+      "annee": 2020,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.13455
+     },
+     {
+      "annee": 2021,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.13755
+     },
+     {
+      "annee": 2022,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.15175
+     },
+     {
+      "annee": 2023,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.2597
+     },
+     {
+      "annee": 2024,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.2261
+     },
+     {
+      "annee": 2025,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.209
+     }
+    ],
+    "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_205?geo=FR&sinceTimePeriod=2018&format=JSON&lang=EN&nrg_cons=MWH20-499&tax=X_VAT&currency=EUR",
+    "unite": "EUR par kWh (moyenne des deux semestres, hors TVA)"
+   },
+   "id": "contexte:eurostat.nrg_pc_205:2025",
+   "importance": 4.8,
+   "resume": "Dernière valeur disponible : 0,209 €/kWh en 2025. Variation de −7,6 % par rapport à 2024 (0,226 €/kWh).",
+   "rubrique": "Contexte",
+   "titre": "Prix de l'électricité pour les entreprises (20 à 499 MWh par an, hors TVA) : 0,209 €/kWh en 2025",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Valeur 2025",
      "valeur": "65,5 Md€"
     },
     {
@@ -3278,6 +3357,243 @@
    "resume": "Dernière valeur disponible : 96,5 en 2026. Variation de 0,0 % par rapport à 2025 (96,5).",
    "rubrique": "Contexte",
    "titre": "Climat des affaires (INSEE, 100 = moyenne longue) : 96,5 en 2026",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Valeur 2025",
+     "valeur": "1 165 795"
+    },
+    {
+     "libelle": "Valeur 2024",
+     "valeur": "1 111 238"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "+4,9 %"
+    }
+   ],
+   "date": "2026-12-14",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2018,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 749330.0
+     },
+     {
+      "annee": 2019,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 864557.0
+     },
+     {
+      "annee": 2020,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 900169.0
+     },
+     {
+      "annee": 2021,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 1050520.0
+     },
+     {
+      "annee": 2022,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 1061969.0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 1051476.0
+     },
+     {
+      "annee": 2024,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 1111238.0
+     },
+     {
+      "annee": 2025,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 1165795.0
+     }
+    ],
+    "source_url": "https://api.insee.fr/melodi/file/DS_SIDE_CREA_ENT_SERIES/DS_SIDE_CREA_ENT_SERIES_CSV_FR",
+    "unite": "créations d'entreprises (unités légales)"
+   },
+   "id": "contexte:insee.creations_entreprises:2025",
+   "importance": 4.8,
+   "resume": "Dernière valeur disponible : 1 165 795 en 2025. Variation de +4,9 % par rapport à 2024 (1 111 238).",
+   "rubrique": "Contexte",
+   "titre": "Créations d'entreprises (unités légales) : 1 165 795 en 2025",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Valeur 2025",
+     "valeur": "758 542"
+    },
+    {
+     "libelle": "Valeur 2024",
+     "valeur": "716 194"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "+5,9 %"
+    }
+   ],
+   "date": "2026-12-14",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2018,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 399261.0
+     },
+     {
+      "annee": 2019,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 498730.0
+     },
+     {
+      "annee": 2020,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 548315.0
+     },
+     {
+      "annee": 2021,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 638797.0
+     },
+     {
+      "annee": 2022,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 647106.0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 667446.0
+     },
+     {
+      "annee": 2024,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 716194.0
+     },
+     {
+      "annee": 2025,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 758542.0
+     }
+    ],
+    "source_url": "https://api.insee.fr/melodi/file/DS_SIDE_CREA_ENT_SERIES/DS_SIDE_CREA_ENT_SERIES_CSV_FR",
+    "unite": "créations d'entreprises (unités légales)"
+   },
+   "id": "contexte:insee.creations_micro:2025",
+   "importance": 4.8,
+   "resume": "Dernière valeur disponible : 758 542 en 2025. Variation de +5,9 % par rapport à 2024 (716 194).",
+   "rubrique": "Contexte",
+   "titre": "Créations de micro-entreprises : 758 542 en 2025",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Valeur 2025",
+     "valeur": "68 540"
+    },
+    {
+     "libelle": "Valeur 2024",
+     "valeur": "66 123"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "+3,7 %"
+    }
+   ],
+   "date": "2026-12-14",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2018,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 54041.0
+     },
+     {
+      "annee": 2019,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 51145.0
+     },
+     {
+      "annee": 2020,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 31217.0
+     },
+     {
+      "annee": 2021,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 27582.0
+     },
+     {
+      "annee": 2022,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 41241.0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 56274.0
+     },
+     {
+      "annee": 2024,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 66123.0
+     },
+     {
+      "annee": 2025,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 68540.0
+     }
+    ],
+    "source_url": "https://api.insee.fr/series/BDM/V1/data/SERIES_BDM/001656164",
+    "unite": "défaillances d'entreprises (jugements)"
+   },
+   "id": "contexte:insee.defaillances_entreprises:2025",
+   "importance": 4.8,
+   "resume": "Dernière valeur disponible : 68 540 en 2025. Variation de +3,7 % par rapport à 2024 (66 123).",
+   "rubrique": "Contexte",
+   "titre": "Défaillances d'entreprises (jugements) : 68 540 en 2025",
    "version": "2026-S51"
   },
   {
@@ -3790,17 +4106,27 @@
    "statut": "non_demandee"
   },
   "eurostat": {
-   "lignes": 32,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
-  },
-  "fonds_vert": {
-   "lignes": 25240,
+   "lignes": 40,
    "reprise_de": null,
    "statut": "ok"
   },
+  "fonds_vert": {
+   "lignes": 25240,
+   "reprise_de": "2026-S51",
+   "statut": "non_demandee"
+  },
   "insee_climat": {
    "lignes": 9,
+   "reprise_de": "2026-S51",
+   "statut": "non_demandee"
+  },
+  "insee_creations": {
+   "lignes": 88,
+   "reprise_de": "2026-S51",
+   "statut": "non_demandee"
+  },
+  "insee_defaillances": {
+   "lignes": 8,
    "reprise_de": "2026-S51",
    "statut": "non_demandee"
   },

@@ -33,6 +33,8 @@ Base : `https://<portail>/api/explore/v2.1/catalog/datasets`
 - Export complet : `/<dataset_id>/exports/csv` (séparateur `;`, BOM UTF-8) ou `/exports/json`
 - Échantillon : `/<dataset_id>/records?limit=20` (plafonné, ne pas paginer pour tout lire)
 
+**Attention : `robots.txt` de ces portails déclare `Disallow: /api/` pour les agents génériques** (la sonde le signale) ; préférer le même fichier sur data.gouv.fr ou l'hôte du producteur, et ne pas collecter un chemin interdit sans accord. BODACC : API Opendatasoft interdite, flux XML DILA hors liste d'hôtes.
+
 Portails : `data.economie.gouv.fr` (de minimis, PLF, France Relance), `data.enseignementsup-recherche.gouv.fr`
 (agréments CIR/CII, R&D des entreprises), `webstat.banque-france.fr` (43 602 jeux ; format des séries à explorer).
 
@@ -47,14 +49,16 @@ Portails : `data.economie.gouv.fr` (de minimis, PLF, France Relance), `data.ense
 - Série : `https://api.insee.fr/series/BDM/V1/data/SERIES_BDM/<idbank>` → XML SDMX ; observations dans
   les éléments `Obs` (`TIME_PERIOD`, `OBS_VALUE`), date de mise à jour dans l'attribut `LAST_UPDATE`.
 - Filtre de période : `?startPeriod=2018-01` (vérifié). Plusieurs séries : `<idbank1>+<idbank2>` (syntaxe SDMX, non sondée).
-- Climat des affaires tous secteurs : `001565530`. Défaillances d'entreprises : idbank non trouvé (à
-  chercher dans les flux `https://api.insee.fr/series/BDM/V1/dataflow`).
+- Climat des affaires tous secteurs : `001565530`. Défaillances d'entreprises : série `001656164` (trimestriel,
+  France, brut ; flux `DEFAILLANCES-ENTREPRISES`, liste des flux : `https://api.insee.fr/series/BDM/V1/dataflow/FR1/all`).
+- Créations d'entreprises (Melodi, zip CSV) : `https://api.insee.fr/melodi/file/DS_SIDE_CREA_ENT_SERIES/DS_SIDE_CREA_ENT_SERIES_CSV_FR`
+  (colonnes `ACTIVITY`, `FREQ`, `GEO_OBJECT`, `LEGAL_FORM`, `SEASONAL_ADJUST`, `TIME_PERIOD`, `OBS_VALUE`).
 
 ## 5. Eurostat (JSON-stat 2.0)
 
 - `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/<code>?geo=FR&format=JSON&lang=fr`
 - Jeux suivis : `nama_10_gdp` (PIB), `sts_inpr_a` (production industrielle), `irt_lt_mcby_a` (taux
-  longs), `rd_e_gerdtot` (R&D). Filtrer chaque dimension (`unit=`, `na_item=`…) sinon la réponse est grosse.
+  longs), `rd_e_gerdtot` (R&D), `nrg_pc_205` (prix de l'électricité pour les entreprises, semestriel : `nrg_cons=MWH20-499&tax=X_VAT&currency=EUR`). Filtrer chaque dimension (`unit=`, `na_item=`…) sinon la réponse est grosse.
 - Métadonnées / dimensions : `.../dissemination/statistics/1.0/data/<code>?geo=FR&lastTimePeriod=1`.
 
 ## 6. Recherche d'entreprises (Sirene)
@@ -81,6 +85,6 @@ Portails : `data.economie.gouv.fr` (de minimis, PLF, France Relance), `data.ense
 | Registre de minimis | data.gouv `6970b7d98239ebec02a4c6df` / ODS `aides_minimis` | contexte et ciblage (2026 seulement) |
 | CORDIS Horizon Europe | zip ci-dessus | cible (PRC français) |
 | PLF par destination | ODS `plf25-depenses-2025-selon-destination`, `plf-2024-…`, `plf-2023-credits_destination_nature` | contexte budget (programmes 134, 172, 174, 181, 192, 345, 424/425…) |
-| Eurostat | 4 jeux ci-dessus | contexte macro |
-| INSEE | `001565530` | contexte conjoncture |
+| Eurostat | 5 jeux ci-dessus | contexte macro |
+| INSEE | `001565530` (climat), `001656164` (défaillances), Melodi `DS_SIDE_CREA_ENT_SERIES` (créations) | contexte conjoncture |
 | Sirene | Recherche d'entreprises | profil bénéficiaires, masquage |

@@ -63,6 +63,5 @@ son ajout à l'environnement `sratfund-fr`.
 ## Idées de sources à explorer (non sondées)
 
 Listes FEDER/FSE régionales (data.gouv, couverture partielle), France 2030 (Caisse des Dépôts, SGPI),
-Banque de France Webstat (défaillances, crédit aux entreprises), INSEE défaillances d'entreprises (série
-BDM à identifier), Eurostat `nrg_pc_205` (prix de l'énergie pour les entreprises), base Sirene en
+Banque de France Webstat (crédit aux entreprises), BODACC (flux XML DILA, hôte à autoriser), base Sirene en
 fichier (data.gouv) si le volume de SIREN dépasse ce que l'API à 1 requête/s permet.

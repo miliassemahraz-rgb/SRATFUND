@@ -283,7 +283,7 @@ def test_budget_parse_aggregates_per_programme():
 def test_sources_flag_reuses_other_enabled_sources(tmp_path, monkeypatch):
     monkeypatch.setitem(settings()["collecte"]["sources"]["minimis"], "enabled", True)   # restauré par monkeypatch
     monkeypatch.setitem(settings()["collecte"]["sources"]["ademe"], "enabled", True)
-    for n in ("fonds_vert", "cordis_fr", "tam", "insee_climat"):
+    for n in set(settings()["collecte"]["sources"]) - {"ademe", "minimis", "eurostat", "budget_plf", "sirene"}:
         monkeypatch.setitem(settings()["collecte"]["sources"][n], "enabled", False)
     f = Fake()
     base = tmp_path / "data/collecte"

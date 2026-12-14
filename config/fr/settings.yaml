@@ -40,12 +40,19 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
     eurostat:
       enabled: true
       url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data"
-      datasets: [nama_10_gdp, sts_inpr_a, irt_lt_mcby_a, rd_e_gerdtot]
+      datasets: [nama_10_gdp, sts_inpr_a, irt_lt_mcby_a, rd_e_gerdtot, nrg_pc_205]
       geo: FR
     insee_climat:
       enabled: true
       url: "https://api.insee.fr/series/BDM/V1/data/SERIES_BDM/001565530"   # climat des affaires, tous secteurs
       idbank: "001565530"
+    insee_creations:
+      enabled: true
+      url: "https://api.insee.fr/melodi/file/DS_SIDE_CREA_ENT_SERIES/DS_SIDE_CREA_ENT_SERIES_CSV_FR"   # zip de CSV, Licence Ouverte 2.0
+    insee_defaillances:
+      enabled: true
+      url: "https://api.insee.fr/series/BDM/V1/data/SERIES_BDM/001656164"   # défaillances d'entreprises, France, trimestriel brut
+      idbank: "001656164"
     budget_plf:
       enabled: true
       url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets"

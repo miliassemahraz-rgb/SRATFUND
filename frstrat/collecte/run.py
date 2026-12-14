@@ -27,9 +27,11 @@ from frstrat.config import DATA, RESULTS, settings
 from frstrat.schema import (AIDES_COLUMNS, BUDGET_COLUMNS, CONTEXTE_COLUMNS, ENTREPRISES_COLUMNS, validate)
 
 TABLE_OF = {"ademe": "aides", "fonds_vert": "aides", "minimis": "aides", "cordis_fr": "aides", "tam": "aides",
-            "eurostat": "contexte", "insee_climat": "contexte", "budget_plf": "budget"}
+            "eurostat": "contexte", "insee_climat": "contexte", "insee_creations": "contexte",
+            "insee_defaillances": "contexte", "budget_plf": "budget"}
 COLUMNS = {"aides": AIDES_COLUMNS, "contexte": CONTEXTE_COLUMNS, "budget": BUDGET_COLUMNS}
-ORDRE = ("ademe", "fonds_vert", "minimis", "cordis_fr", "tam", "eurostat", "insee_climat", "budget_plf", "sirene")
+ORDRE = ("ademe", "fonds_vert", "minimis", "cordis_fr", "tam", "eurostat", "insee_climat", "insee_creations",
+         "insee_defaillances", "budget_plf", "sirene")
 
 
 def version_of(today: date) -> str:
@@ -38,8 +40,10 @@ def version_of(today: date) -> str:
 
 
 def default_collectors() -> dict[str, Callable]:
-    from frstrat.collecte.sources import (ademe, budget_plf, cordis_fr, eurostat, fonds_vert, insee, minimis, tam)
-    return {m.NAME: m.collect for m in (ademe, fonds_vert, minimis, cordis_fr, tam, eurostat, insee, budget_plf)}
+    from frstrat.collecte.sources import (ademe, budget_plf, cordis_fr, eurostat, fonds_vert, insee, insee_creations,
+                                          insee_defaillances, minimis, tam)
+    return {m.NAME: m.collect for m in (ademe, fonds_vert, minimis, cordis_fr, tam, eurostat, insee, insee_creations,
+                                        insee_defaillances, budget_plf)}
 
 
 def _alert_default(title: str, body: str):
@@ -134,8 +138,9 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
                                       "statut": statut, "reprise_de": prev.get("reprise_de") or vlabel,
                                       "erreur": cause}
                 return
-        manifest_src[name] = {"statut": "echec", "lignes": 0, "colonnes_sha": None, "sha256_brut": None,
-                              "reprise_de": None, "erreur": cause}
+        # source non demandée et jamais collectée : pas un échec
+        manifest_src[name] = {"statut": "non_demandee" if statut == "non_demandee" else "echec", "lignes": 0,
+                              "colonnes_sha": None, "sha256_brut": None, "reprise_de": None, "erreur": cause}
 
     for name in [n for n in chosen if n != "sirene"]:
         t0 = time.monotonic()

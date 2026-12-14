@@ -90,7 +90,7 @@ def test_config_constants_and_settings():
 def test_collecte_section():
     c = config.settings()["collecte"]["sources"]
     assert set(c) == {"ademe", "fonds_vert", "minimis", "cordis_fr", "tam", "eurostat",
-                      "insee_climat", "budget_plf", "sirene"}
+                      "insee_climat", "insee_creations", "insee_defaillances", "budget_plf", "sirene"}
     assert c["tam"]["enabled"] is False and c["tam"]["depot"] == "data/fr/depot/tam"
     assert all(c[k]["enabled"] for k in c if k != "tam")
     assert c["sirene"]["max_par_semaine"] == 20000

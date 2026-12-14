@@ -372,8 +372,8 @@ a:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
 {
 const DONNEES = /*DONNEES*/null;
 
-const NOMS = {ademe:'ADEME',fonds_vert:'Fonds Vert',minimis:'de minimis',cordis_fr:'CORDIS FR',eurostat:'Eurostat',
-  insee_climat:'INSEE climat',budget_plf:'Budget PLF',sirene:'Sirene'};
+const NOMS = Object.assign({ademe:'ADEME',fonds_vert:'Fonds Vert',minimis:'de minimis',cordis_fr:'CORDIS FR',eurostat:'Eurostat',
+  insee_climat:'INSEE climat',budget_plf:'Budget PLF',sirene:'Sirene'}, DONNEES.noms || {});
 const STATUTS = {ok:'à jour',reprise:'reprise de la semaine précédente',echec:'en échec',non_demandee:'non demandée'};
 const NAF = {A:'A Agriculture, sylviculture et pêche',B:'B Industries extractives',C:'C Industrie manufacturière',
   D:'D Énergie',E:'E Eau, déchets et dépollution',F:'F Construction',G:'G Commerce et réparation automobile',
@@ -399,7 +399,15 @@ const INDICATEURS = {
   'eurostat.sts_inpr_a':{lib:'Production industrielle (indice, 2021 = 100)',fmt:v=>nb(v,1)},
   'eurostat.irt_lt_mcby_a':{lib:'Taux d\'intérêt à long terme',fmt:v=>nb(v,2)+' %'},
   'eurostat.rd_e_gerdtot':{lib:'Dépenses de recherche et développement',fmt:v=>nb(v/1e3,1)+' Md€'},
-  'insee.climat_affaires':{lib:'Climat des affaires (INSEE, 100 = moyenne longue)',fmt:v=>nb(v,1)}};
+  'insee.climat_affaires':{lib:'Climat des affaires (INSEE, 100 = moyenne longue)',fmt:v=>nb(v,1)},
+  'eurostat.nrg_pc_205':{lib:'Prix de l\'électricité pour les entreprises (20 à 499 MWh par an, hors TVA)',fmt:v=>nb(v,3)+' €/kWh'},
+  'insee.creations_entreprises':{lib:'Créations d\'entreprises (unités légales)',fmt:v=>nb(v,0)},
+  'insee.creations_micro':{lib:'Créations de micro-entreprises',fmt:v=>nb(v,0)},
+  'insee.defaillances_entreprises':{lib:'Défaillances d\'entreprises (jugements)',fmt:v=>nb(v,0)}};
+{ const A = {BE:'industrie hors construction',FZ:'construction',GI:'commerce, transports, hébergement et restauration',
+    JZ:'information et communication',KZ:'finance et assurance',LZ:'immobilier',MN:'services aux entreprises',
+    OQ:'administration, enseignement, santé et action sociale',RU:'autres services'};
+  Object.keys(A).forEach(k => { INDICATEURS['insee.creations_activite.' + k] = {lib:'Créations d\'entreprises : ' + A[k], fmt:v=>nb(v,0)}; }); }
 const ORDRE_IND = Object.keys(INDICATEURS);
 
 const $ = id => document.getElementById(id);
@@ -661,10 +669,7 @@ function rendrePied() {
 }
 
 /* sources : liste détaillée */
-const LICENCES = {ademe:'Licence Ouverte 2.0 (data.gouv.fr)',fonds_vert:'Licence Ouverte 2.0 (data.gouv.fr)',
-  minimis:'Licence Ouverte 2.0 (data.gouv.fr)',cordis_fr:'Réutilisation autorisée par la Commission européenne',
-  eurostat:'Réutilisation autorisée par la Commission européenne',insee_climat:'Données publiques de l\'INSEE',
-  budget_plf:'Licence Ouverte 2.0 (data.gouv.fr)',sirene:'Licence Ouverte 2.0 (INSEE)'};
+const LICENCES = DONNEES.licences || {};
 function rendreSources() {
   const z = $('liste-src');
   M.sources.forEach(x => {

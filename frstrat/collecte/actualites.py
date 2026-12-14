@@ -81,7 +81,7 @@ BASE_CONTEXTE = 1e8               # base conventionnelle (euros) des indicateurs
 
 NOMS = {"ademe": "ADEME", "fonds_vert": "Fonds Vert", "minimis": "de minimis", "cordis_fr": "CORDIS FR",
         "eurostat": "Eurostat", "insee_climat": "INSEE climat", "budget_plf": "Budget PLF", "sirene": "Sirene",
-        "tam": "TAM"}
+        "tam": "TAM", "insee_creations": "INSEE créations", "insee_defaillances": "INSEE défaillances"}
 NAF = {"A": "A Agriculture, sylviculture et pêche", "B": "B Industries extractives",
        "C": "C Industrie manufacturière", "D": "D Énergie", "E": "E Eau, déchets et dépollution",
        "F": "F Construction", "G": "G Commerce et réparation automobile", "H": "H Transports et entreposage",
@@ -96,7 +96,19 @@ INDICATEURS = {
     "eurostat.irt_lt_mcby_a": ("Taux d'intérêt à long terme", lambda v: _fr(v, 2) + " %"),
     "eurostat.rd_e_gerdtot": ("Dépenses de recherche et développement", lambda v: _fr(v / 1e3, 1) + " Md€"),
     "insee.climat_affaires": ("Climat des affaires (INSEE, 100 = moyenne longue)", lambda v: _fr(v, 1)),
+    "eurostat.nrg_pc_205": ("Prix de l'électricité pour les entreprises (20 à 499 MWh par an, hors TVA)",
+                            lambda v: _fr(v, 3) + " €/kWh"),
+    "insee.creations_entreprises": ("Créations d'entreprises (unités légales)", lambda v: _fr(v, 0)),
+    "insee.creations_micro": ("Créations de micro-entreprises", lambda v: _fr(v, 0)),
+    "insee.defaillances_entreprises": ("Défaillances d'entreprises (jugements)", lambda v: _fr(v, 0)),
 }
+ACTIVITES_CREATIONS = {"BE": "industrie hors construction", "FZ": "construction",
+                       "GI": "commerce, transports, hébergement et restauration", "JZ": "information et communication",
+                       "KZ": "finance et assurance", "LZ": "immobilier", "MN": "services aux entreprises",
+                       "OQ": "administration, enseignement, santé et action sociale", "RU": "autres services"}
+for _a, _lib in ACTIVITES_CREATIONS.items():
+    INDICATEURS[f"insee.creations_activite.{_a}"] = (f"Créations d'entreprises : {_lib}", lambda v: _fr(v, 0))
+SANS_ACTUALITE = ("insee.creations_activite.",)      # indicateurs publiés et tracés, sans carte d'actualité
 _COLONNES_UTILES = ("aide_id", "source", "dispositif_source", "annee", "date_octroi", "montant_eur", "naf",
                     "region_code", "siren_statut", "source_url")
 
@@ -371,6 +383,8 @@ def _contexte(ctx: pd.DataFrame, man: dict) -> list[dict]:
     if ctx is None or ctx.empty:
         return out
     for ind, g in sorted(ctx.groupby("indicateur_id"), key=lambda kv: str(kv[0])):
+        if str(ind).startswith(SANS_ACTUALITE):
+            continue
         g = g.dropna(subset=["annee", "valeur"]).sort_values("annee")
         if g.empty:
             continue

@@ -17,6 +17,13 @@ MARQUEUR = "/*DONNEES*/null"
 ANNEE_MIN = 2021
 JOURNAUX_PRECEDENTS = 8
 SOURCES_AIDES = ("ademe", "fonds_vert", "minimis", "cordis_fr")
+LICENCES = {"ademe": "Licence Ouverte 2.0 (data.gouv.fr)", "fonds_vert": "Licence Ouverte 2.0 (data.gouv.fr)",
+            "minimis": "Licence Ouverte 2.0 (data.gouv.fr)",
+            "cordis_fr": "Réutilisation autorisée par la Commission européenne",
+            "eurostat": "Réutilisation autorisée par la Commission européenne",
+            "insee_climat": "Données publiques de l'INSEE", "insee_creations": "Licence Ouverte 2.0 (INSEE)",
+            "insee_defaillances": "Données publiques de l'INSEE", "budget_plf": "Licence Ouverte 2.0 (data.gouv.fr)",
+            "sirene": "Licence Ouverte 2.0 (INSEE)"}
 STATUTS_SIREN = ("verifie", "masque_personne_physique", "masque_non_verifie")
 
 
@@ -116,6 +123,7 @@ def donnees(version: str | None = None, base: Path | None = None, journal_dir: P
         "journal": {"nouvelles": int(jr.get("nouvelles", 0)), "montant_eur": float(jr.get("montant_eur", 0.0)),
                     "premiere_collecte": bool(jr.get("premiere_collecte", False))},
         "actualites": actus,
+        "noms": dict(moteur.NOMS), "licences": dict(LICENCES),
         "prochaine": _lundi_suivant(d_man).isoformat(),
     }
 

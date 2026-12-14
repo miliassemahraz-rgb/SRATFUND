@@ -5,12 +5,15 @@ temps ont une seule modalité ; sinon `SchemaError`, jamais de série mélangée
 - `nama_10_gdp` : PIB en volume, B1GQ, CLV10_MEUR (millions d'euros, prix chaînés 2010) ;
 - `sts_inpr_a` : production industrielle (B-D), corrigée des jours ouvrables (CA), indice I21 (2021 = 100) ;
 - `irt_lt_mcby_a` : taux d'intérêt à long terme (critère de convergence), en % ;
-- `rd_e_gerdtot` : dépense intérieure de R&D, tous secteurs (TOTAL), MIO_EUR.
-`indicateur_id` = `eurostat.<jeu>` ; `date_publication` = date de mise à jour du jeu. `nrg_pc_205` (prix de
-l'électricité, semestriel) n'est pas collecté : pas de filtre sûr relevé en J0.
+- `rd_e_gerdtot` : dépense intérieure de R&D, tous secteurs (TOTAL), MIO_EUR ;
+- `nrg_pc_205` : prix de l'électricité pour les entreprises (non ménages), semestriel : tranche IB (consommation de
+  20 à 499 MWh par an, `nrg_cons` = MWH20-499), hors TVA et autres taxes récupérables (`tax` = X_VAT), en euros par
+  kWh. La valeur annuelle est la MOYENNE des deux semestres ; une année à un seul semestre n'est pas publiée.
+`indicateur_id` = `eurostat.<jeu>` ; `date_publication` = date de mise à jour du jeu.
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -27,7 +30,10 @@ FILTERS: dict[str, dict[str, str]] = {
     "sts_inpr_a": {"indic_bt": "PRD", "nace_r2": "B-D", "s_adj": "CA", "unit": "I21"},
     "irt_lt_mcby_a": {},
     "rd_e_gerdtot": {"sectperf": "TOTAL", "unit": "MIO_EUR"},
+    "nrg_pc_205": {"nrg_cons": "MWH20-499", "tax": "X_VAT", "currency": "EUR"},
 }
+UNITES = {"nrg_pc_205": "EUR par kWh (moyenne des deux semestres, hors TVA)"}      # l'unité du jeu (KWH) ne dit pas la monnaie
+_SEMESTRE = re.compile(r"^(\d{4})-S([12])$")
 
 
 def parse(js: dict, code: str, source_url: str) -> pd.DataFrame:
@@ -39,15 +45,25 @@ def parse(js: dict, code: str, source_url: str) -> pd.DataFrame:
                           f"(dimensions {dict(zip(dims, sizes))}).")
     times = js["dimension"]["time"]["category"]["index"]
     unit_dim = js["dimension"].get("unit", {}).get("category", {}).get("label", {})
-    unite = next(iter(unit_dim.values()), "%" if code.startswith("irt_") else "")
+    unite = UNITES.get(code) or next(iter(unit_dim.values()), "%" if code.startswith("irt_") else "")
     pub = pd.to_datetime(js.get("updated"), utc=True, errors="coerce")
     pub = pub.tz_convert(None) if pd.notna(pub) else pd.NaT
     rows = []
+    semestres: dict[int, list[float]] = {}
     for t, pos in times.items():
         v = js.get("value", {}).get(str(pos))
-        if v is not None and str(t).isdigit() and int(t) >= SINCE:
+        if v is None:
+            continue
+        sm = _SEMESTRE.match(str(t))
+        if sm and int(sm.group(1)) >= SINCE:
+            semestres.setdefault(int(sm.group(1)), []).append(float(v))
+        elif str(t).isdigit() and int(t) >= SINCE:
             rows.append({"indicateur_id": f"eurostat.{code}", "annee": int(t), "valeur": float(v), "unite": unite,
                          "date_publication": pub, "source_url": source_url})
+    for an, vals in sorted(semestres.items()):
+        if len(vals) == 2:                      # année complète seulement
+            rows.append({"indicateur_id": f"eurostat.{code}", "annee": an, "valeur": round(sum(vals) / 2, 5),
+                         "unite": unite, "date_publication": pub, "source_url": source_url})
     if not rows:
         raise SchemaError(f"Eurostat {code} : aucune valeur annuelle depuis {SINCE}.")
     df = pd.DataFrame(rows)

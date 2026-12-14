@@ -101,7 +101,7 @@ Le MESR publie en ouvert : listes d'experts, d'organismes et de bureaux de style
 ### 2.9 Contexte (`probe_contexte.py`, `probe_contexte2.py`)
 
 - Eurostat (geo=FR) : `nama_10_gdp` jusqu'à 2025 (maj 09/12/2026), `sts_inpr_a` jusqu'à 2025, `irt_lt_mcby_a` jusqu'à 2025, `rd_e_gerdtot` jusqu'à 2025. `nrg_pc_205` : semestriel, dimensions `siec`, `nrg_cons`, `tax`, `currency`, `unit` (jusqu'à 2026-S1, maj 19/10/2026) ; mon filtre initial était faux, la requête filtrée définitive reste à écrire en Task 2.
-- INSEE BDM : `api.insee.fr/series/BDM/V1/data/SERIES_BDM/<idbank>` répond **sans jeton** (HTTP 200, SDMX XML). Série 001565530 « Indicateur du climat des affaires, tous secteurs » : dernière valeur 2026-11 = 94,6 ; 59 observations mensuelles entre 2022-01 et 2026-11 (comptées sur les éléments `Obs` du SDMX, `probe_matrice.py`). **Défaillances d'entreprises : identifiant de série non retrouvé en J0** (le catalogue des flux n'a pas fourni de libellé « défaillances »). Le téléchargement CSV de `www.insee.fr` a échoué (erreurs de proxy).
+- INSEE BDM : `api.insee.fr/series/BDM/V1/data/SERIES_BDM/<idbank>` répond **sans jeton** (HTTP 200, SDMX XML). Série 001565530 « Indicateur du climat des affaires, tous secteurs » : dernière valeur 2026-11 = 94,6 ; 59 observations mensuelles entre 2022-01 et 2026-11 (comptées sur les éléments `Obs` du SDMX, `probe_matrice.py`). **Défaillances d'entreprises : identifiant retrouvé en C6** (flux `DEFAILLANCES-ENTREPRISES`, série 001656164, voir § 8). Le téléchargement CSV de `www.insee.fr` a échoué (erreurs de proxy).
 - Banque de France Webstat : l'API Opendatasoft `webstat.banque-france.fr/api/explore/v2.1/catalog/datasets` répond (43 602 jeux) sans clé ; le jeu `observations` et la clé de série testée n'existent pas : le format des séries reste à explorer.
 
 ### 2.10 Recherche d'entreprises (`probe_recherche_entreprises.py`, `probe_jointure.py`)
@@ -224,6 +224,23 @@ Programmes à suivre : dans `plf25-depenses-2025-selon-destination`, 134, 172, 1
 7. Une réponse protégée a été rencontrée sur Légifrance (403) et budget.gouv.fr (défi JavaScript) : rien n'a été contourné.
 8. Licence du registre de minimis non précisée ; licence du TAM non vérifiée.
 9. Une partie des variables prévues (défaillances d'entreprises INSEE, séries Webstat, requête `nrg_pc_205`) reste à identifier : ce sont des tâches de Task 2, pas des blocages.
+
+## 8. Sources ajoutées en C6 (14 décembre 2026)
+
+Élargissement de la collecte (plan `docs/superpowers/plans/2026-12-14-fr-collecte-c6-sources.md`). Chaque source suit la méthode des skills de projet : sonde (`.claude/skills/collecte-web-scraping/scripts/sonde.py`), `parse` pur, fixture réelle réduite dans `tests/fr/fixtures/`, essai réel. Règle sur les portails Opendatasoft (`/api/`) : voir 8.9.
+
+### Lot 2 : contexte
+
+| Source | Accès | Années | Licence | SIREN | Notes |
+|---|---|---|---|---|---|
+| `insee_creations` | `api.insee.fr/melodi/file/DS_SIDE_CREA_ENT_SERIES/DS_SIDE_CREA_ENT_SERIES_CSV_FR` (zip de CSV, 1,2 Mo, sans jeton) | 2018-2025 (années complètes ; mensuel brut jusqu'à 2026-10) | Licence Ouverte 2.0 | sans objet | total France, micro-entrepreneurs, neuf postes d'activité ; somme des 12 mois ; 88 lignes |
+| `insee_defaillances` | INSEE BDM, flux `DEFAILLANCES-ENTREPRISES`, série **001656164** (défaillances par date de jugement, brut, trimestriel, France, tous secteurs) | 2018-2025 (années à 4 trimestres ; 2026 : 2 trimestres) | données publiques de l'INSEE | sans objet | somme des 4 trimestres ; 8 lignes ; le flux contient 573 séries (départements, secteurs, cumul glissant à 12 mois : 001656101) |
+| `eurostat` + `nrg_pc_205` | API de diffusion, filtre `nrg_cons=MWH20-499`, `tax=X_VAT`, `currency=EUR`, `geo=FR` | 2018-2025 (moyenne des deux semestres ; 2026 : S1 seul) | réutilisation Commission | sans objet | prix de l'électricité pour les entreprises, tranche IB (20 à 499 MWh/an), hors TVA ; 0,123 €/kWh en 2018, 0,209 en 2025 (pic 0,260 en 2023) |
+
+### 8.9 Écartées ou reportées (C6)
+
+- **BODACC (procédures collectives agrégées)** : le seul accès pratique est l'API Opendatasoft `bodacc-datadila.opendatasoft.com`, dont `robots.txt` déclare `Disallow: /api/` pour les agents génériques (la sonde répond « INTERDIT ») ; l'autre voie officielle, les flux XML de la DILA (`echanges.dila.gouv.fr/OPENDATA/BODACC/`), est hors liste d'hôtes du proxy (HTTP 403 du proxy). Non collecté. Voie légitime : demander l'ajout de l'hôte `echanges.dila.gouv.fr` à l'environnement `sratfund-fr`, puis agréger les flux XML hors ligne (aucune annonce individuelle publiée). En attendant, les défaillances annuelles viennent de l'INSEE (`insee_defaillances`).
+- **Portails Opendatasoft et `robots.txt`** : tous (`data.economie.gouv.fr`, `data.enseignementsup-recherche.gouv.fr`, `opendata.caissedesdepots.fr`, `bodacc-datadila…`) publient `Disallow: /api/` pour `User-agent: *`. Les collecteurs existants `minimis` (export CSV) et `budget_plf` (API explore) utilisent ce chemin depuis J0 : point à trancher par le commanditaire (voir rapport C6). Les nouvelles sources évitent ce chemin quand le même fichier existe sur data.gouv.fr ou un autre hôte.
 
 ## Décisions demandées au commanditaire
 
