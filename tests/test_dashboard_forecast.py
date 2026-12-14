@@ -245,15 +245,15 @@ def test_top_priorities_carries_high_bound_in_tooltip_and_table():
 
 
 def test_top_table_affiche_part_publiee_et_remarque():
-    """Tableau équivalent du graphe 5 : part de l'an prochain déjà publiée (κ_i) et remarque, comme la page."""
+    """Tableau équivalent du graphe 5 : couverture de l'an prochain des programmes financeurs (κ_i) et remarque, comme la page."""
     from eustrat.forecast.coverage import REMARQUE_COUVERTURE_C
     fc = _fc().assign(couverture_priorite=.9, modele="C", non_classee=False)
     fc.loc[fc.priority_id == "P02", "couverture_priorite"] = .2
     f = db.top_priorities(fc, {}, n=5, shown=True)
     t = db.top_table(f, shown=True).set_index("Priorité")
-    assert "Part de l'an prochain déjà publiée" in t and "Remarque" in t
+    assert "Couverture de l'an prochain des programmes financeurs" in t and "Remarque" in t
     low = t.loc[[i for i in t.index if i.startswith("P02")][0]]
-    assert low["Part de l'an prochain déjà publiée"].replace("\xa0", " ") == "20 %" and low["Remarque"] == REMARQUE_COUVERTURE_C
+    assert low["Couverture de l'an prochain des programmes financeurs"].replace("\xa0", " ") == "20 %" and low["Remarque"] == REMARQUE_COUVERTURE_C
     assert (t.drop(index=[i for i in t.index if i.startswith("P02")]).Remarque == "").all()
 
 
@@ -366,3 +366,13 @@ def test_couleur_non_classee_contraste_et_distincte():
         hi, lo = max(_lum(c), _lum(bg)), min(_lum(c), _lum(bg))
         assert (hi + .05) / (lo + .05) >= 3
         assert c not in db.TRENDS[mode][:4]
+
+
+def test_f3_tableau_remarque_vide_si_not_published():
+    """P05 : baisse sans appel publié (position NOT_PUBLISHED), κ_i = 0,2 : pas de remarque redondante."""
+    fc = _fc().assign(couverture_priorite=.2, modele="C", non_classee=False)
+    f = db.top_priorities(fc, {}, n=5, shown=True)
+    t = db.top_table(f, shown=True).set_index("Priorité")
+    p5 = t.loc[[i for i in t.index if i.startswith("P05")][0]]
+    p1 = t.loc[[i for i in t.index if i.startswith("P01")][0]]
+    assert p5["Remarque"] == "" and p1["Remarque"] != ""

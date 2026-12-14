@@ -533,7 +533,7 @@ def test_forecast_tabs_position_labels_dashboard_and_detail():
 
 # --- J7 : page et tableau de bord avec R, non classées, meta réduit -----------------------------------------------
 
-def _page_j7(adoption=None, reduced=False, with_r=True, hidden=False):
+def _page_j7(adoption=None, reduced=False, with_r=True, hidden=False, hp=False, nc_row=True):
     import pandas as pd
     from eustrat.app import pages_forecast, ui
     from eustrat.forecast.coverage import coverage_meta
@@ -566,7 +566,17 @@ def _page_j7(adoption=None, reduced=False, with_r=True, hidden=False):
         prod = {"asof": "2026-12-05", "annee_suivante": 2027, "appels_connus_eur": 1e9, "aides_12_mois_eur": 4e9,
                 "part": .25, "fenetre": {"apres": "2026-12-05", "jusqu_au": "2027-12-05"}, "par_programme": {}}
         meta["couverture_annee_suivante"] = coverage_meta(prod, bt)
-    pages_forecast.page(fc, fa, fa, pd.DataFrame(), meta, {"priorities": []})
+    opp = pd.DataFrame()
+    if hp:
+        if not nc_row and not reduced:
+            fc = fc.assign(non_classee=False, rang=pd.array([1, 2, 3], dtype="Int64"))
+        opp = pd.DataFrame({"priority_id": ["P01", "P03"], "segment": "pme", "part_contribution": [.3, .1],
+                            "part_projets": [.3, .1], "n_entreprises": [4, 2], "concentration_top10": [.5, 1.0],
+                            "part_nouveaux": [.5, 0.0], "part_concordant": [.5, .5], "accessibilite": [.8, .2],
+                            "croissance": [.3, nan], "score": [.9, -2.0],
+                            "quadrant": ["priorité d'action", "hors prévision"], "appels_programmes": ["", ""],
+                            "horizon": "2027-2028"})
+    pages_forecast.page(fc, fa, fa, opp, meta, {"priorities": []})
 
 
 def _page_blob(at) -> str:
@@ -603,7 +613,7 @@ def test_page_liste_non_classees_a_part():
     assert "Non classées : programme sans appels publiés pour l'an prochain" in blob
     tabs = [d.value for d in at.dataframe]
     ranked = next(t for t in tabs if "Remarque" in t.columns)
-    assert "P03" not in " ".join(ranked["Priorité"]) and "Part de l'an prochain déjà publiée" in ranked.columns
+    assert "P03" not in " ".join(ranked["Priorité"]) and "Couverture de l'an prochain des programmes financeurs" in ranked.columns
     assert any("P03" in " ".join(t["Priorité"]) and (t.get("Position") == NON_CLASSEE).all()
                for t in tabs if "Position" in t.columns and "Remarque" not in t.columns)
 
@@ -631,3 +641,24 @@ def test_non_classees_listees_a_part_tendances_masquees():
     ranked = next(d.value for d in at.dataframe if "Aides des 12 derniers mois" in d.value.columns
                   and "Rang" in d.value.columns)
     assert "P03" not in " ".join(ranked["Priorité"])
+
+
+def _legende_hors_prevision(kwargs):
+    at = AppTest.from_function(_page_j7, kwargs=kwargs).run(timeout=30)
+    assert not at.exception
+    sub = [h.value for h in at.tabs[1].subheader]
+    assert "Hors prévision (sans aide ni appel programmé)" in sub
+    return " ".join(c.value for c in at.tabs[1].caption)
+
+
+def test_legende_hors_prevision_sans_non_classee():
+    """F2 : aucune priorité non classée (modèle C amendé) : la légende n'évoque pas de priorités « non classées »."""
+    cap = _legende_hors_prevision({"hp": True, "nc_row": False})
+    assert "ni aide sur les douze derniers mois ni appel programmé" in cap
+    assert "classées" not in cap.split("Ces priorités n'ont ni aide")[1].split("jamais en priorité d'action")[0]
+
+
+def test_legende_hors_prevision_avec_non_classee():
+    """F2 : une ancienne version qui contient des non classées garde la mention."""
+    cap = _legende_hors_prevision({"hp": True, "nc_row": True})
+    assert "ne sont pas classées" in cap

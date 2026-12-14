@@ -14,7 +14,7 @@ import pandas as pd
 import streamlit as st
 
 from ..forecast.coverage import (GROUP_NEW, HORS_PREVISION, MENTION_J7, NON_CLASSEE, NOT_PUBLISHED,
-                                 below_all_folds_line, coverage_lines, position_remark, trend_label)
+                                 below_all_folds_line, coverage_lines, position_remark, trend_label, COL_COUVERTURE)
 
 RANGE_NOTE = ("Le bas de fourchette est nul : une priorité sur dix a perdu tout financement d'une année à l'autre dans "
               "le passé.")
@@ -272,8 +272,8 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
         t = pd.DataFrame({
             "Rang": f.rang, "Priorité": prio(),
             "Position": [trend_label(x, y, c, m) for x, y, c, m in zip(f.tendance, pub, cov, mod)],
-            "Part de l'an prochain déjà publiée": [_part(c) for c in cov],
-            "Remarque": [position_remark(c, m) for c, m in zip(cov, mod)], "Confiance": f.confiance,
+            COL_COUVERTURE: [_part(c) for c in cov],
+            "Remarque": [position_remark(c, m, x, y) for c, m, x, y in zip(cov, mod, f.tendance, pub)], "Confiance": f.confiance,
             "Aides prévues par an": f.budget_central.map(ui.eur), "Haut de fourchette": f.budget_haut.map(ui.eur)})
         st.dataframe(t.head(30), hide_index=True, use_container_width=True)
         st.caption("Priorités déjà financées (aides des 12 derniers mois), comme dans le test sur le passé. Montants : "
@@ -302,7 +302,7 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
         cur = nc.budget_actuel if "budget_actuel" in nc else pd.Series(float("nan"), index=nc.index)
         st.dataframe(pd.DataFrame({"Priorité": nc.priority_id.map(lambda p: f"{p} {names.get(p, '')}"),
                                    "Position": NON_CLASSEE, "Aides des 12 derniers mois": cur.map(ui.eur),
-                                   "Part de l'an prochain déjà publiée": [_part(c) for c in _cov(nc)]}),
+                                   COL_COUVERTURE: [_part(c) for c in _cov(nc)]}),
                      hide_index=True, use_container_width=True)
         st.caption("Priorités financées dont moins de la moitié de l'an prochain est couverte par des appels "
                    "publiés : sans rang, hors des classements affichés.")
@@ -378,8 +378,9 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
     hp = o[o.quadrant == HORS_PREVISION]
     if not hp.empty:
         st.subheader("Hors prévision (sans aide ni appel programmé)", anchor=False)
-        st.caption("Ces priorités n'ont ni aide sur les douze derniers mois ni appel programmé, ou ne sont pas classées "
-                   "(programme sans appels publiés pour l'an prochain) : elles ne sont jamais en priorité d'action.")
+        st.caption("Ces priorités n'ont ni aide sur les douze derniers mois ni appel programmé"
+                   + (", ou ne sont pas classées (programme sans appels publiés pour l'an prochain)"
+                      if not nc.empty else "") + " : elles ne sont jamais en priorité d'action.")
         st.dataframe(pd.DataFrame({"Priorité": hp.priorite, "Part du segment": hp.part_contribution.map(
             lambda x: f"{100 * x:.0f} %"), "Entreprises": hp.n_entreprises}), hide_index=True, use_container_width=True)
 

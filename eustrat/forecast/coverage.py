@@ -15,7 +15,8 @@ GROUP_NEW = "nouvelle priorité programmée"
 SEUIL_COUVERTURE = 0.5                 # J7 : κ_i strictement inférieur → remarque de couverture (C) ou de tendance (R)
 NON_CLASSEE = "non classée : programme sans appels publiés pour l'an prochain"   # plus produite (amendement 13/12)
 MENTION_TENDANCE = "position estimée en partie par la tendance passée"
-REMARQUE_COUVERTURE_C = "appels de l'an prochain en majorité non publiés"   # modèle C, κ_i < 0,5
+COL_COUVERTURE = "Couverture de l'an prochain des programmes financeurs"   # κ_i (renommage du 14/12/2026)
+REMARQUE_COUVERTURE_C = "programmes financeurs : appels de l'an prochain en majorité non publiés"   # modèle C, κ_i < 0,5
 MENTION_J7 = "test exploratoire : le pli 2025 était connu quand R a été conçu"   # = backtest.MENTION_J7
 HORS_PREVISION = "hors prévision"      # D4 : sans aide ni appel programmé, jamais « priorité d'action »
 # Libellés affichés (page, tableau de bord, note, export) : la valeur stockée `tendance` est le quartile de la
@@ -65,10 +66,13 @@ def trend_label(tendance, published, couverture=None, modele="C") -> str:
     return POSITION_LABELS.get(tendance, tendance)
 
 
-def position_remark(couverture, modele) -> str:
+def position_remark(couverture, modele, tendance=None, published=None) -> str:
     """Remarque par priorité quand κ_i est sous le seuil (strict ; NaN, None : jamais) : MENTION_TENDANCE sous R,
-    REMARQUE_COUVERTURE_C sous C ; sinon vide."""
+    REMARQUE_COUVERTURE_C sous C ; sinon vide. Sous C, vide aussi quand la position porte déjà NOT_PUBLISHED
+    (tendance et publication fournies) : pas de double mention."""
     if not _faible(couverture):
+        return ""
+    if modele != "R" and trend_label(tendance, published, couverture, modele) == NOT_PUBLISHED:
         return ""
     return MENTION_TENDANCE if modele == "R" else REMARQUE_COUVERTURE_C
 

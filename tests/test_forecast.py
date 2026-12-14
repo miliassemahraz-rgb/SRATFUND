@@ -2280,7 +2280,7 @@ def test_position_label_seuil():
 def test_c_classe_avec_remarque_couverture(monkeypatch, tmp_path):
     """Sous C, κ_i = 0,2 : position C normale, remarque de couverture, rang présent, aucune « non classée »."""
     from eustrat.forecast.coverage import REMARQUE_COUVERTURE_C, trend_label, position_remark
-    assert REMARQUE_COUVERTURE_C == "appels de l'an prochain en majorité non publiés"
+    assert REMARQUE_COUVERTURE_C == "programmes financeurs : appels de l'an prochain en majorité non publiés"
     assert trend_label("hausse", True, .2, "C") == "mieux placée"
     assert position_remark(.2, "C") == REMARQUE_COUVERTURE_C
     assert position_remark(.2, "R") != REMARQUE_COUVERTURE_C
@@ -2316,7 +2316,7 @@ def test_mention_j7_identique_au_backtest():
 def test_export_j7_colonnes_remarque_et_fiabilite(tmp_path, monkeypatch):
     import json
     from eustrat import export
-    from eustrat.forecast.coverage import MENTION_J7, MENTION_TENDANCE, REMARQUE_COUVERTURE_C
+    from eustrat.forecast.coverage import MENTION_J7, MENTION_TENDANCE, NOT_PUBLISHED, REMARQUE_COUVERTURE_C
     res = _c_results(tmp_path)
     d = res / "forecast" / "vX"
     fc = pd.read_parquet(d / "forecast.parquet")
@@ -2334,13 +2334,16 @@ def test_export_j7_colonnes_remarque_et_fiabilite(tmp_path, monkeypatch):
     import eustrat.app.data as D
     monkeypatch.setattr(D, "RESULTS", res)
     cols = dict(next(c for n, src, c in export.SHEETS if src == "prev:priorites"))
-    assert cols["couverture_priorite"] == "Part de l'an prochain déjà publiée"
+    assert cols["couverture_priorite"] == "Couverture de l'an prochain des programmes financeurs"
     assert cols["part_reference_naive"] == "Part estimée par la tendance passée"
     assert cols["non_classee"] == "Non classée" and cols["remarque"] == "Remarque"
     df = export._forecast("priorites").set_index(["horizon", "priority_id"])
     assert df.tendance[("2027-2028", "P1")] != "non classée : programme sans appels publiés pour l'an prochain"
     assert df.tendance[("2027-2028", "P2")] == "mieux placée" and not df.non_classee.any()
-    assert df.remarque[("2027-2028", "P1")] == REMARQUE_COUVERTURE_C and df.remarque[("2027-2028", "P2")] == ""
+    p1 = df.tendance[("2027-2028", "P1")]
+    # F3 : la position NOT_PUBLISHED porte déjà l'information, pas de remarque redondante
+    assert df.remarque[("2027-2028", "P1")] == ("" if p1 == NOT_PUBLISHED else REMARQUE_COUVERTURE_C)
+    assert df.remarque[("2027-2028", "P2")] == ""
     fc["modele"] = "R"
     fc.to_parquet(d / "forecast.parquet")
     df = export._forecast("priorites").set_index(["horizon", "priority_id"])
@@ -2365,3 +2368,52 @@ def test_opportunities_hors_prevision_seulement_sans_aide_ni_appel():
     o = run.opportunities(fc, seg, pd.DataFrame({"priority_id": [], "topic_id": []})).set_index("priority_id")
     assert o.loc["P4", "quadrant"] == run.HORS_PREVISION
     assert (o.drop(index="P4").quadrant != run.HORS_PREVISION).all()
+
+
+# --- J7 corrections finales : F1 (libellé), F3 (remarque redondante) ---------------------------------------------
+
+def test_f1_libelle_couverture_programmes():
+    from eustrat.forecast.coverage import COL_COUVERTURE, REMARQUE_COUVERTURE_C
+    assert COL_COUVERTURE == "Couverture de l'an prochain des programmes financeurs"
+    assert REMARQUE_COUVERTURE_C.startswith("programmes financeurs : ")
+
+
+def test_f3_pas_de_remarque_quand_position_not_published():
+    """Position NOT_PUBLISHED déjà porteuse de l'information : pas de remarque de couverture ; sinon inchangé."""
+    from eustrat.forecast.coverage import NOT_PUBLISHED, REMARQUE_COUVERTURE_C, MENTION_TENDANCE, position_remark, trend_label
+    assert trend_label("baisse", False, .2, "C") == NOT_PUBLISHED
+    assert position_remark(.2, "C", "baisse", False) == ""
+    assert position_remark(.2, "C", "baisse", True) == REMARQUE_COUVERTURE_C
+    assert position_remark(.2, "C", "hausse", False) == REMARQUE_COUVERTURE_C
+    assert position_remark(.2, "C") == REMARQUE_COUVERTURE_C
+    assert position_remark(.2, "R", "baisse", False) == MENTION_TENDANCE
+
+
+def test_f3_note_cellule_position_sans_double_parenthese(tmp_path, monkeypatch):
+    from eustrat.forecast import note as N
+    from eustrat.forecast.coverage import NOT_PUBLISHED, REMARQUE_COUVERTURE_C
+    r = SimpleNamespace(tendance="baisse", appels_annee_suivante_publies=False, couverture_priorite=.2)
+    assert N.position_cell(r, "C") == NOT_PUBLISHED
+    r = SimpleNamespace(tendance="baisse", appels_annee_suivante_publies=True, couverture_priorite=.2)
+    assert N.position_cell(r, "C").endswith(f"({REMARQUE_COUVERTURE_C})")
+    r = SimpleNamespace(tendance="hausse", appels_annee_suivante_publies=False, couverture_priorite=.2)
+    assert N.position_cell(r, "C") == f"mieux placée ({REMARQUE_COUVERTURE_C})"
+
+
+def test_f3_export_remarque_vide_si_not_published(tmp_path, monkeypatch):
+    from eustrat import export
+    from eustrat.forecast.coverage import NOT_PUBLISHED
+    res = _c_results(tmp_path)
+    d = res / "forecast" / "vX"
+    fc = pd.read_parquet(d / "forecast.parquet")
+    fc["modele"], fc["couverture_priorite"] = "C", .2
+    fc["part_reference_naive"], fc["non_classee"] = 0.0, False
+    fc.loc[fc.priority_id == "P1", ["tendance", "appels_annee_suivante_publies"]] = ["baisse", False]
+    fc.to_parquet(d / "forecast.parquet")
+    monkeypatch.setattr(export, "RESULTS", res)
+    monkeypatch.setattr(export, "_version", lambda: "vX")
+    import eustrat.app.data as D
+    monkeypatch.setattr(D, "RESULTS", res)
+    df = export._forecast("priorites").set_index(["horizon", "priority_id"])
+    assert df.tendance[("2027-2028", "P1")] == NOT_PUBLISHED and df.remarque[("2027-2028", "P1")] == ""
+    assert df.remarque[("2027-2028", "P2")] != ""

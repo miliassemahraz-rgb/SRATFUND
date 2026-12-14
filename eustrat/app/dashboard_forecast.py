@@ -13,7 +13,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from ..forecast.coverage import (GROUP_NEW, NON_CLASSEE, NOT_PUBLISHED, POSITION_LABELS, POSITION_NOTE,
+from ..forecast.coverage import (COL_COUVERTURE, GROUP_NEW, NON_CLASSEE, NOT_PUBLISHED, POSITION_LABELS, POSITION_NOTE,
                                  PROG_NAMES, below_all_folds_line, lost_fold_lines, missing_programmes_line, position_remark, trend_label)
 from ..forecast.coverage import corr as fmt_corr
 from . import ui
@@ -193,8 +193,9 @@ def top_priorities(fc: pd.DataFrame, names: dict, n: int = 15, shown: bool = Tru
     if shown and "couverture_priorite" in f:                            # κ_i et remarque de couverture, comme la page
         mod = _col(f, "modele", "C")
         out["part_txt"] = out.priorite.map(dict(zip(lab, f.couverture_priorite.map(_pct))))
-        out["remarque"] = out.priorite.map(dict(zip(lab, [position_remark(c, m) for c, m in
-                                                           zip(f.couverture_priorite, mod)])))
+        pub = _col(f, "appels_annee_suivante_publies", None)
+        out["remarque"] = out.priorite.map(dict(zip(lab, [position_remark(c, m, x, y) for c, m, x, y in
+                                                           zip(f.couverture_priorite, mod, f.tendance, pub)])))
     return out
 
 
@@ -207,7 +208,7 @@ def top_table(top: pd.DataFrame, shown: bool) -> pd.DataFrame:
         t["Haut de fourchette"] = t["Priorité"].map(top.drop_duplicates("priorite").set_index("priorite").haut_txt)
     if shown and "part_txt" in top:
         u = top.drop_duplicates("priorite").set_index("priorite")
-        t["Part de l'an prochain déjà publiée"] = t["Priorité"].map(u.part_txt)
+        t[COL_COUVERTURE] = t["Priorité"].map(u.part_txt)
         t["Remarque"] = t["Priorité"].map(u.remarque)
     return t
 
@@ -545,7 +546,7 @@ def render(fc: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None):
                    "elles n'ont pas de rang. Un score n'établit pas de lien de cause à effet.")
         _table(pd.DataFrame({"Priorité": nc.priority_id.map(lambda p: f"{p} {names.get(p, '')}".strip()),
                              "Aides des 12 derniers mois": _col(nc, "budget_actuel").map(ui.eur),
-                             "Part de l'an prochain déjà publiée": _col(nc, "couverture_priorite").map(_pct)}))
+                             COL_COUVERTURE: _col(nc, "couverture_priorite").map(_pct)}))
 
     # 6. Par programme
     st.subheader(TITLES[6], anchor=False)

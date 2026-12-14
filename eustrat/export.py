@@ -11,6 +11,7 @@ from datetime import date
 import pandas as pd
 
 from .config import PROCESSED, RESULTS, settings
+from .forecast.coverage import COL_COUVERTURE
 
 SHEETS = [
     # (onglet, source, colonnes {colonne: en-tête})
@@ -64,7 +65,7 @@ SHEETS = [
         "budget_central": "Aides par an, central (€)", "budget_haut": "Aides par an, haut (€)", "modele": "Modèle",
         "teste": "Testé sur le passé", "groupe": "Groupe (financée ou non)",
         "appels_annee_suivante_publies": "Appels de l'an prochain publiés",
-        "couverture_priorite": "Part de l'an prochain déjà publiée",
+        "couverture_priorite": COL_COUVERTURE,
         "part_reference_naive": "Part estimée par la tendance passée", "non_classee": "Non classée",
         "remarque": "Remarque", "signaux_principaux": "Signaux principaux"}),
     ("Prévisions segments", "prev:segments", {
@@ -213,9 +214,9 @@ def _forecast(name: str) -> pd.DataFrame:
         from .forecast.coverage import position_remark, trend_label
         kap = df["couverture_priorite"] if "couverture_priorite" in df else pd.Series(None, index=df.index, dtype=float)
         mod = df["modele"] if "modele" in df else pd.Series("C", index=df.index)
-        df["tendance"] = [trend_label(t, p, k, m) for t, p, k, m in zip(df.tendance, df.appels_annee_suivante_publies,
-                                                                        kap, mod)]
-        df["remarque"] = [position_remark(k, m) for k, m in zip(kap, mod)]
+        pub = df.appels_annee_suivante_publies
+        df["remarque"] = [position_remark(k, m, t, p) for k, m, t, p in zip(kap, mod, df.tendance, pub)]
+        df["tendance"] = [trend_label(t, p, k, m) for t, p, k, m in zip(df.tendance, pub, kap, mod)]
     from .app.data import taxonomy
     tax = taxonomy()
     if tax:

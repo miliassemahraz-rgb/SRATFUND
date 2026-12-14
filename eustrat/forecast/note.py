@@ -512,6 +512,15 @@ def coverage_paragraph(F: Facts, cm: dict | None) -> str | None:
     return _traced(t, F)
 
 
+def position_cell(r, modele) -> str:
+    """Cellule « Position » : libellé, suivi de la remarque de couverture sauf si le libellé la porte déjà."""
+    couv = getattr(r, "couverture_priorite", None)
+    pub = getattr(r, "appels_annee_suivante_publies", None)
+    lab = trend_label(r.tendance, pub, couv, modele)
+    rem = position_remark(couv, modele, r.tendance, pub)
+    return f"{lab} ({rem})" if rem else lab
+
+
 def build_note(run, version: str, llm: LLM | None = None) -> dict:
     F, ctx = facts(version)
     out = RESULTS / "forecast" / version
@@ -532,11 +541,7 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
 
     modele = F.items["modele"]["valeur"]
 
-    def _position_cell(r, modele):
-        couv = getattr(r, "couverture_priorite", None)
-        lab = trend_label(r.tendance, getattr(r, "appels_annee_suivante_publies", None), couv, modele)
-        rem = position_remark(couv, modele)
-        return f"{lab} ({rem})" if rem else lab
+    _position_cell = position_cell
 
     def top_table(hz: str, titre: str) -> dict:
         d = funded(hz).sort_values("rang").head(15)

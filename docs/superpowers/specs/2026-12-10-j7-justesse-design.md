@@ -218,7 +218,9 @@ placée ». Elle est exclue du top 20 affiché.
 ## 5. Effets sur les sorties
 
 **Page Streamlit « Prévisions » et tableau de bord.**
-- Nouvelle colonne « part de l'an prochain déjà publiée » (κ_i).
+- Nouvelle colonne « Couverture de l'an prochain des programmes financeurs » (κ_i). Précision du 14/12/2026 : elle
+  s'appelait « part de l'an prochain déjà publiée », libellé inexact (κ_i est la couverture des programmes qui financent
+  la priorité, pondérée par ses parts, et non la part publiée de la priorité) ; renommée, aucun calcul ne change.
 - Si κ_i < 0,5 : mention « position estimée en partie par la tendance passée ».
 - Le libellé NOT_PUBLISHED disparaît si R est retenu.
 - Le graphe de fiabilité montre C et R par pli.
@@ -339,9 +341,10 @@ Nouvelle règle (modèle C ; le chemin R est inchangé) :
    vaut `False` partout ; le rang, la position et les classements sont ceux de C. La constante `NON_CLASSEE` n'est plus
    produite.
 2. Une priorité financée dont κ_i < 0,5 (strict ; NaN ou valeur absente : jamais) garde sa position de C (y compris
-   `NOT_PUBLISHED`, H-35, inchangé) et porte la remarque `REMARQUE_COUVERTURE_C` = « appels de l'an prochain en
-   majorité non publiés ». Sous R, la remarque reste `MENTION_TENDANCE`.
-3. Les colonnes « Part de l'an prochain déjà publiée » et « Remarque » restent affichées (page, tableau équivalent
+   `NOT_PUBLISHED`, H-35, inchangé) et porte la remarque `REMARQUE_COUVERTURE_C` = « programmes financeurs : appels de
+   l'an prochain en majorité non publiés » (libellé précisé le 14/12/2026). Une priorité dont la position est déjà
+   `NOT_PUBLISHED` ne porte pas cette remarque (pas de double mention). Sous R, la remarque reste `MENTION_TENDANCE`.
+3. Les colonnes « Couverture de l'an prochain des programmes financeurs » et « Remarque » restent affichées (page, tableau équivalent
    du graphe 5 du tableau de bord, export). Les sections et tuiles « Non classées » n'apparaissent que si une version
    en contient.
 4. La note ne décrit plus la position « non classée » ; elle donne, en fait tracé `{court|moyen}_n_remarque_couverture`
@@ -367,3 +370,12 @@ en gras), en tête de la feuille « Prévisions priorités » de l'export (cellu
 CSV restent sans cette ligne), et dans la note, en faits tracés (`cov_part`, `cov_min_plis`, `cov_pli_2026_c`), en
 section de fiabilité et au début de la section des classements. La consigne au modèle de langue change (version de
 prompt).
+
+### Corrections du 14/12/2026 (relecture finale)
+
+La colonne anciennement « Part de l'an prochain déjà publiée » affichait κ_i, la couverture des programmes financeurs
+pondérée par les parts de la priorité, et non la part publiée de la priorité elle-même ; elle contredisait la position
+de 17 lignes. Elle est renommée « Couverture de l'an prochain des programmes financeurs » (page, tableau de bord,
+export) et la remarque de couverture devient « programmes financeurs : appels de l'an prochain en majorité non
+publiés ». Aucun calcul ne change. La légende « Hors prévision » ne parle de priorités non classées que si une version
+en contient.
