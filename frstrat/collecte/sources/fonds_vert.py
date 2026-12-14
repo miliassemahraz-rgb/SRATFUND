@@ -36,7 +36,8 @@ NAME = "fonds_vert"
 
 # (motif sur la forme juridique en minuscules, type) ; premier motif qui correspond
 _TYPES = [
-    (r"entrepreneur individuel", "personne_physique"),
+    (r"entrepreneur individuel|artisan|exploitant agricole|profession libérale|personne physique",
+     "personne_physique"),
     (r"^association|^fondation", "association"),
     (r"syndicat patronal", "autre"),
     (r"^(autre )?collectivit|^commune|^communaut|^syndicat|^département|^région|^métropole|^pôle|"

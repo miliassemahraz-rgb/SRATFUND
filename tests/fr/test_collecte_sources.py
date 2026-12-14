@@ -105,7 +105,6 @@ def test_cordis_siren_from_vat():
 def test_parse_tam_fixture():
     df = tam.parse(raw("tam.csv"), URL, SHA)
     check_common(df, "tam", 5)
-    assert df["aide_id"].iloc[0] == "tam:SA.100001-0001"
     assert df["montant_eur"].iloc[0] == 1_000_000.0
     assert df["siren"].tolist()[:2] == ["552123456", "552123457"] and pd.isna(df["siren"].iloc[2])
     assert df["montant_type"].tolist() == ["subvention", "pret", "garantie", "subvention", "avance"]
@@ -174,3 +173,49 @@ def test_dedup_other_keys_and_same_source():
                        aid("7", "tam", "masque", 2024, 100), aid("8", "ademe", "masque", 2024, 100)])
     out = dedup.cross_source(df)
     assert len(out) == 8                      # autre année, autre SIREN, même source, SIREN NA ou masqué
+
+
+def _depot(tmp_path, monkeypatch, files):
+    monkeypatch.setattr(tam, "ROOT", tmp_path)
+    d = tmp_path / "data/fr/depot/tam"
+    d.mkdir(parents=True, exist_ok=True)
+    for f in d.glob("*.csv"):
+        f.unlink()
+    for name, text in files.items():
+        (d / name).write_text(text, encoding="utf-8")
+    return tam.collect(Run("test"), tmp_path / "raw")
+
+
+_H = "Reference Number,National ID,Nominal Amount (EUR),Date of granting,Measure Title\n"
+_A = "SA.1,552123456,1000,01/01/2024,M\n"
+_B = "SA.2,552123457,2000,01/02/2024,M\n"
+
+
+def test_tam_ids_unique_across_files_and_order_independent(tmp_path, monkeypatch):
+    f1 = _depot(tmp_path, monkeypatch, {"a.csv": _H + _A, "b.csv": _H + _A + _B})
+    assert len(f1) == 3 and f1["aide_id"].is_unique
+    f2 = _depot(tmp_path, monkeypatch, {"a.csv": _H + _A + _B, "b.csv": _H + _A})
+    assert set(f1["aide_id"]) == set(f2["aide_id"])
+
+
+def test_tam_ids_stable_when_later_export_has_na_ref(tmp_path, monkeypatch):
+    before = _depot(tmp_path, monkeypatch, {"a.csv": _H + _A + _B})
+    after = _depot(tmp_path, monkeypatch, {"a.csv": _H + _A + _B, "b.csv": _H + ",552123458,500,01/03/2024,M\n"})
+    assert len(after) == 3 and set(before["aide_id"]) <= set(after["aide_id"])
+
+
+def test_dedup_picks_closest_amount():
+    df = pd.DataFrame([aid("a", "ademe", "123456789", 2024, 1000), aid("t1", "tam", "123456789", 2024, 990),
+                       aid("t2", "tam", "123456789", 2024, 1005)])
+    out = dedup.cross_source(df)
+    assert out["doublons"].iloc[0] == "tam:t2" and sorted(out["aide_id"]) == ["ademe:a", "tam:t1"]
+
+
+def test_dedup_zero_amounts_not_merged():
+    df = pd.DataFrame([aid("a", "ademe", "123456789", 2024, 0), aid("t", "tam", "123456789", 2024, 0)])
+    assert len(dedup.cross_source(df)) == 2
+
+
+def test_fonds_vert_natural_person_forms():
+    for f in ("Artisan", "Exploitant agricole à titre individuel", "Profession libérale", "entrepreneur individuel à responsabilité limitée"):
+        assert fonds_vert.beneficiaire_type(f) == "personne_physique"

@@ -10,8 +10,8 @@ J0. À CONFIRMER sur un vrai export ; le fixture de test est synthétique. Une c
 introuvable lève `SchemaError` (jamais de ligne mal lue).
 Règles de correspondance (décisions C2) :
 - `montant_eur` = montant nominal, à défaut « élément d'aide » (équivalent-subvention) ; `annee` = année de la
-  date d'octroi ; `aide_id` = `tam:<référence>` si une colonne de référence existe et est unique, sinon
-  empreinte de la ligne.
+  date d'octroi ; `aide_id` = `tam:<empreinte>` toujours (référence, identifiant, date, montant, mesure ;
+  rang pour les lignes identiques, calculé après concaténation des fichiers du dépôt).
 - `siren` = 9 premiers chiffres de l'identifiant national (SIREN/SIRET) s'il est numérique ; NA sinon.
 - `montant_type` d'après l'instrument (subvention/grant -> `subvention`, prêt/loan -> `pret`, garantie ->
   `garantie`, avance remboursable -> `avance`, crédit d'impôt/tax -> `credit_impot`, sinon `autre`).
@@ -99,6 +99,10 @@ def _read(raw: bytes) -> pd.DataFrame:
 
 
 def parse(raw: bytes, source_url: str, sha256: str) -> pd.DataFrame:
+    return _parse(raw, source_url, sha256)[0]
+
+
+def _parse(raw: bytes, source_url: str, sha256: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     d = _read(raw)
     nominal, element, date = _pick(d, "nominal"), _pick(d, "element"), _pick(d, "date")
     if (nominal is None and element is None) or date is None:
@@ -113,10 +117,9 @@ def parse(raw: bytes, source_url: str, sha256: str) -> pd.DataFrame:
         montant = montant.fillna(element.map(_num))
     dt = pd.to_datetime(date, errors="coerce", dayfirst=True)
     ref = _pick(d, "ref")
-    key = pd.DataFrame({"i": col("ident"), "d": date, "m": montant.astype(str), "me": col("mesure")})
-    ids = c.stable_ids(NAME, key)
-    if ref is not None and ref.notna().all() and not ref.duplicated().any():
-        ids = NAME + ":" + ref.astype(str)
+    key = pd.DataFrame({"r": ref if ref is not None else na, "i": col("ident"), "d": date,
+                        "m": montant.astype(str), "me": col("mesure")})
+    ids = c.stable_ids(NAME, key)   # toujours une empreinte (référence incluse) : le schéma d'id ne change jamais
     typ = col("type").map(lambda v: "" if pd.isna(v) else _norm(v))
     out = pd.DataFrame({
         "aide_id": ids,
@@ -139,7 +142,9 @@ def parse(raw: bytes, source_url: str, sha256: str) -> pd.DataFrame:
     out, dropped = c.keep_valid_amounts(out)
     bad_date = out["annee"].isna()
     dropped += int(bad_date.sum())
-    return c.finish(out[~bad_date], dropped)
+    kept = out[~bad_date]
+    res = c.finish(kept, dropped)
+    return res, key.loc[kept.index].reset_index(drop=True)
 
 
 def collect(run: Run, raw_dir: Path) -> pd.DataFrame:
@@ -150,13 +155,17 @@ def collect(run: Run, raw_dir: Path) -> pd.DataFrame:
         return c.finish(pd.DataFrame(columns=["aide_id", "source", "annee", "montant_eur", "source_url",
                                               "source_sha256"]))
     import hashlib
-    frames = []
+    frames, keys = [], []
     for p in files:
         raw = p.read_bytes()
         sha = hashlib.sha256(raw).hexdigest()
         run.input(f"{NAME}:{p.name}", path=str(p), sha256=sha, bytes=len(raw))
-        frames.append(parse(raw, f"file://{p.relative_to(ROOT)}", sha))
+        f, k = _parse(raw, f"file://{p.relative_to(ROOT)}", sha)
+        frames.append(f)
+        keys.append(k)
     df = pd.concat(frames, ignore_index=True)
+    # ids calculés après concaténation : deux fichiers peuvent contenir la même ligne
+    df["aide_id"] = c.stable_ids(NAME, pd.concat(keys, ignore_index=True)).values
     df.attrs["dropped"] = sum(x.attrs.get("dropped", 0) for x in frames)
     c.report_dropped(run, NAME, df)
     return df
