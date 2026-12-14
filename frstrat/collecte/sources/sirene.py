@@ -88,3 +88,32 @@ def update(run: Run, sirens: set[str], cache_dir: Path, max_new: int, today: dat
     df["date_creation"] = pd.to_datetime(df["date_creation"], errors="coerce")
     df["personne_physique"] = df["personne_physique"].astype("boolean")
     return validate(df, ENTREPRISES_COLUMNS, "entreprises").reset_index(drop=True)
+
+
+def cache_to_parquet(cache_dir: Path, path: Path) -> int:
+    """Sérialise le cache JSON (un fichier par SIREN) en un Parquet (siren, fetched, row JSON). Retourne le nombre."""
+    recs = []
+    for p in sorted(Path(cache_dir).glob("*.json")):
+        d = _read(p)
+        if d:
+            recs.append({"siren": p.stem, "fetched": d["fetched"], "row": json.dumps(d["row"], ensure_ascii=False)})
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(recs, columns=["siren", "fetched", "row"]).to_parquet(path, index=False)
+    return len(recs)
+
+
+def parquet_to_cache(path: Path, cache_dir: Path) -> int:
+    """Restaure le cache JSON depuis le Parquet (sans écraser les fichiers déjà présents). Retourne le nombre écrit."""
+    path = Path(path)
+    if not path.is_file():
+        return 0
+    cache_dir = Path(cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for r in pd.read_parquet(path).itertuples(index=False):
+        p = cache_dir / f"{r.siren}.json"
+        if not p.exists():
+            p.write_text(json.dumps({"fetched": r.fetched, "row": json.loads(r.row)}, ensure_ascii=False),
+                         encoding="utf-8")
+            n += 1
+    return n

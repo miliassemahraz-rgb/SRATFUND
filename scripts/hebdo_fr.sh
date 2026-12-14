@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Collecte hebdomadaire fr-strat. Lancé par la tâche planifiée Claude Code, ou à la main.
+#   bash scripts/hebdo_fr.sh [options de python -m frstrat.collecte]
+# Variables : FR_SIRENE_MAX (plafond de nouveaux SIREN, défaut : réglage du projet).
+# Aucun secret ici : git et gh utilisent l'authentification de la session.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+PY=.venv/bin/python
+BRANCHE_DONNEES=donnees-fr
+COLLECTE=data/fr/collecte
+CACHE=data/fr/cache/sirene
+JOURNAL=results/fr/collecte/journal
+WORK=$(git rev-parse --abbrev-ref HEAD)
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+
+push() {  # 4 tentatives, attente croissante
+  for i in 1 2 3 4; do git "$@" && return 0; sleep $((2 ** i)); done
+  echo "échec du push : git $*" >&2; return 1
+}
+
+alert() {  # issue GitHub ; ne fait jamais échouer le script
+  local repo
+  repo=$(git remote get-url origin | sed -nE 's#.*github\.com[/:]([^/]+/[^/.]+)(\.git)?$#\1#p')
+  if [ -n "$repo" ] && gh api "repos/$repo/issues" -f title="Collecte hebdomadaire en échec : $1" \
+      -f body="Arrêt de scripts/hebdo_fr.sh : $1." >/dev/null 2>&1; then :; else echo "issue non ouverte : $1" >&2; fi
+}
+
+# identité git d'une session neuve
+git config user.email >/dev/null || git config user.email "fr-strat@users.noreply.github.com"
+git config user.name >/dev/null || git config user.name "fr-strat (collecte hebdomadaire)"
+
+# 1. Environnement Python
+if [ ! -x "$PY" ]; then
+  uv venv -q .venv && uv pip install -q -r requirements.txt --python "$PY" \
+    || { alert "installation de l'environnement Python"; exit 2; }
+fi
+
+# 2. Restauration de la dernière publication (comparaisons, cache Sirene)
+git ls-remote --exit-code origin "refs/heads/$BRANCHE_DONNEES" >"$TMP/ls" 2>/dev/null
+lr=$?
+OLD=""
+if [ "$lr" -eq 0 ]; then
+  OLD=$(cut -f1 "$TMP/ls")
+  "$PY" -c "from frstrat.collecte import lecture; lecture.sync()" \
+    || { alert "restauration de la branche $BRANCHE_DONNEES"; exit 2; }
+elif [ "$lr" -ne 2 ]; then
+  alert "accès au dépôt (ls-remote)"; exit 2
+fi
+
+# 3. Collecte
+ARGS=("$@")
+[ -n "${FR_SIRENE_MAX:-}" ] && ARGS+=(--sirene-max "$FR_SIRENE_MAX")
+"$PY" -m frstrat.collecte "${ARGS[@]}"
+rc=$?
+[ "$rc" -ne 0 ] && { alert "collecte (code $rc)"; exit "$rc"; }
+V=$(cat "$COLLECTE/LATEST")
+
+# 4. Branche des données : un commit orphelin unique, sans toucher à la branche de travail
+STAGE="$TMP/stage"
+mkdir -p "$STAGE/collecte"
+mapfile -t VERS < <(ls -1 "$COLLECTE" | grep -E '^[0-9]{4}-S[0-9]{2}$' | sort | tail -n 2)
+for v in "${VERS[@]}"; do cp -r "$COLLECTE/$v" "$STAGE/collecte/$v"; done
+cp "$COLLECTE/LATEST" "$STAGE/collecte/LATEST"
+cp "$COLLECTE/LATEST" "$STAGE/LATEST"
+"$PY" -c "from frstrat.collecte.sources import sirene; print(sirene.cache_to_parquet('$CACHE', '$STAGE/cache_sirene.parquet'), 'SIREN en cache')" \
+  || { alert "écriture du cache Sirene"; exit 3; }
+GITDIR=$(git rev-parse --absolute-git-dir)
+export GIT_INDEX_FILE="$TMP/index"
+(cd "$STAGE" && GIT_DIR="$GITDIR" GIT_WORK_TREE="$STAGE" git add -A -f .) \
+  || { alert "indexation de $BRANCHE_DONNEES"; exit 3; }
+TREE=$(git write-tree) || { alert "arbre de $BRANCHE_DONNEES"; exit 3; }
+unset GIT_INDEX_FILE
+COMMIT=$(git commit-tree "$TREE" -m "Données fr-strat $V" -m "Instantané unique remplacé chaque semaine (historique non conservé).") \
+  || { alert "commit de $BRANCHE_DONNEES"; exit 3; }
+push push -q "--force-with-lease=refs/heads/$BRANCHE_DONNEES:$OLD" origin "$COMMIT:refs/heads/$BRANCHE_DONNEES" \
+  || { alert "push de la branche $BRANCHE_DONNEES"; exit 3; }
+echo "branche $BRANCHE_DONNEES : $COMMIT"
+
+# 5. Journal sur la branche de travail
+[ -e "$JOURNAL" ] && git add -A "$JOURNAL"
+if git diff --cached --quiet -- "$JOURNAL"; then
+  echo "aucun changement de journal à publier"
+elif git commit -q -m "Journal de collecte $V" -- "$JOURNAL"; then
+  push push -q origin "HEAD:$WORK" || { alert "push du journal sur $WORK"; exit 4; }
+else
+  alert "commit du journal"; exit 4
+fi

@@ -3,6 +3,10 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
+import tarfile
+import tempfile
 from pathlib import Path
 
 import pandas as pd
@@ -49,3 +53,37 @@ def manifest(version: str | None = None, base: Path | None = None) -> dict:
     b = _base(base)
     p = b / _resolve(version, b) / "manifest.json"
     return json.loads(p.read_text(encoding="utf-8"))
+
+
+BRANCHE = "donnees-fr"
+
+
+def sync(base: Path | None = None, repo: Path | None = None, cache_dir: Path | None = None) -> Path:
+    """`git fetch origin donnees-fr` puis extraction de `collecte/` dans `base` et du cache Sirene dans `cache_dir`."""
+    from frstrat.collecte.sources import sirene   # import tardif : lecture reste léger pour la plateforme
+    b = _base(base)
+    repo = Path(repo) if repo is not None else Path(__file__).resolve().parents[2]
+    cache_dir = Path(cache_dir) if cache_dir is not None else b.parent / "cache" / "sirene"
+    subprocess.run(["git", "-C", str(repo), "fetch", "-q", "origin", f"+{BRANCHE}:refs/remotes/origin/{BRANCHE}"],
+                   check=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        arch = Path(tmp) / "a.tar"
+        with open(arch, "wb") as f:
+            subprocess.run(["git", "-C", str(repo), "archive", "--format=tar", f"origin/{BRANCHE}"], check=True,
+                           stdout=f)
+        out = Path(tmp) / "x"
+        with tarfile.open(arch) as t:
+            t.extractall(out, filter="data")
+        src = out / "collecte"
+        if not src.is_dir():
+            raise FileNotFoundError(f"La branche {BRANCHE} ne contient pas de dossier collecte/.")
+        b.mkdir(parents=True, exist_ok=True)
+        for item in src.iterdir():
+            dest = b / item.name
+            if dest.is_dir():
+                shutil.rmtree(dest)
+            elif dest.exists():
+                dest.unlink()
+            shutil.move(str(item), dest)
+        sirene.parquet_to_cache(out / "cache_sirene.parquet", cache_dir)
+    return b

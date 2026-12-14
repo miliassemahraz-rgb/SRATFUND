@@ -1,0 +1,48 @@
+# frstrat.collecte : collecte hebdomadaire
+
+## Fonctionnement
+
+Chaque source est un module (`sources/<nom>.py`) avec une fonction `parse` pure et une fonction `collect` (réseau
+via `eustrat.http` : 1 requête/s/hôte, User-Agent `fr-strat-collecte/0.1 (open data reuse)`). `run.hebdo` enchaîne
+les sources actives, normalise, déduplique, masque les personnes physiques, contrôle la qualité, écrit
+`data/fr/collecte/<AAAA-Sss>/` (Parquet + `manifest.json`), met à jour `LATEST` et écrit le journal des
+nouveautés par rapport à la semaine précédente. Relancer la même semaine reconstruit la même version.
+
+Une source en échec n'arrête pas les autres : la semaine est « partielle » et reprend la dernière version valide de
+la source (`reprise_de` dans le manifeste). Une issue GitHub est ouverte si une source échoue, perd plus de 20 %
+de lignes ou change de colonnes.
+
+## Sources
+
+Actives : `ademe`, `fonds_vert`, `minimis` (contexte et ciblage seulement), `cordis_fr`, `eurostat`,
+`insee_climat`, `budget_plf`, `sirene` (incrémental, cache par SIREN, au plus `max_par_semaine` nouveaux SIREN,
+rafraîchis après 90 jours). `tam` est désactivée tant qu'aucun export n'est fourni. Configuration :
+`config/fr/settings.yaml` (section `collecte`). Seules des API ouvertes et des fichiers publiés sont utilisés.
+
+## Calendrier et publication
+
+Tâche planifiée Claude Code chaque lundi : `bash scripts/hebdo_fr.sh` (identité git, venv, restauration depuis
+`donnees-fr`, collecte, publication). Branche `donnees-fr` : un commit orphelin unique (`collecte/<version>/` pour
+la dernière version et la précédente, `collecte/LATEST`, `LATEST`, `cache_sirene.parquet`), poussé en
+`--force-with-lease` ; l'historique des données n'est pas conservé. Le journal
+(`results/fr/collecte/journal/<version>.md|json`) est commité sur la branche de travail. Les données ne sont jamais
+commitées sur la branche de travail. Un échec du script ouvre une issue « Collecte hebdomadaire en échec : <étape> ».
+
+## Lecture par la plateforme
+
+```python
+from frstrat.collecte import lecture
+lecture.sync()                       # si pas de données locales : fetch de donnees-fr
+df = lecture.load("aides")           # aides, entreprises, contexte, budget ; version=... pour une version précise
+lecture.manifest()                   # sources, statuts, lignes, alertes
+```
+
+## Déposer un export TAM
+
+Placer le fichier dans `data/fr/depot/tam/` (`*.csv` ou `*.xlsx`) puis passer `sources.tam.enabled: true` dans
+`config/fr/settings.yaml`. Le dépôt n'est pas versionné (dossier `data/`).
+
+## Règle de confidentialité
+
+Les entrepreneurs individuels et autres personnes physiques sont masqués avant toute publication (aucun nom de
+personne physique dans les tables publiées, le journal ou la branche `donnees-fr`).
