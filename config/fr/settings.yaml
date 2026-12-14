@@ -1,0 +1,57 @@
+# Paramètres de fr-strat. Toute modification est enregistrée dans le journal d'exécution.
+sources:
+  enabled: [ademe, fonds_vert, minimis, cordis_fr, eurostat, insee_climat, budget_plf, sirene]   # décisions J0 (SOURCES.md)
+
+http:
+  user_agent: "fr-strat-collecte/0.1 (open data reuse)"
+  min_interval_seconds: 1.0      # au plus une requête par seconde et par hôte
+  timeout_seconds: 120
+  retries: 5
+
+forecast:                         # Task 7
+  horizons: [2027, 2028, 2029]
+  as_of_backtest: "2024-12-31"
+  min_history_years: 3            # en dessous : prévision « non testée »
+
+targeting:                        # Task 10
+  top_n: 50
+
+collecte:                         # outil de collecte hebdomadaire (voir frstrat/docs/SOURCES.md § 1)
+  branche_donnees: donnees-fr
+  sources:
+    ademe:
+      enabled: true
+      dataset_id: "640afdff7a07961cdc232d19"            # data.gouv
+      url: "https://data.ademe.fr/data-fair/api/v1/datasets/les-aides-financieres-de-l'ademe/convert"
+    fonds_vert:
+      enabled: true
+      dataset_id: "66a215a463a9da4fb801b8cf"            # data.gouv, un CSV par année (2023-2025)
+      url: "https://www.data.gouv.fr/api/1/datasets/66a215a463a9da4fb801b8cf/"
+    minimis:
+      enabled: true
+      dataset_id: "6970b7d98239ebec02a4c6df"            # data.gouv
+      url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/aides_minimis/exports/csv"
+    cordis_fr:
+      enabled: true
+      url: "https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip"
+    tam:
+      enabled: false                                    # aucun export fourni ; lit un fichier déposé
+      depot: "data/fr/depot/tam"                        # *.csv | *.xlsx
+    eurostat:
+      enabled: true
+      url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data"
+      datasets: [nama_10_gdp, sts_inpr_a, irt_lt_mcby_a, rd_e_gerdtot]
+      geo: FR
+    insee_climat:
+      enabled: true
+      url: "https://api.insee.fr/series/BDM/V1/data/SERIES_BDM/001565530"   # climat des affaires, tous secteurs
+      idbank: "001565530"
+    budget_plf:
+      enabled: true
+      url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets"
+      datasets: [plf25-depenses-2025-selon-destination, plf-2024-depenses-2024-selon-nomenclatures-destination-et-nature, plf-2023-credits_destination_nature]
+    sirene:
+      enabled: true
+      url: "https://recherche-entreprises.api.gouv.fr/search"
+      max_par_semaine: 20000                            # nouveaux SIREN par semaine
+      cache_jours: 90

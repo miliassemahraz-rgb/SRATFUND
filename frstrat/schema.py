@@ -1,0 +1,113 @@
+"""Schéma canonique des tables fr-strat et validation."""
+from __future__ import annotations
+
+import re
+
+import pandas as pd
+
+
+class SchemaError(ValueError):
+    """Table non conforme au schéma."""
+
+
+# nom -> dtype pandas
+AIDES_COLUMNS: dict[str, str] = {
+    "aide_id": "string", "source": "string", "dispositif_id": "string",
+    "dispositif_source": "string",          # libellé du dispositif tel que la source le donne
+    "annee": "Int64", "date_octroi": "datetime64[ns]", "montant_eur": "float64",
+    "montant_type": "string", "siren": "string", "naf": "string", "region_code": "string",
+    "categorie": "string", "beneficiaire_type": "string", "instrument": "string",
+    "objectif": "string", "source_url": "string", "source_sha256": "string",
+}
+ENTREPRISES_COLUMNS: dict[str, str] = {
+    "siren": "string", "naf": "string", "section_naf": "string", "tranche_effectif": "string",
+    "categorie": "string", "region_code": "string", "date_creation": "datetime64[ns]",
+    "nature_juridique": "string", "personne_physique": "boolean",
+}
+CONTEXTE_COLUMNS: dict[str, str] = {
+    "indicateur_id": "string", "annee": "Int64", "valeur": "float64", "unite": "string",
+    "date_publication": "datetime64[ns]", "source_url": "string",
+}
+BUDGET_COLUMNS: dict[str, str] = {
+    "programme": "string", "annee": "Int64", "etape": "string", "ae_eur": "float64",
+    "cp_eur": "float64", "source_url": "string",
+}
+
+# colonnes obligatoires par table
+REQUIRED: dict[str, tuple[str, ...]] = {
+    "aides": ("aide_id", "source", "annee", "montant_eur", "source_url", "source_sha256"),
+    "entreprises": ("siren",),
+    "contexte": ("indicateur_id", "annee", "valeur"),
+    "budget": ("programme", "annee", "etape"),
+}
+# valeurs autorisées (NA toujours admis pour une colonne facultative)
+ALLOWED: dict[str, dict[str, tuple[str, ...]]] = {
+    "aides": {
+        "montant_type": ("subvention", "avance", "pret", "credit_impot", "esb", "garantie", "autre"),
+        "categorie": ("PME", "ETI", "GE"),
+        "beneficiaire_type": ("entreprise", "collectivite", "association", "public",
+                              "personne_physique", "autre"),
+    },
+    "budget": {"etape": ("PLF", "LFI")},
+}
+UNIQUE: dict[str, str] = {"aides": "aide_id"}
+NON_NEGATIVE: dict[str, tuple[str, ...]] = {"aides": ("montant_eur",)}
+
+_SIREN = re.compile(r"^(\d{9}|masque)$")
+
+
+def _cast(s: pd.Series, dtype: str, col: str, name: str) -> pd.Series:
+    try:
+        if dtype == "string":
+            return s.astype("string")
+        if dtype == "Int64":
+            return pd.to_numeric(s, errors="raise").astype("Int64")
+        if dtype == "float64":
+            return pd.to_numeric(s, errors="raise").astype("float64")
+        if dtype == "datetime64[ns]":
+            return pd.to_datetime(s, errors="raise").astype("datetime64[ns]")
+        if dtype == "boolean":
+            return s.astype("boolean")
+    except (ValueError, TypeError) as e:
+        raise SchemaError(f"Table « {name} » : la colonne « {col} » n'a pas le type {dtype} ({e}).") from e
+    raise SchemaError(f"Type inconnu {dtype} pour « {col} ».")
+
+
+def _empty(index, dtype: str) -> pd.Series:
+    """Colonne facultative absente : NA du bon type."""
+    if dtype == "float64":
+        return pd.Series(float("nan"), index=index, dtype=dtype)
+    if dtype == "datetime64[ns]":
+        return pd.Series(pd.NaT, index=index, dtype=dtype)
+    return pd.Series(pd.NA, index=index, dtype=dtype)
+
+
+def validate(df: pd.DataFrame, columns: dict[str, str], name: str) -> pd.DataFrame:
+    """Valide `df` ; ajoute les colonnes facultatives absentes (NA) ; renvoie les colonnes dans l'ordre du schéma."""
+    required = REQUIRED.get(name, ())
+    missing = [c for c in required if c not in df.columns]
+    if missing:
+        raise SchemaError(f"Table « {name} » : colonne(s) obligatoire(s) absente(s) : {', '.join(missing)}.")
+    out = pd.DataFrame(index=df.index)
+    for col, dtype in columns.items():
+        out[col] = _cast(df[col], dtype, col, name) if col in df.columns else _empty(df.index, dtype)
+    for col in required:
+        if out[col].isna().any():
+            raise SchemaError(f"Table « {name} » : la colonne obligatoire « {col} » contient des valeurs manquantes.")
+    for col in NON_NEGATIVE.get(name, ()):
+        if (out[col] < 0).any():
+            raise SchemaError(f"Table « {name} » : « {col} » doit être positif ou nul.")
+    for col, allowed in ALLOWED.get(name, {}).items():
+        bad = out[col].dropna()[~out[col].dropna().isin(allowed)]
+        if len(bad):
+            raise SchemaError(f"Table « {name} » : valeur(s) interdite(s) dans « {col} » : "
+                              f"{sorted(set(bad))} (attendu : {', '.join(allowed)}).")
+    if "siren" in out.columns:
+        s = out["siren"].dropna()
+        bad = s[~s.str.match(_SIREN)]
+        if len(bad):
+            raise SchemaError(f"Table « {name} » : « siren » invalide (9 chiffres ou « masque ») : {sorted(set(bad))[:3]}.")
+    key = UNIQUE.get(name)
+    if key and out[key].duplicated().any():
+        raise SchemaError(f"Table « {name} » : doublon(s) dans « {key} » : {sorted(set(out[key][out[key].duplicated()]))[:3]}.")
+    return out
