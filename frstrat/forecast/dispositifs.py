@@ -1,0 +1,312 @@
+"""Modèles de montants par dispositif : mesure causale, sélection, prévision 2027-2029 (Task 8a).
+
+`evaluer(panel_builder)` : candidats persistance, croissance_moyenne, grille_A_causale, ridge, gbm, empilement,
+mesurés sur le test glissant (backtest.origins) sans fuite : à l'origine T, panel à as_of = 01/01/T, apprentissage
+poolé sur toutes les paires (t, t+1) complètes avec t+1 <= T-1 (origine 2024 : la seule paire 2022 -> 2023 ; c'est
+très peu, la mesure de ridge/gbm y est fragile), grille réglée sur les seules origines précédentes, empilement pondéré
+par l'inverse du MASE des seules origines précédentes (poids égaux à la première). Puis `selection.choisir` sur le MASE
+moyen (règle D3 : un modèle n'est publié que s'il bat la meilleure référence naïve).
+
+`prevoir(panel_as_of_today, choix)` : prévision 2027-2029 du modèle retenu, fourchette conforme.
+
+Commande : `python -m frstrat.forecast.dispositifs` -> data/fr/processed/forecast_dispositifs.parquet et
+modeles_dispositifs.json.
+"""
+from __future__ import annotations
+
+import argparse
+import math
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from frstrat.forecast import backtest, baselines, conformal, explain_reg, features, grid, load_reglages, models, selection
+from frstrat.panel import SIGNAUX
+
+REFERENCES = ("persistance", "croissance_moyenne")
+CANDIDATS = ("persistance", "croissance_moyenne", "grille_A_causale", "ridge", "gbm", "empilement")
+FAMILLE = {"persistance": "reference", "croissance_moyenne": "reference", "grille_A_causale": "modele",
+           "ridge": "modele", "gbm": "modele", "empilement": "empilement"}
+BASES = ("persistance", "croissance_moyenne", "grille_A_causale", "ridge", "gbm")
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Prévisions à un an de chaque modèle : f(panel, base_year) -> historique + central
+
+def _prevoir_ml(nom: str, reglages: dict):
+    par = reglages["modeles_dispositifs"]
+
+    def prevoir(panel: pd.DataFrame, base_year: int) -> pd.DataFrame:
+        d = baselines.historique(panel, base_year)
+        X, y = features.paires(panel, base_year, par["borne_croissance_log"])
+        m = models.creer(nom, reglages).fit(X, y)
+        xp = features.a_predire(panel, base_year).reindex(d["dispositif_id"])
+        g = m.predict(xp)
+        d["central"] = models.montant_prevu(d["dernier"].to_numpy(), g, 1, reglages["amortissement"])
+        return d
+    return prevoir
+
+
+def _prevoir_grille(poids: dict, a: float):
+    return lambda panel, by: grid.prevoir_h1(panel, by, poids, a)
+
+
+def _prevoir_empilement(prevoirs: dict, poids: dict, base_ref: int | None):
+    """Moyenne pondérée des prévisions. Les poids ne valent qu'à l'année de base `base_ref` (celle de l'origine) ;
+    les appels internes pour la fourchette (années de base antérieures) utilisent des poids égaux."""
+    def prevoir(panel: pd.DataFrame, base_year: int) -> pd.DataFrame:
+        w = poids if (base_ref is None or base_year == base_ref) else {n: 1.0 for n in prevoirs}
+        sorties = {n: f(panel, base_year).set_index("dispositif_id")["central"] for n, f in prevoirs.items()}
+        d = baselines.historique(panel, base_year)
+        c = pd.DataFrame(sorties).reindex(d["dispositif_id"])
+        ww = np.array([w[n] for n in c.columns], float)
+        x = c.to_numpy(float)
+        ok = ~np.isnan(x)
+        den = ok @ ww
+        with np.errstate(invalid="ignore", divide="ignore"):
+            d["central"] = np.where(den > 0, np.where(ok, x, 0.0) @ ww / den, np.nan)
+        return d
+    return prevoir
+
+
+def poids_inverse_mase(mases: dict[str, list[float]]) -> dict[str, float]:
+    """Poids ∝ 1 / MASE moyen sur les origines données ; égaux s'il n'y a aucune mesure exploitable."""
+    inv = {}
+    for n, v in mases.items():
+        v = [x for x in v if x is not None and not math.isnan(x) and x > 0]
+        inv[n] = 1.0 / float(np.mean(v)) if v else float("nan")
+    ok = {n: w for n, w in inv.items() if not math.isnan(w)}
+    if not ok:
+        return {n: 1.0 / len(mases) for n in mases}
+    t = sum(ok.values())
+    return {n: ok.get(n, 0.0) / t for n in mases}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Mesure d'une origine (fourchette conforme à partir des erreurs internes à l'apprentissage)
+
+def _mesurer(o: backtest.Origine, prevoir, reglages: dict) -> tuple[dict, pd.DataFrame]:
+    d = prevoir(o.apprentissage, o.cible - 1)
+    d = d[d["teste"]].copy()
+    d["reel"] = d["dispositif_id"].map(o.reel)
+    d = d[d["reel"].notna() & (d["dernier"] > 0)]
+    d["bas"] = d["haut"] = np.nan
+    e = backtest._erreurs_internes(o.apprentissage, prevoir).dropna()
+    bas, haut = conformal.intervalle(e.to_numpy(), reglages["modeles_dispositifs"]["alpha_conforme"], 1)
+    if not math.isnan(bas):
+        d["bas"] = np.maximum(0.0, d["central"] * (1 + bas))
+        d["haut"] = d["central"] * (1 + haut)
+    return backtest.metriques(d, reglages["top_n"], None), d
+
+
+def _residus(d: pd.DataFrame) -> np.ndarray:
+    d = d[d["central"] > 0]
+    return ((d["reel"] - d["central"]) / d["central"]).to_numpy(float)
+
+
+def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = None, reglages: dict | None = None) -> dict:
+    """Tableau causal des candidats par origine et en moyenne, choix du modèle publié, paramètres pour `prevoir`."""
+    par = reglages or load_reglages()
+    md = par["modeles_dispositifs"]
+    origs, ignorees = backtest.origins(panel_builder, annees_cible, as_of_reference, par)
+    reglage_global = backtest.regler_grille(origs, par)
+    actifs = [s for s in SIGNAUX if s not in reglage_global["signaux_inactifs"]]
+    par_origine: dict[str, dict] = {n: {} for n in CANDIDATS}
+    poids_par_origine, reglage_par_origine, residus = {}, {}, {n: [] for n in CANDIDATS}
+    dernier_d = {}
+    for i, o in enumerate(origs):
+        r = backtest.regler_grille(origs[:i], par) if i else {"poids": backtest.poids_depart_actifs(actifs, par),
+                                                              "a": par["a_depart"]}
+        reglage_par_origine[o.cible] = {"poids": r["poids"], "a": r["a"]}
+        prevoirs = {"persistance": baselines.persistance, "croissance_moyenne": baselines.croissance_moyenne,
+                    "grille_A_causale": _prevoir_grille(r["poids"], r["a"]),
+                    "ridge": _prevoir_ml("ridge", par), "gbm": _prevoir_ml("gbm", par)}
+        # poids d'empilement : seulement les origines antérieures à celle-ci
+        w = poids_inverse_mase({n: [par_origine[n][c]["mase"] for c in par_origine[n]] for n in BASES})
+        poids_par_origine[o.cible] = w
+        prevoirs["empilement"] = _prevoir_empilement({n: prevoirs[n] for n in BASES}, w, o.cible - 1)
+        for n in CANDIDATS:
+            m, d = _mesurer(o, prevoirs[n], par)
+            par_origine[n][o.cible] = m
+            residus[n].extend(_residus(d))
+            dernier_d[n] = d
+    candidats = {}
+    for n in CANDIDATS:
+        candidats[n] = {"famille": FAMILLE[n], "par_origine": par_origine[n], "moyenne": backtest._moyennes(par_origine[n])}
+    for n in CANDIDATS:
+        if FAMILLE[n] != "reference":
+            candidats[n]["bat_reference"], candidats[n]["bat_reference_detail"] = backtest._bat(
+                candidats[n]["moyenne"], {k: candidats[k]["moyenne"] for k in REFERENCES})
+    metrique = md["metrique_selection"]
+    if origs:
+        choix = selection.choisir({n: {"famille": c["famille"], "metriques": {metrique: c["moyenne"][metrique]}}
+                                   for n, c in candidats.items()}, metrique, list(md["simplicite"]))
+    else:
+        choix = {"retenu": "persistance", "metrique": metrique, "valeur": None, "reference": "persistance",
+                 "valeur_reference": None, "bat_reference": False, "classement": [],
+                 "raison": "aucune origine de test exploitable : la référence naïve (persistance) est publiée"}
+    retenu = choix["retenu"]
+    mases = {n: [par_origine[n][c]["mase"] for c in par_origine[n]] for n in BASES}
+    choix["residus"] = [float(x) for x in residus[retenu] if math.isfinite(x)]
+    choix["reglage_grille"] = {"poids": reglage_global["poids"], "a": reglage_global["a"]}
+    choix["poids_empilement"] = poids_inverse_mase(mases)
+    choix["alpha"] = md["alpha_conforme"]
+    return {"schema": 1, "cibles": [o.cible for o in origs], "ignorees": ignorees, "candidats": candidats,
+            "choix": choix, "poids_empilement_par_origine": poids_par_origine,
+            "reglage_grille_par_origine": reglage_par_origine,
+            "importances": _importances(origs, par) if origs else {},
+            "effectifs": {o.cible: {"paires_apprentissage": int(len(features.paires(o.apprentissage, o.cible - 1)[0])),
+                                    "evalues": candidats["persistance"]["par_origine"][o.cible]["n"]} for o in origs},
+            "notes": ["Apprentissage poolé : à l'origine T, toutes les paires (t, t+1) complètes avec t+1 <= T-1 ; "
+                      "origine 2024 : une seule paire d'années (2022 -> 2023) ; ridge et gbm y sont très peu informés.",
+                      "Fourchette : quantile conforme des erreurs relatives des prévisions à un an faites dans "
+                      "l'apprentissage (aucune à l'origine 2024 : pas assez d'erreurs).",
+                      "Empilement : moyenne des cinq autres candidats, poids = inverse du MASE moyen des origines "
+                      "précédentes (poids égaux à la première origine)."]}
+
+
+def _importances(origs: list[backtest.Origine], par: dict) -> dict:
+    """Importance par permutation hors échantillon à la dernière origine, pour ridge et gbm."""
+    o = origs[-1]
+    by = o.cible - 1
+    xp = features.a_predire(o.apprentissage, by)
+    d = baselines.historique(o.apprentissage, by)
+    d = d[d["teste"]]
+    reel = d["dispositif_id"].map(o.reel)
+    ok = reel.notna().to_numpy()
+    d, reel = d[ok], reel[ok]
+    y = features.cible(reel.to_numpy(), d["dernier"].to_numpy(), par["modeles_dispositifs"]["borne_croissance_log"])
+    X = xp.reindex(d["dispositif_id"])
+    Xa, ya = features.paires(o.apprentissage, by, par["modeles_dispositifs"]["borne_croissance_log"])
+    out = {"origine": o.cible, "n": int(len(d)), "modeles": {}}
+    for nom in models.NOMS:
+        m = models.creer(nom, par).fit(Xa, ya)
+        imp = explain_reg.importance_permutation(m, X, y)
+        out["modeles"][nom] = imp.to_dict("records")
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Prévision 2027-2029
+
+def _prevoir_choisi(nom: str, panel: pd.DataFrame, base_year: int, choix: dict, par: dict) -> pd.DataFrame:
+    if nom == "persistance":
+        return baselines.persistance(panel, base_year)
+    if nom == "croissance_moyenne":
+        return baselines.croissance_moyenne(panel, base_year)
+    if nom == "grille_A_causale":
+        return grid.prevoir_h1(panel, base_year, choix["reglage_grille"]["poids"], choix["reglage_grille"]["a"])
+    if nom in models.NOMS:
+        return _prevoir_ml(nom, par)(panel, base_year)
+    if nom == "empilement":
+        pv = {"persistance": baselines.persistance, "croissance_moyenne": baselines.croissance_moyenne,
+              "grille_A_causale": _prevoir_grille(choix["reglage_grille"]["poids"], choix["reglage_grille"]["a"]),
+              "ridge": _prevoir_ml("ridge", par), "gbm": _prevoir_ml("gbm", par)}
+        return _prevoir_empilement(pv, choix["poids_empilement"], None)(panel, base_year)
+    raise ValueError(f"modèle inconnu : {nom}")
+
+
+def _variables_principales(nom: str, panel: pd.DataFrame, base_year: int, choix: dict, par: dict, ids) -> dict:
+    """Trois variables principales par dispositif (modèles à variables : ridge, gbm, ou le plus lourd des deux dans l'empilement)."""
+    if nom == "empilement":
+        w = choix["poids_empilement"]
+        nom = "ridge" if w.get("ridge", 0) >= w.get("gbm", 0) else "gbm"
+    if nom not in models.NOMS:
+        return {}
+    X, y = features.paires(panel, base_year, par["modeles_dispositifs"]["borne_croissance_log"])
+    m = models.creer(nom, par).fit(X, y)
+    xp = features.a_predire(panel, base_year).reindex(ids)
+    return dict(zip(ids, explain_reg.top_variables(m, xp)))
+
+
+def prevoir(panel: pd.DataFrame, choix: dict, version_collecte: str | None = None, horizons=None,
+            reglages: dict | None = None) -> pd.DataFrame:
+    """Prévision par dispositif × horizon du modèle retenu (`choix` : clé « choix » du résultat d'`evaluer`).
+
+    Colonnes : dispositif_id, horizon, modele, montant_central, montant_bas, montant_haut, croissance (montant central /
+    dernier montant complet − 1), tendance (libellé de la croissance de la 1re année prévue), teste, top_variables,
+    version_collecte. Moins de 2 années complètes : teste=False, fourchette manquante."""
+    par = reglages or load_reglages()
+    horizons = list(horizons if horizons is not None else par["horizons"])
+    by = int(panel.loc[panel["complete"].astype(bool), "annee"].max())
+    nom = choix["retenu"]
+    d = _prevoir_choisi(nom, panel, by, choix, par)
+    top = _variables_principales(nom, panel, by, choix, par, list(d["dispositif_id"]))
+    res = np.asarray(choix.get("residus", []), float)
+    lignes = []
+    for _, r in d.iterrows():
+        c1 = r["central"]
+        g = (math.log1p(c1) - math.log1p(r["dernier"])) if pd.notna(c1) else float("nan")
+        g1 = c1 / r["dernier"] - 1 if pd.notna(c1) and r["dernier"] > 0 else float("nan")
+        for an in horizons:
+            h = an - by
+            c = float(models.montant_prevu(r["dernier"], g, h, par["amortissement"])) if pd.notna(g) else float("nan")
+            bas = haut = float("nan")
+            if r["teste"] and pd.notna(c):
+                lo, hi = conformal.intervalle(res, choix.get("alpha", par["modeles_dispositifs"]["alpha_conforme"]), h)
+                if not math.isnan(lo):
+                    bas, haut = max(0.0, c * (1 + lo)), c * (1 + hi)
+            lignes.append({"dispositif_id": r["dispositif_id"], "horizon": an, "modele": nom, "montant_central": c,
+                           "montant_bas": bas, "montant_haut": haut,
+                           "croissance": c / r["dernier"] - 1 if pd.notna(c) and r["dernier"] > 0 else float("nan"),
+                           "tendance": grid.tendance(g1, par["seuils_tendance"]), "teste": bool(r["teste"]),
+                           "top_variables": top.get(r["dispositif_id"], []), "version_collecte": version_collecte})
+    cols = ["dispositif_id", "horizon", "modele", "montant_central", "montant_bas", "montant_haut", "croissance",
+            "tendance", "teste", "top_variables", "version_collecte"]
+    return pd.DataFrame(lignes, columns=cols)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Commande
+
+def tableau(res: dict) -> str:
+    f = lambda v, pct=False: "  n/d " if v is None or (isinstance(v, float) and math.isnan(v)) else (f"{100 * v:5.1f}%" if pct else f"{v:6.3f}")
+    L = [f"Cibles : {res['cibles']} ; paires d'apprentissage : "
+         + "; ".join(f"{c} : {e['paires_apprentissage']}" for c, e in res["effectifs"].items()), "",
+         f"{'candidat':20}{'origine':>8}{'n':>5}{'MdAPE':>8}{'MASE':>8}{'Spearman':>9}{'top10':>8}{'tendance':>9}{'couv.':>8}"]
+    for nom, c in res["candidats"].items():
+        for o, v in [*c["par_origine"].items(), ("moy.", c["moyenne"])]:
+            L.append(f"{nom:20}{o:>8}{v['n']:>5}{f(v['mdape'], True):>8}{f(v['mase']):>8}{f(v['spearman']):>9}"
+                     f"{f(v['precision_top'], True):>8}{f(v['exactitude_tendance'], True):>9}{f(v['couverture'], True):>8}")
+    ch = res["choix"]
+    L += ["", f"Modèle retenu : {ch['retenu']} - {ch['raison']}"]
+    return "\n".join(L)
+
+
+def main(argv: list[str] | None = None) -> Path:
+    from frstrat import dispositifs, panel
+    from frstrat.collecte import lecture
+    from frstrat.config import PROCESSED
+    ap = argparse.ArgumentParser(prog="python -m frstrat.forecast.dispositifs",
+                                 description="Modèles de montants par dispositif : mesure, choix, prévision 2027-2029.")
+    ap.add_argument("--out", default=None, help="dossier de sortie (data/fr/processed par défaut)")
+    args = ap.parse_args(argv)
+    sortie = Path(args.out) if args.out else PROCESSED
+    refs = dispositifs.load()
+    aides = dispositifs.assign(lecture.load("aides"), refs)
+    ctx, bud, regl = lecture.load("contexte"), lecture.load("budget"), panel.load_reglementation()
+    cache = {}
+
+    def builder(as_of):
+        if as_of not in cache:
+            cache[as_of] = panel.build(aides, ctx, bud, regl, refs, as_of)
+        return cache[as_of]
+
+    res = evaluer(builder)
+    version = lecture.manifest().get("version") if hasattr(lecture, "manifest") else None
+    res["version_collecte"] = version
+    p_today = builder(date.today())
+    prev = prevoir(p_today, res["choix"], version)
+    sortie.mkdir(parents=True, exist_ok=True)
+    out_pq = sortie / "forecast_dispositifs.parquet"
+    prev.to_parquet(out_pq, index=False)
+    backtest.ecrire(res, sortie / "modeles_dispositifs.json")
+    print(tableau(res))
+    print(f"\nÉcrit : {out_pq} et {sortie / 'modeles_dispositifs.json'}")
+    return out_pq
+
+
+if __name__ == "__main__":
+    main()

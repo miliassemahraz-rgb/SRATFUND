@@ -1,0 +1,76 @@
+"""Variables d'apprentissage par dispositif × année (Task 8a).
+
+À partir d'un panel construit à `as_of` (frstrat.panel.build), pour chaque dispositif et chaque année complète t
+(depuis le premier montant positif) : log1p du montant de t et de t-1, pente du log1p sur les années complètes
+jusqu'à t, nombre d'années complètes, et les six signaux de la ligne t. Aucune variable ne porte sur une année > t
+et aucune « année » n'est une variable (test de fuite : `test_features_respect_as_of`). Seules les lignes
+`complete` sont lues : une année incomplète n'est jamais lue comme une baisse (HF-06).
+
+Cible d'une paire (t, t+1) : log((montant_{t+1} + 1) / (montant_t + 1)), écrêtée à ± `borne_croissance_log` (HF-22).
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from frstrat.panel import SIGNAUX
+
+COLONNES_BASE = ("log_montant", "log_montant_prec", "pente", "n_annees")
+COLONNES = (*COLONNES_BASE, *SIGNAUX)
+
+
+def construire(panel: pd.DataFrame, annee_max: int | None = None) -> pd.DataFrame:
+    """Une ligne par dispositif × année complète <= annee_max, depuis le premier montant positif.
+
+    Colonnes : `dispositif_id`, `annee`, `montant` (non utilisé comme variable) puis `COLONNES`. La ligne de l'année t
+    n'est calculée qu'avec les lignes d'année <= t."""
+    p = panel[panel["complete"].astype(bool)]
+    if annee_max is not None:
+        p = p[p["annee"] <= annee_max]
+    lignes = []
+    for did, g in p.sort_values(["dispositif_id", "annee"]).groupby("dispositif_id", sort=True):
+        an = g["annee"].to_numpy(int)
+        m = g["montant"].to_numpy(float)
+        pos = np.flatnonzero(m > 0)
+        if pos.size == 0:
+            continue
+        i0 = int(pos[0])
+        for i in range(i0, len(g)):
+            ys = np.log1p(m[i0:i + 1])
+            pente = float(np.polyfit(an[i0:i + 1].astype(float), ys, 1)[0]) if len(ys) >= 2 else float("nan")
+            r = {"dispositif_id": did, "annee": int(an[i]), "montant": float(m[i]),
+                 "log_montant": float(ys[-1]),
+                 "log_montant_prec": float(ys[-2]) if len(ys) >= 2 else float("nan"),
+                 "pente": pente, "n_annees": float(len(ys))}
+            for s in SIGNAUX:
+                r[s] = float(g[s].iloc[i]) if s in g.columns else float("nan")
+            lignes.append(r)
+    return pd.DataFrame(lignes, columns=["dispositif_id", "annee", "montant", *COLONNES])
+
+
+def cible(m_suivant, m_courant, borne: float | None = None):
+    """log((m_{t+1}+1)/(m_t+1)), écrêtée à ± borne."""
+    y = np.log1p(np.asarray(m_suivant, float)) - np.log1p(np.asarray(m_courant, float))
+    return np.clip(y, -borne, borne) if borne is not None else y
+
+
+def paires(panel: pd.DataFrame, base_year: int, borne: float | None = None) -> tuple[pd.DataFrame, pd.Series]:
+    """Paires d'apprentissage poolées : toutes les paires (t, t+1) complètes avec t+1 <= base_year et montant_t > 0.
+
+    Renvoie (X, y) : X = lignes de `construire` à l'année t, y = cible de croissance."""
+    f = construire(panel, base_year)
+    if f.empty:
+        return f, pd.Series(dtype="float64")
+    suivant = f.set_index(["dispositif_id", "annee"])["montant"]
+    cle = list(zip(f["dispositif_id"], f["annee"] + 1))
+    ms = suivant.reindex(pd.MultiIndex.from_tuples(cle)).to_numpy(float)
+    ok = ~np.isnan(ms) & (f["montant"].to_numpy(float) > 0) & (f["annee"].to_numpy() + 1 <= base_year)
+    X = f[ok].reset_index(drop=True)
+    y = pd.Series(cible(ms[ok], X["montant"], borne), index=X.index, name="croissance_log")
+    return X, y
+
+
+def a_predire(panel: pd.DataFrame, base_year: int) -> pd.DataFrame:
+    """Lignes de l'année `base_year` (variables connues à la fin de base_year), indexées par dispositif."""
+    f = construire(panel, base_year)
+    return f[f["annee"] == base_year].set_index("dispositif_id")

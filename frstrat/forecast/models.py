@@ -1,0 +1,178 @@
+"""Modèles de croissance annuelle d'un dispositif : ridge et gradient boosting peu profond (Task 8a).
+
+Interface commune : `fit(X, y)` et `predict(X)` ; `X` est un tableau avec les colonnes de `features.COLONNES`, `y`
+la croissance en log. Prétraitement : valeurs manquantes imputées par la médiane de l'apprentissage (0 si la colonne
+est entièrement manquante : elle est alors constante, donc sans effet) plus une indicatrice de manque pour chaque
+colonne qui en a eu à l'apprentissage ; variables standardisées. Le montant prévu est
+`montant_prevu(dernier, g, h)` : (dernier + 1) × exp(g × Σ amortissement^(k-1)) − 1, avec un amortissement de 50 %
+par année au-delà de la première.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+from sklearn.base import BaseEstimator, RegressorMixin
+from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.linear_model import RidgeCV
+from threadpoolctl import threadpool_limits
+
+from frstrat.forecast import load_reglages
+from frstrat.forecast.features import COLONNES
+
+NOMS = ("ridge", "gbm")
+
+
+def reglages_modeles(reglages: dict | None = None) -> dict:
+    return (reglages or load_reglages())["modeles_dispositifs"]
+
+
+def facteur_amortissement(h: int, amortissement: float) -> float:
+    """Σ_{k=1..h} amortissement^(k-1) : multiplicateur de la croissance de la première année."""
+    return float(sum(amortissement ** (k - 1) for k in range(1, h + 1)))
+
+
+def montant_prevu(dernier, g, h: int, amortissement: float | None = None):
+    """Montant de l'année base + h, depuis le dernier montant complet et la croissance en log de la 1re année."""
+    a = load_reglages()["amortissement"] if amortissement is None else amortissement
+    dernier, g = np.asarray(dernier, float), np.asarray(g, float)
+    return np.maximum(0.0, (dernier + 1.0) * np.exp(g * facteur_amortissement(h, a)) - 1.0)
+
+
+class Pretraitement:
+    """Imputation médiane + indicatrices de manque + standardisation, ajustés sur l'apprentissage."""
+
+    def __init__(self, colonnes=COLONNES):
+        self.colonnes = list(colonnes)
+
+    def _brut(self, X) -> np.ndarray:
+        return X[self.colonnes].to_numpy(float)
+
+    def fit(self, X):
+        x = self._brut(X)
+        self.mediane_ = np.array([np.nanmedian(c) if (~np.isnan(c)).any() else 0.0 for c in x.T])
+        self.avec_manque_ = [j for j in range(x.shape[1]) if np.isnan(x[:, j]).any()]
+        z = self._imputer(x)
+        self.moyenne_ = z.mean(axis=0)
+        sd = z.std(axis=0)
+        self.ecart_ = np.where(sd < 1e-12, 1.0, sd)
+        self.noms_ = self.colonnes + [f"{self.colonnes[j]}_manquant" for j in self.avec_manque_]
+        return self
+
+    def _imputer(self, x: np.ndarray) -> np.ndarray:
+        ind = np.isnan(x[:, self.avec_manque_]).astype(float)
+        return np.hstack([np.where(np.isnan(x), self.mediane_, x), ind])
+
+    def transform(self, X) -> np.ndarray:
+        return (self._imputer(self._brut(X)) - self.moyenne_) / self.ecart_
+
+
+class _Modele(RegressorMixin, BaseEstimator):
+    """Base : prétraitement commun, repli sur une constante quand l'apprentissage est trop petit."""
+
+    nom = ""
+    min_exemples = 3
+
+    def __init__(self, reglages: dict | None = None):
+        self.reglages = reglages
+        self.par = reglages_modeles(reglages)
+        self.pre = Pretraitement()
+        self.constante_ = 0.0
+        self.regresseur_ = None
+
+    def fit(self, X, y):
+        y = np.asarray(y, float)
+        ok = ~np.isnan(y)
+        X, y = X.loc[ok] if hasattr(X, "loc") else X[ok], y[ok]
+        self.pre.fit(X)
+        self.fond_ = self.pre.transform(X)
+        self.constante_ = float(y.mean()) if len(y) else 0.0
+        self.regresseur_ = self._ajuster(self.fond_, y) if len(y) >= self.min_exemples else None
+        return self
+
+    def predict(self, X) -> np.ndarray:
+        if self.regresseur_ is None:
+            return np.full(len(X), self.constante_)
+        with threadpool_limits(limits=1):
+            return self.regresseur_.predict(self.pre.transform(X))
+
+    def contributions(self, X) -> pd.DataFrame:     # pragma: no cover - surchargé
+        raise NotImplementedError
+
+    def _regrouper(self, c: np.ndarray) -> pd.DataFrame:
+        """Additionne chaque indicatrice de manque à sa variable d'origine."""
+        out = pd.DataFrame(c[:, :len(self.pre.colonnes)].copy(), columns=self.pre.colonnes)
+        for k, j in enumerate(self.pre.avec_manque_):
+            out.iloc[:, j] += c[:, len(self.pre.colonnes) + k]
+        return out
+
+
+class Ridge(_Modele):
+    """Régression ridge (RidgeCV, alphas de la config), variables standardisées."""
+
+    nom = "ridge"
+
+    def _ajuster(self, Z, y):
+        return RidgeCV(alphas=list(self.par["alphas_ridge"])).fit(Z, y)
+
+    @property
+    def coefficients_standardises(self) -> pd.Series:
+        if self.regresseur_ is None:
+            return pd.Series(0.0, index=self.pre.noms_)
+        return pd.Series(self.regresseur_.coef_, index=self.pre.noms_)
+
+    def contributions(self, X) -> pd.DataFrame:
+        """Contribution de chaque variable (coefficient × valeur standardisée), en points de log-croissance."""
+        z = self.pre.transform(X)
+        coef = self.coefficients_standardises.to_numpy()
+        c = self._regrouper(z * coef)
+        c.index = getattr(X, "index", None)
+        return c
+
+
+class Gbm(_Modele):
+    """Gradient boosting peu profond ; monotone croissant en s_budget et s_tendance."""
+
+    nom = "gbm"
+    min_exemples = 5
+
+    def _ajuster(self, Z, y):
+        p = self.par["gbm"]
+        mono = np.zeros(Z.shape[1], dtype=int)
+        for s in self.par["monotones_positifs"]:
+            mono[self.pre.colonnes.index(s)] = 1
+        with threadpool_limits(limits=1):      # petits jeux : un seul fil évite la sur-souscription d'OpenMP
+            return HistGradientBoostingRegressor(
+                max_depth=p["max_depth"], min_samples_leaf=p["min_samples_leaf"], max_iter=p["max_iter"],
+                learning_rate=p["learning_rate"], l2_regularization=p["l2_regularization"], monotonic_cst=mono,
+                early_stopping=False, random_state=p["random_state"]).fit(Z, y)
+
+    def contributions(self, X, fond: int = 60) -> pd.DataFrame:
+        """Dépendance partielle signée : f(x) − moyenne de f(x avec la variable j remplacée par celle de l'apprentissage)."""
+        z = self.pre.transform(X)
+        base = self.predict(X)
+        bg = self.fond_
+        if len(bg) > fond:
+            bg = bg[np.random.default_rng(self.par["gbm"]["random_state"]).choice(len(bg), fond, replace=False)]
+        ncol = len(self.pre.colonnes)
+        out = np.zeros((len(z), ncol))
+        for j in range(ncol):
+            cols = [j] + [ncol + k for k, jj in enumerate(self.pre.avec_manque_) if jj == j]
+            if self.regresseur_ is None:
+                continue
+            moy = np.zeros(len(z))
+            for b in bg:
+                zz = z.copy()
+                zz[:, cols] = b[cols]
+                with threadpool_limits(limits=1):
+                    moy += self.regresseur_.predict(zz)
+            out[:, j] = base - moy / len(bg)
+        return pd.DataFrame(out, columns=self.pre.colonnes, index=getattr(X, "index", None))
+
+
+def creer(nom: str, reglages: dict | None = None):
+    """Instancie un candidat par son nom (`ridge` ou `gbm`)."""
+    if nom == "ridge":
+        return Ridge(reglages)
+    if nom == "gbm":
+        return Gbm(reglages)
+    raise ValueError(f"modèle inconnu : {nom} (attendu : {', '.join(NOMS)})")

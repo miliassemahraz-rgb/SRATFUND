@@ -30,3 +30,23 @@ quantiles_fourchette: [0.1, 0.9]
 min_erreurs_fourchette: 5   # nombre minimal d'erreurs relatives pour publier une fourchette
 min_annees_completes: 2     # sous ce seuil : « non testé », pas de fourchette (HF-10)
 top_n: 10
+
+# Modèles de montants par dispositif (Task 8a) : ridge, gradient boosting peu profond, empilement.
+modeles_dispositifs:
+  metrique_selection: mase
+  simplicite: [persistance, croissance_moyenne, grille_A_causale, ridge, gbm, empilement]   # ordre de départage des égalités
+  borne_croissance_log: 2.0      # la cible d'apprentissage (log du ratio) est écrêtée à ± cette valeur (HF-22)
+  alpha_conforme: 0.2            # intervalle de prédiction à 80 %
+  alphas_ridge: [0.1, 1, 10, 100]
+  gbm:
+    max_depth: 3
+    min_samples_leaf: 10
+    max_iter: 100
+    learning_rate: 0.05
+    l2_regularization: 1.0
+    random_state: 0
+  monotones_positifs: [s_budget, s_tendance]
+  permutation:
+    n_repeats: 20
+    random_state: 0
+  top_variables: 3
