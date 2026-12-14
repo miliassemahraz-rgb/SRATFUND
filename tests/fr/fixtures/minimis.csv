@@ -1,0 +1,8 @@
+﻿index;regime;nom_beneficiaire;identifiant_beneficiaire;montant_esb;instrument_aide;secteur_aide;commune_beneficiaire;pays_beneficiaire;date_octroi;date_declaration;date_publication;autorite;operateur
+10014;Minimis;ENTREPRISE FICTIVE 0;500000001;477.4;Subvention directe;F.43.12;-;France;2026-10-13;2026-10-23;2026-10-23;DGFIP - Economie Finances;DGFIP - Economie Finances
+10027;Minimis;ENTREPRISE FICTIVE 1;500000002;276.4;Subvention directe;F.43.12;-;France;2026-11-13;2026-11-27;2026-11-27;DGE - Economie Finances;DGFIP - Economie Finances
+10101;Minimis;ENTREPRISE FICTIVE 2;500000003;1395.2;Subvention directe;F.43.12;-;France;2026-09-09;2026-10-01;2026-10-01;DGFIP - Economie Finances;DGFIP - Economie Finances
+10106;Minimis;ENTREPRISE FICTIVE 3;500000004;325.6;Subvention directe;F.43.99;-;France;2026-07-06;2026-08-06;2026-09-16;DGE - Economie Finances;DGFIP - Economie Finances
+10162;Minimis;ENTREPRISE FICTIVE 4;500000005;300.0;Subvention directe;F.43.12;VAULANDRY;France;2026-11-10;2026-11-27;2026-11-27;DGE - Economie Finances;DGFIP - Economie Finances
+10336;Minimis;ENTREPRISE FICTIVE 5;500000006;1904.21;Prêt/Avances récupérables;K;MIRABEAU;France;2026-01-16;2026-02-06;2026-02-06;DGE - Economie Finances;BPIfrance
+16992;Minimis_SIEG;PERSONNE MASQUEE;500000007;115200.0;Subvention directe;M;NARBONNE;France;2026-02-17;2026-03-04;2026-03-04;Région Occitanie;Région Occitanie

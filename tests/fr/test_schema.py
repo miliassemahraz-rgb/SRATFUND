@@ -96,3 +96,15 @@ def test_collecte_section():
     assert c["sirene"]["max_par_semaine"] == 20000
     for k, v in c.items():
         assert v.get("url") or v.get("urls") or k in ("tam",), k
+
+
+def test_validate_rejects_empty_required_string():
+    for bad in ("", "   "):
+        with pytest.raises(SchemaError, match="vide"):
+            validate(df(aide(aide_id=bad)), AIDES_COLUMNS, "aides")
+
+
+def test_validate_rejects_infinite_amount():
+    for bad in (float("inf"), float("-inf")):
+        with pytest.raises(SchemaError):
+            validate(df(aide(montant_eur=bad)), AIDES_COLUMNS, "aides")

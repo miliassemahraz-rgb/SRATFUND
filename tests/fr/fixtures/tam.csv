@@ -1,0 +1,6 @@
+Reference Number,Beneficiary Name,National ID,Beneficiary Type,Region,Sector (NACE),Aid Instrument,Objective,Nominal Amount (EUR),Aid Element (EUR),Date of granting,Measure Title
+SA.100001-0001,ENTREPRISE FICTIVE A,55212345600012,SME,Île-de-France,C.25,Grant,Research and development,"1 000 000,00","1 000 000,00",15/03/2023,Plan de relance industrie (synthétique)
+SA.100001-0002,ENTREPRISE FICTIVE B,552123457,Large,Occitanie,C.26,Loan,Environmental protection,"2 500 000,00","400 000,00",02/11/2024,Prêt vert (synthétique)
+SA.100002-0001,ENTREPRISE FICTIVE C,,SME,Bretagne,J.62,Guarantee,SME aid,"300 000,00","30 000,00",20/06/2022,Garantie PME (synthétique)
+SA.100002-0002,PERSONNE MASQUEE,99999999900011,SME,Grand Est,A.01,Grant,Regional development,"150 000,00","150 000,00",05/01/2025,Aide régionale (synthétique)
+SA.100003-0001,ENTREPRISE FICTIVE D,552123458,Large,Normandie,C.20,Repayable advance,Research and development,"5 000 000,00","900 000,00",30/09/2023,Avance remboursable (synthétique)

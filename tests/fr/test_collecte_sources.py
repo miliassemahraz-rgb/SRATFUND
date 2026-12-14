@@ -1,0 +1,176 @@
+"""Collecteurs d'aides et dédoublonnage (sans réseau ; fixtures au vrai format, noms de personnes masqués)."""
+import io
+import zipfile
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from eustrat.runlog import Run
+from frstrat.collecte import dedup
+from frstrat.collecte.sources import ademe, cordis_fr, fonds_vert, minimis, tam
+from frstrat.schema import AIDES_COLUMNS, SchemaError
+
+FX = Path(__file__).parent / "fixtures"
+URL, SHA = "https://exemple.test/fichier", "ab" * 32
+
+
+def raw(name):
+    return (FX / name).read_bytes()
+
+
+def check_common(df, source, n):
+    assert list(df.columns) == list(AIDES_COLUMNS)
+    assert len(df) == n and df["source"].eq(source).all()
+    assert df["aide_id"].is_unique and df["aide_id"].str.startswith(source + ":").all()
+    assert (df["montant_eur"] > 0).all()
+    assert df["annee"].between(2021, 2026).all()
+    assert df["siren"].dropna().str.fullmatch(r"\d{9}|masque").all()
+    assert (df["source_url"] == URL).all() and (df["source_sha256"] == SHA).all()
+
+
+def test_parse_ademe_fixture():
+    df = ademe.parse(raw("ademe.csv"), URL, SHA)
+    check_common(df, "ademe", 7)
+    assert df["montant_type"].eq("subvention").all()
+    assert df["beneficiaire_type"].isna().all()
+    assert df["dispositif_source"].notna().sum() == 5
+    assert df["siren"].iloc[0] == "809420037"          # 9 premiers chiffres du SIRET
+    assert df["annee"].iloc[0] == pd.Timestamp(df["date_octroi"].iloc[0]).year
+
+
+def test_parse_fonds_vert_fixture():
+    frames = [fonds_vert.parse(raw(f"fonds_vert_{y}.csv"), f"https://x/fonds-vert-{y}-export.csv", SHA)
+              for y in (2023, 2024, 2025)]
+    assert [f["annee"].unique().tolist() for f in frames] == [[2023], [2024], [2025]]
+    assert [len(f) for f in frames] == [5, 5, 7]
+    all_ = pd.concat(frames, ignore_index=True)
+    assert all_["aide_id"].is_unique
+    assert (all_["montant_eur"] > 0).all() and all_["siren"].dropna().str.fullmatch(r"\d{9}|masque").all()
+    f25 = frames[2]
+    assert set(f25["beneficiaire_type"].dropna()) <= {"collectivite", "entreprise", "association", "personne_physique"}
+    assert "collectivite" in set(f25["beneficiaire_type"]) and "entreprise" in set(f25["beneficiaire_type"])
+    pp = f25[f25["beneficiaire_type"] == "personne_physique"]
+    assert len(pp) == 1 and (pp["siren"] == "masque").all()
+    assert frames[0]["beneficiaire_type"].isna().all()   # 2023 : pas de forme juridique
+    assert frames[0]["siren"].str.fullmatch(r"\d{9}").all()   # pas de masquage sans forme juridique
+    with pytest.raises(SchemaError):
+        fonds_vert.parse(raw("fonds_vert_2025.csv"), "https://x/fichier.csv", SHA)   # année introuvable
+    check_common(fonds_vert.parse(raw("fonds_vert_2025.csv"), URL, SHA, annee=2025), "fonds_vert", 7)
+
+
+def test_fonds_vert_forme_juridique_types():
+    t = fonds_vert.beneficiaire_type
+    assert t("Commune et commune nouvelle") == "collectivite" and t("Syndicat mixte fermé") == "collectivite"
+    assert t("SAS, société par actions simplifiée") == "entreprise" and t("SA de HLM à directoire") == "entreprise"
+    assert t("Association déclarée") == "association"
+    assert t("Établissement public local d'enseignement") == "public"
+    assert t("Entrepreneur individuel") == "personne_physique"
+    assert t("Syndicat patronal") == "autre" and pd.isna(t(None))
+
+
+def test_parse_minimis_fixture():
+    df = minimis.parse(raw("minimis.csv"), URL, SHA)
+    check_common(df, "minimis", 7)
+    assert (df["montant_type"] == "esb").all() and (df["annee"] == 2026).all()
+    assert set(df["dispositif_source"]) == {"Minimis", "Minimis_SIEG"}
+    assert df["naf"].iloc[0] == "43.12" and "K" in set(df["naf"])
+    assert df["aide_id"].iloc[0] == "minimis:10014"
+
+
+def test_minimis_drops_missing_amount():
+    csv = ("index;regime;identifiant_beneficiaire;montant_esb;instrument_aide;secteur_aide;date_octroi\n"
+           "1;Minimis;500000001;;Subvention directe;K;2026-01-01\n"
+           "2;Minimis;500000002;100;Subvention directe;K;2026-01-01\n").encode()
+    df = minimis.parse(csv, URL, SHA)
+    assert len(df) == 1 and df.attrs["dropped"] == 1
+
+
+def test_parse_cordis_fr_fixture():
+    df = cordis_fr.parse(raw("cordis_fr.zip"), URL, SHA)
+    check_common(df, "cordis_fr", 3)            # FR + PRC + contribution UE > 0 seulement
+    assert df.attrs["dropped"] == 2             # contribution nulle et contribution absente
+    assert (df["montant_type"] == "subvention").all() and (df["beneficiaire_type"] == "entreprise").all()
+    assert (df["annee"] == 2022).all() and df["dispositif_source"].str.startswith("HORIZON").all()
+    assert "PME" in set(df["categorie"].dropna())
+    assert "383474814" in set(df["siren"])
+
+
+def test_cordis_siren_from_vat():
+    assert cordis_fr.siren_from_vat("FR12383474814") == "383474814"
+    assert pd.isna(cordis_fr.siren_from_vat("DE286308427")) and pd.isna(cordis_fr.siren_from_vat(None))
+    assert pd.isna(cordis_fr.siren_from_vat("FR1238347"))
+
+
+def test_parse_tam_fixture():
+    df = tam.parse(raw("tam.csv"), URL, SHA)
+    check_common(df, "tam", 5)
+    assert df["aide_id"].iloc[0] == "tam:SA.100001-0001"
+    assert df["montant_eur"].iloc[0] == 1_000_000.0
+    assert df["siren"].tolist()[:2] == ["552123456", "552123457"] and pd.isna(df["siren"].iloc[2])
+    assert df["montant_type"].tolist() == ["subvention", "pret", "garantie", "subvention", "avance"]
+    assert df["categorie"].tolist()[:2] == ["PME", "GE"]
+
+
+def test_tam_missing_columns_fail():
+    with pytest.raises(SchemaError):
+        tam.parse(b"a,b\n1,2\n", URL, SHA)
+
+
+def test_tam_empty_depot_warns(tmp_path, monkeypatch):
+    monkeypatch.setattr(tam, "ROOT", tmp_path)
+    (tmp_path / "data/fr/depot/tam").mkdir(parents=True)
+    run = Run("test")
+    df = tam.collect(run, tmp_path / "raw")
+    assert len(df) == 0 and list(df.columns) == list(AIDES_COLUMNS)
+    assert any("tam" in w for w in run.record["warnings"])
+    monkeypatch.setattr(tam, "ROOT", tmp_path / "absent")      # dossier absent : même comportement
+    assert len(tam.collect(Run("test"), tmp_path / "raw")) == 0
+
+
+def test_tam_collect_reads_depot(tmp_path, monkeypatch):
+    monkeypatch.setattr(tam, "ROOT", tmp_path)
+    d = tmp_path / "data/fr/depot/tam"
+    d.mkdir(parents=True)
+    (d / "export.csv").write_bytes(raw("tam.csv"))
+    df = tam.collect(Run("test"), tmp_path / "raw")
+    assert len(df) == 5
+
+
+def test_stable_ids_distinguish_identical_rows():
+    d = ademe.parse(raw("ademe.csv") + raw("ademe.csv").split(b"\n", 1)[1], URL, SHA)
+    assert len(d) == 14 and d["aide_id"].is_unique
+
+
+def aid(i, source, siren, annee, montant):
+    return dict(aide_id=f"{source}:{i}", source=source, annee=annee, montant_eur=montant, siren=siren,
+                source_url="u", source_sha256="s")
+
+
+def test_dedup_cross_source():
+    df = pd.DataFrame([aid("t", "tam", "123456789", 2024, 1_000_000), aid("a", "ademe", "123456789", 2024, 1_005_000)])
+    out = dedup.cross_source(df)
+    assert len(out) == 1 and out["source"].iloc[0] == "ademe" and out["doublons"].iloc[0] == "tam:t"
+
+
+def test_dedup_priority_order_and_multiple_sources():
+    df = pd.DataFrame([aid("m", "minimis", "123456789", 2026, 1000), aid("c", "cordis_fr", "123456789", 2026, 1001),
+                       aid("f", "fonds_vert", "123456789", 2026, 1002), aid("t", "tam", "123456789", 2026, 999)])
+    out = dedup.cross_source(df)
+    assert out["aide_id"].tolist() == ["fonds_vert:f"]
+    assert set(out["doublons"].iloc[0].split(";")) == {"cordis_fr:c", "tam:t", "minimis:m"}
+
+
+def test_dedup_keeps_distinct_amounts():
+    df = pd.DataFrame([aid("t", "tam", "123456789", 2024, 1_000_000), aid("a", "ademe", "123456789", 2024, 1_200_000)])
+    out = dedup.cross_source(df)
+    assert len(out) == 2 and out["doublons"].isna().all()
+
+
+def test_dedup_other_keys_and_same_source():
+    df = pd.DataFrame([aid("1", "ademe", "123456789", 2024, 100), aid("2", "tam", "123456789", 2025, 100),
+                       aid("3", "tam", "987654321", 2024, 100), aid("4", "ademe", "123456789", 2024, 100),
+                       aid("5", "tam", pd.NA, 2024, 100), aid("6", "ademe", pd.NA, 2024, 100),
+                       aid("7", "tam", "masque", 2024, 100), aid("8", "ademe", "masque", 2024, 100)])
+    out = dedup.cross_source(df)
+    assert len(out) == 8                      # autre année, autre SIREN, même source, SIREN NA ou masqué

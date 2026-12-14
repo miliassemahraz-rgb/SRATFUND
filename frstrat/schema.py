@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 
+import numpy as np
 import pandas as pd
 
 
@@ -94,6 +95,11 @@ def validate(df: pd.DataFrame, columns: dict[str, str], name: str) -> pd.DataFra
     for col in required:
         if out[col].isna().any():
             raise SchemaError(f"Table « {name} » : la colonne obligatoire « {col} » contient des valeurs manquantes.")
+        if columns[col] == "string" and (out[col].str.strip() == "").any():
+            raise SchemaError(f"Table « {name} » : la colonne obligatoire « {col} » contient des valeurs vides.")
+    for col, dtype in columns.items():
+        if dtype == "float64" and np.isinf(out[col].to_numpy(dtype="float64", na_value=np.nan)).any():
+            raise SchemaError(f"Table « {name} » : « {col} » contient une valeur infinie.")
     for col in NON_NEGATIVE.get(name, ()):
         if (out[col] < 0).any():
             raise SchemaError(f"Table « {name} » : « {col} » doit être positif ou nul.")
