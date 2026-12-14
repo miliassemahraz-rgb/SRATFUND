@@ -5,36 +5,36 @@ Version 0.1, 14 décembre 2026. Vérifications faites le 14 décembre 2026 par r
 ## Synthèse
 
 1. **Utilisable aujourd'hui, avec SIREN** : ADEME (41 345 aides, 2021 à 2026, 99,3 % de SIRET), Fonds Vert (2023-2025, SIREN/SIRET), CORDIS (participants français privés, 2022-2026), registre de minimis (2026 seulement, 28 259 aides). Les jointures vers la base Sirene (API Recherche d'entreprises) fonctionnent : 30 SIREN sur 30 retrouvés pour chacune des trois sources testées, sur de petits échantillons de 30 (le taux réel peut être un peu plus bas), mais 8 des 30 bénéficiaires du registre de minimis sont des entrepreneurs individuels (personnes physiques) à masquer.
-2. **Le TAM n'a pas pu être collecté** : le site est une application web à session, la recherche par formulaire n'a pas abouti avec un client HTTP simple et aucun export direct n'a été trouvé. Je n'ai pas automatisé de navigateur. Sans TAM, les grosses aides (≥ 100 k€) de Bpifrance, des régions et de l'État ne sont pas visibles. C'est le trou principal.
+2. **Le TAM n'a pas pu être collecté** : le site est une application web à session, la recherche par formulaire n'a pas abouti avec un client HTTP simple et aucun export direct n'a été trouvé. Je n'ai pas automatisé de navigateur. Sans TAM, les grosses aides (≥ 100 k€ (seuil réglementaire non vérifié par sonde, HF-04)) de Bpifrance, des régions et de l'État ne sont pas visibles. C'est le trou principal.
 3. **Bpifrance : aucune liste ouverte de lauréats trouvée** (le site data.bpifrance.fr n'a pas répondu à travers le proxy ; data.gouv ne contient que des indicateurs). France 2030 : une seule liste partielle (Caisse des Dépôts, « démonstrateurs ville durable »).
 4. **Le budget par programme est partiel** : PLF 2023 à 2025 par programme et par action, exécution (RAP) 2024 et 2025 sous forme d'indicateurs de performance, budget vert PLF 2026 ; il manque la LFI 2022 en données et les crédits PLF/LFI 2026 par programme. Le CIR ne publie en ouvert que des listes d'experts agréés, pas les montants.
 5. **2026 n'est pas une année complète** pour la plupart des sources (ADEME : 3 497 aides contre 6 747 en 2025 ; TAM : délai de publication ; minimis : démarre en 2026). Conséquence : la fiabilité des prévisions ne peut pas être publiée sur 2026 ; je propose la validation croisée par famille de dispositifs (décision 1).
-6. **Conséquence pour les prévisions** : jeux historiques de 3 à 4 années par dispositif (2022 ou 2023 à 2025) ; les prévisions 2027-2029 seront à bandes larges et marquées « non testé » pour les dispositifs récents. L'Eurostat, l'INSEE et la Banque de France donnent le contexte macro sans difficulté.
+6. **Conséquence pour les prévisions** : jeux historiques de 3 à 4 années par dispositif (2022 ou 2023 à 2025) ; les prévisions 2027-2029 seront à bandes larges et marquées « non testé » pour les dispositifs récents. Contexte macro : Eurostat (4 séries annuelles jusqu'en 2025) et INSEE (climat des affaires, mensuel) sont utilisables ; les défaillances d'entreprises (INSEE), les séries Banque de France Webstat et la requête Eurostat `nrg_pc_205` restent à finaliser en Task 2.
 
 ## 1. Tableau des sources
 
-| # | Source | Accès | Format | Années couvertes | Licence | Mise à jour |
-|---|---|---|---|---|---|---|
-| 1 | TAM (aides d'État) | `webgate.ec.europa.eu/competition/transparency/public`, sans clé, application web à session | HTML ; export non trouvé | non mesuré | non vérifiée | non mesurée |
-| 2 | ADEME, aides financières | data.gouv `640afdff7a07961cdc232d19` ; CSV direct `data.ademe.fr/data-fair/api/v1/datasets/les-aides-financieres-de-l'ademe/convert` | CSV, 11,6 Mo | conventions 2021-01-22 à 2026-12-11 | Licence Ouverte 2.0 | quotidienne (maj du 13/12/2026) |
-| 2b | Fonds Vert, projets subventionnés | data.gouv `66a215a463a9da4fb801b8cf` ; un CSV par année sur `static.data.gouv.fr` | CSV (+ XLSX) | 2023, 2024, 2025 (couverture déclarée 2023-01-01 à 2025-12-31) | Licence Ouverte 2.0 | annuelle (fichier 2025 du 22/06/2026) |
-| 2c | Registre public des aides de minimis | data.gouv `6970b7d98239ebec02a4c6df` ; CSV `data.economie.gouv.fr/.../aides_minimis/exports/csv` | CSV, 4,8 Mo | octrois du 01/01/2026 au 10/12/2026 | non précisée sur data.gouv (« notspecified ») | quotidienne |
-| 3 | CORDIS Horizon Europe | `cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip`, sans clé | ZIP de CSV, 38,6 Mo | signatures 2021 (20 projets) à 2026-11-20 | réutilisation Commission, attribution | mensuelle |
-| 4 | Budget de l'État | data.economie.gouv.fr (Opendatasoft, API ouverte) ; `budget.gouv.fr` bloqué (défi JavaScript) | JSON/CSV par jeu | voir § 6 | Licence Ouverte 2.0 (jeux consultés) | variable |
-| 5 | CIR / CII | data.enseignementsup-recherche.gouv.fr | JSON/CSV | listes d'agréments ; R&D des entreprises 2024 | Licence Ouverte 2.0 | voir § 7 |
-| 6 | France Relance | data.economie.gouv.fr `france-relance-donnees-agregees`, `plan-de-relance-tableau-de-bord` | JSON/CSV | jusqu'en 2021-2022 | Licence Ouverte 2.0 | figé (2021) |
-| 7 | Contexte | Eurostat (API), INSEE BDM (API, sans jeton), Banque de France Webstat | JSON / SDMX XML | jusqu'en 2025 (annuel), 2026-11 (mensuel) | libres | mensuelle à annuelle |
-| 8 | Recherche d'entreprises | `recherche-entreprises.api.gouv.fr/search?q=<SIREN>`, sans clé | JSON | état courant (pas d'historique) | Licence Ouverte 2.0 (données Sirene) | continue |
-| 9 | Bpifrance | `data.bpifrance.fr` : pas de réponse à travers le proxy ; data.gouv : indicateurs seulement | — | — | — | — |
-| 10 | Réglementation | Légifrance : défi anti-robot (HTTP 403) ; PISTE sur compte | — | — | — | — |
-| 11 | Aides-territoires | `aides-territoires.beta.gouv.fr/api` : 401 « JWT Token not found » | JSON | — | — | — |
+| # | Source | Accès | Format | Années couvertes | Champs clés | SIREN/SIRET | Licence | Délai de publication |
+|---|---|---|---|---|---|---|---|---|
+| 1 | TAM (aides d'État) | `webgate.ec.europa.eu/competition/transparency/public`, sans clé, application web à session | HTML ; export non trouvé | non mesuré | bénéficiaire (identifiant, nom, type), région, secteur, instrument, objectif, montant nominal, élément d'aide, date d'octroi, autorité (liste lue sur le formulaire, pas sur des données) | identifiant national : présence non mesurée | non vérifiée | non mesuré |
+| 2 | ADEME, aides financières | data.gouv `640afdff7a07961cdc232d19` ; CSV `data.ademe.fr/data-fair/api/v1/datasets/les-aides-financieres-de-l'ademe/convert` | CSV, 11,6 Mo | conventions 2021-01-22 à 2026-12-11 | date de convention, bénéficiaire, objet, dispositif, montant, nature, notification UE | SIRET 99,3 % | Licence Ouverte 2.0 | non mesuré (instantané unique ; dates jusqu'au 11/12/2026 mais 2026 à moitié de 2025) ; fichier mis à jour quotidiennement |
+| 2b | Fonds Vert | data.gouv `66a215a463a9da4fb801b8cf` ; un CSV par année | CSV (+ XLSX) | 2023, 2024, 2025 | projet, bénéficiaire, forme juridique, montant engagé, commune, région | SIREN 100 % (2023), SIRET 97,7 % (2024), 100 % (2025) | Licence Ouverte 2.0 | annuel : fichier 2025 publié le 22/06/2026, soit environ 6 mois après la fin de l'année |
+| 2c | Registre de minimis | data.gouv `6970b7d98239ebec02a4c6df` ; CSV `data.economie.gouv.fr/.../aides_minimis/exports/csv` | CSV, 4,8 Mo | octrois du 01/01/2026 au 10/12/2026 | régime, nom, montant (éq.-subvention), instrument, secteur NACE (98,2 %), commune, dates, autorité | SIREN 99,8 % | non précisée (« notspecified ») | médiane 37 jours entre octroi et publication |
+| 3 | CORDIS Horizon Europe | `cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip`, sans clé | ZIP de CSV, 38,6 Mo | signatures 2021 (20 projets) à 2026-11-20 | pays, type d'activité, contribution UE, PME, date de signature, schéma de financement | n° de TVA 98,1 % des PRC français → SIREN | réutilisation Commission, attribution | non mesuré ; fichier mensuel, signatures jusqu'au 20/11/2026 |
+| 4 | Budget de l'État | data.economie.gouv.fr (Opendatasoft) ; `budget.gouv.fr` bloqué (défi JavaScript) | JSON/CSV par jeu | voir § 6 | exercice, mission, programme, action, titre, AE, CP | sans objet | Licence Ouverte 2.0 (jeux consultés) | PLF publié à l'automne ; non mesuré pour l'exécution |
+| 5 | CIR / CII | data.enseignementsup-recherche.gouv.fr | JSON/CSV | listes d'agréments ; R&D des entreprises jusqu'en 2024 | organismes et experts agréés ; dépenses de R&D | sans objet | Licence Ouverte 2.0 | R&D entreprises : année 2024 en novembre 2026, soit environ 11 mois |
+| 6 | France Relance | data.economie.gouv.fr `france-relance-donnees-agregees`, `plan-de-relance-tableau-de-bord` | JSON/CSV | 2020-2021 (maj 2021) | mesure, indicateur, valeur, région, département | aucun (agrégé) | Licence Ouverte 2.0 | figé |
+| 7 | Contexte | Eurostat (API), INSEE BDM (API sans jeton), Banque de France Webstat | JSON / SDMX XML | 2025 (annuel), 2026-11 (mensuel) | séries macro | sans objet | libres | Eurostat : maj du 09/12/2026 pour 2025 ; INSEE : mois m publié en m ; Webstat non mesuré |
+| 8 | Recherche d'entreprises | `recherche-entreprises.api.gouv.fr/search?q=<SIREN>`, sans clé | JSON | état courant | NAF, nature juridique, tranche d'effectif, catégorie, région du siège | clé d'entrée | Licence Ouverte 2.0 (Sirene) | sans objet (état courant) |
+| 9 | Bpifrance | `data.bpifrance.fr` : pas de réponse à travers le proxy ; data.gouv : indicateurs seulement | — | — | — | — | — | — |
+| 10 | Réglementation | Légifrance : défi anti-robot (HTTP 403) ; PISTE sur compte | — | — | — | — | — | — |
+| 11 | Aides-territoires | API : 401 « JWT Token not found » | JSON | — | — | — | — | — |
 
 ## 2. Résultats par source
 
 ### 2.1 TAM (State Aid Transparency) — non collecté (`probe_tam.py`, `probe_tam5.py`, `probe_tam7.py`, `probe_tam8.py`, `probe_tam9.py`)
 
 - Page d'accueil : écran de choix de langue, puis formulaire HTML `publicSearchForm` (POST `/public/search`, jeton CSRF). Champs vus : pays, régions d'autorité, titre et numéro de cas de la mesure, bénéficiaire (identifiant, nom, type), région, secteur d'activité, instrument, objectif, montant nominal, **élément d'aide** (équivalent-subvention), date d'octroi, autorité, entité mandatée, intermédiaire financier, Covid-19. Les champs voulus (identifiant national, NACE, taille, région, montant, instrument, objectif, date, autorité) existent donc ; la base juridique n'a pas été vue.
-- Le serveur dépose un cookie de répartition de charge mal formé (`domain=;`) que `requests` ignore. En le conservant à la main (comportement normal d'un navigateur), la page de résultats `/public/search/results` s'ouvre mais affiche « Cannot be null » : la recherche « France » n'est pas retenue en session. La route `/public/search/export` répond en JSON d'erreur (« Can not save user data because of errors »).
+- Le serveur dépose un cookie de répartition de charge mal formé (`domain=;`) que `requests` ignore. En le conservant à la main (`probe_tam7.py`, `probe_tam8.py`), ce qui rétablit seulement un cookie de session que `requests` avait écarté, comme le ferait un navigateur, et ne touche à aucune protection (aucune authentification, aucun captcha, aucune limite de débit n'était en jeu), la page de résultats `/public/search/results` s'ouvre mais affiche « Cannot be null » : la recherche « France » n'est pas retenue en session. La route `/public/search/export` répond en JSON d'erreur (« Can not save user data because of errors »).
 - Pas de captcha ni de mur de connexion constatés. Mais l'application dépend d'une session et de scripts, et aucun point d'export direct n'est documenté. Conformément à la consigne, je m'arrête : pas de navigateur automatisé ni de contournement.
 - **Non vérifié** : plafond de lignes à l'export, délai de publication, seuil exact, licence. L'exemple d'eu-strat (FTS) montre qu'un export annuel existe pour les fonds de l'UE ; pour le TAM, il faudrait soit un export manuel fait par une personne (écran « Export »), soit une demande à `COMP-TAM-SUPPORT@ec.europa.eu` (adresse affichée sur la page).
 
@@ -101,7 +101,7 @@ Le MESR publie en ouvert : listes d'experts, d'organismes et de bureaux de style
 ### 2.9 Contexte (`probe_contexte.py`, `probe_contexte2.py`)
 
 - Eurostat (geo=FR) : `nama_10_gdp` jusqu'à 2025 (maj 09/12/2026), `sts_inpr_a` jusqu'à 2025, `irt_lt_mcby_a` jusqu'à 2025, `rd_e_gerdtot` jusqu'à 2025. `nrg_pc_205` : semestriel, dimensions `siec`, `nrg_cons`, `tax`, `currency`, `unit` (jusqu'à 2026-S1, maj 19/10/2026) ; mon filtre initial était faux, la requête filtrée définitive reste à écrire en Task 2.
-- INSEE BDM : `api.insee.fr/series/BDM/V1/data/SERIES_BDM/<idbank>` répond **sans jeton** (HTTP 200, SDMX XML). Série 001565530 « Indicateur du climat des affaires, tous secteurs » : dernière valeur 2026-11 = 94,6 ; 62 observations entre 2022-01 et 2026-11. **Défaillances d'entreprises : identifiant de série non retrouvé en J0** (le catalogue des flux n'a pas fourni de libellé « défaillances »). Le téléchargement CSV de `www.insee.fr` a échoué (erreurs de proxy).
+- INSEE BDM : `api.insee.fr/series/BDM/V1/data/SERIES_BDM/<idbank>` répond **sans jeton** (HTTP 200, SDMX XML). Série 001565530 « Indicateur du climat des affaires, tous secteurs » : dernière valeur 2026-11 = 94,6 ; 59 observations mensuelles entre 2022-01 et 2026-11 (comptées sur les éléments `Obs` du SDMX, `probe_matrice.py`). **Défaillances d'entreprises : identifiant de série non retrouvé en J0** (le catalogue des flux n'a pas fourni de libellé « défaillances »). Le téléchargement CSV de `www.insee.fr` a échoué (erreurs de proxy).
 - Banque de France Webstat : l'API Opendatasoft `webstat.banque-france.fr/api/explore/v2.1/catalog/datasets` répond (43 602 jeux) sans clé ; le jeu `observations` et la clé de série testée n'existent pas : le format des séries reste à explorer.
 
 ### 2.10 Recherche d'entreprises (`probe_recherche_entreprises.py`, `probe_jointure.py`)
@@ -121,7 +121,7 @@ Taux de jointure SIREN → Sirene par source (30 SIREN tirés au hasard par sour
 
 ### 2.11 Bpifrance, Aides-territoires, Légifrance
 
-- `data.bpifrance.fr` : hôte autorisé mais aucune réponse (erreurs de proxy après reprises). data.gouv, recherche « Bpifrance » : 4 jeux dont aucun n'est une liste de lauréats (véhicules à faibles émissions, rapport de la Cour des comptes 2017). Bpifrance n'est donc visible qu'au travers du TAM (aides ≥ 100 k€), de France 2030 et du registre de minimis.
+- `data.bpifrance.fr` : hôte autorisé mais aucune réponse (erreurs de proxy après reprises). data.gouv, recherche « Bpifrance » : 4 jeux dont aucun n'est une liste de lauréats (véhicules à faibles émissions, rapport de la Cour des comptes 2017). Bpifrance n'est donc visible qu'au travers du TAM (aides ≥ 100 k€ (seuil réglementaire non vérifié par sonde, HF-04)), de France 2030 et du registre de minimis.
 - Aides-territoires : API protégée par jeton JWT (HTTP 401). Jeton à demander au service si le commanditaire le souhaite ; sinon écarté. Dataset connexe « Aides publiques à l'IA » (Wavoo, data.gouv `6b031c42fd4c963d7dba4b5e`) : catalogue de 73 dispositifs, pas de bénéficiaires.
 - Légifrance : page protégée par un défi anti-robot (HTTP 403 « Just a moment »). Non contourné. Alternative : `config/fr/reglementation.yaml` tenu à la main (décision 5).
 - Régional : data.gouv publie quelques listes de bénéficiaires FEDER/FSE (Bretagne `622fd789cb48ee52c9927462`, maj 05/05/2025) mais pas de couverture nationale ; régions Île-de-France et Pays de la Loire : listes anciennes (2017-2018).
@@ -140,7 +140,7 @@ Taux de jointure SIREN → Sirene par source (30 SIREN tirés au hasard par sour
 
 | Source | Dernière année complète | Remarque |
 |---|---|---|
-| ADEME | **2024** (2025 probablement presque complète, à confirmer) | 2026 : 3 497 aides contre 6 747 en 2025 ; instantané unique, donc le retard de publication ne peut pas être mesuré directement. À mesurer par comparaison de deux instantanés (Task 2). |
+| ADEME | **2024, par inférence** : déduite d'un seul instantané du fichier (volumes par année), sans mesure directe du retard de publication ; 2025 probablement presque complète, à confirmer | 2026 : 3 497 aides contre 6 747 en 2025 ; instantané unique, donc le retard de publication ne peut pas être mesuré directement. À mesurer par comparaison de deux instantanés (Task 2). |
 | Fonds Vert | **2025** | fichier 2025 publié le 22/06/2026 ; le fichier 2026 n'existe pas encore |
 | Minimis | aucune (2026 incomplète : décembre 212 lignes)  | un an d'historique seulement |
 | CORDIS | 2025 ; 2026 en cours (signatures jusqu'au 20/11/2026) | mise à jour mensuelle |
@@ -150,20 +150,52 @@ Taux de jointure SIREN → Sirene par source (30 SIREN tirés au hasard par sour
 | MESR R&D entreprises | 2024 | — |
 | Budget | PLF 2025 (crédits par programme) ; exécution RAP 2025 | voir § 6 |
 
-## 5. Matrice dispositif × année (aides par année d'octroi)
+## 5. Matrice dispositif × année (`probe_matrice.py`)
 
-« n » = nombre de lignes, « — » = source absente cette année. Les dispositifs sont ceux que j'ai pu mesurer en J0 (pas de décomposition par `dispositifAide` encore).
+Cellule = nombre d'aides / montant en M€, par année d'octroi. La matrice complète ADEME par `dispositifAide` (123 dispositifs d'au moins 50 lignes sur 2022-2026, plus « sans dispositif » et « autres ») est dans **`frstrat/docs/matrice_ademe_dispositifs.md`** (générée par la sonde, 131 lignes) ; les 15 plus gros sont repris ci-dessous. 2026 est incomplète. L'ADEME montre que beaucoup de dispositifs sont des appels à projets qui s'ouvrent et se ferment : un dispositif actif sur 2022-2025 en continu est l'exception (Fonds Tourisme Durable jusqu'en 2024, Tremplin PME jusqu'en 2025, Renouvellement forestier 2024-2025). Les dispositifs récents ou arrêtés auront peu d'historique (HF-10).
+
+### ADEME (extrait)
+
+| Dispositif | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|
+| (sans dispositif) | 3 047 / 562,6 | 910 / 269,3 | 636 / 212,2 | 413 / 435,0 | 259 / 406,5 |
+| autres (< 50 lignes sur la période) | 1 096 / 384,6 | 1 083 / 613,5 | 1 027 / 726,9 | 842 / 797,2 | 1 154 / 1 508,9 |
+| Fonds Tourisme Durable (restaurateurs et hébergeurs) | 984 / 16,3 | 865 / 11,2 | 898 / 16,1 | 0 | 0 |
+| Tremplin pour la transition écologique des PME | 534 / 5,6 | 576 / 5,2 | 451 / 7,2 | 462 / 3,0 | 2 / 0,0 |
+| Renouvellement forestier | 0 | 1 / 40,0 | 1 126 / 36,9 | 850 / 26,1 | 1 / 0,0 |
+| Aides aux actions ponctuelles | 1 / 0,1 | 2 / 0,1 | 264 / 14,9 | 377 / 18,7 | 31 / 1,5 |
+| Aides aux actions en faveur de la transition écologique | 296 / 17,0 | 150 / 14,2 | 2 / 0,4 | 1 / 0,2 | 0 |
+| Étude de faisabilité en géothermie de surface et aérothermie | 0 | 153 / 1,9 | 231 / 3,5 | 58 / 0,7 | 0 |
+| PACTE Industrie (parcours transition énergétique) | 0 | 3 / 0,0 | 50 / 0,6 | 140 / 1,7 | 228 / 2,5 |
+| Études d'écoconception des produits et des services | 0 | 53 / 1,4 | 77 / 2,2 | 89 / 3,3 | 161 / 3,6 |
+| Aides aux relais | 0 | 0 | 173 / 23,5 | 145 / 18,2 | 41 / 4,2 |
+| Développer le vélotourisme | 0 | 43 / 0,7 | 101 / 1,5 | 184 / 3,0 | 0 |
+| Fonds vert, Territoires d'industrie en transition écologique | 0 | 0 | 158 / 52,0 | 142 / 33,1 | 7 / 1,4 |
+| Aides au changement de comportement | 0 | 0 | 0 | 0 | 278 / 17,8 |
+| Contrat Chaleur Renouvelable | 1 / 2,0 | 42 / 96,1 | 78 / 133,2 | 66 / 94,8 | 36 / 30,9 |
+
+### Autres sources
 
 | Source / famille | 2022 | 2023 | 2024 | 2025 | 2026 |
 |---|---|---|---|---|---|
-| ADEME toutes aides | 8 210 | 6 461 | 8 549 | 6 747 | 3 497 (incomplète) |
-| Fonds Vert | — | 10 782 | 8 868 | 5 590 | — |
-| CORDIS PRC français | 1 424 | 1 146 | 854 | 536 | 762 (en cours) |
-| Minimis | — | — | — | — | 28 259 (partielle) |
+| ADEME toutes aides | 8 210 / 1 673,8 | 6 461 / 2 204,8 | 8 549 / 2 209,1 | 6 747 / 2 356,6 | 3 497 / 2 518,0 (incomplète) |
+| Fonds Vert (toutes lignes) | — | 10 782 / 1 956,4 | 8 868 / 1 618,3 | 5 590 / 874,7 | — |
+| Minimis (aucun historique avant 2026) | — | — | — | — | régime « Minimis » 27 738 / 276,6 ; « Minimis_Peche » 333 / 1,2 ; « Minimis_SIEG » 188 / 25,6 (partielle) |
+| CORDIS PRC FR, HORIZON-RIA | 484 / 205,6 | 307 / 115,1 | 242 / 92,3 | 82 / 29,7 | 179 / 96,4 |
+| CORDIS PRC FR, HORIZON-IA | 345 / 157,4 | 216 / 63,7 | 159 / 62,2 | 63 / 29,3 | 135 / 46,1 |
+| CORDIS PRC FR, HORIZON-JU-IA | 165 / 228,3 | 138 / 114,3 | 77 / 61,6 | 124 / 227,5 | 42 / 30,9 |
+| CORDIS PRC FR, HORIZON-JU-RIA | 87 / 27,6 | 167 / 57,7 | 101 / 30,9 | 85 / 25,9 | 148 / 79,8 |
+| CORDIS PRC FR, HORIZON-EIC-ACC-BF (Accelerator) | 47 / 106,8 | 22 / 52,2 | 17 / 41,9 | 0 | 0 |
+| CORDIS PRC FR, HORIZON-EIC | 34 / 20,3 | 40 / 29,5 | 37 / 18,7 | 31 / 24,7 | 13 / 12,4 |
+| CORDIS PRC FR, HORIZON-CSA | 98 / 16,3 | 62 / 9,6 | 35 / 6,4 | 18 / 3,1 | 51 / 9,8 |
+| CORDIS PRC FR, schémas MSCA (4 schémas : Cofund-D, DN, DN-JD, SE) | 95 / 3,2 | 139 / 6,8 | 108 / 5,7 | 88 / 4,5 | 128 / 7,0 |
+| CORDIS PRC FR, autres schémas (moins de 50 lignes sur la période) | | | | | 313 lignes au total 2022-2026 |
 | TAM | non collecté | | | | |
 | Bpifrance | aucune source ouverte | | | | |
 
-Conséquence : au mieux 3 années complètes par dispositif (2023-2025) et 4 pour l'ADEME et CORDIS ; 2022 absent pour le Fonds Vert (créé en 2023).
+Le registre de minimis n'a **pas de colonne de base juridique** : seul le champ `regime` (Minimis, Minimis_Peche, Minimis_SIEG) est disponible. CORDIS : la colonne `legalBasis` existe dans `project.csv` mais n'a pas été dépouillée ; le schéma de financement (`fundingScheme`) sert de dispositif.
+
+Conséquence : au mieux 3 années complètes par dispositif (2023-2025), 4 pour l'ADEME et CORDIS en agrégé ; 2022 absent pour le Fonds Vert (créé en 2023).
 
 ## 6. Budget de l'État par programme (`probe_budget2.py`, `probe_budget3.py`)
 
@@ -196,7 +228,7 @@ Programmes à suivre : dans `plf25-depenses-2025-selon-destination`, 134, 172, 1
 ## Décisions demandées au commanditaire
 
 1. **Fiabilité sur 2026.** 2026 n'est pas complète. Options : (a) mesurer la fiabilité sur la validation croisée par famille de dispositifs (2023-2025) ; (b) attendre mi-2027 et publier 2026 plus tard. **Recommandation : (a)**, avec l'interface qui indique « fiabilité mesurée par validation croisée ».
-2. **TAM.** Options : (a) export manuel par une personne du commanditaire, par écran, pour la France et les années 2022 à 2026 (aides ≥ 100 k€) ; (b) demande écrite à `COMP-TAM-SUPPORT@ec.europa.eu` ; (c) abandon du TAM, avec perte de la visibilité sur les grosses aides de Bpifrance, des régions et de l'État. **Recommandation : (b), puis (a) si la réponse tarde ; (c) uniquement si aucune des deux n'aboutit.**
+2. **TAM.** Options : (a) export manuel par une personne du commanditaire, par écran, pour la France et les années 2022 à 2026 (aides ≥ 100 k€ (seuil réglementaire non vérifié par sonde, HF-04)) ; (b) demande écrite à `COMP-TAM-SUPPORT@ec.europa.eu` ; (c) abandon du TAM, avec perte de la visibilité sur les grosses aides de Bpifrance, des régions et de l'État. **Recommandation : (b), puis (a) si la réponse tarde ; (c) uniquement si aucune des deux n'aboutit.**
 3. **Bpifrance.** Options : (a) accepter de ne le voir qu'au travers du TAM, de France 2030 et du minimis ; (b) fournir un fichier ou un accès interne. **Recommandation : (a) pour la v1, en l'écrivant dans l'interface.**
 4. **Périmètre entreprise.** Options : (a) entreprises seulement (SIREN de personnes morales hors collectivités et associations) ; (b) tous bénéficiaires, avec un indicateur de type. **Recommandation : (b) pour la table des aides, (a) pour les profils de ciblage** (HF-01).
 5. **Réglementation.** Options : (a) `config/fr/reglementation.yaml` tenu à la main (événement, date, URL officielle, citation) ; (b) compte PISTE pour l'API Légifrance (délai et gestion de compte). **Recommandation : (a).**
