@@ -1,0 +1,21 @@
+# Événements réglementaires suivis à la main (HF-12) : Légifrance n'est pas accessible automatiquement.
+# Schéma d'une entrée (tous les champs sont obligatoires) :
+#   - date: AAAA-MM-JJ              # date d'entrée en vigueur ou de publication, au jour près
+#     dispositif_id: <id de config/fr/dispositifs.yaml>
+#     type: creation | prolongation | renforcement | reduction | suppression | fin_programmee
+#     effet: -2 | -1 | 0 | 1 | 2    # effet attendu sur les montants du dispositif
+#     source_url: https://...       # URL officielle (legifrance.gouv.fr, economie.gouv.fr, ademe.fr,
+#                                   # ec.europa.eu, budget.gouv.fr, ...)
+#     citation: "extrait exact du texte officiel, vérifié sur la page citée"
+#
+# Règle : aucune entrée sans URL officielle ET citation exacte vérifiée. Dans le doute, ne rien ajouter.
+# Tant que la liste est vide, le signal s_reglementation vaut NA (valeur manquante) pour tous les dispositifs.
+#
+# Exemple (fictif, à ne pas copier tel quel) :
+#   - date: 2030-01-01
+#     dispositif_id: exemple
+#     type: prolongation
+#     effet: 1
+#     source_url: https://www.legifrance.gouv.fr/...
+#     citation: "..."
+[]

@@ -1,0 +1,94 @@
+# Indicateurs de contexte reliés aux familles de dispositifs (Task 6, HF-17).
+# `sens` = effet attendu d'UNE HAUSSE de l'indicateur sur les montants d'aides des familles listées (+1 ou -1) ;
+# c'est un choix de lecture à faire valider, justifié en une phrase. Un même indicateur peut figurer plusieurs fois
+# avec des familles et des sens différents. `requete` : jeu ou série collectée (voir config/fr/settings.yaml).
+indicateurs:
+  - id: bodacc.procedures_collectives
+    source: bodacc
+    requete: annonces de procédures collectives (agrégat annuel BODACC)
+    unite: annonces
+    familles: [innovation, industrie_decarbonation]
+    sens: -1
+    justification: Plus de procédures collectives signalent des entreprises fragiles qui investissent et candidatent moins aux aides à l'innovation et à la décarbonation.
+  - id: insee.defaillances_entreprises
+    source: insee_defaillances
+    requete: série BDM 001656164 (défaillances d'entreprises, France)
+    unite: jugements
+    familles: [innovation, industrie_decarbonation]
+    sens: -1
+    justification: Des défaillances en hausse réduisent la capacité de cofinancement des porteurs de projets d'innovation et de décarbonation.
+  - id: insee.defaillances_entreprises
+    source: insee_defaillances
+    requete: série BDM 001656164 (défaillances d'entreprises, France)
+    unite: jugements
+    familles: [emploi_formation]
+    sens: 1
+    justification: Des défaillances en hausse alimentent la demande d'aides à l'emploi et à la formation (sauvegarde des compétences).
+  - id: eurostat.nrg_pc_205
+    source: eurostat
+    requete: nrg_pc_205 (prix de l'électricité, consommateurs non ménagers, France)
+    unite: EUR par kWh
+    familles: [energie, industrie_decarbonation]
+    sens: 1
+    justification: Un prix de l'électricité en hausse renforce l'argument public pour les aides à l'efficacité énergétique et à la décarbonation.
+  - id: eurostat.rd_e_gerdtot
+    source: eurostat
+    requete: rd_e_gerdtot (dépense intérieure de R&D, France)
+    unite: millions d'euros
+    familles: [recherche, innovation]
+    sens: 1
+    justification: Une dépense de R&D en hausse traduit un effort d'innovation que les dispositifs d'aide accompagnent et amplifient.
+  - id: eurostat.sts_inpr_a
+    source: eurostat
+    requete: sts_inpr_a (production industrielle, indice, France)
+    unite: indice 2021=100
+    familles: [industrie_decarbonation]
+    sens: 1
+    justification: Une production industrielle en hausse soutient l'investissement des industriels, donc leurs demandes d'aides à la décarbonation.
+  - id: eurostat.irt_lt_mcby_a
+    source: eurostat
+    requete: irt_lt_mcby_a (rendement des obligations d'État à long terme, France)
+    unite: pour cent
+    familles: [industrie_decarbonation, innovation]
+    sens: -1
+    justification: Des taux longs en hausse renchérissent le cofinancement privé et font reporter des projets d'investissement.
+  - id: insee.climat_affaires
+    source: insee_climat
+    requete: série BDM 001565530 (climat des affaires, tous secteurs)
+    unite: indice
+    familles: [industrie_decarbonation, innovation, numerique, export]
+    sens: 1
+    justification: Un climat des affaires favorable accroît les projets d'investissement et donc les candidatures aux aides.
+  - id: insee.creations_entreprises
+    source: insee_creations
+    requete: créations d'entreprises (unités légales), France
+    unite: unités légales
+    familles: [innovation, numerique, territoires]
+    sens: 1
+    justification: Davantage de créations d'entreprises élargit le vivier de bénéficiaires des aides à l'innovation, au numérique et aux territoires.
+
+# Table familles -> priorités de l'Union européenne (eu-strat Q1, priorities_summary.parquet), pour s_europe (HF-16).
+# Chaque entrée est un domaine (`domain_fr`) ou un identifiant de priorité (Pnn). Le signal d'un dispositif européen
+# est la part du budget pondéré (`budget_weighted_eur`) des priorités reliées dans le total des priorités.
+europe:
+  recherche:
+    - "Recherche et innovation"
+  innovation:
+    - "Recherche et innovation"
+    - "Compétitivité, industrie et marché unique"
+  industrie_decarbonation:
+    - "Compétitivité, industrie et marché unique"
+    - "Climat, environnement et océans"
+  energie:
+    - "Énergie"
+    - "Climat, environnement et océans"
+  numerique:
+    - "Transformation numérique"
+  territoires:
+    - "Régions, cohésion et logement"
+    - "Transports et mobilité"
+  export:
+    - "Relations extérieures, élargissement et commerce"
+  emploi_formation:
+    - "Emploi, droits sociaux, égalité et démocratie"
+    - "Éducation, compétences et culture"

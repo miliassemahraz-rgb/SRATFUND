@@ -1,0 +1,30 @@
+# Réglages du panel dispositif × année (Task 6). Séparé de settings.yaml à dessein.
+annees: [2022, 2023, 2024, 2025, 2026]
+
+# Sources exclues du panel : le registre de minimis ne couvre qu'une année (décision J0) ; il sert au contexte et au
+# ciblage seulement.
+exclure_sources: [minimis]
+
+# Dernière année complète PAR SOURCE (SOURCES.md § 4 ; HF-13). Une année postérieure est marquée incomplète.
+# HYPOTHÈSE (HF-13) : ademe 2025 est probablement presque complète (SOURCES.md ne la confirme pas : la dernière année
+# mesurée par inférence est 2024) ; une source absente de cette liste n'est bornée que par la date as_of.
+complete:
+  ademe: 2025
+  fonds_vert: 2025
+  cordis_fr: 2025
+  fts_fr: 2025
+  scdl_subventions: 2023      # très peu de lignes après 2023 (398 en 2024, 289 en 2025)
+  cdc_laureats: 2025
+
+# Règle de publication du PLF de l'année N : le 1er octobre de N-1 (HF-14).
+plf_publication: {mois: 10, jour: 1}
+
+# Réglementation : un événement compte pendant `duree_effet_annees` ans après sa date ; la somme des effets
+# (-2 à +2) est ramenée sur 0-1 par 0,5 + somme / (2 × echelle_reglementation), bornée (HF-15).
+duree_effet_annees: 3
+echelle_reglementation: 4
+
+# Signal européen : seulement pour les dispositifs dont la source principale est dans cette liste (HF-16).
+sources_europeennes: [cordis_fr, fts_fr]
+# Dossier des versions d'eu-strat Q1 (sous-dossiers AAAA-MM) ; relatif à la racine du dépôt.
+q1_dir: results/q1
