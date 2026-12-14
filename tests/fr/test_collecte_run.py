@@ -277,3 +277,49 @@ def test_budget_parse_aggregates_per_programme():
     assert d24["annee"].tolist() == [2024] and d24["programme"].tolist() == ["224"]
     with pytest.raises(SchemaError):
         budget_plf.parse([{"programme": "1"}], "plf25-x", "u")
+
+
+# --- correctif round 1 -----------------------------------------------------------------------------------------
+def test_sources_flag_reuses_other_enabled_sources(tmp_path, monkeypatch):
+    monkeypatch.setitem(settings()["collecte"]["sources"]["minimis"], "enabled", True)   # restauré par monkeypatch
+    monkeypatch.setitem(settings()["collecte"]["sources"]["ademe"], "enabled", True)
+    for n in ("fonds_vert", "cordis_fr", "tam", "insee_climat"):
+        monkeypatch.setitem(settings()["collecte"]["sources"][n], "enabled", False)
+    f = Fake()
+    base = tmp_path / "data/collecte"
+    alerts = []
+    kw = dict(collectors=f.collectors(), sirene_fetch=lambda s: {"results": [FIRM, INDIV]},
+              journal_dir=tmp_path / "j", alert=lambda t, b: alerts.append(b))
+    crun.hebdo(W50, base=base, **kw)
+    m = crun.hebdo(W51, base=base, sources=["ademe"], **kw)
+    assert m["statut"] == "partielle" and alerts == []
+    for n in ("minimis", "eurostat", "budget_plf"):
+        assert m["sources"][n]["statut"] == "non_demandee" and m["sources"][n]["reprise_de"] == "2026-S50"
+    pub = lecture.load("aides", base=base)
+    assert {"ademe", "minimis"} <= set(pub["source"]) and len(lecture.load("budget", base=base)) == 1
+    assert m["journal"]["nouvelles"] == 0
+
+
+def test_rerun_same_alerts_opens_one_issue(tmp_path):
+    f = Fake()
+    f.fail.add("ademe")
+    _, a1 = go(tmp_path, W50, f)
+    _, a2 = go(tmp_path, W50, f)
+    assert len(a1) == 1 and a2 == []
+
+
+def test_backfill_does_not_move_latest_back(tmp_path):
+    f = Fake()
+    go(tmp_path, W51, f)
+    go(tmp_path, W50, f)
+    assert (tmp_path / "data/collecte/LATEST").read_text() == "2026-S51"
+
+
+def test_alert_error_in_journal_json(tmp_path):
+    f = Fake()
+    f.fail.add("ademe")
+
+    def boom(t, b):
+        raise OSError("gh absent")
+    go(tmp_path, W50, f, alert=boom)
+    assert "gh absent" in json.loads((tmp_path / "journal/2026-S50.json").read_text(encoding="utf-8"))["alerte_erreur"]

@@ -96,7 +96,7 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
     manifest_src: dict[str, dict] = {}
     alertes: list[str] = []
 
-    def reprise(name: str, cause: str) -> None:
+    def reprise(name: str, cause: str, statut: str = "reprise") -> None:
         prev = ((prev_m or {}).get("sources") or {}).get(name)
         table = TABLE_OF[name]
         src_file = prev_dir / table / f"{name}.parquet" if prev_dir else None
@@ -104,7 +104,7 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
             (tmp / table).mkdir(exist_ok=True)
             shutil.copy2(src_file, tmp / table / f"{name}.parquet")
             manifest_src[name] = {**{k: prev.get(k) for k in ("lignes", "colonnes_sha", "colonnes", "sha256_brut")},
-                                  "statut": "reprise", "reprise_de": prev.get("reprise_de") or prev_v,
+                                  "statut": statut, "reprise_de": prev.get("reprise_de") or prev_v,
                                   "erreur": cause}
         else:
             manifest_src[name] = {"statut": "echec", "lignes": 0, "colonnes_sha": None, "sha256_brut": None,
@@ -136,6 +136,10 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
             cause = f"{type(e).__name__}: {e}"
             alertes.append(f"{name} : échec ({cause}).")
             reprise(name, cause)
+
+    # sources actives non demandées (--sources) : version précédente reprise telle quelle, sans alerte
+    for name in [n for n in enabled if n not in chosen and n != "sirene" and n in TABLE_OF]:
+        reprise(name, "non demandée", statut="non_demandee")
 
     # --- aides : dédoublonnage, Sirene, masquage -------------------------------------------------------------
     parts = []
@@ -199,15 +203,28 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
                                             for k, v in manifest_src.items()}})
 
     final = base / version
+    old_alertes, old_url = None, None
+    if (final / "manifest.json").is_file():       # relance de la même semaine
+        try:
+            old = json.loads((final / "manifest.json").read_text(encoding="utf-8"))
+            old_alertes, old_url = old.get("alertes"), old.get("alerte_url")
+        except (OSError, ValueError):
+            pass
     shutil.rmtree(final, ignore_errors=True)
     tmp.rename(final)
-    (base / "LATEST").write_text(version, encoding="utf-8")
+    if version >= max(lecture.versions(base), default=version):     # un rattrapage ne recule pas LATEST
+        (base / "LATEST").write_text(version, encoding="utf-8")
     if alertes:
-        try:
-            url = alert(f"fr-strat collecte {version} : {len(alertes)} alerte(s)", "\n".join(f"- {a}" for a in alertes))
-        except Exception as e:     # l'alerte ne doit jamais faire échouer la collecte
-            url = None
-            manifest["alerte_erreur"] = str(e)
+        if old_alertes == alertes:                 # mêmes alertes qu'à la précédente exécution : pas de nouvelle issue
+            url = old_url
+        else:
+            try:
+                url = alert(f"fr-strat collecte {version} : {len(alertes)} alerte(s)",
+                            "\n".join(f"- {a}" for a in alertes))
+            except Exception as e:     # l'alerte ne doit jamais faire échouer la collecte
+                url = None
+                manifest["alerte_erreur"] = jr["alerte_erreur"] = str(e)
+                journal.ecrire(jr, version, journal_dir)
         manifest["alerte_url"] = url
         (final / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
     manifest["journal"] = jr
