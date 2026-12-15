@@ -1,5 +1,5 @@
 {
- "modele": "ridge_contraint",
+ "modele": "ridge_contraint_pool",
  "annee_base": 2025,
  "scenarios": {
   "central": {
@@ -14,7 +14,7 @@
    "notes": [
     "Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; `effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1.",
     "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
-    "Le modèle retenu ne réagit pas à la modification de s_budget car le modèle « ridge_contraint » n'utilise pas s_budget (effet nul sur la croissance prévue)."
+    "Le modèle retenu ne réagit pas à la modification de s_budget car le modèle « ridge_contraint_pool » n'utilise pas s_budget (effet nul sur la croissance prévue)."
    ],
    "signaux_modifies": {
     "s_budget": {
@@ -43,7 +43,7 @@
     "Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; `effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1.",
     "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
     "Le choc sur « eurostat.nama_10_gdp » ne change aucun signal : cet indicateur n'est relié à aucune famille de dispositifs dans config/fr/indicateurs.yaml (il n'entre pas dans s_contexte).",
-    "Le modèle retenu ne réagit pas à la modification de s_contexte car le modèle « ridge_contraint » n'utilise pas s_contexte (effet nul sur la croissance prévue)."
+    "Le modèle retenu ne réagit pas à la modification de s_contexte car le modèle « ridge_contraint_pool » n'utilise pas s_contexte (effet nul sur la croissance prévue)."
    ],
    "signaux_modifies": {
     "s_contexte": {
@@ -61,7 +61,7 @@
     "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
     "Dispositifs ciblés absents du panel (aucun montant collecté) : france_2030_ademe.",
     "Le modèle retenu ne réagit pas à la modification de s_reglementation car s_reglementation est entièrement manquant à l'apprentissage (aucune valeur dans les paires d'entraînement), la variable est donc constante et reçoit un coefficient nul.",
-    "Le modèle retenu ne réagit pas à la modification de s_contexte car le modèle « ridge_contraint » n'utilise pas s_contexte (effet nul sur la croissance prévue)."
+    "Le modèle retenu ne réagit pas à la modification de s_contexte car le modèle « ridge_contraint_pool » n'utilise pas s_contexte (effet nul sur la croissance prévue)."
    ],
    "signaux_modifies": {
     "s_reglementation": {
