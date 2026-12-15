@@ -1,0 +1,3 @@
+# Liens croisés entre le tableau de bord de la collecte et celui de la stratégie Strat-Fr (Task 11, D1).
+# Un lien vide n'est pas affiché. `collecte` : adresse du tableau de collecte ; `strat` : adresse du tableau Strat-Fr.
+liens: {collecte: "https://claude.ai/artifact/TdjmFN5HiPK8yNEFfnuacu", strat: ""}

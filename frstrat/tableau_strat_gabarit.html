@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Stratégie Strat-Fr 2027-2029</title>
+<meta name="claude:search" content="Tableau de bord Strat-Fr : stratégie de financement public 2027-2029 en une page, feuille de route par année, calendrier des appels à projets, activités et profils de clients à prospecter, prévisions par dispositif avec fourchette, classement multicritère (AHP, PROMETHEE, TOPSIS), scénarios, méthode et fiabilité. Thème sombre pétrole de la plateforme de collecte, motif horizon et trajectoire.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{
+  color-scheme:dark;
+  --fond:#04252b;--panneau:#0a3640;--texte:#d7efec;--texte2:#8fb3b2;
+  --ok:#5fd3c4;--corail:#ff6b4a;--gris:#6c8f93;--trait:#1b525b;
+  --ok2:#2f7f86;--ok3:#a9c9c6;--sable:#e3b95b;
+  --titre:'Unbounded',system-ui,sans-serif;--corps:'Inter Tight',system-ui,sans-serif;
+}
+html.fige,html.fige body{overflow:hidden}
+html,body{margin:0;background:#04252b;color:#d7efec;color-scheme:dark}
+html{min-height:100%}
+body{min-height:100vh;font:400 16.5px/1.55 var(--corps);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;overflow-x:hidden}
+h1,h2,h3{font-family:var(--titre);font-weight:600;line-height:1.1;margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(26px,3.2vw,42px);line-height:1.12}
+h2{font-size:clamp(24px,2.8vw,34px);margin-bottom:12px}
+h3{font-size:17px;line-height:1.25}
+h4{font:600 16px/1.3 var(--corps);margin:0 0 8px}
+p{margin:0}
+code{font:500 .92em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--fond);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+.sec{color:var(--texte2)}
+.petit{font-size:14px;color:var(--texte2)}
+.bande{width:100%;padding:56px 0;border-top:1px solid var(--trait)}
+.vue>.bande:first-child{border-top:0;padding-top:44px}
+.cadre{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+.intro{max-width:66ch;margin-bottom:24px;color:var(--texte2)}
+.panneau{background:var(--panneau);border-radius:12px;padding:20px}
+.saut{position:absolute;left:-9999px;top:0;background:var(--ok);color:var(--fond);padding:12px 16px;z-index:50;font-weight:600}
+.saut:focus{left:8px;top:8px}
+button{font:600 16px/1 var(--corps);color:var(--texte);background:transparent;border:1px solid var(--gris);border-radius:8px;min-height:44px;min-width:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--texte2)}
+button[aria-pressed=true]{background:var(--ok);color:#04252b;border-color:var(--ok)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+a{color:var(--ok);font-weight:600}
+
+/* navigation */
+.barre{position:sticky;top:0;z-index:10;background:var(--fond);border-bottom:1px solid var(--trait)}
+.barre-i{display:flex;align-items:center;gap:16px;min-height:60px}
+.marque{font:600 15px/1.1 var(--titre);flex:none;white-space:nowrap;display:flex;align-items:center;gap:10px}
+.marque svg{width:26px;height:16px;flex:none}
+.barre nav{flex:1;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--gris) transparent}
+.barre ul{list-style:none;margin:0;padding:0;display:flex;gap:4px;width:max-content}
+.barre nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;color:var(--texte2);text-decoration:none;font-weight:600;white-space:nowrap}
+.barre nav a:hover{color:var(--texte)}
+.barre nav a[aria-current=page]{background:var(--panneau);color:var(--texte)}
+.lien-col{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--ok2);border-radius:8px;text-decoration:none;white-space:nowrap}
+.lien-col:hover{border-color:var(--ok)}
+
+/* éléments communs */
+.outils{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;margin-bottom:20px}
+.groupe{display:flex;flex-direction:column;gap:6px}
+.groupe>span{font-size:14px;color:var(--texte2)}
+.bascule{display:flex;flex-wrap:wrap;gap:8px}
+.champ input,.champ select{font:400 16px/1.2 var(--corps);color:var(--texte);background:var(--panneau);border:1px solid var(--gris);border-radius:8px;min-height:44px;padding:0 12px;width:100%;max-width:340px}
+.champ select{padding-right:8px}
+.compte{margin:0 0 12px;color:var(--texte2);font-size:15px}
+.mentions{margin:0 0 20px;display:grid;gap:8px}
+.mention{background:var(--panneau);border-left:4px solid var(--sable);border-radius:0 10px 10px 0;padding:12px 16px;font-size:15px;line-height:1.45}
+.mention b{font-weight:600}
+.horizon-note{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--texte2);margin:0 0 20px;max-width:90ch}
+.hach{width:18px;height:14px;display:inline-block;flex:none;margin-top:4px;background:repeating-linear-gradient(45deg,var(--corail) 0 3px,transparent 3px 7px);border:1px solid var(--corail)}
+.attente{background:var(--panneau);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.attente p{font:600 18px/1.35 var(--corps);overflow-wrap:anywhere}
+.badge{display:inline-flex;align-items:center;gap:8px;font:600 14px/1.2 var(--corps);padding:5px 10px;border-radius:6px;background:var(--fond);color:var(--texte);white-space:nowrap}
+.badge.vert{background:var(--ok);color:var(--fond)}
+.badge.corail{background:transparent;border:1px solid var(--corail);color:var(--texte)}
+.badge.sable{background:transparent;border:1px solid var(--sable)}
+.fm{display:inline-block;width:12px;height:12px;flex:none;background:currentColor}
+.fm.c{border-radius:50%}.fm.d{transform:rotate(45deg) scale(.78)}.fm.q{border-radius:2px}
+.fm.t{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.fm.v{background:transparent;border:2px solid currentColor}
+.fm.c.v{border-radius:50%}
+.fm.t.v{background:currentColor;clip-path:polygon(50% 8%,92% 92%,8% 92%,50% 34%,26% 80%,74% 80%,50% 34%)}
+.act-prioriser{color:var(--ok)}.act-préparer{color:var(--sable)}.act-niche{color:var(--ok3)}.act-éviter{color:var(--corail)}
+.act-surveiller{color:var(--sable)}.act-prospecter{color:var(--ok)}.act-à-qualifier{color:var(--gris)}
+.pourquoi{font-size:15px;min-height:44px;padding:0 14px;white-space:nowrap}
+.tag-hz{font-size:13px;color:var(--texte2);display:inline-flex;align-items:center;gap:6px}
+.tag-hz i{width:12px;height:10px;display:inline-block;background:repeating-linear-gradient(45deg,var(--corail) 0 2px,transparent 2px 5px);border:1px solid var(--corail)}
+.plus{margin-top:16px}
+
+/* jauge de probabilité */
+.jauge{display:flex;flex-direction:column;gap:4px;min-width:0}
+.jauge .piste{position:relative;height:14px;background:var(--fond);border-radius:7px}
+.jauge .rempl{position:absolute;left:0;top:0;bottom:0;background:var(--ok);border-radius:7px 0 0 7px;min-width:3px}
+.jauge .ic{position:absolute;top:3px;bottom:3px;background:var(--ok3);opacity:.9;border-radius:2px}
+.jauge .ic.sans{background:repeating-linear-gradient(45deg,var(--corail) 0 2px,transparent 2px 5px)}
+.jauge .txt{font-size:14px;color:var(--texte2);line-height:1.3}
+.jauge .txt b{color:var(--texte);font-weight:600}
+
+/* vue d'ensemble */
+.heros{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.constat{display:flex;flex-direction:column;gap:28px}
+.chiffres{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0}
+.chiffres div{background:var(--panneau);border-radius:12px;padding:16px}
+.chiffres dt{color:var(--texte2);font-size:15px;margin-bottom:8px}
+.chiffres dd{margin:0;font:600 clamp(22px,2.4vw,30px)/1.1 var(--titre);overflow-wrap:anywhere}
+.chiffres dd small{display:block;font:400 14px/1.35 var(--corps);color:var(--texte2);margin-top:6px}
+.etat-col{display:flex;flex-direction:column;gap:12px}
+.etat-col dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0}
+.etat-col dt{color:var(--texte2);font-size:15px}
+.etat-col dd{margin:0}
+.puce{width:10px;height:10px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:8px}
+.puce.corail{background:var(--corail)}
+#horizon{width:100%}
+#horizon svg{display:block;width:100%;height:auto;overflow:visible}
+#horizon-legende{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 0}
+#horizon-legende div{font-size:14px;color:var(--texte2);line-height:1.35}
+#horizon-legende b{display:block;color:var(--texte);font:600 15px/1.3 var(--corps)}
+.portes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.porte{border-top:3px solid var(--ok);padding-top:16px;display:flex;flex-direction:column;gap:20px}
+.porte-tete{display:flex;flex-direction:column;gap:4px}
+.porte-tete .an{font:600 34px/1 var(--titre)}
+.porte-tete p{color:var(--texte2);font-size:15px}
+.porte h4{margin-bottom:6px}
+.liste-c{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.item-c{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start;background:var(--panneau);border-radius:10px;padding:12px 14px}
+.item-c .t{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.item-c .m{grid-column:1;font-size:14px;color:var(--texte2);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.item-c .pourquoi{grid-column:2;grid-row:1 / span 2;align-self:center}
+.lien-voir{display:inline-block;margin-top:10px}
+
+/* feuille de route */
+.rubrique{margin-bottom:36px}
+.rubrique h3{margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.rubrique h3 .petit{font:400 15px/1.3 var(--corps)}
+.ligne{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:6px 14px;align-items:start;background:var(--panneau);border-radius:10px;padding:14px 16px}
+.ligne+.ligne{margin-top:8px}
+.ligne .rg{font:600 18px/1.2 var(--titre);color:var(--ok);padding-top:2px}
+.ligne .t{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.ligne .d{color:var(--texte2);font-size:15px;margin-top:4px;overflow-wrap:anywhere}
+.ligne .badges{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:8px;align-items:center}
+.ligne .pourquoi{align-self:center}
+.liste-r{list-style:none;margin:0;padding:0}
+
+/* appels à projets */
+.mois-t{display:flex;align-items:baseline;gap:12px;margin:28px 0 10px;font:600 20px/1.2 var(--titre);text-transform:none}
+.mois-t span{font:400 15px/1.3 var(--corps);color:var(--texte2)}
+.aap{background:var(--panneau);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px) auto;gap:10px 20px;align-items:start}
+.aap+.aap{margin-top:8px}
+.aap .t{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.aap .m{font-size:14px;color:var(--texte2);margin-top:2px}
+.aap .env{font-size:14px;color:var(--texte2);margin-top:6px}
+.aap .env b{color:var(--texte);font-weight:600}
+.aap .rail{grid-column:1 / -1}
+.rail-pistes{position:relative;height:14px;background:var(--fond);border-radius:7px;background-image:linear-gradient(90deg,var(--trait) 1px,transparent 1px);background-size:calc(100%/12) 100%}
+.rail-pistes .fen{position:absolute;top:3px;bottom:3px;background:var(--ok2);border-radius:4px}
+.rail-pistes .med{position:absolute;top:-1px;width:6px;height:16px;margin-left:-3px;background:var(--ok);border-radius:3px;box-shadow:0 0 0 2px var(--panneau)}
+.rail-axe{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:12px;color:var(--texte2);margin-top:2px}
+.rail-axe span{text-align:left}
+.inconnue{margin-top:36px}
+.inconnue summary{cursor:pointer;font:600 18px/1.3 var(--corps);min-height:44px;display:flex;align-items:center}
+.inc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:10px 0;border-top:1px solid var(--trait)}
+.inc .t{font-weight:600;overflow-wrap:anywhere}
+.inc .m{font-size:14px;color:var(--texte2)}
+
+/* activités */
+.cartes-act{display:grid;gap:8px}
+.act{background:var(--panneau);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px 20px;align-items:start}
+.act .t{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.act .m{font-size:14px;color:var(--texte2);margin-top:4px}
+.act .jauge-t{font-size:14px;color:var(--texte2);margin-bottom:4px}
+.deux{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:start}
+.matrice svg{display:block;width:100%;height:auto;overflow:visible}
+.matrice .pt{cursor:pointer}
+.matrice .pt:focus{outline:none}
+.matrice .pt:focus-visible .anneau{stroke:var(--texte);stroke-width:3}
+#matrice-detail{min-height:5em;margin-top:12px}
+#matrice-detail b{font-weight:600}
+.legende{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;color:var(--texte2);font-size:14px}
+.legende span{display:inline-flex;align-items:center;gap:8px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--trait);vertical-align:top}
+th{font:600 14px/1.3 var(--corps);color:var(--texte2);border-top:0;white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tab-def{overflow-x:auto}
+tr.retenu td{background:var(--panneau)}
+tr.retenu td:first-child{box-shadow:inset 4px 0 0 var(--ok)}
+
+/* prévisions */
+.axe-prev{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) minmax(0,1fr) 7.5rem;gap:20px;padding:0 16px;margin-bottom:6px;font-size:13px;color:var(--texte2)}
+.axe-prev .ticks{position:relative;height:18px}
+.axe-prev .ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.prev .pourquoi{width:100%}
+.prev{background:var(--panneau);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) minmax(0,1fr) 7.5rem;gap:8px 20px;align-items:center}
+.prev+.prev{margin-top:8px}
+.prev .t{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.prev .m{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:6px;font-size:14px;color:var(--texte2);align-items:center}
+.fourch{position:relative;height:22px;background-image:linear-gradient(90deg,var(--trait) 1px,transparent 1px);background-size:var(--dec) 100%;background-position:var(--ox) 0}
+.fourch .bar{position:absolute;top:8px;height:6px;background:var(--ok2);border-radius:3px}
+.fourch .bar.nt{background:repeating-linear-gradient(45deg,var(--corail) 0 2px,transparent 2px 5px)}
+.fourch .pt{position:absolute;top:4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--panneau)}
+.prev .nb{font-size:15px;line-height:1.4}
+.prev .nb b{font:600 18px/1.2 var(--corps)}
+.neg{color:var(--corail)}
+
+/* multicritère */
+.poids{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 7.5em;gap:8px 14px;align-items:center}
+.poids .lib{font-size:15px;line-height:1.3}
+.poids .pistes{display:grid;gap:4px}
+.poids .pistes i{display:block;height:10px;border-radius:5px;min-width:2px}
+.poids .pistes i.a{background:var(--ok)}
+.poids .pistes i.e{background:var(--sable)}
+.poids .vals{font-size:14px;color:var(--texte2);line-height:1.5;text-align:right}
+.taus{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.taus div{background:var(--fond);border-radius:10px;padding:14px}
+.taus b{display:block;font:600 26px/1.1 var(--titre)}
+.taus span{font-size:14px;color:var(--texte2)}
+.rang-i{position:relative;height:12px;background:var(--fond);border-radius:6px;min-width:90px}
+.rang-i i{position:absolute;top:3px;bottom:3px;background:var(--ok2);border-radius:3px}
+.rang-i u{position:absolute;top:-1px;width:6px;height:14px;margin-left:-3px;background:var(--ok);border-radius:3px;text-decoration:none}
+
+/* scénarios */
+.sc-grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.sc-grille div{background:var(--panneau);border-radius:10px;padding:14px}
+.sc-grille b{display:block;font:600 24px/1.1 var(--titre);margin-top:4px}
+.sc-grille span{font-size:14px;color:var(--texte2)}
+.div-bar{position:relative;height:14px;background:var(--fond);border-radius:7px}
+.div-bar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--gris)}
+.div-bar i{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.div-bar i.ml{background:var(--ok)}
+.div-bar i.st{background:var(--sable)}
+.sc-l{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px 20px;align-items:center;background:var(--panneau);border-radius:10px;padding:12px 16px}
+.sc-l+.sc-l{margin-top:8px}
+.sc-l .t{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.sc-l .nb{font-size:14px;color:var(--texte2);line-height:1.45}
+.sc-l .nb b{color:var(--texte);font-weight:600;font-size:16px}
+.sc-sel{display:grid;gap:8px;margin-bottom:20px}
+
+/* méthode */
+.liste-s{margin:12px 0 0;padding-left:1.2em;color:var(--texte2);max-width:80ch}
+.liste-s li{margin-bottom:8px}
+.cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.cal svg{display:block;width:100%;height:auto}
+.hf{border-top:1px solid var(--trait);padding:12px 0}
+.hf .id{font:600 15px/1.3 var(--corps);color:var(--ok);margin-right:8px}
+.hf p{margin-top:4px;max-width:90ch;overflow-wrap:anywhere}
+.bloc{margin-bottom:44px}
+
+/* panneau Pourquoi ? */
+#pourquoi{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);z-index:30;background:var(--panneau);border-left:1px solid var(--trait);overflow:auto;padding:22px;box-shadow:-12px 0 32px rgba(0,0,0,.35)}
+#pourquoi[hidden]{display:none}
+#pourquoi .haut{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}
+#pourquoi h3{font-size:20px;line-height:1.25;margin:2px 0 8px;overflow-wrap:anywhere}
+#pourquoi h4{margin:22px 0 8px}
+#pourquoi .cle{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:0}
+#pourquoi .cle div{background:var(--fond);border-radius:8px;padding:10px 12px}
+#pourquoi .cle dt{color:var(--texte2);font-size:13px;margin-bottom:2px}
+#pourquoi .cle dd{margin:0;font:600 16px/1.25 var(--corps);overflow-wrap:anywhere}
+#pourquoi .mention{background:var(--fond)}
+#pourquoi ul{margin:0;padding-left:1.1em;color:var(--texte2)}
+#pourquoi li{margin-bottom:5px}
+#pourquoi details{margin-top:14px}
+#pourquoi summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+#pourquoi .contrib{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.6em;gap:4px 10px;align-items:center;font-size:14px}
+#pourquoi .contrib .lib{line-height:1.25}
+#pourquoi .cb{position:relative;height:12px;background:var(--fond);border-radius:6px}
+#pourquoi .cb::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--gris)}
+#pourquoi .cb i{position:absolute;top:2px;bottom:2px;border-radius:3px}
+#pourquoi .cb i.pos{background:var(--ok)}
+#pourquoi .cb i.neg{background:var(--corail)}
+#pourquoi .contrib .v{text-align:right}
+#pourquoi .src{font-size:14px;margin-bottom:8px}
+#pourquoi .src code{font-size:12px}
+
+footer{border-top:1px solid var(--trait);padding:32px 0 56px;color:var(--texte2);font-size:15px}
+footer p+p{margin-top:8px}
+footer .libelle{max-width:90ch}
+
+@media (max-width:1100px){
+  .portes{grid-template-columns:minmax(0,1fr)}
+  .heros{grid-template-columns:minmax(0,1fr)}
+  .deux{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:900px){
+  .prev{grid-template-columns:minmax(0,1fr) auto}
+  .prev .pourquoi{width:auto}
+  .aap{grid-template-columns:minmax(0,1fr) auto}
+  .aap .jauge{grid-column:1 / -1}
+  .act{grid-template-columns:minmax(0,1fr) auto}
+  .act .t-b{grid-column:1}
+  .act .jauge-b{grid-column:1 / -1}
+  .prev{grid-template-columns:minmax(0,1fr) auto}
+  .prev .fourch,.prev .nb{grid-column:1 / -1}
+  .axe-prev{display:none}
+  .sc-l{grid-template-columns:minmax(0,1fr) auto}
+  .sc-l .div-b,.sc-l .nb{grid-column:1 / -1}
+  .poids{grid-template-columns:minmax(0,1fr) 7.5em}
+  .poids .lib{grid-column:1 / -1;margin-top:8px}
+  .sc-grille{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:700px){
+  .marque span{display:none}
+  .lien-col{padding:0 10px}
+  .bande{padding:40px 0}
+  .chiffres{grid-template-columns:minmax(0,1fr)}
+  .taus{grid-template-columns:minmax(0,1fr)}
+  #horizon-legende{grid-template-columns:minmax(0,1fr)}
+  .ligne{grid-template-columns:2em minmax(0,1fr)}
+  .ligne .pourquoi{grid-column:2;justify-self:start}
+  .item-c{grid-template-columns:minmax(0,1fr)}
+  .item-c .pourquoi{grid-column:1;grid-row:auto;justify-self:start}
+  #pourquoi{width:100%;padding:16px 16px 48px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;animation:none !important}}
+.entree{animation:entree .18s ease-out}
+@keyframes entree{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<noscript><p class="cadre" style="padding-top:24px">Ce tableau de bord nécessite JavaScript. La plateforme de collecte reste consultable : <a href="{{LIEN_COLLECTE}}">Plateforme de collecte →</a></p></noscript>
+<header class="barre">
+  <div class="cadre barre-i">
+    <p class="marque"><svg viewBox="0 0 26 16" aria-hidden="true"><path d="M1 8 L25 2 M1 8 L25 8 M1 8 L25 14" stroke="#5fd3c4" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Strat-Fr</span></p>
+    <nav aria-label="Sections du tableau de bord">
+      <ul id="nav">
+        <li><a href="#vue-ensemble" data-route="vue-ensemble">Vue d'ensemble</a></li>
+        <li><a href="#feuille-de-route" data-route="feuille-de-route">Feuille de route</a></li>
+        <li><a href="#appels-a-projets" data-route="appels-a-projets">Appels à projets</a></li>
+        <li><a href="#activites-clients" data-route="activites-clients">Activités et clients</a></li>
+        <li><a href="#previsions" data-route="previsions">Prévisions</a></li>
+        <li><a href="#multicritere" data-route="multicritere">Multicritère</a></li>
+        <li><a href="#scenarios" data-route="scenarios">Scénarios</a></li>
+        <li><a href="#methode" data-route="methode">Méthode et fiabilité</a></li>
+      </ul>
+    </nav>
+    <a class="lien-col" id="lien-collecte" href="{{LIEN_COLLECTE}}" rel="noopener">Plateforme de collecte →</a>
+  </div>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="vue" id="v-vue-ensemble" aria-labelledby="t-ensemble">
+  <div class="bande">
+    <div class="cadre heros">
+      <div class="constat">
+        <h1 id="t-ensemble">Stratégie 2027-2029</h1>
+        <div id="ens-attente"></div>
+        <dl class="chiffres" id="chiffres"></dl>
+        <div class="panneau etat-col" id="etat-collecte"></div>
+      </div>
+      <div>
+        <div id="horizon"></div>
+        <div id="horizon-legende"></div>
+      </div>
+    </div>
+  </div>
+  <div class="bande" aria-labelledby="t-portes">
+    <div class="cadre">
+      <h2 id="t-portes">Une année après l'autre</h2>
+      <p class="intro" id="portes-intro">Les priorités, les appels à préparer et les profils de clients à prospecter de chaque année, classés par aide multicritère.</p>
+      <div class="mentions" id="ens-mentions"></div>
+      <div class="portes" id="portes"></div>
+    </div>
+  </div>
+</section>
+
+<section class="vue" id="v-feuille-de-route" aria-labelledby="t-feuille" hidden>
+  <div class="bande"><div class="cadre">
+    <h2 id="t-feuille">Feuille de route</h2>
+    <p class="intro">Ce qu'il faut faire chaque année. Chaque ligne vient d'un chiffre du classement ou d'une prévision, et le bouton « Pourquoi ? » donne sa fiche de justification.</p>
+    <div id="feu-corps"></div>
+  </div></div>
+</section>
+
+<section class="vue" id="v-appels-a-projets" aria-labelledby="t-aap" hidden>
+  <div class="bande"><div class="cadre">
+    <h2 id="t-aap">Appels à projets</h2>
+    <p class="intro">Les appels qui reviennent d'une année à l'autre, placés dans le mois où leur fenêtre d'ouverture est la plus probable. Un appel vu une seule fois n'est pas prévisible : il est listé à part.</p>
+    <div id="aap-corps"></div>
+  </div></div>
+</section>
+
+<section class="vue" id="v-activites-clients" aria-labelledby="t-act" hidden>
+  <div class="bande"><div class="cadre">
+    <h2 id="t-act">Activités et clients</h2>
+    <p class="intro">Quelles activités seront financées, quels profils de clients viser, et où se placent les dispositifs entre croissance et accessibilité.</p>
+    <div id="act-corps"></div>
+  </div></div>
+</section>
+
+<section class="vue" id="v-previsions" aria-labelledby="t-prev" hidden>
+  <div class="bande"><div class="cadre">
+    <h2 id="t-prev">Prévisions par dispositif</h2>
+    <p class="intro">Montant annuel prévu pour chaque dispositif, avec sa fourchette à 80 %. L'échelle est logarithmique : chaque graduation vaut dix fois la précédente.</p>
+    <div id="prev-corps"></div>
+  </div></div>
+</section>
+
+<section class="vue" id="v-multicritere" aria-labelledby="t-mcda" hidden>
+  <div class="bande"><div class="cadre">
+    <h2 id="t-mcda">Aide multicritère</h2>
+    <p class="intro">Les poids viennent d'une matrice de préférences contrôlée (AHP), vérifiés par des poids calculés sur les données (entropie). Le classement principal est PROMETHEE II, contrôlé par TOPSIS et testé par tirages aléatoires.</p>
+    <div id="mcda-corps"></div>
+  </div></div>
+</section>
+
+<section class="vue" id="v-scenarios" aria-labelledby="t-scen" hidden>
+  <div class="bande"><div class="cadre">
+    <h2 id="t-scen">Scénarios</h2>
+    <p class="intro">Que devient la prévision si le contexte change ? L'écart au scénario central se compose d'un effet du modèle et d'un effet structurel dont l'élasticité est déclarée, pas estimée.</p>
+    <div id="scen-corps"></div>
+  </div></div>
+</section>
+
+<section class="vue" id="v-methode" aria-labelledby="t-meth" hidden>
+  <div class="bande"><div class="cadre">
+    <h2 id="t-meth">Méthode et fiabilité</h2>
+    <p class="intro">Comment les prévisions sont testées sur le passé, quel modèle est publié et pourquoi, ce qu'elles ne savent pas faire, et sur quelles hypothèses elles reposent.</p>
+    <div id="meth-corps"></div>
+  </div></div>
+</section>
+</main>
+
+<aside id="pourquoi" role="complementary" aria-label="Pourquoi ? Fiche de justification" tabindex="-1" hidden></aside>
+
+<footer>
+  <div class="cadre">
+    <p class="libelle" id="pied-libelle">Toute prévision de cette page porte le libellé : « Prévision indicative ; fiabilité mesurée : (voir chaque vue) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains. »</p>
+    <p id="pied"></p>
+    <p><a href="{{LIEN_COLLECTE}}" rel="noopener">Plateforme de collecte →</a></p>
+  </div>
+</footer>
+
+<script>
+{
+const D = /*DONNEES*/null;
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const MOIS_C = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+const NOMS_RUB = {priorite:'Priorités', aap:'Appels à projets à préparer', activite:'Activités à prospecter',
+  profil:'Profils de clients à prospecter', surveiller:'À surveiller', eviter:'À éviter'};
+const ORDRE_RUB = ['priorite','aap','activite','profil','surveiller','eviter'];
+const AIDE_RUB = {priorite:'Les dix dispositifs de meilleur flux net, hors dispositifs à éviter.',
+  aap:'Édition probable, fenêtre et enveloppe prévues.', activite:'Activités NAF dont la probabilité de financement est la plus forte.',
+  profil:'Section d\'activité et catégorie d\'entreprise à viser en priorité.',
+  surveiller:'Priorités qui ne tiennent pas quand les hypothèses bougent, ou dont le rang change selon le scénario.',
+  eviter:'Baisse prévue et fiable : ne pas y investir du temps.'};
+const NOM_MENTION = {dispositif:'Montants par dispositif', profil:'Profils de clients', activite:'Activités', aap:'Appels à projets'};
+const TYPES_C = {dispositif:'Dispositifs', aap:'Appels à projets', profil:'Profils de clients'};
+const FAMILLES = {autre:'Autres', emploi_formation:'Emploi et formation', energie:'Énergie', export:'Export',
+  industrie_decarbonation:'Industrie et décarbonation', innovation:'Innovation', numerique:'Numérique',
+  recherche:'Recherche', territoires:'Territoires'};
+const MODELES = {persistance:'Persistance (référence)', croissance_moyenne:'Croissance moyenne (référence)',
+  grille_A_causale:'Grille A causale', ridge:'Ridge', ridge_contraint:'Ridge à signes cohérents', gbm:'Gradient boosting peu profond',
+  empilement:'Empilement', frequence:'Fréquence historique (référence)', logit:'Régression logistique', gbm_clf:'Gradient boosting (classification)'};
+const ACTIONS = {prioriser:'c', 'préparer':'d', niche:'q', 'éviter':'t', surveiller:'c v', prospecter:'c v', 'à qualifier':'c v'};
+const CRITERES_FMT = {C1:'pcs', C2:'pc', C3:'eur', C4:'n2', C5:'n2', C6:'n2', C7:'eur', C8:'n2', C9:'pc'};
+
+/* ---------- utilitaires ---------- */
+const fr = new Intl.NumberFormat('fr-FR');
+function nb(v, d) { return new Intl.NumberFormat('fr-FR', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0}).format(v); }
+function pc(v, d) { return v == null ? 'n/d' : nb(v * 100, d || 0) + ' %'; }
+function pcs(v, d) { if (v == null) return 'n/d'; const t = nb(Math.abs(v * 100), d || 0) + ' %'; return v < 0 ? '−' + t : '+' + t; }
+function eur(k) { /* k : montant en milliers d'euros */
+  if (k == null) return 'n/d';
+  const a = Math.abs(k);
+  if (a >= 1e6) return nb(k / 1e6, 1) + ' Md€';
+  if (a >= 1e3) return nb(k / 1e3, a >= 1e4 ? 0 : 1) + ' M€';
+  if (a >= 1) return nb(k, a >= 100 ? 0 : 1) + ' k€';
+  return nb(k * 1000, 0) + ' €';
+}
+function fmtC(c, v) {
+  if (v == null) return 'n/d';
+  const f = CRITERES_FMT[c];
+  return f === 'pcs' ? pcs(v) : f === 'pc' ? pc(v) : f === 'eur' ? eur(v) : nb(v, 2);
+}
+function dateLongue(iso) {
+  if (!iso) return 'n/d';
+  return new Intl.DateTimeFormat('fr-FR', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}).format(new Date(iso.slice(0, 10) + 'T00:00:00Z'));
+}
+function h(tag, attrs) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) { if (attrs[k] === false || attrs[k] == null) continue; if (k === 'c') e.className = attrs[k]; else e.setAttribute(k, attrs[k] === true ? '' : attrs[k]); }
+  for (let i = 2; i < arguments.length; i++) ajouter(e, arguments[i]);
+  return e;
+}
+function ajouter(e, k) {
+  if (k == null || k === false) return;
+  if (Array.isArray(k)) k.forEach(x => ajouter(e, x));
+  else if (k instanceof Node) e.appendChild(k);
+  else e.appendChild(document.createTextNode(String(k)));
+}
+function sv(tag, attrs, texte) {
+  const e = document.createElementNS(NS, tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (texte !== undefined) e.textContent = texte;
+  return e;
+}
+function vider(e) { while (e.firstChild) e.removeChild(e.firstChild); return e; }
+function codeTexte(txt) { /* `commande` entre accents graves → <code> */
+  const p = h('p'); String(txt).split('`').forEach((s, i) => p.appendChild(i % 2 ? h('code', null, s) : document.createTextNode(s))); return p;
+}
+function attente(route, texte) {
+  return h('div', {c: 'attente', role: 'status'}, codeTexte(texte || (D.attente && D.attente[route]) || 'En attente de résultats.'));
+}
+function nomModele(m) { return MODELES[m] || m || 'n/d'; }
+function nomFamille(f) { return FAMILLES[f] || f || 'n/d'; }
+function med(a) { const s = a.filter(x => x != null && isFinite(x)).sort((x, y) => x - y); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function forme(a) {
+  const k = ACTIONS[a] || 'c v', i = h('i', {c: 'fm ' + k, 'aria-hidden': 'true'}); return i;
+}
+function classeAct(a) { return 'act-' + String(a || '').replace(/\s+/g, '-'); }
+function badgeAction(a) { return h('span', {c: 'badge ' + classeAct(a)}, forme(a), h('span', {style: 'color:var(--texte)'}, a)); }
+function badgeRob(l) {
+  if (!l) return null;
+  return h('span', {c: 'badge ' + (l === 'robuste' ? 'vert' : 'corail')}, l);
+}
+function tagHz(txt) { return h('span', {c: 'tag-hz'}, h('i', {'aria-hidden': 'true'}), txt || 'horizon non validé'); }
+function pl(n, un, plus) { return nb(n) + ' ' + (n > 1 ? plus : un); }
+function bascule(cont, options, courant, surChoix, etiquette) {
+  vider(cont);
+  const g = h('div', {c: 'bascule', role: 'group', 'aria-label': etiquette});
+  options.forEach(o => {
+    const b = h('button', {type: 'button', 'aria-pressed': String(o.k === courant)}, o.l);
+    b.addEventListener('click', () => surChoix(o.k));
+    g.appendChild(b);
+  });
+  cont.appendChild(g);
+}
+function groupe(etiq, noeud) { return h('div', {c: 'groupe'}, h('span', null, etiq), noeud); }
+
+/* ---------- libellé obligatoire et horizon ---------- */
+function mentions(types) {
+  const m = (D.meta && D.meta.mentions) || {};
+  const par = {};
+  types.forEach(t => {
+    const txt = m[t] || D.libelle.replace('{fiabilite}', 'voir la fiabilité mesurée de chaque élément');
+    (par[txt] = par[txt] || []).push(NOM_MENTION[t] || t);
+  });
+  const z = h('div', {c: 'mentions', role: 'note', 'aria-label': 'Libellé obligatoire des prévisions'});
+  Object.keys(par).forEach(txt => z.appendChild(h('p', {c: 'mention'}, types.length > 1 ? h('b', null, par[txt].join(', ').replace(/^./, c => c.toUpperCase()) + ' : ') : null, txt)));
+  return z;
+}
+function noteHorizon(genre) {
+  const M = D.methode || {}, hz = ((D.meta && D.meta.horizons) || []).join(', ');
+  let t;
+  if (genre === 'dispositifs') {
+    const c = M.dispositifs && M.dispositifs.cibles;
+    t = 'Horizon non validé : la fiabilité des montants est mesurée à un an d\'avance' + (c ? ' (années testées : ' + c.join(', ') + ')' : '') + ' ; les années ' + hz + ' prolongent la prévision au-delà de ce que le test a vérifié.';
+  } else if (genre === 'cellules') {
+    t = 'Horizon non validé : la propagation de ces probabilités aux années ' + hz + ' n\'a pas été testée sur le passé (seule la période suivant la dernière période complète est mesurée).';
+  } else if (genre === 'aap') {
+    const a = M.aap && M.aap.annees_cible;
+    t = 'Horizon non validé : la probabilité d\'une nouvelle édition est testée' + (a ? ' sur les années ' + a.join(', ') : '') + ' ; les années ' + hz + ' prolongent la prévision au-delà.';
+  } else {
+    t = 'Horizon non validé : les prévisions de ' + hz + ' ne sont testées qu\'à un an d\'avance sur le passé.';
+  }
+  return h('p', {c: 'horizon-note'}, h('i', {c: 'hach', 'aria-hidden': 'true'}), t);
+}
+
+/* ---------- jauge de probabilité (jamais sans intervalle ni horizon) ---------- */
+function jauge(p, bas, haut, hz) {
+  if (p == null) return h('div', {c: 'jauge'}, h('span', {c: 'txt'}, 'Probabilité non publiée'));
+  const piste = h('div', {c: 'piste', role: 'img'});
+  const avec = bas != null && haut != null;
+  piste.setAttribute('aria-label', 'Probabilité ' + pc(p) + (avec ? ', intervalle de ' + pc(bas) + ' à ' + pc(haut) : ', intervalle non calculé'));
+  piste.appendChild(h('i', {c: 'rempl', style: 'width:' + (p * 100).toFixed(1) + '%'}));
+  if (avec) piste.appendChild(h('i', {c: 'ic', style: 'left:' + (bas * 100).toFixed(1) + '%;width:' + Math.max((haut - bas) * 100, 1).toFixed(1) + '%'}));
+  const txt = h('span', {c: 'txt'}, h('b', null, pc(p)), avec ? ' [' + pc(bas) + ' ; ' + pc(haut) + ']' : ' (intervalle non calculé par le modèle)');
+  return h('div', {c: 'jauge'}, piste, txt, hz === false ? tagHz() : hz === true ? h('span', {c: 'tag-hz'}, 'horizon validé') : null);
+}
+
+/* ---------- panneau « Pourquoi ? » ---------- */
+let declencheur = null;
+function btnPourquoi(ctx) {
+  const b = h('button', {type: 'button', c: 'pourquoi', 'aria-label': 'Pourquoi ? ' + ctx.titre}, 'Pourquoi ?');
+  b.addEventListener('click', () => ouvrirPourquoi(ctx, b));
+  return b;
+}
+function ouvrirPourquoi(ctx, decl) {
+  declencheur = decl || null;
+  const p = $('pourquoi');
+  rendrePanneau(ctx);
+  p.hidden = false;
+  document.documentElement.classList.toggle('fige', window.matchMedia('(max-width:700px)').matches);
+  const f = $('fermer-pourquoi'); if (f) f.focus();
+}
+function fermerPourquoi() {
+  const p = $('pourquoi'); if (p.hidden) return;
+  p.hidden = true; document.documentElement.classList.remove('fige');
+  if (declencheur && document.body.contains(declencheur)) declencheur.focus();
+  declencheur = null;
+}
+function cle(k, v) { return h('div', null, h('dt', null, k), h('dd', null, v)); }
+function rendrePanneau(ctx) {
+  const p = vider($('pourquoi'));
+  p.classList.remove('entree'); void p.offsetWidth; p.classList.add('entree');
+  const fi = ctx.fi != null ? D.fiches[ctx.fi] : null, cm = fi ? D.communs[fi.c] : null;
+  const b = h('button', {type: 'button', id: 'fermer-pourquoi', 'aria-label': 'Fermer la fiche de justification'}, 'Fermer');
+  b.addEventListener('click', fermerPourquoi);
+  p.appendChild(h('div', {c: 'haut'}, h('p', {c: 'petit'}, (TYPES_C[ctx.type] ? TYPES_C[ctx.type].replace(/s$/, '') : ctx.type === 'activite' ? 'Activité' : ctx.type) + (ctx.horizon ? ' · ' + ctx.horizon : '')), b));
+  p.lastChild.firstChild.textContent = (ctx.type === 'activite' ? 'Activité' : ctx.type === 'profil' ? 'Profil de clients' : ctx.type === 'aap' ? 'Appel à projets' : 'Dispositif') + (ctx.horizon ? ', ' + ctx.horizon : '');
+  p.appendChild(h('h3', null, ctx.titre));
+  if (ctx.faits && ctx.faits.length) { const dl = h('dl', {c: 'cle'}); ctx.faits.forEach(f => dl.appendChild(cle(f[0], f[1]))); p.appendChild(dl); }
+  /* libellé obligatoire */
+  const mtxt = cm ? cm.mention : ((D.meta && D.meta.mentions && D.meta.mentions[ctx.type]) || null);
+  p.appendChild(h('h4', null, 'Libellé obligatoire'));
+  p.appendChild(h('p', {c: 'mention'}, mtxt || D.libelle.replace('{fiabilite}', 'non mesurée pour cet élément')));
+  if (!fi) {
+    p.appendChild(h('h4', null, 'Pas de fiche'));
+    p.appendChild(h('p', null, ctx.raison || 'Aucune fiche de justification n\'existe pour cet élément : il n\'est pas classé et aucune fiabilité ne lui est attachée.'));
+    if (D.collecte && D.collecte.version) p.appendChild(h('p', {c: 'petit', style: 'margin-top:8px'}, 'Version de collecte : ' + D.collecte.version + '.'));
+    return;
+  }
+  const fb = cm.fiabilite || {};
+  p.appendChild(h('h4', null, 'Modèle publié et fiabilité mesurée'));
+  const dl = h('dl', {c: 'cle'});
+  dl.appendChild(cle('Modèle', nomModele(cm.modele.nom)));
+  dl.appendChild(cle(fb.metrique || 'Métrique', fb.valeur != null ? nb(fb.valeur, 3) : 'n/d'));
+  if (fb.reference) dl.appendChild(cle('Référence ' + (MODELES[fb.reference] || fb.reference).replace(/ \(référence\)/, ''), fb.valeur_reference != null ? nb(fb.valeur_reference, 3) : 'n/d'));
+  dl.appendChild(cle('Bat la référence', cm.modele.bat_reference ? 'oui' : 'non'));
+  if (fb.mdape != null) dl.appendChild(cle('Erreur relative médiane', pc(fb.mdape)));
+  if (fb.auc != null) dl.appendChild(cle('AUC', nb(fb.auc, 2)));
+  if (fb.couverture != null) dl.appendChild(cle('Couverture de la fourchette', pc(fb.couverture)));
+  p.appendChild(dl);
+  if (cm.modele.raison_du_choix) p.appendChild(h('p', {c: 'petit', style: 'margin-top:8px'}, cm.modele.raison_du_choix));
+  if (fi.v && fi.v.length) { p.appendChild(h('h4', null, 'Variables qui pèsent')); p.appendChild(h('ul', null, fi.v.map(v => h('li', null, v)))); }
+  /* critères */
+  if (fi.k && ctx.clKey) {
+    const cl = D.classements[ctx.clKey] || {}, poids = cl.ahp || {}, crit = (D.poids && D.poids.criteres) || {};
+    const ks = Object.keys(fi.k), mx = Math.max.apply(null, ks.map(k => Math.abs(fi.k[k])).concat([1e-9]));
+    p.appendChild(h('h4', null, 'Critères du classement'));
+    p.appendChild(h('p', {c: 'petit', style: 'margin-bottom:8px'}, 'Contribution de chaque critère au flux net PROMETHEE (poids × préférence nette) ; leur somme donne φ = ' + nb(fi.phi, 3) + '.'));
+    const g = h('div', {c: 'contrib'});
+    ks.forEach(k => {
+      const v = fi.k[k], w = Math.abs(v) / mx * 50;
+      const val = ctx.ligne && ctx.ligne.c ? ctx.ligne.c[k] : null;
+      g.appendChild(h('span', {c: 'lib'}, k + ' ' + (crit[k] || ''), h('br'), h('span', {c: 'petit'}, 'poids ' + (poids[k] != null ? pc(poids[k]) : 'n/d') + ', valeur ' + fmtC(k, val))));
+      const cb = h('span', {c: 'cb', role: 'img', 'aria-label': 'contribution ' + nb(v, 3)});
+      cb.appendChild(h('i', {c: v >= 0 ? 'pos' : 'neg', style: v >= 0 ? 'left:50%;width:' + w.toFixed(1) + '%' : 'right:50%;width:' + w.toFixed(1) + '%'}));
+      g.appendChild(cb);
+      g.appendChild(h('span', {c: 'v'}, (v >= 0 ? '+' : '−') + nb(Math.abs(v), 3)));
+    });
+    p.appendChild(g);
+  }
+  const L = ctx.ligne;
+  if (L && L.p != null) {
+    const n = (D.classements[ctx.clKey] || {}).n || 0;
+    p.appendChild(h('h4', null, 'Robustesse du classement'));
+    const d2 = h('dl', {c: 'cle'});
+    d2.appendChild(cle('Probabilité d\'être dans le top 10', nb(L.p, 2) + ' (tirages aléatoires)'));
+    if (L.r10 != null) d2.appendChild(cle('Rang (10 % à 90 % des tirages)', nb(L.r10) + ' à ' + nb(L.r90) + ' sur ' + nb(n)));
+    if (L.rm != null) d2.appendChild(cle('Rang médian', nb(L.rm)));
+    d2.appendChild(cle('Verdict', L.lab || 'n/d'));
+    p.appendChild(d2);
+    p.appendChild(h('p', {c: 'petit', style: 'margin-top:8px'}, 'Horizon non validé : cette probabilité mesure la stabilité du classement, pas la réalisation de la prévision.'));
+  }
+  p.appendChild(h('h4', null, 'Version de collecte et sources'));
+  p.appendChild(h('p', {c: 'src'}, 'Version de collecte : ' + cm.version_collecte + '.'));
+  cm.sources.forEach(s => p.appendChild(h('p', {c: 'src'}, h('b', null, s.source), ' : ' + (s.statut || 'n/d') + ', ' + (s.licence || 'licence non renseignée'), s.empreinte ? [' ', h('code', null, s.empreinte)] : null)));
+  const lim = (cm.limites || []).concat(ctx.limites || []);
+  if (lim.length) { p.appendChild(h('h4', null, 'Limites')); p.appendChild(h('ul', null, lim.map(x => h('li', null, x)))); }
+  const det = h('details', null, h('summary', null, 'Hypothèses concernées (' + cm.hypotheses.length + ')'), h('ul', null, cm.hypotheses.map(x => h('li', null, h('b', null, x.id + ' '), x.texte))));
+  p.appendChild(det);
+}
+
+/* ---------- accès aux données ---------- */
+const A_FEUILLE = D.feuille || [];
+function lignesFeuille(an, rub) { return A_FEUILLE.filter(x => x.a === an && x.r === rub).sort((a, b) => a.g - b.g); }
+function ligneCl(type, an, cleOpt) {
+  const cl = D.classements && D.classements[type + '|' + an]; if (!cl) return null;
+  return cl.lignes.find(x => (type === 'aap' ? x.s === cleOpt : x.i === cleOpt)) || null;
+}
+function serieAap(s) { return D.aap.series[s]; }
+const ANNEES = (D.meta && D.meta.horizons) || [2027, 2028, 2029];
+const LIB_DISP = {}; (D.dispositifs || []).forEach(x => { LIB_DISP[x.i] = x; });
+
+function ctxFeuille(x) {
+  const type = x.t;
+  const titre = x.l || (type === 'aap' && serieAap(x.s) ? serieAap(x.s).t : '');
+  const cleCl = type === 'activite' ? null : type + '|' + x.a;
+  const ligne = type === 'activite' ? null : ligneCl(type, x.a, type === 'aap' ? x.s : (type === 'profil' ? x.e : x.e));
+  const faits = [['Action', x.ac || 'n/d']];
+  if (x.q) faits.push(['Quadrant', x.q]);
+  if (x.rm != null) faits.push(['Rang multicritère', nb(x.rm)]);
+  if (x.p != null) faits.push(['Top 10 (tirages)', nb(x.p, 2) + ' · ' + (x.rb || '')]);
+  return {titre: titre, type: type, horizon: x.a, fi: x.fi, ligne: ligne, clKey: cleCl, faits: faits,
+    raison: x.d};
+}
+function itemFeuille(x, compact) {
+  const ctx = ctxFeuille(x);
+  const meta = h('div', {c: compact ? 'm' : 'badges'}, x.ac ? badgeAction(x.ac) : null, x.rb ? badgeRob(x.rb) : null,
+    x.t === 'profil' || x.t === 'activite' ? tagHz() : null);
+  if (compact) {
+    const li = h('li', {c: 'item-c'}, h('span', {c: 't'}, nb(x.g) + '. ' + x.l), meta, btnPourquoi(ctx));
+    return li;
+  }
+  return h('li', null, h('div', {c: 'ligne'}, h('span', {c: 'rg'}, nb(x.g)),
+    h('div', null, h('p', {c: 't'}, x.l), x.d ? h('p', {c: 'd'}, x.d) : null,
+      h('div', {c: 'badges'}, x.ac ? badgeAction(x.ac) : null, x.q ? h('span', {c: 'badge'}, x.q) : null, x.rb ? badgeRob(x.rb) : null,
+        x.fa ? h('span', {c: 'badge'}, nomFamille(x.fa)) : null, x.t === 'profil' || x.t === 'activite' ? tagHz() : null)),
+    btnPourquoi(ctx)));
+}
+
+/* ---------- vue d'ensemble ---------- */
+function rendreEnsemble() {
+  const C = D.collecte;
+  if (!D.present) {
+    $('t-ensemble').textContent = 'Stratégie 2027-2029';
+    $('ens-attente').appendChild(attente('vue-ensemble'));
+    rendreEtatCollecte();
+    $('horizon').appendChild(horizonSvg(null));
+    $('portes').appendChild(attente('vue-ensemble'));
+    return;
+  }
+  const nP = A_FEUILLE.filter(x => x.r === 'priorite').length, nA = A_FEUILLE.filter(x => x.r === 'aap').length;
+  $('t-ensemble').textContent = 'Stratégie ' + ANNEES[0] + '-' + ANNEES[ANNEES.length - 1] + ' : ' + pl(nP, 'priorité', 'priorités') + ' et ' + pl(nA, 'appel à préparer', 'appels à préparer') + ', d\'après la collecte ' + (C ? C.version : D.version);
+  /* chiffres clés */
+  const dl = vider($('chiffres'));
+  const mr = (D.meta.modeles_retenus || {}).dispositifs || {}, ch = ((D.methode || {}).dispositifs || {}).choix || {};
+  const robustes = A_FEUILLE.filter(x => x.r === 'priorite' && x.rb === 'robuste').length;
+  const nSer = D.aap.series.length, nPrev = D.aap.series.filter(s => s.y).length;
+  const acts = (D.activites || []).filter(x => x.n === 'section' && x.h === String(ANNEES[0]) && x.rc);
+  const kpi = [
+    ['Fiabilité des montants', mr.valeur != null ? nb(mr.valeur, 2) : 'n/d', (mr.metrique || 'MASE') + ' du modèle publié' + (ch.valeur_reference != null ? ', contre ' + nb(ch.valeur_reference, 2) + ' pour la référence ' + (ch.reference || '') : '') + ' ; plus bas est meilleur.'],
+    ['Priorités robustes', nb(robustes) + ' sur ' + nb(nP), 'Priorités dont la probabilité d\'être dans le top 10 est d\'au moins 0,7.'],
+    ['Appels prévisibles', nb(nPrev) + ' sur ' + nb(nSer), 'Appels vus au moins deux fois ; les autres ont une récurrence inconnue.'],
+    ['Activités recommandées', nb(acts.length), 'Sections d\'activité NAF recommandables en ' + ANNEES[0] + '. Horizon non validé.']];
+  kpi.forEach(k => dl.appendChild(h('div', null, h('dt', null, k[0]), h('dd', null, k[1], h('small', null, k[2])))));
+  rendreEtatCollecte();
+  $('horizon').appendChild(horizonSvg(true));
+  $('ens-mentions').appendChild(mentions(['dispositif', 'aap', 'profil']));
+  $('ens-mentions').appendChild(noteHorizon());
+  /* portes */
+  const z = $('portes');
+  ANNEES.forEach(an => {
+    const pr = lignesFeuille(an, 'priorite'), rob = pr.filter(x => x.rb === 'robuste').length;
+    const col = h('section', {c: 'porte', 'aria-label': 'Année ' + an});
+    col.appendChild(h('div', {c: 'porte-tete'}, h('p', {c: 'an'}, String(an)), h('p', null, nb(rob) + ' priorités robustes sur ' + nb(pr.length))));
+    [['priorite', 'Priorités', 5], ['aap', 'Appels à préparer', 4], ['profil', 'Profils à prospecter', 4]].forEach(r => {
+      const l = lignesFeuille(an, r[0]);
+      const bloc = h('div', null, h('h4', null, r[1]));
+      if (!l.length) bloc.appendChild(h('p', {c: 'petit'}, r[0] === 'aap' ? 'Aucun appel prévisible pour cette année.' : 'Aucun élément.'));
+      else bloc.appendChild(h('ol', {c: 'liste-c'}, l.slice(0, r[2]).map(x => itemFeuille(x, true))));
+      col.appendChild(bloc);
+    });
+    const lien = h('a', {c: 'lien-voir', href: '#feuille-de-route'}, 'Toute la feuille de route ' + an);
+    lien.addEventListener('click', () => { ETAT.feu.an = an; });
+    col.appendChild(lien);
+    z.appendChild(col);
+  });
+}
+function rendreEtatCollecte() {
+  const C = D.collecte, z = vider($('etat-collecte'));
+  z.appendChild(h('h3', null, 'État de la collecte'));
+  if (!C) { z.appendChild(h('p', {c: 'sec'}, 'Aucune collecte publiée : la stratégie attend la table des aides.')); }
+  else {
+    const complete = C.statut === 'complete';
+    const dl = h('dl');
+    dl.appendChild(h('dt', null, 'Version')); dl.appendChild(h('dd', null, C.version || 'n/d'));
+    dl.appendChild(h('dt', null, 'Date de collecte')); dl.appendChild(h('dd', null, dateLongue(C.date)));
+    dl.appendChild(h('dt', null, 'État')); dl.appendChild(h('dd', null, h('i', {c: 'puce' + (complete ? '' : ' corail'), 'aria-hidden': 'true'}), complete ? 'Collecte complète' : 'Collecte partielle'));
+    if (C.alertes) { dl.appendChild(h('dt', null, 'Alertes')); dl.appendChild(h('dd', null, C.alertes.length ? C.alertes.join(' ') : 'Aucune alerte')); }
+    z.appendChild(dl);
+    if (C.plus_recente) z.appendChild(h('p', {c: 'petit'}, 'Une collecte plus récente (' + C.plus_recente + ') est publiée : la stratégie sera recalculée à la prochaine exécution.'));
+  }
+  if (D.present) z.appendChild(h('p', {c: 'petit'}, 'Résultats ' + D.version + ', produits le ' + dateLongue((D.meta || {}).genere_le) + '.'));
+  z.appendChild(h('a', {href: $('lien-collecte').getAttribute('href'), rel: 'noopener'}, 'Plateforme de collecte →'));
+}
+function horizonSvg(avec) {
+  const W = 600, H = 300, x0 = 40, xs = [210, 370, 530], yM = 170, K = 62, MAXH = 104;
+  const svg = sv('svg', {viewBox: '0 0 ' + W + ' ' + H, role: 'img'});
+  const stat = ANNEES.map(an => {
+    const r = (D.dispositifs || []).map(d => d.y && d.y[an]).filter(e => e && e.te && e.b > 0 && e.h > 0);
+    return {an: an, larg: med(r.map(e => Math.log10(e.h / e.b))), ratio: med(r.map(e => e.h / e.b)), g: med(r.map(e => e.g))};
+  });
+  const mx = Math.max.apply(null, stat.map(s => s.larg || 0).concat([1e-9]));
+  const def = sv('defs');
+  const pat = sv('pattern', {id: 'hachures', width: 7, height: 7, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)'});
+  pat.appendChild(sv('line', {x1: 0, y1: 0, x2: 0, y2: 7, stroke: '#ff6b4a', 'stroke-width': 2}));
+  def.appendChild(pat); svg.appendChild(def);
+  const desc = [];
+  const pts = stat.map((s, i) => ({x: xs[i], yc: yM - Math.max(-1, Math.min(1, s.g || 0)) * K, hf: avec && s.larg ? s.larg / mx * MAXH : 0, s: s}));
+  [0, 1, 2].forEach(i => svg.appendChild(sv('line', {x1: xs[i], y1: 22, x2: xs[i], y2: H - 8, stroke: '#1b525b', 'stroke-width': 1})));
+  svg.appendChild(sv('line', {x1: x0, y1: 22, x2: x0, y2: H - 8, stroke: '#1b525b', 'stroke-width': 1}));
+  if (avec) {
+    const up = [[x0, yM]].concat(pts.map(p => [p.x, p.yc - p.hf])), dn = [[x0, yM]].concat(pts.map(p => [p.x, p.yc + p.hf])).reverse();
+    const poly = up.concat(dn).map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    svg.appendChild(sv('polygon', {points: poly, fill: 'url(#hachures)', opacity: .38}));
+    svg.appendChild(sv('polygon', {points: poly, fill: 'none', stroke: '#ff6b4a', 'stroke-width': 1.5, 'stroke-dasharray': '6 4'}));
+    svg.appendChild(sv('polyline', {points: [[x0, yM]].concat(pts.map(p => [p.x, p.yc])).map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '), fill: 'none', stroke: '#5fd3c4', 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}));
+  } else {
+    svg.appendChild(sv('line', {x1: x0, y1: yM, x2: xs[2], y2: yM, stroke: '#6c8f93', 'stroke-width': 2, 'stroke-dasharray': '6 4'}));
+  }
+  svg.appendChild(sv('circle', {cx: x0, cy: yM, r: 7, fill: '#5fd3c4', stroke: '#04252b', 'stroke-width': 3}));
+  svg.appendChild(sv('text', {x: x0 - 6, y: 16, fill: '#d7efec', 'font-size': 19, 'font-family': 'Unbounded,sans-serif', 'font-weight': 600}, String((D.meta && D.meta.annee_base) || '')));
+  pts.forEach((p, i) => {
+    svg.appendChild(sv('text', {x: p.x - 6, y: 16, fill: '#d7efec', 'font-size': 19, 'font-family': 'Unbounded,sans-serif', 'font-weight': 600}, String(ANNEES[i])));
+    if (avec) svg.appendChild(sv('circle', {cx: p.x, cy: p.yc, r: 6, fill: '#5fd3c4', stroke: '#04252b', 'stroke-width': 3}));
+  });
+  const leg = vider($('horizon-legende'));
+  if (avec) {
+    stat.forEach(s => leg.appendChild(h('div', null, h('b', null, String(s.an)), s.g != null ? 'croissance médiane ' + pcs(s.g) : '', h('br'), s.ratio != null ? 'fourchette médiane : ×' + nb(s.ratio, s.ratio >= 10 ? 0 : 1) : '')));
+    desc.push('Trajectoire médiane et largeur de la fourchette à 80 % des montants par dispositif, de ' + ((D.meta && D.meta.annee_base) || '') + ' à ' + ANNEES[ANNEES.length - 1] + '. Hachures : horizon non validé.');
+    leg.appendChild(h('p', {c: 'petit', style: 'grid-column:1 / -1'}, 'Ligne : croissance médiane des dispositifs depuis ' + ((D.meta && D.meta.annee_base) || 'l\'année de base') + '. Zone hachurée : fourchette à 80 %, qui s\'élargit avec l\'horizon ; l\'horizon n\'est pas validé.'));
+  } else desc.push('Horizon 2027-2029 en attente de résultats.');
+  svg.setAttribute('aria-label', desc.join(' '));
+  const boite = h('div'); boite.appendChild(svg); return svg;
+}
+
+/* ---------- état des vues ---------- */
+const ETAT = {feu: {an: ANNEES[0], fam: null, act: null}, aap: {an: ANNEES[0], fam: null, q: '', lim: {}}, act: {hz: String(ANNEES[0]), table: false, sel: null},
+  prev: {an: ANNEES[0], fam: null, tend: '', q: '', tri: 'montant', n: 40}, mcda: {type: 'dispositif', an: ANNEES[0], rob: false, n: 20},
+  scen: {id: null, an: ANNEES[0]}, meth: {q: '', statut: ''}};
+const RENDUS = {};
+
+/* ---------- feuille de route ---------- */
+function rendreFeuille() {
+  const z = vider($('feu-corps'));
+  if (!D.present || !A_FEUILLE.length) { z.appendChild(attente('feuille-de-route')); return; }
+  const E = ETAT.feu, doit = h('div');
+  const outils = h('div', {c: 'outils'});
+  const bAn = h('div'); outils.appendChild(groupe('Année', bAn));
+  bascule(bAn, ANNEES.map(a => ({k: a, l: String(a)})), E.an, k => { E.an = k; rendreFeuille(); }, 'Année de la feuille de route');
+  const lignesAn = A_FEUILLE.filter(x => x.a === E.an);
+  const fams = Array.from(new Set(lignesAn.map(x => x.fa).filter(Boolean))).sort();
+  const bF = h('div'); outils.appendChild(groupe('Famille de dispositifs', bF));
+  bascule(bF, [{k: null, l: 'Toutes'}].concat(fams.map(f => ({k: f, l: nomFamille(f)}))), E.fam, k => { E.fam = k; rendreFeuille(); }, 'Filtrer par famille');
+  const acts = Array.from(new Set(lignesAn.map(x => x.ac).filter(Boolean)));
+  const bA = h('div'); outils.appendChild(groupe('Action', bA));
+  bascule(bA, [{k: null, l: 'Toutes'}].concat(acts.map(f => ({k: f, l: f}))), E.act, k => { E.act = k; rendreFeuille(); }, 'Filtrer par action');
+  z.appendChild(outils);
+  z.appendChild(mentions(['dispositif', 'aap', 'profil']));
+  z.appendChild(noteHorizon());
+  const filtre = x => x.a === E.an && (E.fam == null || x.fa === E.fam) && (E.act == null || x.ac === E.act);
+  if (E.fam != null) z.appendChild(h('p', {c: 'compte'}, 'Une famille est choisie : les activités et les profils de clients, qui n\'ont pas de famille, sont masqués.'));
+  let total = 0;
+  ORDRE_RUB.forEach(r => {
+    const l = A_FEUILLE.filter(x => x.r === r && filtre(x)).sort((a, b) => a.g - b.g);
+    if (!l.length) return;
+    total += l.length;
+    z.appendChild(h('section', {c: 'rubrique', 'aria-label': NOMS_RUB[r]}, h('h3', null, NOMS_RUB[r], h('span', {c: 'petit'}, AIDE_RUB[r])), h('ol', {c: 'liste-r'}, l.map(x => itemFeuille(x, false)))));
+  });
+  if (!total) z.appendChild(h('div', {c: 'attente'}, h('p', null, 'Aucune ligne ne correspond à ces filtres.')));
+}
+
+/* ---------- appels à projets ---------- */
+function moisAap(e) { return e && e.mo != null ? Math.min(12, Math.max(1, Math.round(e.mo))) : null; }
+function railAap(e) {
+  const m = e.mo, q1 = e.q1 != null ? e.q1 : m, q3 = e.q3 != null ? e.q3 : m;
+  const pos = v => ((v - 0.5) / 12 * 100);
+  const piste = h('div', {c: 'rail-pistes', role: 'img', 'aria-label': 'Fenêtre d\'ouverture : ' + (e.w || MOIS[Math.round(m) - 1])});
+  piste.appendChild(h('i', {c: 'fen', style: 'left:' + pos(Math.min(q1, q3) - 0.5).toFixed(2) + '%;width:' + Math.max(1, (Math.abs(q3 - q1) + 1)) / 12 * 100 + '%'}));
+  piste.appendChild(h('i', {c: 'med', style: 'left:' + pos(m).toFixed(2) + '%'}));
+  const axe = h('div', {c: 'rail-axe', 'aria-hidden': 'true'}, MOIS_C.map(x => h('span', null, x)));
+  return h('div', {c: 'rail'}, piste, axe);
+}
+function rendreAap() {
+  const z = vider($('aap-corps'));
+  if (!D.present || !D.aap || !D.aap.series.length || !D.aap.publie) { z.appendChild(attente('appels-a-projets', (D.attente && D.attente['appels-a-projets']) || undefined)); if (!D.present || !D.aap || !D.aap.series.length) return; }
+  const E = ETAT.aap, an = String(E.an);
+  const S = D.aap.series, prev = S.map((s, i) => ({s: s, i: i})).filter(x => x.s.y && x.s.y[an]);
+  const outils = h('div', {c: 'outils'});
+  const bAn = h('div'); outils.appendChild(groupe('Année', bAn));
+  bascule(bAn, ANNEES.map(a => ({k: a, l: String(a)})), E.an, k => { E.an = k; E.lim = {}; rendreAap(); }, 'Année du calendrier');
+  const fams = Array.from(new Set(prev.map(x => x.s.fa).filter(Boolean))).sort();
+  const bF = h('div'); outils.appendChild(groupe('Famille', bF));
+  bascule(bF, [{k: null, l: 'Toutes'}].concat(fams.map(f => ({k: f, l: nomFamille(f)}))), E.fam, k => { E.fam = k; E.lim = {}; rendreAap(); }, 'Filtrer par famille');
+  const inp = h('input', {type: 'search', id: 'aap-q', autocomplete: 'off', placeholder: 'Un titre, un financeur', value: E.q});
+  inp.value = E.q;
+  inp.addEventListener('input', e => { E.q = e.target.value; E.lim = {}; rendreListeAap(); });
+  outils.appendChild(h('div', {c: 'groupe champ'}, h('label', {for: 'aap-q', c: 'sec', style: 'font-size:14px'}, 'Rechercher'), inp));
+  z.appendChild(outils);
+  z.appendChild(mentions(['aap']));
+  z.appendChild(noteHorizon('aap'));
+  if (!D.aap.ic) z.appendChild(h('p', {c: 'horizon-note'}, h('i', {c: 'hach', 'aria-hidden': 'true'}), 'Les probabilités d\'une nouvelle édition sont publiées sans intervalle : le modèle n\'en calcule pas. Elles sont affichées avec cette mention et ne doivent pas être lues comme des certitudes.'));
+  z.appendChild(h('p', {c: 'compte', id: 'aap-compte', 'aria-live': 'polite'}));
+  z.appendChild(h('div', {id: 'aap-liste'}));
+  z.appendChild(h('div', {id: 'aap-inconnue'}));
+  rendreListeAap();
+}
+function rendreListeAap() {
+  const E = ETAT.aap, an = String(E.an), S = D.aap.series, q = E.q.trim().toLowerCase();
+  const ok = s => (E.fam == null || s.fa === E.fam) && (!q || (s.t + ' ' + (s.fi || '')).toLowerCase().indexOf(q) >= 0);
+  const prev = S.map((s, i) => ({s: s, i: i})).filter(x => x.s.y && x.s.y[an] && ok(x.s));
+  const inc = S.map((s, i) => ({s: s, i: i})).filter(x => !x.s.y && ok(x.s));
+  const lst = vider($('aap-liste'));
+  $('aap-compte').textContent = pl(prev.length, 'appel prévisible', 'appels prévisibles') + ' en ' + an + ' ; ' + pl(inc.length, 'appel à récurrence inconnue', 'appels à récurrence inconnue') + '.';
+  const parMois = {}; const sans = [];
+  prev.forEach(x => { const m = moisAap(x.s.y[an]); if (m == null) sans.push(x); else (parMois[m] = parMois[m] || []).push(x); });
+  const groupes = Object.keys(parMois).map(Number).sort((a, b) => a - b).map(m => [m, MOIS[m - 1].replace(/^./, c => c.toUpperCase()), parMois[m]]);
+  if (sans.length) groupes.push([0, 'Fenêtre non déterminée', sans]);
+  if (!groupes.length) lst.appendChild(h('div', {c: 'attente'}, h('p', null, 'Aucun appel prévisible ne correspond à ces filtres.')));
+  groupes.forEach(g => {
+    const [m, titre, l] = g;
+    l.sort((a, b) => b.s.y[an].p - a.s.y[an].p);
+    const lim = E.lim[m] || 6;
+    lst.appendChild(h('h3', {c: 'mois-t'}, titre, h('span', null, pl(l.length, 'appel', 'appels'))));
+    l.slice(0, lim).forEach(x => lst.appendChild(carteAap(x.s, x.i, an)));
+    if (l.length > lim) {
+      const b = h('button', {type: 'button', c: 'plus'}, 'Afficher les ' + nb(l.length - lim) + ' autres de ' + titre.toLowerCase());
+      b.addEventListener('click', () => { E.lim[m] = lim + 12; rendreListeAap(); });
+      lst.appendChild(b);
+    }
+  });
+  const zi = vider($('aap-inconnue'));
+  const det = h('details', {c: 'inconnue'}, h('summary', null, 'Récurrence inconnue : ' + pl(inc.length, 'appel vu une seule fois', 'appels vus une seule fois')));
+  det.appendChild(h('p', {c: 'intro', style: 'margin-top:8px'}, 'Un appel observé une seule fois n\'a pas d\'historique de récurrence : aucune probabilité n\'est chiffrée et rien n\'est inventé.'));
+  const n = E.lim.inc || 40;
+  inc.slice(0, n).forEach(x => det.appendChild(h('div', {c: 'inc'}, h('div', null, h('p', {c: 't'}, x.s.t), h('p', {c: 'm'}, (x.s.fi || 'financeur n/d') + ', ' + nomFamille(x.s.fa))), h('p', {c: 'm'}, x.s.j || (x.s.n === 1 ? 'une seule édition observée' + (x.s.d ? ' (' + x.s.d + ')' : '') : '')))));
+  if (inc.length > n) { const b = h('button', {type: 'button', c: 'plus'}, 'Afficher plus (' + nb(inc.length - n) + ' restants)'); b.addEventListener('click', () => { E.lim.inc = n + 60; rendreListeAap(); det.open = true; }); det.appendChild(b); }
+  if (E.lim.inc) det.open = true;
+  zi.appendChild(det);
+}
+function carteAap(s, i, an) {
+  const e = s.y[an], L = ligneCl('aap', Number(an), i);
+  const ctx = {titre: s.t, type: 'aap', horizon: Number(an), fi: L ? L.fi : null, ligne: L, clKey: 'aap|' + an,
+    faits: [['Financeur', s.fi || 'n/d'], ['Probabilité de nouvelle édition', pc(e.p) + (e.pb != null ? ' [' + pc(e.pb) + ' ; ' + pc(e.ph) + ']' : ' (sans intervalle)')],
+      ['Fenêtre', e.w || 'n/d'], ['Enveloppe prévue', eur(e.e) + (e.eb != null ? ' [' + eur(e.eb) + ' ; ' + eur(e.eh) + ']' : '')], ['Éditions observées', nb(s.n)]],
+    raison: 'Cet appel n\'est pas classé : seuls les appels testés avec un critère de classement complet le sont.'};
+  const env = h('p', {c: 'env'}, 'Enveloppe prévue : ', h('b', null, eur(e.e)), e.eb != null ? ' [' + eur(e.eb) + ' ; ' + eur(e.eh) + ']' : ' (sans fourchette)');
+  const haut = h('div', null, h('p', {c: 't'}, s.t), h('p', {c: 'm'}, (s.fi || 'financeur n/d') + ', ' + nomFamille(s.fa) + ', ' + pl(s.n || 0, 'édition observée', 'éditions observées') + (s.d ? ' (dernière : ' + s.d + ')' : '') + (s.o === 'deduite' ? ', éditions déduites des dates d\'octroi' : '')), env,
+    L ? h('div', {c: 'badges', style: 'margin-top:8px;display:flex;gap:8px;flex-wrap:wrap'}, h('span', {c: 'badge'}, 'rang ' + nb(L.rg)), badgeRob(L.lab)) : null);
+  const c = h('div', {c: 'aap'}, haut, h('div', {c: 'jauge-b'}, h('p', {c: 'petit', style: 'margin-bottom:4px'}, 'Probabilité d\'une nouvelle édition en ' + an), jauge(e.p, e.pb, e.ph, false)), btnPourquoi(ctx));
+  if (e.mo != null) c.appendChild(railAap(e)); else c.appendChild(h('p', {c: 'petit rail'}, 'Fenêtre non déterminée : les éditions passées n\'ont pas de date d\'ouverture exploitable.'));
+  return c;
+}
+
+/* ---------- activités et clients ---------- */
+function ligneActivite(x) {
+  const ctx = {titre: x.l, type: 'activite', horizon: /^\d+$/.test(x.h) ? Number(x.h) : null, fi: x.fi,
+    faits: [['Probabilité de hausse', pc(x.ph) + (x.phb != null ? ' [' + pc(x.phb) + ' ; ' + pc(x.phh) + ']' : '')], ['Probabilité de financement', pc(x.pf) + (x.pfb != null ? ' [' + pc(x.pfb) + ' ; ' + pc(x.pfh) + ']' : '')], ['Suggestion', x.sg || 'aucune']],
+    raison: x.rr ? 'Non recommandable : ' + x.rr + '.' : 'Aucune fiche pour cet horizon : les fiches couvrent ' + ANNEES.join(', ') + '.'};
+  return h('div', {c: 'act'},
+    h('div', {c: 't-b'}, h('p', {c: 't'}, (x.c && x.n === 'section' ? x.c + ' ' : (x.n === 'division' ? 'Division ' + x.c + ' ' : '')) + x.l),
+      h('div', {c: 'm'}, x.rc === false ? 'Non recommandable' + (x.rr ? ' : ' + x.rr : '') : (x.sg ? x.sg : 'Sans suggestion')),
+      h('div', {c: 'm'}, 'Dernière année : ' + eur(x.m) + (x.na != null ? ', ' + nb(x.na) + ' aides observées' : ''))),
+    h('div', {c: 'jauge-b'}, h('p', {c: 'jauge-t'}, 'Probabilité de hausse'), jauge(x.ph, x.phb, x.phh, x.hv)),
+    h('div', {c: 'jauge-b'}, h('p', {c: 'jauge-t'}, 'Probabilité de financement'), jauge(x.pf, x.pfb, x.pfh, x.hv)),
+    btnPourquoi(ctx));
+}
+function rendreActivites() {
+  const z = vider($('act-corps'));
+  if (!D.present || !(D.activites || []).length) { z.appendChild(attente('activites-clients')); return; }
+  const E = ETAT.act;
+  const hzs = Array.from(new Set(D.activites.map(x => x.h)));
+  const outils = h('div', {c: 'outils'});
+  const bH = h('div'); outils.appendChild(groupe('Horizon', bH));
+  bascule(bH, hzs.map(k => ({k: k, l: k === 'prochains_6_mois' ? 'Six prochains mois' : k})), E.hz, k => { E.hz = k; E.sel = null; rendreActivites(); }, 'Horizon des activités');
+  z.appendChild(outils);
+  z.appendChild(mentions(['activite', 'profil']));
+  z.appendChild(noteHorizon('cellules'));
+  const an = /^\d+$/.test(E.hz) ? Number(E.hz) : ANNEES[0];
+  const sec = D.activites.filter(x => x.h === E.hz && x.n === 'section'), div = D.activites.filter(x => x.h === E.hz && x.n === 'division');
+  const rec = sec.filter(x => x.rc).sort((a, b) => (a.rg || 99) - (b.rg || 99)), non = sec.filter(x => !x.rc);
+  const b1 = h('div', {c: 'bloc'}, h('h3', {style: 'margin-bottom:12px'}, 'Activités NAF financées'), h('p', {c: 'petit', style: 'margin-bottom:12px'}, 'Classées par rang recommandé. Chaque probabilité est donnée avec son intervalle.'));
+  const l1 = h('div', {c: 'cartes-act'}, rec.map(ligneActivite)); b1.appendChild(l1);
+  if (non.length) { const dn = h('details', {style: 'margin-top:16px'}, h('summary', {style: 'cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600'}, 'Activités non recommandables (' + non.length + ')'), h('div', {c: 'cartes-act'}, non.map(ligneActivite))); b1.appendChild(dn); }
+  if (div.length) { const dd = h('details', {style: 'margin-top:16px'}, h('summary', {style: 'cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600'}, 'Divisions NAF (' + div.length + ')'), h('div', {c: 'cartes-act'}, div.sort((a, b) => (a.rg || 999) - (b.rg || 999) || String(a.c).localeCompare(String(b.c))).map(ligneActivite))); b1.appendChild(dd); }
+  z.appendChild(b1);
+  /* profils recommandés */
+  const cp = D.classements && D.classements['profil|' + an];
+  const b2 = h('div', {c: 'bloc'}, h('h3', {style: 'margin-bottom:12px'}, 'Profils de clients recommandés en ' + an));
+  if (E.hz === 'prochains_6_mois') b2.appendChild(h('p', {c: 'petit', style: 'margin-bottom:12px'}, 'Le classement des profils couvre ' + ANNEES.join(', ') + ' : l\'année ' + an + ' est affichée.'));
+  if (!cp) b2.appendChild(attente('activites-clients', 'Classement des profils de clients en attente de résultats : lancer `' + D.commande + '`.'));
+  else {
+    const tb = h('div', {c: 'cartes-act'});
+    cp.lignes.slice(0, 12).forEach(x => {
+      const ctx = {titre: (x.sn || '') + ' × ' + (x.ca || ''), type: 'profil', horizon: an, fi: x.fi, ligne: x, clKey: 'profil|' + an,
+        faits: [['Probabilité de hausse', pc(x.c.C2) + (x.cb && x.cb.C2 != null ? ' [' + pc(x.cb.C2) + ' ; ' + pc(x.ch.C2) + ']' : '')], ['Accessibilité', fmtC('C4', x.c.C4)], ['Rang', nb(x.rg)]]};
+      tb.appendChild(h('div', {c: 'act'},
+        h('div', {c: 't-b'}, h('p', {c: 't'}, x.l || ((x.sn || '') + ' × ' + (x.ca || ''))), h('div', {c: 'm'}, 'Rang ' + nb(x.rg) + ' sur ' + nb(cp.n) + ' ; accessibilité ' + fmtC('C4', x.c.C4) + ' ; primo-bénéficiaires ' + pc(x.c.C9)), h('div', {c: 'm', style: 'display:flex;gap:8px;flex-wrap:wrap'}, badgeRob(x.lab), x.p != null ? h('span', {c: 'badge'}, 'top 10 : ' + nb(x.p, 2)) : null)),
+        h('div', {c: 'jauge-b'}, h('p', {c: 'jauge-t'}, 'Probabilité de hausse'), jauge(x.c.C2, x.cb && x.cb.C2, x.ch && x.ch.C2, false)),
+        h('div', {c: 'jauge-b'}, h('p', {c: 'jauge-t'}, 'Montant historique'), h('p', null, eur(x.c.C3))),
+        btnPourquoi(ctx)));
+    });
+    b2.appendChild(tb);
+  }
+  z.appendChild(b2);
+  /* matrice */
+  z.appendChild(h('div', {c: 'bloc', id: 'matrice-bloc'}));
+  rendreMatrice(an);
+}
+const CLE_ACT_F = {prioriser: {x: 1, y: 1}, 'préparer': {x: 0, y: 1}, niche: {x: 1, y: 0}, 'éviter': {x: 0, y: 0}};
+function pointForme(a, cx, cy, r) {
+  if (a === 'préparer') return sv('rect', {x: cx - r, y: cy - r, width: 2 * r, height: 2 * r, transform: 'rotate(45 ' + cx + ' ' + cy + ')'});
+  if (a === 'niche') return sv('rect', {x: cx - r, y: cy - r, width: 2 * r, height: 2 * r, rx: 2});
+  if (a === 'éviter') return sv('polygon', {points: [cx, cy - r - 1, cx + r + 1, cy + r, cx - r - 1, cy + r].join(',')});
+  return sv('circle', {cx: cx, cy: cy, r: r});
+}
+const COUL_ACT = {prioriser: '#5fd3c4', 'préparer': '#e3b95b', niche: '#a9c9c6', 'éviter': '#ff6b4a'};
+function rendreMatrice(an) {
+  const z = vider($('matrice-bloc'));
+  const cl = D.classements && D.classements['dispositif|' + an];
+  z.appendChild(h('h3', {style: 'margin-bottom:8px'}, 'Matrice des quadrants : dispositifs en ' + an));
+  z.appendChild(h('p', {c: 'petit', style: 'margin-bottom:12px;max-width:80ch'}, 'Croissance prévue (verticale) et accessibilité pour le profil visé (horizontale). Les médianes séparent quatre quadrants, et chacun appelle une action.'));
+  const pts = cl ? cl.lignes.filter(x => x.c && x.c.C1 != null && x.c.C4 != null && x.a) : [];
+  if (!pts.length) { z.appendChild(attente('activites-clients', 'Aucun dispositif n\'a à la fois une croissance et une accessibilité pour ' + an + '.')); return; }
+  const E = ETAT.act;
+  const tb = h('button', {type: 'button', 'aria-pressed': String(E.table)}, E.table ? 'Afficher le graphique' : 'Afficher en tableau');
+  tb.addEventListener('click', () => { E.table = !E.table; rendreMatrice(an); });
+  z.appendChild(h('div', {c: 'outils'}, tb));
+  if (E.table) {
+    const t = h('table', null, h('thead', null, h('tr', null, h('th', null, 'Dispositif'), h('th', {c: 'n'}, 'Croissance'), h('th', {c: 'n'}, 'Accessibilité'), h('th', null, 'Action'))),
+      h('tbody', null, pts.slice().sort((a, b) => b.c.C1 - a.c.C1).map(x => h('tr', null, h('td', null, x.l), h('td', {c: 'n'}, pcs(x.c.C1)), h('td', {c: 'n'}, nb(x.c.C4, 2)), h('td', null, badgeAction(x.a))))));
+    z.appendChild(h('div', {c: 'tab-def'}, t)); return;
+  }
+  const W = 640, Hh = 420, m = {l: 62, r: 16, t: 16, b: 52};
+  const xs = pts.map(x => x.c.C4), ys = pts.map(x => x.c.C1);
+  const x0 = Math.floor(Math.min.apply(null, xs) * 10) / 10 - 0.05, x1 = Math.ceil(Math.max.apply(null, xs) * 10) / 10 + 0.05;
+  let y0 = Math.floor(Math.min.apply(null, ys) * 4) / 4 - 0.1, y1 = Math.ceil(Math.max.apply(null, ys) * 4) / 4 + 0.1;
+  const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => Hh - m.b - (v - y0) / (y1 - y0) * (Hh - m.t - m.b);
+  const mx = med(xs), my = med(ys);
+  const svg = sv('svg', {viewBox: '0 0 ' + W + ' ' + Hh, role: 'group', 'aria-label': 'Nuage de ' + pts.length + ' dispositifs : accessibilité en abscisse, croissance prévue en ordonnée'});
+  /* grille */
+  for (let v = Math.ceil(y0 * 2) / 2; v <= y1; v += 0.5) {
+    svg.appendChild(sv('line', {x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: '#1b525b', 'stroke-width': 1}));
+    svg.appendChild(sv('text', {x: m.l - 8, y: Y(v) + 5, 'text-anchor': 'end', fill: '#8fb3b2', 'font-size': 14}, pcs(v)));
+  }
+  for (let v = Math.ceil(x0 * 5) / 5; v <= x1; v += 0.2) {
+    svg.appendChild(sv('line', {x1: X(v), x2: X(v), y1: m.t, y2: Hh - m.b, stroke: '#1b525b', 'stroke-width': 1}));
+    svg.appendChild(sv('text', {x: X(v), y: Hh - m.b + 20, 'text-anchor': 'middle', fill: '#8fb3b2', 'font-size': 14}, nb(v, 1)));
+  }
+  svg.appendChild(sv('text', {x: (m.l + W - m.r) / 2, y: Hh - 8, 'text-anchor': 'middle', fill: '#8fb3b2', 'font-size': 15}, 'Accessibilité pour le profil visé'));
+  svg.appendChild(sv('text', {x: 14, y: Hh / 2, 'text-anchor': 'middle', fill: '#8fb3b2', 'font-size': 15, transform: 'rotate(-90 14 ' + Hh / 2 + ')'}, 'Croissance prévue'));
+  /* médianes (références) */
+  svg.appendChild(sv('line', {x1: X(mx), x2: X(mx), y1: m.t, y2: Hh - m.b, stroke: '#8fb3b2', 'stroke-width': 1.5, 'stroke-dasharray': '6 4'}));
+  svg.appendChild(sv('line', {x1: m.l, x2: W - m.r, y1: Y(my), y2: Y(my), stroke: '#8fb3b2', 'stroke-width': 1.5, 'stroke-dasharray': '6 4'}));
+  svg.appendChild(sv('text', {x: W - m.r - 4, y: Y(my) - 6, 'text-anchor': 'end', fill: '#8fb3b2', 'font-size': 13}, 'médiane ' + pcs(my)));
+  svg.appendChild(sv('text', {x: X(mx) + 6, y: m.t + 14, fill: '#8fb3b2', 'font-size': 13}, 'médiane ' + nb(mx, 2)));
+  /* points */
+  const detail = h('div', {id: 'matrice-detail', 'aria-live': 'polite'});
+  const tri = pts.slice().sort((a, b) => a.c.C4 - b.c.C4);
+  const noeuds = [];
+  function choisir(i, focus) {
+    const x = tri[i]; E.sel = x.i;
+    noeuds.forEach((n, j) => { n.setAttribute('tabindex', j === i ? '0' : '-1'); n.querySelector('.anneau').setAttribute('stroke', j === i ? '#d7efec' : '#04252b'); n.querySelector('.anneau').setAttribute('stroke-width', j === i ? 3 : 2); });
+    if (focus) noeuds[i].focus();
+    vider(detail);
+    const ctx = {titre: x.l, type: 'dispositif', horizon: an, fi: x.fi, ligne: x, clKey: 'dispositif|' + an, faits: [['Croissance prévue', pcs(x.c.C1)], ['Accessibilité', nb(x.c.C4, 2)], ['Quadrant', x.q || 'n/d'], ['Action', x.a]]};
+    detail.appendChild(h('p', null, h('b', null, x.l)));
+    detail.appendChild(h('p', {c: 'sec'}, 'Croissance prévue ' + pcs(x.c.C1) + ', accessibilité ' + nb(x.c.C4, 2) + ', ' + (x.q || '')));
+    detail.appendChild(h('div', {style: 'display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px'}, badgeAction(x.a), btnPourquoi(ctx)));
+  }
+  tri.forEach((x, i) => {
+    const cx = X(x.c.C4), cy = Y(x.c.C1);
+    const g = sv('g', {class: 'pt', tabindex: i === 0 ? '0' : '-1', role: 'button', 'aria-label': x.l + ' : croissance ' + pcs(x.c.C1) + ', accessibilité ' + nb(x.c.C4, 2) + ', action ' + x.a});
+    g.appendChild(sv('circle', {cx: cx, cy: cy, r: 14, fill: 'transparent'}));
+    const f = pointForme(x.a, cx, cy, 6); f.setAttribute('fill', COUL_ACT[x.a] || '#6c8f93'); f.setAttribute('class', 'anneau'); f.setAttribute('stroke', '#04252b'); f.setAttribute('stroke-width', 2);
+    g.appendChild(f);
+    g.addEventListener('click', () => choisir(i, false));
+    g.addEventListener('focus', () => choisir(i, false));
+    g.addEventListener('keydown', e => {
+      const k = e.key;
+      if (k === 'ArrowRight' || k === 'ArrowUp') { e.preventDefault(); choisir(Math.min(tri.length - 1, i + 1), true); }
+      else if (k === 'ArrowLeft' || k === 'ArrowDown') { e.preventDefault(); choisir(Math.max(0, i - 1), true); }
+      else if (k === 'Enter' || k === ' ') { e.preventDefault(); const b = detail.querySelector('button'); if (b) b.click(); }
+    });
+    noeuds.push(g); svg.appendChild(g);
+  });
+  const boite = h('div', {c: 'matrice'}); boite.appendChild(svg); z.appendChild(boite);
+  z.appendChild(h('div', {c: 'legende'}, ['prioriser', 'préparer', 'niche', 'éviter'].map(a => h('span', null, h('i', {c: 'fm ' + ACTIONS[a] + ' ' + classeAct(a), 'aria-hidden': 'true'}), a + ' : ' + ((CLE_ACT_F[a].y ? 'croissance haute' : 'croissance basse') + ', ' + (CLE_ACT_F[a].x ? 'accessibilité haute' : 'accessibilité basse'))))));
+  z.appendChild(h('p', {c: 'petit', style: 'margin-top:6px'}, 'Flèches gauche et droite : passer d\'un dispositif au suivant. Entrée : ouvrir la fiche.'));
+  z.appendChild(detail);
+  choisir(Math.max(0, tri.findIndex(x => x.i === E.sel)), false);
+  z.appendChild(mentions(['dispositif']));
+}
+
+/* ---------- prévisions par dispositif ---------- */
+function rendrePrevisions() {
+  const z = vider($('prev-corps'));
+  if (!D.present || !(D.dispositifs || []).length) { z.appendChild(attente('previsions')); return; }
+  const E = ETAT.prev, an = String(E.an);
+  const outils = h('div', {c: 'outils'});
+  const bAn = h('div'); outils.appendChild(groupe('Année', bAn));
+  bascule(bAn, ANNEES.map(a => ({k: a, l: String(a)})), E.an, k => { E.an = k; E.n = 40; rendrePrevisions(); }, 'Année de la prévision');
+  const fams = Array.from(new Set(D.dispositifs.map(x => x.fa).filter(Boolean))).sort();
+  const bF = h('div'); outils.appendChild(groupe('Famille', bF));
+  bascule(bF, [{k: null, l: 'Toutes'}].concat(fams.map(f => ({k: f, l: nomFamille(f)}))), E.fam, k => { E.fam = k; E.n = 40; rendrePrevisions(); }, 'Filtrer par famille');
+  const tends = Array.from(new Set(D.dispositifs.map(x => x.y && x.y[an] && x.y[an].t).filter(Boolean)));
+  const sel = h('select', {id: 'prev-t'}, h('option', {value: ''}, 'Toutes les tendances'), tends.map(t => h('option', {value: t}, t)));
+  sel.value = E.tend; sel.addEventListener('change', e => { E.tend = e.target.value; E.n = 40; rendreListePrev(); });
+  outils.appendChild(h('div', {c: 'groupe champ'}, h('label', {for: 'prev-t', c: 'sec', style: 'font-size:14px'}, 'Tendance'), sel));
+  const tri = h('select', {id: 'prev-tri'}, h('option', {value: 'montant'}, 'Montant prévu, décroissant'), h('option', {value: 'croissance'}, 'Croissance, décroissante'), h('option', {value: 'nom'}, 'Nom'));
+  tri.value = E.tri; tri.addEventListener('change', e => { E.tri = e.target.value; rendreListePrev(); });
+  outils.appendChild(h('div', {c: 'groupe champ'}, h('label', {for: 'prev-tri', c: 'sec', style: 'font-size:14px'}, 'Tri'), tri));
+  const inp = h('input', {type: 'search', id: 'prev-q', autocomplete: 'off', placeholder: 'Un dispositif'});
+  inp.value = E.q; inp.addEventListener('input', e => { E.q = e.target.value; E.n = 40; rendreListePrev(); });
+  outils.appendChild(h('div', {c: 'groupe champ'}, h('label', {for: 'prev-q', c: 'sec', style: 'font-size:14px'}, 'Rechercher'), inp));
+  z.appendChild(outils);
+  z.appendChild(mentions(['dispositif']));
+  z.appendChild(noteHorizon('dispositifs'));
+  z.appendChild(h('p', {c: 'compte', id: 'prev-compte', 'aria-live': 'polite'}));
+  z.appendChild(h('div', {id: 'prev-axe'}));
+  z.appendChild(h('div', {id: 'prev-liste'}));
+  rendreListePrev();
+}
+function echelleLog() {
+  const bas = [], haut = [];
+  (D.dispositifs || []).forEach(d => Object.keys(d.y || {}).forEach(a => { const e = d.y[a]; if (e.b > 0) bas.push(e.b); if (e.h > 0) haut.push(e.h); if (e.c > 0) bas.push(e.c); }));
+  bas.sort((a, b) => a - b);
+  const lo = Math.floor(Math.log10(bas[Math.floor(bas.length * 0.03)] || 1)), hi = Math.ceil(Math.log10(Math.max.apply(null, haut.concat([10]))));
+  return {lo: lo, hi: Math.max(hi, lo + 1)};
+}
+function rendreListePrev() {
+  const E = ETAT.prev, an = String(E.an), q = E.q.trim().toLowerCase();
+  const S = echelleLog(), span = S.hi - S.lo;
+  const pos = v => Math.max(0, Math.min(100, (Math.log10(Math.max(v, 1e-9)) - S.lo) / span * 100));
+  let l = D.dispositifs.filter(x => x.y && x.y[an] && (E.fam == null || x.fa === E.fam) && (!E.tend || x.y[an].t === E.tend) && (!q || x.l.toLowerCase().indexOf(q) >= 0));
+  const tri = E.tri;
+  l = l.slice().sort((a, b) => tri === 'nom' ? a.l.localeCompare(b.l) : tri === 'croissance' ? (b.y[an].g == null ? -9 : b.y[an].g) - (a.y[an].g == null ? -9 : a.y[an].g) : (b.y[an].c || 0) - (a.y[an].c || 0));
+  $('prev-compte').textContent = pl(l.length, 'dispositif', 'dispositifs') + ' en ' + an + '. Année de base de la croissance : ' + ((D.meta && D.meta.annee_base) || 'n/d') + '.';
+  const axe = vider($('prev-axe'));
+  const ax = h('div', {c: 'axe-prev', 'aria-hidden': 'true'}, h('span', null, 'Dispositif'), h('div', {c: 'ticks'}), h('span', null, 'Prévision'), h('span'));
+  const tk = ax.querySelector('.ticks');
+  for (let e = S.lo; e <= S.hi; e++) tk.appendChild(h('span', {style: 'left:' + ((e - S.lo) / span * 100) + '%'}, (e < 3 ? nb(Math.pow(10, e)) + ' k€' : e < 6 ? nb(Math.pow(10, e - 3)) + ' M€' : nb(Math.pow(10, e - 6)) + ' Md€')));
+  axe.appendChild(ax);
+  const lst = vider($('prev-liste'));
+  if (!l.length) { lst.appendChild(h('div', {c: 'attente'}, h('p', null, 'Aucun dispositif ne correspond à ces filtres.'))); return; }
+  l.slice(0, E.n).forEach(d => {
+    const e = d.y[an], L = ligneCl('dispositif', Number(an), d.i);
+    const ctx = {titre: d.l, type: 'dispositif', horizon: Number(an), fi: L ? L.fi : null, ligne: L, clKey: 'dispositif|' + an,
+      faits: [['Montant prévu', eur(e.c)], ['Fourchette à 80 %', e.b != null ? eur(e.b) + ' à ' + eur(e.h) : 'non calculée'], ['Tendance', e.t || 'n/d'], ['Modèle', nomModele(e.m)]].concat(e.al ? [['Alerte', typeof e.al === 'string' ? e.al : 'année en cours']] : []),
+      limites: e.te === false ? ['Dispositif non testé : historique insuffisant pour mesurer la fiabilité ; aucune fourchette n\'est publiée.'] : [],
+      raison: e.te === false ? 'Dispositif non testé : historique insuffisant, il n\'est pas classé et sa prévision n\'a pas de fiabilité mesurée.' : 'Dispositif exclu du classement multicritère (autres aides sans identité propre ou montant prévu nul).'};
+    if (e.v) ctx.limites = (ctx.limites || []).concat([]);
+    const fo = h('div', {c: 'fourch', role: 'img', style: '--dec:' + (100 / span) + '%;--ox:0%', 'aria-label': 'Montant prévu ' + eur(e.c) + (e.b != null ? ', fourchette de ' + eur(e.b) + ' à ' + eur(e.h) : ', sans fourchette')});
+    if (e.b != null && e.h != null) fo.appendChild(h('i', {c: 'bar' + (e.te === false ? ' nt' : ''), style: 'left:' + pos(e.b).toFixed(2) + '%;width:' + Math.max(0.6, pos(e.h) - pos(e.b)).toFixed(2) + '%'}));
+    fo.appendChild(h('i', {c: 'pt', style: 'left:' + pos(e.c).toFixed(2) + '%'}));
+    const meta = h('div', {c: 'm'}, e.t ? h('span', {c: 'badge' + (/baisse/.test(e.t) ? ' corail' : (/hausse/.test(e.t) ? ' vert' : ''))}, e.t) : null, e.te === false ? h('span', {c: 'badge sable'}, 'non testé') : null,
+      e.al ? h('span', {c: 'badge corail'}, typeof e.al === 'string' ? e.al : 'alerte : année en cours') : null, d.fa ? h('span', null, nomFamille(d.fa)) : null, h('span', null, nomModele(e.m)));
+    lst.appendChild(h('div', {c: 'prev'}, h('div', null, h('p', {c: 't'}, d.l), meta), fo,
+      h('div', {c: 'nb'}, h('b', null, eur(e.c)), h('br'), e.b != null ? '[' + eur(e.b) + ' ; ' + eur(e.h) + ']' : 'pas de fourchette (non testé)', h('br'), e.g != null ? h('span', {c: e.g < 0 ? 'neg' : ''}, pcs(e.g) + ' depuis ' + ((D.meta && D.meta.annee_base) || 'la base')) : null),
+      btnPourquoi(ctx)));
+  });
+  if (l.length > E.n) { const b = h('button', {type: 'button', c: 'plus'}, 'Afficher plus (' + nb(l.length - E.n) + ' restants)'); b.addEventListener('click', () => { E.n += 40; rendreListePrev(); }); lst.appendChild(b); }
+}
+
+/* ---------- multicritère ---------- */
+function rendreMulticritere() {
+  const z = vider($('mcda-corps'));
+  if (!D.present || !D.classements || !Object.keys(D.classements).length) { z.appendChild(attente('multicritere')); return; }
+  const E = ETAT.mcda, cle = E.type + '|' + E.an, cl = D.classements[cle];
+  const types = ['dispositif', 'aap', 'profil'].filter(t => D.classements[t + '|' + E.an]);
+  const outils = h('div', {c: 'outils'});
+  const bT = h('div'); outils.appendChild(groupe('Options classées', bT));
+  bascule(bT, types.map(t => ({k: t, l: TYPES_C[t]})), E.type, k => { E.type = k; E.n = 20; rendreMulticritere(); }, 'Type d\'options');
+  const bA = h('div'); outils.appendChild(groupe('Année', bA));
+  bascule(bA, ANNEES.map(a => ({k: a, l: String(a)})), E.an, k => { E.an = k; E.n = 20; rendreMulticritere(); }, 'Année du classement');
+  z.appendChild(outils);
+  z.appendChild(mentions([E.type === 'dispositif' ? 'dispositif' : E.type === 'aap' ? 'aap' : 'profil']));
+  z.appendChild(noteHorizon('mcda'));
+  if (!cl) { z.appendChild(attente('multicritere', 'Pas de classement ' + TYPES_C[E.type].toLowerCase() + ' pour ' + E.an + '.')); return; }
+  const crit = (D.poids && D.poids.criteres) || {};
+  /* poids */
+  const b1 = h('div', {c: 'bloc'}, h('h3', {style: 'margin-bottom:8px'}, 'Poids des critères : AHP et entropie'));
+  const ah = D.poids && D.poids.ahp_defaut;
+  b1.appendChild(h('p', {c: 'petit', style: 'max-width:80ch;margin-bottom:12px'}, (D.poids && D.poids.statut ? 'Statut des poids : ' + D.poids.statut + '. ' : '') + 'Les poids AHP expriment les préférences du cabinet ; les poids d\'entropie mesurent combien chaque critère départage vraiment les options (un critère identique partout pèse zéro).'));
+  const dl = h('dl', {c: 'cle', style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 16px'});
+  if (ah) {
+    [['Ratio de cohérence (RC)', nb(ah.rc, 3), 'exigé : moins de 0,10'], ['Indice de cohérence (IC)', nb(ah.ic, 3), ''], ['λ max', nb(ah.lambda_max, 2), '']].forEach(k => dl.appendChild(h('div', {style: 'background:var(--panneau);border-radius:10px;padding:12px 14px'}, h('dt', {c: 'petit'}, k[0]), h('dd', {style: 'margin:0;font:600 22px/1.2 var(--titre)'}, k[1], k[2] ? h('small', {style: 'display:block;font:400 13px/1.3 var(--corps);color:var(--texte2)'}, k[2]) : null))));
+  }
+  b1.appendChild(dl);
+  const ks = (cl.criteres_utilises || Object.keys(cl.ahp || {})), mxw = Math.max.apply(null, ks.map(k => Math.max((cl.ahp || {})[k] || 0, (cl.entropie || {})[k] || 0)).concat([1e-9]));
+  const g = h('div', {c: 'poids panneau', role: 'group', 'aria-label': 'Poids AHP et entropie par critère'});
+  ks.forEach(k => {
+    const a = (cl.ahp || {})[k], e = (cl.entropie || {})[k];
+    g.appendChild(h('span', {c: 'lib'}, k + ' ' + (crit[k] || '')));
+    g.appendChild(h('span', {c: 'pistes', 'aria-hidden': 'true'}, h('i', {c: 'a', style: 'width:' + ((a || 0) / mxw * 100).toFixed(1) + '%'}), h('i', {c: 'e', style: 'width:' + ((e || 0) / mxw * 100).toFixed(1) + '%'})));
+    g.appendChild(h('span', {c: 'vals'}, 'AHP ' + (a != null ? pc(a, 1) : 'n/d'), h('br'), 'Entropie ' + (e != null ? pc(e, 1) : 'n/d')));
+  });
+  b1.appendChild(g);
+  b1.appendChild(h('div', {c: 'legende'}, h('span', null, h('i', {style: 'width:14px;height:8px;border-radius:4px;background:var(--ok);display:inline-block'}), 'Poids AHP (préférences)'), h('span', null, h('i', {style: 'width:14px;height:8px;border-radius:4px;background:var(--sable);display:inline-block'}), 'Poids d\'entropie (données)')));
+  z.appendChild(b1);
+  /* accords */
+  const b2 = h('div', {c: 'bloc'}, h('h3', {style: 'margin-bottom:8px'}, 'Les méthodes sont-elles d\'accord ?'));
+  const lire = t => t == null ? 'n/d' : t >= 0.7 ? 'accord fort' : t >= 0.4 ? 'accord partiel' : 'accord faible';
+  b2.appendChild(h('div', {c: 'taus'}, h('div', null, h('b', null, cl.tau_pt != null ? nb(cl.tau_pt, 2) : 'n/d'), h('span', null, 'τ de Kendall, PROMETHEE contre TOPSIS : ' + lire(cl.tau_pt) + ' sur ' + nb(cl.n) + ' options')),
+    h('div', null, h('b', null, cl.tau_ae != null ? nb(cl.tau_ae, 2) : 'n/d'), h('span', null, 'τ de Kendall, poids AHP contre entropie : ' + lire(cl.tau_ae)))));
+  b2.appendChild(h('p', {c: 'petit', style: 'margin-top:8px;max-width:80ch'}, 'Un τ proche de 1 signifie que deux classements ordonnent les options de la même façon ; proche de 0, qu\'ils divergent. Lecture indicative.'));
+  z.appendChild(b2);
+  /* classement */
+  const b3 = h('div', {c: 'bloc'}, h('h3', {style: 'margin-bottom:8px'}, 'Classement PROMETHEE II, contrôlé par TOPSIS'));
+  const bt = h('button', {type: 'button', 'aria-pressed': String(E.rob)}, 'Robustes seulement');
+  bt.addEventListener('click', () => { E.rob = !E.rob; E.n = 20; rendreMulticritere(); });
+  b3.appendChild(h('div', {c: 'outils'}, bt));
+  const lignes = cl.lignes.filter(x => !E.rob || x.lab === 'robuste');
+  b3.appendChild(h('p', {c: 'compte'}, pl(lignes.length, 'option', 'options') + ' sur ' + nb(cl.n) + '. La probabilité d\'être dans le top 10 vient de tirages aléatoires des poids et des critères ; l\'intervalle donné est celui du rang (10 % à 90 % des tirages).'));
+  const th = h('tr', null, ['Rang', 'Option', 'Flux net φ', 'Rang TOPSIS', 'Rang médian et intervalle', 'Top 10', 'Verdict', ''].map((t, i) => h('th', {c: [0, 2, 3, 5].indexOf(i) >= 0 ? 'n' : ''}, t)));
+  const tb = h('tbody');
+  lignes.slice(0, E.n).forEach(x => {
+    const titre = x.l || (x.s != null ? serieAap(x.s).t : x.i);
+    const ctx = {titre: titre, type: E.type, horizon: E.an, fi: x.fi, ligne: x, clKey: cle,
+      faits: [['Rang PROMETHEE', nb(x.rg)], ['Rang TOPSIS', nb(x.rt)], ['Flux net φ', nb(x.phi, 3)]]};
+    const rg = h('div', {c: 'rang-i', role: 'img', 'aria-label': x.r10 != null ? 'Rang ' + nb(x.r10) + ' à ' + nb(x.r90) + ' sur ' + nb(cl.n) : 'Intervalle de rang non publié'});
+    if (x.r10 != null) { rg.appendChild(h('i', {style: 'left:' + ((x.r10 - 1) / cl.n * 100).toFixed(1) + '%;width:' + Math.max(1, (x.r90 - x.r10 + 1) / cl.n * 100).toFixed(1) + '%'})); if (x.rm != null) rg.appendChild(h('u', {style: 'left:' + ((x.rm - 0.5) / cl.n * 100).toFixed(1) + '%'})); }
+    tb.appendChild(h('tr', null, h('td', {c: 'n'}, nb(x.rg)), h('td', null, titre, x.q ? h('div', {c: 'petit'}, x.q) : null), h('td', {c: 'n'}, nb(x.phi, 3)), h('td', {c: 'n'}, nb(x.rt)),
+      h('td', null, rg, h('span', {c: 'petit'}, x.r10 != null ? nb(x.r10) + ' à ' + nb(x.r90) : '')), h('td', {c: 'n'}, x.p != null ? nb(x.p, 2) : 'n/d'), h('td', null, badgeRob(x.lab)), h('td', null, btnPourquoi(ctx))));
+  });
+  b3.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('thead', null, th), tb)));
+  if (lignes.length > E.n) { const b = h('button', {type: 'button', c: 'plus'}, 'Afficher plus (' + nb(lignes.length - E.n) + ' restantes)'); b.addEventListener('click', () => { E.n += 20; rendreMulticritere(); }); b3.appendChild(b); }
+  z.appendChild(b3);
+}
+
+/* ---------- scénarios ---------- */
+function rendreScenarios() {
+  const z = vider($('scen-corps'));
+  const S = D.scenarios;
+  if (!D.present || !S || !S.defs) { z.appendChild(attente('scenarios')); return; }
+  const E = ETAT.scen, ids = Object.keys(S.defs);
+  if (!E.id || ids.indexOf(E.id) < 0) E.id = ids.find(i => i !== 'central') || ids[0];
+  const def = S.defs[E.id], sens = def.sens || {};
+  const outils = h('div', {c: 'outils'});
+  const bS = h('div'); outils.appendChild(groupe('Scénario', bS));
+  bascule(bS, ids.map(i => ({k: i, l: S.defs[i].nom || i})), E.id, k => { E.id = k; rendreScenarios(); }, 'Choix du scénario');
+  const bA = h('div'); outils.appendChild(groupe('Année', bA));
+  bascule(bA, ANNEES.map(a => ({k: a, l: String(a)})), E.an, k => { E.an = k; rendreScenarios(); }, 'Année du scénario');
+  z.appendChild(outils);
+  z.appendChild(mentions(['dispositif']));
+  z.appendChild(noteHorizon('dispositifs'));
+  z.appendChild(h('p', {c: 'mention'}, h('b', null, 'Hypothèse de scénario. '), 'Un scénario applique des chocs déclarés ; ce n\'est pas une prévision. L\'effet structurel repose sur des élasticités déclarées, non estimées sur les données.'));
+  z.appendChild(h('h3', {style: 'margin:20px 0 8px'}, def.nom || E.id));
+  z.appendChild(h('p', {c: 'intro', style: 'margin-bottom:12px'}, def.description || ''));
+  const sg = def.signaux && Object.keys(def.signaux);
+  if (sg && sg.length) z.appendChild(h('p', {c: 'petit', style: 'margin-bottom:12px'}, 'Signaux modifiés : ' + sg.map(k => k + ' (' + pl(def.signaux[k].n_dispositifs, 'dispositif', 'dispositifs') + ', écart moyen ' + nb(def.signaux[k].ecart_moyen, 2) + ')').join(' ; ') + '.'));
+  if (sens.ecart_moyen != null) {
+    z.appendChild(h('div', {c: 'sc-grille'},
+      h('div', null, h('span', null, 'Écart total moyen'), h('b', null, pcs(sens.ecart_moyen, 1))),
+      h('div', null, h('span', null, 'Effet du modèle (ML)'), h('b', null, sens.ecart_moyen_ml != null ? pcs(sens.ecart_moyen_ml, 1) : 'n/d')),
+      h('div', null, h('span', null, 'Effet structurel déclaré'), h('b', null, sens.ecart_moyen_structurel != null ? pcs(sens.ecart_moyen_structurel, 1) : 'n/d'))));
+    z.appendChild(h('p', {c: 'petit', style: 'max-width:80ch'}, 'Écart total = effet ML + effet structurel déclaré (composés : (1 + ML) × (1 + structurel) − 1). L\'écart est relatif au scénario central, moyenné sur les dispositifs.'));
+  }
+  if (def.notes && def.notes.length) z.appendChild(h('ul', {c: 'liste-s'}, def.notes.map(n => h('li', null, n.replace(/`/g, '')))));
+  const L = S.lignes && S.lignes[E.id];
+  const bl = h('div', {c: 'bloc', style: 'margin-top:28px'}, h('h3', {style: 'margin-bottom:8px'}, 'Dispositifs les plus touchés en ' + E.an));
+  if (E.id === 'central') bl.appendChild(h('p', {c: 'sec'}, 'Le scénario central est la prévision publiée : aucun écart.'));
+  else if (!L) bl.appendChild(attente('scenarios', 'Aucune ligne de scénario publiée.'));
+  else {
+    const l = L.lignes.filter(x => x.h === E.an);
+    bl.appendChild(h('p', {c: 'compte'}, pl(l.length, 'dispositif touché', 'dispositifs touchés') + ' ; ' + pl(L.n_inchanges, 'ligne inchangée', 'lignes inchangées') + ' sur toutes les années.'));
+    const mx = Math.max.apply(null, l.map(x => Math.abs(x.e)).concat([1e-9]));
+    l.slice(0, 25).forEach(x => {
+      const d = LIB_DISP[x.i], titre = d ? d.l : x.i, Lc = ligneCl('dispositif', E.an, x.i);
+      const ctx = {titre: titre, type: 'dispositif', horizon: E.an, fi: Lc ? Lc.fi : null, ligne: Lc, clKey: 'dispositif|' + E.an,
+        faits: [['Scénario', def.nom || E.id], ['Écart au central', pcs(x.e, 1)], ['Effet ML', x.ml != null ? pcs(x.ml, 1) : 'n/d'], ['Effet structurel déclaré', x.st != null ? pcs(x.st, 1) : 'n/d']],
+        limites: ['Hypothèse de scénario : l\'effet structurel utilise une élasticité déclarée, non estimée.']};
+      const barre = h('div', {c: 'div-bar div-b', role: 'img', 'aria-label': 'Écart ' + pcs(x.e, 1)});
+      const w = v => (Math.abs(v) / mx * 50).toFixed(1) + '%';
+      if (x.ml != null && x.st != null && S.decomposition) {
+        let cur = 0;
+        [['ml', x.ml], ['st', x.st]].forEach(p => { if (!p[1]) return; const lft = p[1] >= 0 ? 50 + cur : 50 - Math.abs(p[1]) / mx * 50 - 0; barre.appendChild(h('i', {c: p[0], style: (p[1] >= 0 ? 'left:50%;' : 'right:50%;') + 'width:' + w(p[1])})); });
+      } else barre.appendChild(h('i', {c: 'st', style: (x.e >= 0 ? 'left:50%;' : 'right:50%;') + 'width:' + w(x.e)}));
+      bl.appendChild(h('div', {c: 'sc-l'}, h('div', null, h('p', {c: 't'}, titre), h('p', {c: 'petit'}, nomFamille(d && d.fa))), barre,
+        h('div', {c: 'nb'}, h('b', null, pcs(x.e, 1)), ' au total', h('br'), 'ML ' + (x.ml != null ? pcs(x.ml, 1) : 'n/d') + ', structurel déclaré ' + (x.st != null ? pcs(x.st, 1) : 'n/d'), h('br'), 'Montant : ' + eur(x.c)), btnPourquoi(ctx)));
+    });
+    if (S.decomposition) bl.appendChild(h('div', {c: 'legende'}, h('span', null, h('i', {style: 'width:14px;height:8px;border-radius:4px;background:var(--ok);display:inline-block'}), 'Effet du modèle (ML)'), h('span', null, h('i', {style: 'width:14px;height:8px;border-radius:4px;background:var(--sable);display:inline-block'}), 'Effet structurel déclaré (hypothèse de scénario)')));
+  }
+  z.appendChild(bl);
+}
+
+/* ---------- méthode et fiabilité ---------- */
+function tableMetriques(cols, lignes, retenu) {
+  const th = h('tr', null, cols.map((c, i) => h('th', {c: i ? 'n' : ''}, c[0])));
+  const tb = h('tbody');
+  lignes.forEach(l => tb.appendChild(h('tr', {c: l.nom === retenu ? 'retenu' : ''}, cols.map((c, i) => h('td', {c: i ? 'n' : ''}, i === 0 ? [nomModele(l.nom), l.nom === retenu ? h('span', {c: 'badge vert', style: 'margin-left:8px'}, 'retenu') : null, l.famille === 'reference' ? h('span', {c: 'petit', style: 'margin-left:8px'}, 'référence') : null] : (l[c[1]] == null ? 'n/d' : (c[2] ? c[2](l[c[1]]) : nb(l[c[1]], 3))))))));
+  return h('div', {c: 'tab-def'}, h('table', null, h('thead', null, th), tb));
+}
+function courbeCalibration(cal, titre) {
+  const W = 300, H = 300, m = 40, svg = sv('svg', {viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Courbe de calibration ' + titre});
+  const X = v => m + v * (W - m - 10), Y = v => H - m - v * (H - m - 10);
+  [0, .25, .5, .75, 1].forEach(v => {
+    svg.appendChild(sv('line', {x1: X(v), x2: X(v), y1: Y(0), y2: Y(1), stroke: '#1b525b'}));
+    svg.appendChild(sv('line', {x1: X(0), x2: X(1), y1: Y(v), y2: Y(v), stroke: '#1b525b'}));
+    svg.appendChild(sv('text', {x: X(v), y: H - m + 18, 'text-anchor': 'middle', fill: '#8fb3b2', 'font-size': 13}, nb(v * 100) + ' %'));
+    svg.appendChild(sv('text', {x: m - 6, y: Y(v) + 4, 'text-anchor': 'end', fill: '#8fb3b2', 'font-size': 13}, nb(v * 100)));
+  });
+  svg.appendChild(sv('line', {x1: X(0), x2: X(1), y1: Y(0), y2: Y(1), stroke: '#8fb3b2', 'stroke-width': 1.5, 'stroke-dasharray': '6 4'}));
+  const pts = cal.filter(p => p.p_moyenne != null && p.frequence != null);
+  svg.appendChild(sv('polyline', {points: pts.map(p => X(p.p_moyenne).toFixed(1) + ',' + Y(p.frequence).toFixed(1)).join(' '), fill: 'none', stroke: '#5fd3c4', 'stroke-width': 2, 'stroke-linejoin': 'round'}));
+  pts.forEach(p => svg.appendChild(sv('circle', {cx: X(p.p_moyenne), cy: Y(p.frequence), r: 5, fill: '#5fd3c4', stroke: '#0a3640', 'stroke-width': 2})));
+  svg.appendChild(sv('text', {x: (m + W - 10) / 2, y: H - 4, 'text-anchor': 'middle', fill: '#8fb3b2', 'font-size': 13}, 'Probabilité annoncée'));
+  return svg;
+}
+function rendreMethode() {
+  const z = vider($('meth-corps'));
+  const M = D.methode || {};
+  if (!D.present || !Object.keys(M).length) z.appendChild(attente('methode'));
+  z.appendChild(mentions(D.present ? ['dispositif', 'aap', 'profil'] : ['dispositif']));
+  if (D.present && M.dispositifs) {
+    const d = M.dispositifs, ch = d.choix, b = h('div', {c: 'bloc'}, h('h3', {style: 'margin-bottom:8px'}, 'Montants par dispositif'));
+    b.appendChild(h('p', {c: 'intro', style: 'max-width:80ch'}, 'Test glissant dans le temps : pour chaque année testée' + (d.cibles ? ' (' + d.cibles.join(', ') + ')' : '') + ', le modèle n\'utilise que l\'information datée d\'avant cette année. Un modèle n\'est publié que s\'il bat la référence naïve.'));
+    if (d.ignorees && d.ignorees.length) b.appendChild(h('p', {c: 'petit', style: 'margin-bottom:12px'}, 'Années écartées : ' + d.ignorees.map(x => x.cible + ' (' + x.raison + ')').join(' ; ') + '.'));
+    b.appendChild(tableMetriques([['Modèle'], ['mase', 'mase'], ['mdape', 'mdape', v => pc(v)], ['exactitude', 'exactitude', v => pc(v)], ['couverture', 'couverture', v => pc(v)], ['spearman', 'spearman']].map(c => c[0] === 'Modèle' ? ['Modèle', 'nom'] : [({mase: 'MASE', mdape: 'Erreur relative médiane', exactitude: 'Tendance exacte', couverture: 'Couverture 80 %', spearman: 'Spearman'})[c[0]], c[1], c[2]]), d.candidats.slice().sort((a, c) => (a.mase == null ? 9 : a.mase) - (c.mase == null ? 9 : c.mase)), ch.retenu));
+    b.appendChild(h('p', {style: 'margin-top:12px;max-width:80ch'}, h('b', null, 'Pourquoi ' + nomModele(ch.retenu) + ' ? '), ch.raison));
+    b.appendChild(h('p', {c: 'petit', style: 'margin-top:6px'}, 'MASE : erreur rapportée à celle de la persistance, en dessous de 1 on fait mieux que répéter l\'année précédente. Plus bas est meilleur.'));
+    z.appendChild(b);
+  }
+  if (D.present && M.cellules) {
+    const c = M.cellules, b = h('div', {c: 'bloc'}, h('h3', {style: 'margin-bottom:8px'}, 'Activités et profils de clients (classification)'));
+    b.appendChild(h('p', {c: 'intro', style: 'max-width:80ch'}, 'Deux questions par cellule (famille de dispositifs, section d\'activité, catégorie d\'entreprise) : sera-t-elle financée, et son financement augmentera-t-il ? Les probabilités sont calibrées.' + (c.derniere_complete ? ' Dernière période complète : ' + c.derniere_complete + '.' : '')));
+    Object.keys(c.cibles).forEach(k => {
+      const t = c.cibles[k], ch = t.choix;
+      b.appendChild(h('h4', {style: 'margin-top:20px'}, k === 'y_finance' ? 'Cible : la cellule est financée' : k === 'y_hausse' ? 'Cible : le financement augmente' : k));
+      b.appendChild(tableMetriques([['Modèle', 'nom'], ['Brier', 'brier'], ['AUC', 'auc'], ['Erreur de calibration', 'ece']], t.candidats.slice().sort((a, d) => (a.brier == null ? 9 : a.brier) - (d.brier == null ? 9 : d.brier)), ch.retenu));
+      b.appendChild(h('p', {style: 'margin-top:10px;max-width:80ch'}, h('b', null, 'Pourquoi ' + nomModele(ch.retenu) + ' ? '), ch.raison));
+    });
+    const cal = h('div', {c: 'cal', style: 'margin-top:20px'});
+    Object.keys(c.cibles).forEach(k => { const r = c.cibles[k].candidats.find(x => x.calibration && x.calibration.length); if (r) cal.appendChild(h('figure', {style: 'margin:0'}, courbeCalibration(r.calibration, k), h('figcaption', {c: 'petit'}, 'Calibration (' + (k === 'y_finance' ? 'financement' : 'hausse') + ') : fréquence observée selon la probabilité annoncée ; la diagonale est la calibration parfaite.'))); });
+    if (cal.childNodes.length) b.appendChild(cal);
+    b.appendChild(noteHorizon('cellules'));
+    z.appendChild(b);
+  }
+  if (D.present && M.aap) {
+    const a = M.aap, b = h('div', {c: 'bloc'}, h('h3', {style: 'margin-bottom:8px'}, 'Appels à projets'));
+    b.appendChild(h('p', {c: 'intro', style: 'max-width:80ch'}, 'Un appel est prévisible s\'il a été observé au moins deux fois. La probabilité d\'une nouvelle édition est comparée à la fréquence historique.'));
+    Object.keys(a.origines).forEach(o => {
+      const t = a.origines[o];
+      b.appendChild(h('h4', {style: 'margin-top:20px'}, 'Origine : ' + (o === 'catalogue' ? 'catalogues officiels' : o === 'deduite' ? 'éditions déduites des dates d\'octroi' : o)));
+      b.appendChild(tableMetriques([['Modèle', 'nom'], ['Brier', 'brier'], ['AUC', 'auc'], ['Erreur de calibration', 'ece']], t.candidats.slice().sort((x, y) => (x.brier == null ? 9 : x.brier) - (y.brier == null ? 9 : y.brier)), t.choix.retenu));
+      b.appendChild(h('p', {style: 'margin-top:10px;max-width:80ch'}, h('b', null, 'Pourquoi ' + nomModele(t.choix.retenu) + ' ? '), t.choix.raison));
+    });
+    b.appendChild(noteHorizon('aap'));
+    z.appendChild(b);
+  }
+  /* limites */
+  const lim = h('div', {c: 'bloc'}, h('h3', {style: 'margin-bottom:8px'}, 'Ce que ces prévisions ne savent pas faire'));
+  const li = ['L\'historique est court : peu d\'années complètes par dispositif, et l\'année en cours est incomplète. Elle n\'est jamais lue comme une baisse.',
+    'Les signaux de budget et de réglementation sont peu renseignés à ce jour : leur effet dans les modèles est faible.',
+    'La cible des aides ne comprend pas les personnes physiques : seules des entreprises et des organismes sont comptés.',
+    'Les appels à projets régionaux ne couvrent que les régions qui publient leur catalogue ; un appel jamais vu n\'est pas prévisible.',
+    'Les années ' + ANNEES.join(', ') + ' ne sont pas validées sur le passé : la fiabilité mesurée est celle d\'une prévision à un an.',
+    'Un score n\'établit pas de lien de cause à effet, et rien de cette page n\'a été contrôlé par des experts humains.'];
+  if (D.present && M.cellules && M.cellules.non_modelisees) li.push('Cellules non modélisées faute de données : ' + nb(M.cellules.non_modelisees.cellules) + ' cellules, ' + nb(M.cellules.non_modelisees.aides) + ' aides.');
+  lim.appendChild(h('ul', {c: 'liste-s'}, li.map(t => h('li', null, t))));
+  z.appendChild(lim);
+  /* hypothèses */
+  const hy = D.hypotheses || [];
+  const bh = h('div', {c: 'bloc', id: 'hyp'}, h('h3', {style: 'margin-bottom:8px'}, 'Hypothèses du registre (HF)'));
+  const E = ETAT.meth;
+  const inp = h('input', {type: 'search', id: 'hyp-q', autocomplete: 'off', placeholder: 'Un numéro HF ou un mot'});
+  inp.value = E.q;
+  const lst = h('div', {id: 'hyp-liste'});
+  const statuts = Array.from(new Set(hy.map(x => x.statut).filter(Boolean)));
+  const sel = h('select', {id: 'hyp-s'}, h('option', {value: ''}, 'Tous les statuts'), statuts.map(s => h('option', {value: s}, s)));
+  sel.value = E.statut;
+  function liste() {
+    vider(lst); const q = E.q.trim().toLowerCase();
+    const l = hy.filter(x => (!E.statut || x.statut === E.statut) && (!q || (x.id + ' ' + x.texte).toLowerCase().indexOf(q) >= 0));
+    lst.appendChild(h('p', {c: 'compte', 'aria-live': 'polite'}, pl(l.length, 'hypothèse', 'hypothèses') + ' sur ' + nb(hy.length) + '.'));
+    l.forEach(x => lst.appendChild(h('div', {c: 'hf'}, h('span', {c: 'id'}, x.id), x.statut ? h('span', {c: 'badge'}, x.statut) : null, h('p', null, x.texte))));
+  }
+  inp.addEventListener('input', e => { E.q = e.target.value; liste(); });
+  sel.addEventListener('change', e => { E.statut = e.target.value; liste(); });
+  bh.appendChild(h('div', {c: 'outils'}, h('div', {c: 'groupe champ'}, h('label', {for: 'hyp-q', c: 'sec', style: 'font-size:14px'}, 'Rechercher'), inp), h('div', {c: 'groupe champ'}, h('label', {for: 'hyp-s', c: 'sec', style: 'font-size:14px'}, 'Statut'), sel)));
+  bh.appendChild(lst); liste();
+  z.appendChild(bh);
+  /* sources */
+  const C = D.collecte, bs = h('div', {c: 'bloc'}, h('h3', {style: 'margin-bottom:8px'}, 'Sources'));
+  if (C && C.sources) {
+    bs.appendChild(h('p', {c: 'intro', style: 'max-width:80ch'}, 'Toutes les données viennent de la collecte ' + C.version + ' (' + dateLongue(C.date) + '). Aucune autre source n\'est lue.'));
+    bs.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Source'), h('th', null, 'Statut'), h('th', {c: 'n'}, 'Lignes'), h('th', null, 'Licence'))),
+      h('tbody', null, C.sources.map(s => h('tr', null, h('td', null, s.nom), h('td', null, s.statut || 'n/d'), h('td', {c: 'n'}, fr.format(s.lignes || 0)), h('td', null, s.licence || 'non renseignée')))))));
+  } else bs.appendChild(h('p', {c: 'sec'}, 'Le manifeste de collecte n\'est pas disponible : les sources ne peuvent pas être listées.'));
+  bs.appendChild(h('p', {style: 'margin-top:12px'}, h('a', {href: $('lien-collecte').getAttribute('href'), rel: 'noopener'}, 'Plateforme de collecte →')));
+  z.appendChild(bs);
+}
+
+/* ---------- routage ---------- */
+const ROUTES = {'vue-ensemble': ['Vue d\'ensemble', null], 'feuille-de-route': ['Feuille de route', rendreFeuille], 'appels-a-projets': ['Appels à projets', rendreAap],
+  'activites-clients': ['Activités et clients', rendreActivites], previsions: ['Prévisions', rendrePrevisions], multicritere: ['Multicritère', rendreMulticritere],
+  scenarios: ['Scénarios', rendreScenarios], methode: ['Méthode et fiabilité', rendreMethode]};
+let ROUTE = null;
+function route() {
+  let r = (location.hash || '').replace(/^#/, '');
+  if (!ROUTES[r]) r = 'vue-ensemble';
+  const change = r !== ROUTE; ROUTE = r;
+  Object.keys(ROUTES).forEach(id => { $('v-' + id).hidden = id !== r; });
+  document.querySelectorAll('#nav a').forEach(a => {
+    if (a.getAttribute('data-route') === r) {
+      a.setAttribute('aria-current', 'page');
+      const nav = a.closest('nav'), g = a.getBoundingClientRect(), n = nav.getBoundingClientRect();
+      if (g.left < n.left) nav.scrollLeft += g.left - n.left - 8; else if (g.right > n.right) nav.scrollLeft += g.right - n.right + 8;
+    } else a.removeAttribute('aria-current');
+  });
+  document.title = ROUTES[r][0] + ' · Stratégie Strat-Fr';
+  if (ROUTES[r][1]) ROUTES[r][1]();
+  fermerPourquoi();
+  if (change) window.scrollTo(0, 0);
+}
+function pied() {
+  const p = $('pied');
+  p.textContent = D.present ? 'Résultats ' + D.version + ', collecte ' + (D.collecte ? D.collecte.version : 'n/d') + ' du ' + dateLongue(D.collecte && D.collecte.date) + ' ; page générée le ' + dateLongue(D.genere) + '.'
+    : 'Aucun résultat publié ; page générée le ' + dateLongue(D.genere) + '.';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerPourquoi(); });
+window.addEventListener('hashchange', route);
+rendreEnsemble(); pied(); route();
+}
+</script>
+</body>
+</html>

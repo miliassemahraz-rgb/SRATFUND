@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 
 from frstrat.collecte import actualites as moteur, lecture
-from frstrat.config import RESULTS
+from frstrat.config import RESULTS, liens
 
 GABARIT = Path(__file__).with_name("tableau_gabarit.html")
 MARQUEUR = "/*DONNEES*/null"
@@ -146,6 +146,7 @@ def donnees(version: str | None = None, base: Path | None = None, journal_dir: P
         "actualites": actus,
         "noms": dict(moteur.NOMS), "licences": dict(LICENCES),
         "prochaine": _lundi_suivant(d_man).isoformat(),
+        "liens": liens(),                       # liens croisés (config/fr/tableau.yaml) ; un lien vide n'est pas affiché
     }
 
 

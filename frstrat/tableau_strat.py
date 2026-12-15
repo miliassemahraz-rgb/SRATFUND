@@ -1,0 +1,565 @@
+"""Tableau de bord HTML de la stratégie Strat-Fr (Task 11, D1) : résultats de `results/fr/<version>/` → JSON embarqué.
+
+Même chaîne que le tableau de collecte (`frstrat/collecte/tableau.py`) : un gabarit HTML autonome, un marqueur
+remplacé par les données. Entrées : `results/fr/CURRENT` (nom du dossier de la version) et ses tables ; l'état de la
+collecte est lu dans le manifeste de collecte par `frstrat.collecte.lecture` (seule porte d'entrée vers la collecte).
+
+Règles tenues ici :
+- aucune valeur codée en dur : tout chiffre affiché vient d'une table ; une colonne absente est omise (jamais inventée) ;
+- aucune donnée individuelle : ni SIREN, ni nom de personne ; les montants sont transmis en k€ (jamais de suite de
+  neuf chiffres) ;
+- sans résultats, la page se rend avec des messages d'attente qui disent quelle commande produit les résultats.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import math
+import re
+import sys
+from datetime import date
+from pathlib import Path
+
+import pandas as pd
+
+from frstrat import config
+from frstrat.collecte import lecture
+from frstrat.collecte.tableau import LICENCES
+from frstrat.justification import AVERTISSEMENT
+
+GABARIT = Path(__file__).with_name("tableau_strat_gabarit.html")
+MARQUEUR = "/*DONNEES*/null"
+MARQUEUR_LIEN = "{{LIEN_COLLECTE}}"
+HYPOTHESES_MD = Path(__file__).with_name("docs") / "HYPOTHESES.md"
+HORIZONS = (2027, 2028, 2029)
+TAILLE_MAX = 3_000_000                       # octets de JSON embarqué
+COMMANDE = "python -m frstrat strategie"
+SECTIONS = ("vue-ensemble", "feuille-de-route", "appels-a-projets", "activites-clients", "previsions",
+            "multicritere", "scenarios", "methode")
+ATTENTE = {
+    "vue-ensemble": "Stratégie 2027-2029 en attente de résultats : lancer `{c}` pour produire les prévisions.",
+    "feuille-de-route": "Feuille de route en attente de résultats : lancer `{c}`.",
+    "appels-a-projets": "Appels à projets en attente de collecte : la stratégie les prévoit à partir de la table « aap » "
+                        "publiée par la collecte, puis de `{c}`.",
+    "activites-clients": "Activités et clients en attente de résultats : lancer `{c}`.",
+    "previsions": "Prévisions par dispositif en attente de résultats : lancer `{c}`.",
+    "multicritere": "Classement multicritère en attente de résultats : lancer `{c}`.",
+    "scenarios": "Scénarios en attente de résultats : lancer `{c}`.",
+    "methode": "Tableau des modèles candidats en attente de résultats : lancer `{c}`.",
+}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Lecture défensive
+def _nan(x) -> bool:
+    if x is None:
+        return True
+    try:
+        return bool(pd.isna(x))
+    except (TypeError, ValueError):
+        return False
+
+
+def _f(x, nd: int | None = 4):
+    """Nombre JSON-sûr (None si absent ou non fini), arrondi à `nd` décimales."""
+    if _nan(x):
+        return None
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    if math.isinf(v):
+        return None
+    return round(v, nd) if nd is not None else v
+
+
+def _k(x):
+    """Euros → k€ (une décimale) : aucune suite de neuf chiffres dans la page."""
+    v = _f(x, None)
+    return None if v is None else round(v / 1000.0, 1)
+
+
+def _s(x):
+    return None if _nan(x) or str(x) == "" else str(x)
+
+
+def _b(x):
+    return None if _nan(x) else bool(x)
+
+
+def _c(d: dict) -> dict:
+    """Retire les valeurs absentes."""
+    return {k: v for k, v in d.items() if v is not None}
+
+
+def _lire_json(dossier: Path, nom: str):
+    try:
+        return json.loads((dossier / nom).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _lire_table(dossier: Path, nom: str) -> pd.DataFrame | None:
+    try:
+        t = pd.read_parquet(dossier / f"{nom}.parquet")
+    except (OSError, ValueError, ImportError):
+        return None
+    return t if len(t) else None
+
+
+def _val(ligne: pd.Series, col: str):
+    return ligne[col] if col in ligne.index else None
+
+
+def dossier_courant(base: Path | None = None, version: str | None = None) -> Path | None:
+    """Dossier des résultats : `version` donnée, sinon celle de `CURRENT` ; None s'il n'existe pas."""
+    base = Path(base) if base is not None else config.RESULTS
+    if version is None:
+        try:
+            version = (base / "CURRENT").read_text(encoding="utf-8").strip()
+        except OSError:
+            return None
+    d = base / version
+    return d if version and d.is_dir() else None
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Collecte (via frstrat.collecte.lecture)
+def _collecte(meta: dict | None, collecte_base: Path | None) -> dict | None:
+    """État de la collecte lue par la stratégie : version, date, complet/partiel, alertes, sources, version plus récente."""
+    version = (meta or {}).get("version_collecte")
+    man = None
+    try:
+        man = lecture.manifest(version, collecte_base)            # version None : dernière collecte publiée
+    except (OSError, ValueError, KeyError):
+        man = None
+    try:
+        recentes = lecture.versions(collecte_base)
+    except OSError:
+        recentes = []
+    if man is None and not meta:
+        return None
+    from frstrat.collecte import actualites as moteur
+    out = {"version": (man or {}).get("version") or version,
+           "date": (man or {}).get("date") or (meta or {}).get("date_collecte"),
+           "statut": (man or {}).get("statut") or (meta or {}).get("statut_collecte"),
+           "origine": "manifeste" if man else "meta"}
+    if man:
+        out["alertes"] = [moteur.alerte_lisible(a) for a in man.get("alertes", [])]
+        out["sources"] = [_c({"nom": k, "statut": s.get("statut"), "lignes": int(s.get("lignes") or 0),
+                              "licence": LICENCES.get(k)}) for k, s in (man.get("sources") or {}).items()]
+    if recentes and out["version"] and recentes[-1] > out["version"]:
+        out["plus_recente"] = recentes[-1]
+    return _c(out)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Hypothèses HF (registre markdown)
+def hypotheses(chemin: Path = HYPOTHESES_MD) -> list[dict]:
+    try:
+        lignes = chemin.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    out = []
+    for ln in lignes:
+        m = re.match(r"^\|\s*(HF-\d+)\s*\|(.*)\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*$", ln)
+        if m:
+            out.append(_c({"id": m.group(1), "texte": m.group(2).strip(), "statut": m.group(3) or None}))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Fiches de justification, mutualisées (blocs communs une seule fois, contributions en k, pas de doublon avec les lignes)
+def _empreinte(sha) -> str | None:
+    """Début de l'empreinte du fichier brut, par groupes de quatre (jamais une longue suite de chiffres)."""
+    e = (sha or "")[:12]
+    return " ".join(e[i:i + 4] for i in range(0, len(e), 4)) or None
+
+
+class _Fiches:
+    def __init__(self, doc: dict | None):
+        self.doc = doc or {}
+        self.communs: list[dict] = []
+        self._cid: dict[str, int] = {}
+        self.liste: list[dict] = []
+        self._idx: dict[str, int] = {}
+
+    def _commun(self, cid: str) -> int | None:
+        if cid not in self.doc.get("communs", {}):
+            return None
+        if cid not in self._cid:
+            c = dict(self.doc["communs"][cid])
+            c["sources"] = [_c({"source": s.get("source"), "statut": s.get("statut"), "licence": s.get("licence"),
+                                "empreinte": _empreinte(s.get("sha256_brut"))})
+                            for s in c.get("sources", [])]
+            self._cid[cid] = len(self.communs)
+            self.communs.append(c)
+        return self._cid[cid]
+
+    def idx(self, cle) -> int | None:
+        """Indice de la fiche `cle` ("<type>|<id>|<horizon>") dans la liste embarquée, None si elle n'existe pas."""
+        if not cle or cle not in self.doc.get("fiches", {}):
+            return None
+        if cle in self._idx:
+            return self._idx[cle]
+        f = self.doc["fiches"][cle]
+        c = self._commun(f.get("commun"))
+        if c is None:
+            return None
+        ct = f.get("contributions") or {}
+        e = _c({"c": c, "v": f.get("variables_principales") or None,
+                "k": {x["critere"]: _f(x.get("contribution"), 4) for x in ct.get("criteres", [])} or None,
+                "phi": _f(ct.get("phi"), 4)})
+        self._idx[cle] = len(self.liste)
+        self.liste.append(e)
+        return self._idx[cle]
+
+
+# ---------------------------------------------------------------------------------------------------------------
+def _criteres(poids: dict | None, type_: str | None = None) -> dict:
+    return (poids or {}).get("criteres", {})
+
+
+def _classements(res: dict, fiches: _Fiches, aap_idx: dict) -> tuple[dict, dict]:
+    """Classements multicritères par `<type>|<année>` ; renvoie (classements, libellés de dispositifs)."""
+    mcda, rob, poids = res.get("mcda"), res.get("mcda_robustesse"), res.get("poids") or {}
+    libelles: dict = {}
+    if mcda is None:
+        return {}, libelles
+    if rob is not None:
+        r = rob.set_index(["type", "horizon", "option_id"])
+    else:
+        r = None
+    par = poids.get("par_classement", {})
+    out = {}
+    crit = [c for c in ("C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9") if c in mcda.columns]
+    argent = ("C3", "C7")
+    for (t, h), g in mcda.groupby(["type", "horizon"], sort=True):
+        cle = f"{t}|{int(h)}"
+        p = par.get(cle, {})
+        lignes = []
+        for _, x in g.iterrows():
+            oid = str(x["option_id"])
+            c, cb, ch = {}, {}, {}
+            for k in crit:
+                v = _f(x[k], 4) if k not in argent else _k(x[k])
+                if v is not None:
+                    c[k] = v
+                for suf, dst in (("_bas", cb), ("_haut", ch)):
+                    if f"{k}{suf}" in mcda.columns:
+                        w = _f(x[f"{k}{suf}"], 4) if k not in argent else _k(x[f"{k}{suf}"])
+                        if w is not None:
+                            dst[k] = w
+            rr = r.loc[(t, h, oid)] if r is not None and (t, h, oid) in r.index else None
+            ligne = {"i": oid if t != "aap" else None, "s": aap_idx.get(oid) if t == "aap" else None,
+                     "l": _s(x.get("libelle")) if t != "aap" else None,
+                     "fa": _s(_val(x, "famille")), "rg": int(x["rang"]) if not _nan(x.get("rang")) else None,
+                     "phi": _f(x.get("phi")), "rt": int(x["rang_topsis"]) if not _nan(x.get("rang_topsis")) else None,
+                     "tc": _f(x.get("topsis_c")), "c": c or None, "cb": cb or None, "ch": ch or None,
+                     "q": _s(_val(x, "quadrant")), "a": _s(_val(x, "action")),
+                     "ec": _f(_val(x, "ecart_rang_max"), 1), "sc": _s(_val(x, "scenario_ecart_max")),
+                     "te": _b(_val(x, "teste")), "m": _s(_val(x, "modele")),
+                     "mq": int(x["criteres_manquants"]) if not _nan(_val(x, "criteres_manquants")) else None}
+            if rr is not None:
+                ligne.update(_c({"p": _f(rr.get("p_top_k"), 4), "rm": _f(rr.get("rang_median"), 1),
+                                 "r10": _f(rr.get("rang_p10"), 1), "r90": _f(rr.get("rang_p90"), 1),
+                                 "lab": _s(rr.get("label"))}))
+            ligne["fi"] = fiches.idx(f"{t}|{oid}|{int(h)}")
+            if t == "profil":
+                ligne.update(_c({"sn": _s(_val(x, "section_naf")), "ca": _s(_val(x, "categorie")),
+                                 "nc": _f(_val(x, "n_cellules"), 0)}))
+            if t == "aap":
+                ligne.update(_c({"pe": _f(_val(x, "p_nouvelle_edition")), "ne": _f(_val(x, "n_editions"), 0)}))
+            if t == "dispositif":
+                libelles[oid] = _c({"l": ligne["l"], "fa": ligne["fa"]})
+            lignes.append(_c(ligne))
+        out[cle] = _c({"n": len(lignes), "ahp": p.get("ahp"), "entropie": p.get("entropie"),
+                       "tau_pt": _f(p.get("tau_promethee_topsis")), "tau_ae": _f(p.get("tau_ahp_entropie")),
+                       "criteres_utilises": p.get("criteres_utilises"),
+                       "lignes": sorted(lignes, key=lambda z: (z.get("rg") is None, z.get("rg") or 0))})
+    return out, libelles
+
+
+def _dispositifs(res: dict, libelles: dict) -> list[dict]:
+    fd = res.get("forecast_dispositifs")
+    if fd is None:
+        return []
+    alerte_col = next((c for c in fd.columns if c.startswith("alerte")), None)
+    out = []
+    for did, g in fd.groupby("dispositif_id", sort=False):
+        lib = libelles.get(str(did), {})
+        h = {}
+        for _, x in g.iterrows():
+            tv = _val(x, "top_variables")
+            tv = [str(v) for v in tv] if tv is not None and not isinstance(tv, float) and len(tv) else None
+            e = _c({"c": _k(x.get("montant_central")), "b": _k(x.get("montant_bas")), "h": _k(x.get("montant_haut")),
+                    "g": _f(x.get("croissance")), "t": _s(x.get("tendance")), "te": _b(x.get("teste")),
+                    "m": _s(x.get("modele")), "v": tv})
+            if alerte_col is not None and not _nan(x.get(alerte_col)) and x.get(alerte_col) not in (False, 0, ""):
+                e["al"] = True if isinstance(x[alerte_col], (bool,)) or str(x[alerte_col]) in ("True", "1") \
+                    else str(x[alerte_col])
+            h[str(int(x["horizon"]))] = e
+        out.append(_c({"i": str(did), "l": lib.get("l") or str(did).replace("_", " ").replace("autre:", "Autres aides : "),
+                       "fa": lib.get("fa"), "y": h}))
+    return out
+
+
+def _aap(res: dict, meta: dict | None) -> tuple[dict, dict]:
+    fa = res.get("forecast_aap")
+    publie = bool((meta or {}).get("aap_publiee_par_la_collecte", fa is not None))
+    if fa is None:
+        return {"publie": False, "series": []}, {}
+    cols = fa.columns
+    paires = (("p_bas", "p_haut"), ("p_nouvelle_edition_bas", "p_nouvelle_edition_haut"), ("p_ic_bas", "p_ic_haut"))
+    ic = next((p for p in paires if p[0] in cols and p[1] in cols), None)
+    series, idx = [], {}
+    for sid, g in fa.groupby("serie", sort=False):
+        a = g.iloc[0]
+        s = _c({"k": str(sid), "t": _s(a.get("titre")), "fi": _s(a.get("financeur")), "fa": _s(a.get("famille")),
+                "o": _s(a.get("origine")), "n": int(a["n_editions"]) if not _nan(a.get("n_editions")) else None,
+                "d": int(a["annee_derniere_edition"]) if not _nan(a.get("annee_derniere_edition")) else None,
+                "di": _s(a.get("dispositif_id"))})
+        y = {}
+        for _, x in g.iterrows():
+            if not bool(x.get("teste")):
+                s["j"] = _s(x.get("justification"))
+                continue
+            e = _c({"p": _f(x.get("p_nouvelle_edition")),
+                    "pb": _f(x.get(ic[0])) if ic else None, "ph": _f(x.get(ic[1])) if ic else None,
+                    "w": _s(x.get("fenetre_ouverture")), "mo": _f(x.get("ouverture_mois_median"), 1),
+                    "q1": _f(x.get("ouverture_mois_q1"), 1), "q3": _f(x.get("ouverture_mois_q3"), 1),
+                    "e": _k(x.get("enveloppe_prevue")), "eb": _k(x.get("enveloppe_bas")),
+                    "eh": _k(x.get("enveloppe_haut")), "g": _f(x.get("croissance_dispositif")),
+                    "m": _s(x.get("modele"))})
+            y[str(int(x["annee"]))] = e
+        if y:
+            s["y"] = y
+        idx[str(sid)] = len(series)
+        series.append(s)
+    return {"publie": publie, "series": series, "ic": bool(ic)}, idx
+
+
+def _activites(res: dict, fiches: _Fiches) -> list[dict]:
+    a = res.get("activites")
+    if a is None:
+        return []
+    out = []
+    for _, x in a.iterrows():
+        hz = str(x["horizon"])
+        e = _c({"n": _s(x.get("niveau")), "c": _s(x.get("code")), "l": _s(x.get("libelle")), "h": hz,
+                "pf": _f(x.get("p_finance")), "pfb": _f(x.get("p_bas")), "pfh": _f(x.get("p_haut")),
+                "ph": _f(x.get("p_hausse")), "phb": _f(x.get("p_hausse_bas")), "phh": _f(x.get("p_hausse_haut")),
+                "sg": _s(x.get("suggestion")), "sf": _s(x.get("statut_financement")), "rc": _b(x.get("recommandable")),
+                "rr": _s(x.get("raison_non_recommandable")), "hv": _b(x.get("horizon_valide")),
+                "auc": _f(x.get("auc_test"), 3), "na": int(x["n_aides_historique"]) if not _nan(x.get("n_aides_historique")) else None,
+                "m": _k(x.get("montant_derniere_annee_eur")), "pp": _f(x.get("part_primo")),
+                "rg": int(x["rang_recommande"]) if not _nan(x.get("rang_recommande")) else None,
+                "fi": fiches.idx(f"activite|{x.get('code')}|{hz}") if hz.isdigit() else None})
+        out.append(e)
+    return out
+
+
+def _feuille(res: dict, fiches: _Fiches, aap_idx: dict, cl: dict) -> list[dict]:
+    f = res.get("feuille_de_route")
+    if f is None:
+        return []
+    fam = {}
+    for cle, g in cl.items():
+        t, h = cle.split("|")
+        for x in g["lignes"]:
+            oid = x.get("i") if t != "aap" else None
+            fam[(t, int(h), oid if oid is not None else x.get("s"))] = (x.get("fa"), x.get("q"))
+    out = []
+    for _, x in f.iterrows():
+        t, eid, an = str(x["element_type"]), str(x["element_id"]), int(x["annee"])
+        cle_f = fam.get((t, an, eid if t != "aap" else aap_idx.get(eid)), (None, None))
+        out.append(_c({"a": an, "r": _s(x.get("rubrique")), "g": int(x["rang"]), "t": t, "e": eid if t != "aap" else None,
+                       "s": aap_idx.get(eid) if t == "aap" else None, "l": _s(x.get("libelle")),
+                       "ac": _s(x.get("action")), "d": _s(x.get("detail")), "rm": _f(x.get("rang_mcda"), 0),
+                       "p": _f(x.get("p_top_k"), 4), "rb": _s(x.get("robustesse")),
+                       "fa": cle_f[0], "q": cle_f[1], "fi": fiches.idx(_s(x.get("fiche_id")))}))
+    return out
+
+
+def _scenarios(res: dict) -> dict:
+    js, t = res.get("scenarios_json"), res.get("scenarios")
+    if not js and t is None:
+        return {}
+    out = {"modele": (js or {}).get("modele"), "annee_base": (js or {}).get("annee_base"),
+           "defs": {}, "lignes": {}}
+    for sid, d in ((js or {}).get("scenarios") or {}).items():
+        out["defs"][sid] = _c({"nom": d.get("nom"), "description": d.get("description"), "notes": d.get("notes") or None,
+                               "signaux": d.get("signaux_modifies") or None,
+                               "sens": ((js or {}).get("sensibilite") or {}).get(sid)})
+    if t is not None:
+        has = {c: c in t.columns for c in ("effet_ml", "effet_structurel", "ecart_vs_central")}
+        centre = t[t["scenario_id"] == "central"].set_index(["dispositif_id", "horizon"])
+        for sid, g in t.groupby("scenario_id", sort=False):
+            if sid == "central":
+                continue
+            lignes, nul = [], 0
+            for _, x in g.iterrows():
+                e = _f(x.get("ecart_vs_central")) if has["ecart_vs_central"] else None
+                if e is None and (x["dispositif_id"], x["horizon"]) in centre.index:
+                    c0 = centre.loc[(x["dispositif_id"], x["horizon"]), "montant_central"]
+                    e = None if _nan(c0) or not c0 else _f(x["montant_central"] / c0 - 1)
+                if e is None or abs(e) < 1e-9:
+                    nul += 1
+                    continue
+                lignes.append(_c({"i": str(x["dispositif_id"]), "h": int(x["horizon"]), "c": _k(x.get("montant_central")),
+                                  "e": e, "ml": _f(x.get("effet_ml")) if has["effet_ml"] else None,
+                                  "st": _f(x.get("effet_structurel")) if has["effet_structurel"] else None}))
+            out["lignes"][sid] = {"n_inchanges": nul, "lignes": sorted(lignes, key=lambda z: -abs(z["e"]))}
+        out["decomposition"] = has["effet_ml"] and has["effet_structurel"]
+    return out
+
+
+def _metriques(d: dict) -> dict:
+    return {k: _f(v, 4) for k, v in (d or {}).items() if isinstance(v, (int, float)) or v is None}
+
+
+def _methode(res: dict) -> dict:
+    mod, bt = res.get("modeles") or {}, res.get("backtest") or {}
+    out = {}
+    d, bd = mod.get("dispositifs"), bt.get("dispositifs")
+    if d and d.get("choix"):
+        ch = d["choix"]
+        cands = []
+        for nom, c in ((bd or {}).get("candidats") or {}).items():
+            m = c.get("moyenne") or {}
+            cands.append(_c({"nom": nom, "famille": c.get("famille"), "mase": _f(m.get("mase")), "mdape": _f(m.get("mdape")),
+                             "spearman": _f(m.get("spearman")), "exactitude": _f(m.get("exactitude_tendance")),
+                             "couverture": _f(m.get("couverture")), "biais": _f(m.get("biais")), "n": m.get("n"),
+                             "bat": c.get("bat_reference"),
+                             "coherent": (c.get("coherence") or {}).get("coherent")}))
+        out["dispositifs"] = _c({"choix": {k: ch.get(k) for k in ("retenu", "metrique", "valeur", "reference",
+                                                                 "valeur_reference", "bat_reference", "raison")},
+                                 "candidats": cands, "cibles": (bd or {}).get("cibles"),
+                                 "ignorees": (bd or {}).get("ignorees"), "effectifs": (bd or {}).get("effectifs"),
+                                 "notes": d.get("notes")})
+    cel = mod.get("cellules")
+    if cel and cel.get("cibles"):
+        cibles = {}
+        for cible, c in cel["cibles"].items():
+            ch = c.get("choix") or {}
+            bc = ((bt.get("cellules") or {}).get(cible) or {}).get("candidats") or {}
+            cands = []
+            for nom, x in bc.items():
+                m = x.get("metriques") or {}
+                cands.append(_c({"nom": nom, "famille": x.get("famille"), "brier": _f(m.get("brier")), "auc": _f(m.get("auc")),
+                                 "ece": _f(m.get("ece")), "n": m.get("n"), "version": x.get("version"),
+                                 "calibration": [_c({k: _f(v, 4) for k, v in p.items()}) for p in (m.get("calibration") or [])]
+                                 if nom == ch.get("retenu") else None}))
+            cibles[cible] = _c({"choix": {k: ch.get(k) for k in ("retenu", "metrique", "valeur", "reference",
+                                                                 "valeur_reference", "bat_reference", "raison")},
+                                "candidats": cands, "n_test": c.get("n_test"), "n_apprentissage": c.get("n_apprentissage"),
+                                "periodes_test": c.get("periodes_test"), "taux_positifs": _f(c.get("taux_positifs_apprentissage"))})
+        out["cellules"] = _c({"cibles": cibles, "note_horizon_valide": cel.get("note_horizon_valide"),
+                              "non_modelisees": cel.get("non_modelisees"), "horizons": cel.get("horizons"),
+                              "derniere_complete": (cel.get("periodes") or {}).get("derniere_complete")})
+    aa, ba = mod.get("aap"), bt.get("aap")
+    if aa and aa.get("choix_par_origine"):
+        origines = {}
+        for o, ch in aa["choix_par_origine"].items():
+            bo = ((ba or {}).get("par_origine") or {}).get(o) or {}
+            origines[o] = {"choix": {k: ch.get(k) for k in ("retenu", "metrique", "valeur", "reference",
+                                                           "valeur_reference", "bat_reference", "raison")},
+                           "candidats": [_c({"nom": n, "brier": _f(m.get("brier")), "auc": _f(m.get("auc")),
+                                             "ece": _f(m.get("ece")), "n": m.get("n")}) for n, m in bo.items()]}
+        out["aap"] = _c({"origines": origines, "annees_cible": (aa.get("reglages") or {}).get("annees_cible"),
+                         "effectifs": (ba or {}).get("effectifs"), "notes": aa.get("notes")})
+    return out
+
+
+def _arrondir(o, nd: int = 5):
+    """Arrondit tous les flottants (pas de longue suite de chiffres dans la page) et remplace les non finis par None."""
+    if isinstance(o, float):
+        return None if math.isnan(o) or math.isinf(o) else round(o, nd)
+    if isinstance(o, dict):
+        return {k: _arrondir(v, nd) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_arrondir(v, nd) for v in o]
+    return o
+
+
+# ---------------------------------------------------------------------------------------------------------------
+def donnees(version: str | None = None, resultats: Path | None = None, collecte_base: Path | None = None) -> dict:
+    """Données JSON-sérialisables du tableau. Sans résultats : `present = False` et messages d'attente."""
+    dossier = dossier_courant(resultats, version)
+    d: dict = {"genere": date.today().isoformat(), "liens": config.liens(), "sections": list(SECTIONS),
+               "libelle": AVERTISSEMENT, "hypotheses": hypotheses(), "commande": COMMANDE}
+    meta = _lire_json(dossier, "meta.json") if dossier else None
+    d["present"] = bool(dossier and meta)
+    d["collecte"] = _collecte(meta, collecte_base)
+    if not d["present"]:
+        d["attente"] = {s: ATTENTE[s].format(c=COMMANDE) for s in SECTIONS}
+        d["version"] = None
+        return d
+    res = {n: _lire_table(dossier, n) for n in ("forecast_dispositifs", "forecast_cellules", "forecast_aap", "activites",
+                                               "correlations", "scenarios", "accessibilite", "mcda", "mcda_robustesse",
+                                               "feuille_de_route")}
+    res.update({"poids": _lire_json(dossier, "poids.json"), "modeles": _lire_json(dossier, "modeles.json"),
+                "backtest": _lire_json(dossier, "backtest.json"), "scenarios_json": _lire_json(dossier, "scenarios.json")})
+    fiches = _Fiches(_lire_json(dossier, "justifications.json"))
+    aap, aap_idx = _aap(res, meta)
+    cl, libelles = _classements(res, fiches, aap_idx)
+    d.update({
+        "version": meta.get("version"),
+        "meta": _c({k: meta.get(k) for k in ("version", "version_collecte", "date_collecte", "statut_collecte", "genere_le",
+                                             "annee_base", "horizons", "modeles_retenus", "mentions", "aap",
+                                             "aap_publiee_par_la_collecte")}),
+        "poids": _c({"statut": (res["poids"] or {}).get("statut"), "criteres": (res["poids"] or {}).get("criteres"),
+                     "ahp_defaut": (res["poids"] or {}).get("ahp_defaut")}),
+        "dispositifs": _dispositifs(res, libelles),
+        "classements": cl,
+        "aap": aap,
+        "activites": _activites(res, fiches),
+        "feuille": _feuille(res, fiches, aap_idx, cl),
+        "scenarios": _scenarios(res),
+        "methode": _methode(res),
+        "communs": fiches.communs, "fiches": fiches.liste})
+    d["attente"] = {}
+    if not aap["series"]:
+        d["attente"]["appels-a-projets"] = ATTENTE["appels-a-projets"].format(c=COMMANDE)
+    if not d["scenarios"]:
+        d["attente"]["scenarios"] = ATTENTE["scenarios"].format(c=COMMANDE)
+    if not d["dispositifs"]:
+        d["attente"]["previsions"] = ATTENTE["previsions"].format(c=COMMANDE)
+    if not cl:
+        d["attente"]["multicritere"] = ATTENTE["multicritere"].format(c=COMMANDE)
+    if not d["activites"]:
+        d["attente"]["activites-clients"] = ATTENTE["activites-clients"].format(c=COMMANDE)
+    if not d["feuille"]:
+        d["attente"]["feuille-de-route"] = ATTENTE["feuille-de-route"].format(c=COMMANDE)
+    return _arrondir(d)
+
+
+def ecrire(out: Path = Path("results/fr/strat/tableau.html"), version: str | None = None, resultats: Path | None = None,
+           collecte_base: Path | None = None) -> Path:
+    gab = GABARIT.read_text(encoding="utf-8")
+    if gab.count(MARQUEUR) != 1:
+        raise ValueError(f"Le gabarit doit contenir exactement un marqueur {MARQUEUR}.")
+    d = donnees(version, resultats, collecte_base)
+    js = json.dumps(d, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("</", "<\\/")
+    if len(js.encode("utf-8")) > TAILLE_MAX:
+        raise ValueError(f"JSON embarqué trop volumineux : {len(js.encode('utf-8'))} octets (maximum {TAILLE_MAX}).")
+    lien = (d.get("liens") or {}).get("collecte") or "../collecte/tableau.html"
+    page = gab.replace(MARQUEUR, js).replace(MARQUEUR_LIEN, html.escape(lien, quote=True))
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8")
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m frstrat.tableau_strat", description="Tableau de bord Strat-Fr.")
+    ap.add_argument("--out", default="results/fr/strat/tableau.html")
+    ap.add_argument("--version", help="version des résultats (défaut : results/fr/CURRENT)")
+    a = ap.parse_args(argv)
+    print(ecrire(Path(a.out), a.version))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

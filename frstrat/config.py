@@ -23,3 +23,13 @@ AS_OF_BACKTEST = date(2024, 12, 31)  # information datée au plus tard de ce jou
 def settings() -> dict:
     with open(CONFIG / "settings.yaml", encoding="utf-8") as f:
         return yaml.safe_load(f)
+
+
+def liens() -> dict:
+    """Liens croisés des deux tableaux de bord (`config/fr/tableau.yaml`) ; `{}` si le fichier est absent."""
+    try:
+        with open(CONFIG / "tableau.yaml", encoding="utf-8") as f:
+            cfg = yaml.safe_load(f) or {}
+    except OSError:
+        return {}
+    return {k: str(v or "").strip() for k, v in (cfg.get("liens") or {}).items()}

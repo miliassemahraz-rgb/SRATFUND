@@ -1,0 +1,121 @@
+"""Tableau de bord Strat-Fr : rendu sans résultats, libellé obligatoire, pas de SIREN, liens croisés (sans réseau)."""
+import json
+import re
+import shutil
+
+import pandas as pd
+import pytest
+
+import eustrat.runlog as runlog
+from frstrat import config, tableau_strat as ts
+from frstrat.collecte import tableau
+from frstrat.justification import AVERTISSEMENT
+from tests.fr.test_collecte_run import W51, Fake, go
+
+LIBELLE = "un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains."
+LIEN = "https://claude.ai/artifact/TdjmFN5HiPK8yNEFfnuacu"
+COURANT = ts.dossier_courant()
+HACHE = re.compile(r"\b(?=[0-9a-f]*[a-f])[0-9a-f]{10,}\b")          # empreintes hexadécimales : exclues du contrôle SIREN
+NEUF = re.compile(r"(?<!\d)\d{9,}(?!\d)")
+
+
+@pytest.fixture(autouse=True)
+def _runs(tmp_path, monkeypatch):
+    monkeypatch.setattr(runlog, "RUNS", tmp_path / "runs")
+    monkeypatch.setattr(runlog, "ensure_dirs", lambda: (tmp_path / "runs").mkdir(exist_ok=True))
+
+
+@pytest.fixture
+def resultats(tmp_path):
+    """Copie des résultats courants dans un dossier temporaire (base `results/fr`)."""
+    if COURANT is None:
+        pytest.skip("aucun résultat publié dans results/fr")
+    base = tmp_path / "res"
+    shutil.copytree(COURANT, base / COURANT.name)
+    (base / "CURRENT").write_text(COURANT.name, encoding="utf-8")
+    return base
+
+
+def page(tmp_path, **kw) -> str:
+    return ts.ecrire(tmp_path / "t.html", **kw).read_text(encoding="utf-8")
+
+
+def test_rendu_sans_resultats(tmp_path):
+    vide = tmp_path / "vide"
+    vide.mkdir()
+    d = ts.donnees(resultats=vide, collecte_base=tmp_path / "pas_de_collecte")
+    assert d["present"] is False and set(d["attente"]) == set(ts.SECTIONS)
+    html = page(tmp_path, resultats=vide, collecte_base=tmp_path / "pas_de_collecte")
+    assert "en attente de résultats" in html.lower() and "python -m frstrat strategie" in html
+    assert "Appels à projets en attente de collecte" in html
+    assert LIBELLE in html                                          # libellé générique, même sans prévision
+    for s in ts.SECTIONS:
+        assert f'id="v-{s}"' in html
+
+
+def test_sections_et_liens(tmp_path):
+    html = page(tmp_path, resultats=tmp_path / "x")
+    assert html.count(ts.MARQUEUR) == 0 and "{{" not in html
+    assert f'href="{LIEN}"' in html and "Plateforme de collecte" in html
+    assert config.liens()["collecte"] == LIEN and "strat" in config.liens()
+    assert "googleapis.com/css2" in html
+    ext = re.findall(r"""(?:src|href)=["'](https?://[^"']+)""", html)
+    assert all(u.startswith(("https://fonts.g", LIEN)) for u in ext), ext
+
+
+def test_avec_resultats(tmp_path, resultats):
+    html = page(tmp_path, resultats=resultats)
+    d = ts.donnees(resultats=resultats)
+    assert d["present"] and d["feuille"] and d["classements"] and d["activites"] and d["dispositifs"]
+    assert LIBELLE in html
+    assert all(m.endswith(LIBELLE) or LIBELLE in m for m in d["meta"]["mentions"].values())
+    assert len(json.dumps(d, ensure_ascii=False).encode()) < ts.TAILLE_MAX
+    assert "Appels à projets en attente de collecte" not in html or not d["aap"]["series"]
+    brut = HACHE.sub("", html)
+    assert not NEUF.findall(brut), NEUF.findall(brut)[:3]           # aucun SIREN ni nombre de neuf chiffres
+    assert not re.search(r'"(siren|siret|nom_personne|dirigeant)"', html, re.I)
+
+
+def test_aap_en_attente(tmp_path, resultats):
+    (resultats / COURANT.name / "forecast_aap.parquet").unlink()
+    d = ts.donnees(resultats=resultats)
+    assert d["aap"]["series"] == [] and "en attente de collecte" in d["attente"]["appels-a-projets"]
+    assert d["feuille"]                                             # le reste de la page est intact
+
+
+def test_colonnes_absentes_et_alerte(tmp_path, resultats):
+    p = resultats / COURANT.name / "forecast_dispositifs.parquet"
+    t = pd.read_parquet(p).drop(columns=["tendance", "top_variables"])
+    t["alerte_annee_en_cours"] = True
+    t.to_parquet(p)
+    q = resultats / COURANT.name / "mcda.parquet"
+    pd.read_parquet(q).drop(columns=["scenario_ecart_max", "quadrant"]).to_parquet(q)
+    d = ts.donnees(resultats=resultats)
+    e = next(iter(d["dispositifs"][0]["y"].values()))
+    assert "t" not in e and "v" not in e and e["al"] is True
+    page(tmp_path, resultats=resultats)
+
+
+def test_etat_collecte_lu_par_lecture(tmp_path, resultats):
+    go(tmp_path, W51, Fake())
+    base = tmp_path / "data" / "collecte"
+    d = ts.donnees(resultats=resultats, collecte_base=base)
+    assert d["collecte"]["origine"] == "manifeste" and d["collecte"]["version"] == "2026-S51"
+    assert d["collecte"]["statut"] in ("complete", "partielle") and d["collecte"]["date"]
+    assert any(s["nom"] == "ademe" for s in d["collecte"]["sources"])
+
+
+def test_lien_vers_strat_dans_la_collecte(tmp_path, monkeypatch):
+    go(tmp_path, W51, Fake())
+    base = tmp_path / "data" / "collecte"
+    assert "strat" in tableau.donnees(base=base, journal_dir=tmp_path / "j")["liens"]
+    monkeypatch.setattr(tableau, "liens", lambda: {"collecte": LIEN, "strat": "https://exemple.test/strat"})
+    d = tableau.donnees(base=base, journal_dir=tmp_path / "j")
+    assert d["liens"]["strat"] == "https://exemple.test/strat"
+    assert "Stratégie Strat-Fr →" in tableau.GABARIT.read_text(encoding="utf-8")
+    json.dumps(d, allow_nan=False)
+
+
+def test_hypotheses_lues():
+    hf = ts.hypotheses()
+    assert len(hf) >= 50 and hf[0]["id"] == "HF-01" and all(h["texte"] for h in hf)
