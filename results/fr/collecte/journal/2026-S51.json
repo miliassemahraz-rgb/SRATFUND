@@ -12,10 +12,10 @@
     },
     {
      "libelle": "Sources",
-     "valeur": "14"
+     "valeur": "19"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -24,7 +24,7 @@
    },
    "id": "sources:premiere-collecte:2026-S51",
    "importance": 11.506,
-   "resume": "Aucune semaine précédente : toutes les aides publiées sont comptées comme nouvelles (14 sources collectées).",
+   "resume": "Aucune semaine précédente : toutes les aides publiées sont comptées comme nouvelles (19 sources collectées).",
    "rubrique": "Sources",
    "titre": "Première collecte : 126 743 aides, 28,9 Md€",
    "version": "2026-S51"
@@ -44,7 +44,7 @@
      "valeur": "+1,3 %"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -93,59 +93,59 @@
      "valeur": "714 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
     ],
     "regions": [
      {
-      "nombre": 509,
+      "nombre": 981,
       "region_code": "76"
      },
      {
-      "nombre": 403,
+      "nombre": 789,
+      "region_code": "75"
+     },
+     {
+      "nombre": 745,
       "region_code": "84"
      },
      {
-      "nombre": 384,
-      "region_code": "75"
+      "nombre": 521,
+      "region_code": "44"
+     },
+     {
+      "nombre": 429,
+      "region_code": "53"
+     },
+     {
+      "nombre": 363,
+      "region_code": "32"
+     },
+     {
+      "nombre": 362,
+      "region_code": "28"
+     },
+     {
+      "nombre": 294,
+      "region_code": "52"
+     },
+     {
+      "nombre": 287,
+      "region_code": "24"
+     },
+     {
+      "nombre": 270,
+      "region_code": "11"
+     },
+     {
+      "nombre": 221,
+      "region_code": "27"
      },
      {
       "nombre": 198,
       "region_code": "93"
-     },
-     {
-      "nombre": 197,
-      "region_code": "44"
-     },
-     {
-      "nombre": 191,
-      "region_code": "53"
-     },
-     {
-      "nombre": 190,
-      "region_code": "28"
-     },
-     {
-      "nombre": 165,
-      "region_code": "11"
-     },
-     {
-      "nombre": 147,
-      "region_code": "52"
-     },
-     {
-      "nombre": 146,
-      "region_code": "32"
-     },
-     {
-      "nombre": 144,
-      "region_code": "24"
-     },
-     {
-      "nombre": 126,
-      "region_code": "27"
      },
      {
       "nombre": 56,
@@ -170,7 +170,7 @@
     ],
     "secteurs": [
      {
-      "nombre": 2879,
+      "nombre": 5539,
       "section": "O"
      },
      {
@@ -245,58 +245,58 @@
      "valeur": "313 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
     ],
     "regions": [
      {
-      "nombre": 50,
+      "nombre": 72,
       "region_code": "32"
      },
      {
-      "nombre": 48,
-      "region_code": "75"
-     },
-     {
-      "nombre": 46,
+      "nombre": 71,
       "region_code": "44"
      },
      {
-      "nombre": 45,
+      "nombre": 65,
       "region_code": "84"
      },
      {
-      "nombre": 42,
+      "nombre": 64,
       "region_code": "76"
      },
      {
-      "nombre": 35,
+      "nombre": 59,
+      "region_code": "75"
+     },
+     {
+      "nombre": 57,
       "region_code": "53"
      },
      {
-      "nombre": 33,
+      "nombre": 51,
       "region_code": "27"
      },
      {
-      "nombre": 33,
+      "nombre": 44,
+      "region_code": "24"
+     },
+     {
+      "nombre": 39,
       "region_code": "52"
      },
      {
-      "nombre": 32,
-      "region_code": "24"
+      "nombre": 26,
+      "region_code": "28"
      },
      {
       "nombre": 24,
       "region_code": "93"
      },
      {
-      "nombre": 19,
-      "region_code": "28"
-     },
-     {
-      "nombre": 16,
+      "nombre": 21,
       "region_code": "11"
      },
      {
@@ -310,7 +310,7 @@
     ],
     "secteurs": [
      {
-      "nombre": 406,
+      "nombre": 576,
       "section": "O"
      },
      {
@@ -385,7 +385,7 @@
      "valeur": "267 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -489,7 +489,7 @@
      "valeur": "62 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -573,58 +573,58 @@
      "valeur": "208 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
     ],
     "regions": [
      {
-      "nombre": 92,
-      "region_code": "75"
-     },
-     {
-      "nombre": 91,
+      "nombre": 173,
       "region_code": "76"
      },
      {
-      "nombre": 51,
+      "nombre": 157,
+      "region_code": "75"
+     },
+     {
+      "nombre": 114,
       "region_code": "84"
+     },
+     {
+      "nombre": 100,
+      "region_code": "44"
+     },
+     {
+      "nombre": 80,
+      "region_code": "28"
+     },
+     {
+      "nombre": 78,
+      "region_code": "32"
+     },
+     {
+      "nombre": 76,
+      "region_code": "24"
+     },
+     {
+      "nombre": 72,
+      "region_code": "53"
+     },
+     {
+      "nombre": 62,
+      "region_code": "52"
      },
      {
       "nombre": 43,
       "region_code": "93"
      },
      {
-      "nombre": 38,
-      "region_code": "44"
-     },
-     {
-      "nombre": 36,
-      "region_code": "24"
-     },
-     {
-      "nombre": 36,
-      "region_code": "28"
-     },
-     {
-      "nombre": 36,
-      "region_code": "32"
-     },
-     {
-      "nombre": 36,
-      "region_code": "53"
-     },
-     {
-      "nombre": 29,
-      "region_code": "52"
-     },
-     {
-      "nombre": 26,
+      "nombre": 40,
       "region_code": "11"
      },
      {
-      "nombre": 17,
+      "nombre": 27,
       "region_code": "27"
      },
      {
@@ -634,7 +634,7 @@
     ],
     "secteurs": [
      {
-      "nombre": 546,
+      "nombre": 1037,
       "section": "O"
      },
      {
@@ -697,60 +697,64 @@
      "valeur": "174 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
     ],
     "regions": [
      {
-      "nombre": 23,
+      "nombre": 28,
       "region_code": "75"
      },
      {
-      "nombre": 16,
+      "nombre": 23,
       "region_code": "53"
      },
      {
-      "nombre": 15,
+      "nombre": 20,
       "region_code": "44"
+     },
+     {
+      "nombre": 17,
+      "region_code": "32"
+     },
+     {
+      "nombre": 16,
+      "region_code": "52"
+     },
+     {
+      "nombre": 15,
+      "region_code": "27"
+     },
+     {
+      "nombre": 14,
+      "region_code": "76"
+     },
+     {
+      "nombre": 14,
+      "region_code": "84"
      },
      {
       "nombre": 14,
       "region_code": "93"
      },
      {
-      "nombre": 13,
-      "region_code": "27"
-     },
-     {
-      "nombre": 13,
-      "region_code": "32"
-     },
-     {
-      "nombre": 10,
-      "region_code": "52"
-     },
-     {
-      "nombre": 10,
-      "region_code": "76"
-     },
-     {
-      "nombre": 10,
-      "region_code": "84"
-     },
-     {
-      "nombre": 8,
+      "nombre": 12,
       "region_code": "28"
      },
      {
-      "nombre": 3,
+      "nombre": 8,
       "region_code": "24"
+     },
+     {
+      "nombre": 3,
+      "region_code": "11"
      }
     ],
     "secteurs": [
      {
-      "nombre": 122,
+      "nombre": 170,
       "section": "O"
      },
      {
@@ -813,59 +817,59 @@
      "valeur": "143 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
     ],
     "regions": [
      {
-      "nombre": 185,
+      "nombre": 261,
       "region_code": "75"
      },
      {
-      "nombre": 148,
+      "nombre": 220,
       "region_code": "84"
      },
      {
-      "nombre": 130,
+      "nombre": 213,
       "region_code": "76"
      },
      {
-      "nombre": 85,
-      "region_code": "11"
+      "nombre": 137,
+      "region_code": "44"
      },
      {
-      "nombre": 74,
-      "region_code": "52"
-     },
-     {
-      "nombre": 68,
-      "region_code": "53"
-     },
-     {
-      "nombre": 66,
-      "region_code": "28"
-     },
-     {
-      "nombre": 64,
+      "nombre": 116,
       "region_code": "24"
      },
      {
-      "nombre": 64,
+      "nombre": 116,
+      "region_code": "53"
+     },
+     {
+      "nombre": 112,
+      "region_code": "52"
+     },
+     {
+      "nombre": 106,
+      "region_code": "11"
+     },
+     {
+      "nombre": 102,
       "region_code": "27"
+     },
+     {
+      "nombre": 99,
+      "region_code": "28"
+     },
+     {
+      "nombre": 77,
+      "region_code": "32"
      },
      {
       "nombre": 63,
       "region_code": "93"
-     },
-     {
-      "nombre": 43,
-      "region_code": "44"
-     },
-     {
-      "nombre": 42,
-      "region_code": "32"
      },
      {
       "nombre": 30,
@@ -890,7 +894,7 @@
     ],
     "secteurs": [
      {
-      "nombre": 1075,
+      "nombre": 1665,
       "section": "O"
      },
      {
@@ -957,7 +961,7 @@
      "valeur": "138 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -968,7 +972,7 @@
       "region_code": "84"
      },
      {
-      "nombre": 97,
+      "nombre": 101,
       "region_code": "11"
      },
      {
@@ -992,7 +996,7 @@
       "region_code": "53"
      },
      {
-      "nombre": 43,
+      "nombre": 44,
       "region_code": "28"
      },
      {
@@ -1018,7 +1022,7 @@
     ],
     "secteurs": [
      {
-      "nombre": 694,
+      "nombre": 699,
       "section": "O"
      }
     ],
@@ -1069,7 +1073,7 @@
      "valeur": "7,1 % contre 3,6 % en moyenne en 2024 et 2025"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "regions": [],
     "secteurs": [
@@ -1137,7 +1141,7 @@
      "valeur": "104 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1209,7 +1213,7 @@
      "valeur": "98 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1276,26 +1280,26 @@
      "valeur": "82 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
     ],
     "regions": [
      {
-      "nombre": 125,
+      "nombre": 127,
       "region_code": "84"
      },
      {
-      "nombre": 66,
+      "nombre": 68,
       "region_code": "44"
      },
      {
-      "nombre": 52,
+      "nombre": 53,
       "region_code": "28"
      },
      {
-      "nombre": 52,
+      "nombre": 53,
       "region_code": "76"
      },
      {
@@ -1304,11 +1308,11 @@
      },
      {
       "nombre": 19,
-      "region_code": "52"
+      "region_code": "11"
      },
      {
-      "nombre": 18,
-      "region_code": "11"
+      "nombre": 19,
+      "region_code": "52"
      },
      {
       "nombre": 16,
@@ -1333,7 +1337,7 @@
     ],
     "secteurs": [
      {
-      "nombre": 396,
+      "nombre": 403,
       "section": "O"
      },
      {
@@ -1400,63 +1404,63 @@
      "valeur": "57 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
     ],
     "regions": [
      {
-      "nombre": 336,
+      "nombre": 622,
       "region_code": "75"
      },
      {
-      "nombre": 318,
-      "region_code": "76"
-     },
-     {
-      "nombre": 207,
+      "nombre": 616,
       "region_code": "44"
      },
      {
-      "nombre": 172,
+      "nombre": 477,
+      "region_code": "76"
+     },
+     {
+      "nombre": 325,
       "region_code": "32"
+     },
+     {
+      "nombre": 244,
+      "region_code": "24"
+     },
+     {
+      "nombre": 189,
+      "region_code": "84"
+     },
+     {
+      "nombre": 170,
+      "region_code": "27"
      },
      {
       "nombre": 159,
       "region_code": "93"
      },
      {
-      "nombre": 135,
-      "region_code": "24"
-     },
-     {
-      "nombre": 128,
-      "region_code": "84"
-     },
-     {
-      "nombre": 106,
+      "nombre": 125,
       "region_code": "28"
      },
      {
-      "nombre": 77,
-      "region_code": "27"
+      "nombre": 115,
+      "region_code": "52"
      },
      {
-      "nombre": 59,
-      "region_code": "53"
-     },
-     {
-      "nombre": 44,
+      "nombre": 89,
       "region_code": "11"
+     },
+     {
+      "nombre": 73,
+      "region_code": "53"
      },
      {
       "nombre": 31,
       "region_code": "94"
-     },
-     {
-      "nombre": 29,
-      "region_code": "52"
      },
      {
       "nombre": 3,
@@ -1465,7 +1469,7 @@
     ],
     "secteurs": [
      {
-      "nombre": 1731,
+      "nombre": 3165,
       "section": "O"
      },
      {
@@ -1528,7 +1532,7 @@
      "valeur": "47 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1603,7 +1607,7 @@
      "valeur": "138 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1727,7 +1731,7 @@
      "valeur": "6 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [],
     "regions": [
@@ -1813,7 +1817,7 @@
      "valeur": "8 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [],
     "regions": [
@@ -1931,7 +1935,7 @@
      "valeur": "92 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -2027,7 +2031,7 @@
      "valeur": "62 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -2123,7 +2127,7 @@
      "valeur": "394 k€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [],
     "regions": [],
@@ -2191,7 +2195,7 @@
      "valeur": "17 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -2287,7 +2291,7 @@
      "valeur": "24 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -2343,6 +2347,106 @@
   {
    "chiffres": [
     {
+     "libelle": "Appels ouverts",
+     "valeur": "120"
+    },
+    {
+     "libelle": "Appels à venir",
+     "valeur": "18"
+    },
+    {
+     "libelle": "Appels catalogués",
+     "valeur": "3 010"
+    },
+    {
+     "libelle": "Région Île-de-France",
+     "valeur": "116 ouverts, 18 à venir"
+    },
+    {
+     "libelle": "ADEME",
+     "valeur": "2 ouverts, 0 à venir"
+    },
+    {
+     "libelle": "Ministère de la Transition écologique",
+     "valeur": "1 ouverts, 0 à venir"
+    },
+    {
+     "libelle": "Voies Navigables de France",
+     "valeur": "1 ouverts, 0 à venir"
+    },
+    {
+     "libelle": "Commission européenne",
+     "valeur": "0 ouverts, 0 à venir"
+    },
+    {
+     "libelle": "ANR",
+     "valeur": "0 ouverts, 0 à venir"
+    },
+    {
+     "libelle": "Région Occitanie",
+     "valeur": "0 ouverts, 0 à venir"
+    },
+    {
+     "libelle": "CCI France",
+     "valeur": "0 ouverts, 0 à venir"
+    }
+   ],
+   "date": "2026-12-15",
+   "detail": {
+    "a_savoir": [
+     "Le statut « ouvert » suppose une date de clôture connue. Financeurs dont certains appels n'en ont pas dans leur source : ANR, Commission européenne, Région Occitanie, Région Île-de-France."
+    ],
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2021,
+      "montant_eur": 1616530694.89,
+      "nombre": 26
+     },
+     {
+      "annee": 2022,
+      "montant_eur": 2888665813.19,
+      "nombre": 63
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 20036050349.24,
+      "nombre": 721
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 18055579116.0,
+      "nombre": 462
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 23167176299.88,
+      "nombre": 837
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 15323689534.04,
+      "nombre": 753
+     },
+     {
+      "annee": 2027,
+      "montant_eur": null,
+      "nombre": 17
+     }
+    ],
+    "source_url": "results/q1/2026-12/links.parquet"
+   },
+   "id": "aap:etat",
+   "importance": 7.0,
+   "resume": "120 appels ouverts et 18 à venir sur 3 010 appels catalogués (11 financeurs).",
+   "rubrique": "Appels à projets",
+   "titre": "Appels à projets : 120 ouverts, 18 à venir",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
      "libelle": "Source",
      "valeur": "ADEME"
     },
@@ -2367,7 +2471,7 @@
      "valeur": "21 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -2487,7 +2591,7 @@
      "valeur": "1 M€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -2611,7 +2715,7 @@
      "valeur": "67 k€"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "a_savoir": [],
     "regions": [
@@ -2685,7 +2789,7 @@
      "valeur": "+2,6 %"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -2767,7 +2871,7 @@
      "valeur": "71 793"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -2852,7 +2956,7 @@
      "valeur": "+23 %"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -2907,7 +3011,7 @@
      "valeur": "+13 %"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -2986,7 +3090,7 @@
      "valeur": "+0,8 %"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3065,7 +3169,7 @@
      "valeur": "−7,6 %"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3144,7 +3248,7 @@
      "valeur": "+2,1 %"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3223,7 +3327,7 @@
      "valeur": "+0,6 %"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3302,7 +3406,7 @@
      "valeur": "0,0 %"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3387,7 +3491,7 @@
      "valeur": "+4,9 %"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3466,7 +3570,7 @@
      "valeur": "+5,9 %"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3545,7 +3649,7 @@
      "valeur": "+3,7 %"
     }
    ],
-   "date": "2026-12-14",
+   "date": "2026-12-15",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3612,24 +3716,24 @@
  ],
  "alertes": [],
  "montant_eur": 28850240808.9693,
- "non_listees_siren_non_verifie": 96331,
+ "non_listees_siren_non_verifie": 89430,
  "nouvelles": 126743,
  "par_categorie": {
   "ETI": {
-   "montant_eur": 2978291811.6148,
-   "n": 9206
+   "montant_eur": 3062127598.2348,
+   "n": 9582
   },
   "GE": {
    "montant_eur": 2506223578.3346,
    "n": 2026
   },
   "PME": {
-   "montant_eur": 3271401698.2444,
-   "n": 19587
+   "montant_eur": 3892798818.0744,
+   "n": 26105
   },
   "inconnu": {
-   "montant_eur": 20094323720.7755,
-   "n": 95924
+   "montant_eur": 19389090814.3255,
+   "n": 89030
   }
  },
  "par_region_code": {
@@ -3654,48 +3758,48 @@
    "n": 207
   },
   "11": {
-   "montant_eur": 1710146563.252,
-   "n": 2946
+   "montant_eur": 1767851460.412,
+   "n": 3176
   },
   "24": {
-   "montant_eur": 167754067.8978,
-   "n": 1479
+   "montant_eur": 198187705.7378,
+   "n": 1928
   },
   "27": {
-   "montant_eur": 275763066.1931,
-   "n": 1744
+   "montant_eur": 300306699.9931,
+   "n": 2062
   },
   "28": {
-   "montant_eur": 285965864.7198,
-   "n": 1583
+   "montant_eur": 322308635.1898,
+   "n": 2093
   },
   "32": {
-   "montant_eur": 520245712.3243,
-   "n": 1841
+   "montant_eur": 598446358.1843,
+   "n": 2369
   },
   "44": {
-   "montant_eur": 523866484.8653,
-   "n": 2371
+   "montant_eur": 629813996.3853,
+   "n": 3427
   },
   "52": {
-   "montant_eur": 322407278.7396,
-   "n": 1591
+   "montant_eur": 358202108.4196,
+   "n": 1984
   },
   "53": {
-   "montant_eur": 305517948.98870003,
-   "n": 1644
+   "montant_eur": 357006541.6487,
+   "n": 2102
   },
   "75": {
-   "montant_eur": 1298125069.2908,
-   "n": 4068
+   "montant_eur": 1381904862.1508,
+   "n": 5084
   },
   "76": {
-   "montant_eur": 553658272.5038,
-   "n": 3795
+   "montant_eur": 641734790.4838,
+   "n": 4913
   },
   "84": {
-   "montant_eur": 1094686634.5741,
-   "n": 4047
+   "montant_eur": 1208039384.8341,
+   "n": 4872
   },
   "93": {
    "montant_eur": 430538748.487,
@@ -3706,8 +3810,8 @@
    "n": 493
   },
   "inconnu": {
-   "montant_eur": 20988169743.089,
-   "n": 96288
+   "montant_eur": 20282504162.999,
+   "n": 89387
   }
  },
  "par_section_naf": {
@@ -3768,8 +3872,8 @@
    "n": 51
   },
   "O": {
-   "montant_eur": 5155085230.697,
-   "n": 22089
+   "montant_eur": 5860750810.787,
+   "n": 28990
   },
   "P": {
    "montant_eur": 517490516.5987,
@@ -3788,8 +3892,8 @@
    "n": 1059
   },
   "inconnu": {
-   "montant_eur": 20801494694.421402,
-   "n": 76499
+   "montant_eur": 20095829114.3314,
+   "n": 69598
   }
  },
  "par_source": {
@@ -3982,6 +4086,31 @@
  ],
  "premiere_collecte": true,
  "sources": {
+  "aap_anr_dgpie": {
+   "lignes": 295,
+   "reprise_de": null,
+   "statut": "ok"
+  },
+  "aap_eu": {
+   "lignes": 2375,
+   "reprise_de": null,
+   "statut": "ok"
+  },
+  "aap_idf": {
+   "lignes": 279,
+   "reprise_de": null,
+   "statut": "ok"
+  },
+  "aap_occitanie": {
+   "lignes": 47,
+   "reprise_de": null,
+   "statut": "ok"
+  },
+  "aap_tee": {
+   "lignes": 14,
+   "reprise_de": null,
+   "statut": "ok"
+  },
   "ademe": {
    "lignes": 41345,
    "reprise_de": null,
