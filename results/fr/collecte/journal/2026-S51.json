@@ -37,7 +37,7 @@
     },
     {
      "libelle": "Lignes",
-     "valeur": "51 446"
+     "valeur": "53 636"
     }
    ],
    "date": "2026-12-15",
@@ -285,19 +285,19 @@
     ],
     "regions": [
      {
-      "nombre": 190,
+      "nombre": 196,
       "region_code": "75"
      },
      {
-      "nombre": 142,
+      "nombre": 148,
       "region_code": "84"
      },
      {
-      "nombre": 133,
+      "nombre": 137,
       "region_code": "32"
      },
      {
-      "nombre": 125,
+      "nombre": 127,
       "region_code": "76"
      },
      {
@@ -305,27 +305,27 @@
       "region_code": "44"
      },
      {
-      "nombre": 118,
+      "nombre": 120,
       "region_code": "11"
      },
      {
-      "nombre": 105,
+      "nombre": 106,
       "region_code": "53"
      },
      {
-      "nombre": 78,
+      "nombre": 79,
       "region_code": "27"
      },
      {
-      "nombre": 61,
+      "nombre": 62,
       "region_code": "52"
      },
      {
-      "nombre": 58,
+      "nombre": 60,
       "region_code": "93"
      },
      {
-      "nombre": 56,
+      "nombre": 58,
       "region_code": "24"
      },
      {
@@ -338,11 +338,11 @@
      },
      {
       "nombre": 8,
-      "region_code": "04"
+      "region_code": "02"
      },
      {
-      "nombre": 7,
-      "region_code": "02"
+      "nombre": 8,
+      "region_code": "04"
      },
      {
       "nombre": 3,
@@ -355,24 +355,28 @@
       "section": "O"
      },
      {
-      "nombre": 346,
+      "nombre": 361,
       "section": "L"
      },
      {
-      "nombre": 115,
+      "nombre": 117,
       "section": "F"
      },
      {
-      "nombre": 50,
+      "nombre": 51,
       "section": "M"
      },
      {
-      "nombre": 19,
+      "nombre": 20,
       "section": "Q"
      },
      {
-      "nombre": 9,
+      "nombre": 11,
       "section": "S"
+     },
+     {
+      "nombre": 9,
+      "section": "E"
      },
      {
       "nombre": 7,
@@ -383,16 +387,20 @@
       "section": "I"
      },
      {
-      "nombre": 5,
-      "section": "E"
-     },
-     {
       "nombre": 4,
       "section": "G"
      },
      {
       "nombre": 3,
+      "section": "D"
+     },
+     {
+      "nombre": 3,
       "section": "P"
+     },
+     {
+      "nombre": 3,
+      "section": "R"
      }
     ],
     "serie": [
@@ -434,6 +442,66 @@
   {
    "chiffres": [
     {
+     "libelle": "C Industrie manufacturière",
+     "valeur": "20 % contre 12 % en moyenne en 2024 et 2025"
+    },
+    {
+     "libelle": "M Activités scientifiques et techniques",
+     "valeur": "17 % contre 11 % en moyenne en 2024 et 2025"
+    }
+   ],
+   "date": "2026-12-15",
+   "detail": {
+    "regions": [],
+    "secteurs": [
+     {
+      "nombre": 707,
+      "section": "C"
+     },
+     {
+      "nombre": 602,
+      "section": "M"
+     }
+    ],
+    "serie": [
+     {
+      "annee": 2022,
+      "montant_eur": 2441836176.56,
+      "nombre": 9306
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 2555720792.11,
+      "nombre": 6962
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 2376246380.02,
+      "nombre": 8261
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 2182204470.15,
+      "nombre": 6406
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 2392756208.71,
+      "nombre": 3616
+     }
+    ],
+    "source_url": "https://data.ademe.fr/data-fair/api/v1/datasets/les-aides-financieres-de-l'ademe/convert"
+   },
+   "id": "secteurs:2026",
+   "importance": 8.441,
+   "resume": "Sur les aides à SIREN vérifié (89 % du total des aides de 2026 des sources suivies depuis 2024), la part de C Industrie manufacturière, M Activités scientifiques et techniques dépasse d'au moins 3 points la moyenne de 2024 et 2025. L'année 2026 est en cours, donc incomplète. Les aides sans SIREN vérifié ne sont pas classées par secteur.",
+   "rubrique": "Secteurs",
+   "titre": "2 secteurs en hausse de part dans les aides 2026",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
      "libelle": "Source",
      "valeur": "Subventions UE (FTS)"
     },
@@ -457,11 +525,11 @@
     ],
     "regions": [
      {
-      "nombre": 105,
+      "nombre": 106,
       "region_code": "11"
      },
      {
-      "nombre": 18,
+      "nombre": 20,
       "region_code": "93"
      },
      {
@@ -487,7 +555,7 @@
     ],
     "secteurs": [
      {
-      "nombre": 83,
+      "nombre": 86,
       "section": "M"
      },
      {
@@ -558,66 +626,6 @@
   {
    "chiffres": [
     {
-     "libelle": "C Industrie manufacturière",
-     "valeur": "20 % contre 12 % en moyenne en 2024 et 2025"
-    },
-    {
-     "libelle": "M Activités scientifiques et techniques",
-     "valeur": "17 % contre 10 % en moyenne en 2024 et 2025"
-    }
-   ],
-   "date": "2026-12-15",
-   "detail": {
-    "regions": [],
-    "secteurs": [
-     {
-      "nombre": 695,
-      "section": "C"
-     },
-     {
-      "nombre": 584,
-      "section": "M"
-     }
-    ],
-    "serie": [
-     {
-      "annee": 2022,
-      "montant_eur": 2318677203.82,
-      "nombre": 8992
-     },
-     {
-      "annee": 2023,
-      "montant_eur": 2272649326.74,
-      "nombre": 6554
-     },
-     {
-      "annee": 2024,
-      "montant_eur": 2243255730.93,
-      "nombre": 7926
-     },
-     {
-      "annee": 2025,
-      "montant_eur": 2056433334.07,
-      "nombre": 6172
-     },
-     {
-      "annee": 2026,
-      "montant_eur": 2291707659.51,
-      "nombre": 3518
-     }
-    ],
-    "source_url": "https://data.ademe.fr/data-fair/api/v1/datasets/les-aides-financieres-de-l'ademe/convert"
-   },
-   "id": "secteurs:2026",
-   "importance": 8.424,
-   "resume": "Sur les aides à SIREN vérifié (87 % du total des aides de 2026 des sources suivies depuis 2024), la part de C Industrie manufacturière, M Activités scientifiques et techniques dépasse d'au moins 3 points la moyenne de 2024 et 2025. L'année 2026 est en cours, donc incomplète. Les aides sans SIREN vérifié ne sont pas classées par secteur.",
-   "rubrique": "Secteurs",
-   "titre": "2 secteurs en hausse de part dans les aides 2026",
-   "version": "2026-S51"
-  },
-  {
-   "chiffres": [
-    {
      "libelle": "Source",
      "valeur": "CORDIS FR"
     },
@@ -649,7 +657,7 @@
     ],
     "regions": [
      {
-      "nombre": 174,
+      "nombre": 176,
       "region_code": "11"
      },
      {
@@ -657,31 +665,31 @@
       "region_code": "76"
      },
      {
-      "nombre": 57,
+      "nombre": 58,
       "region_code": "84"
+     },
+     {
+      "nombre": 21,
+      "region_code": "93"
      },
      {
       "nombre": 20,
       "region_code": "75"
      },
      {
-      "nombre": 20,
-      "region_code": "93"
+      "nombre": 12,
+      "region_code": "52"
      },
      {
       "nombre": 11,
       "region_code": "44"
      },
      {
-      "nombre": 11,
-      "region_code": "52"
-     },
-     {
-      "nombre": 9,
+      "nombre": 10,
       "region_code": "28"
      },
      {
-      "nombre": 5,
+      "nombre": 6,
       "region_code": "32"
      },
      {
@@ -699,11 +707,11 @@
     ],
     "secteurs": [
      {
-      "nombre": 212,
+      "nombre": 215,
       "section": "C"
      },
      {
-      "nombre": 100,
+      "nombre": 102,
       "section": "M"
      },
      {
@@ -719,11 +727,11 @@
       "section": "K"
      },
      {
-      "nombre": 9,
+      "nombre": 10,
       "section": "D"
      },
      {
-      "nombre": 7,
+      "nombre": 8,
       "section": "G"
      },
      {
@@ -929,15 +937,15 @@
     ],
     "regions": [
      {
-      "nombre": 66,
+      "nombre": 67,
       "region_code": "75"
      },
      {
-      "nombre": 50,
+      "nombre": 51,
       "region_code": "11"
      },
      {
-      "nombre": 39,
+      "nombre": 40,
       "region_code": "32"
      },
      {
@@ -957,7 +965,7 @@
       "region_code": "76"
      },
      {
-      "nombre": 29,
+      "nombre": 31,
       "region_code": "93"
      },
      {
@@ -977,7 +985,7 @@
       "region_code": "28"
      },
      {
-      "nombre": 4,
+      "nombre": 5,
       "region_code": "02"
      },
      {
@@ -995,15 +1003,15 @@
       "section": "O"
      },
      {
-      "nombre": 127,
+      "nombre": 129,
       "section": "L"
      },
      {
-      "nombre": 38,
+      "nombre": 40,
       "section": "F"
      },
      {
-      "nombre": 19,
+      "nombre": 21,
       "section": "M"
      },
      {
@@ -1113,7 +1121,7 @@
       "region_code": "24"
      },
      {
-      "nombre": 118,
+      "nombre": 119,
       "region_code": "53"
      },
      {
@@ -2059,7 +2067,7 @@
     "a_savoir": [],
     "regions": [
      {
-      "nombre": 33,
+      "nombre": 35,
       "region_code": "11"
      },
      {
@@ -2106,11 +2114,11 @@
      },
      {
       "nombre": 8,
-      "section": "N"
+      "section": "J"
      },
      {
-      "nombre": 6,
-      "section": "J"
+      "nombre": 8,
+      "section": "N"
      },
      {
       "nombre": 5,
@@ -2185,23 +2193,23 @@
     "a_savoir": [],
     "regions": [
      {
-      "nombre": 64,
+      "nombre": 65,
       "region_code": "76"
      },
      {
-      "nombre": 62,
+      "nombre": 63,
       "region_code": "24"
      },
      {
-      "nombre": 30,
+      "nombre": 31,
       "region_code": "11"
      },
      {
-      "nombre": 17,
+      "nombre": 18,
       "region_code": "44"
      },
      {
-      "nombre": 10,
+      "nombre": 11,
       "region_code": "32"
      },
      {
@@ -2231,7 +2239,7 @@
       "section": "Q"
      },
      {
-      "nombre": 18,
+      "nombre": 20,
       "section": "L"
      },
      {
@@ -2239,11 +2247,11 @@
       "section": "C"
      },
      {
-      "nombre": 5,
+      "nombre": 7,
       "section": "F"
      },
      {
-      "nombre": 5,
+      "nombre": 6,
       "section": "I"
      },
      {
@@ -2337,15 +2345,15 @@
     ],
     "regions": [
      {
-      "nombre": 541,
+      "nombre": 550,
       "region_code": "11"
      },
      {
-      "nombre": 155,
+      "nombre": 157,
       "region_code": "76"
      },
      {
-      "nombre": 121,
+      "nombre": 127,
       "region_code": "84"
      },
      {
@@ -2361,7 +2369,7 @@
       "region_code": "53"
      },
      {
-      "nombre": 28,
+      "nombre": 31,
       "region_code": "44"
      },
      {
@@ -2387,15 +2395,15 @@
     ],
     "secteurs": [
      {
-      "nombre": 539,
+      "nombre": 551,
       "section": "M"
      },
      {
-      "nombre": 251,
+      "nombre": 254,
       "section": "C"
      },
      {
-      "nombre": 162,
+      "nombre": 167,
       "section": "J"
      },
      {
@@ -2509,19 +2517,19 @@
     ],
     "regions": [
      {
-      "nombre": 343,
+      "nombre": 347,
       "region_code": "11"
      },
      {
-      "nombre": 119,
+      "nombre": 120,
       "region_code": "84"
      },
      {
-      "nombre": 55,
+      "nombre": 58,
       "region_code": "76"
      },
      {
-      "nombre": 53,
+      "nombre": 57,
       "region_code": "93"
      },
      {
@@ -2533,7 +2541,7 @@
       "region_code": "53"
      },
      {
-      "nombre": 19,
+      "nombre": 21,
       "region_code": "44"
      },
      {
@@ -2541,7 +2549,7 @@
       "region_code": "52"
      },
      {
-      "nombre": 16,
+      "nombre": 17,
       "region_code": "32"
      },
      {
@@ -2559,15 +2567,15 @@
     ],
     "secteurs": [
      {
-      "nombre": 283,
+      "nombre": 292,
       "section": "M"
      },
      {
-      "nombre": 168,
+      "nombre": 172,
       "section": "C"
      },
      {
-      "nombre": 116,
+      "nombre": 118,
       "section": "J"
      },
      {
@@ -2675,8 +2683,12 @@
     "a_savoir": [],
     "regions": [
      {
-      "nombre": 31,
+      "nombre": 34,
       "region_code": "75"
+     },
+     {
+      "nombre": 24,
+      "region_code": "27"
      },
      {
       "nombre": 23,
@@ -2688,18 +2700,14 @@
      },
      {
       "nombre": 22,
-      "region_code": "27"
-     },
-     {
-      "nombre": 22,
       "region_code": "44"
      },
      {
-      "nombre": 8,
+      "nombre": 9,
       "region_code": "53"
      },
      {
-      "nombre": 7,
+      "nombre": 8,
       "region_code": "76"
      },
      {
@@ -2711,8 +2719,12 @@
       "region_code": "32"
      },
      {
-      "nombre": 4,
+      "nombre": 5,
       "region_code": "52"
+     },
+     {
+      "nombre": 3,
+      "region_code": "24"
      },
      {
       "nombre": 3,
@@ -2721,7 +2733,7 @@
     ],
     "secteurs": [
      {
-      "nombre": 100,
+      "nombre": 108,
       "section": "A"
      },
      {
@@ -2919,11 +2931,11 @@
     ],
     "regions": [
      {
-      "nombre": 43,
+      "nombre": 47,
       "region_code": "84"
      },
      {
-      "nombre": 19,
+      "nombre": 20,
       "region_code": "11"
      },
      {
@@ -2931,28 +2943,28 @@
       "region_code": "52"
      },
      {
+      "nombre": 12,
+      "region_code": "53"
+     },
+     {
       "nombre": 11,
       "region_code": "44"
      },
      {
       "nombre": 10,
-      "region_code": "53"
-     },
-     {
-      "nombre": 9,
       "region_code": "32"
      },
      {
-      "nombre": 8,
+      "nombre": 10,
       "region_code": "75"
+     },
+     {
+      "nombre": 7,
+      "region_code": "28"
      },
      {
       "nombre": 6,
       "region_code": "04"
-     },
-     {
-      "nombre": 6,
-      "region_code": "28"
      },
      {
       "nombre": 5,
@@ -2967,21 +2979,21 @@
       "region_code": "24"
      },
      {
-      "nombre": 3,
+      "nombre": 4,
       "region_code": "93"
      }
     ],
     "secteurs": [
      {
-      "nombre": 64,
+      "nombre": 69,
       "section": "C"
      },
      {
-      "nombre": 40,
+      "nombre": 41,
       "section": "E"
      },
      {
-      "nombre": 10,
+      "nombre": 11,
       "section": "G"
      },
      {
@@ -2989,12 +3001,12 @@
       "section": "K"
      },
      {
-      "nombre": 5,
-      "section": "S"
+      "nombre": 7,
+      "section": "M"
      },
      {
-      "nombre": 4,
-      "section": "M"
+      "nombre": 7,
+      "section": "S"
      },
      {
       "nombre": 3,
@@ -3295,15 +3307,15 @@
     ],
     "regions": [
      {
-      "nombre": 50,
+      "nombre": 51,
       "region_code": "75"
      },
      {
-      "nombre": 49,
+      "nombre": 50,
       "region_code": "84"
      },
      {
-      "nombre": 42,
+      "nombre": 44,
       "region_code": "76"
      },
      {
@@ -3327,7 +3339,7 @@
       "region_code": "32"
      },
      {
-      "nombre": 14,
+      "nombre": 15,
       "region_code": "28"
      },
      {
@@ -3349,7 +3361,7 @@
       "section": "O"
      },
      {
-      "nombre": 32,
+      "nombre": 37,
       "section": "I"
      },
      {
@@ -4447,188 +4459,188 @@
   "sirene : échec (SourceError: https://recherche-entreprises.api.gouv.fr/search -> échec réseau : ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))."
  ],
  "montant_eur": 28850240808.9693,
- "non_listees_siren_non_verifie": 35091,
+ "non_listees_siren_non_verifie": 32559,
  "nouvelles": 126743,
  "par_categorie": {
   "ETI": {
-   "montant_eur": 6171860264.5695,
-   "n": 16325
+   "montant_eur": 6268010243.0096,
+   "n": 16410
   },
   "GE": {
-   "montant_eur": 7260967722.5344,
-   "n": 6059
+   "montant_eur": 7633170796.1544,
+   "n": 6137
   },
   "PME": {
-   "montant_eur": 9195183603.1657,
-   "n": 69756
+   "montant_eur": 9496932793.3481,
+   "n": 72241
   },
   "inconnu": {
-   "montant_eur": 6222229218.6997,
-   "n": 34603
+   "montant_eur": 5452126976.4572,
+   "n": 31955
   }
  },
  "par_region_code": {
   "01": {
-   "montant_eur": 57806639.62,
-   "n": 421
+   "montant_eur": 59135148.26,
+   "n": 443
   },
   "02": {
-   "montant_eur": 73702125.4201,
-   "n": 664
+   "montant_eur": 74743548.9401,
+   "n": 701
   },
   "03": {
-   "montant_eur": 84612092.71,
-   "n": 353
+   "montant_eur": 85055375.89,
+   "n": 359
   },
   "04": {
-   "montant_eur": 205678748.03,
-   "n": 1307
+   "montant_eur": 206775613.39,
+   "n": 1400
   },
   "06": {
-   "montant_eur": 76929983.14,
-   "n": 538
+   "montant_eur": 77844411.39,
+   "n": 567
   },
   "11": {
-   "montant_eur": 7479904322.9424,
-   "n": 14229
+   "montant_eur": 7798407175.7627,
+   "n": 14625
   },
   "24": {
-   "montant_eur": 438879444.8212,
-   "n": 3649
+   "montant_eur": 445810641.9112,
+   "n": 3758
   },
   "27": {
-   "montant_eur": 602739039.0319,
-   "n": 4729
+   "montant_eur": 606824265.3919,
+   "n": 4821
   },
   "28": {
-   "montant_eur": 690061831.5863,
-   "n": 4529
+   "montant_eur": 702921150.3119,
+   "n": 4690
   },
   "32": {
-   "montant_eur": 1560228152.4112,
-   "n": 5430
+   "montant_eur": 1598946794.3912,
+   "n": 5587
   },
   "44": {
-   "montant_eur": 1386081354.115,
-   "n": 7171
+   "montant_eur": 1566656606.225,
+   "n": 7375
   },
   "52": {
-   "montant_eur": 778518854.7722,
-   "n": 5301
+   "montant_eur": 825549068.5342,
+   "n": 5473
   },
   "53": {
-   "montant_eur": 787433445.7032,
-   "n": 5354
+   "montant_eur": 793944289.8052,
+   "n": 5524
   },
   "75": {
-   "montant_eur": 2192401767.4334,
-   "n": 15194
+   "montant_eur": 2252685330.3698997,
+   "n": 15602
   },
   "76": {
-   "montant_eur": 1719745396.7091,
-   "n": 10968
+   "montant_eur": 1756324648.5913,
+   "n": 11233
   },
   "84": {
-   "montant_eur": 3314066276.8512,
-   "n": 12860
+   "montant_eur": 3417760071.3618,
+   "n": 13336
   },
   "93": {
-   "montant_eur": 1138954795.9599,
-   "n": 4493
+   "montant_eur": 1163803999.8532,
+   "n": 4603
   },
   "94": {
-   "montant_eur": 151560621.4384,
-   "n": 1062
+   "montant_eur": 152601862.5184,
+   "n": 1092
   },
   "inconnu": {
-   "montant_eur": 6110935916.2738,
-   "n": 28491
+   "montant_eur": 5264450806.0713,
+   "n": 25554
   }
  },
  "par_section_naf": {
   "A": {
-   "montant_eur": 198329631.67679998,
-   "n": 4183
+   "montant_eur": 202861287.2068,
+   "n": 4288
   },
   "B": {
    "montant_eur": 18460495.94,
    "n": 90
   },
   "C": {
-   "montant_eur": 5253339512.3381,
-   "n": 9183
+   "montant_eur": 5412136072.6681,
+   "n": 9356
   },
   "D": {
-   "montant_eur": 1793991046.3490999,
-   "n": 1256
+   "montant_eur": 2260895712.7931,
+   "n": 1379
   },
   "E": {
-   "montant_eur": 712334977.2621,
-   "n": 1841
+   "montant_eur": 752033502.9621,
+   "n": 1901
   },
   "F": {
-   "montant_eur": 292048504.1394,
-   "n": 9886
+   "montant_eur": 302502837.6894,
+   "n": 9936
   },
   "G": {
-   "montant_eur": 262220240.4192,
-   "n": 6213
+   "montant_eur": 268268815.7792,
+   "n": 6281
   },
   "H": {
-   "montant_eur": 1030275442.3315,
-   "n": 1295
+   "montant_eur": 1037861972.6116,
+   "n": 1314
   },
   "I": {
-   "montant_eur": 98338296.9036,
-   "n": 7532
+   "montant_eur": 104385152.2136,
+   "n": 7895
   },
   "J": {
-   "montant_eur": 797842562.0251,
-   "n": 2587
+   "montant_eur": 832505536.8644,
+   "n": 2652
   },
   "K": {
-   "montant_eur": 227571660.6757,
-   "n": 623
+   "montant_eur": 231168482.11,
+   "n": 635
   },
   "L": {
-   "montant_eur": 283799169.5978,
-   "n": 1526
+   "montant_eur": 292088730.1178,
+   "n": 1613
   },
   "M": {
-   "montant_eur": 3093385767.8878,
-   "n": 6268
+   "montant_eur": 3162706331.6451,
+   "n": 6460
   },
   "N": {
-   "montant_eur": 187704511.8781,
-   "n": 1112
+   "montant_eur": 189888355.9081,
+   "n": 1176
   },
   "O": {
    "montant_eur": 6808585777.8644,
    "n": 31888
   },
   "P": {
-   "montant_eur": 598147854.555,
-   "n": 2207
+   "montant_eur": 599049353.2656,
+   "n": 2223
   },
   "Q": {
-   "montant_eur": 268475059.9274,
-   "n": 2045
+   "montant_eur": 269041006.5874,
+   "n": 2061
   },
   "R": {
-   "montant_eur": 139313748.2844,
-   "n": 3163
+   "montant_eur": 140087439.9644,
+   "n": 3183
   },
   "S": {
-   "montant_eur": 685175833.078,
-   "n": 6781
+   "montant_eur": 699638789.6429,
+   "n": 6974
   },
   "U": {
    "montant_eur": 30000.0,
    "n": 1
   },
   "inconnu": {
-   "montant_eur": 6100870715.8358,
-   "n": 27063
+   "montant_eur": 5266045155.1353,
+   "n": 25437
   }
  },
  "par_source": {
@@ -4912,7 +4924,7 @@
    "statut": "ok"
   },
   "sirene": {
-   "lignes": 51446,
+   "lignes": 53636,
    "reprise_de": null,
    "statut": "echec"
   }
