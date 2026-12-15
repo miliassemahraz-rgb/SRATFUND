@@ -1,0 +1,125 @@
+{
+ "version": "2026-S51",
+ "version_collecte": "2026-S51",
+ "date_collecte": "2026-12-14",
+ "statut_collecte": "complete",
+ "genere_le": "2026-12-15T00:34:27+00:00",
+ "annee_base": 2025,
+ "horizons": [
+  2027,
+  2028,
+  2029
+ ],
+ "profil_accessibilite": {
+  "section_naf": "*",
+  "categorie": "*",
+  "region_code": "*"
+ },
+ "sha256_entrees": {
+  "forecast_dispositifs.parquet": "358c958f56d920af0f0de41a7bd0974e4e316396f4e6ae3d2c2dc619de5add48",
+  "forecast_cellules.parquet": "cfe689e2b46dcde6362dcd92646e2b37e83142942268a72a8881c97442438de8",
+  "activites.parquet": "ed98bc053c9e481415aa92828f92698fbf168338a49a81345f0fb02ced52fc66",
+  "scenarios.parquet": "b81b93ae92364d2edce83c2b4879c1bead360266a8d8e0be2a0e6504382f1c64",
+  "forecast_aap.parquet": "12ada437a5027f5da22b16f1c8f04df078f73e0841838c1d0ff77808d6cd5b8d",
+  "modeles_dispositifs.json": "8bd6e8241526cbed176993033a6641c0736b38636cb02858cdc8878902cc4127",
+  "modeles_cellules.json": "b9f9510a5027a1631fff662744eb604adbcb16d8a0eb04b4f15050e2aaf522f5",
+  "modeles_aap.json": "8ef725ee0fbaeee93dd943a818fe83fbbb2bc9aee988e031dba32b03f5c261ee",
+  "scenarios.json": "754aee422b4fa44e68c548ff1d77f97910332ef30b0a338076f7a4dcf172c373"
+ },
+ "sha256_manifeste": "70b321142a6e793f01042fd876d32a58ba72d2e79509f31417b7057cdf479006",
+ "modeles_retenus": {
+  "dispositifs": {
+   "modele": "ridge_contraint",
+   "metrique": "MASE",
+   "valeur": 0.892327324305012,
+   "bat_reference": true
+  },
+  "cellules": {
+   "y_finance": {
+    "modele": "gbm_clf",
+    "brier": 0.155575360745411
+   },
+   "y_hausse": {
+    "modele": "gbm_clf",
+    "brier": 0.19851360407589905
+   }
+  },
+  "aap": {
+   "catalogue": "logit",
+   "deduite": "frequence"
+  }
+ },
+ "aap": "1115 séries prévues",
+ "aap_publiee_par_la_collecte": true,
+ "classements": {
+  "dispositif|2027": {
+   "n_options": 74,
+   "tau_promethee_topsis": 0.4564975934838949,
+   "tau_ahp_entropie": 0.5845982969270641
+  },
+  "dispositif|2028": {
+   "n_options": 74,
+   "tau_promethee_topsis": 0.45575712699000376,
+   "tau_ahp_entropie": 0.5801554979637171
+  },
+  "dispositif|2029": {
+   "n_options": 74,
+   "tau_promethee_topsis": 0.4483524620510922,
+   "tau_ahp_entropie": 0.5660866345797854
+  },
+  "aap|2027": {
+   "n_options": 303,
+   "tau_promethee_topsis": 0.7572891955279761,
+   "tau_ahp_entropie": 0.75712255384279
+  },
+  "aap|2028": {
+   "n_options": 303,
+   "tau_promethee_topsis": 0.7828359024816881,
+   "tau_ahp_entropie": 0.741510877883459
+  },
+  "aap|2029": {
+   "n_options": 303,
+   "tau_promethee_topsis": 0.7688338380929761,
+   "tau_ahp_entropie": 0.7397616704930579
+  },
+  "profil|2027": {
+   "n_options": 32,
+   "tau_promethee_topsis": 0.36693548387096775,
+   "tau_ahp_entropie": 0.4556451612903226
+  },
+  "profil|2028": {
+   "n_options": 32,
+   "tau_promethee_topsis": 0.3467741935483872,
+   "tau_ahp_entropie": 0.40725806451612906
+  },
+  "profil|2029": {
+   "n_options": 32,
+   "tau_promethee_topsis": 0.2701612903225807,
+   "tau_ahp_entropie": 0.29838709677419356
+  }
+ },
+ "mentions": {
+  "dispositif": "Prévision indicative ; fiabilité mesurée : MASE = 0.892 (référence persistance : 1.034) ; MdAPE 0.50 ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "profil": "Prévision indicative ; fiabilité mesurée : Brier = 0.199 (référence frequence : 0.277) ; AUC 0.74 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "activite": "Prévision indicative ; fiabilité mesurée : Brier = 0.199 (référence frequence : 0.277) ; AUC 0.74 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "aap": "Prévision indicative ; fiabilité mesurée : Brier = 0.151 (référence frequence : 0.433) ; origine catalogue ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains."
+ },
+ "tables": [
+  "accessibilite.parquet",
+  "activites.parquet",
+  "backtest.json",
+  "correlations.parquet",
+  "feuille_de_route.parquet",
+  "forecast_aap.parquet",
+  "forecast_cellules.parquet",
+  "forecast_dispositifs.parquet",
+  "justifications.json",
+  "mcda.parquet",
+  "mcda_robustesse.parquet",
+  "modeles.json",
+  "poids.json",
+  "scenarios.json",
+  "scenarios.parquet",
+  "meta.json"
+ ]
+}

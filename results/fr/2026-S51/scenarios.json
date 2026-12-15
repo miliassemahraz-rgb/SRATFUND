@@ -1,0 +1,305 @@
+{
+ "modele": "ridge_contraint",
+ "annee_base": 2025,
+ "scenarios": {
+  "central": {
+   "nom": "Central",
+   "description": "Aucun choc ; reproduit la prévision publiée (forecast_dispositifs.parquet).",
+   "notes": [],
+   "signaux_modifies": {}
+  },
+  "rigueur_budgetaire": {
+   "nom": "Rigueur budgétaire",
+   "description": "Crédits de paiement des programmes suivis (programmes_lfi) en baisse de 10 % dans le dernier PLF connu.",
+   "notes": [
+    "Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; `effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1.",
+    "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
+    "Le modèle retenu ne réagit pas à la modification de s_budget car le modèle « ridge_contraint » n'utilise pas s_budget (effet nul sur la croissance prévue)."
+   ],
+   "signaux_modifies": {
+    "s_budget": {
+     "n_dispositifs": 17,
+     "valeur_moyenne_scenario": 0.25,
+     "ecart_moyen": -0.25
+    }
+   }
+  },
+  "reforme_cir": {
+   "nom": "Réforme du CIR et du CII",
+   "description": "Événement fictif de type réduction, effet -1, sur le crédit d'impôt recherche (cir) et le crédit d'impôt innovation (cii).",
+   "notes": [
+    "Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; `effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1.",
+    "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
+    "effet_structurel nul : aucun dispositif du panel n'est visé par une élasticité déclarée (cir n'est pas dans les données ouvertes par bénéficiaire ; cii n'est pas dans les données ouvertes par bénéficiaire).",
+    "CIR/CII absents des données ouvertes par bénéficiaire : le scénario ne peut pas les chiffrer.",
+    "L'événement de scénario ne touche aucune ligne du panel : cir, cii n'a pas de montants dans les données ouvertes collectées."
+   ],
+   "signaux_modifies": {}
+  },
+  "ralentissement": {
+   "nom": "Ralentissement économique",
+   "description": "PIB en baisse d'un point de croissance ; défaillances en hausse de 15 % (annonces de procédures collectives BODACC, à défaut défaillances INSEE).",
+   "notes": [
+    "Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; `effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1.",
+    "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
+    "Le choc sur « eurostat.nama_10_gdp » ne change aucun signal : cet indicateur n'est relié à aucune famille de dispositifs dans config/fr/indicateurs.yaml (il n'entre pas dans s_contexte).",
+    "Le modèle retenu ne réagit pas à la modification de s_contexte car le modèle « ridge_contraint » n'utilise pas s_contexte (effet nul sur la croissance prévue)."
+   ],
+   "signaux_modifies": {
+    "s_contexte": {
+     "n_dispositifs": 6,
+     "valeur_moyenne_scenario": 0.3606625258799172,
+     "ecart_moyen": -0.05238095238095236
+    }
+   }
+  },
+  "acceleration_transition": {
+   "nom": "Accélération de la transition",
+   "description": "Prix de l'électricité en hausse de 20 % ; événement fictif de type renforcement, effet +1, sur les dispositifs des familles energie et industrie_decarbonation.",
+   "notes": [
+    "Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; `effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1.",
+    "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
+    "Dispositifs ciblés absents du panel (aucun montant collecté) : france_2030_ademe.",
+    "Le modèle retenu ne réagit pas à la modification de s_reglementation car s_reglementation est entièrement manquant à l'apprentissage (aucune valeur dans les paires d'entraînement), la variable est donc constante et reçoit un coefficient nul.",
+    "Le modèle retenu ne réagit pas à la modification de s_contexte car le modèle « ridge_contraint » n'utilise pas s_contexte (effet nul sur la croissance prévue)."
+   ],
+   "signaux_modifies": {
+    "s_reglementation": {
+     "n_dispositifs": 26,
+     "valeur_moyenne_scenario": 0.625,
+     "ecart_moyen": null
+    },
+    "s_contexte": {
+     "n_dispositifs": 26,
+     "valeur_moyenne_scenario": 0.5258480649784997,
+     "ecart_moyen": 0.34468864468864463
+    }
+   }
+  }
+ },
+ "version_collecte": "2026-S51",
+ "as_of": "2026-12-15",
+ "sensibilite": {
+  "central": {
+   "ecart_moyen": 0.0,
+   "ecart_pondere": 0.0,
+   "par_horizon": {
+    "2027": 0.0,
+    "2028": 0.0,
+    "2029": 0.0
+   },
+   "par_famille": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_ml": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_structurel": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "ecart_moyen_ml": 0.0,
+   "ecart_moyen_structurel": 0.0
+  },
+  "rigueur_budgetaire": {
+   "ecart_moyen": -0.02151898734177214,
+   "ecart_pondere": -0.02574644929592662,
+   "par_horizon": {
+    "2027": -0.02151898734177215,
+    "2028": -0.02151898734177215,
+    "2029": -0.02151898734177214
+   },
+   "par_famille": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": -0.05714285714285713,
+    "export": 0.0,
+    "industrie_decarbonation": -0.008333333333333331,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": -0.04999999999999999
+   },
+   "par_famille_ml": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_structurel": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": -0.05714285714285715,
+    "export": 0.0,
+    "industrie_decarbonation": -0.008333333333333335,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": -0.05000000000000001
+   },
+   "ecart_moyen_ml": 0.0,
+   "ecart_moyen_structurel": -0.021518987341772156
+  },
+  "reforme_cir": {
+   "ecart_moyen": 0.0,
+   "ecart_pondere": 0.0,
+   "par_horizon": {
+    "2027": 0.0,
+    "2028": 0.0,
+    "2029": 0.0
+   },
+   "par_famille": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_ml": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_structurel": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "ecart_moyen_ml": 0.0,
+   "ecart_moyen_structurel": 0.0
+  },
+  "ralentissement": {
+   "ecart_moyen": -0.022784810126582303,
+   "ecart_pondere": -0.023429057708852508,
+   "par_horizon": {
+    "2027": -0.02278481012658231,
+    "2028": -0.022784810126582303,
+    "2029": -0.022784810126582303
+   },
+   "par_famille": {
+    "autre": -0.020000000000000025,
+    "emploi_formation": -0.020000000000000018,
+    "energie": -0.02000000000000004,
+    "export": -0.01999999999999998,
+    "industrie_decarbonation": -0.05000000000000005,
+    "innovation": -0.050000000000000065,
+    "numerique": -0.02000000000000003,
+    "recherche": -0.02000000000000002,
+    "territoires": 0.0
+   },
+   "par_famille_ml": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_structurel": {
+    "autre": -0.020000000000000004,
+    "emploi_formation": -0.02,
+    "energie": -0.02,
+    "export": -0.02,
+    "industrie_decarbonation": -0.05,
+    "innovation": -0.05,
+    "numerique": -0.02,
+    "recherche": -0.020000000000000004,
+    "territoires": 0.0
+   },
+   "ecart_moyen_ml": 0.0,
+   "ecart_moyen_structurel": -0.022784810126582275
+  },
+  "acceleration_transition": {
+   "ecart_moyen": 0.06582278481012657,
+   "ecart_pondere": 0.08202008154120932,
+   "par_horizon": {
+    "2027": 0.06582278481012657,
+    "2028": 0.06582278481012657,
+    "2029": 0.06582278481012657
+   },
+   "par_famille": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.19999999999999993,
+    "export": 0.0,
+    "industrie_decarbonation": 0.19999999999999998,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_ml": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_structurel": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.19999999999999996,
+    "export": 0.0,
+    "industrie_decarbonation": 0.20000000000000004,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "ecart_moyen_ml": 0.0,
+   "ecart_moyen_structurel": 0.06582278481012659
+  }
+ },
+ "schema": 1
+}

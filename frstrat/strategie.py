@@ -1,0 +1,537 @@
+"""Stratégie 2027-2029 : options multicritères, classement, feuille de route (D8, D9 ; Task 10b).
+
+Entrées : les tables des étapes précédentes (prévisions par dispositif, par cellule, par appel à projets, scénarios) et
+les indicateurs d'accessibilité calculés sur les aides. Aucune lecture de fichier ici : toutes les fonctions prennent des
+`DataFrame` (`run_strategie` s'occupe des fichiers), ce qui les rend testables sur des données factices.
+
+Trois familles d'options, classées chacune par horizon (2027, 2028, 2029) par PROMETHEE II (poids AHP), avec TOPSIS en
+contrôle, les poids d'entropie en contre-vérification et la robustesse Monte Carlo :
+- `dispositif` : dispositif × horizon (critères C1 à C7 ; C8 est sans objet : NA) ;
+- `aap` : appel récurrent testé × année (critères C1 à C8) ;
+- `profil` : section NAF × catégorie recommandables (C2 probabilité de hausse, C3 montant historique, C4 accessibilité,
+  C9 part de primo-bénéficiaires ; le poids AHP de C4 est partagé à parts égales entre C4 et C9).
+
+La feuille de route (`feuille_de_route`) est déterministe : chaque ligne s'appuie sur un chiffre du classement ou d'une
+prévision, et renvoie à une fiche de justification (`fiche_id`).
+"""
+from __future__ import annotations
+
+import math
+from datetime import date
+
+import numpy as np
+import pandas as pd
+from scipy.stats import rankdata
+
+from frstrat import mcda, targeting
+from frstrat.justification import fiabilite_aap, fiabilite_cellules, fiabilite_dispositifs, mention
+from frstrat.mcda import ahp, entropie, promethee, robustesse, topsis
+
+HORIZONS = (2027, 2028, 2029)
+MOIS_PROXIMITE = 36          # C8 : proximité nulle à 36 mois ou plus de la date de référence
+SEUIL_ECART_RANG = 10        # « à surveiller » : rang qui change de plus de 10 places dans un scénario
+LIMITES = {"priorite": 10, "aap": 10, "activite": 10, "profil": 10, "surveiller": 15, "eviter": 10}
+TENDANCES_BAISSE = ("baisse", "forte baisse")
+CRITERE_PRIMO = {"id": "C9", "libelle": "Part de primo-bénéficiaires du profil", "sens": 1,
+                 "unite": "part 0-1", "source": "frstrat.targeting.accessibilite, part_primo"}
+ACTIONS = {"prioriser": "prioriser", "preparer": "préparer", "niche": "niche", "eviter": "éviter"}
+NOMS_RUBRIQUES = {"priorite": "Priorités", "aap": "Appels à projets à préparer",
+                  "activite": "Activités à prospecter", "profil": "Profils de clients à prospecter",
+                  "surveiller": "À surveiller", "eviter": "À éviter"}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Mises en forme
+def eur(x) -> str:
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return "n/d"
+    a = abs(x)
+    if a >= 1e9:
+        return f"{x / 1e9:.1f} Md€".replace(".", ",")
+    if a >= 1e6:
+        return f"{x / 1e6:.1f} M€".replace(".", ",")
+    if a >= 1e3:
+        return f"{x / 1e3:.0f} k€"
+    return f"{x:.0f} €"
+
+
+def pct(x, signe: bool = False) -> str:
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return "n/d"
+    return (f"{100 * x:+.0f} %" if signe else f"{100 * x:.0f} %")
+
+
+def _nan(x) -> bool:
+    return x is None or (isinstance(x, float) and math.isnan(x)) or x is pd.NA
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Poids
+def poids_ahp(cfg: dict) -> tuple[dict[str, float], ahp.ResultatAHP]:
+    """Poids AHP par défaut (mcda.yaml) ; refus si le ratio de cohérence atteint 0,10 (ahp.poids)."""
+    ids = cfg["ahp"]["ordre"]
+    r = ahp.poids(ahp.matrice_depuis_jugements(ids, cfg["ahp"]["jugements"]))
+    return dict(zip(ids, map(float, r.poids))), r
+
+
+def criteres_profil(cfg: dict) -> tuple[list[dict], dict[str, float]]:
+    """Critères et poids de départ des profils : C2, C3, C4 de mcda.yaml + C9 (primo) qui prend la moitié du poids de C4."""
+    w, _ = poids_ahp(cfg)
+    par_id = {c["id"]: c for c in cfg["criteres"]}
+    crit = [par_id["C2"], par_id["C3"], par_id["C4"], CRITERE_PRIMO]
+    poids = {"C2": w["C2"], "C3": w["C3"], "C4": w["C4"] / 2, "C9": w["C4"] / 2}
+    return crit, poids
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Moteur : classement d'un jeu d'options
+def contributions(X, poids, sens, q, p) -> np.ndarray:
+    """Contribution de chaque critère au φ net PROMETHEE II (options × critères) ; la somme d'une ligne est son φ net.
+
+    Même arithmétique que `promethee.preferences` (préférence linéaire, poids renormalisés par paire sur les critères
+    présents), sans l'agréger sur les critères : φ_j(a) = moyenne_b [π_j(a, b) − π_j(b, a)] avec π_j = w_j P_j / Σ w."""
+    X = np.asarray(X, dtype=float)
+    w = np.asarray(poids, dtype=float)
+    n = X.shape[0]
+    d = (X[:, None, :] - X[None, :, :]) * np.asarray(sens, dtype=float)
+    ok = ~np.isnan(d)
+    d = np.where(ok, d, 0.0)
+    q, p = np.asarray(q, float), np.asarray(p, float)
+    larg = np.where(p > q, p - q, 1.0)
+    P = np.where(d <= q, 0.0, np.where(d >= p, 1.0, (d - q) / larg))
+    P = np.where(ok, P, 0.0)
+    wp = (w * ok).sum(axis=2)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        part = np.where(wp[:, :, None] > 0, P * w / wp[:, :, None], 0.0)
+    idx = np.arange(n)
+    part[idx, idx, :] = 0.0
+    return (part.sum(axis=1) - part.sum(axis=0)) / max(n - 1, 1)
+
+
+def classer(options: pd.DataFrame, criteres: list[dict], poids_depart: dict[str, float], cfg: dict) -> dict:
+    """PROMETHEE II + TOPSIS + entropie + Monte Carlo sur `options` (index = identifiant unique de l'option).
+
+    Les critères entièrement manquants sont retirés et les poids renormalisés sur les critères retenus ; une valeur
+    manquante isolée neutralise le critère pour l'option (poids redistribué, voir mcda.promethee)."""
+    ids = [c["id"] for c in criteres if c["id"] in options.columns and options[c["id"]].notna().any()]
+    if not ids:
+        raise ValueError("Aucun critère renseigné pour ces options.")
+    crit = [c for c in criteres if c["id"] in ids]
+    X, sens, bas, haut = targeting.table_criteres(options, crit)
+    w = np.array([poids_depart[i] for i in ids], dtype=float)
+    w = w / w.sum()
+    w_ent = entropie.poids(X.to_numpy(), sens)
+    Xn = X.to_numpy()
+    q, p = promethee.seuils_defaut(Xn)
+    prom = promethee.classer(Xn, w, sens, q, p)
+    prom_e = promethee.classer(Xn, w_ent, sens, q, p)
+    top = topsis.classer(Xn, w, sens)
+    n = len(X)
+    tau_pt = robustesse.kendall(prom["rang"], top["rang"]) if n > 1 else float("nan")
+    tau_ae = robustesse.kendall(prom["rang"], prom_e["rang"]) if n > 1 else float("nan")
+    rc = cfg["robustesse"]
+    rob = robustesse.monte_carlo(bas, haut, w, sens, n=rc["tirages"], concentration=rc["concentration"],
+                                 top_k=rc["top_k"], graine=rc["graine"], seuil=rc["seuil_robuste"])
+    k = contributions(Xn, w, sens, q, p)
+    table = pd.DataFrame({"phi": prom["phi"], "rang": prom["rang"], "topsis_c": top["c"], "rang_topsis": top["rang"],
+                          "criteres_manquants": prom["criteres_manquants"]}, index=X.index)
+    for j, cid in enumerate(ids):
+        table[f"k_{cid}"] = k[:, j]
+    return {"table": table, "robustesse": rob, "ids": ids, "sens": sens, "q": q, "p": p, "X": X,
+            "poids_ahp": dict(zip(ids, map(float, w))), "poids_entropie": dict(zip(ids, map(float, w_ent))),
+            "tau_promethee_topsis": tau_pt, "tau_ahp_entropie": tau_ae, "n_options": n}
+
+
+def quadrants(croissance: pd.Series, accessibilite: pd.Series) -> pd.DataFrame:
+    """Quadrant de chaque option (médianes de la croissance et de l'accessibilité) et action associée.
+
+    Croissance et accessibilité hautes : prioriser ; croissance haute, accessibilité basse : préparer (construire
+    l'accès) ; croissance basse, accessibilité haute : niche ; deux basses : éviter. NA si l'une des deux manque."""
+    ok = croissance.notna() & accessibilite.notna()
+    out = pd.DataFrame({"quadrant": pd.Series(pd.NA, index=croissance.index, dtype="string"),
+                        "action": pd.Series(pd.NA, index=croissance.index, dtype="string")})
+    if ok.sum() == 0:
+        return out
+    mc, ma = croissance[ok].median(), accessibilite[ok].median()
+    for i in croissance.index[ok]:
+        g, a = croissance[i] >= mc, accessibilite[i] >= ma
+        cle, nom = {(True, True): ("prioriser", "croissance haute, accessibilité haute"),
+                    (True, False): ("preparer", "croissance haute, accessibilité basse"),
+                    (False, True): ("niche", "croissance basse, accessibilité haute"),
+                    (False, False): ("eviter", "croissance basse, accessibilité basse")}[(bool(g), bool(a))]
+        out.loc[i, "quadrant"], out.loc[i, "action"] = nom, ACTIONS[cle]
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Options
+def _bornes(valeur, bas, haut):
+    """Bornes cohérentes (bas <= valeur <= haut) ; NA si la valeur manque."""
+    b = bas.where(bas.notna(), valeur)
+    h = haut.where(haut.notna(), valeur)
+    return np.minimum(np.minimum(b, valeur), h), np.maximum(np.maximum(h, valeur), b)
+
+
+def p_hausse_famille(fc: pd.DataFrame) -> pd.DataFrame:
+    """Probabilité de hausse moyenne par (famille, horizon) sur les cellules à section et catégorie connues."""
+    c = fc[(fc["section_naf"] != "inconnue") & (fc["categorie"] != "inconnue")].copy()
+    c["horizon"] = c["horizon"].astype(str)
+    return c.groupby(["famille", "horizon"], as_index=False)[["p_hausse", "p_hausse_bas", "p_hausse_haut"]].mean()
+
+
+def options_dispositifs(fd: pd.DataFrame, fc: pd.DataFrame, acc: pd.DataFrame, refs: list[dict],
+                        fiab: dict, horizons=HORIZONS) -> pd.DataFrame:
+    """Dispositif × horizon, testés seulement, hors `autre:<source>` (catch-all non comparable).
+
+    `acc` : index `dispositif_id`, colonnes `indice`, `concentration_top10`, `ticket`. C2 = probabilité de hausse
+    moyenne de la famille du dispositif (cellules) ; C6 = indice de fiabilité du modèle publié (identique pour tous) ;
+    C8 sans objet. Bornes de C1 et C3 : fourchette conforme (C1 rapporté au même montant de base)."""
+    d = fd[fd["teste"].astype(bool) & ~fd["dispositif_id"].astype(str).str.startswith("autre:")
+           & fd["horizon"].isin(list(horizons)) & fd["montant_central"].notna()].copy()
+    nom = {r["id"]: r["nom"] for r in refs}
+    fam = {r["id"]: r["famille"] for r in refs}
+    d["famille"] = d["dispositif_id"].map(fam)
+    d["libelle"] = d["dispositif_id"].map(nom).fillna(d["dispositif_id"])
+    base = d["montant_central"] / (1.0 + d["croissance"])
+    d["C1"] = d["croissance"]
+    d["C1_bas"], d["C1_haut"] = _bornes(d["C1"], d["montant_bas"] / base - 1.0, d["montant_haut"] / base - 1.0)
+    d["C3"] = d["montant_central"]
+    d["C3_bas"], d["C3_haut"] = _bornes(d["C3"], d["montant_bas"], d["montant_haut"])
+    ph = p_hausse_famille(fc).rename(columns={"p_hausse": "C2", "p_hausse_bas": "C2_bas", "p_hausse_haut": "C2_haut"})
+    ph = ph[ph["horizon"].isin([str(h) for h in horizons])].copy()
+    ph["horizon"] = ph["horizon"].astype(int)
+    d = d.merge(ph, on=["famille", "horizon"], how="left")
+    d["C2_bas"], d["C2_haut"] = _bornes(d["C2"], d["C2_bas"], d["C2_haut"])
+    a = acc.reindex(d["dispositif_id"])
+    d["C4"], d["C5"], d["C7"] = a["indice"].to_numpy(), a["concentration_top10"].to_numpy(), a["ticket"].to_numpy()
+    d["C6"] = fiab.get("indice_c6")
+    d["C8"] = np.nan
+    d["type"], d["option_id"] = "dispositif", d["dispositif_id"]
+    cols = ["type", "horizon", "option_id", "libelle", "famille", "tendance", "modele", "teste"]
+    c = [f"C{i}{s}" for i in range(1, 9) for s in ("", "_bas", "_haut") if f"C{i}{s}" in d.columns]
+    return d[cols + c].reset_index(drop=True)
+
+
+def proximite(annee: int, mois, ref: date) -> float:
+    """C8 : 1 si l'ouverture tombe dans le mois de référence, 0 à `MOIS_PROXIMITE` mois ou plus ; NA sans mois."""
+    if _nan(mois):
+        return float("nan")
+    ecart = (int(annee) - ref.year) * 12 + (float(mois) - ref.month)
+    return float(min(1.0, max(0.0, 1.0 - max(ecart, 0.0) / MOIS_PROXIMITE)))
+
+
+def options_aap(faap: pd.DataFrame, acc: pd.DataFrame, modeles_aap: dict | None, ref: date,
+                horizons=HORIZONS) -> pd.DataFrame:
+    """Appel récurrent testé × année. C2 = `p_nouvelle_edition`, C3 = enveloppe prévue (fourchette conforme),
+    C1 = croissance du dispositif rattaché, C4/C5/C7 = accessibilité et ticket du dispositif rattaché (NA sinon),
+    C6 = indice de fiabilité du modèle publié pour l'origine de l'appel, C8 = proximité de la fenêtre d'ouverture."""
+    d = faap[faap["teste"].astype(bool) & faap["p_nouvelle_edition"].notna() & faap["annee"].isin(list(horizons))].copy()
+    if not len(d):
+        return d.assign(type=[], horizon=[], option_id=[], libelle=[])
+    d["horizon"] = d["annee"].astype(int)
+    d["C1"] = pd.to_numeric(d["croissance_dispositif"], errors="coerce")
+    d["C2"] = d["p_nouvelle_edition"]
+    d["C3"] = d["enveloppe_prevue"]
+    d["C3_bas"], d["C3_haut"] = _bornes(d["C3"], d["enveloppe_bas"], d["enveloppe_haut"])
+    ids = d["dispositif_id"].astype("object").where(d["dispositif_id"].notna(), None)
+    a = acc.reindex(ids.fillna("__aucun__"))
+    d["C4"], d["C5"], d["C7"] = a["indice"].to_numpy(), a["concentration_top10"].to_numpy(), a["ticket"].to_numpy()
+    indice_origine = {o: fiabilite_aap(modeles_aap, o).get("indice_c6") for o in d["origine"].dropna().unique()}
+    d["C6"] = d["origine"].map(indice_origine)
+    d["C8"] = [proximite(h, m, ref) for h, m in zip(d["horizon"], d["ouverture_mois_median"])]
+    q1 = [proximite(h, m, ref) for h, m in zip(d["horizon"], d["ouverture_mois_q1"])]
+    q3 = [proximite(h, m, ref) for h, m in zip(d["horizon"], d["ouverture_mois_q3"])]
+    d["C8_bas"], d["C8_haut"] = _bornes(d["C8"], pd.Series(np.minimum(q1, q3), index=d.index),
+                                        pd.Series(np.maximum(q1, q3), index=d.index))
+    d["type"], d["option_id"] = "aap", d["serie"]
+    d["libelle"] = d["financeur"].astype(str) + " — " + d["titre"].astype(str)
+    d["tendance"] = pd.NA
+    cols = ["type", "horizon", "option_id", "libelle", "famille", "origine", "modele", "teste", "financeur", "titre",
+            "fenetre_ouverture", "enveloppe_prevue", "p_nouvelle_edition", "n_editions"]
+    c = [f"C{i}{s}" for i in range(1, 9) for s in ("", "_bas", "_haut") if f"C{i}{s}" in d.columns]
+    return d[[x for x in cols if x in d.columns] + c].reset_index(drop=True)
+
+
+def options_profils(fc: pd.DataFrame, prof_acc: pd.DataFrame, horizons=HORIZONS) -> pd.DataFrame:
+    """Profils (section NAF × catégorie) recommandables, par horizon. Les modalités « inconnue » sont exclues.
+
+    C2 = probabilité de hausse moyenne des cellules du profil (pondérée par le nombre d'aides historiques), C3 = somme
+    des montants de la dernière année complète, C4 et C9 = accessibilité et part de primo-bénéficiaires du profil
+    (`prof_acc` : index (section_naf, categorie), colonnes `indice`, `part_primo`)."""
+    c = fc[fc["recommandable"].astype(bool) & (fc["section_naf"] != "inconnue") & (fc["categorie"] != "inconnue")].copy()
+    c["horizon"] = c["horizon"].astype(str)
+    c = c[c["horizon"].isin([str(h) for h in horizons])]
+    lignes = []
+    for (s, k, h), g in c.groupby(["section_naf", "categorie", "horizon"]):
+        w = g["n_aides_historique"].clip(lower=1).astype(float)
+        moy = lambda col: float(np.average(g[col], weights=w))
+        lignes.append({"type": "profil", "horizon": int(h), "option_id": f"{s}|{k}", "section_naf": s,
+                       "categorie": k, "n_cellules": len(g),
+                       "C2": moy("p_hausse"), "C2_bas": moy("p_hausse_bas"), "C2_haut": moy("p_hausse_haut"),
+                       "C3": float(g["montant_derniere_annee_eur"].sum())})
+    if not lignes:
+        return pd.DataFrame(columns=["type", "horizon", "option_id", "libelle"])
+    d = pd.DataFrame(lignes)
+    d["C2_bas"], d["C2_haut"] = _bornes(d["C2"], d["C2_bas"], d["C2_haut"])
+    pa = prof_acc.reindex(pd.MultiIndex.from_frame(d[["section_naf", "categorie"]]))
+    d["C4"], d["C9"] = pa["indice"].to_numpy(), pa["part_primo"].to_numpy()
+    d["libelle"] = d["section_naf"] + " × " + d["categorie"]
+    return d
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Classement par type et horizon
+def classer_groupes(options: pd.DataFrame, criteres: list[dict], poids_depart: dict, cfg: dict) -> dict:
+    """Classe chaque horizon séparément. Renvoie `{"mcda", "robustesse", "poids", "quadrants"}`.
+
+    `mcda` : options + valeurs des critères + φ net, rang, TOPSIS, contributions `k_Cx` ; `robustesse` : P(top k),
+    rangs médian et p10/p90, libellé ; `poids` : poids AHP et entropie, tau de Kendall par (type, horizon)."""
+    tables, robs, poids = [], [], {}
+    if not len(options):
+        return {"mcda": pd.DataFrame(), "robustesse": pd.DataFrame(), "poids": poids, "details": {}}
+    details = {}
+    for (type_, h), g in options.groupby(["type", "horizon"], sort=True):
+        g = g.set_index("option_id", drop=False)
+        g.index.name = None
+        r = classer(g, criteres, poids_depart, cfg)
+        t = g.join(r["table"])
+        t["type"] = type_
+        tables.append(t.reset_index(drop=True))
+        rob = r["robustesse"].copy()
+        rob.insert(0, "option_id", g.index)
+        rob.insert(0, "horizon", h)
+        rob.insert(0, "type", type_)
+        robs.append(rob.reset_index(drop=True))
+        poids[f"{type_}|{int(h)}"] = {"ahp": r["poids_ahp"], "entropie": r["poids_entropie"],
+                                       "tau_promethee_topsis": r["tau_promethee_topsis"],
+                                       "tau_ahp_entropie": r["tau_ahp_entropie"], "n_options": r["n_options"],
+                                       "criteres_utilises": r["ids"]}
+        details[(type_, int(h))] = r
+    return {"mcda": pd.concat(tables, ignore_index=True), "robustesse": pd.concat(robs, ignore_index=True),
+            "poids": poids, "details": details}
+
+
+def ajouter_quadrants(m: pd.DataFrame) -> pd.DataFrame:
+    """Quadrants croissance × accessibilité pour les dispositifs (médianes par horizon)."""
+    m = m.copy()
+    m["quadrant"], m["action"] = pd.Series(pd.NA, index=m.index, dtype="string"), pd.Series(pd.NA, index=m.index, dtype="string")
+    for h, g in m[m["type"] == "dispositif"].groupby("horizon"):
+        q = quadrants(g["C1"], g["C4"])
+        m.loc[g.index, "quadrant"], m.loc[g.index, "action"] = q["quadrant"], q["action"]
+    return m
+
+
+def ecarts_scenarios(m: pd.DataFrame, details: dict, scen: pd.DataFrame | None) -> pd.DataFrame:
+    """Pour chaque dispositif et horizon : plus grand écart de rang (en valeur absolue) dans un scénario et le scénario.
+
+    Le classement est recalculé avec les poids et les seuils du central, C1 (croissance) et C3 (montant) étant remplacés
+    par ceux du scénario ; les autres critères ne changent pas."""
+    m = m.copy()
+    m["ecart_rang_max"], m["scenario_ecart_max"] = np.nan, pd.Series(pd.NA, index=m.index, dtype="string")
+    if scen is None or not len(scen):
+        return m
+    for (t, h), r in details.items():
+        if t != "dispositif":
+            continue
+        idx = m.index[(m["type"] == "dispositif") & (m["horizon"] == h)]
+        X, ids = r["X"], r["ids"]
+        w = np.array([r["poids_ahp"][i] for i in ids])
+        rang_c = pd.Series(rankdata(-promethee.flux(X.to_numpy(), w, r["sens"], r["q"], r["p"]), method="min"), index=X.index)
+        meilleur = pd.Series(0.0, index=X.index)
+        quel = pd.Series("", index=X.index, dtype=object)
+        for sid, g in scen[(scen["horizon"] == h) & (scen["scenario_id"] != "central")].groupby("scenario_id"):
+            g = g.drop_duplicates("dispositif_id").set_index("dispositif_id").reindex(X.index)
+            Xs = X.copy()
+            if "C1" in ids:
+                Xs["C1"] = g["croissance"].where(g["croissance"].notna(), X["C1"])
+            if "C3" in ids:
+                Xs["C3"] = g["montant_central"].where(g["montant_central"].notna(), X["C3"])
+            rs = pd.Series(rankdata(-promethee.flux(Xs.to_numpy(), w, r["sens"], r["q"], r["p"]), method="min"), index=X.index)
+            ecart = (rs - rang_c).abs()
+            plus = ecart > meilleur
+            meilleur[plus], quel[plus] = ecart[plus], sid
+        sous = m.loc[idx]
+        m.loc[idx, "ecart_rang_max"] = meilleur.reindex(sous["option_id"]).to_numpy()
+        m.loc[idx, "scenario_ecart_max"] = quel.reindex(sous["option_id"]).replace("", pd.NA).to_numpy()
+    return m
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Feuille de route
+def _ligne(annee, rubrique, rang, type_, eid, libelle, action, detail, mention_txt, row=None, rob=None, fiche=True) -> dict:
+    return {"annee": int(annee), "rubrique": rubrique, "rang": int(rang), "element_type": type_, "element_id": eid,
+            "libelle": libelle, "action": action, "detail": detail,
+            "phi": None if row is None else float(row["phi"]),
+            "rang_mcda": None if row is None else int(row["rang"]),
+            "p_top_k": None if rob is None else float(rob["p_top_k"]),
+            "robustesse": None if rob is None else str(rob["label"]),
+            "fiche_id": f"{type_}|{eid}|{int(annee)}" if fiche else None, "mention": mention_txt}
+
+
+def feuille_de_route(m: pd.DataFrame, rob: pd.DataFrame, act: pd.DataFrame | None, aap_present: bool,
+                     mentions: dict[str, str], base_annee: int, editions_eligibles: dict | None = None,
+                     horizons=HORIZONS) -> pd.DataFrame:
+    """Priorités, appels à préparer, activités et profils à prospecter, éléments à surveiller et à éviter, par année.
+
+    - priorités : les 10 dispositifs de meilleur φ net, hors tendance « baisse » avec prévision testée (ceux-là vont
+      dans « à éviter »), chacun avec son label de robustesse (« robuste » si P(top 10) >= 0,7) ; une priorité
+      non robuste figure aussi dans « à surveiller » ;
+    - à surveiller : priorités non robustes, ou dispositifs dont le rang change de plus de 10 places dans un scénario ;
+    - à éviter : tendance baisse ou forte baisse d'un dispositif testé, par perte de montant décroissante ;
+    - appels à préparer : meilleurs φ net parmi les appels testés ; sans table `aap` publiée, une ligne
+      « en attente de collecte » par année."""
+    lignes = []
+    if not len(m):
+        m = pd.DataFrame({c: pd.Series(dtype=object) for c in ("type", "horizon", "rang", "option_id")})
+    if not len(rob):
+        rob = pd.DataFrame({c: pd.Series(dtype=object) for c in ("type", "horizon", "option_id", "p_top_k", "label")})
+    r = rob.set_index(["type", "horizon", "option_id"])
+    eligibles = editions_eligibles or {}
+    for h in horizons:
+        d = m[(m["type"] == "dispositif") & (m["horizon"] == h)].sort_values("rang")
+        eviter_ids = set()
+        if len(d):
+            ev = d[d["tendance"].isin(TENDANCES_BAISSE) & d["teste"].astype(bool)].copy()
+            ev["perte"] = ev["C3"] / (1.0 + ev["C1"]) - ev["C3"]
+            ev = ev.sort_values("perte", ascending=False)
+            eviter_ids = set(ev["option_id"])
+            pr = [(x, r.loc[("dispositif", h, x["option_id"])]) for _, x in d.iterrows() if x["option_id"] not in eviter_ids]
+            pr = pr[:LIMITES["priorite"]]
+            ids_priorites = {x["option_id"] for x, _ in pr}
+            for i, (x, ro) in enumerate(pr, 1):
+                acc = "n/d" if _nan(x["C4"]) else f"{x['C4']:.2f}"
+                detail = (f"croissance prévue {pct(x['C1'], True)} par rapport à {base_annee}, montant prévu {eur(x['C3'])} "
+                          f"[{eur(x['C3_bas'])} ; {eur(x['C3_haut'])}], accessibilité {acc}, "
+                          f"probabilité d'être dans le top 10 : {ro['p_top_k']:.2f} ({ro['label']})")
+                lignes.append(_ligne(h, "priorite", i, "dispositif", x["option_id"], x["libelle"],
+                                     x["action"] if not _nan(x["action"]) else "à qualifier", detail,
+                                     mentions["dispositif"], x, ro))
+            sur = []
+            for _, x in d.iterrows():
+                if x["option_id"] in eviter_ids:
+                    continue
+                ro = r.loc[("dispositif", h, x["option_id"])]
+                raisons = []
+                if x["option_id"] in ids_priorites and ro["label"] != "robuste":
+                    raisons.append(f"priorité de rang {int(x['rang'])} non robuste (probabilité du top 10 : {ro['p_top_k']:.2f})")
+                if not _nan(x["ecart_rang_max"]) and x["ecart_rang_max"] > SEUIL_ECART_RANG:
+                    raisons.append(f"le rang change de {int(x['ecart_rang_max'])} places dans le scénario "
+                                   f"« {x['scenario_ecart_max']} »")
+                if raisons:
+                    sur.append((x, ro, raisons))
+            sur.sort(key=lambda t: (-(0 if _nan(t[0]["ecart_rang_max"]) else t[0]["ecart_rang_max"]), t[0]["rang"]))
+            for i, (x, ro, raisons) in enumerate(sur[:LIMITES["surveiller"]], 1):
+                lignes.append(_ligne(h, "surveiller", i, "dispositif", x["option_id"], x["libelle"], "surveiller",
+                                     " ; ".join(raisons), mentions["dispositif"], x, ro))
+            for i, (_, x) in enumerate(ev.head(LIMITES["eviter"]).iterrows(), 1):
+                detail = (f"tendance « {x['tendance']} » ({pct(x['C1'], True)} par rapport à {base_annee}), "
+                          f"perte prévue {eur(x['perte'])} sur {eur(x['C3'] - x['perte'])}")
+                lignes.append(_ligne(h, "eviter", i, "dispositif", x["option_id"], x["libelle"], "éviter", detail,
+                                     mentions["dispositif"], x, r.loc[("dispositif", h, x["option_id"])]))
+        # appels à projets
+        a = m[(m["type"] == "aap") & (m["horizon"] == h)].sort_values("rang")
+        if not aap_present:
+            lignes.append(_ligne(h, "aap", 1, "aap", "en_attente", "Appels à projets : en attente de collecte",
+                                 "attendre", "en attente de collecte : la table `aap` n'est pas encore publiée par la "
+                                 "collecte ; aucune prévision d'appel n'est affichée",
+                                 "Aucune prévision d'appel à projets affichée : la table `aap` n'est pas encore publiée "
+                                 "par la collecte.", fiche=False))
+        else:
+            for i, (_, x) in enumerate(a.head(LIMITES["aap"]).iterrows(), 1):
+                ro = r.loc[("aap", h, x["option_id"])]
+                fen = x.get("fenetre_ouverture")
+                elig = eligibles.get(x["option_id"])
+                detail = (f"probabilité d'une nouvelle édition {pct(x['p_nouvelle_edition'])}, fenêtre "
+                          f"{'n/d' if _nan(fen) else fen}, enveloppe prévue {eur(x['enveloppe_prevue'])} "
+                          f"({int(x['n_editions'])} éditions observées) ; profils éligibles : "
+                          f"{elig if elig else 'non renseignés par la source'}")
+                lignes.append(_ligne(h, "aap", i, "aap", x["option_id"], x["libelle"], "préparer", detail,
+                                     mentions["aap"], x, ro))
+        # activités
+        if act is not None and len(act):
+            c = act[(act["horizon"].astype(str) == str(h)) & (act["niveau"] == "section") & act["recommandable"].astype(bool)]
+            c = c.sort_values(["rang_recommande", "p_hausse"], ascending=[True, False], na_position="last")
+            for i, (_, x) in enumerate(c.head(LIMITES["activite"]).iterrows(), 1):
+                detail = (f"probabilité de hausse {pct(x['p_hausse'])} [{pct(x['p_hausse_bas'])} ; {pct(x['p_hausse_haut'])}], "
+                          f"suggestion « {x['suggestion'] or 'aucune'} », montant {base_annee} {eur(x['montant_derniere_annee_eur'])} ; "
+                          f"horizon non validé (propagation non testée)")
+                lignes.append(_ligne(h, "activite", i, "activite", x["code"], x["libelle"], "prospecter", detail,
+                                     mentions["activite"]))
+        # profils
+        p = m[(m["type"] == "profil") & (m["horizon"] == h)].sort_values("rang")
+        for i, (_, x) in enumerate(p.head(LIMITES["profil"]).iterrows(), 1):
+            ro = r.loc[("profil", h, x["option_id"])]
+            acc = "n/d" if _nan(x["C4"]) else f"{x['C4']:.2f}"
+            detail = (f"probabilité de hausse {pct(x['C2'])}, montant historique {eur(x['C3'])}, accessibilité {acc}, "
+                      f"probabilité d'être dans le top 10 : {ro['p_top_k']:.2f} ; horizon non validé")
+            lignes.append(_ligne(h, "profil", i, "profil", x["option_id"], x["libelle"], "prospecter", detail,
+                                 mentions["profil"], x, ro))
+    cols = ["annee", "rubrique", "rang", "element_type", "element_id", "libelle", "action", "detail", "phi", "rang_mcda",
+            "p_top_k", "robustesse", "fiche_id", "mention"]
+    return pd.DataFrame(lignes, columns=cols)
+
+
+def mentions(modeles_dispositifs: dict | None, modeles_cellules: dict | None, modeles_aap: dict | None) -> dict[str, str]:
+    """Libellé obligatoire par type d'élément, avec la fiabilité mesurée du modèle publié correspondant."""
+    out = {}
+    fd = fiabilite_dispositifs(modeles_dispositifs)
+    if fd:
+        out["dispositif"] = mention(fd)
+    fc = fiabilite_cellules(modeles_cellules)
+    if fc:
+        out["profil"] = out["activite"] = mention(fc)
+    fa = fiabilite_aap(modeles_aap, "catalogue")
+    if fa:
+        out["aap"] = mention(fa)
+    return out
+
+
+def mcda_complet(options: dict[str, pd.DataFrame], criteres: list[dict], poids_ahp_: dict, criteres_p: list[dict],
+                 poids_p: dict, cfg: dict, scen: pd.DataFrame | None = None) -> dict:
+    """Classe dispositifs et appels (critères C1-C8, poids AHP) et profils (C2, C3, C4, C9), ajoute quadrants et écarts de
+    scénarios. Renvoie `{"mcda", "robustesse", "poids", "details"}`."""
+    morceaux = []
+    for k in ("dispositif", "aap"):
+        if options.get(k) is not None and len(options[k]):
+            morceaux.append(classer_groupes(options[k], criteres, poids_ahp_, cfg))
+    if options.get("profil") is not None and len(options["profil"]):
+        morceaux.append(classer_groupes(options["profil"], criteres_p, poids_p, cfg))
+    if not morceaux:
+        return {"mcda": pd.DataFrame(), "robustesse": pd.DataFrame(), "poids": {}, "details": {}}
+    m = pd.concat([x["mcda"] for x in morceaux], ignore_index=True)
+    rob = pd.concat([x["robustesse"] for x in morceaux], ignore_index=True)
+    poids, details = {}, {}
+    for x in morceaux:
+        poids.update(x["poids"])
+        details.update(x["details"])
+    m = ajouter_quadrants(m)
+    m = ecarts_scenarios(m, details, scen)
+    return {"mcda": m, "robustesse": rob, "poids": poids, "details": details}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Contexte et fiches de justification
+def contexte(version_collecte: str | None, manifest: dict | None, modeles: dict, res: dict, fd: pd.DataFrame,
+             criteres: list[dict], base_annee: int) -> dict:
+    """Contexte commun aux fiches : version, manifeste, modèles retenus, classement et poids (voir `justification`)."""
+    return {"version_collecte": version_collecte, "manifest": manifest or {},
+            "modeles_dispositifs": modeles.get("dispositifs"), "modeles_cellules": modeles.get("cellules"),
+            "modeles_aap": modeles.get("aap"), "mcda": res["mcda"], "robustesse": res["robustesse"],
+            "poids": res["poids"], "fd": fd, "criteres": criteres, "base_annee": base_annee}
+
+
+def justifier(ctx: dict, act: pd.DataFrame | None, horizons=HORIZONS) -> dict[str, dict]:
+    """Une fiche par option classée (dispositif, appel, profil) et par activité (section et division) 2027-2029.
+
+    Clé = `<type>|<identifiant>|<horizon>`, la même que `fiche_id` dans la feuille de route."""
+    from frstrat.justification import fiche
+    out = {}
+    m = ctx["mcda"]
+    for _, x in m.iterrows():
+        e = {"type": x["type"], "id": x["option_id"], "horizon": int(x["horizon"]), "libelle": x["libelle"]}
+        out[f"{e['type']}|{e['id']}|{e['horizon']}"] = fiche(e, ctx)
+    if act is not None and len(act):
+        for _, x in act[act["horizon"].astype(str).isin([str(h) for h in horizons])].iterrows():
+            e = {"type": "activite", "id": x["code"], "horizon": int(x["horizon"]), "libelle": x["libelle"]}
+            out[f"activite|{e['id']}|{e['horizon']}"] = fiche(e, ctx)
+    return out
