@@ -15,7 +15,9 @@ Règles :
   date d'un dispositif daté ne créent une édition que pour une année qu'aucune vague datée ne couvre ;
 - `aap_id` = `deduite:<dispositif>:<année>:<rang de la vague dans l'année>` (rang chronologique, 1, 2...) : stable
   tant que les dates d'octroi passées ne changent pas ;
-- `financeur` = opérateur du référentiel (`config/fr/dispositifs.yaml`), `famille` = celle du dispositif.
+- `financeur` = opérateur du référentiel (`config/fr/dispositifs.yaml`), `famille` = celle du dispositif ; pour un
+  dispositif régional (`reg<code>:<slug>`, ajouté au référentiel par `dispositifs.etendre`) : `financeur` = « Région
+  <nom> » et `region_code` = code de la Région qui attribue (HF-65).
 Fonction pure : aucune lecture de fichier hors paramètres, aucun nom ni SIREN conservé (les colonnes de bénéficiaires
 ne sont pas lues).
 """
@@ -48,6 +50,7 @@ def vagues(aides: pd.DataFrame, refs: list[dict] | None = None, ecart_jours: int
     """Éditions déduites (table `aap`) à partir de la table `aides` (avec `dispositif_id` ; sinon rattachée aux `refs`)."""
     refs = refs if refs is not None else _disp.load()
     a = aides if "dispositif_id" in aides.columns else _disp.assign(aides, refs)
+    refs = _disp.etendre(refs, a)
     a = a[~a["source"].isin(list(exclure_sources))]
     a = a[~a["dispositif_id"].astype("string").str.startswith("autre:", na=True)].copy()
     meta = {r["id"]: r for r in refs}
@@ -83,7 +86,7 @@ def vagues(aides: pd.DataFrame, refs: list[dict] | None = None, ecart_jours: int
             "aap_id": f"deduite:{disp}:{an}:{rang}",
             "titre": f"{r['nom']} (édition déduite {an}" + (f", vague {rang})" if rang > 1 else ")"),
             "financeur": r.get("operateur") or sources[0], "programme": r["nom"], "famille": r["famille"],
-            "dispositif_id": disp, "annee": an, "date_ouverture": debut, "date_cloture": fin, "budget_eur": budget,
+            "dispositif_id": disp, "region_code": r.get("region_code"), "annee": an, "date_ouverture": debut, "date_cloture": fin, "budget_eur": budget,
             "statut": "clos", "origine": "deduite", "source": "deduite_" + sources[0],
             "source_url": "frstrat:aides:" + ",".join(sources),
             "source_sha256": hashlib.sha256("|".join(shas).encode()).hexdigest()})

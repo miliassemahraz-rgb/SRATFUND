@@ -83,6 +83,7 @@ def editions_aap(ctx: Contexte) -> pd.DataFrame | None:
     if not ctx.sans_deduites:
         refs = dispositifs.load()
         aides = dispositifs.assign(lecture.load("aides", ctx.version, ctx.collecte_base), refs)
+        refs = dispositifs.etendre(refs, aides)
         ded = aap_deduites.vagues(aides, refs, ecart_jours=aap.charger_reglages()["ecart_vague_jours"])
         deja = set(cat["dispositif_id"].dropna()) if "dispositif_id" in cat.columns else set()
         parts.append(ded[~ded["dispositif_id"].isin(deja)])        # le catalogue officiel prime sur la déduction
@@ -242,6 +243,7 @@ def _etape_mcda(ctx: Contexte) -> None:
     annees = range(2022, base_annee + 1)
     refs = dispositifs.load()
     aides = dispositifs.assign(lecture.load("aides", ctx.version, ctx.collecte_base), refs)
+    refs = dispositifs.etendre(refs, aides)
     cfg = mcda.charger_config()
     criteres = cfg["criteres"]
     w, r_ahp = strategie.poids_ahp(cfg)

@@ -390,6 +390,7 @@ def main(argv: list[str] | None = None) -> Path:
     args = ap.parse_args(argv)
     refs = dispositifs.load()
     aides = dispositifs.assign(lecture.load("aides"), refs)
+    refs = dispositifs.etendre(refs, aides)
     ctx, bud, regl = lecture.load("contexte"), lecture.load("budget"), panel.load_reglementation()
     cache = {}
 

@@ -5,6 +5,12 @@ insensibles à la casse sur une colonne de la table des aides, pour une source d
 correspond l'emporte (ordre des entrées du fichier, puis ordre des règles). Une aide sans règle est rattachée à
 `autre:<source>`.
 
+Dispositifs régionaux (`subv_regions`) : ils ne sont pas listés dans le référentiel. `assign` rattache une subvention
+dont `dispositif_libelle` est renseigné à `reg<code région>:<slug du libellé>` quand ce libellé porte au moins
+`min_aides_dispositif` aides (réglage de `collecte.sources.subv_regions`) ; sinon à `autre:subv_regions`, comme toute
+source sans dispositif net. `etendre(refs, aides)` ajoute au référentiel une entrée par dispositif régional observé
+(famille `autre`, opérateur « Région <nom> », `region_code`), pour les panneaux, les éditions déduites et les libellés.
+
 Commande : `python -m frstrat.dispositifs [--version V] [--out CHEMIN]` écrit `results/fr/REVUE_DISPOSITIFS.md`
 (à faire valider par le commanditaire). Le rapport ne contient que des agrégats et des noms de programme :
 aucun SIREN, aucun nom de bénéficiaire.
@@ -13,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import unicodedata
 import warnings
 from datetime import date
 from pathlib import Path
@@ -20,7 +27,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from frstrat.config import CONFIG, RESULTS, YEARS
+from frstrat.config import CONFIG, RESULTS, YEARS, settings
 
 FAMILLES = ("innovation", "industrie_decarbonation", "energie", "numerique", "recherche", "territoires",
             "export", "emploi_formation", "autre")
@@ -54,6 +61,56 @@ def load(chemin: Path | None = None) -> list[dict]:
     return refs
 
 
+SOURCE_REGIONALE = "subv_regions"
+_SLUG_MAX = 60
+
+
+def _slug(libelle) -> str:
+    t = unicodedata.normalize("NFKD", str(libelle)).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:_SLUG_MAX].strip("-")
+
+
+def _regions() -> tuple[dict[str, str], int]:
+    """({« Région Normandie »: « 28 », ...}, `min_aides_dispositif`) d'après la configuration de la source."""
+    cfg = (settings().get("collecte", {}).get("sources", {}) or {}).get(SOURCE_REGIONALE) or {}
+    return {j["nom"]: str(j["code"]) for j in cfg.get("jeux", [])}, int(cfg.get("min_aides_dispositif", 20))
+
+
+def _ids_regionaux(out: pd.DataFrame) -> pd.Series:
+    """`reg<code>:<slug>` pour les subventions régionales à libellé fréquent ; NA ailleurs."""
+    res = pd.Series(pd.NA, index=out.index, dtype="string")
+    if "dispositif_libelle" not in out.columns or "dispositif_source" not in out.columns:
+        return res
+    codes, minimum = _regions()
+    est = (out["source"].astype("string") == SOURCE_REGIONALE) & out["dispositif_libelle"].notna()
+    code = out["dispositif_source"].astype("string").map(codes)
+    slug = out["dispositif_libelle"].map(lambda x: _slug(x) if pd.notna(x) else "")
+    ident = "reg" + code + ":" + slug
+    ok = est & code.notna() & (slug != "")
+    ident = ident.where(ok)
+    n = ident.groupby(ident).transform("size")
+    return ident.where(ok & (n >= minimum))
+
+
+def etendre(refs: list[dict], aides: pd.DataFrame) -> list[dict]:
+    """`refs` + une entrée par dispositif régional (`reg<code>:<slug>`) présent dans `aides` (porteuse de `dispositif_id`)."""
+    if "dispositif_id" not in aides.columns or "dispositif_libelle" not in aides.columns:
+        return refs
+    a = aides[aides["dispositif_id"].astype("string").str.match(r"^reg\d+:", na=False)]
+    connus = {r["id"] for r in refs}
+    nouveaux = []
+    codes = {v: k for k, v in _regions()[0].items()}
+    for did, g in a.groupby("dispositif_id", sort=True):
+        if did in connus:
+            continue
+        lib = g["dispositif_libelle"].dropna().astype(str)
+        nom = lib.value_counts().index[0] if len(lib) else did
+        code = str(did)[3:].split(":", 1)[0]
+        nouveaux.append({"id": str(did), "nom": nom, "famille": "autre", "operateur": codes.get(code, "Région"),
+                         "region_code": code, "programmes_lfi": [], "regles": [], "debut": None, "fin": None})
+    return refs + nouveaux
+
+
 def assign(aides: pd.DataFrame, refs: list[dict]) -> pd.DataFrame:
     """Renvoie une copie de `aides` avec `dispositif_id` (première règle qui correspond, sinon `autre:<source>`)."""
     out = aides.copy()
@@ -71,6 +128,7 @@ def assign(aides: pd.DataFrame, refs: list[dict]) -> pd.DataFrame:
             ok = libre & (src == g["source"]) & trouve
             ident[ok] = r["id"]
             libre &= ~ok
+    ident = ident.where(ident.notna(), _ids_regionaux(out))
     out["dispositif_id"] = ident.where(ident.notna(), "autre:" + src)
     return out
 
@@ -105,12 +163,13 @@ def _pct(a: float, b: float) -> str:
 
 def rapport(aides: pd.DataFrame, refs: list[dict], version: str = "", annees=YEARS) -> str:
     """Texte Markdown de la revue (agrégats seulement)."""
-    cols = [c for c in ("source", "dispositif_source", "instrument", "annee", "montant_eur") if c in aides.columns]
+    cols = [c for c in ("source", "dispositif_source", "dispositif_libelle", "instrument", "annee", "montant_eur") if c in aides.columns]
     a = aides[cols].copy()
     a["annee"] = pd.to_numeric(a["annee"], errors="coerce")
     a = a[a["annee"].between(min(annees), max(annees))]
     a["montant_eur"] = pd.to_numeric(a["montant_eur"], errors="coerce").fillna(0.0)
     a = assign(a, refs)
+    refs = etendre(refs, a)
     a["rattache"] = ~a["dispositif_id"].str.startswith("autre:")
     a["renseigne"] = a["dispositif_source"].notna() if "dispositif_source" in a else False
 
@@ -180,7 +239,7 @@ def _aides_publiees(version: str | None) -> tuple[pd.DataFrame, str]:
     if a["dispositif_source"].notna().mean() >= 0.5:
         return a, v
     dossier = lecture.BASE / v / "aides"
-    cols = ["source", "dispositif_source", "instrument", "annee", "montant_eur"]
+    cols = ["source", "dispositif_source", "dispositif_libelle", "instrument", "annee", "montant_eur"]
     parts = [pd.read_parquet(p, columns=cols) for p in sorted(dossier.glob("*.parquet"))]
     if not parts:
         return a, v

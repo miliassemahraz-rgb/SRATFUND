@@ -685,6 +685,7 @@ def main(argv: list[str] | None = None) -> Path:
         try:
             refs = dispositifs.load()
             aides = dispositifs.assign(lecture.load("aides", base=base), refs)
+            refs = dispositifs.etendre(refs, aides)
             ded = aap_deduites.vagues(aides, refs, ecart_jours=charger_reglages()["ecart_vague_jours"])
             deja = set(cat["dispositif_id"].dropna()) if "dispositif_id" in cat.columns else set()
             ded = ded[~ded["dispositif_id"].isin(deja)]       # le catalogue officiel prime sur la déduction

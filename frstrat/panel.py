@@ -324,6 +324,7 @@ def main(argv: list[str] | None = None) -> Path:
     as_of = datetime.strptime(args.as_of, "%Y-%m-%d").date() if args.as_of else date.today()
     refs = dispositifs.load()
     aides = dispositifs.assign(lecture.load("aides"), refs)
+    refs = dispositifs.etendre(refs, aides)
     p = build(aides, lecture.load("contexte"), lecture.load("budget"), load_reglementation(), refs, as_of)
     out = Path(args.out) if args.out else PROCESSED / "panel.parquet"
     out.parent.mkdir(parents=True, exist_ok=True)
