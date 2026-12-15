@@ -45,3 +45,12 @@ def test_egalite_va_au_plus_simple():
 def test_sans_reference_refuse():
     with pytest.raises(ValueError):
         selection.choisir({"gbm": _c("modele", mase=0.8)}, "mase")
+
+
+def test_prefere_modele_coherent_si_proche():
+    c = {"persistance": _c("reference", mase=1.0), "ridge": _c("modele", mase=0.880),
+         "ridge_contraint": _c("modele", mase=0.895)}
+    r = selection.choisir(c, "mase", coherents={"ridge_contraint"})
+    assert r["retenu"] == "ridge_contraint" and "cohérent" in r["raison"]
+    c["ridge_contraint"] = _c("modele", mase=0.95)
+    assert selection.choisir(c, "mase", coherents={"ridge_contraint"})["retenu"] == "ridge"
