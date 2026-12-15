@@ -2,51 +2,53 @@
  "dispositifs": {
   "schema": 1,
   "choix": {
-   "retenu": "ridge_contraint_pool",
+   "retenu": "gbm",
    "metrique": "mase",
-   "valeur": 0.892327324305012,
+   "valeur": 0.8239246015582105,
    "reference": "moyenne_propre",
-   "valeur_reference": 0.9768020682495251,
+   "valeur_reference": 0.9728941001017575,
    "bat_reference": true,
-   "raison": "ridge_contraint_pool bat la meilleure référence naïve (moyenne_propre) sur mase : 0.892 contre 0.977",
+   "raison": "gbm bat la meilleure référence naïve (moyenne_propre) sur mase : 0.824 contre 0.973 ; exclus au contrôle du plancher 2026 : ridge_contraint_pool (violation du plancher 2026 48 % contre 30 % pour moyenne_propre (écart > 10 points))",
    "classement": [
     [
-     "ridge_contraint_pool",
-     0.892327324305012
-    ],
-    [
      "gbm",
-     0.9023173189777516
+     0.8239246015582105
     ],
     [
      "ridge_contraint",
-     0.9389731588808483
-    ],
-    [
-     "gbm_pool",
-     0.9663735173977229
+     0.8972362813644041
     ],
     [
      "moyenne_propre",
-     0.9768020682495251
-    ],
-    [
-     "persistance",
-     1.0335240359776416
-    ],
-    [
-     "grille_A_causale",
-     1.0850328771185977
+     0.9728941001017575
     ],
     [
      "empilement",
-     1.2446473587580753
+     1.001970428132605
+    ],
+    [
+     "gbm_pool",
+     1.0659574221195092
+    ],
+    [
+     "persistance",
+     1.1444351329408757
+    ],
+    [
+     "grille_A_causale",
+     1.214617480567975
     ],
     [
      "croissance_moyenne",
-     4.716203116374897
+     3.048542916176588
     ]
    ],
+   "origines_communes": [
+    2025
+   ],
+   "exclus": {
+    "ridge_contraint_pool": "violation du plancher 2026 48 % contre 30 % pour moyenne_propre (écart > 10 points)"
+   },
    "reglage_grille": {
     "poids": {
      "s_tendance": 0.9,
@@ -70,6 +72,10 @@
    },
    "alpha": 0.2
   },
+  "origines_communes": [
+   2025
+  ],
+  "metrique_decision": "MASE sur les origines communes (candidats entraînés sur >= 20 paires)",
   "poids_empilement_par_origine": {
    "2024": {
     "persistance": 0.125,
@@ -330,7 +336,7 @@
  "cellules": {
   "as_of": "2026-12-15",
   "version_collecte": "2026-S51",
-  "duree_s": 148.7,
+  "duree_s": 133.2,
   "periodes": {
    "derniere_complete": "2025-S2",
    "premiere": "2022-S1",

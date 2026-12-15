@@ -1,5 +1,5 @@
 {
- "modele": "ridge_contraint_pool",
+ "modele": "gbm",
  "annee_base": 2025,
  "scenarios": {
   "central": {
@@ -14,7 +14,7 @@
    "notes": [
     "Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; `effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1.",
     "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
-    "Le modèle retenu ne réagit pas à la modification de s_budget car le modèle « ridge_contraint_pool » n'utilise pas s_budget (effet nul sur la croissance prévue)."
+    "Le modèle retenu ne réagit pas à la modification de s_budget car le modèle « gbm » n'utilise pas s_budget (effet nul sur la croissance prévue)."
    ],
    "signaux_modifies": {
     "s_budget": {
@@ -43,7 +43,7 @@
     "Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; `effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1.",
     "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
     "Le choc sur « eurostat.nama_10_gdp » ne change aucun signal : cet indicateur n'est relié à aucune famille de dispositifs dans config/fr/indicateurs.yaml (il n'entre pas dans s_contexte).",
-    "Le modèle retenu ne réagit pas à la modification de s_contexte car le modèle « ridge_contraint_pool » n'utilise pas s_contexte (effet nul sur la croissance prévue)."
+    "Le modèle retenu ne réagit pas à la modification de s_contexte car le modèle « gbm » n'utilise pas s_contexte (effet nul sur la croissance prévue)."
    ],
    "signaux_modifies": {
     "s_contexte": {
@@ -58,10 +58,8 @@
    "description": "Prix de l'électricité en hausse de 20 % ; événement fictif de type renforcement, effet +1, sur les dispositifs des familles energie et industrie_decarbonation.",
    "notes": [
     "Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; `effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1.",
-    "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
     "Dispositifs ciblés absents du panel (aucun montant collecté) : france_2030_ademe.",
-    "Le modèle retenu ne réagit pas à la modification de s_reglementation car s_reglementation est entièrement manquant à l'apprentissage (aucune valeur dans les paires d'entraînement), la variable est donc constante et reçoit un coefficient nul.",
-    "Le modèle retenu ne réagit pas à la modification de s_contexte car le modèle « ridge_contraint_pool » n'utilise pas s_contexte (effet nul sur la croissance prévue)."
+    "Le modèle retenu ne réagit pas à la modification de s_reglementation car s_reglementation est entièrement manquant à l'apprentissage (aucune valeur dans les paires d'entraînement), la variable est donc constante et reçoit un coefficient nul."
    ],
    "signaux_modifies": {
     "s_reglementation": {
@@ -125,11 +123,11 @@
    "ecart_moyen_structurel": 0.0
   },
   "rigueur_budgetaire": {
-   "ecart_moyen": -0.02151898734177214,
-   "ecart_pondere": -0.02574644929592662,
+   "ecart_moyen": -0.021518987341772145,
+   "ecart_pondere": -0.03147925797973661,
    "par_horizon": {
-    "2027": -0.02151898734177215,
-    "2028": -0.02151898734177215,
+    "2027": -0.021518987341772145,
+    "2028": -0.021518987341772152,
     "2029": -0.02151898734177214
    },
    "par_famille": {
@@ -214,20 +212,20 @@
   },
   "ralentissement": {
    "ecart_moyen": -0.022784810126582303,
-   "ecart_pondere": -0.023429057708852508,
+   "ecart_pondere": -0.01857924608964623,
    "par_horizon": {
-    "2027": -0.02278481012658231,
+    "2027": -0.022784810126582303,
     "2028": -0.022784810126582303,
-    "2029": -0.022784810126582303
+    "2029": -0.0227848101265823
    },
    "par_famille": {
-    "autre": -0.020000000000000025,
+    "autre": -0.020000000000000004,
     "emploi_formation": -0.020000000000000018,
     "energie": -0.02000000000000004,
-    "export": -0.01999999999999998,
-    "industrie_decarbonation": -0.05000000000000005,
-    "innovation": -0.050000000000000065,
-    "numerique": -0.02000000000000003,
+    "export": -0.020000000000000018,
+    "industrie_decarbonation": -0.050000000000000044,
+    "innovation": -0.05000000000000006,
+    "numerique": -0.020000000000000004,
     "recherche": -0.02000000000000002,
     "territoires": 0.0
    },
@@ -257,19 +255,19 @@
    "ecart_moyen_structurel": -0.022784810126582275
   },
   "acceleration_transition": {
-   "ecart_moyen": 0.06582278481012657,
-   "ecart_pondere": 0.08202008154120932,
+   "ecart_moyen": 0.029710996422388787,
+   "ecart_pondere": 0.07673963658461713,
    "par_horizon": {
-    "2027": 0.06582278481012657,
-    "2028": 0.06582278481012657,
-    "2029": 0.06582278481012657
+    "2027": 0.032541239330284674,
+    "2028": 0.02908051662511164,
+    "2029": 0.02751123331177004
    },
    "par_famille": {
     "autre": 0.0,
     "emploi_formation": 0.0,
-    "energie": 0.19999999999999993,
+    "energie": -0.006694223413560064,
     "export": 0.0,
-    "industrie_decarbonation": 0.19999999999999998,
+    "industrie_decarbonation": 0.20340732042987958,
     "innovation": 0.0,
     "numerique": 0.0,
     "recherche": 0.0,
@@ -278,9 +276,9 @@
    "par_famille_ml": {
     "autre": 0.0,
     "emploi_formation": 0.0,
-    "energie": 0.0,
+    "energie": -0.17224518617796672,
     "export": 0.0,
-    "industrie_decarbonation": 0.0,
+    "industrie_decarbonation": 0.0028394336915663777,
     "innovation": 0.0,
     "numerique": 0.0,
     "recherche": 0.0,
@@ -297,7 +295,7 @@
     "recherche": 0.0,
     "territoires": 0.0
    },
-   "ecart_moyen_ml": 0.0,
+   "ecart_moyen_ml": -0.030093156989781482,
    "ecart_moyen_structurel": 0.06582278481012659
   }
  },
