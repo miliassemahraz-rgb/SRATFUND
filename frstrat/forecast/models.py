@@ -1,4 +1,4 @@
-"""Modèles de croissance annuelle d'un dispositif : ridge et gradient boosting peu profond (Task 8a).
+"""Modèles de croissance annuelle d'un dispositif : ridge, ridge contraint et gradient boosting peu profond (Task 8a).
 
 Interface commune : `fit(X, y)` et `predict(X)` ; `X` est un tableau avec les colonnes de `features.COLONNES`, `y`
 la croissance en log. Prétraitement : valeurs manquantes imputées par la médiane de l'apprentissage (0 si la colonne
@@ -13,13 +13,15 @@ import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, RegressorMixin
 from sklearn.ensemble import HistGradientBoostingRegressor
+from scipy.optimize import minimize
 from sklearn.linear_model import RidgeCV
 from threadpoolctl import threadpool_limits
 
 from frstrat.forecast import load_reglages
 from frstrat.forecast.features import COLONNES
+from frstrat.panel import SIGNAUX
 
-NOMS = ("ridge", "gbm")
+NOMS = ("ridge", "ridge_contraint", "gbm")
 
 
 def reglages_modeles(reglages: dict | None = None) -> dict:
@@ -84,6 +86,7 @@ class _Modele(RegressorMixin, BaseEstimator):
         ok = ~np.isnan(y)
         X, y = X.loc[ok] if hasattr(X, "loc") else X[ok], y[ok]
         self.pre.fit(X)
+        self.annees_ = X["annee"].to_numpy(float) if "annee" in getattr(X, "columns", []) else None
         self.fond_ = self.pre.transform(X)
         self.constante_ = float(y.mean()) if len(y) else 0.0
         self.regresseur_ = self._ajuster(self.fond_, y) if len(y) >= self.min_exemples else None
@@ -127,6 +130,60 @@ class Ridge(_Modele):
         c = self._regrouper(z * coef)
         c.index = getattr(X, "index", None)
         return c
+
+
+class _Lineaire:
+    """Régresseur linéaire minimal (coef_, intercept_, predict) pour le ridge contraint."""
+
+    def __init__(self, coef, intercept, alpha):
+        self.coef_, self.intercept_, self.alpha_ = np.asarray(coef, float), float(intercept), float(alpha)
+
+    def predict(self, Z):
+        return Z @ self.coef_ + self.intercept_
+
+
+def _moindres_carres_bornes(Z, yc, alpha, bornes) -> np.ndarray:
+    """min ‖yc − Z b‖² + alpha ‖b‖² sous bornes, par L-BFGS-B (Z centré, ordonnée à l'origine non pénalisée)."""
+    def f(b):
+        r = yc - Z @ b
+        return float(r @ r + alpha * b @ b), -2.0 * Z.T @ r + 2.0 * alpha * b
+    return minimize(f, np.zeros(Z.shape[1]), jac=True, method="L-BFGS-B", bounds=bornes,
+                    options={"maxiter": 500, "ftol": 1e-12, "gtol": 1e-9}).x
+
+
+class RidgeContraint(Ridge):
+    """Ridge à coefficients de signaux bornés ≥ 0 (signaux orientés « plus haut = plus favorable ») ; retards de
+    montant, pente, nombre d'années et indicatrices de manque libres. Même pénalité L2 ; alpha choisi parmi
+    `alphas_ridge` par validation temporelle interne (pour chaque année v > première : apprentissage sur les années
+    < v, mesure sur v), sinon (une seule année) par RidgeCV non contraint."""
+
+    nom = "ridge_contraint"
+
+    def _bornes(self):
+        return [(0.0, None) if n in SIGNAUX else (None, None) for n in self.pre.noms_]
+
+    def _ajuster(self, Z, y):
+        bornes = self._bornes()
+        yc = y - y.mean()
+        alphas = list(self.par["alphas_ridge"])
+        erreurs = {}
+        if self.annees_ is not None:
+            ans = np.unique(self.annees_)
+            for v in ans[1:]:
+                tr, va = self.annees_ < v, self.annees_ == v
+                if tr.sum() < 3 or va.sum() < 1:
+                    continue
+                zt = Z[tr] - Z[tr].mean(axis=0)
+                for a in alphas:
+                    b = _moindres_carres_bornes(zt, y[tr] - y[tr].mean(), a, bornes)
+                    pred = (Z[va] - Z[tr].mean(axis=0)) @ b + y[tr].mean()
+                    erreurs.setdefault(a, []).append(float(np.mean((y[va] - pred) ** 2)))
+        if erreurs:
+            alpha = min(alphas, key=lambda a: (np.mean(erreurs[a]), -a))
+        else:
+            alpha = float(RidgeCV(alphas=alphas).fit(Z, y).alpha_)
+        b = _moindres_carres_bornes(Z, yc, alpha, bornes)
+        return _Lineaire(b, y.mean(), alpha)
 
 
 class Gbm(_Modele):
@@ -173,6 +230,8 @@ def creer(nom: str, reglages: dict | None = None):
     """Instancie un candidat par son nom (`ridge` ou `gbm`)."""
     if nom == "ridge":
         return Ridge(reglages)
+    if nom == "ridge_contraint":
+        return RidgeContraint(reglages)
     if nom == "gbm":
         return Gbm(reglages)
     raise ValueError(f"modèle inconnu : {nom} (attendu : {', '.join(NOMS)})")

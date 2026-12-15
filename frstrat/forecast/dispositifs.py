@@ -26,10 +26,10 @@ from frstrat.forecast import backtest, baselines, conformal, explain_reg, featur
 from frstrat.panel import SIGNAUX
 
 REFERENCES = ("persistance", "croissance_moyenne")
-CANDIDATS = ("persistance", "croissance_moyenne", "grille_A_causale", "ridge", "gbm", "empilement")
+CANDIDATS = ("persistance", "croissance_moyenne", "grille_A_causale", "ridge", "ridge_contraint", "gbm", "empilement")
 FAMILLE = {"persistance": "reference", "croissance_moyenne": "reference", "grille_A_causale": "modele",
-           "ridge": "modele", "gbm": "modele", "empilement": "empilement"}
-BASES = ("persistance", "croissance_moyenne", "grille_A_causale", "ridge", "gbm")
+           "ridge": "modele", "ridge_contraint": "modele", "gbm": "modele", "empilement": "empilement"}
+BASES = ("persistance", "croissance_moyenne", "grille_A_causale", "ridge", "ridge_contraint", "gbm")
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -144,7 +144,8 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
         reglage_par_origine[o.cible] = {"poids": r["poids"], "a": r["a"]}
         prevoirs = {"persistance": baselines.persistance, "croissance_moyenne": baselines.croissance_moyenne,
                     "grille_A_causale": _prevoir_grille(r["poids"], r["a"]),
-                    "ridge": _prevoir_ml("ridge", par), "gbm": _prevoir_ml("gbm", par)}
+                    "ridge": _prevoir_ml("ridge", par), "ridge_contraint": _prevoir_ml("ridge_contraint", par),
+                    "gbm": _prevoir_ml("gbm", par)}
         # poids d'empilement : seulement les origines antérieures à celle-ci
         w = poids_inverse_mase({n: [par_origine[n][c]["mase"] for c in par_origine[n]] for n in BASES})
         poids_par_origine[o.cible] = w
@@ -165,9 +166,13 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
             candidats[n]["bat_reference"], candidats[n]["bat_reference_detail"] = backtest._bat(
                 candidats[n]["moyenne"], {k: candidats[k]["moyenne"] for k in REFERENCES})
     metrique = md["metrique_selection"]
+    coherence = _coherence(panel_builder(as_of_reference or date.today()), par) if origs else {}
+    for n, c in candidats.items():
+        candidats[n]["coherence"] = coherence.get(n)
+    coherents = {n for n, c in coherence.items() if c["coherent"]}
     if origs:
         choix = selection.choisir({n: {"famille": c["famille"], "metriques": {metrique: c["moyenne"][metrique]}}
-                                   for n, c in candidats.items()}, metrique, list(md["simplicite"]))
+                                   for n, c in candidats.items()}, metrique, list(md["simplicite"]), coherents=coherents)
     else:
         choix = {"retenu": "persistance", "metrique": metrique, "valeur": None, "reference": "persistance",
                  "valeur_reference": None, "bat_reference": False, "classement": [],
@@ -188,8 +193,33 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
                       "origine 2024 : une seule paire d'années (2022 -> 2023) ; ridge et gbm y sont très peu informés.",
                       "Fourchette : quantile conforme des erreurs relatives des prévisions à un an faites dans "
                       "l'apprentissage (aucune à l'origine 2024 : pas assez d'erreurs).",
-                      "Empilement : moyenne des cinq autres candidats, poids = inverse du MASE moyen des origines "
+                      "Empilement : moyenne des six autres candidats, poids = inverse du MASE moyen des origines "
                       "précédentes (poids égaux à la première origine)."]}
+
+
+def _coherence(panel: pd.DataFrame, par: dict) -> dict:
+    """Cohérence de signe des effets des signaux (« plus haut = plus favorable ») sur l'ajustement final.
+
+    Références et grille (poids >= 0) : cohérentes par construction ; gbm : monotone croissant en s_budget et s_tendance,
+    seuls signaux dont la monotonie est imposée (les autres sont libres) ; ridge et ridge_contraint : aucun coefficient
+    standardisé de signal < 0 sur l'ajustement final (toutes les paires de la dernière année de base) ; empilement :
+    cohérent si tous ses composants le sont."""
+    by = int(panel.loc[panel["complete"].astype(bool), "annee"].max())
+    X, y = features.paires(panel, by, par["modeles_dispositifs"]["borne_croissance_log"])
+    out = {n: {"coherent": True, "raison": "par construction (référence ou poids positifs)"} for n in
+           ("persistance", "croissance_moyenne", "grille_A_causale")}
+    out["gbm"] = {"coherent": True, "raison": "contrainte monotone croissante imposée sur s_budget et s_tendance"}
+    for n in ("ridge", "ridge_contraint"):
+        c = models.creer(n, par).fit(X, y).coefficients_standardises
+        sig = {s: float(c[s]) for s in SIGNAUX if s in c.index}
+        neg = {s: v for s, v in sig.items() if v < -1e-9}
+        out[n] = {"coherent": not neg, "coefficients_signaux": sig,
+                  "raison": "aucun coefficient de signal négatif" if not neg else
+                  "coefficient(s) de signal négatif(s) : " + ", ".join(f"{s} {v:+.3f}" for s, v in neg.items())}
+    ok = all(out[n]["coherent"] for n in BASES)
+    out["empilement"] = {"coherent": ok, "raison": "tous les composants sont cohérents" if ok else
+                         "un composant au moins est incohérent : " + ", ".join(n for n in BASES if not out[n]["coherent"])}
+    return out
 
 
 def _importances(origs: list[backtest.Origine], par: dict) -> dict:
@@ -228,7 +258,8 @@ def _prevoir_choisi(nom: str, panel: pd.DataFrame, base_year: int, choix: dict, 
     if nom == "empilement":
         pv = {"persistance": baselines.persistance, "croissance_moyenne": baselines.croissance_moyenne,
               "grille_A_causale": _prevoir_grille(choix["reglage_grille"]["poids"], choix["reglage_grille"]["a"]),
-              "ridge": _prevoir_ml("ridge", par), "gbm": _prevoir_ml("gbm", par)}
+              "ridge": _prevoir_ml("ridge", par), "ridge_contraint": _prevoir_ml("ridge_contraint", par),
+              "gbm": _prevoir_ml("gbm", par)}
         return _prevoir_empilement(pv, choix["poids_empilement"], None)(panel, base_year)
     raise ValueError(f"modèle inconnu : {nom}")
 

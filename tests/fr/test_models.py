@@ -95,6 +95,36 @@ def test_ridge_recovers_linear_signal():
     assert all(t[0].startswith("s_budget") for t in top)
 
 
+def test_ridge_contraint_signe():
+    X, rng = _jeu()
+    X["annee"] = rng.choice([2022, 2023, 2024], len(X))
+    # effet négatif de s_budget : coefficient borné à 0 ; le ridge libre le retrouve négatif
+    y = -0.8 * (X["s_budget"] - 0.5) + 0.5 * (X["s_contexte"] - 0.5) + rng.normal(0, 0.05, len(X))
+    m = models.creer("ridge_contraint").fit(X, y)
+    c = m.coefficients_standardises
+    assert c["s_budget"] == pytest.approx(0.0, abs=1e-9) and c["s_contexte"] > 0
+    assert models.creer("ridge").fit(X, y).coefficients_standardises["s_budget"] < -0.1
+    assert all(c[s] >= -1e-12 for s in SIGNAUX)
+    # effet positif : retrouvé
+    y2 = 0.8 * (X["s_budget"] - 0.5) + rng.normal(0, 0.05, len(X))
+    m2 = models.creer("ridge_contraint").fit(X, y2)
+    assert m2.coefficients_standardises["s_budget"] > 0.1 and np.corrcoef(m2.predict(X), y2)[0, 1] > 0.95
+    # retards de montant libres : un effet négatif du niveau reste possible
+    y3 = -0.5 * (X["log_montant"] - X["log_montant"].mean()) / X["log_montant"].std() + rng.normal(0, 0.05, len(X))
+    assert models.creer("ridge_contraint").fit(X, y3).coefficients_standardises["log_montant"] < -0.2
+    # sans colonne d'année : repli sur RidgeCV pour alpha
+    assert np.isfinite(models.creer("ridge_contraint").fit(X.drop(columns="annee"), y2).predict(X)).all()
+
+
+def test_coherence_et_choix_coherent():
+    # signal budget négatif dans les données : ridge incohérent, ridge_contraint cohérent
+    res = dispositifs.evaluer(_builder(pente=-1.5), [2024, 2025], REF)
+    coh = res["candidats"]["ridge"]["coherence"]
+    assert coh["coherent"] is False and coh["coefficients_signaux"]["s_budget"] < 0
+    assert res["candidats"]["ridge_contraint"]["coherence"]["coherent"] is True
+    assert res["candidats"]["gbm"]["coherence"]["coherent"] is True
+
+
 def test_ridge_missing_values_imputed_with_indicator():
     X, rng = _jeu()
     y = 0.8 * (X["s_budget"] - 0.5) + rng.normal(0, 0.01, len(X))
@@ -180,7 +210,7 @@ def test_stacking_mesure_causale():
             assert a["candidats"][n]["par_origine"][c]["mase"] == pytest.approx(b["candidats"][n]["par_origine"][c]["mase"])
     # poids de la première origine égaux ; ceux de 2025 = inverse du MASE de 2024 seulement
     w24, w25 = a["poids_empilement_par_origine"][2024], a["poids_empilement_par_origine"][2025]
-    assert all(v == pytest.approx(1 / 5) for v in w24.values())
+    assert all(v == pytest.approx(1 / len(dispositifs.BASES)) for v in w24.values())
     inv = {n: 1 / a["candidats"][n]["par_origine"][2024]["mase"] for n in dispositifs.BASES}
     for n in dispositifs.BASES:
         assert w25[n] == pytest.approx(inv[n] / sum(inv.values()))
