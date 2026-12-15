@@ -49,7 +49,9 @@ a{color:var(--ok);font-weight:600}
 .barre-i{display:flex;align-items:center;gap:16px;min-height:60px}
 .marque{font:600 15px/1.1 var(--titre);flex:none;white-space:nowrap;display:flex;align-items:center;gap:10px}
 .marque svg{width:26px;height:16px;flex:none}
-.barre nav{flex:1;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--gris) transparent}
+.barre nav{flex:1;overflow-x:auto;scrollbar-width:none;--g:0px;--d:0px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--g),#000 calc(100% - var(--d)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--g),#000 calc(100% - var(--d)),transparent 100%)}
+.barre nav::-webkit-scrollbar{display:none}
+.barre nav.bg{--g:28px}.barre nav.bd{--d:28px}
 .barre ul{list-style:none;margin:0;padding:0;display:flex;gap:4px;width:max-content}
 .barre nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;color:var(--texte2);text-decoration:none;font-weight:600;white-space:nowrap}
 .barre nav a:hover{color:var(--texte)}
@@ -301,7 +303,7 @@ footer .libelle{max-width:90ch}
 }
 @media (max-width:700px){
   .marque span{display:none}
-  .lien-col{padding:0 10px}
+  .lien-col{display:none}
   .bande{padding:40px 0}
   .chiffres{grid-template-columns:minmax(0,1fr)}
   .taus{grid-template-columns:minmax(0,1fr)}
@@ -714,8 +716,8 @@ function rendreEnsemble() {
     $('portes').appendChild(attente('vue-ensemble'));
     return;
   }
-  const nP = A_FEUILLE.filter(x => x.r === 'priorite').length, nA = A_FEUILLE.filter(x => x.r === 'aap').length;
-  $('t-ensemble').textContent = 'Stratégie ' + ANNEES[0] + '-' + ANNEES[ANNEES.length - 1] + ' : ' + pl(nP, 'priorité', 'priorités') + ' et ' + pl(nA, 'appel à préparer', 'appels à préparer') + ', d\'après la collecte ' + (C ? C.version : D.version);
+  const parAn = r => Math.max.apply(null, ANNEES.map(a => A_FEUILLE.filter(x => x.r === r && x.a === a).length)), nP = A_FEUILLE.filter(x => x.r === 'priorite').length, nA = A_FEUILLE.filter(x => x.r === 'aap').length;
+  $('t-ensemble').textContent = 'Stratégie ' + ANNEES[0] + '-' + ANNEES[ANNEES.length - 1] + ' : ' + pl(parAn('priorite'), 'priorité', 'priorités') + ' et ' + pl(parAn('aap'), 'appel à préparer', 'appels à préparer') + ' par an, d\'après la collecte ' + (C ? C.version : D.version);
   /* chiffres clés */
   const dl = vider($('chiffres'));
   const mr = (D.meta.modeles_retenus || {}).dispositifs || {}, ch = ((D.methode || {}).dispositifs || {}).choix || {};
@@ -724,7 +726,7 @@ function rendreEnsemble() {
   const acts = (D.activites || []).filter(x => x.n === 'section' && x.h === String(ANNEES[0]) && x.rc);
   const kpi = [
     ['Fiabilité des montants', mr.valeur != null ? nb(mr.valeur, 2) : 'n/d', (mr.metrique || 'MASE') + ' du modèle publié' + (ch.valeur_reference != null ? ', contre ' + nb(ch.valeur_reference, 2) + ' pour la référence ' + (ch.reference || '') : '') + ' ; plus bas est meilleur.'],
-    ['Priorités robustes', nb(robustes) + ' sur ' + nb(nP), 'Priorités dont la probabilité d\'être dans le top 10 est d\'au moins 0,7.'],
+    ['Priorités robustes', nb(robustes) + ' sur ' + nb(nP), 'Priorités dont la probabilité d\'être dans le top 10 est d\'au moins 0,7. Un faible nombre signale un classement serré, où plusieurs options sont proches : ce n\'est pas un échec ; voir Multicritère.'],
     ['Appels prévisibles', nb(nPrev) + ' sur ' + nb(nSer), 'Appels vus au moins deux fois ; les autres ont une récurrence inconnue.'],
     ['Activités recommandées', nb(acts.length), 'Sections d\'activité NAF recommandables en ' + ANNEES[0] + '. Horizon non validé.']];
   kpi.forEach(k => dl.appendChild(h('div', null, h('dt', null, k[0]), h('dd', null, k[1], h('small', null, k[2])))));
@@ -773,7 +775,7 @@ function horizonSvg(avec) {
   const svg = sv('svg', {viewBox: '0 0 ' + W + ' ' + H, role: 'img'});
   const stat = ANNEES.map(an => {
     const r = (D.dispositifs || []).map(d => d.y && d.y[an]).filter(e => e && e.te && e.b > 0 && e.h > 0);
-    return {an: an, larg: med(r.map(e => Math.log10(e.h / e.b))), ratio: med(r.map(e => e.h / e.b)), g: med(r.map(e => e.g))};
+    const rc = r.filter(e => e.c > 0); return {an: an, larg: med(r.map(e => Math.log10(e.h / e.b))), bas: med(rc.map(e => e.b / e.c)), haut: med(rc.map(e => e.h / e.c)), g: med(r.map(e => e.g))};
   });
   const mx = Math.max.apply(null, stat.map(s => s.larg || 0).concat([1e-9]));
   const def = sv('defs');
@@ -801,9 +803,9 @@ function horizonSvg(avec) {
   });
   const leg = vider($('horizon-legende'));
   if (avec) {
-    stat.forEach(s => leg.appendChild(h('div', null, h('b', null, String(s.an)), s.g != null ? 'croissance médiane ' + pcs(s.g) : '', h('br'), s.ratio != null ? 'fourchette médiane : ×' + nb(s.ratio, s.ratio >= 10 ? 0 : 1) : '')));
+    stat.forEach(s => leg.appendChild(h('div', null, h('b', null, String(s.an)), s.g != null ? 'croissance médiane ' + pcs(s.g) : '', h('br'), s.bas != null ? 'fourchette : de ×' + nb(s.bas, s.bas < 0.1 ? 2 : 1) + ' à ×' + nb(s.haut, s.haut < 10 ? 1 : 0) + ' autour de la prévision centrale' : '')));
     desc.push('Trajectoire médiane et largeur de la fourchette à 80 % des montants par dispositif, de ' + ((D.meta && D.meta.annee_base) || '') + ' à ' + ANNEES[ANNEES.length - 1] + '. Hachures : horizon non validé.');
-    leg.appendChild(h('p', {c: 'petit', style: 'grid-column:1 / -1'}, 'Ligne : croissance médiane des dispositifs depuis ' + ((D.meta && D.meta.annee_base) || 'l\'année de base') + '. Zone hachurée : fourchette à 80 %, qui s\'élargit avec l\'horizon ; l\'horizon n\'est pas validé.'));
+    leg.appendChild(h('p', {c: 'petit', style: 'grid-column:1 / -1'}, 'Ligne : croissance médiane des dispositifs depuis ' + ((D.meta && D.meta.annee_base) || 'l\'année de base') + '. Zone hachurée : fourchette à 80 % (médianes de bas / central et haut / central), tracée en échelle logarithmique, qui s\'élargit avec l\'horizon ; l\'horizon n\'est pas validé.'));
   } else desc.push('Horizon 2027-2029 en attente de résultats.');
   svg.setAttribute('aria-label', desc.join(' '));
   const boite = h('div'); boite.appendChild(svg); return svg;
@@ -1370,6 +1372,7 @@ function rendreMethode() {
 const ROUTES = {'vue-ensemble': ['Vue d\'ensemble', null], 'feuille-de-route': ['Feuille de route', rendreFeuille], 'appels-a-projets': ['Appels à projets', rendreAap],
   'activites-clients': ['Activités et clients', rendreActivites], previsions: ['Prévisions', rendrePrevisions], multicritere: ['Multicritère', rendreMulticritere],
   scenarios: ['Scénarios', rendreScenarios], methode: ['Méthode et fiabilité', rendreMethode]};
+function majBords(nav) { nav.classList.toggle('bg', nav.scrollLeft > 2); nav.classList.toggle('bd', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2); }
 let ROUTE = null;
 function route() {
   let r = (location.hash || '').replace(/^#/, '');
@@ -1380,7 +1383,7 @@ function route() {
     if (a.getAttribute('data-route') === r) {
       a.setAttribute('aria-current', 'page');
       const nav = a.closest('nav'), g = a.getBoundingClientRect(), n = nav.getBoundingClientRect();
-      if (g.left < n.left) nav.scrollLeft += g.left - n.left - 8; else if (g.right > n.right) nav.scrollLeft += g.right - n.right + 8;
+      nav.scrollLeft += (g.left + g.width / 2) - (n.left + n.width / 2); majBords(nav);
     } else a.removeAttribute('aria-current');
   });
   document.title = ROUTES[r][0] + ' · Stratégie Strat-Fr';
@@ -1395,6 +1398,7 @@ function pied() {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerPourquoi(); });
 window.addEventListener('hashchange', route);
+{ const nv = document.querySelector('.barre nav'); nv.addEventListener('scroll', () => majBords(nv)); window.addEventListener('resize', () => majBords(nv)); }
 rendreEnsemble(); pied(); route();
 }
 </script>
