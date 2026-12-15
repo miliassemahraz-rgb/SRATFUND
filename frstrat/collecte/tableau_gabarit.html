@@ -222,6 +222,7 @@ a:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
   .chaine{grid-template-columns:minmax(0,1fr)}
 }
 </style>
+<style>/*ASSISTANT_CSS*/</style>
 </head>
 <body>
 <noscript><p class="cadre" style="padding-top:24px">Ce tableau de bord nécessite JavaScript.</p></noscript>
@@ -372,6 +373,8 @@ a:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
   </div>
 </footer>
 
+<script type="application/json" id="assistant-base">/*ASSISTANT_BASE*/null</script>
+<script>/*ASSISTANT_JS*/</script>
 <script>
 {
 const DONNEES = /*DONNEES*/null;
@@ -1012,6 +1015,9 @@ function brancherActualites() {
 (function () { const l = (DONNEES.liens || {}).strat; if (l) { const a = $('lien-strat'); a.href = l; a.hidden = false; } })();
 rendreConstat(); rendreOrbite(); rendreUnes(); rendreSources(); rendreMultiples(); brancherBascule(); rendreConfidentialite();
 rendreProfil(); rendreContexte(); rendreChaine(); rendrePied(); majPastille(); brancherActualites(); route();
+try {   /* l'assistant est facultatif : son échec ne doit jamais gêner le tableau de bord */
+  window.AssistantFr.init({plateforme: 'collecte', donnees: DONNEES, aller: aller, route: () => ROUTE_COURANTE, sections: TITRES, version: DONNEES.version, date: DONNEES.genere});
+} catch (e) { /* assistant indisponible */ }
 }
 </script>
 </body>

@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from frstrat import assistant
 from frstrat.collecte import actualites as moteur, lecture
 from frstrat.config import RESULTS, liens
 
@@ -157,6 +158,7 @@ def ecrire(out: Path = Path("results/fr/collecte/tableau.html"), version: str | 
     gab = GABARIT.read_text(encoding="utf-8")
     if gab.count(MARQUEUR) != 1:
         raise ValueError(f"Le gabarit doit contenir exactement un marqueur {MARQUEUR}.")
+    gab = assistant.injecter(gab)                    # widget d'assistance (CSS, JS, base de connaissances), en ligne
     d = donnees(version, base) if journal_dir is None else donnees(version, base, journal_dir)
     js = json.dumps(d, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("</", "<\\/")
     out = Path(out)

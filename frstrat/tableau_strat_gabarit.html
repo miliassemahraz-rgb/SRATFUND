@@ -318,6 +318,7 @@ footer .libelle{max-width:90ch}
 .entree{animation:entree .18s ease-out}
 @keyframes entree{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
+<style>/*ASSISTANT_CSS*/</style>
 </head>
 <body>
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -433,6 +434,8 @@ footer .libelle{max-width:90ch}
   </div>
 </footer>
 
+<script type="application/json" id="assistant-base">/*ASSISTANT_BASE*/null</script>
+<script>/*ASSISTANT_JS*/</script>
 <script>
 {
 const D = /*DONNEES*/null;
@@ -1417,6 +1420,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerPourqu
 window.addEventListener('hashchange', route);
 { const nv = document.querySelector('.barre nav'); nv.addEventListener('scroll', () => majBords(nv)); window.addEventListener('resize', () => majBords(nv)); }
 rendreEnsemble(); pied(); route();
+try {   /* l'assistant est facultatif : son échec ne doit jamais gêner le tableau de bord */
+  const secs = {}; Object.keys(ROUTES).forEach(k => { secs[k] = ROUTES[k][0]; });
+  window.AssistantFr.init({plateforme: 'strat', donnees: D, aller: aller, route: () => ROUTE, sections: secs, version: D.version, date: D.genere});
+} catch (e) { /* assistant indisponible */ }
 }
 </script>
 </body>

@@ -10,6 +10,11 @@ from frstrat.collecte import lecture, tableau
 from tests.fr.test_collecte_run import W51, Fake, go
 
 
+# gabarit réduit : les trois marqueurs de l'assistant (obligatoires) et celui des données
+GABARIT_MINIMAL = ("<style>/*ASSISTANT_CSS*/</style><script type=\"application/json\">/*ASSISTANT_BASE*/null</script>"
+                   "<script>/*ASSISTANT_JS*/</script><script>const DONNEES = /*DONNEES*/null;</script>")
+
+
 @pytest.fixture(autouse=True)
 def _runs(tmp_path, monkeypatch):
     monkeypatch.setattr(runlog, "RUNS", tmp_path / "runs")
@@ -69,13 +74,13 @@ def test_html_sans_siren_ni_nom(base, tmp_path):
 
 def test_script_echappe(base, tmp_path, monkeypatch):
     gab = tmp_path / "g.html"
-    gab.write_text("<script>const DONNEES = /*DONNEES*/null;</script>", encoding="utf-8")
+    gab.write_text(GABARIT_MINIMAL, encoding="utf-8")
     monkeypatch.setattr(tableau, "GABARIT", gab)
     d = tableau.donnees(base=base, journal_dir=tmp_path / "journal")
     d["manifeste"]["alertes"] = ["x </script><b>"]
     monkeypatch.setattr(tableau, "donnees", lambda *a, **k: d)
     html = tableau.ecrire(tmp_path / "o.html", base=base).read_text(encoding="utf-8")
-    assert html.count("</script>") == 1 and "<\\/script>" in html
+    assert html.count("</script>") == 3 and "<\\/script>" in html
 
 
 def test_partielle_reprise(tmp_path):
@@ -119,13 +124,13 @@ def test_actualites_calculees_a_la_volee_et_historique(base, tmp_path):
 
 def test_actualites_echappees(base, tmp_path, monkeypatch):
     gab = tmp_path / "g.html"
-    gab.write_text("<script>const DONNEES = /*DONNEES*/null;</script>", encoding="utf-8")
+    gab.write_text(GABARIT_MINIMAL, encoding="utf-8")
     monkeypatch.setattr(tableau, "GABARIT", gab)
     d = tableau.donnees(base=base, journal_dir=tmp_path / "journal")
     d["actualites"][0]["titre"] = "x </script><img src=x onerror=1>"
     monkeypatch.setattr(tableau, "donnees", lambda *a, **k: d)
     html = tableau.ecrire(tmp_path / "o.html", base=base).read_text(encoding="utf-8")
-    assert html.count("</script>") == 1 and "<\\/script>" in html
+    assert html.count("</script>") == 3 and "<\\/script>" in html
 
 
 def test_historique_evenement_garde_premiere_semaine_etat_garde_la_plus_recente(base, tmp_path):

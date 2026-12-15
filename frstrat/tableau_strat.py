@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from frstrat import config
+from frstrat import assistant, config
 from frstrat.collecte import lecture
 from frstrat.collecte.tableau import LICENCES
 from frstrat.justification import AVERTISSEMENT
@@ -552,6 +552,7 @@ def ecrire(out: Path = Path("results/fr/strat/tableau.html"), version: str | Non
     gab = GABARIT.read_text(encoding="utf-8")
     if gab.count(MARQUEUR) != 1:
         raise ValueError(f"Le gabarit doit contenir exactement un marqueur {MARQUEUR}.")
+    gab = assistant.injecter(gab)                    # widget d'assistance (CSS, JS, base de connaissances), en ligne
     d = donnees(version, resultats, collecte_base)
     js = json.dumps(d, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("</", "<\\/")
     if len(js.encode("utf-8")) > TAILLE_MAX:
