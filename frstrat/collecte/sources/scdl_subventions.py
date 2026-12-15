@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import io
 import re
-import unicodedata
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -37,6 +36,9 @@ from frstrat.schema import SchemaError
 from . import _common as c
 from .ademe import _montant_type
 
+# fonctions de lecture partagées (définies dans _common, noms historiques conservés)
+_norm, _decode, _montant, _dates = c.norm_col, c.decode_bytes, c.parse_montant, c.parse_dates
+
 NAME = "scdl_subventions"
 ANNEE_MIN, ANNEE_MAX = 2015, 2030
 OCTETS_MAX = 80_000_000
@@ -47,12 +49,6 @@ COLONNES_SCDL = ("nomAttribuant", "idAttribuant", "dateConvention", "referenceDe
                  "idRAE", "notificationUE")
 
 
-def _norm(nom) -> str:
-    """Nom de colonne sans accents, majuscules, ponctuation ni astérisque : « Montant total de la subvention* »."""
-    t = unicodedata.normalize("NFKD", str(nom)).encode("ascii", "ignore").decode()
-    return re.sub(r"[^a-z0-9]", "", t.lower())
-
-
 # colonnes SCDL (forme normalisée) et variantes rencontrées dans les fichiers réels
 ALIAS = {"idbeneficiaire": ("identificationdubeneficiaire", "numsiren", "siren"),
          "montant": ("montanttotaldelasubvention", "lasommeemtdel"),
@@ -60,53 +56,6 @@ ALIAS = {"idbeneficiaire": ("identificationdubeneficiaire", "numsiren", "siren")
          "referencedecision": ("referencedeladecision",),
          "nomattribuant": ("nomattributaire", "nomdelattribuant", "libelleautorite"),
          "objet": ("objetdelaconvention", "presentationdelademande")}
-
-
-def _decode(raw: bytes) -> str:
-    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):          # UTF-16 avec marque d'ordre des octets (export Excel)
-        return raw.decode("utf-16")
-    for enc in ("utf-8-sig", "cp1252"):
-        try:
-            return raw.decode(enc)
-        except UnicodeDecodeError:
-            continue
-    return raw.decode("latin-1")
-
-
-def _montant(v) -> float:
-    if pd.isna(v):
-        return float("nan")
-    s = re.sub(r"[\s €]", "", str(v)).replace(",", ".")
-    try:
-        return float(s)
-    except ValueError:
-        return float("nan")
-
-
-def _dates(s: pd.Series) -> pd.Series:
-    """Dates ISO, jj/mm/aaaa ou horodatage Unix en secondes (certains producteurs exportent ainsi `dateConvention`)."""
-    s = s.astype("object")
-    epoch = s.astype(str).str.fullmatch(r"\d{9,10}")
-    out = pd.Series(pd.NaT, index=s.index, dtype="datetime64[ns]")
-    out[epoch] = _dt(pd.to_numeric(s[epoch]), unit="s")
-    reste = ~epoch & s.notna()
-    out[reste] = _dt(s[reste], format="ISO8601").fillna(_dt(s[reste], dayfirst=True, format="mixed"))
-    return out
-
-
-def _dt(s: pd.Series, **kw) -> pd.Series:
-    """`to_datetime` tolérant, en nanosecondes : une date aberrante (année 225 ou 5019) devient NaT."""
-    try:
-        r = pd.to_datetime(s, errors="coerce", **kw)
-    except (OverflowError, ValueError):                    # hors bornes : élément par élément
-        def un(v):
-            try:
-                return pd.to_datetime(v, errors="coerce", **kw)
-            except (OverflowError, ValueError):
-                return pd.NaT
-        r = pd.to_datetime(s.map(un), errors="coerce")
-    r = r.where(r.dt.year.between(1900, 2200))
-    return r.astype("datetime64[ns]")
 
 
 def parse(raw: bytes, source_url: str, sha256: str, dataset_id: str) -> pd.DataFrame:
