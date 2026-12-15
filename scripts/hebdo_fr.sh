@@ -61,6 +61,15 @@ V=$(cat "$COLLECTE/LATEST")
 TABLEAU_OK=1
 "$PY" -m frstrat.collecte.tableau --out "$TABLEAU" || { alert "génération du tableau de bord"; TABLEAU_OK=0; }
 
+# 3 ter. Stratégie Strat-Fr recalculée sur la collecte de la semaine (avenant v2, D2). Un échec garde la version
+# publiée précédente (results/fr/CURRENT inchangé) et ne bloque pas la publication des données (alerte seulement).
+# Sautée quand seule Sirene est rafraîchie (aucune donnée de prévision ne change).
+STRAT_OK=0
+if [[ " ${ARGS[*]} " != *" --sources sirene "* ]]; then
+  if "$PY" -m frstrat strategie && "$PY" -m frstrat.tableau_strat; then STRAT_OK=1
+  else alert "chaîne stratégique Strat-Fr"; fi
+fi
+
 # 4. Branche des données : un commit orphelin unique, sans toucher à la branche de travail
 STAGE="$TMP/stage"
 mkdir -p "$STAGE/collecte"
@@ -85,6 +94,7 @@ echo "branche $BRANCHE_DONNEES : $COMMIT"
 # 5. Journal (et tableau de bord, s'il a été régénéré) sur la branche de travail
 PUB=("$JOURNAL")
 [ "$TABLEAU_OK" -eq 1 ] && [ -e "$TABLEAU" ] && PUB+=("$TABLEAU")
+[ "$STRAT_OK" -eq 1 ] && PUB+=(results/fr)
 for f in "${PUB[@]}"; do [ -e "$f" ] && git add -A "$f"; done
 if git diff --cached --quiet -- "${PUB[@]}"; then
   echo "aucun changement de journal à publier"
