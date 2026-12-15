@@ -238,7 +238,7 @@ a:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
         <li><a href="#contexte" data-route="contexte">Contexte</a></li>
       </ul>
     </nav>
-    <a class="lien-strat" id="lien-strat" href="#" rel="noopener" hidden>Stratégie Strat-Fr →</a>
+    <a class="lien-strat" id="lien-strat" href="#" target="_blank" rel="noopener" hidden>Stratégie Strat-Fr →</a>
   </div>
 </header>
 <main>
@@ -937,7 +937,7 @@ function ouvrirActu(id, declencheur) {
   etat.choisi = id; etat.decl = declencheur || null;
   if (!visibles(false).some(y => y.id === id)) { etat.rubriques.clear(); etat.q = ''; $('recherche-actualites').value = ''; }
   if (!lus.has(id)) { lus.add(id); sauverLus(); majPastille(); }
-  if (ROUTE_COURANTE !== 'actualites') { location.hash = 'actualites'; return; }
+  if (ROUTE_COURANTE !== 'actualites') { aller('actualites'); return; }
   rendreFiltres(); rendreFil(); rendreDetail();
   if (mobile()) { const f = $('fermer-detail'); if (f) f.focus(); }
 }
@@ -963,12 +963,29 @@ function rendreUnes() {
   });
 }
 
+/* navigation sans dépendre des ancres : dans un cadre intégré (claude.ai, page de chargement), « #x » peut viser
+   l'adresse de la page parente et recharger le cadre ; on intercepte donc les liens internes. */
+let CIBLE = null;
+function aller(r) {
+  CIBLE = r;
+  try { history.replaceState(null, '', '#' + r); } catch (e) { /* cadre sandboxé : l'adresse ne change pas */ }
+  route();
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const r = a.getAttribute('href').slice(1);
+  e.preventDefault();
+  if (r === 'contenu') { const c = $('contenu'); if (c) c.focus(); return; }
+  if (r) aller(r);
+});
+window.addEventListener('hashchange', () => { CIBLE = null; });
 /* routage par hash */
 const ROUTES = ['vue-ensemble', 'actualites', 'sources', 'aides', 'entreprises', 'contexte'];
 const TITRES = {'vue-ensemble': 'Vue d\'ensemble', actualites: 'Actualités', sources: 'Sources', aides: 'Aides', entreprises: 'Entreprises', contexte: 'Contexte'};
 let ROUTE_COURANTE = null;
 function route() {
-  let r = (location.hash || '').replace(/^#/, '');
+  let r = CIBLE || (location.hash || '').replace(/^#/, '');
   if (ROUTES.indexOf(r) < 0) r = 'vue-ensemble';
   const change = r !== ROUTE_COURANTE;
   ROUTE_COURANTE = r;
