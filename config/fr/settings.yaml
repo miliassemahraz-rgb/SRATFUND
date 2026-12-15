@@ -90,6 +90,12 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
         - {id: hdf_mobi, code: "32", nom: "Région Hauts-de-France", dataset_id: 6722c9b42be34c50ef20e0f1,
            licence: "non spécifiée (data.gouv.fr)", dispositif_fixe: "Aide MOBI (artisans et commerçants)", filtre_serveur: false,
            ressources: [{id: 37d9e19a-e493-4eb3-b1e2-475cd6a9a93c}]}
+        # REHA (rénovation énergétique des artisans et commerçants) : classeur Excel sur sig.hautsdefrance.fr, une requête par
+        # semaine. ACB (conversion bioéthanol) et PERM/AREL visent des particuliers (domicile, véhicule) : non collectés.
+        - {id: hdf_reha, code: "32", nom: "Région Hauts-de-France", dataset_id: 68d67ca8dd55936e3c9c885b,
+           licence: "non spécifiée (data.gouv.fr)", dispositif_fixe: "Aide REHA (artisans et commerçants)", filtre_serveur: false,
+           ressources: [{id: df026f1e-92ac-4dcd-b0a4-3b85b5feb24f, acces: xlsx,
+                         url: "https://sig.hautsdefrance.fr/ext/opendata/Economie/REHA-2019-021226_montants.xlsx"}]}
         - {id: normandie, code: "28", nom: "Région Normandie", dataset_id: 6ad8036c081b381808921bc0,
            licence: "Licence Ouverte 2.0", dispositif: dispositifaide,
            ressources: [{id: 2093a159-a697-4aa6-8fef-da9963743971}]}

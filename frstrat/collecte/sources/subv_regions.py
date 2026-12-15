@@ -3,13 +3,17 @@
 Aucune région autre qu'Île-de-France et Occitanie ne publie de catalogue d'appels daté (inventaire du 15/12/2026,
 `docs/superpowers/plans/2026-12-15-aap-regions-inventaire.md`). Sept Régions publient en revanche leurs subventions
 attribuées : Bourgogne-Franche-Comté (27), Bretagne (53), Centre-Val de Loire (24, un jeu par année), Grand Est (44),
-Hauts-de-France (32, seule l'aide MOBI est lisible), Normandie (28), Pays de la Loire (52). Ces jeux ne déclarent pas le
+Hauts-de-France (32, aides MOBI et REHA), Normandie (28), Pays de la Loire (52). Ces jeux ne déclarent pas le
 schéma `scdl/subventions` sur data.gouv : `scdl_subventions` ne les voit pas, d'où cette source. Elle sert de signal
 (quel dispositif, quel montant, quand) et nourrit les éditions déduites (`aap_deduites`), jamais un catalogue d'appels.
 Les listes de jeux et de ressources sont dans `config/fr/settings.yaml` (`collecte.sources.subv_regions.jeux`).
 Accès :
 - ressource hébergée sur `static.data.gouv.fr` (Bourgogne-Franche-Comté) : téléchargement direct du CSV, non conservé
   sur disque (il contient les noms de bénéficiaires) ;
+- classeur Excel hébergé sur `sig.hautsdefrance.fr` (REHA, ressource listée sur data.gouv.fr ; `robots.txt` absent, HTTP 404) :
+  une requête par semaine, lecture en flux et copie des seules colonnes utiles (`lire_xlsx`) ; le classeur n'est pas
+  conservé, le brut gardé est le CSV des colonnes utiles. ACB (conversion au bioéthanol de véhicules : commune de domicile,
+  âge du véhicule, aucun SIRET) comme PERM et AREL visent des particuliers : non collectés (HF-70) ;
 - sinon API `tabular-api.data.gouv.fr` (`/api/resources/<rid>/data/`) : un appel `profile/` lit l'en-tête, puis les
   pages (200 lignes au plus, maximum vérifié) ne demandent QUE les colonnes utiles (`columns=`), avec un filtre serveur
   sur l'année ou la date de convention quand le jeu est volumineux. Aucun hôte régional n'est contacté.
@@ -30,7 +34,7 @@ Règles de correspondance (colonnes insensibles à la casse, aux espaces et aux 
   zéro de tête (8 ou 13 chiffres) est complété ;
 - `dispositif_source` = nom de la Région (`Région Normandie`) ; `dispositif_libelle` = libellé de dispositif propre à
   la Région : `dispositifaide` (Normandie, Bourgogne-Franche-Comté), `LIBELLE_AIDE` (Pays de la Loire), `programme_libl`
-  (Bretagne), constante « Aide MOBI » (Hauts-de-France) ; NA pour Centre-Val de Loire et Grand Est, qui n'en portent pas ;
+  (Bretagne), constantes « Aide MOBI » et « Aide REHA » (Hauts-de-France ; REHA : `Montant Accorde (en €)`, `Date Validation Decision`, `SIRET`, `ID`, fichier « montants » seul) ; NA pour Centre-Val de Loire et Grand Est, qui n'en portent pas ;
   `instrument` = `nature` ; `objectif` = `objet` (`LIBELLE_OPERATION` n'est pas lu) ; `region_code` : NA (colonne réservée
   à la Région du bénéficiaire, issue de Sirene) ;
 - `aide_id` = `subv_regions:<empreinte>` calculée APRÈS concaténation des ressources, sur le jeu, la référence de décision,
@@ -38,7 +42,7 @@ Règles de correspondance (colonnes insensibles à la casse, aux espaces et aux 
   ressources d'un même jeu n'est comptée qu'une fois (`doublons_entre_ressources`).
 Rattachement aux dispositifs : `frstrat.dispositifs.assign` crée `reg<code>:<slug du libellé>` pour les libellés qui
 portent au moins `min_aides_dispositif` aides ; les autres lignes vont dans `autre:subv_regions` (non modélisé).
-Jamais lus : `nomBeneficiaire` et ses variantes (`nombeneficiaire`, `TIERS ATTRIBUTAIRE - Nom`), les coordonnées
+Jamais lus : `nomBeneficiaire` et ses variantes (`nombeneficiaire`, `TIERS ATTRIBUTAIRE - Nom`, `Ent Enseigne`), les coordonnées
 (`dossier_latitude`, `dossier_longitude`, `point_geo`, communes de bénéficiaires). Les colonnes sont choisies dans une
 liste blanche (`CANDIDATS`) et la liste noire `INTERDITES` fait échouer toute sélection qui en contiendrait une.
 Limites : les dates de Grand Est sont souvent un 1er janvier (exercice) ; MOBI s'arrête en septembre 2025 ; un jeu qui
@@ -73,11 +77,11 @@ CANDIDATS: dict[str, tuple[str, ...]] = {
     "date_decision": ("datedecisiontri",),
     "versement": ("datesperiodeversement", "dateperiodedeversement"),
     "annee": ("annee",),
-    "montant": ("montant", "mandatvaleur", "montanttotalaccorde"),
+    "montant": ("montant", "mandatvaleur", "montanttotalaccorde", "montantaccordeen"),
     "siret": ("idbeneficiaire", "tgensiretnumero", "siret"),
     "nature": ("nature",),
     "objet": ("objet",),
-    "ref": ("referencedecision", "dossiernumdossierdispositif"),
+    "ref": ("referencedecision", "dossiernumdossierdispositif", "id"),
 }
 # jamais lues : noms de bénéficiaires et coordonnées (garde-fou en plus de la liste blanche)
 INTERDITES = ("nombeneficiaire", "tiersattributairenom", "nomattributaire", "dossierlatitude", "dossierlongitude",
@@ -228,6 +232,39 @@ def _avec_reprises(f):
             time.sleep(attente)
 
 
+def lire_xlsx(raw: bytes, jeu: dict) -> bytes:
+    """Classeur Excel (Hauts-de-France, REHA) -> CSV des seules colonnes utiles (UTF-8). La feuille est lue en flux
+    (`read_only`) et seules les cellules des colonnes retenues sont gardées : le nom du tiers attributaire et l'enseigne
+    ne sont jamais copiés. `SchemaError` si une colonne obligatoire manque."""
+    import openpyxl
+    try:
+        wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+    except Exception as e:                       # classeur corrompu : zip, XML...
+        raise SchemaError(f"subv_regions : classeur illisible ({type(e).__name__}).") from e
+    try:
+        lignes = wb.worksheets[0].iter_rows(values_only=True)
+        en_tete = next(lignes, None)
+        if not en_tete:
+            raise SchemaError("subv_regions : classeur vide.")
+        noms = [str(x) if x is not None else "" for x in en_tete]
+        choix = choisir_colonnes(noms, jeu.get("dispositif"))
+        idx = {nom: i for i, nom in enumerate(noms)}
+        pos = sorted({idx[v] for v in choix.values()})
+        cols = [noms[i] for i in pos]
+        out = []
+        for lg in lignes:
+            ligne = []
+            for i in pos:
+                v = lg[i] if i < len(lg) else None
+                if isinstance(v, float) and v == int(v) and abs(v) >= 1e6:      # SIRET lu en nombre flottant
+                    v = int(v)
+                ligne.append(v.date().isoformat() if hasattr(v, "date") else v)
+            out.append(ligne)
+    finally:
+        wb.close()
+    return pd.DataFrame(out, columns=cols, dtype=object).to_csv(index=False).encode("utf-8")
+
+
 def parametres_page(choix: dict[str, str], cfg: dict, jeu: dict, annee_min: int) -> dict:
     """Paramètres de la première page : colonnes utiles seulement, filtre serveur sur l'année (ou la date)."""
     p = {"page_size": int(cfg["page_size"]), "columns": ",".join(sorted(set(choix.values())))}
@@ -285,9 +322,16 @@ def collect(run: Run, raw_dir: Path) -> pd.DataFrame:
                         raw, sha, url = f.content, f.sha256, r["url"]
                     except SourceError as e:                 # connexion coupée : repli sur l'API tabulaire (colonnes utiles)
                         run.warn(f"{NAME} : téléchargement direct impossible ({jeu['id']}), repli tabular-api : {str(e)[-60:]}")
+                if r.get("acces") == "xlsx":
+                    f = _avec_reprises(lambda: fetch(r["url"]))      # une requête par ressource et par semaine
+                    sha, url = f.sha256, r["url"]
+                    raw = lire_xlsx(f.content, jeu)                  # le classeur n'est pas conservé (noms de tiers)
+                ecrire = raw is not None and r.get("acces") == "xlsx"
                 if raw is None:
                     raw, _ = lire_tabular(rid, jeu, cfg)
                     sha, url = hashlib.sha256(raw).hexdigest(), cfg["url"].format(rid=rid) + "data/"
+                    ecrire = True
+                if ecrire:
                     dest = Path(raw_dir) / "subv_regions" / f"{jeu['id']}_{rid[:8]}.csv"
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     dest.write_bytes(raw)                    # colonnes utiles seulement : rejouable sans nom

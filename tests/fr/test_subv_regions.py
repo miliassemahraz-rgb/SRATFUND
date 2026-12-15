@@ -280,3 +280,60 @@ def test_collect_repli_tabular_quand_le_telechargement_direct_est_coupe(monkeypa
     monkeypatch.setattr(sr, "fetch", coupe)
     run = FauxRun()
     assert len(sr.collect(run, tmp_path)) == 5 and any("repli" in w for w in run.warnings)
+
+
+# --- classeur Excel (Hauts-de-France, REHA) ----------------------------------------------------------------------
+
+def _classeur_reha() -> bytes:
+    import io
+    import openpyxl
+    from datetime import datetime
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(["ID", "TIERS ATTRIBUTAIRE - Nom", "SIRET", "NAF", "Code commune", "Nom commune", "Cout Previsionnel Travaux Ht (en €)",
+               "Montant Accorde (en €)", "Date Validation Decision", "Ent Enseigne"])
+    ws.append(["REHA1", "COMMERCANT FICTIF UN", 80869147100011.0, "47.11", "59350", "LILLE", 10000, 4000.5, datetime(2022, 5, 3), "ENSEIGNE FICTIVE UN"])
+    ws.append(["REHA2", "COMMERCANT FICTIF DEUX", "18610011100019", "56.10", "59350", "LILLE", 9000, 3000, datetime(2019, 5, 3), "ENSEIGNE FICTIVE DEUX"])
+    ws.append(["REHA3", "COMMERCANT FICTIF TROIS", None, "47.11", "59350", "LILLE", 9000, 2000, datetime(2024, 1, 9), "ENSEIGNE FICTIVE TROIS"])
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+REHA = {"id": "hdf_reha", "code": "32", "nom": "Région Hauts-de-France", "dispositif_fixe": "Aide REHA (artisans et commerçants)"}
+
+
+def test_lire_xlsx_ne_garde_que_les_colonnes_utiles():
+    csv = sr.lire_xlsx(_classeur_reha(), REHA)
+    texte = csv.decode()
+    assert texte.splitlines()[0] == "ID,SIRET,Montant Accorde (en €),Date Validation Decision"
+    assert not any(m in texte for m in INTERDITS + ("ENSEIGNE", "COMMERCANT", "LILLE", "TIERS"))
+    df = sr.parse(csv, URL, SHA, REHA, 2021)
+    assert len(df) == 2 and df.attrs["hors_fenetre"] == 1                      # 2019 écarté et compté
+    assert sorted(df["montant_eur"]) == [2000.0, 4000.5] and df["dispositif_libelle"].eq("Aide REHA (artisans et commerçants)").all()
+    assert df["siren"].dropna().tolist() == ["808691471"] and df["date_octroi"].dropna().iloc[0] == pd.Timestamp("2022-05-03")
+
+
+def test_lire_xlsx_illisible():
+    with pytest.raises(SchemaError):
+        sr.lire_xlsx(b"pas un classeur", REHA)
+
+
+def test_collect_xlsx_conserve_un_brut_sans_nom(monkeypatch, tmp_path):
+    cfg = {"collecte": {"sources": {"subv_regions": {**CFG, "jeux": [
+        {**REHA, "ressources": [{"id": "dddddddd-9", "acces": "xlsx", "url": "https://sig.hautsdefrance.fr/x.xlsx"}]}]}}}}
+    monkeypatch.setattr(sr, "settings", lambda: cfg)
+    classeur, appels = _classeur_reha(), []
+
+    class F:
+        content, sha256 = classeur, "ef" * 32
+
+    def faux_fetch(url, **kw):
+        appels.append(url)
+        return F
+    monkeypatch.setattr(sr, "fetch", faux_fetch)
+    df = sr.collect(FauxRun(), tmp_path)
+    assert len(df) == 2 and appels == ["https://sig.hautsdefrance.fr/x.xlsx"]
+    brut = (tmp_path / "subv_regions" / "hdf_reha_dddddddd.csv").read_text(encoding="utf-8")
+    assert "COMMERCANT" not in brut and "ENSEIGNE" not in brut
+    assert not list(tmp_path.rglob("*.xlsx"))
