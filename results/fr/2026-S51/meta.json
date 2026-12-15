@@ -3,7 +3,7 @@
  "version_collecte": "2026-S51",
  "date_collecte": "2026-12-15",
  "statut_collecte": "complete",
- "genere_le": "2026-12-15T01:03:40+00:00",
+ "genere_le": "2026-12-15T01:22:57+00:00",
  "annee_base": 2025,
  "horizons": [
   2027,
@@ -16,15 +16,15 @@
   "region_code": "*"
  },
  "sha256_entrees": {
-  "forecast_dispositifs.parquet": "710637f422327c6cec029b4881fcba8e7cfd2c7e7e24cd86922062594205ee7c",
+  "forecast_dispositifs.parquet": "6b0bfc2d03c325839ce8a70a19a02d2c0c2864721b3c81fa700310d5c8513fe4",
   "forecast_cellules.parquet": "b070413d187ca0e71867907d7aa27816e02c906fb2c19b78b9a957bba627a627",
   "activites.parquet": "8397d6c152a0dfb8a9d82555a455264097131cfc373fe9f816e4f537e327681d",
-  "scenarios.parquet": "581bebfbcb63db7da9e847d793aa246cf9ca2f29aa23de6eb9f37085fec4cbc3",
-  "forecast_aap.parquet": "366a0fd60aa30d8a63838519f2e2a6041605ead8460de548cda309bc9f7ed600",
-  "modeles_dispositifs.json": "78990e51be54db738f6a9f47fc0546f425818cef41663703e4c3e46197fc6006",
-  "modeles_cellules.json": "9b4400ba356610d0bc83eeee4102cdba628bffd009a2e447c85e4dc58918ace6",
-  "modeles_aap.json": "8ef725ee0fbaeee93dd943a818fe83fbbb2bc9aee988e031dba32b03f5c261ee",
-  "scenarios.json": "21ad6ee84c86eb75729d739cf0f3e430a94be4c051bdad50471b3966510ea3b7"
+  "scenarios.parquet": "8fc0b47a39090fbb2dece88df4b62df1a385054722abff9bf4103918375d4fad",
+  "forecast_aap.parquet": "364a7abc4670e8b74d85f20a90cd3a4e91811fa0939232e5787b0567a6dd1672",
+  "modeles_dispositifs.json": "bb698ef1c0d86b75189913f82db6ddd746302ee9ebdf3bc44af26c407525962a",
+  "modeles_cellules.json": "401ab54d01f59f96829a0e0867ea4e143b3dc5bf834204564fc4b3a0cb662527",
+  "modeles_aap.json": "0b2fee657536f367ccaf12220afc65284e3defaacf65a527b08515570a60d45e",
+  "scenarios.json": "593b41b6335e1faa6f7117fd9f55e142e19753afe73dc73160b36cd38aecd56b"
  },
  "sha256_manifeste": "811c67399f23b678627f433a07b12d93abaf1dcb6055ae225ce16f03c08f261d",
  "modeles_retenus": {
@@ -54,33 +54,33 @@
  "classements": {
   "dispositif|2027": {
    "n_options": 74,
-   "tau_promethee_topsis": 0.4379859311366161,
-   "tau_ahp_entropie": 0.5349870418363569
+   "tau_promethee_topsis": 0.44168826360607183,
+   "tau_ahp_entropie": 0.5460940392447242
   },
   "dispositif|2028": {
    "n_options": 74,
-   "tau_promethee_topsis": 0.4379859311366161,
-   "tau_ahp_entropie": 0.5046279155868197
+   "tau_promethee_topsis": 0.43872639763050725,
+   "tau_ahp_entropie": 0.5135135135135136
   },
   "dispositif|2029": {
    "n_options": 74,
-   "tau_promethee_topsis": 0.44020733061828954,
-   "tau_ahp_entropie": 0.4853757867456498
+   "tau_promethee_topsis": 0.45057386153276563,
+   "tau_ahp_entropie": 0.5083302480562755
   },
   "aap|2027": {
    "n_options": 303,
-   "tau_promethee_topsis": 0.7730756196414799,
-   "tau_ahp_entropie": 0.764425494697715
+   "tau_promethee_topsis": 0.7697958916400593,
+   "tau_ahp_entropie": 0.7635508910025146
   },
   "aap|2028": {
    "n_options": 303,
-   "tau_promethee_topsis": 0.7863780474472505,
-   "tau_ahp_entropie": 0.7538865201705478
+   "tau_promethee_topsis": 0.7809117743522467,
+   "tau_ahp_entropie": 0.7515250901935061
   },
   "aap|2029": {
    "n_options": 303,
-   "tau_promethee_topsis": 0.7547966022468967,
-   "tau_ahp_entropie": 0.752836995736307
+   "tau_promethee_topsis": 0.7466191470966883,
+   "tau_ahp_entropie": 0.7509565977916257
   },
   "profil|2027": {
    "n_options": 32,

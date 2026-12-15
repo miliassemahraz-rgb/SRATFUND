@@ -536,49 +536,185 @@
     },
     "exclu": null
    },
+   "ridge_contraint_relatif": {
+    "famille": "modele",
+    "par_origine": {
+     "2024": {
+      "n": 58,
+      "mdape": 0.45297966140908114,
+      "mase": 0.9807100363972926,
+      "spearman": 0.34234123387164445,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.4482758620689655,
+      "couverture": null,
+      "biais": -0.027246701059502443
+     },
+     "2025": {
+      "n": 70,
+      "mdape": 0.5359762813762239,
+      "mase": 0.9607917844649936,
+      "spearman": 0.09596794653456661,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.38571428571428573,
+      "couverture": 0.8,
+      "biais": 0.18236677460253836
+     }
+    },
+    "moyenne": {
+     "mdape": 0.4944779713926525,
+     "mase": 0.9707509104311431,
+     "spearman": 0.21915459020310551,
+     "precision_top": 0.45,
+     "exactitude_tendance": 0.4169950738916256,
+     "couverture": 0.8,
+     "n": 128,
+     "biais": 0.07756003677151796
+    },
+    "moyenne_communes": {
+     "mdape": 0.5359762813762239,
+     "mase": 0.9607917844649936,
+     "spearman": 0.09596794653456661,
+     "precision_top": 0.4,
+     "exactitude_tendance": 0.38571428571428573,
+     "couverture": 0.8,
+     "n": 70,
+     "biais": 0.18236677460253836
+    },
+    "entraine_par_origine": {
+     "2024": false,
+     "2025": true
+    },
+    "bat_reference": true,
+    "bat_reference_detail": {
+     "mase": true,
+     "mdape": true
+    },
+    "coherence": {
+     "coherent": true,
+     "coefficients_signaux": {
+      "s_tendance": 0.09492764922393655,
+      "s_budget": 0.0,
+      "s_reglementation": 0.0,
+      "s_contexte": 0.0,
+      "s_programmation": 0.0,
+      "s_europe": 0.0
+     },
+     "raison": "aucun coefficient de signal négatif"
+    },
+    "plancher_2026": {
+     "violation": 0.3,
+     "ecart_median": 0.9691568888079395,
+     "n": 40
+    },
+    "exclu": null
+   },
+   "gbm_relatif": {
+    "famille": "modele",
+    "par_origine": {
+     "2024": {
+      "n": 58,
+      "mdape": 0.45297966140908114,
+      "mase": 0.9807100363972926,
+      "spearman": 0.34234123387164445,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.4482758620689655,
+      "couverture": null,
+      "biais": -0.027246701059502443
+     },
+     "2025": {
+      "n": 70,
+      "mdape": 0.7160251818091679,
+      "mase": 0.9350375535497744,
+      "spearman": 0.14905213063408804,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.38571428571428573,
+      "couverture": 0.7857142857142857,
+      "biais": 0.12883744546582077
+     }
+    },
+    "moyenne": {
+     "mdape": 0.5845024216091245,
+     "mase": 0.9578737949735334,
+     "spearman": 0.24569668225286623,
+     "precision_top": 0.45,
+     "exactitude_tendance": 0.4169950738916256,
+     "couverture": 0.7857142857142857,
+     "n": 128,
+     "biais": 0.05079537220315916
+    },
+    "moyenne_communes": {
+     "mdape": 0.7160251818091679,
+     "mase": 0.9350375535497744,
+     "spearman": 0.14905213063408804,
+     "precision_top": 0.4,
+     "exactitude_tendance": 0.38571428571428573,
+     "couverture": 0.7857142857142857,
+     "n": 70,
+     "biais": 0.12883744546582077
+    },
+    "entraine_par_origine": {
+     "2024": false,
+     "2025": true
+    },
+    "bat_reference": true,
+    "bat_reference_detail": {
+     "mase": true,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "contrainte monotone croissante imposée sur s_budget et s_tendance"
+    },
+    "plancher_2026": {
+     "violation": 0.3,
+     "ecart_median": 1.513188688556148,
+     "n": 40
+    },
+    "exclu": null
+   },
    "empilement": {
     "famille": "empilement",
     "par_origine": {
      "2024": {
       "n": 58,
-      "mdape": 0.48691757227515486,
-      "mase": 1.4873242893835457,
-      "spearman": 0.12193733947948592,
-      "precision_top": 0.4,
-      "exactitude_tendance": 0.29310344827586204,
+      "mdape": 0.4633773401460746,
+      "mase": 1.3679399805138102,
+      "spearman": 0.14399310951147162,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.25862068965517243,
       "couverture": null,
-      "biais": 0.4276814693037161
+      "biais": 0.3366958352310725
      },
      "2025": {
       "n": 70,
-      "mdape": 0.6018120021647467,
-      "mase": 1.001970428132605,
-      "spearman": 0.14810732313857908,
+      "mdape": 0.5785823317472114,
+      "mase": 0.984106949878829,
+      "spearman": 0.16166706034264275,
       "precision_top": 0.4,
-      "exactitude_tendance": 0.2714285714285714,
-      "couverture": 0.8142857142857143,
-      "biais": 0.15110022714964488
+      "exactitude_tendance": 0.3,
+      "couverture": 0.7857142857142857,
+      "biais": 0.15204625461984
      }
     },
     "moyenne": {
-     "mdape": 0.5443647872199509,
-     "mase": 1.2446473587580753,
-     "spearman": 0.1350223313090325,
-     "precision_top": 0.4,
-     "exactitude_tendance": 0.2822660098522167,
-     "couverture": 0.8142857142857143,
+     "mdape": 0.520979835946643,
+     "mase": 1.1760234651963195,
+     "spearman": 0.15283008492705719,
+     "precision_top": 0.45,
+     "exactitude_tendance": 0.2793103448275862,
+     "couverture": 0.7857142857142857,
      "n": 128,
-     "biais": 0.2893908482266805
+     "biais": 0.24437104492545625
     },
     "moyenne_communes": {
-     "mdape": 0.6018120021647467,
-     "mase": 1.001970428132605,
-     "spearman": 0.14810732313857908,
+     "mdape": 0.5785823317472114,
+     "mase": 0.984106949878829,
+     "spearman": 0.16166706034264275,
      "precision_top": 0.4,
-     "exactitude_tendance": 0.2714285714285714,
-     "couverture": 0.8142857142857143,
+     "exactitude_tendance": 0.3,
+     "couverture": 0.7857142857142857,
      "n": 70,
-     "biais": 0.15110022714964488
+     "biais": 0.15204625461984
     },
     "entraine_par_origine": {
      "2024": false,
@@ -595,7 +731,7 @@
     },
     "plancher_2026": {
      "violation": 0.35,
-     "ecart_median": 0.7577516591071431,
+     "ecart_median": 0.8679941011163478,
      "n": 40
     },
     "exclu": null

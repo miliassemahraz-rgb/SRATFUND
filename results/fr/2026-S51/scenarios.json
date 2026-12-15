@@ -124,10 +124,10 @@
   },
   "rigueur_budgetaire": {
    "ecart_moyen": -0.021518987341772145,
-   "ecart_pondere": -0.03147925797973661,
+   "ecart_pondere": -0.031191181036757887,
    "par_horizon": {
-    "2027": -0.021518987341772145,
-    "2028": -0.021518987341772152,
+    "2027": -0.02151898734177214,
+    "2028": -0.02151898734177215,
     "2029": -0.02151898734177214
    },
    "par_famille": {
@@ -212,21 +212,21 @@
   },
   "ralentissement": {
    "ecart_moyen": -0.022784810126582303,
-   "ecart_pondere": -0.01857924608964623,
+   "ecart_pondere": -0.019527796057167368,
    "par_horizon": {
     "2027": -0.022784810126582303,
-    "2028": -0.022784810126582303,
-    "2029": -0.0227848101265823
+    "2028": -0.02278481012658231,
+    "2029": -0.022784810126582296
    },
    "par_famille": {
     "autre": -0.020000000000000004,
     "emploi_formation": -0.020000000000000018,
-    "energie": -0.02000000000000004,
+    "energie": -0.020000000000000046,
     "export": -0.020000000000000018,
     "industrie_decarbonation": -0.050000000000000044,
     "innovation": -0.05000000000000006,
     "numerique": -0.020000000000000004,
-    "recherche": -0.02000000000000002,
+    "recherche": -0.020000000000000014,
     "territoires": 0.0
    },
    "par_famille_ml": {
@@ -255,19 +255,19 @@
    "ecart_moyen_structurel": -0.022784810126582275
   },
   "acceleration_transition": {
-   "ecart_moyen": 0.029710996422388787,
-   "ecart_pondere": 0.07673963658461713,
+   "ecart_moyen": 0.029710996505520896,
+   "ecart_pondere": 0.08013716375835633,
    "par_horizon": {
-    "2027": 0.032541239330284674,
-    "2028": 0.02908051662511164,
-    "2029": 0.02751123331177004
+    "2027": 0.03254123940483943,
+    "2028": 0.02908051671003228,
+    "2029": 0.027511233401690965
    },
    "par_famille": {
     "autre": 0.0,
     "emploi_formation": 0.0,
-    "energie": -0.006694223413560064,
+    "energie": -0.006694222932983839,
     "export": 0.0,
-    "industrie_decarbonation": 0.20340732042987958,
+    "industrie_decarbonation": 0.2034073204164937,
     "innovation": 0.0,
     "numerique": 0.0,
     "recherche": 0.0,
@@ -276,9 +276,9 @@
    "par_famille_ml": {
     "autre": 0.0,
     "emploi_formation": 0.0,
-    "energie": -0.17224518617796672,
+    "energie": -0.17224518577748651,
     "export": 0.0,
-    "industrie_decarbonation": 0.0028394336915663777,
+    "industrie_decarbonation": 0.0028394336804114734,
     "innovation": 0.0,
     "numerique": 0.0,
     "recherche": 0.0,
@@ -295,7 +295,7 @@
     "recherche": 0.0,
     "territoires": 0.0
    },
-   "ecart_moyen_ml": -0.030093156989781482,
+   "ecart_moyen_ml": -0.030093156920504724,
    "ecart_moyen_structurel": 0.06582278481012659
   }
  },

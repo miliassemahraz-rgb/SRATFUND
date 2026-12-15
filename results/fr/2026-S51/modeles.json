@@ -19,12 +19,20 @@
      0.8972362813644041
     ],
     [
+     "gbm_relatif",
+     0.9350375535497744
+    ],
+    [
+     "ridge_contraint_relatif",
+     0.9607917844649936
+    ],
+    [
      "moyenne_propre",
      0.9728941001017575
     ],
     [
      "empilement",
-     1.001970428132605
+     0.984106949878829
     ],
     [
      "gbm_pool",
@@ -61,41 +69,48 @@
     "a": 0.2
    },
    "poids_empilement": {
-    "persistance": 0.12980997293872373,
-    "croissance_moyenne": 0.028446978179536384,
-    "moyenne_propre": 0.137347914692894,
-    "grille_A_causale": 0.123647614713811,
-    "ridge_contraint": 0.14288132293545439,
-    "gbm": 0.14868574981334945,
-    "ridge_contraint_pool": 0.15035035181318682,
-    "gbm_pool": 0.13883009491304418
+    "persistance": 0.1015516058307561,
+    "croissance_moyenne": 0.022254348027081573,
+    "moyenne_propre": 0.10744861106436819,
+    "grille_A_causale": 0.09673073298657439,
+    "ridge_contraint": 0.11177745021307062,
+    "gbm": 0.11631830987918959,
+    "ridge_contraint_pool": 0.1176205442324189,
+    "gbm_pool": 0.10860813508304959,
+    "ridge_contraint_relatif": 0.10811838999110406,
+    "gbm_relatif": 0.10957187269238705
    },
    "alpha": 0.2
   },
   "origines_communes": [
    2025
   ],
+  "horizon_teste": "1 an",
   "metrique_decision": "MASE sur les origines communes (candidats entraînés sur >= 20 paires)",
   "poids_empilement_par_origine": {
    "2024": {
-    "persistance": 0.125,
-    "croissance_moyenne": 0.125,
-    "moyenne_propre": 0.125,
-    "grille_A_causale": 0.125,
-    "ridge_contraint": 0.125,
-    "gbm": 0.125,
-    "ridge_contraint_pool": 0.125,
-    "gbm_pool": 0.125
+    "persistance": 0.1,
+    "croissance_moyenne": 0.1,
+    "moyenne_propre": 0.1,
+    "grille_A_causale": 0.1,
+    "ridge_contraint": 0.1,
+    "gbm": 0.1,
+    "ridge_contraint_pool": 0.1,
+    "gbm_pool": 0.1,
+    "ridge_contraint_relatif": 0.1,
+    "gbm_relatif": 0.1
    },
    "2025": {
-    "persistance": 0.14101811542926537,
-    "croissance_moyenne": 0.020380313844236032,
-    "moyenne_propre": 0.13266422602180955,
-    "grille_A_causale": 0.13617182794294347,
-    "ridge_contraint": 0.13266422602180955,
-    "gbm": 0.13266422602180955,
-    "ridge_contraint_pool": 0.15433704502729356,
-    "gbm_pool": 0.15010001969083286
+    "persistance": 0.11144783411888703,
+    "croissance_moyenne": 0.016106737986741698,
+    "moyenne_propre": 0.10484568319596774,
+    "grille_A_causale": 0.10761777127750011,
+    "ridge_contraint": 0.10484568319596774,
+    "gbm": 0.10484568319596774,
+    "ridge_contraint_pool": 0.12197389917062669,
+    "gbm_pool": 0.11862534146640569,
+    "ridge_contraint_relatif": 0.10484568319596774,
+    "gbm_relatif": 0.10484568319596774
    }
   },
   "reglage_grille_par_origine": {
@@ -323,6 +338,100 @@
       "importance": -0.03500077297960404,
       "ecart_type": 0.035362250590609615
      }
+    ],
+    "ridge_contraint_relatif": [
+     {
+      "variable": "ecart_dernier",
+      "importance": 0.20064533948919888,
+      "ecart_type": 0.04072196344541149
+     },
+     {
+      "variable": "s_tendance",
+      "importance": 0.015418797843962096,
+      "ecart_type": 0.004303325579789086
+     },
+     {
+      "variable": "log_moy",
+      "importance": 0.012843388318423864,
+      "ecart_type": 0.011678066721209322
+     },
+     {
+      "variable": "pente",
+      "importance": 0.006152915816875698,
+      "ecart_type": 0.0017825908380263808
+     },
+     {
+      "variable": "s_budget",
+      "importance": 0.0006270130514590355,
+      "ecart_type": 0.0039129773050462216
+     },
+     {
+      "variable": "s_reglementation",
+      "importance": 0.0,
+      "ecart_type": 0.0
+     },
+     {
+      "variable": "s_programmation",
+      "importance": 0.0,
+      "ecart_type": 0.0
+     },
+     {
+      "variable": "s_europe",
+      "importance": 0.0,
+      "ecart_type": 0.0
+     },
+     {
+      "variable": "s_contexte",
+      "importance": -0.014953689398954745,
+      "ecart_type": 0.009221135750977282
+     }
+    ],
+    "gbm_relatif": [
+     {
+      "variable": "s_contexte",
+      "importance": 0.10380403097504001,
+      "ecart_type": 0.04949160205058024
+     },
+     {
+      "variable": "ecart_dernier",
+      "importance": 0.0327457892833465,
+      "ecart_type": 0.023365886040059503
+     },
+     {
+      "variable": "log_moy",
+      "importance": 0.015723689608097245,
+      "ecart_type": 0.04999452141461845
+     },
+     {
+      "variable": "pente",
+      "importance": 0.0,
+      "ecart_type": 0.0
+     },
+     {
+      "variable": "s_tendance",
+      "importance": 0.0,
+      "ecart_type": 0.0
+     },
+     {
+      "variable": "s_budget",
+      "importance": 0.0,
+      "ecart_type": 0.0
+     },
+     {
+      "variable": "s_reglementation",
+      "importance": 0.0,
+      "ecart_type": 0.0
+     },
+     {
+      "variable": "s_programmation",
+      "importance": 0.0,
+      "ecart_type": 0.0
+     },
+     {
+      "variable": "s_europe",
+      "importance": 0.0,
+      "ecart_type": 0.0
+     }
     ]
    }
   },
@@ -336,7 +445,7 @@
  "cellules": {
   "as_of": "2026-12-15",
   "version_collecte": "2026-S51",
-  "duree_s": 133.2,
+  "duree_s": 168.1,
   "periodes": {
    "derniere_complete": "2025-S2",
    "premiere": "2022-S1",
@@ -1402,6 +1511,14 @@
    "conforme": {
     "alpha": 0.2,
     "min_residus": 5
+   },
+   "intervalle": {
+    "tirages": 200,
+    "graine": 20261215,
+    "percentiles": [
+     10,
+     90
+    ]
    }
   },
   "version_collecte": "2026-S51",
