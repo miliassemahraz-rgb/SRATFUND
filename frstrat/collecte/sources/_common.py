@@ -135,5 +135,7 @@ def _dt(s: pd.Series, **kw) -> pd.Series:
             except (OverflowError, ValueError):
                 return pd.NaT
         r = pd.to_datetime(s.map(un), errors="coerce")
+    if getattr(r.dt, "tz", None) is not None:            # décalage horaire : jour de Paris, sans fuseau
+        r = r.dt.tz_convert("Europe/Paris").dt.tz_localize(None)
     r = r.where(r.dt.year.between(1900, 2200))
     return r.astype("datetime64[ns]")

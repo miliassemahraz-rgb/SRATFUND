@@ -38,6 +38,7 @@ def test_parse_normandie_regles_de_correspondance():
     l1 = df[df["objectif"] == "Conseil 2"].iloc[0]
     assert l1["dispositif_libelle"] == "Impulsion Conseil"                    # espaces normalisés
     assert l1["date_octroi"] == pd.Timestamp("2021-03-09") and l1["siren"] == "186100111" and l1["montant_type"] == "subvention"
+    assert df[df["objectif"] == "Conseil 1"].iloc[0]["date_octroi"] == pd.Timestamp("2021-03-08")   # date avec fuseau (+00)
     nat = df[df["objectif"] == "Forfait externat"].iloc[0]
     assert nat["montant_type"] == "autre" and pd.isna(nat["siren"]) and pd.isna(nat["dispositif_libelle"])   # RNA -> NA
     assert nat["date_octroi"] == pd.Timestamp("2022-06-15")
@@ -266,3 +267,16 @@ def test_masquage_conserve_le_libelle_de_dispositif():
     assert out["siren"].eq("masque").all() and out["objectif"].isna().all()
     assert out["dispositif_libelle"].notna().sum() == 3 and out["dispositif_source"].eq("Région Normandie").all()
     assert not any(m in alltext(out) for m in INTERDITS)
+
+
+def test_collect_repli_tabular_quand_le_telechargement_direct_est_coupe(monkeypatch, tmp_path):
+    cfg = {"collecte": {"sources": {"subv_regions": {**CFG, "jeux": [
+        {**NOR, "ressources": [{"id": "aaaaaaaa-1", "acces": "direct", "url": "https://static.data.gouv.fr/x.csv"}]}]}}}}
+    monkeypatch.setattr(sr, "settings", lambda: cfg)
+    monkeypatch.setattr(sr, "fetch_json", FauxServeur(LIGNES, HEADER))
+
+    def coupe(url, **kw):
+        raise SourceError(url + " -> échec réseau : connection reset")
+    monkeypatch.setattr(sr, "fetch", coupe)
+    run = FauxRun()
+    assert len(sr.collect(run, tmp_path)) == 5 and any("repli" in w for w in run.warnings)

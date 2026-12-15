@@ -137,15 +137,23 @@ def _lire_csv(raw: bytes, dispositif: str | None = None):
     raise SchemaError("subv_regions : encodage illisible.")
 
 
+def _jour(s: pd.Series) -> pd.Series:
+    """Date calendaire d'une chaîne : `2021/02/04 00:00:00+00`, `2021-02-04T23:00:00Z` -> `2021-02-04` ; horodatage Unix inchangé.
+    Le fuseau est ignoré (jour de la convention tel que publié) : une date avec décalage ferait échouer la conversion."""
+    s = s.astype("string")
+    jour = s.str.extract(r"^\s*(\d{4})[-/](\d{2})[-/](\d{2})")
+    iso = jour[0] + "-" + jour[1] + "-" + jour[2]
+    return s.where(iso.isna(), iso)
+
+
 def parse(raw: bytes, source_url: str, sha256: str, jeu: dict, annee_min: int = 2021) -> pd.DataFrame:
     """Une ressource CSV -> aides (sans `aide_id` définitif : voir `assemble`). `SchemaError` si illisible."""
     d, choix = _lire_csv(raw, jeu.get("dispositif"))
 
     def col(nom):
         return d[nom] if nom in d.columns else pd.Series(pd.NA, index=d.index, dtype="object")
-    date = c.parse_dates(col("date"))
-    decision = col("date_decision").astype("string").str.extract(r"(\d{4})/(\d{2})/(\d{2})")
-    date = date.fillna(c.parse_dates((decision[0] + "-" + decision[1] + "-" + decision[2])))
+    date = c.parse_dates(_jour(col("date")))
+    date = date.fillna(c.parse_dates(_jour(col("date_decision"))))
     versement = col("versement").astype("string").str.extract(r"(\d{4}-\d{2}-\d{2}|\d{2}/\d{2}/\d{4})")[0]
     date = date.fillna(c.parse_dates(versement))
     annee = date.dt.year.astype("Float64").fillna(pd.to_numeric(col("annee"), errors="coerce").astype("Float64"))
@@ -270,10 +278,14 @@ def collect(run: Run, raw_dir: Path) -> pd.DataFrame:
             if r.get("annee") and int(r["annee"]) < annee_min:
                 continue
             try:
+                raw = None
                 if r.get("acces") == "direct":
-                    f = fetch(r["url"])                      # jamais enregistré : il contient les noms de bénéficiaires
-                    raw, sha, url = f.content, f.sha256, r["url"]
-                else:
+                    try:
+                        f = fetch(r["url"])                  # jamais enregistré : il contient les noms de bénéficiaires
+                        raw, sha, url = f.content, f.sha256, r["url"]
+                    except SourceError as e:                 # connexion coupée : repli sur l'API tabulaire (colonnes utiles)
+                        run.warn(f"{NAME} : téléchargement direct impossible ({jeu['id']}), repli tabular-api : {str(e)[-60:]}")
+                if raw is None:
                     raw, _ = lire_tabular(rid, jeu, cfg)
                     sha, url = hashlib.sha256(raw).hexdigest(), cfg["url"].format(rid=rid) + "data/"
                     dest = Path(raw_dir) / "subv_regions" / f"{jeu['id']}_{rid[:8]}.csv"
