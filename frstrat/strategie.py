@@ -208,6 +208,7 @@ def options_dispositifs(fd: pd.DataFrame, fc: pd.DataFrame, acc: pd.DataFrame, r
     d["C8"] = np.nan
     d["type"], d["option_id"] = "dispositif", d["dispositif_id"]
     cols = ["type", "horizon", "option_id", "libelle", "famille", "tendance", "modele", "teste"]
+    cols += [x for x in ("confiance", "alerte_annee_en_cours", "montant_partiel_annee_en_cours") if x in d.columns]
     c = [f"C{i}{s}" for i in range(1, 9) for s in ("", "_bas", "_haut") if f"C{i}{s}" in d.columns]
     return d[cols + c].reset_index(drop=True)
 
@@ -358,6 +359,19 @@ def ecarts_scenarios(m: pd.DataFrame, details: dict, scen: pd.DataFrame | None) 
 
 # ---------------------------------------------------------------------------------------------------------------
 # Feuille de route
+def mention_dispositif(base: str, x, annee_base: int) -> str:
+    """Mention du dispositif ; ajoute l'alerte « année en cours » (HF-27) quand la prévision est très inférieure au
+    montant déjà observé de l'année en cours."""
+    try:
+        alerte = bool(x["alerte_annee_en_cours"]) if not _nan(x["alerte_annee_en_cours"]) else False
+    except (KeyError, TypeError):
+        alerte = False
+    if not alerte:
+        return base
+    from frstrat.forecast.dispositifs import texte_alerte
+    return base + " " + texte_alerte(annee_base + 1, int(x["horizon"]), float(x["C3"]), float(x["montant_partiel_annee_en_cours"]))
+
+
 def _ligne(annee, rubrique, rang, type_, eid, libelle, action, detail, mention_txt, row=None, rob=None, fiche=True) -> dict:
     return {"annee": int(annee), "rubrique": rubrique, "rang": int(rang), "element_type": type_, "element_id": eid,
             "libelle": libelle, "action": action, "detail": detail,
@@ -405,7 +419,7 @@ def feuille_de_route(m: pd.DataFrame, rob: pd.DataFrame, act: pd.DataFrame | Non
                           f"probabilité d'être dans le top 10 : {ro['p_top_k']:.2f} ({ro['label']})")
                 lignes.append(_ligne(h, "priorite", i, "dispositif", x["option_id"], x["libelle"],
                                      x["action"] if not _nan(x["action"]) else "à qualifier", detail,
-                                     mentions["dispositif"], x, ro))
+                                     mention_dispositif(mentions["dispositif"], x, base_annee), x, ro))
             sur = []
             for _, x in d.iterrows():
                 if x["option_id"] in eviter_ids:
@@ -422,12 +436,12 @@ def feuille_de_route(m: pd.DataFrame, rob: pd.DataFrame, act: pd.DataFrame | Non
             sur.sort(key=lambda t: (-(0 if _nan(t[0]["ecart_rang_max"]) else t[0]["ecart_rang_max"]), t[0]["rang"]))
             for i, (x, ro, raisons) in enumerate(sur[:LIMITES["surveiller"]], 1):
                 lignes.append(_ligne(h, "surveiller", i, "dispositif", x["option_id"], x["libelle"], "surveiller",
-                                     " ; ".join(raisons), mentions["dispositif"], x, ro))
+                                     " ; ".join(raisons), mention_dispositif(mentions["dispositif"], x, base_annee), x, ro))
             for i, (_, x) in enumerate(ev.head(LIMITES["eviter"]).iterrows(), 1):
                 detail = (f"tendance « {x['tendance']} » ({pct(x['C1'], True)} par rapport à {base_annee}), "
                           f"perte prévue {eur(x['perte'])} sur {eur(x['C3'] - x['perte'])}")
                 lignes.append(_ligne(h, "eviter", i, "dispositif", x["option_id"], x["libelle"], "éviter", detail,
-                                     mentions["dispositif"], x, r.loc[("dispositif", h, x["option_id"])]))
+                                     mention_dispositif(mentions["dispositif"], x, base_annee), x, r.loc[("dispositif", h, x["option_id"])]))
         # appels à projets
         a = m[(m["type"] == "aap") & (m["horizon"] == h)].sort_values("rang")
         if not aap_present:

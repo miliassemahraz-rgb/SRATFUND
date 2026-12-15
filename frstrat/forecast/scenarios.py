@@ -263,7 +263,7 @@ def apply(entrees: dict, scenario: dict, central: tuple[pd.DataFrame, pd.DataFra
 # Prévision avec le modèle retenu
 
 def _modele_ml(nom: str, p_c: pd.DataFrame, base: int, par: dict):
-    X, y = features.paires(p_c, base, par["modeles_dispositifs"]["borne_croissance_log"])
+    X, y = features.paires(p_c, base, par["modeles_dispositifs"]["borne_croissance_log"], models.formulation(nom))
     return models.creer(nom, par).fit(X, y), X
 
 
@@ -271,16 +271,19 @@ def _prevoir(m, d: pd.DataFrame, panel_s: pd.DataFrame, base: int, choix: dict, 
     """Reprend `dispositifs.prevoir` en utilisant le modèle déjà ajusté `m` sur les variables du panel `panel_s`."""
     xp = features.a_predire(panel_s, base).reindex(d["dispositif_id"])
     g_pred = m.predict(xp)
-    central1 = models.montant_prevu(d["dernier"].to_numpy(), g_pred, 1, par["amortissement"])
+    from frstrat.forecast import dispositifs
+    d = dispositifs.ancrer(d, xp, g_pred, choix["retenu"], par["amortissement"])   # niveau propre ou dernier montant
+    central1 = d["central"].to_numpy()
     top = dict(zip(d["dispositif_id"], explain_reg.top_variables(m, xp)))
     res = np.asarray(choix.get("residus", []), float)
     lignes = []
     for (_, r), c1 in zip(d.iterrows(), central1):
-        g = (math.log1p(c1) - math.log1p(r["dernier"])) if pd.notna(c1) else float("nan")
-        g1 = c1 / r["dernier"] - 1 if pd.notna(c1) and r["dernier"] > 0 else float("nan")
+        moy = r["moy_propre"] if pd.notna(r["moy_propre"]) else r["dernier"]
+        g = (math.log1p(c1) - math.log1p(r["ancre"])) if pd.notna(c1) else float("nan")
+        g1 = c1 / moy - 1 if pd.notna(c1) and moy > 0 else float("nan")
         for an in par["horizons"]:
             h = an - base
-            c = float(models.montant_prevu(r["dernier"], g, h, par["amortissement"])) if pd.notna(g) else float("nan")
+            c = float(models.montant_prevu(r["ancre"], g, h, par["amortissement"])) if pd.notna(g) else float("nan")
             bas = haut = float("nan")
             if r["teste"] and pd.notna(c):
                 lo, hi = conformal.intervalle(res, choix.get("alpha", par["modeles_dispositifs"]["alpha_conforme"]), h)

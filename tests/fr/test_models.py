@@ -73,9 +73,11 @@ def test_features_first_year_lag_is_missing():
 
 def _jeu(n=300, seed=1):
     rng = np.random.default_rng(seed)
-    X = pd.DataFrame({c: rng.uniform(0, 1, n) for c in features.COLONNES})
+    X = pd.DataFrame({c: rng.uniform(0, 1, n) for c in dict.fromkeys([*features.COLONNES, *features.COLONNES_PROPRE])})
     X["log_montant"] = rng.uniform(10, 18, n)
     X["log_montant_prec"] = X["log_montant"] + rng.normal(0, 0.2, n)
+    X["ecart_dernier"] = rng.normal(0, 0.5, n)
+    X["log_moy"] = rng.uniform(10, 18, n)
     X["s_reglementation"] = np.nan
     X["s_programmation"] = np.nan
     return X, rng
@@ -84,7 +86,7 @@ def _jeu(n=300, seed=1):
 def test_ridge_recovers_linear_signal():
     X, rng = _jeu()
     y = 0.8 * (X["s_budget"] - 0.5) - 0.3 * (X["s_contexte"] - 0.5) + rng.normal(0, 0.01, len(X))
-    m = models.creer("ridge").fit(X, y)
+    m = models.creer("ridge").fit(X, y)     # ridge libre, formulation poolée
     pred = m.predict(X)
     assert np.corrcoef(pred, y)[0, 1] > 0.98
     c = m.coefficients_standardises
@@ -110,19 +112,20 @@ def test_ridge_contraint_signe():
     m2 = models.creer("ridge_contraint").fit(X, y2)
     assert m2.coefficients_standardises["s_budget"] > 0.1 and np.corrcoef(m2.predict(X), y2)[0, 1] > 0.95
     # retards de montant libres : un effet négatif du niveau reste possible
-    y3 = -0.5 * (X["log_montant"] - X["log_montant"].mean()) / X["log_montant"].std() + rng.normal(0, 0.05, len(X))
-    assert models.creer("ridge_contraint").fit(X, y3).coefficients_standardises["log_montant"] < -0.2
+    y3 = -0.5 * (X["log_moy"] - X["log_moy"].mean()) / X["log_moy"].std() + rng.normal(0, 0.05, len(X))
+    assert models.creer("ridge_contraint").fit(X, y3).coefficients_standardises["log_moy"] < -0.2
     # sans colonne d'année : repli sur RidgeCV pour alpha
     assert np.isfinite(models.creer("ridge_contraint").fit(X.drop(columns="annee"), y2).predict(X)).all()
 
 
 def test_coherence_et_choix_coherent():
-    # signal budget négatif dans les données : ridge incohérent, ridge_contraint cohérent
+    # signal budget négatif dans les données : les ridge contraints restent cohérents (coefficient borné à 0)
     res = dispositifs.evaluer(_builder(pente=-1.5), [2024, 2025], REF)
-    coh = res["candidats"]["ridge"]["coherence"]
-    assert coh["coherent"] is False and coh["coefficients_signaux"]["s_budget"] < 0
-    assert res["candidats"]["ridge_contraint"]["coherence"]["coherent"] is True
+    for n in ("ridge_contraint", "ridge_contraint_pool"):
+        coh = res["candidats"][n]["coherence"]
+        assert coh["coherent"] is True and min(coh["coefficients_signaux"].values()) >= -1e-9
     assert res["candidats"]["gbm"]["coherence"]["coherent"] is True
+    assert res["choix"]["retenu"] in dispositifs.CANDIDATS
 
 
 def test_ridge_missing_values_imputed_with_indicator():
@@ -215,13 +218,13 @@ def test_stacking_mesure_causale():
     for n in dispositifs.BASES:
         assert w25[n] == pytest.approx(inv[n] / sum(inv.values()))
     assert a["candidats"]["empilement"]["famille"] == "empilement"
-    assert a["effectifs"][2024]["paires_apprentissage"] > 0
+    assert a["effectifs"][2024]["paires_pool"] > 0 and a["effectifs"][2024]["paires_apprentissage"] == 0
 
 
 def test_ml_learns_signal_and_is_selected():
     res = dispositifs.evaluer(_builder(pente=1.5), [2024, 2025], REF)
     m = {n: res["candidats"][n]["moyenne"]["mase"] for n in dispositifs.CANDIDATS}
-    assert m["ridge"] < m["persistance"]
+    assert min(m["ridge_contraint_pool"], m["gbm_pool"]) < m["persistance"]
     assert res["choix"]["retenu"] not in dispositifs.REFERENCES
     assert res["choix"]["bat_reference"]
 
@@ -247,7 +250,8 @@ def test_prevision_non_testee():
     assert (t["montant_bas"] > 0).all() and (t["montant_bas"] <= t["montant_central"]).all() and (t["montant_central"] <= t["montant_haut"]).all()
     assert list(prev["horizon"].unique()) == [2027, 2028, 2029] and set(prev["version_collecte"]) == {"2026-S50"}
     assert list(prev.columns) == ["dispositif_id", "horizon", "modele", "montant_central", "montant_bas", "montant_haut",
-                                  "croissance", "tendance", "teste", "top_variables", "version_collecte"]
+                                  "croissance", "tendance", "teste", "top_variables", "version_collecte", "moyenne_propre",
+                                  "montant_partiel_annee_en_cours", "alerte_annee_en_cours", "confiance"]
 
 
 def test_amortissement():
@@ -257,8 +261,7 @@ def test_amortissement():
     assert float(models.montant_prevu(1000.0, 0.2, 3, 0.5)) == pytest.approx(1001 * np.exp(0.2 * 1.75) - 1)
     # dans la prévision : la croissance de l'horizon suivant vaut la moitié de la précédente
     res = dispositifs.evaluer(_builder(pente=1.5), [2024, 2025], REF)
-    assert res["choix"]["retenu"] == "ridge" or res["choix"]["retenu"] in dispositifs.CANDIDATS
-    res["choix"]["retenu"] = "ridge"
+    res["choix"]["retenu"] = "ridge_contraint_pool"
     prev = dispositifs.prevoir(_panel(REF), res["choix"])
     w = prev.pivot(index="dispositif_id", columns="horizon", values="montant_central")
     l = np.log1p(w)
@@ -266,3 +269,76 @@ def test_amortissement():
     ok = d1.abs() > 1e-6
     assert ok.any()
     np.testing.assert_allclose((d2 / d1)[ok], 0.5, rtol=1e-6)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Formulation relative au niveau propre, moyenne propre, alerte de l'année en cours
+
+def _panel_serie(montants: dict[int, float], partiel_2026: float | None = None, as_of=REF):
+    """Un dispositif d'une série donnée (années complètes <= année(as_of)−1) ; 2026 partiel facultatif."""
+    rows = []
+    for an in ANNEES:
+        m = montants.get(an, partiel_2026 if an == 2026 else 0.0)
+        rows.append({"dispositif_id": "x", "annee": an, "famille": "f", "source_principale": "ademe", "montant": m,
+                     "n_aides": 1, "n_beneficiaires": 1, "complete": an <= as_of.year - 1,
+                     **{s: 0.5 for s in SIGNAUX}})
+    return pd.DataFrame(rows)
+
+
+def test_moyenne_propre_reference():
+    p = _panel_serie({2022: 196.0, 2023: 225.0, 2024: 41.0, 2025: 398.0}, partiel_2026=845.0)
+    d = dispositifs.prevoir_moyenne_propre(p, 2025)
+    assert d["central"].iloc[0] == pytest.approx((225 + 41 + 398) / 3)     # 3 dernières années complètes
+    assert bool(d["teste"].iloc[0])
+    # moins de 2 années : NA, non testé, repli sur le dernier montant
+    p1 = _panel_serie({2025: 50.0})
+    d1 = dispositifs.prevoir_moyenne_propre(p1, 2025)
+    assert not bool(d1["teste"].iloc[0]) and np.isnan(d1["moy_propre"].iloc[0]) and d1["central"].iloc[0] == 50.0
+    assert "moyenne_propre" in dispositifs.REFERENCES and dispositifs.FAMILLE["moyenne_propre"] == "reference"
+
+
+def test_features_propres_et_cible():
+    p = _panel_serie({2022: 100.0, 2023: 200.0, 2024: 300.0, 2025: 400.0})
+    f = features.construire(p)
+    r = f[f["annee"] == 2024].iloc[0]
+    assert r["moy_propre"] == pytest.approx(200.0)        # 100, 200, 300
+    assert r["ecart_dernier"] == pytest.approx(np.log(301) - np.log(201))
+    assert np.isnan(f[f["annee"] == 2022]["moy_propre"].iloc[0])      # une seule année : NA
+    X, y = features.paires(p, 2025, None, "propre")
+    assert sorted(X["annee"]) == [2023, 2024]              # la paire issue de la 1re année est écartée
+    t = X["annee"].to_numpy() == 2024
+    assert y[t].iloc[0] == pytest.approx(np.log(401) - np.log(201))
+    assert "annee" not in features.COLONNES_PROPRE and "moy_propre" not in features.COLONNES_PROPRE
+
+
+def test_tendance_relative_a_la_moyenne_propre():
+    # 100, 100, 1000 : moyenne 400 ; la moyenne propre prévoit 400 → « stable » (croissance 0 par rapport à la moyenne), alors
+    # que la croissance par rapport au dernier montant vaut −60 %
+    p = _panel_serie({2022: 100.0, 2023: 100.0, 2024: 100.0, 2025: 1000.0}, as_of=REF)
+    prev = dispositifs.prevoir(p, {"retenu": "moyenne_propre", "residus": []}, "v")
+    r = prev[prev["horizon"] == 2027].iloc[0]
+    assert r["tendance"] == "stable" and r["croissance"] == pytest.approx(400 / 1000 - 1, rel=1e-6)
+    assert r["moyenne_propre"] == pytest.approx(400.0)
+
+
+def test_alerte_annee_en_cours_sans_fuite():
+    base = {2022: 196.0, 2023: 225.0, 2024: 41.0, 2025: 398.0}
+    choix = {"retenu": "moyenne_propre", "residus": list(np.linspace(-0.3, 0.3, 20)), "alpha": 0.2}
+    a = dispositifs.prevoir(_panel_serie(base, partiel_2026=845.0), choix, "v")
+    r = a[a["horizon"] == 2027].iloc[0]
+    assert r["montant_partiel_annee_en_cours"] == 845.0 and bool(r["alerte_annee_en_cours"]) and r["confiance"] == "basse"
+    assert "Alerte" in dispositifs.texte_alerte(2026, 2027, 221.0, 845.0)
+    # le partiel ne change ni le montant central ni aucune variable du modèle (pas de fuite)
+    b = dispositifs.prevoir(_panel_serie(base, partiel_2026=1.0), choix, "v")
+    rb = b[b["horizon"] == 2027].iloc[0]
+    assert rb["montant_central"] == r["montant_central"] and not bool(rb["alerte_annee_en_cours"]) and rb["confiance"] == "moyenne"
+    # partiel nul ou absent : pas d'alerte
+    c = dispositifs.prevoir(_panel_serie(base, partiel_2026=0.0), choix, "v")
+    assert not c["alerte_annee_en_cours"].any()
+
+
+def test_formulation_propre_origine_sans_paire():
+    # origine 2024 : aucune paire exploitable pour la formulation propre → ces modèles valent la moyenne propre
+    res = dispositifs.evaluer(_builder(), [2024, 2025], REF)
+    assert res["candidats"]["ridge_contraint"]["par_origine"][2024]["mase"] == pytest.approx(
+        res["candidats"]["moyenne_propre"]["par_origine"][2024]["mase"])

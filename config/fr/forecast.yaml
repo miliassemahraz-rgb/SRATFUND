@@ -58,7 +58,7 @@ cellules:
 # Modèles de montants par dispositif (Task 8a) : ridge, gradient boosting peu profond, empilement.
 modeles_dispositifs:
   metrique_selection: mase
-  simplicite: [persistance, croissance_moyenne, grille_A_causale, ridge, gbm, empilement]   # ordre de départage des égalités
+  simplicite: [persistance, croissance_moyenne, moyenne_propre, grille_A_causale, ridge_contraint, gbm, ridge_contraint_pool, gbm_pool, empilement]   # ordre de départage des égalités
   borne_croissance_log: 2.0      # la cible d'apprentissage (log du ratio) est écrêtée à ± cette valeur (HF-22)
   alpha_conforme: 0.2            # intervalle de prédiction à 80 %
   alphas_ridge: [0.1, 1, 10, 100]
@@ -74,6 +74,7 @@ modeles_dispositifs:
     n_repeats: 20
     random_state: 0
   top_variables: 3
+  seuil_alerte_annee_en_cours: 0.5   # alerte si le montant central < 0,5 × montant partiel déjà observé de l'année en cours (HF-27)
 
 # Prévision des appels à projets (Task 8b ; HF-37 à HF-40) : récurrence d'un appel connu, fenêtre, enveloppe.
 aap:

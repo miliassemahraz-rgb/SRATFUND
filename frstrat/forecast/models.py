@@ -18,10 +18,16 @@ from sklearn.linear_model import RidgeCV
 from threadpoolctl import threadpool_limits
 
 from frstrat.forecast import load_reglages
-from frstrat.forecast.features import COLONNES
+from frstrat.forecast.features import COLONNES, COLONNES_PROPRE
 from frstrat.panel import SIGNAUX
 
-NOMS = ("ridge", "ridge_contraint", "gbm")
+NOMS = ("ridge", "ridge_contraint", "gbm", "ridge_contraint_pool", "gbm_pool")
+# `ridge_contraint` et `gbm` : formulation relative au niveau propre (cible = log(montant_{t+1} / moyenne propre_t)) ;
+# les variantes `*_pool` et `ridge` (libre) gardent l'ancienne formulation poolée sur le niveau absolu.
+
+
+def formulation(nom: str) -> str:
+    return "propre" if nom in ("ridge_contraint", "gbm") else "pool"
 
 
 def reglages_modeles(reglages: dict | None = None) -> dict:
@@ -74,10 +80,11 @@ class _Modele(RegressorMixin, BaseEstimator):
     nom = ""
     min_exemples = 3
 
-    def __init__(self, reglages: dict | None = None):
+    def __init__(self, reglages: dict | None = None, colonnes=COLONNES):
         self.reglages = reglages
+        self.colonnes = colonnes
         self.par = reglages_modeles(reglages)
-        self.pre = Pretraitement()
+        self.pre = Pretraitement(colonnes)
         self.constante_ = 0.0
         self.regresseur_ = None
 
@@ -85,6 +92,9 @@ class _Modele(RegressorMixin, BaseEstimator):
         y = np.asarray(y, float)
         ok = ~np.isnan(y)
         X, y = X.loc[ok] if hasattr(X, "loc") else X[ok], y[ok]
+        if len(y) == 0:            # aucune paire d'apprentissage : croissance nulle (retour au niveau de référence)
+            self.constante_, self.regresseur_ = 0.0, None
+            return self
         self.pre.fit(X)
         self.annees_ = X["annee"].to_numpy(float) if "annee" in getattr(X, "columns", []) else None
         self.fond_ = self.pre.transform(X)
@@ -120,7 +130,7 @@ class Ridge(_Modele):
     @property
     def coefficients_standardises(self) -> pd.Series:
         if self.regresseur_ is None:
-            return pd.Series(0.0, index=self.pre.noms_)
+            return pd.Series(0.0, index=getattr(self.pre, "noms_", self.pre.colonnes))
         return pd.Series(self.regresseur_.coef_, index=self.pre.noms_)
 
     def contributions(self, X) -> pd.DataFrame:
@@ -227,11 +237,8 @@ class Gbm(_Modele):
 
 
 def creer(nom: str, reglages: dict | None = None):
-    """Instancie un candidat par son nom (`ridge` ou `gbm`)."""
-    if nom == "ridge":
-        return Ridge(reglages)
-    if nom == "ridge_contraint":
-        return RidgeContraint(reglages)
-    if nom == "gbm":
-        return Gbm(reglages)
-    raise ValueError(f"modèle inconnu : {nom} (attendu : {', '.join(NOMS)})")
+    """Instancie un candidat par son nom (voir NOMS)."""
+    if nom not in NOMS:
+        raise ValueError(f"modèle inconnu : {nom} (attendu : {', '.join(NOMS)})")
+    cls = {"ridge": Ridge, "ridge_contraint": RidgeContraint, "gbm": Gbm}[nom.removesuffix("_pool")]
+    return cls(reglages, COLONNES_PROPRE if formulation(nom) == "propre" else COLONNES)
