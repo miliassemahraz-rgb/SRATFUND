@@ -125,23 +125,23 @@
    "ecart_moyen_structurel": 0.0
   },
   "rigueur_budgetaire": {
-   "ecart_moyen": -0.005246913580246912,
-   "ecart_pondere": -0.020067615811062534,
+   "ecart_moyen": -0.005230769230769231,
+   "ecart_pondere": -0.020049768896660214,
    "par_horizon": {
-    "2027": -0.005246913580246912,
-    "2028": -0.005246913580246913,
-    "2029": -0.005246913580246912
+    "2027": -0.00523076923076923,
+    "2028": -0.0052307692307692315,
+    "2029": -0.00523076923076923
    },
    "par_famille": {
     "autre": 0.0,
     "emploi_formation": 0.0,
-    "energie": -0.05714285714285713,
+    "energie": -0.05714285714285714,
     "export": 0.0,
-    "industrie_decarbonation": -0.008333333333333331,
+    "industrie_decarbonation": -0.008333333333333335,
     "innovation": 0.0,
     "numerique": 0.0,
     "recherche": 0.0,
-    "territoires": -0.04999999999999999
+    "territoires": -0.049999999999999996
    },
    "par_famille_ml": {
     "autre": 0.0,
@@ -166,7 +166,7 @@
     "territoires": -0.05000000000000001
    },
    "ecart_moyen_ml": 0.0,
-   "ecart_moyen_structurel": -0.0052469135802469145
+   "ecart_moyen_structurel": -0.0052307692307692315
   },
   "reforme_cir": {
    "ecart_moyen": 0.0,
@@ -213,22 +213,22 @@
    "ecart_moyen_structurel": 0.0
   },
   "ralentissement": {
-   "ecart_moyen": -0.020679012345679034,
-   "ecart_pondere": -0.02218326794150227,
+   "ecart_moyen": -0.0206769230769231,
+   "ecart_pondere": -0.0221829491240757,
    "par_horizon": {
-    "2027": -0.020679012345679034,
-    "2028": -0.020679012345679038,
-    "2029": -0.020679012345679034
+    "2027": -0.0206769230769231,
+    "2028": -0.020676923076923093,
+    "2029": -0.020676923076923103
    },
    "par_famille": {
     "autre": -0.02000000000000002,
     "emploi_formation": -0.02000000000000003,
-    "energie": -0.02000000000000001,
+    "energie": -0.020000000000000025,
     "export": -0.01999999999999998,
     "industrie_decarbonation": -0.050000000000000044,
-    "innovation": -0.050000000000000044,
-    "numerique": -0.020000000000000018,
-    "recherche": -0.020000000000000035,
+    "innovation": -0.05000000000000003,
+    "numerique": -0.02000000000000003,
+    "recherche": -0.020000000000000025,
     "territoires": 0.0
    },
    "par_famille_ml": {
@@ -254,15 +254,15 @@
     "territoires": 0.0
    },
    "ecart_moyen_ml": 0.0,
-   "ecart_moyen_structurel": -0.020679012345679013
+   "ecart_moyen_structurel": -0.020676923076923072
   },
   "acceleration_transition": {
-   "ecart_moyen": 0.016049382716049377,
-   "ecart_pondere": 0.06282193605374076,
+   "ecart_moyen": 0.015999999999999997,
+   "ecart_pondere": 0.0627589025320554,
    "par_horizon": {
-    "2027": 0.016049382716049377,
-    "2028": 0.016049382716049377,
-    "2029": 0.016049382716049377
+    "2027": 0.015999999999999993,
+    "2028": 0.015999999999999993,
+    "2029": 0.015999999999999993
    },
    "par_famille": {
     "autre": 0.0,
@@ -298,7 +298,7 @@
     "territoires": 0.0
    },
    "ecart_moyen_ml": 0.0,
-   "ecart_moyen_structurel": 0.016049382716049384
+   "ecart_moyen_structurel": 0.016
   }
  },
  "schema": 1

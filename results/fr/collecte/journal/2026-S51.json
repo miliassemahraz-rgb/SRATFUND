@@ -4,7 +4,7 @@
    "chiffres": [
     {
      "libelle": "Aides",
-     "valeur": "259 829"
+     "valeur": "261 401"
     },
     {
      "libelle": "Montant",
@@ -26,7 +26,7 @@
    "importance": 11.785,
    "resume": "Aucune semaine précédente : toutes les aides publiées sont comptées comme nouvelles (19 sources collectées).",
    "rubrique": "Sources",
-   "titre": "Première collecte : 259 829 aides, 51,7 Md€",
+   "titre": "Première collecte : 261 401 aides, 51,7 Md€",
    "version": "2026-S51"
   },
   {
@@ -451,7 +451,7 @@
     },
     {
      "libelle": "M Activités scientifiques et techniques",
-     "valeur": "13 % contre 9,7 % en moyenne en 2024 et 2025"
+     "valeur": "13 % contre 9,6 % en moyenne en 2024 et 2025"
     }
    ],
    "date": "2026-12-15",
@@ -470,28 +470,28 @@
     "serie": [
      {
       "annee": 2022,
-      "montant_eur": 4526516712.55,
-      "nombre": 15294
+      "montant_eur": 4526634695.45,
+      "nombre": 15306
      },
      {
       "annee": 2023,
-      "montant_eur": 4654127778.56,
-      "nombre": 13034
+      "montant_eur": 4654174659.59,
+      "nombre": 13038
      },
      {
       "annee": 2024,
-      "montant_eur": 4115874757.12,
-      "nombre": 14512
+      "montant_eur": 4115923180.67,
+      "nombre": 14517
      },
      {
       "annee": 2025,
-      "montant_eur": 3980609181.23,
-      "nombre": 13096
+      "montant_eur": 3980646913.08,
+      "nombre": 13100
      },
      {
       "annee": 2026,
-      "montant_eur": 2982419906.35,
-      "nombre": 6256
+      "montant_eur": 2982495738.46,
+      "nombre": 6264
      },
      {
       "annee": 2027,
@@ -4555,9 +4555,9 @@
   }
  ],
  "alertes": [],
- "montant_eur": 51729393729.97771,
- "non_listees_siren_non_verifie": 133720,
- "nouvelles": 259829,
+ "montant_eur": 51741814776.0777,
+ "non_listees_siren_non_verifie": 135255,
+ "nouvelles": 261401,
  "par_categorie": {
   "ETI": {
    "montant_eur": 8020922407.8749,
@@ -4568,12 +4568,12 @@
    "n": 10562
   },
   "PME": {
-   "montant_eur": 11755454435.4875,
-   "n": 90596
+   "montant_eur": 11755952588.1075,
+   "n": 90649
   },
   "inconnu": {
-   "montant_eur": 18033154646.416,
-   "n": 133593
+   "montant_eur": 18045077539.896,
+   "n": 135112
   }
  },
  "par_region_code": {
@@ -4614,8 +4614,8 @@
    "n": 7551
   },
   "32": {
-   "montant_eur": 1647883096.8312,
-   "n": 5695
+   "montant_eur": 1648400494.8312,
+   "n": 5751
   },
   "44": {
    "montant_eur": 2847567668.1083,
@@ -4650,22 +4650,22 @@
    "n": 1093
   },
   "inconnu": {
-   "montant_eur": 17798042820.8813,
-   "n": 126698
+   "montant_eur": 17809946468.9813,
+   "n": 128214
   }
  },
  "par_section_naf": {
   "A": {
-   "montant_eur": 211780429.5968,
-   "n": 4424
+   "montant_eur": 211783152.1768,
+   "n": 4425
   },
   "B": {
    "montant_eur": 20096725.34,
    "n": 97
   },
   "C": {
-   "montant_eur": 5585097967.6381,
-   "n": 10239
+   "montant_eur": 5585137610.5381,
+   "n": 10243
   },
   "D": {
    "montant_eur": 2302132061.2231,
@@ -4680,16 +4680,16 @@
    "n": 10738
   },
   "G": {
-   "montant_eur": 283627743.5892,
-   "n": 6470
+   "montant_eur": 283674995.9892,
+   "n": 6476
   },
   "H": {
    "montant_eur": 5629183571.9442005,
    "n": 2831
   },
   "I": {
-   "montant_eur": 115629693.3536,
-   "n": 8090
+   "montant_eur": 116032099.5136,
+   "n": 8132
   },
   "J": {
    "montant_eur": 896997184.1844,
@@ -4704,12 +4704,12 @@
    "n": 2389
   },
   "M": {
-   "montant_eur": 3618451967.2309,
-   "n": 8927
+   "montant_eur": 3618456394.3909,
+   "n": 8928
   },
   "N": {
-   "montant_eur": 303236761.0781,
-   "n": 1470
+   "montant_eur": 303248761.0781,
+   "n": 1471
   },
   "O": {
    "montant_eur": 9446195949.3566,
@@ -4728,16 +4728,16 @@
    "n": 4611
   },
   "S": {
-   "montant_eur": 1098898658.9111,
-   "n": 11048
+   "montant_eur": 1098907605.7111,
+   "n": 11049
   },
   "U": {
    "montant_eur": 30000.0,
    "n": 1
   },
   "inconnu": {
-   "montant_eur": 17799637169.9453,
-   "n": 126581
+   "montant_eur": 17811540818.0453,
+   "n": 128097
   }
  },
  "par_source": {
@@ -4766,8 +4766,8 @@
    "n": 20803
   },
   "subv_regions": {
-   "montant_eur": 22889661229.61,
-   "n": 133118
+   "montant_eur": 22902082275.71,
+   "n": 134690
   }
  },
  "plus_grosses": [
@@ -5030,7 +5030,7 @@
    "statut": "echec"
   },
   "subv_regions": {
-   "lignes": 133426,
+   "lignes": 134998,
    "reprise_de": null,
    "statut": "ok"
   }

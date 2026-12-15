@@ -3,7 +3,7 @@
  "version_collecte": "2026-S51",
  "date_collecte": "2026-12-15",
  "statut_collecte": "partielle",
- "genere_le": "2026-12-15T16:23:36+00:00",
+ "genere_le": "2026-12-15T17:07:31+00:00",
  "annee_base": 2025,
  "horizons": [
   2027,
@@ -16,22 +16,22 @@
   "region_code": "*"
  },
  "sha256_entrees": {
-  "forecast_dispositifs.parquet": "2572d2a134a141eafa250a58c80f0edaec50c704106c2235084a5685bff1553a",
-  "forecast_cellules.parquet": "e08c0663f0e594e2772aade4c8f6e76834496c3603f7e996299c7074e2c21b29",
-  "activites.parquet": "442e2c2bb12b55d9be323ca3d88cb3c41520bc45deccb6a8beb0c670749c517e",
-  "scenarios.parquet": "bd7815a9b7699ce6f40f8e52c3d7dc5989061920a2e80a3d98d98e307cbb25c4",
-  "forecast_aap.parquet": "7e453d0eb0c91c818f9021b4a5f39654f52126a2f345b1cdfc35949eecacf4db",
-  "modeles_dispositifs.json": "9167c3f1d77c09d7ee1e33f2ed944e7780a999217402f7bc2d8065661bf0ffdb",
-  "modeles_cellules.json": "991aea42685e98df6771507a34ec5ebbe7e3f1f63d1b5b88b1e58b08a3694307",
-  "modeles_aap.json": "79b5addbdce69c8b276e7b8ef2a3ee0ec268feaba66dd4785d1540f4ec5727dc",
-  "scenarios.json": "b6fe1bd82995068e47aef2f7f739fef8a71b407dbc9d219cf645335d028cf38c"
+  "forecast_dispositifs.parquet": "40625abf15cc6c592ac78a87e58ca7a397a8d00c139b86771b0426a2b95c46cb",
+  "forecast_cellules.parquet": "85322a5ab5230b96b3802675d1ddd62af5e01d31f07aeafd61c68afd4c535822",
+  "activites.parquet": "55bf60768bf1ba086ef501d4855f561c7f4086e334a52d6c5e4aabe43f09e120",
+  "scenarios.parquet": "d89531a6d3f9ccc840cea8fd9bf591393cb11da71634a3acd7dc8eb6582bd363",
+  "forecast_aap.parquet": "621cb434db8df9ea73991f753056d689adfb1099abcaa8e9d0bc7474a1fb2157",
+  "modeles_dispositifs.json": "2eb4bd28975a8af181a1b0aee1bcac472e32015d77c72a022a558540618a8227",
+  "modeles_cellules.json": "573b37863d8d6ace0f420b8271f4e067d0c6b7ead70f5bd513b63f5b467e1495",
+  "modeles_aap.json": "244545e2771c464afc3c52fa2b283ee2b8c60051b632a10afe93a4801cba402c",
+  "scenarios.json": "521c6de159107ea27cbc8c1df988dfe614fa5b5f2551b9be2997f21f9b31c06b"
  },
- "sha256_manifeste": "c10d16823a7d988c51ef152158180a6bb487f6d383d82c7d0568a18b1264c498",
+ "sha256_manifeste": "dee5c2a1602e76c6634e5561e6aa288b9cbdc94048a307a60eec77de79e2e6bf",
  "modeles_retenus": {
   "dispositifs": {
    "modele": "ridge_contraint_relatif",
    "metrique": "MASE",
-   "valeur": 0.9531775370205535,
+   "valeur": 0.951366500318731,
    "bat_reference": true
   },
   "cellules": {
@@ -41,7 +41,7 @@
    },
    "y_hausse": {
     "modele": "gbm_clf",
-    "brier": 0.21275710050280025
+    "brier": 0.20258047917045321
    }
   },
   "aap": {
@@ -49,59 +49,59 @@
    "deduite": "frequence"
   }
  },
- "aap": "5315 éditions, 1360 séries",
+ "aap": "5322 éditions, 1361 séries",
  "aap_publiee_par_la_collecte": true,
  "classements": {
   "dispositif|2027": {
-   "n_options": 287,
-   "tau_promethee_topsis": 0.5229648400380108,
-   "tau_ahp_entropie": 0.5692600082843985
+   "n_options": 288,
+   "tau_promethee_topsis": 0.5413763066202091,
+   "tau_ahp_entropie": 0.5819783197831978
   },
   "dispositif|2028": {
-   "n_options": 287,
-   "tau_promethee_topsis": 0.6212567919884994,
-   "tau_ahp_entropie": 0.6770546526644088
+   "n_options": 288,
+   "tau_promethee_topsis": 0.5539585753000387,
+   "tau_ahp_entropie": 0.5874467673248162
   },
   "dispositif|2029": {
-   "n_options": 287,
-   "tau_promethee_topsis": 0.6143368826295655,
-   "tau_ahp_entropie": 0.6660900075534223
+   "n_options": 288,
+   "tau_promethee_topsis": 0.5429248935346497,
+   "tau_ahp_entropie": 0.5759291521486644
   },
   "aap|2027": {
-   "n_options": 515,
-   "tau_promethee_topsis": 0.7201964673707775,
-   "tau_ahp_entropie": 0.6875854825181167
+   "n_options": 516,
+   "tau_promethee_topsis": 0.7213865000709715,
+   "tau_ahp_entropie": 0.6862674254057145
   },
   "aap|2028": {
-   "n_options": 515,
-   "tau_promethee_topsis": 0.7394530630133674,
-   "tau_ahp_entropie": 0.6841548470949168
+   "n_options": 516,
+   "tau_promethee_topsis": 0.7399662782645349,
+   "tau_ahp_entropie": 0.6829705235901604
   },
   "aap|2029": {
-   "n_options": 515,
-   "tau_promethee_topsis": 0.7381505620152807,
-   "tau_ahp_entropie": 0.6835503298397274
+   "n_options": 516,
+   "tau_promethee_topsis": 0.7386414957998374,
+   "tau_ahp_entropie": 0.6826543823201757
   },
   "profil|2027": {
    "n_options": 52,
-   "tau_promethee_topsis": 0.5565610859728507,
-   "tau_ahp_entropie": 0.36651583710407243
+   "tau_promethee_topsis": 0.6078431372549019,
+   "tau_ahp_entropie": 0.3951734539969834
   },
   "profil|2028": {
    "n_options": 52,
-   "tau_promethee_topsis": 0.6199095022624435,
-   "tau_ahp_entropie": 0.3861236802413273
+   "tau_promethee_topsis": 0.6003016591251886,
+   "tau_ahp_entropie": 0.37707390648567124
   },
   "profil|2029": {
    "n_options": 52,
-   "tau_promethee_topsis": 0.6153846153846154,
-   "tau_ahp_entropie": 0.37858220211161386
+   "tau_promethee_topsis": 0.6048265460030167,
+   "tau_ahp_entropie": 0.3891402714932127
   }
  },
  "mentions": {
-  "dispositif": "Prévision indicative ; fiabilité mesurée : MASE = 0.953 (référence moyenne_propre : 1.078) ; MdAPE 0.40 ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
-  "profil": "Prévision indicative ; fiabilité mesurée : Brier = 0.213 (référence frequence : 0.295) ; AUC 0.69 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
-  "activite": "Prévision indicative ; fiabilité mesurée : Brier = 0.213 (référence frequence : 0.295) ; AUC 0.69 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "dispositif": "Prévision indicative ; fiabilité mesurée : MASE = 0.951 (référence moyenne_propre : 1.078) ; MdAPE 0.40 ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "profil": "Prévision indicative ; fiabilité mesurée : Brier = 0.203 (référence frequence : 0.295) ; AUC 0.71 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "activite": "Prévision indicative ; fiabilité mesurée : Brier = 0.203 (référence frequence : 0.295) ; AUC 0.71 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
   "aap": "Prévision indicative ; fiabilité mesurée : Brier = 0.179 (référence frequence : 0.433) ; origine catalogue ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains."
  },
  "tables": [
