@@ -31,6 +31,30 @@ min_erreurs_fourchette: 5   # nombre minimal d'erreurs relatives pour publier un
 min_annees_completes: 2     # sous ce seuil : « non testé », pas de fourchette (HF-10)
 top_n: 10
 
+# Probabilités par cellule famille × section NAF × catégorie, par semestre (Task 8b ; HF-26 à HF-29).
+cellules:
+  exclure_sources: [minimis]     # une seule année de couverture (décision J0) : hors modèle
+  periode_debut: "2021-S1"       # historique utilisé pour les retards (l'ADEME existe depuis 2021) ; HF-26
+  derniere_annee_complete: 2025  # 2026 est incomplète : jamais une cible ni un état de départ
+  min_aides: 3                   # y_finance : au moins 3 aides dans la cellule sur la période suivante
+  facteur_hausse: 1.10           # y_hausse : montant > moyenne des 2 périodes précédentes × 1,10
+  min_aides_cellule: 10          # une cellule a au moins 10 aides sur l'historique pour être modélisée
+  fin_apprentissage_test: "2024-S2"      # test passé : cible <= 2024-S2 en apprentissage
+  periodes_test: ["2025-S1", "2025-S2"]  # cibles évaluées
+  selection:                      # seuils de sélection des variables (ancienne Task 8)
+    r_pb_min: 0.05
+    auc_inutile: [0.48, 0.52]
+    rho_max: 0.8
+    vif_max: 5.0
+    nan_max: 0.5                 # variable retirée si plus de la moitié des valeurs manquent
+  logit: {C_grille: [0.01, 0.1, 1, 10], n_splits: 3}
+  gbm: {max_depth: 3, min_samples_leaf: 10, max_iter: 100, learning_rate: 0.1, random_state: 0}
+  calibration: {seuil_isotone: 1000, n_splits: 3}
+  bootstrap: {n: 200, quantiles: [0.1, 0.9], graine: 0}
+  horizons: [prochains_6_mois, 2027, 2028, 2029]
+  suggestion: {forte_p_bas: 0.7, probable_p: 0.5}
+  activites: {min_aides_division: 30}
+
 # Modèles de montants par dispositif (Task 8a) : ridge, gradient boosting peu profond, empilement.
 modeles_dispositifs:
   metrique_selection: mase
