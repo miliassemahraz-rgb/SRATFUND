@@ -4,15 +4,15 @@
    "chiffres": [
     {
      "libelle": "Aides",
-     "valeur": "126 743"
+     "valeur": "259 829"
     },
     {
      "libelle": "Montant",
-     "valeur": "28,9 Md€"
+     "valeur": "51,7 Md€"
     },
     {
      "libelle": "Sources",
-     "valeur": "18"
+     "valeur": "19"
     }
    ],
    "date": "2026-12-15",
@@ -23,10 +23,10 @@
     "source_url": ""
    },
    "id": "sources:premiere-collecte:2026-S51",
-   "importance": 11.506,
-   "resume": "Aucune semaine précédente : toutes les aides publiées sont comptées comme nouvelles (18 sources collectées).",
+   "importance": 11.785,
+   "resume": "Aucune semaine précédente : toutes les aides publiées sont comptées comme nouvelles (19 sources collectées).",
    "rubrique": "Sources",
-   "titre": "Première collecte : 126 743 aides, 28,9 Md€",
+   "titre": "Première collecte : 259 829 aides, 51,7 Md€",
    "version": "2026-S51"
   },
   {
@@ -263,6 +263,255 @@
    "chiffres": [
     {
      "libelle": "Source",
+     "valeur": "Subventions des Régions"
+    },
+    {
+     "libelle": "Aides 2025",
+     "valeur": "5 516"
+    },
+    {
+     "libelle": "Aides 2024",
+     "valeur": "1 054"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "+423 %"
+    },
+    {
+     "libelle": "Montant 2025",
+     "valeur": "536 M€"
+    },
+    {
+     "libelle": "Montant 2024",
+     "valeur": "204 M€"
+    }
+   ],
+   "date": "2026-12-15",
+   "detail": {
+    "a_savoir": [
+     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
+    ],
+    "regions": [
+     {
+      "nombre": 2810,
+      "region_code": "28"
+     },
+     {
+      "nombre": 292,
+      "region_code": "11"
+     },
+     {
+      "nombre": 32,
+      "region_code": "32"
+     },
+     {
+      "nombre": 22,
+      "region_code": "53"
+     },
+     {
+      "nombre": 14,
+      "region_code": "84"
+     },
+     {
+      "nombre": 12,
+      "region_code": "75"
+     },
+     {
+      "nombre": 6,
+      "region_code": "24"
+     },
+     {
+      "nombre": 4,
+      "region_code": "27"
+     },
+     {
+      "nombre": 3,
+      "region_code": "44"
+     },
+     {
+      "nombre": 3,
+      "region_code": "52"
+     }
+    ],
+    "secteurs": [
+     {
+      "nombre": 917,
+      "section": "O"
+     },
+     {
+      "nombre": 643,
+      "section": "P"
+     },
+     {
+      "nombre": 424,
+      "section": "M"
+     },
+     {
+      "nombre": 282,
+      "section": "S"
+     },
+     {
+      "nombre": 216,
+      "section": "F"
+     },
+     {
+      "nombre": 174,
+      "section": "C"
+     },
+     {
+      "nombre": 134,
+      "section": "R"
+     },
+     {
+      "nombre": 103,
+      "section": "H"
+     },
+     {
+      "nombre": 55,
+      "section": "J"
+     },
+     {
+      "nombre": 55,
+      "section": "L"
+     },
+     {
+      "nombre": 51,
+      "section": "G"
+     },
+     {
+      "nombre": 48,
+      "section": "Q"
+     },
+     {
+      "nombre": 27,
+      "section": "E"
+     },
+     {
+      "nombre": 25,
+      "section": "A"
+     },
+     {
+      "nombre": 16,
+      "section": "I"
+     },
+     {
+      "nombre": 11,
+      "section": "N"
+     },
+     {
+      "nombre": 10,
+      "section": "D"
+     },
+     {
+      "nombre": 3,
+      "section": "B"
+     }
+    ],
+    "serie": [
+     {
+      "annee": 2022,
+      "montant_eur": 696710056.38,
+      "nombre": 1937
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 75164084.69,
+      "nombre": 292
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 204052194.9,
+      "nombre": 1054
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 535929489.78,
+      "nombre": 5516
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 0.0,
+      "nombre": 0
+     }
+    ],
+    "source_url": "https://tabular-api.data.gouv.fr/api/resources/2093a159-a697-4aa6-8fef-da9963743971/data/"
+   },
+   "id": "dispositif-hausse:subv_regions:bccc70f4:2026",
+   "importance": 8.729,
+   "resume": "5 516 aides en 2025 contre 1 054 en 2024 (+423 %), pour 536 M€ contre 204 M€.",
+   "rubrique": "Dispositifs",
+   "titre": "Subventions des Régions : « Région Normandie », hausse de 423 % du nombre d'aides en 2025",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "C Industrie manufacturière",
+     "valeur": "12 % contre 7,4 % en moyenne en 2024 et 2025"
+    },
+    {
+     "libelle": "M Activités scientifiques et techniques",
+     "valeur": "13 % contre 9,7 % en moyenne en 2024 et 2025"
+    }
+   ],
+   "date": "2026-12-15",
+   "detail": {
+    "regions": [],
+    "secteurs": [
+     {
+      "nombre": 749,
+      "section": "C"
+     },
+     {
+      "nombre": 822,
+      "section": "M"
+     }
+    ],
+    "serie": [
+     {
+      "annee": 2022,
+      "montant_eur": 4526516712.55,
+      "nombre": 15294
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 4654127778.56,
+      "nombre": 13034
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 4115874757.12,
+      "nombre": 14512
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 3980609181.23,
+      "nombre": 13096
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 2982419906.35,
+      "nombre": 6256
+     },
+     {
+      "annee": 2027,
+      "montant_eur": 142528.0,
+      "nombre": 2
+     }
+    ],
+    "source_url": "https://tabular-api.data.gouv.fr/api/resources/2b0da9ec-4986-4afe-9755-b54647ff7061/data/"
+   },
+   "id": "secteurs:2026",
+   "importance": 8.527,
+   "resume": "Sur les aides à SIREN vérifié (33 % du total des aides de 2026 des sources suivies depuis 2024), la part de C Industrie manufacturière, M Activités scientifiques et techniques dépasse d'au moins 3 points la moyenne de 2024 et 2025. L'année 2026 est en cours, donc incomplète. Les aides sans SIREN vérifié ne sont pas classées par secteur.",
+   "rubrique": "Secteurs",
+   "titre": "2 secteurs en hausse de part dans les aides 2026",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
      "valeur": "Fonds Vert"
     },
     {
@@ -442,66 +691,6 @@
   {
    "chiffres": [
     {
-     "libelle": "C Industrie manufacturière",
-     "valeur": "20 % contre 12 % en moyenne en 2024 et 2025"
-    },
-    {
-     "libelle": "M Activités scientifiques et techniques",
-     "valeur": "17 % contre 11 % en moyenne en 2024 et 2025"
-    }
-   ],
-   "date": "2026-12-15",
-   "detail": {
-    "regions": [],
-    "secteurs": [
-     {
-      "nombre": 707,
-      "section": "C"
-     },
-     {
-      "nombre": 602,
-      "section": "M"
-     }
-    ],
-    "serie": [
-     {
-      "annee": 2022,
-      "montant_eur": 2441836176.56,
-      "nombre": 9306
-     },
-     {
-      "annee": 2023,
-      "montant_eur": 2555720792.11,
-      "nombre": 6962
-     },
-     {
-      "annee": 2024,
-      "montant_eur": 2376246380.02,
-      "nombre": 8261
-     },
-     {
-      "annee": 2025,
-      "montant_eur": 2182204470.15,
-      "nombre": 6406
-     },
-     {
-      "annee": 2026,
-      "montant_eur": 2392756208.71,
-      "nombre": 3616
-     }
-    ],
-    "source_url": "https://data.ademe.fr/data-fair/api/v1/datasets/les-aides-financieres-de-l'ademe/convert"
-   },
-   "id": "secteurs:2026",
-   "importance": 8.441,
-   "resume": "Sur les aides à SIREN vérifié (89 % du total des aides de 2026 des sources suivies depuis 2024), la part de C Industrie manufacturière, M Activités scientifiques et techniques dépasse d'au moins 3 points la moyenne de 2024 et 2025. L'année 2026 est en cours, donc incomplète. Les aides sans SIREN vérifié ne sont pas classées par secteur.",
-   "rubrique": "Secteurs",
-   "titre": "2 secteurs en hausse de part dans les aides 2026",
-   "version": "2026-S51"
-  },
-  {
-   "chiffres": [
-    {
      "libelle": "Source",
      "valeur": "Subventions UE (FTS)"
     },
@@ -511,7 +700,7 @@
     },
     {
      "libelle": "Aides",
-     "valeur": "236"
+     "valeur": "234"
     },
     {
      "libelle": "Montant",
@@ -525,7 +714,7 @@
     ],
     "regions": [
      {
-      "nombre": 106,
+      "nombre": 104,
       "region_code": "11"
      },
      {
@@ -555,7 +744,7 @@
     ],
     "secteurs": [
      {
-      "nombre": 86,
+      "nombre": 84,
       "section": "M"
      },
      {
@@ -605,8 +794,8 @@
      },
      {
       "annee": 2025,
-      "montant_eur": 267312620.55,
-      "nombre": 236
+      "montant_eur": 266882088.07,
+      "nombre": 234
      },
      {
       "annee": 2026,
@@ -617,8 +806,8 @@
     "source_url": "https://ec.europa.eu/budget/financial-transparency-system/download/2025_FTS_dataset_en.xlsx"
    },
    "id": "dispositif-nouveau:fts_fr:808bfc32",
-   "importance": 8.427,
-   "resume": "236 aides pour 267 M€ depuis 2025.",
+   "importance": 8.426,
+   "resume": "234 aides pour 267 M€ depuis 2025.",
    "rubrique": "Dispositifs",
    "titre": "Subventions UE (FTS) : « DA/JU/EUI - Decentralised Agencies, Joint Undertakings, EU institutions », un dispositif apparu en 2025",
    "version": "2026-S51"
@@ -1907,15 +2096,15 @@
     },
     {
      "libelle": "Aides 2025",
-     "valeur": "55"
+     "valeur": "53"
     },
     {
      "libelle": "Aides 2024",
-     "valeur": "128"
+     "valeur": "127"
     },
     {
      "libelle": "Variation",
-     "valeur": "−57 %"
+     "valeur": "−58 %"
     },
     {
      "libelle": "Montant 2025",
@@ -1933,7 +2122,7 @@
     ],
     "regions": [
      {
-      "nombre": 99,
+      "nombre": 97,
       "region_code": "11"
      },
      {
@@ -1953,12 +2142,12 @@
       "region_code": "76"
      },
      {
-      "nombre": 11,
-      "region_code": "44"
+      "nombre": 9,
+      "region_code": "32"
      },
      {
       "nombre": 9,
-      "region_code": "32"
+      "region_code": "44"
      },
      {
       "nombre": 8,
@@ -1979,11 +2168,11 @@
     ],
     "secteurs": [
      {
-      "nombre": 123,
+      "nombre": 120,
       "section": "P"
      },
      {
-      "nombre": 52,
+      "nombre": 51,
       "section": "M"
      },
      {
@@ -2007,18 +2196,18 @@
      },
      {
       "annee": 2023,
-      "montant_eur": 130684799.42,
-      "nombre": 131
+      "montant_eur": 130629433.31,
+      "nombre": 130
      },
      {
       "annee": 2024,
-      "montant_eur": 138405666.7,
-      "nombre": 128
+      "montant_eur": 138345613.95,
+      "nombre": 127
      },
      {
       "annee": 2025,
-      "montant_eur": 42412512.02,
-      "nombre": 55
+      "montant_eur": 42302533.0,
+      "nombre": 53
      },
      {
       "annee": 2026,
@@ -2029,10 +2218,10 @@
     "source_url": "https://ec.europa.eu/budget/financial-transparency-system/download/2023_FTS_dataset_en.xlsx"
    },
    "id": "dispositif-baisse:fts_fr:515699e5:2026",
-   "importance": 7.627,
-   "resume": "55 aides en 2025 contre 128 en 2024 (−57 %), pour 42 M€ contre 138 M€.",
+   "importance": 7.626,
+   "resume": "53 aides en 2025 contre 127 en 2024 (−58 %), pour 42 M€ contre 138 M€.",
    "rubrique": "Dispositifs",
-   "titre": "Subventions UE (FTS) : « Neighbourhood, Development and International Cooperation Instrument - Global Europe ( NDI… », baisse de 57 % du nombre d'aides en 2025",
+   "titre": "Subventions UE (FTS) : « Neighbourhood, Development and International Cooperation Instrument - Global Europe ( NDI… », baisse de 58 % du nombre d'aides en 2025",
    "version": "2026-S51"
   },
   {
@@ -3420,96 +3609,6 @@
   {
    "chiffres": [
     {
-     "libelle": "Source",
-     "valeur": "Subventions des collectivités"
-    },
-    {
-     "libelle": "Aides 2025",
-     "valeur": "138"
-    },
-    {
-     "libelle": "Aides 2024",
-     "valeur": "4"
-    },
-    {
-     "libelle": "Variation",
-     "valeur": "+3 350 %"
-    },
-    {
-     "libelle": "Montant 2025",
-     "valeur": "3 M€"
-    },
-    {
-     "libelle": "Montant 2024",
-     "valeur": "67 k€"
-    }
-   ],
-   "date": "2026-12-15",
-   "detail": {
-    "a_savoir": [],
-    "regions": [
-     {
-      "nombre": 139,
-      "region_code": "11"
-     }
-    ],
-    "secteurs": [
-     {
-      "nombre": 55,
-      "section": "R"
-     },
-     {
-      "nombre": 47,
-      "section": "S"
-     },
-     {
-      "nombre": 25,
-      "section": "Q"
-     },
-     {
-      "nombre": 11,
-      "section": "P"
-     }
-    ],
-    "serie": [
-     {
-      "annee": 2022,
-      "montant_eur": 0.0,
-      "nombre": 0
-     },
-     {
-      "annee": 2023,
-      "montant_eur": 196000.0,
-      "nombre": 6
-     },
-     {
-      "annee": 2024,
-      "montant_eur": 67300.0,
-      "nombre": 4
-     },
-     {
-      "annee": 2025,
-      "montant_eur": 2567390.0,
-      "nombre": 138
-     },
-     {
-      "annee": 2026,
-      "montant_eur": 0.0,
-      "nombre": 0
-     }
-    ],
-    "source_url": "https://static.data.gouv.fr/resources/montant-des-subventions-de-lannee-2025/20260120-145400/data-subvention.csv"
-   },
-   "id": "dispositif-hausse:scdl_subventions:80e1beaf:2026",
-   "importance": 6.409,
-   "resume": "138 aides en 2025 contre 4 en 2024 (+3 350 %), pour 3 M€ contre 67 k€.",
-   "rubrique": "Dispositifs",
-   "titre": "Subventions des collectivités : « Commune Asnières-sur-Seine », hausse de 3 350 % du nombre d'aides en 2025",
-   "version": "2026-S51"
-  },
-  {
-   "chiffres": [
-    {
      "libelle": "Aides en novembre 2026",
      "valeur": "3 070"
     },
@@ -4455,28 +4554,26 @@
    "version": "2026-S51"
   }
  ],
- "alertes": [
-  "sirene : échec (SourceError: https://recherche-entreprises.api.gouv.fr/search -> échec réseau : ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))."
- ],
- "montant_eur": 28850240808.9693,
- "non_listees_siren_non_verifie": 32559,
- "nouvelles": 126743,
+ "alertes": [],
+ "montant_eur": 51729393729.97771,
+ "non_listees_siren_non_verifie": 133720,
+ "nouvelles": 259829,
  "par_categorie": {
   "ETI": {
-   "montant_eur": 6268010243.0096,
-   "n": 16410
+   "montant_eur": 8020922407.8749,
+   "n": 25078
   },
   "GE": {
-   "montant_eur": 7633170796.1544,
-   "n": 6137
+   "montant_eur": 13919862240.1993,
+   "n": 10562
   },
   "PME": {
-   "montant_eur": 9496932793.3481,
-   "n": 72241
+   "montant_eur": 11755454435.4875,
+   "n": 90596
   },
   "inconnu": {
-   "montant_eur": 5452126976.4572,
-   "n": 31955
+   "montant_eur": 18033154646.416,
+   "n": 133593
   }
  },
  "par_region_code": {
@@ -4501,146 +4598,146 @@
    "n": 567
   },
   "11": {
-   "montant_eur": 7798407175.7627,
-   "n": 14625
+   "montant_eur": 13134446925.9643,
+   "n": 19679
   },
   "24": {
-   "montant_eur": 445810641.9112,
-   "n": 3758
+   "montant_eur": 592472904.7112,
+   "n": 4746
   },
   "27": {
-   "montant_eur": 606824265.3919,
-   "n": 4821
+   "montant_eur": 788071133.9078,
+   "n": 6473
   },
   "28": {
-   "montant_eur": 702921150.3119,
-   "n": 4690
+   "montant_eur": 1474072604.1191,
+   "n": 7551
   },
   "32": {
-   "montant_eur": 1598946794.3912,
-   "n": 5587
+   "montant_eur": 1647883096.8312,
+   "n": 5695
   },
   "44": {
-   "montant_eur": 1566656606.225,
-   "n": 7375
+   "montant_eur": 2847567668.1083,
+   "n": 13512
   },
   "52": {
-   "montant_eur": 825549068.5342,
-   "n": 5473
+   "montant_eur": 1757981581.423,
+   "n": 11081
   },
   "53": {
-   "montant_eur": 793944289.8052,
-   "n": 5524
+   "montant_eur": 1788565409.0046,
+   "n": 14362
   },
   "75": {
-   "montant_eur": 2252685330.3698997,
-   "n": 15602
+   "montant_eur": 2875788068.9099,
+   "n": 15959
   },
   "76": {
-   "montant_eur": 1756324648.5913,
-   "n": 11233
+   "montant_eur": 1760009184.1713,
+   "n": 11295
   },
   "84": {
-   "montant_eur": 3417760071.3618,
-   "n": 13336
+   "montant_eur": 3441328657.954,
+   "n": 13556
   },
   "93": {
-   "montant_eur": 1163803999.8532,
-   "n": 4603
+   "montant_eur": 1166987713.6032,
+   "n": 4659
   },
   "94": {
-   "montant_eur": 152601862.5184,
-   "n": 1092
+   "montant_eur": 152621862.5184,
+   "n": 1093
   },
   "inconnu": {
-   "montant_eur": 5264450806.0713,
-   "n": 25554
+   "montant_eur": 17798042820.8813,
+   "n": 126698
   }
  },
  "par_section_naf": {
   "A": {
-   "montant_eur": 202861287.2068,
-   "n": 4288
+   "montant_eur": 211780429.5968,
+   "n": 4424
   },
   "B": {
-   "montant_eur": 18460495.94,
-   "n": 90
+   "montant_eur": 20096725.34,
+   "n": 97
   },
   "C": {
-   "montant_eur": 5412136072.6681,
-   "n": 9356
+   "montant_eur": 5585097967.6381,
+   "n": 10239
   },
   "D": {
-   "montant_eur": 2260895712.7931,
-   "n": 1379
+   "montant_eur": 2302132061.2231,
+   "n": 1541
   },
   "E": {
-   "montant_eur": 752033502.9621,
-   "n": 1901
+   "montant_eur": 781567937.4521,
+   "n": 2178
   },
   "F": {
-   "montant_eur": 302502837.6894,
-   "n": 9936
+   "montant_eur": 409437493.7094,
+   "n": 10738
   },
   "G": {
-   "montant_eur": 268268815.7792,
-   "n": 6281
+   "montant_eur": 283627743.5892,
+   "n": 6470
   },
   "H": {
-   "montant_eur": 1037861972.6116,
-   "n": 1314
+   "montant_eur": 5629183571.9442005,
+   "n": 2831
   },
   "I": {
-   "montant_eur": 104385152.2136,
-   "n": 7895
+   "montant_eur": 115629693.3536,
+   "n": 8090
   },
   "J": {
-   "montant_eur": 832505536.8644,
-   "n": 2652
+   "montant_eur": 896997184.1844,
+   "n": 3381
   },
   "K": {
-   "montant_eur": 231168482.11,
-   "n": 635
+   "montant_eur": 490090189.31,
+   "n": 1362
   },
   "L": {
-   "montant_eur": 292088730.1178,
-   "n": 1613
+   "montant_eur": 426240094.4578,
+   "n": 2389
   },
   "M": {
-   "montant_eur": 3162706331.6451,
-   "n": 6460
+   "montant_eur": 3618451967.2309,
+   "n": 8927
   },
   "N": {
-   "montant_eur": 189888355.9081,
-   "n": 1176
+   "montant_eur": 303236761.0781,
+   "n": 1470
   },
   "O": {
-   "montant_eur": 6808585777.8644,
-   "n": 31888
+   "montant_eur": 9446195949.3566,
+   "n": 44534
   },
   "P": {
-   "montant_eur": 599049353.2656,
-   "n": 2223
+   "montant_eur": 1228577264.2752,
+   "n": 5980
   },
   "Q": {
-   "montant_eur": 269041006.5874,
-   "n": 2061
+   "montant_eur": 814198653.9974,
+   "n": 2937
   },
   "R": {
-   "montant_eur": 140087439.9644,
-   "n": 3183
+   "montant_eur": 268286213.3844,
+   "n": 4611
   },
   "S": {
-   "montant_eur": 699638789.6429,
-   "n": 6974
+   "montant_eur": 1098898658.9111,
+   "n": 11048
   },
   "U": {
    "montant_eur": 30000.0,
    "n": 1
   },
   "inconnu": {
-   "montant_eur": 5266045155.1353,
-   "n": 25437
+   "montant_eur": 17799637169.9453,
+   "n": 126581
   }
  },
  "par_source": {
@@ -4657,8 +4754,8 @@
    "n": 24561
   },
   "fts_fr": {
-   "montant_eur": 8916021400.3777,
-   "n": 8456
+   "montant_eur": 8905513091.7761,
+   "n": 8424
   },
   "minimis": {
    "montant_eur": 288235066.2916,
@@ -4667,9 +4764,21 @@
   "scdl_subventions": {
    "montant_eur": 731240855.27,
    "n": 20803
+  },
+  "subv_regions": {
+   "montant_eur": 22889661229.61,
+   "n": 133118
   }
  },
  "plus_grosses": [
+  {
+   "aide_id": "subv_regions:2543ab1a77c8f2",
+   "annee": 2021,
+   "dispositif": "Région Grand Est",
+   "montant_eur": 397949643.0,
+   "siren": "519037584",
+   "source": "subv_regions"
+  },
   {
    "aide_id": "ademe:e9342ad16faefa",
    "annee": 2026,
@@ -4703,6 +4812,14 @@
    "source": "ademe"
   },
   {
+   "aide_id": "subv_regions:b5f27addd05288",
+   "annee": 2023,
+   "dispositif": "Région Centre-Val de Loire",
+   "montant_eur": 225257300.0,
+   "siren": "519037584",
+   "source": "subv_regions"
+  },
+  {
    "aide_id": "ademe:588eea81d03090",
    "annee": 2025,
    "dispositif": "Décarbonation de l'industrie - DECARB IND+",
@@ -4725,6 +4842,22 @@
    "montant_eur": 189929935.0,
    "siren": "057505539",
    "source": "ademe"
+  },
+  {
+   "aide_id": "subv_regions:e75acac3e8993b",
+   "annee": 2021,
+   "dispositif": "Région Grand Est",
+   "montant_eur": 185845552.0,
+   "siren": "519037584",
+   "source": "subv_regions"
+  },
+  {
+   "aide_id": "subv_regions:29c66225601fea",
+   "annee": 2021,
+   "dispositif": "Région Normandie",
+   "montant_eur": 179905709.0,
+   "siren": "519037584",
+   "source": "subv_regions"
   },
   {
    "aide_id": "ademe:537a0b5f56d1fe",
@@ -4751,6 +4884,30 @@
    "source": "fts_fr"
   },
   {
+   "aide_id": "subv_regions:0304ecc009083f",
+   "annee": 2023,
+   "dispositif": "Région Centre-Val de Loire",
+   "montant_eur": 145849753.0,
+   "siren": "519037584",
+   "source": "subv_regions"
+  },
+  {
+   "aide_id": "subv_regions:98857be28bd5de",
+   "annee": 2023,
+   "dispositif": "Région Bretagne",
+   "montant_eur": 144146630.0,
+   "siren": "552049447",
+   "source": "subv_regions"
+  },
+  {
+   "aide_id": "subv_regions:d953caef42b237",
+   "annee": 2021,
+   "dispositif": "Région Bretagne",
+   "montant_eur": 136578908.0,
+   "siren": "552049447",
+   "source": "subv_regions"
+  },
+  {
    "aide_id": "fts_fr:688736bcccd7cf",
    "annee": 2022,
    "dispositif": "Connecting Europe Facility (CEF) - Transport",
@@ -4759,76 +4916,20 @@
    "source": "fts_fr"
   },
   {
-   "aide_id": "fts_fr:f7c0d46ff88828",
+   "aide_id": "subv_regions:894acf3dbd507c",
    "annee": 2022,
-   "dispositif": "Innovation Fund (IF)",
-   "montant_eur": 100000056.6826,
-   "siren": "314119504",
-   "source": "fts_fr"
+   "dispositif": "Région Bretagne",
+   "montant_eur": 114329525.78,
+   "siren": "552049447",
+   "source": "subv_regions"
   },
   {
-   "aide_id": "fts_fr:fe1816a97d8a05",
+   "aide_id": "subv_regions:a585d9849350a2",
    "annee": 2025,
-   "dispositif": "DA/JU/EUI - Decentralised Agencies, Joint Undertakings, EU institutions",
-   "montant_eur": 93450000.0,
-   "siren": "494686975",
-   "source": "fts_fr"
-  },
-  {
-   "aide_id": "fts_fr:5ed929d3fdcdab",
-   "annee": 2022,
-   "dispositif": "Innovation Fund (IF)",
-   "montant_eur": 90857937.7789,
-   "siren": "314119504",
-   "source": "fts_fr"
-  },
-  {
-   "aide_id": "fts_fr:63513f610946f0",
-   "annee": 2023,
-   "dispositif": "Innovation Fund (IF)",
-   "montant_eur": 85701918.0,
-   "siren": "889749198",
-   "source": "fts_fr"
-  },
-  {
-   "aide_id": "ademe:11c814a74652e7",
-   "annee": 2026,
-   "dispositif": "Infrastructures portuaires métropolitaines pour l’industrie de l’éolien flottant",
-   "montant_eur": 82321274.0,
-   "siren": "775558489",
-   "source": "ademe"
-  },
-  {
-   "aide_id": "ademe:699df40f42eea0",
-   "annee": 2024,
-   "dispositif": "AAP Systèmes énergétiques - Villes et Territoires Durables",
-   "montant_eur": 75000000.0,
-   "siren": "524950821",
-   "source": "ademe"
-  },
-  {
-   "aide_id": "fts_fr:9eb5c269552644",
-   "annee": 2024,
-   "dispositif": "Connecting Europe Facility (CEF) - Transport",
-   "montant_eur": 70000000.0,
-   "siren": "439556952",
-   "source": "fts_fr"
-  },
-  {
-   "aide_id": "fts_fr:3d67a31a198ba2",
-   "annee": 2023,
-   "dispositif": "Union Civil Protection Mechanism (RescEU)",
-   "montant_eur": 68506760.8376,
-   "siren": "267500452",
-   "source": "fts_fr"
-  },
-  {
-   "aide_id": "fts_fr:9777426623eae6",
-   "annee": 2023,
-   "dispositif": "European Space Programme",
-   "montant_eur": 63452400.0,
-   "siren": "775665912",
-   "source": "fts_fr"
+   "dispositif": "Région Bretagne",
+   "montant_eur": 112334860.0,
+   "siren": "552049447",
+   "source": "subv_regions"
   }
  ],
  "premiere_collecte": true,
@@ -4927,6 +5028,11 @@
    "lignes": 53636,
    "reprise_de": null,
    "statut": "echec"
+  },
+  "subv_regions": {
+   "lignes": 133426,
+   "reprise_de": null,
+   "statut": "ok"
   }
  },
  "statut": "partielle",
