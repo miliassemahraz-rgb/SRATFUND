@@ -13,7 +13,7 @@ from frstrat.justification import AVERTISSEMENT
 from tests.fr.test_collecte_run import W51, Fake, go
 
 LIBELLE = "un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains."
-LIEN = "https://claude.ai/artifact/TdjmFN5HiPK8yNEFfnuacu"
+LIEN = "https://collecte-fr-strat-tableau-de-bord-94c52d.artifactdeploy.com"
 COURANT = ts.dossier_courant()
 HACHE = re.compile(r"\b(?=[0-9a-f]*[a-f])[0-9a-f]{10,}\b")          # empreintes hexadécimales : exclues du contrôle SIREN
 NEUF = re.compile(r"(?<!\d)\d{9,}(?!\d)")

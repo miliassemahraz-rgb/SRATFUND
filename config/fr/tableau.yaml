@@ -1,3 +1,4 @@
 # Liens croisés entre le tableau de bord de la collecte et celui de la stratégie Strat-Fr (Task 11, D1).
 # Un lien vide n'est pas affiché. `collecte` : adresse du tableau de collecte ; `strat` : adresse du tableau Strat-Fr.
-liens: {collecte: "https://claude.ai/artifact/TdjmFN5HiPK8yNEFfnuacu", strat: "https://claude.ai/artifact/Rakt33oWyTnxWVoyLm7FQW"}
+# Adresses publiques ArtifactDeploy (pages de chargement qui lisent results/fr/*/tableau.html sur la branche claude/fr-strat).
+liens: {collecte: "https://collecte-fr-strat-tableau-de-bord-94c52d.artifactdeploy.com", strat: "https://strat-fr-strategie-2027-2029-d0d562.artifactdeploy.com"}
