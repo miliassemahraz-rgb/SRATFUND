@@ -331,6 +331,32 @@ Règles communes : une exécution par semaine, 1 requête/s/hôte, `robots.txt` 
 
 Actualités : rubrique « Appels à projets » du tableau de collecte : un état (appels ouverts et à venir par financeur) et, à la première semaine où un `aap_id` apparaît, un événement par financeur (comparé à la table `aap` de la version précédente, pour les sources déjà présentes ; aucun événement à la première collecte de la table). Réserve : l'`aap_id` d'IdF contient le mois d'ouverture, un changement de mois d'une même fiche apparaît donc comme une nouvelle édition.
 
+### 8.12 Subventions attribuées par sept Régions, table `aides` (`subv_regions`, 15 décembre 2026)
+
+Inventaire du 15/12/2026 (`docs/superpowers/plans/2026-12-15-aap-regions-inventaire.md`) : aucune autre Région qu'Île-de-France et Occitanie ne publie de catalogue d'appels daté ; sept publient leurs subventions attribuées (conventions, schéma SCDL) sur data.gouv.fr. Ces jeux ne déclarent pas le schéma `scdl/subventions` (donc absents de `scdl_subventions`). Collecteur `frstrat/collecte/sources/subv_regions.py`, réglages `collecte.sources.subv_regions` de `config/fr/settings.yaml` (liste des jeux et ressources). Signal seulement (dispositif, montant, date de convention), jamais un catalogue d'appels : il alimente les éditions déduites (`origine = deduite`, HF-66).
+
+| Région (code) | Jeu data.gouv (id) et ressource | Accès | Libellé de dispositif | Lignes 2021+ (collecte 2026-S51) | Montant 2021+ | Licence |
+|---|---|---|---|---|---|---|
+| Bourgogne-Franche-Comté (27) | `676944516d3a92c2fb87d6f8`, CSV `2e4d9204-...` (6 128 lignes) | téléchargement direct `static.data.gouv.fr` ; repli tabular-api si la connexion est coupée | `dispositifAide` | 3 708 | 352,5 M EUR | non spécifiée |
+| Bretagne (53) | `5d36f8119ce2e7204990b698`, CSV `f382371b-...` (46 139 lignes depuis 2021) | tabular-api, filtre `dateconvention` | `programme_libl` | 46 020 | 4 806,2 M EUR | Licence Ouverte 2.0 |
+| Centre-Val de Loire (24) | un jeu par année : 2021 `645c31be...`, 2022 `65cffba7...`, 2023 `65cffba8...`, 2024 `6a1a28a0...`, 2025 `6aa88ccd...`, 2026 `6ac43cd1...` (ressources CSV dans la configuration) | tabular-api, sans filtre (500 à 1 100 lignes par jeu) ; **le jeu de l'année suivante est à ajouter chaque janvier** | aucun | 5 407 | 1 622,6 M EUR | Licence Ouverte 2.0 |
+| Grand Est (44) | `6a033463c762c94feac14ad0`, CSV `3bee6dfa-...` (24 958 lignes) | tabular-api, filtre `annee` | aucun | 20 682 | 5 369,7 M EUR | non spécifiée sur data.gouv.fr (ressource renvoyant à la Licence Ouverte 2.0) |
+| Hauts-de-France (32) | `6722c9b42be34c50ef20e0f1`, aide MOBI (artisans et commerçants), CSV `37d9e19a-...` (600 lignes) | tabular-api, sans filtre | constante « Aide MOBI » | 549 | 10,6 M EUR | non spécifiée |
+| Normandie (28) | `6ad8036c081b381808921bc0`, CSV `2093a159-...` (19 998 lignes ; 10 747 depuis 2021) | tabular-api, filtre `annee` | `dispositifaide` | 10 579 | 2 262,1 M EUR | Licence Ouverte 2.0 |
+| Pays de la Loire (52) | `6ad16bc12568072054a47a2f`, CSV `2b0da9ec-...` (46 226 lignes) | tabular-api, filtre `dateConvention` | `LIBELLE_AIDE` | 46 173 | 8 466,0 M EUR | Licence Ouverte 2.0 |
+
+Lignes et montants : décompte du tableau `aides` publié (aide_id distincts, montants en euros nominaux, tous `montant_type` confondus). Répartition par année dans le rapport de la tâche et dans `results/fr/collecte/journal/2026-S51.md`. Les années 2026 sont partielles ; Pays de la Loire n'a aucune ligne avant 2022 ; Normandie a un creux en 2023 (292 lignes) et 5 516 lignes en 2025, tel que publié ; Grand Est : seules 2 lignes en 2026 (jeu à mise à jour annuelle).
+
+Règles de correspondance : voir la docstring du collecteur (dates, montants, `idBeneficiaire` -> SIREN, RNA ou vide -> NA, `dispositif_source` = « Région <nom> », `dispositif_libelle` = libellé régional, `aide_id` = empreinte, fenêtre 2021+). Un rattachement `reg<code>:<slug>` est créé pour les libellés d'au moins 20 aides (245 dispositifs régionaux au 15/12/2026), le reste est dans `autre:subv_regions` (HF-65).
+
+Accès : data.gouv coupe souvent les connexions (« connection reset ») : reprises exponentielles d'`eustrat.http`, puis trois reprises de page (15, 45, 90 s). L'API tabulaire accepte `page_size=200` (maximum vérifié ; la documentation indique 50 par défaut) et le paramètre `columns=` qui limite les colonnes renvoyées ; un filtre `<colonne>__greater=<valeur>` est inclusif. Environ 330 pages au total, soit une quinzaine de minutes à 1 requête par seconde. Aucun hôte régional (`data.bretagne.bzh`, `www.datanormandie.fr`, `data.paysdelaloire.fr`, `www.datagrandest.fr`, `data.centrevaldeloire.fr`, `sig.hautsdefrance.fr`) n'est contacté.
+
+Colonnes jamais lues : `nomBeneficiaire` / `nombeneficiaire` / `TIERS ATTRIBUTAIRE - Nom`, `dossier_latitude`, `dossier_longitude`, `point_geo`, communes de bénéficiaires (liste blanche de colonnes dans le collecteur ; liste noire `INTERDITES` qui fait échouer toute sélection fautive ; test dédié). Le brut conservé dans `data/fr/raw/subv_regions/` ne contient que les colonnes utiles ; le CSV de Bourgogne-Franche-Comté, qui contient des noms, n'est jamais écrit sur disque.
+
+Régions et jeux sans source utilisable : Auvergne-Rhône-Alpes, Nouvelle-Aquitaine, Corse et outre-mer (aucun jeu d'aides ou de subventions) ; PACA (catalogue figé de 2019, sans dates, sur `www.datasud.fr` hors liste) ; Hauts-de-France : seul MOBI est lisible (REHA, ACB et PERM sont des classeurs Excel sur `sig.hautsdefrance.fr`, hôte non autorisé ; PERM et AREL visent des particuliers) ; Pays de la Loire « dispositifs économiques » (catalogue 2017). La seule voie nationale pour ces Régions serait Aides-territoires (§ 8.11), faute de jeton fourni.
+
+Limites : un jeu qui échoue une semaine disparaît de cette version (alerte de perte de lignes au-delà de 20 %) ; les libellés de dispositif sont de saisie libre (Pays de la Loire : `LIBELLE_AIDE` mêle noms de dispositifs et de sites) ; les éditions déduites sont des vagues d'octroi, pas des appels (HF-66).
+
 ## Décisions demandées au commanditaire
 
 1. **Fiabilité sur 2026.** 2026 n'est pas complète. Options : (a) mesurer la fiabilité sur la validation croisée par famille de dispositifs (2023-2025) ; (b) attendre mi-2027 et publier 2026 plus tard. **Recommandation : (a)**, avec l'interface qui indique « fiabilité mesurée par validation croisée ».
