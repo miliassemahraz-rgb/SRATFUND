@@ -300,3 +300,49 @@ def test_vagues_continues_coupees_par_annee():
                for j in jours])
     out = aap_deduites.vagues(A, REFS)
     assert sorted(out["annee"]) == [2021, 2022, 2023]
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Intervalles des probabilités et validité de l'horizon (HF-61)
+
+
+def test_intervalle_contient_p():
+    regl = {**REGL, "intervalle": {"tirages": 12, "graine": 1, "percentiles": [10, 90]}}
+    p = F.prevoir_aap(population(), reglages=regl, annee_courante=2026)["previsions"]
+    t = p[p["teste"]]
+    assert len(t) and t[["p_bas", "p_haut"]].notna().all().all()
+    assert (t["p_bas"] <= t["p_nouvelle_edition"] + 1e-12).all() and (t["p_nouvelle_edition"] <= t["p_haut"] + 1e-12).all()
+    assert (t["p_bas"] >= 0).all() and (t["p_haut"] <= 1).all()
+    assert p[~p["teste"]][["p_bas", "p_haut"]].isna().all().all()
+    # graine fixe : deux exécutions identiques
+    q = F.prevoir_aap(population(), reglages=regl, annee_courante=2026)["previsions"]
+    pd.testing.assert_frame_equal(p[["p_bas", "p_haut"]], q[["p_bas", "p_haut"]])
+
+
+def test_intervalle_jeffreys_frequence():
+    from scipy.stats import beta
+    lo, hi = F._jeffreys(6, 12, [10, 90])
+    assert lo == pytest.approx(beta.ppf(0.10, 6.5, 6.5)) and hi == pytest.approx(beta.ppf(0.90, 6.5, 6.5))
+    assert lo < 0.5 < hi
+    lo0, hi0 = F._jeffreys(12, 12, [10, 90])           # série toujours présente : borne haute < 1, borne basse haute
+    assert hi0 < 1 and lo0 > 0.8
+    # modèle publié = fréquence (pas assez d'exemples pour le logit) : intervalle = Jeffreys sur éditions / années observées
+    regl = {**REGL, "min_exemples": 10 ** 6}
+    p = F.prevoir_aap(population(), reglages=regl, annee_courante=2026)["previsions"]
+    a = p[(p["financeur"] == "Région A") & (p["annee"] == 2027)].iloc[0]
+    assert a["modele"] == "frequence"
+    lo, hi = F._jeffreys(12, 12, [10, 90])
+    assert a["p_bas"] == pytest.approx(lo) or a["p_bas"] <= lo
+    assert a["p_haut"] >= a["p_nouvelle_edition"]
+    alt = p[(p["financeur"] == "Région C") & (p["annee"] == 2027)].iloc[0]
+    assert alt["p_bas"] < alt["p_nouvelle_edition"] < alt["p_haut"]
+
+
+def test_horizon_valide_aap():
+    p = F.prevoir_aap(population(), reglages=REGL, annee_courante=2026)["previsions"]
+    assert (p["horizon_teste"] == "1 an").all()
+    # source sans date : dernière année complète = 2025, donc seul 2026 serait valide ; les horizons 2027-2029 ne le sont pas
+    assert p["horizon_valide"].dtype == bool and not p["horizon_valide"].any()
+    # année courante 2027 : dernière année complète 2026, l'horizon 2027 est à 1 an
+    p2 = F.prevoir_aap(population(), reglages={**REGL, "annees_cible": [2024, 2025]}, annee_courante=2027)["previsions"]
+    assert p2[p2["annee"] == 2027]["horizon_valide"].all() and not p2[p2["annee"] != 2027]["horizon_valide"].any()

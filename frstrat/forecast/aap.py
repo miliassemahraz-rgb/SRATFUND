@@ -60,6 +60,7 @@ DEFAUT = {
     "ecart_vague_jours": 60, "min_exemples": 30, "min_par_classe": 5, "financeurs_regroupes": 8, "borne_p": [0.01, 0.99],
     "logit": {"C": 1.0, "max_iter": 1000}, "calibration": {"annees": 2},
     "conforme": {"alpha": 0.2, "min_residus": 5},
+    "intervalle": {"tirages": 200, "graine": 20261215, "percentiles": [10, 90]},
 }
 
 
@@ -480,6 +481,56 @@ def propager(series: dict, modele, cats: dict, annees: list[int]) -> dict:
     return res
 
 
+def _jeffreys(k: float, n: float, pct) -> tuple[float, float]:
+    """Intervalle bêta de Jeffreys, Beta(k + 1/2, n - k + 1/2), aux percentiles `pct`."""
+    from scipy.stats import beta
+    k = min(max(float(k), 0.0), float(n))
+    return tuple(float(beta.ppf(q / 100.0, k + 0.5, n - k + 0.5)) for q in pct)
+
+
+def intervalles(series: dict, modele, ex: pd.DataFrame, cats: dict, regl: dict, cent: dict, annees: list[int]) -> dict:
+    """Intervalle {série: {année: (p_bas, p_haut)}} de la probabilité de nouvelle édition (HF-61).
+    Séries dont le modèle publié est la fréquence : Jeffreys sur (années avec édition, années observées). Séries
+    dont le modèle publié est le logit : bootstrap des séries d'apprentissage (rééchantillonnage des séries avec
+    remise, réajustement du logit calibré, propagation), percentiles de la distribution. Graine fixe. L'intervalle
+    est élargi si besoin pour contenir la probabilité publiée."""
+    pct = regl["intervalle"]["percentiles"]
+    out = {s: {} for s in series}
+    boot = [s for s, i in series.items() if modele.logit is not None and modele.nom(i["origine"]) == "logit"]
+    for s, i in series.items():
+        if s in boot:
+            continue
+        ans = sorted(a for a, n in i["comptes"].items() if n > 0 and a <= i["base"])
+        k, n = len(ans), i["base"] - ans[0] + 1
+        lo, hi = _jeffreys(k, n, pct)
+        for Y in annees:
+            p = cent[s][Y]
+            out[s][Y] = (min(lo, p), max(hi, p))
+    if boot:
+        rng = np.random.default_rng(regl["intervalle"]["graine"])
+        groupes = {k: g for k, g in ex.groupby("serie", sort=True)}
+        cles = list(groupes)
+        sous = {s: series[s] for s in boot}
+        tirages = {s: {Y: [] for Y in annees} for s in boot}
+        for _ in range(int(regl["intervalle"]["tirages"])):
+            idx = rng.integers(0, len(cles), len(cles))
+            exb = pd.concat([groupes[cles[j]] for j in idx], ignore_index=True)
+            if not _apprenable(exb, regl):
+                continue
+            mb = Mixte(modele.retenu, modele.frequence, Logit(cats, regl).ajuster(exb))
+            pr = propager(sous, mb, cats, annees)
+            for s in boot:
+                for Y in annees:
+                    tirages[s][Y].append(pr[s][Y])
+        for s in boot:
+            for Y in annees:
+                p = cent[s][Y]
+                v = tirages[s][Y]
+                lo, hi = (np.percentile(v, pct) if v else (p, p))
+                out[s][Y] = (float(min(lo, p)), float(max(hi, p)))
+    return out
+
+
 def prevoir_aap(editions: pd.DataFrame, reglages: dict | None = None, annee_courante: int | None = None,
                 forecast_dispositifs: pd.DataFrame | None = None, version_collecte: str | None = None) -> dict:
     """Prévision complète : {"previsions": DataFrame série × année, "modeles": dict JSON-able}."""
@@ -507,6 +558,7 @@ def prevoir_aap(editions: pd.DataFrame, reglages: dict | None = None, annee_cour
                          "famille": m["famille"]}
     probas = propager(series, modele, cats, horizons) if series else {}
     alpha = regl["conforme"]["alpha"]
+    iv = intervalles(series, modele, ex, cats, regl, probas, horizons) if series else {}
     lignes = []
     for s, (m, g, comptes, base) in infos.items():
         teste = s in series
@@ -519,7 +571,8 @@ def prevoir_aap(editions: pd.DataFrame, reglages: dict | None = None, annee_cour
             annonce = comptes.get(Y, 0) > 0
             row = {"serie": s, "financeur": m["financeur"], "titre": dern["titre"], "famille": m["famille"],
                    "origine": m["origine"], "source": m["source"], "dispositif_id": m["dispositif"], "annee": Y,
-                   "p_nouvelle_edition": np.nan, "fenetre_ouverture": pd.NA, "ouverture_mois_median": np.nan,
+                   "p_nouvelle_edition": np.nan, "p_bas": np.nan, "p_haut": np.nan,
+                   "horizon_valide": Y == base + 1, "horizon_teste": "1 an", "fenetre_ouverture": pd.NA, "ouverture_mois_median": np.nan,
                    "ouverture_mois_q1": np.nan, "ouverture_mois_q3": np.nan, "enveloppe_prevue": np.nan,
                    "enveloppe_bas": np.nan, "enveloppe_haut": np.nan, "croissance_dispositif": np.nan,
                    "teste": teste, "modele": modele.nom(m["origine"]) if teste else pd.NA, "n_editions": n_ed,
@@ -532,6 +585,7 @@ def prevoir_aap(editions: pd.DataFrame, reglages: dict | None = None, annee_cour
                 lignes.append(row)
                 continue
             row["p_nouvelle_edition"] = probas[s][Y]
+            row["p_bas"], row["p_haut"] = iv[s][Y]
             row.update({k: fen[k] for k in ("fenetre_ouverture", "ouverture_mois_median", "ouverture_mois_q1",
                                             "ouverture_mois_q3")})
             if not math.isnan(budget):
@@ -549,7 +603,8 @@ def prevoir_aap(editions: pd.DataFrame, reglages: dict | None = None, annee_cour
             row["justification"] = justification(passes, base, fen, annonce)
             lignes.append(row)
     cols = ["serie", "financeur", "titre", "famille", "origine", "source", "dispositif_id", "annee",
-            "p_nouvelle_edition", "fenetre_ouverture", "ouverture_mois_median", "ouverture_mois_q1", "ouverture_mois_q3",
+            "p_nouvelle_edition", "p_bas", "p_haut", "horizon_valide", "horizon_teste", "fenetre_ouverture",
+            "ouverture_mois_median", "ouverture_mois_q1", "ouverture_mois_q3",
             "enveloppe_prevue", "enveloppe_bas", "enveloppe_haut", "croissance_dispositif", "teste", "modele",
             "n_editions", "annee_derniere_edition", "justification"]
     prev = pd.DataFrame(lignes, columns=cols)
