@@ -1,0 +1,175 @@
+"""Tests des scénarios 2027-2029 (Task 9) : chocs sur les entrées, modèle retenu ajusté une fois, central = publié."""
+import hashlib
+import json
+from datetime import date
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from frstrat import panel as panel_mod
+from frstrat.config import CONFIG, PROCESSED
+from frstrat.forecast import models, scenarios
+
+AS_OF = date(2026, 12, 14)
+ANNEES = [2022, 2023, 2024, 2025, 2026]
+N = 8
+FAMILLES = ["A"] * 4 + ["B"] * 4
+
+
+def _entrees(seed=0) -> dict:
+    """Huit dispositifs, deux familles, cinq années, trois PLF, un indicateur par famille (sens + et -)."""
+    rng = np.random.default_rng(seed)
+    refs = [{"id": f"d{i}", "famille": FAMILLES[i], "programmes_lfi": [f"P{i}"]} for i in range(N)]
+    refs.append({"id": "cir", "famille": "A", "programmes_lfi": []})      # sans données : absent du panel
+    lignes = []
+    for i in range(N):
+        for k, an in enumerate(ANNEES):
+            lignes.append({"dispositif_id": f"d{i}", "annee": an, "source": "ademe", "siren": f"{i:09d}",
+                           "montant_eur": 1e5 * (i + 1) * (1 + 0.1 * k) * rng.uniform(0.8, 1.2)})
+    ctx = []
+    for iid, base in (("ind.a", 100.0), ("ind.b", 50.0)):
+        for k, an in enumerate(range(2018, 2027)):
+            ctx.append({"indicateur_id": iid, "annee": an, "valeur": base * (1 + 0.03 * k) * rng.uniform(0.97, 1.03)})
+    ctx += [{"indicateur_id": "pib.libre", "annee": an, "valeur": 1000.0 + 20 * k} for k, an in enumerate(range(2018, 2026))]
+    bud = [{"programme": f"P{i}", "annee": n, "etape": "PLF", "ae_eur": 1.0,
+            "cp_eur": 1e6 * (i + 1) * rng.uniform(0.8, 1.3), "source_url": "x"} for i in range(N) for n in (2023, 2024, 2025)]
+    ind = [{"id": "ind.a", "familles": ["A"], "sens": 1}, {"id": "ind.b", "familles": ["B"], "sens": -1}]
+    return {"aides": pd.DataFrame(lignes), "contexte": pd.DataFrame(ctx), "budget": pd.DataFrame(bud), "regl": [],
+            "refs": refs, "as_of": AS_OF, "indicateurs": ind, "europe": {}, "reglages": panel_mod.load_reglages(),
+            "version_collecte": "test"}
+
+
+@pytest.fixture(scope="module")
+def cfg():
+    return scenarios.charger()
+
+
+@pytest.fixture(scope="module")
+def ent():
+    return _entrees()
+
+
+@pytest.fixture(scope="module")
+def central(ent):
+    return scenarios.panel_central(ent)
+
+
+def _sc(cfg, sid):
+    return next(s for s in cfg["scenarios"] if s["id"] == sid)
+
+
+def test_config_scenarios_fournis(cfg):
+    ids = [s["id"] for s in cfg["scenarios"]]
+    assert ids == ["central", "rigueur_budgetaire", "reforme_cir", "ralentissement", "acceleration_transition"]
+    assert all(e["type"] in panel_mod.TYPES_REGL for s in cfg["scenarios"] for e in s["evenements"])
+
+
+def test_rigueur_lowers_budget_signal(ent, cfg, central):
+    p_c = central[0]
+    p_s = scenarios.apply(ent, _sc(cfg, "rigueur_budgetaire"), central, cfg)
+    by = scenarios.annee_base(p_c)
+    a = p_c[p_c["annee"] == by].set_index("dispositif_id")["s_budget"]
+    b = p_s[p_s["annee"] == by].set_index("dispositif_id")["s_budget"]
+    assert a.notna().all()
+    assert (b <= a + 1e-12).all() and (b < a - 1e-6).any()
+    assert b.mean() < a.mean()
+    assert ((b >= 0) & (b <= 1)).all()
+
+
+def test_scenario_only_touches_last_year(ent, cfg, central):
+    p_c = central[0]
+    by = scenarios.annee_base(p_c)
+    for sid in ("rigueur_budgetaire", "ralentissement", "acceleration_transition", "reforme_cir"):
+        p_s = scenarios.apply(ent, _sc(cfg, sid), central, cfg)
+        assert list(p_s.columns) == list(p_c.columns) and len(p_s) == len(p_c)
+        pd.testing.assert_frame_equal(p_s[p_s["annee"] < by].reset_index(drop=True),
+                                      p_c[p_c["annee"] < by].reset_index(drop=True), check_exact=True)
+        # les montants et l'indicateur d'année complète ne sont jamais touchés
+        pd.testing.assert_frame_equal(p_s[["dispositif_id", "annee", "montant", "complete"]],
+                                      p_c[["dispositif_id", "annee", "montant", "complete"]])
+    # et le scénario central ne change rien du tout
+    pd.testing.assert_frame_equal(scenarios.apply(ent, _sc(cfg, "central"), central, cfg), p_c)
+
+
+def test_choc_global_visible(ent, cfg, central):
+    """Un choc uniforme sur toutes les entrées ne change aucun rang dans l'année : il doit pourtant être visible."""
+    p_c = central[0]
+    by = scenarios.annee_base(p_c)
+    uniforme = {"id": "u", "nom": "u", "description": "u", "chocs_budget": {"suivis": -10},
+                "chocs_indicateurs": {"ind.a": 20, "ind.b": -20}, "evenements": []}
+    # rang naïf : panel recalculé avec les entrées choquées, rang centile dans l'année -> rien ne bouge
+    ctx = scenarios._choquer_contexte(ent["contexte"], uniforme["chocs_indicateurs"], by, [])
+    bud = scenarios._choquer_budget(ent["budget"], uniforme["chocs_budget"], ent["refs"], by, ent["as_of"],
+                                    ent["reglages"], [])
+    naif, _ = scenarios._construire(ent, ctx, bud, [])
+    a = p_c[p_c["annee"] == by].set_index("dispositif_id")
+    n = naif[naif["annee"] == by].set_index("dispositif_id")
+    assert np.allclose(n["s_budget"], a["s_budget"])        # le rang naïf est aveugle au choc budgétaire uniforme
+    # le rang historique le rend visible
+    b = scenarios.apply(ent, uniforme, central, cfg)
+    b = b[b["annee"] == by].set_index("dispositif_id")
+    assert b["s_budget"].mean() < a["s_budget"].mean() - 0.05
+    assert not np.allclose(b["s_contexte"], a["s_contexte"])
+    # les prix des familles A (+20 %, sens +) et B (-20 %, sens -) montent le signal des deux familles
+    assert b["s_contexte"].mean() > a["s_contexte"].mean()
+
+
+def test_evenement_scenario_non_ecrit_dans_reglementation(ent, cfg, central):
+    chemin = CONFIG / "reglementation.yaml"
+    avant = hashlib.sha256(chemin.read_bytes()).hexdigest()
+    sc = {"id": "ev", "nom": "ev", "description": "ev", "chocs_indicateurs": {}, "chocs_budget": {},
+          "evenements": [{"dispositifs": ["cir", "d0"], "familles": ["B"], "type": "reduction", "effet": -1}]}
+    evs = scenarios.evenements_scenario(sc, ent["refs"], 2025, cfg["evenement_libelle"])
+    assert {e["dispositif_id"] for e in evs} == {"cir", "d0", "d4", "d5", "d6", "d7"}
+    assert all("Hypothèse de scénario" in e["citation"] and e["scenario"] == "ev" for e in evs)
+    p_s = scenarios.apply(ent, sc, central, cfg)
+    s = p_s[p_s["annee"] == 2025].set_index("dispositif_id")["s_reglementation"]
+    assert s["d0"] == pytest.approx(0.375) and s["d4"] == pytest.approx(0.375)
+    assert s[["d1", "d2", "d3"]].isna().all()                # non ciblés : inchangés (manquants)
+    assert hashlib.sha256(chemin.read_bytes()).hexdigest() == avant
+    assert panel_mod.load_reglementation() == []
+    assert ent["regl"] == []                                  # la liste d'entrée n'est pas modifiée
+
+
+def test_modele_ajuste_une_fois_et_ne_reagit_pas_a_la_reglementation(ent, cfg, monkeypatch):
+    appels = []
+    vrai = models.creer
+    monkeypatch.setattr(models, "creer", lambda *a, **k: appels.append(a) or vrai(*a, **k))
+    choix = {"retenu": "ridge", "residus": list(np.linspace(-0.5, 0.5, 20)), "alpha": 0.2}
+    res = scenarios.run_all(ent, choix, cfg)
+    assert len(appels) == 1
+    assert list(res.columns)[0] == "scenario_id" and res.columns[-1] == "ecart_vs_central"
+    assert set(res["scenario_id"]) == {s["id"] for s in cfg["scenarios"]}
+    cen = res[res["scenario_id"] == "central"]
+    assert (cen["ecart_vs_central"].fillna(0) == 0).all()
+    meta = res.attrs["meta"]["scenarios"]
+    # s_reglementation est entièrement manquant à l'apprentissage : aucune réaction, et le dit
+    e = res[res["scenario_id"] == "reforme_cir"]["ecart_vs_central"].abs().max()
+    assert e == 0
+    assert any("ne réagit pas" in n for n in meta["reforme_cir"]["notes"])
+    # la rigueur budgétaire déplace s_budget, que ridge utilise : écart non nul
+    assert res[res["scenario_id"] == "rigueur_budgetaire"]["ecart_vs_central"].abs().max() > 0
+    # le PIB n'est relié à aucune famille ; les défaillances (ici absentes) n'ont pas d'entrée
+    assert any("ne change aucun signal" in n or "absent du contexte" in n for n in meta["ralentissement"]["notes"])
+    assert "par_famille" in res.attrs["meta"]["sensibilite"]["rigueur_budgetaire"]
+
+
+@pytest.mark.skipif(not (PROCESSED / "forecast_dispositifs.parquet").exists()
+                    or not (PROCESSED / "modeles_dispositifs.json").exists(),
+                    reason="sorties de la Task 8a absentes (python -m frstrat.forecast.dispositifs)")
+def test_central_equals_baseline():
+    try:
+        entrees = scenarios.charger_entrees()
+    except Exception as e:      # pragma: no cover - données de collecte absentes
+        pytest.skip(f"collecte absente : {e}")
+    base = pd.read_parquet(PROCESSED / "forecast_dispositifs.parquet")
+    with open(PROCESSED / "modeles_dispositifs.json", encoding="utf-8") as f:
+        choix = json.load(f)["choix"]
+    res = scenarios.run_all(entrees, choix)
+    cen = res[res["scenario_id"] == "central"].drop(columns=["scenario_id", "ecart_vs_central"]).reset_index(drop=True)
+    ref = base[cen.columns].reset_index(drop=True)
+    for d in (cen, ref):        # le parquet relit les listes en tableaux numpy
+        d["top_variables"] = d["top_variables"].map(lambda v: list(v))
+    pd.testing.assert_frame_equal(cen, ref, check_exact=True)
+    assert (res[res["scenario_id"] == "central"]["ecart_vs_central"].fillna(0) == 0).all()

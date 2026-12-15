@@ -1,0 +1,78 @@
+# Scénarios 2027-2029 (Task 9, avenant D8/HF-41 à HF-43). Réglages séparés de settings.yaml et de forecast.yaml à dessein.
+#
+# Un scénario choque les ENTRÉES du panel (indicateurs de contexte, crédits de paiement des PLF, événements
+# réglementaires fictifs), puis le panel est recalculé et le modèle retenu (modeles_dispositifs.json), entraîné une
+# seule fois sur le panel central, est appliqué à la dernière année complète. Les années antérieures du panel restent
+# celles du central. Aucun scénario ne règle ni ne réentraîne quoi que ce soit.
+#
+# Schéma d'un scénario :
+#   id, nom, description
+#   chocs_indicateurs:            # indicateur_id -> variation relative en % de la dernière valeur connue,
+#     <indicateur_id>: 20         #   ou un dictionnaire :
+#     <indicateur_id>:            #     variation_pct: 15            (niveau de la dernière valeur, en %)
+#       points_croissance: -1     #     points_croissance: -1        (taux de croissance de la dernière valeur, en points)
+#       repli: <autre_id>         #     repli: série utilisée si l'indicateur n'est pas dans le contexte collecté
+#   chocs_budget:                 # programme LFI (ou `suivis` = tous les programmes de programmes_lfi) -> variation
+#     suivis: -10                 #   relative en % des crédits de paiement du dernier PLF connu
+#   evenements:                   # événements FICTIFS de scénario, jamais écrits dans reglementation.yaml
+#     - dispositifs: [cir, cii]   #   identifiants de config/fr/dispositifs.yaml et/ou
+#       familles: [energie]       #   familles de dispositifs
+#       type: reduction           #   type de reglementation.yaml
+#       effet: -1                 #   -2..2
+#       date: "07-01"             #   facultatif : MM-JJ de l'année de base (1er juillet par défaut)
+
+# Signaux en rang centile : un choc uniforme sur tous les dispositifs ne change pas les rangs de l'année. Pour ces
+# signaux, le rang du scénario = rang central + (position de la valeur brute choquée − position de la valeur brute
+# centrale) dans la distribution brute des années précédentes de l'historique (HF-41).
+signaux_rang_historique: [s_budget, s_contexte]
+
+evenement_libelle: "Hypothèse de scénario"
+
+scenarios:
+  - id: central
+    nom: Central
+    description: Aucun choc ; reproduit la prévision publiée (forecast_dispositifs.parquet).
+    chocs_indicateurs: {}
+    chocs_budget: {}
+    evenements: []
+
+  - id: rigueur_budgetaire
+    nom: Rigueur budgétaire
+    description: Crédits de paiement des programmes suivis (programmes_lfi) en baisse de 10 % dans le dernier PLF connu.
+    chocs_indicateurs: {}
+    chocs_budget:
+      suivis: -10
+    evenements: []
+
+  - id: reforme_cir
+    nom: Réforme du CIR et du CII
+    description: Événement fictif de type réduction, effet -1, sur le crédit d'impôt recherche (cir) et le crédit d'impôt innovation (cii).
+    chocs_indicateurs: {}
+    chocs_budget: {}
+    evenements:
+      - dispositifs: [cir, cii]
+        type: reduction
+        effet: -1
+
+  - id: ralentissement
+    nom: Ralentissement économique
+    description: PIB en baisse d'un point de croissance ; défaillances en hausse de 15 % (annonces de procédures collectives BODACC, à défaut défaillances INSEE).
+    chocs_indicateurs:
+      eurostat.nama_10_gdp:
+        points_croissance: -1
+      bodacc.procedures_collectives:
+        variation_pct: 15
+        repli: insee.defaillances_entreprises
+    chocs_budget: {}
+    evenements: []
+
+  - id: acceleration_transition
+    nom: Accélération de la transition
+    description: Prix de l'électricité en hausse de 20 % ; événement fictif de type renforcement, effet +1, sur les dispositifs des familles energie et industrie_decarbonation.
+    chocs_indicateurs:
+      eurostat.nrg_pc_205: 20
+    chocs_budget: {}
+    evenements:
+      - familles: [energie, industrie_decarbonation]
+        type: renforcement
+        effet: 1

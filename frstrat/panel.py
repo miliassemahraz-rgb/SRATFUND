@@ -137,10 +137,12 @@ def _poids_europe(chemin: Path, cibles: list[str]) -> float:
 
 def build(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame, regl: list[dict],
           refs: list[dict], as_of: date, *, indicateurs: list[dict] | None = None, europe: dict | None = None,
-          reglages: dict | None = None) -> pd.DataFrame:
+          reglages: dict | None = None, brut_out: dict | None = None) -> pd.DataFrame:
     """Panel dispositif × année. `aides` doit porter `dispositif_id` (sinon rattachement par `refs`).
 
-    Les paramètres facultatifs (indicateurs, table europe, réglages) sont lus dans config/fr/ par défaut."""
+    Les paramètres facultatifs (indicateurs, table europe, réglages) sont lus dans config/fr/ par défaut.
+    `brut_out` (dict, facultatif) reçoit sous la clé `brut` les signaux AVANT normalisation en rang centile
+    (dispositif_id, annee, signaux) ; utilisé par les scénarios (Task 9), sans effet sur le panel renvoyé."""
     as_of = _en_date(as_of)
     par = reglages if reglages is not None else load_reglages()
     if indicateurs is None or europe is None:
@@ -278,6 +280,8 @@ def build(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame, reg
 
     for s in SIGNAUX:
         p[s] = np.asarray(brut[s], dtype="float64")
+    if brut_out is not None:
+        brut_out["brut"] = p[["dispositif_id", "annee", *SIGNAUX]].copy()
     # normalisation : rang centile parmi les dispositifs de la même année (la réglementation est déjà sur 0-1)
     for s in SIGNAUX:
         if s == "s_reglementation":
