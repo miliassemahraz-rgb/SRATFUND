@@ -70,9 +70,31 @@ def test_annual_probability_from_semesters():
 
 
 def test_suggestion_labels():
+    # les suggestions se fondent sur y_hausse ; y_finance ne donne qu'un statut « quasi certain »
     assert classif.suggestion(0.9, 0.75, PAR) == "Forte probabilité"
     assert classif.suggestion(0.6, 0.4, PAR) == "Probable"
     assert classif.suggestion(0.4, 0.2, PAR) == ""
+    assert classif.statut_financement(0.96, PAR) == "Financement récurrent quasi certain"
+    assert classif.statut_financement(0.90, PAR) == ""
+    assert classif.raison_non_recommandable("J", "PME") == ""
+    assert "section NAF inconnue" in classif.raison_non_recommandable("inconnue", "PME")
+    assert "catégorie inconnue" in classif.raison_non_recommandable("J", "inconnue")
+
+
+def test_calibration_choice_by_internal_validation():
+    d = _synth(n=1500, periodes=10)
+    X = d[["s_budget"]].astype(float)
+    y = d["y_finance"].to_numpy(int)
+    ch = classif.choisir_calibration(classif._logit(1.0, ["s_budget"]), X, y, d["cible_idx"].to_numpy(), PAR)
+    assert ch["choix"] in ("brut", "calibre") and ch["brier_brut"] is not None and "Brier" in ch["raison"]
+    m = ajuster("logit", d, "y_finance", ["s_budget"], PAR)          # calibrer = « auto » par défaut
+    assert m.choix_calibration["choix"] in ("brut", "calibre")
+    # une seule classe sur la dernière période : validation impossible, repli sur la version calibrée
+    d2 = d.copy()
+    d2.loc[d2["cible_idx"] == d2["cible_idx"].max(), "y_finance"] = 1.0
+    ch2 = classif.choisir_calibration(classif._logit(1.0, ["s_budget"]), d2[["s_budget"]],
+                                      d2["y_finance"].to_numpy(int), d2["cible_idx"].to_numpy(), PAR)
+    assert ch2["choix"] == "calibre"
 
 
 def test_calibration_improves_brier_synthetic():

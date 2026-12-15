@@ -18,6 +18,7 @@ import warnings
 
 import numpy as np
 import pandas as pd
+from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.impute import SimpleImputer
@@ -125,9 +126,50 @@ def regler_C(X: pd.DataFrame, y, periodes, variables: list[str], par: dict) -> t
     return min(ok, key=lambda t: (-round(t["auc_cv"], 12), t["C"]))["C"], table
 
 
+def _estimateur(nom: str, variables: list[str], par: dict, C: float | None):
+    if nom == "logit":
+        return _logit(C, variables)
+    if nom == "gbm_clf":
+        return _gbm(variables, par)
+    raise ValueError(f"candidat inconnu : {nom}")
+
+
+def _ajuster_estimateur(est, X, y, per, calibrer: bool, par: dict):
+    if calibrer:
+        return calibration.calibrer(est, X, y, per, n_splits=par["calibration"]["n_splits"],
+                                    seuil_isotone=par["calibration"]["seuil_isotone"])
+    return est.fit(X, y), "aucune"
+
+
+def choisir_calibration(est, X, y, per, par: dict) -> dict:
+    """Version brute ou calibrée au meilleur Brier sur la **dernière période de l'apprentissage** (validation interne,
+    jamais le test) : les deux versions sont ajustées sur les périodes antérieures. Égalité ou validation impossible
+    (une seule classe) : version calibrée, par défaut."""
+    y, per = np.asarray(y), np.asarray(per)
+    val = per == per.max()
+    app = ~val
+    if app.sum() == 0 or len(np.unique(y[app])) < 2 or len(np.unique(y[val])) < 2:
+        return {"choix": "calibre", "brier_brut": None, "brier_calibre": None,
+                "raison": "validation interne impossible (une seule classe) : version calibrée par défaut"}
+    brut = clone(est).fit(X.iloc[np.flatnonzero(app)], y[app])
+    cal, meth = calibration.calibrer(est, X.iloc[np.flatnonzero(app)], y[app], per[app], n_splits=par["calibration"]["n_splits"],
+                                     seuil_isotone=par["calibration"]["seuil_isotone"])
+    b_brut = float(np.mean((brut.predict_proba(X.iloc[np.flatnonzero(val)])[:, 1] - y[val]) ** 2))
+    b_cal = float(np.mean((cal.predict_proba(X.iloc[np.flatnonzero(val)])[:, 1] - y[val]) ** 2))
+    if meth == "aucune" or not b_cal < b_brut:
+        choix = "brut"
+        raison = (f"Brier de validation interne (dernière période d'apprentissage) : brut {b_brut:.3f} <= calibré "
+                  f"{b_cal:.3f}" if meth != "aucune" else "calibrage impossible sur l'apprentissage interne")
+    else:
+        choix = "calibre"
+        raison = f"Brier de validation interne : calibré {b_cal:.3f} < brut {b_brut:.3f} ({meth})"
+    return {"choix": choix, "brier_brut": b_brut, "brier_calibre": b_cal, "raison": raison}
+
+
 def ajuster(nom: str, train: pd.DataFrame, cible: str, variables: list[str], par: dict, *, C: float | None = None,
-            calibrer: bool = True):
-    """Ajuste un candidat sur `train` (lignes à cible connue)."""
+            calibrer: bool | str = "auto"):
+    """Ajuste un candidat sur `train` (lignes à cible connue). `calibrer` : True, False ou « auto » (choix brut ou
+    calibré par validation interne, voir `choisir_calibration`)."""
     d = train[train[cible].notna()]
     y = d[cible].to_numpy(int)
     if nom == "frequence":
@@ -135,20 +177,17 @@ def ajuster(nom: str, train: pd.DataFrame, cible: str, variables: list[str], par
     if len(np.unique(y)) < 2:
         return ModeleConstant(float(y.mean()) if len(y) else 0.0, nom)
     X, per = d[variables].astype(float), d["cible_idx"].to_numpy()
-    if nom == "logit":
-        if C is None:
-            C, _ = regler_C(X, y, per, variables, par)
-        est = _logit(C, variables)
-    elif nom == "gbm_clf":
-        est = _gbm(variables, par)
-    else:
-        raise ValueError(f"candidat inconnu : {nom}")
-    if calibrer:
-        m, meth = calibration.calibrer(est, X, y, per, n_splits=par["calibration"]["n_splits"],
-                                       seuil_isotone=par["calibration"]["seuil_isotone"])
-    else:
-        m, meth = est.fit(X, y), "aucune"
-    return Modele(nom, variables, m, meth, C)
+    if nom == "logit" and C is None:
+        C, _ = regler_C(X, y, per, variables, par)
+    est = _estimateur(nom, variables, par, C)
+    choix = None
+    if calibrer == "auto":
+        choix = choisir_calibration(est, X, y, per, par)
+        calibrer = choix["choix"] == "calibre"
+    m, meth = _ajuster_estimateur(est, X, y, per, bool(calibrer), par)
+    mod = Modele(nom, variables, m, meth, C)
+    mod.choix_calibration = choix or {"choix": "calibre" if calibrer else "brut", "raison": "imposé"}
+    return mod
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -232,13 +271,17 @@ def evaluer(cells: pd.DataFrame, cible: str, par: dict) -> dict:
     out["reglage_C"] = {"C": C, "grille": table_C}
     modeles["logit"] = ajuster("logit", train, cible, variables, par, C=C)
     modeles["gbm_clf"] = ajuster("gbm_clf", train, cible, variables, par)
+    out["calibration_choix"] = {n: modeles[n].choix_calibration for n in ("logit", "gbm_clf")}
     brut = {"logit_brut": ajuster("logit", train, cible, variables, par, C=C, calibrer=False),
-            "gbm_clf_brut": ajuster("gbm_clf", train, cible, variables, par, calibrer=False)}
+            "gbm_clf_brut": ajuster("gbm_clf", train, cible, variables, par, calibrer=False),
+            "logit_calibre": ajuster("logit", train, cible, variables, par, C=C, calibrer=True),
+            "gbm_clf_calibre": ajuster("gbm_clf", train, cible, variables, par, calibrer=True)}
     cand = {}
     for nom, m in {**modeles, **brut}.items():
         p = m.predire(test)
         fam = "reference" if nom == "frequence" else ("modele" if nom in modeles else "diagnostic")
-        cand[nom] = {"famille": fam, "metriques": _mesures(y, p), "calibration_methode": m.calibration}
+        cand[nom] = {"famille": fam, "metriques": _mesures(y, p), "calibration_methode": m.calibration,
+                     "version": getattr(m, "choix_calibration", {}).get("choix") if nom in modeles else nom.split("_")[-1]}
     out["candidats"] = cand
     out["choix"] = selection.choisir(cand, "brier", SIMPLICITE)
     out["modeles"] = modeles
@@ -312,8 +355,20 @@ def par_horizon(pas: np.ndarray, fin: int, horizons: dict) -> np.ndarray:
     return np.column_stack(cols)
 
 
+def statut_financement(p_bas: float, par: dict) -> str:
+    """« Financement récurrent quasi certain » si la borne basse de y_finance atteint 0,95 (information, pas une
+    suggestion : à ce niveau y_finance ne discrimine plus les cellules)."""
+    return "Financement récurrent quasi certain" if p_bas >= par["suggestion"].get("quasi_certain_p_bas", 0.95) else ""
+
+
+def raison_non_recommandable(section: str, categorie: str) -> str:
+    r = [x for x, v in (("section NAF inconnue", section), ("catégorie inconnue", categorie)) if v == "inconnue"]
+    return " ; ".join(r)
+
+
 def suggestion(p: float, p_bas: float, par: dict) -> str:
-    """« Forte probabilité » si p_bas >= 0,7 ; « Probable » si p >= 0,5 ; sinon vide."""
+    """Suggestion fondée sur la probabilité de **hausse** (y_hausse) : « Forte probabilité » si p_bas >= 0,7,
+    « Probable » si p >= 0,5, sinon vide."""
     s = par["suggestion"]
     if p_bas >= s["forte_p_bas"]:
         return "Forte probabilité"
@@ -336,8 +391,10 @@ def _finals(cells: pd.DataFrame, evals: dict, par: dict):
         if retenu == "logit":
             X, y = train[variables].astype(float), train[c].to_numpy(int)
             C, _ = regler_C(X, y, train["cible_idx"].to_numpy(), variables, par)
-        out[c] = {"retenu": retenu, "variables": variables, "tableau": tab, "C": C,
-                  "modele": ajuster(retenu, train, c, variables, par, C=C)}
+        mod = ajuster(retenu, train, c, variables, par, C=C)
+        out[c] = {"retenu": retenu, "variables": variables, "tableau": tab, "C": C, "modele": mod,
+                  "calibrer": getattr(mod, "calibration", "aucune") != "aucune",
+                  "calibration_choix": getattr(mod, "choix_calibration", None)}
     return train, out
 
 
@@ -362,7 +419,8 @@ def executer(cells: pd.DataFrame, as_of, par: dict) -> dict:
     for b in range(B):
         idx = rng.integers(0, len(train), len(train))
         bs = train.iloc[idx].reset_index(drop=True)
-        ms = {c: ajuster(finals[c]["retenu"], bs, c, finals[c]["variables"], par, C=finals[c]["C"]) for c in CIBLES}
+        ms = {c: ajuster(finals[c]["retenu"], bs, c, finals[c]["variables"], par, C=finals[c]["C"],
+                      calibrer=finals[c]["calibrer"]) for c in CIBLES}
         pb = propager(ms, base, esp, fin, derniere)
         for c in CIBLES:
             draws[c][b] = par_horizon(pb[c], fin, horizons)
@@ -383,7 +441,12 @@ def executer(cells: pd.DataFrame, as_of, par: dict) -> dict:
             lignes.append({"famille": r["famille"], "section_naf": r["section_naf"], "categorie": r["categorie"],
                            "horizon": str(h), "p_finance": pf, "p_bas": pfb, "p_haut": pfh,
                            "p_hausse": ph, "p_hausse_bas": phb, "p_hausse_haut": phh,
-                           "suggestion": suggestion(pf, pfb, par),
+                           "statut_financement": statut_financement(pfb, par),
+                           "suggestion": suggestion(ph, phb, par),
+                           "recommandable": not raison_non_recommandable(r["section_naf"], r["categorie"]),
+                           "raison_non_recommandable": raison_non_recommandable(r["section_naf"], r["categorie"]),
+                           "n_pas_propagation": int(min(horizons[h]) - fin),
+                           "horizon_valide": bool(min(horizons[h]) - fin == 1),
                            "modele_finance": finals["y_finance"]["retenu"], "modele_hausse": finals["y_hausse"]["retenu"],
                            "auc_test_finance": _auc_test(evals["y_finance"]), "brier_test_finance": _brier_test(evals["y_finance"]),
                            "teste": bool(r["n_periodes_actives"] >= 4), "n_periodes_actives": int(r["n_periodes_actives"]),
@@ -432,6 +495,7 @@ def _meta(cells, evals, finals, par, fin, horizons) -> dict:
             ch = ev["choix"]
             e["choix"] = {k: ch[k] for k in ("retenu", "metrique", "valeur", "reference", "valeur_reference",
                                              "bat_reference", "raison", "classement")}
+            e["calibration_choix_test"] = ev["calibration_choix"]
             e["variables_retirees"] = ev["tableau_correlations"].query("statut == 'retirée'")[
                 ["variable", "r_pb", "auc", "rho_max", "rho_avec", "vif", "raison"]].to_dict("records")
             e["variables_retenues_detail"] = ev["tableau_correlations"].query("statut == 'retenue' and type == 'continue'")[
@@ -440,7 +504,7 @@ def _meta(cells, evals, finals, par, fin, horizons) -> dict:
             e["importance_permutation_gbm"] = ev["permutation_gbm"].head(15).to_dict("records")
         f = finals[c]
         e["final"] = {"modele": f["retenu"], "variables": f["variables"], "C": f["C"],
-                      "calibration": f["modele"].calibration,
+                      "calibration": f["modele"].calibration, "calibration_choix": f["calibration_choix"],
                       "variables_retirees": f["tableau"].query("statut == 'retirée'")["variable"].tolist()}
         cibles[c] = e
     return {"periodes": {"derniere_complete": texte_periode(fin), "premiere": cells["periode"].min(),
@@ -448,7 +512,10 @@ def _meta(cells, evals, finals, par, fin, horizons) -> dict:
             "n_cellules": int(cells.attrs.get("n_cellules", 0)), "n_lignes": int(len(cells)),
             "n_aides_modelisees": int(cells.attrs.get("n_aides", 0)),
             "non_modelisees": cells.attrs.get("non_modelisees"),
-            "horizons": {str(h): [texte_periode(i) for i in v] for h, v in horizons.items()},
+            "horizons": {str(h): {"periodes": [texte_periode(i) for i in v], "n_pas_propagation": int(min(v) - fin),
+                                  "horizon_valide": bool(min(v) - fin == 1)} for h, v in horizons.items()},
+            "note_horizon_valide": "True seulement pour un horizon à une période de la dernière période complète (la "
+                                   "seule précision mesurée au test passé) ; False : propagation non testée.",
             "bootstrap": par["bootstrap"]["n"], "cibles": cibles,
             "libelle": "Prévision indicative ; fiabilité mesurée : voir auc_test_finance ; un score n'établit pas de "
                        "lien de cause à effet ; non contrôlée par des experts humains."}

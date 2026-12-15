@@ -107,12 +107,40 @@ def test_activites_aggregate_sections():
     n = len(cles)
     P = np.column_stack([np.full(n, 0.5), np.full(n, 0.5)])
     meta = {"cibles": {"y_finance": {"final": {"modele": "frequence"}, "choix": {},
-                                      "candidats": {"frequence": {"metriques": {"auc": 0.6}}}}}}
-    res = {"fin": c.attrs["fin"], "horizons": ["prochains_6_mois", "2027"], "cles": cles, "point": {"y_finance": P},
-           "draws": {"y_finance": np.stack([P] * 3)}, "meta": meta}
+                                      "candidats": {"frequence": {"metriques": {"auc": 0.6}}}}},
+            "horizons": {"prochains_6_mois": {"horizon_valide": True, "n_pas_propagation": 1},
+                         "2027": {"horizon_valide": False, "n_pas_propagation": 3}}}
+    Ph = np.column_stack([np.full(n, 0.8), np.full(n, 0.8)])
+    res = {"fin": c.attrs["fin"], "horizons": ["prochains_6_mois", "2027"], "cles": cles,
+           "point": {"y_finance": P, "y_hausse": Ph}, "draws": {"y_finance": np.stack([P] * 3), "y_hausse": np.stack([Ph] * 3)},
+           "meta": meta}
     t = activites.agreger(a, c, res, date(2024, 12, 31), par)
     s = t[(t["niveau"] == "section") & (t["code"] == "J")].set_index("horizon")
     assert s.loc["prochains_6_mois", "p_finance"] == pytest.approx(1 - 0.5 ** 2)      # 2 cellules (PME, ETI)
     assert s.loc["prochains_6_mois", "n_cellules"] == 2
     assert s.loc["prochains_6_mois", "n_aides_historique"] == 64 and "siren" not in " ".join(t.columns).lower()
+    assert s.loc["prochains_6_mois", "p_hausse"] == pytest.approx(1 - 0.2 ** 2)
+    assert s.loc["prochains_6_mois", "suggestion"] == "Forte probabilité" and bool(s.loc["prochains_6_mois", "horizon_valide"])
+    assert not bool(s.loc["2027", "horizon_valide"])
     assert (t["niveau"] == "division").any() and t["p_bas"].le(t["p_finance"] + 1e-12).all()
+
+
+def test_inconnue_not_recommendable_in_activites():
+    from frstrat.forecast import activites
+    par = {**PAR, "bootstrap": {"n": 2, "quantiles": [0.1, 0.9], "graine": 0}, "activites": {"min_aides_division": 5},
+           "suggestion": {"forte_p_bas": 0.7, "probable_p": 0.5, "quasi_certain_p_bas": 0.95}}
+    a = pd.concat([_aides([4] * 8, PERIODES, naf="62.01Z"), _aides([4] * 8, PERIODES, naf=None, cat=None)],
+                  ignore_index=True)
+    c = cells.build(a, _panel, date(2024, 12, 31), reglages=PAR)
+    cles = c[c["periode"] == "2024-S2"][["famille", "section_naf", "categorie"]].reset_index(drop=True)
+    P = np.full((len(cles), 1), 0.9)
+    meta = {"cibles": {"y_finance": {"final": {"modele": "frequence"}, "choix": {},
+                                      "candidats": {"frequence": {"metriques": {"auc": 0.6}}}}},
+            "horizons": {"prochains_6_mois": {"horizon_valide": True, "n_pas_propagation": 1}}}
+    res = {"fin": c.attrs["fin"], "horizons": ["prochains_6_mois"], "cles": cles,
+           "point": {"y_finance": P, "y_hausse": P}, "draws": {"y_finance": np.stack([P] * 2), "y_hausse": np.stack([P] * 2)},
+           "meta": meta}
+    t = activites.agreger(a, c, res, date(2024, 12, 31), par)
+    s = t[t["niveau"] == "section"].set_index("code")
+    assert not s.loc["inconnue", "recommandable"] and s.loc["inconnue", "raison_non_recommandable"]
+    assert s.loc["J", "recommandable"] and s.loc["J", "rang_recommande"] == 1 and np.isnan(s.loc["inconnue", "rang_recommande"])

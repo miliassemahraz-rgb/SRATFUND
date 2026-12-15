@@ -52,7 +52,7 @@ cellules:
   calibration: {seuil_isotone: 1000, n_splits: 3}
   bootstrap: {n: 200, quantiles: [0.1, 0.9], graine: 0}
   horizons: [prochains_6_mois, 2027, 2028, 2029]
-  suggestion: {forte_p_bas: 0.7, probable_p: 0.5}
+  suggestion: {forte_p_bas: 0.7, probable_p: 0.5, quasi_certain_p_bas: 0.95}   # suggestions sur y_hausse ; quasi certain : y_finance
   activites: {min_aides_division: 30}
 
 # Modèles de montants par dispositif (Task 8a) : ridge, gradient boosting peu profond, empilement.
