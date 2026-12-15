@@ -74,3 +74,16 @@ modeles_dispositifs:
     n_repeats: 20
     random_state: 0
   top_variables: 3
+
+# Prévision des appels à projets (Task 8b ; HF-37 à HF-40) : récurrence d'un appel connu, fenêtre, enveloppe.
+aap:
+  annees_cible: [2024, 2025, 2026]   # test glissant causal ; 2026 seulement pour les séries dont la source est complète en 2026
+  horizons: [2027, 2028, 2029]
+  min_exemples: 30                   # exemples minimaux pour ajuster le logit (au moins `min_par_classe` de chaque classe)
+  min_par_classe: 5
+  financeurs_regroupes: 8            # financeurs les plus fréquents (en séries) gardés ; le reste = « autre »
+  borne_p: [0.01, 0.99]              # bornes de la référence « fréquence » (régularité historique)
+  logit: {C: 1.0, max_iter: 1000}
+  calibration: {annees: 2}           # sigmoïde apprise sur les 2 dernières années, modèle ajusté sur les précédentes
+  conforme: {alpha: 0.2, min_residus: 5}
+  ecart_vague_jours: 60              # éditions déduites : écart d'octroi qui ouvre une nouvelle vague
