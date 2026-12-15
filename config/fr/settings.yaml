@@ -62,6 +62,40 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
     scdl_subventions:
       enabled: true
       url: "https://www.data.gouv.fr/api/1/datasets/"       # ?schema=scdl/subventions : un jeu par collectivité, licences variées
+    subv_regions:
+      enabled: true
+      # Subventions attribuées (SCDL) par sept Régions, jeux data.gouv. Accès : téléchargement direct quand la ressource est
+      # sur static.data.gouv.fr (Bourgogne-Franche-Comté), sinon API tabular-api.data.gouv.fr (colonnes demandées une à une).
+      url: "https://tabular-api.data.gouv.fr/api/resources/{rid}/"
+      annee_min: 2021                   # 5 dernières années et année en cours ; plus ancien écarté et compté
+      page_size: 200                    # maximum vérifié de tabular-api
+      pages_max: 600                    # plafond explicite par ressource (Bretagne : environ 230 pages)
+      min_aides_dispositif: 20          # sous ce nombre d'aides, un libellé de dispositif régional reste dans autre:subv_regions
+      jeux:
+        - {id: bfc, code: "27", nom: "Région Bourgogne-Franche-Comté", dataset_id: 676944516d3a92c2fb87d6f8,
+           licence: "non spécifiée (data.gouv.fr)", dispositif: dispositifaide,
+           ressources: [{id: 2e4d9204-6b0f-4750-a399-ec4f43534752, acces: direct,
+                         url: "https://static.data.gouv.fr/resources/donnees-essentielles-des-conventions-de-subvention-de-la-region-bourgogne-franche-comte/20250114-154030/donnes-convention-subventions-2025.csv"}]}
+        - {id: bretagne, code: "53", nom: "Région Bretagne", dataset_id: 5d36f8119ce2e7204990b698,
+           licence: "Licence Ouverte 2.0", dispositif: programmelibl,
+           ressources: [{id: f382371b-d673-462b-8916-769bcbfe4240}]}
+        # un jeu par année : à compléter chaque janvier avec le jeu de l'année (conventions-... AAAA)
+        - {id: cvl, code: "24", nom: "Région Centre-Val de Loire", licence: "Licence Ouverte 2.0", filtre_serveur: false,
+           ressources: [{id: e7388f26-851b-4044-8b73-770683d342eb, annee: 2021}, {id: 41c30d0d-425c-4994-937d-997e8f746740, annee: 2022},
+                        {id: 0c34fc95-d663-442e-8014-32eee6e3f42d, annee: 2023}, {id: 64ed951e-cd79-478b-9aee-1ff998872133, annee: 2024},
+                        {id: 60460372-21a1-458e-9c9c-e57b50be1d4f, annee: 2025}, {id: 7367a7de-7844-41a7-994f-13429121a81f, annee: 2026}]}
+        - {id: grand_est, code: "44", nom: "Région Grand Est", dataset_id: 6a033463c762c94feac14ad0,
+           licence: "Licence Ouverte 2.0 (non spécifiée sur data.gouv.fr)",
+           ressources: [{id: 3bee6dfa-9df2-402a-a7bf-2477b11a86f8}]}
+        - {id: hdf_mobi, code: "32", nom: "Région Hauts-de-France", dataset_id: 6722c9b42be34c50ef20e0f1,
+           licence: "non spécifiée (data.gouv.fr)", dispositif_fixe: "Aide MOBI (artisans et commerçants)", filtre_serveur: false,
+           ressources: [{id: 37d9e19a-e493-4eb3-b1e2-475cd6a9a93c}]}
+        - {id: normandie, code: "28", nom: "Région Normandie", dataset_id: 6ad8036c081b381808921bc0,
+           licence: "Licence Ouverte 2.0", dispositif: dispositifaide,
+           ressources: [{id: 2093a159-a697-4aa6-8fef-da9963743971}]}
+        - {id: pays_de_la_loire, code: "52", nom: "Région Pays de la Loire", dataset_id: 6ad16bc12568072054a47a2f,
+           licence: "Licence Ouverte 2.0", dispositif: libelleaide,
+           ressources: [{id: 2b0da9ec-4986-4afe-9755-b54647ff7061}]}
     fts_fr:
       enabled: true
       url: "https://ec.europa.eu/budget/financial-transparency-system/download/{year}_FTS_dataset_en.xlsx"

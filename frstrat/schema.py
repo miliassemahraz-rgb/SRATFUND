@@ -15,6 +15,8 @@ class SchemaError(ValueError):
 AIDES_COLUMNS: dict[str, str] = {
     "aide_id": "string", "source": "string", "dispositif_id": "string",
     "dispositif_source": "string",          # libellé du dispositif tel que la source le donne
+    "dispositif_libelle": "string",         # facultatif : sous-dispositif fin (programme d'une Région, `subv_regions`), distinct
+                                            # de l'attribuant porté par `dispositif_source`
     "annee": "Int64", "date_octroi": "datetime64[ns]", "montant_eur": "float64",
     "montant_type": "string", "siren": "string", "naf": "string", "region_code": "string",
     "categorie": "string", "beneficiaire_type": "string", "instrument": "string",

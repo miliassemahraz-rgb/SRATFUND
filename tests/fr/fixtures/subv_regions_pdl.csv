@@ -1,0 +1,4 @@
+referenceDecision;dateConvention;MANDAT_VALEUR;nomBeneficiaire;CODE_DOSSIER;LIBELLE_AIDE;LIBELLE_OPERATION;TGEN_Siret (Numéro);nomAttribuant
+22D00001;2022-02-10;12 000,50;PERSONNE FICTIVE UN;;Pays de la Loire Conseil;Opération un;37775685300018;Région des Pays de la Loire
+22D00002;2022-07-12;8000;PERSONNE FICTIVE DEUX;;Pays de la Loire Conseil;Opération deux;34806431200112;Région des Pays de la Loire
+23D00003;15/03/2023;5000;PERSONNE FICTIVE TROIS;;;Opération trois;31576931500021;Région des Pays de la Loire

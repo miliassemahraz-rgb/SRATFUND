@@ -1,0 +1,7 @@
+annee,nomattribuant,idattribuant,dateconvention,referencedecision,nombeneficiaire,idbeneficiaire,rnabeneficiaire,objet,montant,nature,datesperiodeversement,pourcentagesubvention,dispositifaide,datedecisiontri
+2019,Région Normandie,20005340300057,,19P00001,BENEFICIAIRE FICTIF A,80869147100011,,Aide ancienne,10000,aide en numéraire,,50,Impulsion Conseil,2019/05/02 00:00:00+00
+2021,Région Normandie,20005340300057,,21P00001,BENEFICIAIRE FICTIF B,80869147100011,,Conseil 1,5000,aide en numéraire,,50,Impulsion Conseil,2021/03/07 00:00:00+00
+2021,Région Normandie,20005340300057,,21P00002,BENEFICIAIRE FICTIF C,18610011100019,,Conseil 2,7000,aide en numéraire,,50,  Impulsion   Conseil ,2021/03/09 00:00:00+00
+2022,Région Normandie,20005340300057,2022-06-15,22P00003,BENEFICIAIRE FICTIF D,W141000301,,Forfait externat,271320,aide en nature,,100,,
+2022,Région Normandie,20005340300057,,22P00004,BENEFICIAIRE FICTIF E,,W141000302,Sans montant,,aide en numéraire,,100,Impulsion Conseil,2022/01/01 00:00:00+00
+2023,Région Normandie,20005340300057,,23P00005,BENEFICIAIRE FICTIF F,1234567890123,,SIRET sans zéro,3000,aide en numéraire,,100,Impulsion Conseil,
