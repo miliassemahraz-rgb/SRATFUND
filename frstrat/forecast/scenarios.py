@@ -64,6 +64,13 @@ def charger(chemin: Path | None = None) -> dict:
                                      "dont variation_pct ou points_croissance.")
         for e in s["evenements"]:
             valider_evenement(e, s["id"])
+    el = cfg.get("elasticites") or {}
+    for k in ("budget", "evenement", "conjoncture"):
+        if k not in el:
+            raise ValueError(f"Bloc `elasticites.{k}` absent de scenarios.yaml.")
+    for iid, c in el["conjoncture"].items():
+        if not str(c.get("justification", "")).strip() or c.get("statut") is None or c.get("unite") not in CLES_CHOC_IND:
+            raise ValueError(f"Élasticité « {iid} » : justification, statut et unite (variation_pct|points_croissance) obligatoires.")
     if "central" not in vus:
         raise ValueError("Le scénario « central » est obligatoire.")
     central = next(s for s in cfg["scenarios"] if s["id"] == "central")
@@ -296,6 +303,72 @@ def _ecart_relatif(scen: pd.Series, central: pd.Series) -> pd.Series:
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# Couche structurelle : élasticités DÉCLARÉES (non estimées), séparées de la prévision ML (HF-44)
+
+def _dernier_plf(budget: pd.DataFrame, base: int, as_of: date, par: dict) -> tuple[int | None, pd.DataFrame]:
+    cut = min(as_of, date(base, 12, 31))
+    plf = budget[budget["etape"].astype("string") == "PLF"].copy()
+    plf["annee"] = pd.to_numeric(plf["annee"]).astype(int)
+    pub = sorted(n for n in plf["annee"].unique() if panel_mod.date_publication_plf(int(n), par["plf_publication"]) <= cut)
+    if not pub:
+        return None, plf.iloc[0:0]
+    return int(pub[-1]), plf[plf["annee"] == pub[-1]]
+
+
+def effets_structurels(entrees: dict, scenario: dict, ids: list[str], base: int, cfg: dict,
+                       notes: list[str] | None = None) -> pd.Series:
+    """Effet relatif sur le montant de chaque dispositif (somme budget + événements + conjoncture), élasticités de
+    `scenarios.yaml`. Hypothèse de scénario : non estimée, jamais lue dans les données."""
+    notes = notes if notes is not None else []
+    el = cfg["elasticites"]
+    refs = {r["id"]: r for r in entrees["refs"]}
+    eff = pd.Series(0.0, index=pd.Index(ids, name="dispositif_id"))
+    # budget : variation des CP des programmes du dispositif (moyenne pondérée par les CP du dernier PLF) × élasticité
+    chocs_b = scenario.get("chocs_budget") or {}
+    if chocs_b:
+        par = entrees.get("reglages") or panel_mod.load_reglages()
+        _, plf = _dernier_plf(entrees["budget"], base, entrees["as_of"], par)
+        cp = pd.to_numeric(plf["cp_eur"], errors="coerce").groupby(plf["programme"].astype(str)).sum()
+        suivis = {str(x) for r in entrees["refs"] for x in (r.get("programmes_lfi") or [])}
+        pct = {}
+        for prog, v in chocs_b.items():
+            for q in (suivis if str(prog) == "suivis" else {str(prog)}):
+                pct[q] = float(v) / 100.0
+        directs = {str(x) for x in el["budget"]["programmes_directs"]}
+        for did in ids:
+            progs = [str(x) for x in (refs.get(did, {}).get("programmes_lfi") or [])]
+            if not progs:
+                continue
+            w = np.array([cp.get(q, 0.0) for q in progs], float)
+            v = np.array([pct.get(q, 0.0) for q in progs], float)
+            var = float((w * v).sum() / w.sum()) if w.sum() > 0 else float(v.mean())
+            k = el["budget"]["directe"] if directs & set(progs) else el["budget"]["defaut"]
+            eff[did] += k * var
+    # événements fictifs : effet ±1 -> ± effet_pct_par_point
+    for e in scenario.get("evenements") or []:
+        vises = list(e.get("dispositifs") or []) + [r["id"] for r in entrees["refs"] if r["famille"] in (e.get("familles") or [])]
+        for did in set(vises) & set(ids):
+            eff[did] += e["effet"] * el["evenement"]["effet_pct_par_point"] / 100.0
+    # conjoncture : effet proportionnel à l'ampleur du choc par rapport au choc de référence
+    for iid, choc in (scenario.get("chocs_indicateurs") or {}).items():
+        conf = el["conjoncture"].get(iid)
+        if conf is None:
+            notes.append(f"Aucune élasticité déclarée pour « {iid} » : pas d'effet structurel.")
+            continue
+        spec = choc if isinstance(choc, dict) else {"variation_pct": choc}
+        x = float(spec.get(conf["unite"], 0.0))
+        k = conf["effet_pct"] / 100.0 * x / float(conf["choc_reference"])
+        for did in ids:
+            fam = refs.get(did, {}).get("famille", "autre")
+            if conf.get("familles") is not None and fam not in conf["familles"]:
+                continue
+            if fam in (conf.get("familles_hors") or []):
+                continue
+            eff[did] += k
+    return eff.clip(lower=-1.0)
+
+
+# ---------------------------------------------------------------------------------------------------------------
 # Exécution de tous les scénarios
 
 def _signaux_modifies(p_c: pd.DataFrame, p_s: pd.DataFrame, base: int) -> dict:
@@ -396,8 +469,13 @@ def executer(entrees: dict, choix: dict, cfg: dict | None = None, ids: list[str]
         signaux = _signaux_modifies(p_c, p_s, base)
         notes += _notes_entrees(sc, entrees, p_c)
         if prev_c is None:
-            prev_c = prev          # le central est le premier scénario traité
+            prev_c = prev          # le central est le premier scénario traité (effet structurel nul)
         prev = prev.copy()
+        prev["effet_ml"] = _ecart_relatif(prev["montant_central"], prev_c["montant_central"])
+        struct = effets_structurels(entrees, sc, list(d["dispositif_id"]), base, cfg, notes)
+        prev["effet_structurel"] = prev["dispositif_id"].map(struct).fillna(0.0).to_numpy()
+        for col in ("montant_central", "montant_bas", "montant_haut"):
+            prev[col] = prev[col] * (1.0 + prev["effet_structurel"])
         prev["ecart_vs_central"] = _ecart_relatif(prev["montant_central"], prev_c["montant_central"])
         prev.insert(0, "scenario_id", sc["id"])
         morceaux.append(prev)
@@ -406,8 +484,22 @@ def executer(entrees: dict, choix: dict, cfg: dict | None = None, ids: list[str]
         if sc["id"] != "central" and not signaux and not any("ne change aucun signal" in n or "ne touche aucune" in n
                                                               for n in notes):
             notes.append("Aucun signal du panel n'est modifié par ce scénario.")
-        if sc["id"] != "central" and prev["ecart_vs_central"].abs().max() < 1e-12:
-            notes.insert(0, "Écart nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).")
+        if sc["id"] != "central":
+            ml0 = prev["effet_ml"].abs().max() < 1e-12
+            st0 = prev["effet_structurel"].abs().max() < 1e-12
+            ABS = " ; ".join(f"{c} n'est pas dans les données ouvertes par bénéficiaire" for c in
+                             [x for e in sc["evenements"] for x in (e.get("dispositifs") or []) if x not in set(d["dispositif_id"])])
+            origines = ["Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; "
+                        "`effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité "
+                        "déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1."]
+            if ml0:
+                origines.append("effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).")
+            if st0:
+                origines.append("effet_structurel nul : aucun dispositif du panel n'est visé par une élasticité déclarée"
+                                + (f" ({ABS})." if ABS else "."))
+                if ABS:
+                    origines.append("CIR/CII absents des données ouvertes par bénéficiaire : le scénario ne peut pas les chiffrer.")
+            notes[0:0] = origines
         meta_s[sc["id"]] = {"nom": sc["nom"], "description": sc["description"], "notes": notes,
                             "signaux_modifies": signaux}
     if scenarios and scenarios[0]["id"] != "central":
@@ -449,6 +541,9 @@ def sensibilite(res: pd.DataFrame, refs: list[dict]) -> dict:
             "ecart_pondere": float(pond["montant_central"].sum() / pond["central"].sum() - 1.0) if len(pond) else None,
             "par_horizon": {int(h): _m(x["ecart_vs_central"]) for h, x in g.groupby("horizon")},
             "par_famille": {f: _m(x["ecart_vs_central"]) for f, x in g.groupby("famille")},
+            "par_famille_ml": {f: _m(x["effet_ml"]) for f, x in g.groupby("famille")},
+            "par_famille_structurel": {f: _m(x["effet_structurel"]) for f, x in g.groupby("famille")},
+            "ecart_moyen_ml": _m(g["effet_ml"]), "ecart_moyen_structurel": _m(g["effet_structurel"]),
         }
     return out
 

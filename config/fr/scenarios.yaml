@@ -26,6 +26,47 @@
 # centrale) dans la distribution brute des années précédentes de l'historique (HF-41).
 signaux_rang_historique: [s_budget, s_contexte]
 
+# COUCHE STRUCTURELLE (HF-44) : élasticités DÉCLARÉES, NON ESTIMÉES, au-dessus de la prévision ML. Étiquette de chaque
+# effet : « hypothèse de scénario (élasticité déclarée, non estimée) ». Montant du scénario = montant ML du scénario
+# × (1 + effet structurel) ; `effet_ml` et `effet_structurel` sont publiés séparément. Statut de chaque valeur :
+# proposé, à valider au jalon J3.
+elasticites:
+  libelle: "hypothèse de scénario (élasticité déclarée, non estimée)"
+  budget:
+    # variation du montant = élasticité × variation des CP des programmes_lfi du dispositif (moyenne pondérée par les
+    # CP du dernier PLF). Dispositif sans programme_lfi : aucun effet.
+    defaut: 0.5
+    directe: 1.0               # dispositif dont un programme est la source budgétaire directe
+    programmes_directs: ["380", "181", "424"]    # Fonds vert, Fonds chaleur, France 2030
+    statut: "proposé, à valider au jalon J3"
+    justification: "Les crédits de paiement financent directement les engagements de ces dispositifs (identité comptable, non une corrélation) : élasticité 1 ; pour les autres programmes, le CP n'est qu'une partie du financement, élasticité 0,5 par prudence."
+  evenement:
+    effet_pct_par_point: 15    # effet réglementaire de scénario ±1 -> ±15 % sur les dispositifs visés
+    statut: "proposé, à valider au jalon J3"
+    justification: "Ordre de grandeur d'une modification de barème ou de périmètre d'un dispositif ; aucune estimation disponible, à fixer avec le commanditaire."
+  conjoncture:     # effet proportionnel à l'ampleur du choc, rapporté au choc de référence
+    bodacc.procedures_collectives:
+      unite: variation_pct
+      choc_reference: 15
+      effet_pct: -3
+      familles: [innovation, industrie_decarbonation]
+      statut: "proposé, à valider au jalon J3"
+      justification: "Des défaillances en hausse de 15 % fragilisent les porteurs de projets ; baisse de 3 % des montants, ordre de grandeur sans estimation."
+    eurostat.nrg_pc_205:
+      unite: variation_pct
+      choc_reference: 20
+      effet_pct: 5
+      familles: [energie, industrie_decarbonation]
+      statut: "proposé, à valider au jalon J3"
+      justification: "Un prix de l'électricité en hausse de 20 % renforce l'argument public et la demande d'aides à l'efficacité énergétique et à la décarbonation ; hausse de 5 %, ordre de grandeur."
+    eurostat.nama_10_gdp:
+      unite: points_croissance
+      choc_reference: -1
+      effet_pct: -2
+      familles_hors: [territoires]
+      statut: "proposé, à valider au jalon J3"
+      justification: "Un point de croissance en moins réduit les projets cofinancés par les entreprises ; baisse de 2 % des montants, hors territoires (aides pilotées par les collectivités, moins sensibles à la conjoncture)."
+
 evenement_libelle: "Hypothèse de scénario"
 
 scenarios:

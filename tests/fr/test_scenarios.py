@@ -167,9 +167,63 @@ def test_central_equals_baseline():
     with open(PROCESSED / "modeles_dispositifs.json", encoding="utf-8") as f:
         choix = json.load(f)["choix"]
     res = scenarios.run_all(entrees, choix)
-    cen = res[res["scenario_id"] == "central"].drop(columns=["scenario_id", "ecart_vs_central"]).reset_index(drop=True)
+    cen = res[res["scenario_id"] == "central"].drop(columns=["scenario_id", "effet_ml", "effet_structurel", "ecart_vs_central"]).reset_index(drop=True)
     ref = base[cen.columns].reset_index(drop=True)
     for d in (cen, ref):        # le parquet relit les listes en tableaux numpy
         d["top_variables"] = d["top_variables"].map(lambda v: list(v))
     pd.testing.assert_frame_equal(cen, ref, check_exact=True)
     assert (res[res["scenario_id"] == "central"]["ecart_vs_central"].fillna(0) == 0).all()
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Couche structurelle (HF-44)
+
+def test_elasticite_budget(cfg):
+    """Programme 380 −10 % : Fonds vert −10 % × élasticité directe (1,0) ; programme non direct : × 0,5."""
+    from frstrat import dispositifs
+    refs = dispositifs.load()
+    bud = pd.DataFrame([{"programme": p, "annee": n, "etape": "PLF", "ae_eur": 1.0, "cp_eur": 1e6, "source_url": "x"}
+                        for p in ("380", "181", "172") for n in (2023, 2024, 2025)])
+    ent = {"refs": refs, "budget": bud, "as_of": AS_OF, "reglages": panel_mod.load_reglages()}
+    el = cfg["elasticites"]["budget"]
+    assert el["directe"] == 1.0 and el["defaut"] == 0.5 and "380" in el["programmes_directs"]
+    ids = ["fv_territoires_industrie", "cir", "ademe_fonds_chaleur_reseaux"]
+    sc = {"chocs_budget": {"380": -10}, "chocs_indicateurs": {}, "evenements": []}
+    eff = scenarios.effets_structurels(ent, sc, ids, 2025, cfg)
+    assert eff["fv_territoires_industrie"] == pytest.approx(-0.10 * el["directe"])
+    assert eff["cir"] == 0 and eff["ademe_fonds_chaleur_reseaux"] == 0
+    eff = scenarios.effets_structurels(ent, {**sc, "chocs_budget": {"172": -10}}, ids, 2025, cfg)
+    assert eff["cir"] == pytest.approx(-0.10 * el["defaut"])         # programme 172, élasticité par défaut
+    eff = scenarios.effets_structurels(ent, {**sc, "chocs_budget": {"suivis": -10}}, ids, 2025, cfg)
+    assert eff["ademe_fonds_chaleur_reseaux"] == pytest.approx(-0.10)
+
+
+def test_effet_ml_et_structurel_separes(ent, cfg):
+    choix = {"retenu": "ridge", "residus": list(np.linspace(-0.5, 0.5, 20)), "alpha": 0.2}
+    ev = {"id": "ev", "nom": "ev", "description": "ev", "chocs_indicateurs": {}, "chocs_budget": {},
+          "evenements": [{"dispositifs": ["d0"], "type": "renforcement", "effet": 1}]}
+    c2 = {**cfg, "scenarios": [_sc(cfg, "central"), _sc(cfg, "rigueur_budgetaire"), ev]}
+    res = scenarios.executer(ent, choix, c2)[0]
+    assert list(res.columns[-3:]) == ["effet_ml", "effet_structurel", "ecart_vs_central"]
+    r = res[res["scenario_id"] == "rigueur_budgetaire"]
+    assert r["effet_ml"].abs().max() > 0 and r["effet_structurel"].abs().max() > 0     # deux origines, distinctes
+    assert np.allclose(r["effet_structurel"], -0.05)           # programmes non directs : 0,5 × (−10 %)
+    assert np.allclose((1 + r["effet_ml"]) * (1 + r["effet_structurel"]) - 1, r["ecart_vs_central"], equal_nan=True)
+    e = res[res["scenario_id"] == "ev"]
+    assert (e["effet_ml"].fillna(0) == 0).all()                # le ridge ignore s_reglementation (manquant à l'apprentissage)
+    d0 = e[e["dispositif_id"] == "d0"]
+    assert np.allclose(d0["effet_structurel"], 0.15) and np.allclose(d0["ecart_vs_central"], 0.15)
+    assert (e[e["dispositif_id"] != "d0"]["effet_structurel"] == 0).all()
+
+
+def test_central_inchange(ent, cfg):
+    choix = {"retenu": "ridge", "residus": list(np.linspace(-0.5, 0.5, 20)), "alpha": 0.2}
+    res = scenarios.run_all(ent, choix, cfg)
+    cen = res[res["scenario_id"] == "central"]
+    assert (cen["effet_structurel"] == 0).all() and (cen["effet_ml"].fillna(0) == 0).all()
+    assert (cen["ecart_vs_central"].fillna(0) == 0).all()
+    # sans choc structurel (reforme_cir : cir absent), le montant du scénario est celui du central
+    r = res[res["scenario_id"] == "reforme_cir"]
+    np.testing.assert_array_equal(r["montant_central"].to_numpy(), cen["montant_central"].to_numpy())
+    notes = " ".join(res.attrs["meta"]["scenarios"]["reforme_cir"]["notes"])
+    assert "CIR/CII absents des données ouvertes par bénéficiaire" in notes
