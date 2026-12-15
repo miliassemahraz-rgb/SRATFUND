@@ -182,7 +182,9 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
     par_origine: dict[str, dict] = {n: {} for n in CANDIDATS}
     poids_par_origine, reglage_par_origine, residus = {}, {}, {n: [] for n in CANDIDATS}
     dernier_d = {}
+    n_paires: dict[int, dict[str, int]] = {}
     for i, o in enumerate(origs):
+        n_paires[o.cible] = {f: int(len(features.paires(o.apprentissage, o.cible - 1, None, f)[0])) for f in ("pool", "propre")}
         r = backtest.regler_grille(origs[:i], par) if i else {"poids": backtest.poids_depart_actifs(actifs, par),
                                                               "a": par["a_depart"]}
         reglage_par_origine[o.cible] = {"poids": r["poids"], "a": r["a"]}
@@ -196,36 +198,64 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
             par_origine[n][o.cible] = m
             residus[n].extend(_residus(d))
             dernier_d[n] = d
+    # A. comparaison équitable : un candidat n'est classé que sur les origines où il a été réellement entraîné
+    cibles = [o.cible for o in origs]
+    entraine = {n: {c: (n_paires[c][models.formulation(n)] >= md["min_paires"]) if n in ML else True for c in cibles}
+                for n in CANDIDATS}
+    entraine["empilement"] = {c: all(entraine[n][c] for n in ML) for c in cibles}
+    communes = [c for c in cibles if all(entraine[n][c] for n in CANDIDATS)] or cibles
     candidats = {}
     for n in CANDIDATS:
         moy = backtest._moyennes(par_origine[n])
         bs = [m["biais"] for m in par_origine[n].values() if m.get("biais") is not None and not math.isnan(m["biais"])]
         moy["biais"] = float(np.mean(bs)) if bs else None
-        candidats[n] = {"famille": FAMILLE[n], "par_origine": par_origine[n], "moyenne": moy}
+        sous = {c: par_origine[n][c] for c in communes}
+        moy_c = backtest._moyennes(sous)
+        bc = [m["biais"] for m in sous.values() if m.get("biais") is not None and not math.isnan(m["biais"])]
+        moy_c["biais"] = float(np.mean(bc)) if bc else None
+        candidats[n] = {"famille": FAMILLE[n], "par_origine": par_origine[n], "moyenne": moy,
+                        "moyenne_communes": moy_c, "entraine_par_origine": entraine[n]}
     for n in CANDIDATS:
         if FAMILLE[n] != "reference":
             candidats[n]["bat_reference"], candidats[n]["bat_reference_detail"] = backtest._bat(
-                candidats[n]["moyenne"], {k: candidats[k]["moyenne"] for k in REFERENCES})
+                candidats[n]["moyenne_communes"], {k: candidats[k]["moyenne_communes"] for k in REFERENCES})
     metrique = md["metrique_selection"]
-    coherence = _coherence(panel_builder(as_of_reference or date.today()), par) if origs else {}
+    p_today = panel_builder(as_of_reference or date.today())
+    coherence = _coherence(p_today, par) if origs else {}
     for n, c in candidats.items():
         candidats[n]["coherence"] = coherence.get(n)
     coherents = {n for n, c in coherence.items() if c["coherent"]}
+    mases = {n: [par_origine[n][c]["mase"] for c in par_origine[n]] for n in BASES}
+    poids_emp = poids_inverse_mase(mases)
+    reglage_final = {"poids": reglage_global["poids"], "a": reglage_global["a"]}
+    # B. contrôle hors échantillon : plancher certain de 2026 (montant partiel déjà observé)
+    plancher = plancher_2026(p_today, par, reglage_final, poids_emp) if origs else {}
+    exclus = exclusions_plancher(plancher, FAMILLE, md["plancher"]["marge_violation"]) if plancher else {}
+    for n in CANDIDATS:
+        candidats[n]["plancher_2026"] = plancher.get(n)
+        candidats[n]["exclu"] = exclus.get(n)
+    # C. choix parmi les candidats restants
     if origs:
-        choix = selection.choisir({n: {"famille": c["famille"], "metriques": {metrique: c["moyenne"][metrique]}}
-                                   for n, c in candidats.items()}, metrique, list(md["simplicite"]), coherents=coherents)
+        restants = {n: {"famille": c["famille"], "metriques": {metrique: c["moyenne_communes"][metrique]}}
+                    for n, c in candidats.items() if n not in exclus}
+        choix = selection.choisir(restants, metrique, list(md["simplicite"]), coherents=coherents)
+        if exclus:
+            choix["raison"] += " ; exclus au contrôle du plancher 2026 : " + " ; ".join(f"{n} ({r})" for n, r in exclus.items())
     else:
         choix = {"retenu": "persistance", "metrique": metrique, "valeur": None, "reference": "persistance",
                  "valeur_reference": None, "bat_reference": False, "classement": [],
                  "raison": "aucune origine de test exploitable : la référence naïve (persistance) est publiée"}
+    choix["origines_communes"] = communes
+    choix["exclus"] = exclus
     retenu = choix["retenu"]
-    mases = {n: [par_origine[n][c]["mase"] for c in par_origine[n]] for n in BASES}
     choix["residus"] = [float(x) for x in residus[retenu] if math.isfinite(x)]
-    choix["reglage_grille"] = {"poids": reglage_global["poids"], "a": reglage_global["a"]}
-    choix["poids_empilement"] = poids_inverse_mase(mases)
+    choix["reglage_grille"] = reglage_final
+    choix["poids_empilement"] = poids_emp
     choix["alpha"] = md["alpha_conforme"]
     return {"schema": 1, "cibles": [o.cible for o in origs], "ignorees": ignorees, "candidats": candidats,
-            "choix": choix, "poids_empilement_par_origine": poids_par_origine,
+            "choix": choix, "origines_communes": communes,
+            "metrique_decision": f"{metrique.upper()} sur les origines communes (candidats entraînés sur >= "
+                                 f"{md['min_paires']} paires)", "poids_empilement_par_origine": poids_par_origine,
             "reglage_grille_par_origine": reglage_par_origine,
             "importances": _importances(origs, par) if origs else {},
             "effectifs": {o.cible: {"paires_apprentissage": int(len(features.paires(o.apprentissage, o.cible - 1, None, "propre")[0])),
@@ -239,6 +269,47 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
                       "l'apprentissage (aucune à l'origine 2024 : pas assez d'erreurs).",
                       "Empilement : moyenne des huit autres candidats, poids = inverse du MASE moyen des origines "
                       "précédentes (poids égaux à la première origine)."]}
+
+
+def plancher_2026(panel: pd.DataFrame, par: dict, reglage_grille: dict, poids_empilement: dict) -> dict:
+    """Contrôle hors échantillon : chaque candidat, entraîné sur les années complètes (<= 2025), prévoit l'année en cours
+    (2026) ; on le compare au montant PARTIEL déjà observé de cette année, qui est un plancher certain du réel (les octrois
+    publiés ne disparaissent pas). Le partiel n'est jamais une variable : il ne sert qu'à évaluer.
+
+    Renvoie par candidat `violation` (part des dispositifs testés à partiel > 0 dont le prévu est < partiel),
+    `ecart_median` (médiane de prévu / partiel − 1) et `n`."""
+    by = int(panel.loc[panel["complete"].astype(bool), "annee"].max())
+    partiel = panel[(panel["annee"] == by + 1) & ~panel["complete"].astype(bool)].set_index("dispositif_id")["montant"]
+    pv = prevoirs_base(par, reglage_grille)
+    pv["empilement"] = _prevoir_empilement(dict(pv), poids_empilement, None)
+    out = {}
+    for n in CANDIDATS:
+        d = pv[n](panel, by)
+        d = d[d["teste"] & d["central"].notna()]
+        part = d["dispositif_id"].map(partiel)
+        m = (part > 0).to_numpy()
+        if not m.any():
+            out[n] = {"violation": None, "ecart_median": None, "n": 0}
+            continue
+        c, q = d["central"].to_numpy(float)[m], part.to_numpy(float)[m]
+        out[n] = {"violation": float(np.mean(c < q)), "ecart_median": float(np.median(c / q - 1.0)), "n": int(m.sum())}
+    return out
+
+
+def exclusions_plancher(plancher: dict, familles: dict, marge: float) -> dict[str, str]:
+    """Candidats (hors références) dont la part de violations du plancher dépasse celle de `moyenne_propre` de plus de
+    `marge` : exclus de la publication, avec la raison écrite."""
+    ref = (plancher.get("moyenne_propre") or {}).get("violation")
+    if ref is None:
+        return {}
+    out = {}
+    for n, v in plancher.items():
+        if familles.get(n) == "reference" or v.get("violation") is None:
+            continue
+        if v["violation"] > ref + marge:
+            out[n] = (f"violation du plancher 2026 {100 * v['violation']:.0f} % contre {100 * ref:.0f} % pour moyenne_propre "
+                      f"(écart > {100 * marge:.0f} points)")
+    return out
 
 
 def _coherence(panel: pd.DataFrame, par: dict) -> dict:
@@ -381,6 +452,17 @@ def prevoir(panel: pd.DataFrame, choix: dict, version_collecte: str | None = Non
 # ---------------------------------------------------------------------------------------------------------------
 # Commande
 
+def tableau_decision(res: dict) -> str:
+    f = lambda v, pct=False: "  n/d " if v is None or (isinstance(v, float) and math.isnan(v)) else (f"{100 * v:5.1f}%" if pct else f"{v:6.3f}")
+    L = [f"Origines communes : {res['origines_communes']} ({res['metrique_decision']})", "",
+         f"{'candidat':22}{'MASE comm.':>11}{'MdAPE':>8}{'biais':>8}{'viol. 2026':>11}{'écart méd.':>11}  exclu"]
+    for n, c in res["candidats"].items():
+        m, pl = c["moyenne_communes"], c.get("plancher_2026") or {}
+        L.append(f"{n:22}{f(m['mase']):>11}{f(m['mdape'], True):>8}{f(m.get('biais'), True):>8}"
+                 f"{f(pl.get('violation'), True):>11}{f(pl.get('ecart_median'), True):>11}  {c.get('exclu') or ''}")
+    return "\n".join(L)
+
+
 def tableau(res: dict) -> str:
     f = lambda v, pct=False: "  n/d " if v is None or (isinstance(v, float) and math.isnan(v)) else (f"{100 * v:5.1f}%" if pct else f"{v:6.3f}")
     L = [f"Cibles : {res['cibles']} ; paires d'apprentissage : "
@@ -391,6 +473,7 @@ def tableau(res: dict) -> str:
             L.append(f"{nom:22}{o:>8}{v['n']:>5}{f(v['mdape'], True):>8}{f(v['mase']):>8}{f(v['spearman']):>9}"
                      f"{f(v['precision_top'], True):>8}{f(v['exactitude_tendance'], True):>9}{f(v['couverture'], True):>8}"
                      f"{f(v.get('biais'), True):>8}")
+    L += ["", tableau_decision(res)]
     ch = res["choix"]
     L += ["", f"Modèle retenu : {ch['retenu']} - {ch['raison']}"]
     return "\n".join(L)

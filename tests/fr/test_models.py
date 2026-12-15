@@ -342,3 +342,50 @@ def test_formulation_propre_origine_sans_paire():
     res = dispositifs.evaluer(_builder(), [2024, 2025], REF)
     assert res["candidats"]["ridge_contraint"]["par_origine"][2024]["mase"] == pytest.approx(
         res["candidats"]["moyenne_propre"]["par_origine"][2024]["mase"])
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Comparaison sur origines communes et contrôle du plancher 2026
+
+def test_comparaison_origines_communes():
+    res = dispositifs.evaluer(_builder(), [2024, 2025], REF)
+    # la formulation « propre » n'a aucune paire à l'origine 2024 : seule 2025 est commune
+    assert res["origines_communes"] == [2025] and res["choix"]["origines_communes"] == [2025]
+    assert res["candidats"]["gbm"]["entraine_par_origine"] == {2024: False, 2025: True}
+    assert res["candidats"]["ridge_contraint_pool"]["entraine_par_origine"][2024] is True
+    for n in dispositifs.CANDIDATS:
+        c = res["candidats"][n]
+        assert c["moyenne_communes"]["mase"] == pytest.approx(c["par_origine"][2025]["mase"])    # colonne de décision
+        assert set(c["par_origine"]) == {2024, 2025}                                                # tout reste affiché
+    # la valeur du modèle retenu est son MASE sur les origines communes
+    n = res["choix"]["retenu"]
+    assert res["choix"]["valeur"] == pytest.approx(res["candidats"][n]["moyenne_communes"]["mase"])
+    assert "origines communes" in res["metrique_decision"].lower()
+
+
+def test_plancher_2026_exclut():
+    plancher = {"persistance": {"violation": 0.50}, "moyenne_propre": {"violation": 0.30},
+                "ridge_contraint": {"violation": 0.38}, "gbm": {"violation": 0.45},
+                "empilement": {"violation": 0.41}, "croissance_moyenne": {"violation": 0.9}}
+    ex = dispositifs.exclusions_plancher(plancher, dispositifs.FAMILLE, 0.10)
+    assert set(ex) == {"gbm", "empilement"}                  # > 0,30 + 0,10 ; une référence n'est jamais exclue
+    assert "moyenne_propre" in ex["gbm"] and "45 %" in ex["gbm"]
+    assert dispositifs.exclusions_plancher({"persistance": {"violation": 0.2}}, dispositifs.FAMILLE, 0.1) == {}
+    # exclu → jamais publié, et la raison figure dans le choix
+    res = dispositifs.evaluer(_builder(pente=1.5), [2024, 2025], REF)
+    assert res["choix"]["retenu"] not in res["choix"]["exclus"]
+    for n, c in res["candidats"].items():
+        assert c["plancher_2026"] is not None and 0.0 <= c["plancher_2026"]["violation"] <= 1.0
+        assert (c["exclu"] is not None) == (n in res["choix"]["exclus"])
+
+
+def test_plancher_2026_mesure():
+    # série stable à 100 ; partiel 2026 de 150 > 100 : la persistance viole le plancher, une moyenne aussi
+    p = _panel_serie({2022: 100.0, 2023: 100.0, 2024: 100.0, 2025: 100.0}, partiel_2026=150.0)
+    pl = dispositifs.plancher_2026(p, models.reglages_modeles.__globals__["load_reglages"](),
+                                   {"poids": {s: 0.0 for s in SIGNAUX}, "a": 0.0}, {n: 1 / 6 for n in dispositifs.BASES})
+    assert pl["persistance"]["violation"] == 1.0 and pl["persistance"]["ecart_median"] == pytest.approx(100 / 150 - 1)
+    p2 = _panel_serie({2022: 100.0, 2023: 100.0, 2024: 100.0, 2025: 100.0}, partiel_2026=40.0)
+    pl2 = dispositifs.plancher_2026(p2, models.reglages_modeles.__globals__["load_reglages"](),
+                                    {"poids": {s: 0.0 for s in SIGNAUX}, "a": 0.0}, {n: 1 / 6 for n in dispositifs.BASES})
+    assert pl2["persistance"]["violation"] == 0.0

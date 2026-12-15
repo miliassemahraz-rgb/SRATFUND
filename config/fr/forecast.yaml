@@ -74,6 +74,9 @@ modeles_dispositifs:
     n_repeats: 20
     random_state: 0
   top_variables: 3
+  min_paires: 20            # un candidat n'est classé que sur les origines où il a au moins 20 paires d'apprentissage (HF-58)
+  plancher:                 # contrôle par le montant partiel observé de l'année en cours (HF-59)
+    marge_violation: 0.10   # exclu si sa part de violations dépasse celle de moyenne_propre de plus de 10 points
   seuil_alerte_annee_en_cours: 0.5   # alerte si le montant central < 0,5 × montant partiel déjà observé de l'année en cours (HF-27)
 
 # Prévision des appels à projets (Task 8b ; HF-37 à HF-40) : récurrence d'un appel connu, fenêtre, enveloppe.
