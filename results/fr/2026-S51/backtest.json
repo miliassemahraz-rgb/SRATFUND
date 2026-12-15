@@ -334,7 +334,7 @@
      "ecart_median": 0.5265375934818749,
      "n": 40
     },
-    "exclu": null
+    "exclu": "non publiable (réglage `non_publiables` de forecast.yaml)"
    },
    "gbm": {
     "famille": "modele",
@@ -398,7 +398,7 @@
      "ecart_median": 0.8678672378265592,
      "n": 40
     },
-    "exclu": null
+    "exclu": "non publiable (réglage `non_publiables` de forecast.yaml)"
    },
    "ridge_contraint_pool": {
     "famille": "modele",
@@ -534,7 +534,7 @@
      "ecart_median": 0.6637143819580174,
      "n": 40
     },
-    "exclu": null
+    "exclu": "non publiable (réglage `non_publiables` de forecast.yaml)"
    },
    "ridge_contraint_relatif": {
     "famille": "modele",

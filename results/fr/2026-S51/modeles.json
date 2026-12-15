@@ -2,22 +2,14 @@
  "dispositifs": {
   "schema": 1,
   "choix": {
-   "retenu": "gbm",
+   "retenu": "gbm_relatif",
    "metrique": "mase",
-   "valeur": 0.8239246015582105,
+   "valeur": 0.9350375535497744,
    "reference": "moyenne_propre",
    "valeur_reference": 0.9728941001017575,
    "bat_reference": true,
-   "raison": "gbm bat la meilleure référence naïve (moyenne_propre) sur mase : 0.824 contre 0.973 ; exclus au contrôle du plancher 2026 : ridge_contraint_pool (violation du plancher 2026 48 % contre 30 % pour moyenne_propre (écart > 10 points))",
+   "raison": "gbm_relatif bat la meilleure référence naïve (moyenne_propre) sur mase : 0.935 contre 0.973 ; exclus au contrôle du plancher 2026 : ridge_contraint_pool (violation du plancher 2026 48 % contre 30 % pour moyenne_propre (écart > 10 points)) ; gbm (non publiable (réglage `non_publiables` de forecast.yaml)) ; ridge_contraint (non publiable (réglage `non_publiables` de forecast.yaml)) ; gbm_pool (non publiable (réglage `non_publiables` de forecast.yaml))",
    "classement": [
-    [
-     "gbm",
-     0.8239246015582105
-    ],
-    [
-     "ridge_contraint",
-     0.8972362813644041
-    ],
     [
      "gbm_relatif",
      0.9350375535497744
@@ -33,10 +25,6 @@
     [
      "empilement",
      0.984106949878829
-    ],
-    [
-     "gbm_pool",
-     1.0659574221195092
     ],
     [
      "persistance",
@@ -55,7 +43,10 @@
     2025
    ],
    "exclus": {
-    "ridge_contraint_pool": "violation du plancher 2026 48 % contre 30 % pour moyenne_propre (écart > 10 points)"
+    "ridge_contraint_pool": "violation du plancher 2026 48 % contre 30 % pour moyenne_propre (écart > 10 points)",
+    "gbm": "non publiable (réglage `non_publiables` de forecast.yaml)",
+    "ridge_contraint": "non publiable (réglage `non_publiables` de forecast.yaml)",
+    "gbm_pool": "non publiable (réglage `non_publiables` de forecast.yaml)"
    },
    "reglage_grille": {
     "poids": {
@@ -445,7 +436,7 @@
  "cellules": {
   "as_of": "2026-12-15",
   "version_collecte": "2026-S51",
-  "duree_s": 168.1,
+  "duree_s": 124.6,
   "periodes": {
    "derniere_complete": "2025-S2",
    "premiere": "2022-S1",

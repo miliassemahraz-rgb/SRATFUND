@@ -405,7 +405,10 @@ def feuille_de_route(m: pd.DataFrame, rob: pd.DataFrame, act: pd.DataFrame | Non
         d = m[(m["type"] == "dispositif") & (m["horizon"] == h)].sort_values("rang")
         eviter_ids = set()
         if len(d):
-            ev = d[d["tendance"].isin(TENDANCES_BAISSE) & d["teste"].astype(bool)].copy()
+            # « À éviter » : forte baisse seulement (une baisse modérée reste dans l'incertitude du modèle, MdAPE ~ 50 %),
+            # testée, et sans alerte « année en cours » (montant déjà observé en 2026 contredisant la baisse) - HF-62.
+            alerte = d["alerte_annee_en_cours"].fillna(False).astype(bool) if "alerte_annee_en_cours" in d else False
+            ev = d[(d["tendance"] == "forte baisse") & d["teste"].astype(bool) & ~alerte].copy()
             ev["perte"] = ev["C3"] / (1.0 + ev["C1"]) - ev["C3"]
             ev = ev.sort_values("perte", ascending=False)
             eviter_ids = set(ev["option_id"])

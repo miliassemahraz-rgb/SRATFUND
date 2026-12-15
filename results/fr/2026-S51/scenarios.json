@@ -1,5 +1,5 @@
 {
- "modele": "gbm",
+ "modele": "gbm_relatif",
  "annee_base": 2025,
  "scenarios": {
   "central": {
@@ -14,7 +14,7 @@
    "notes": [
     "Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; `effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1.",
     "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
-    "Le modèle retenu ne réagit pas à la modification de s_budget car le modèle « gbm » n'utilise pas s_budget (effet nul sur la croissance prévue)."
+    "Le modèle retenu ne réagit pas à la modification de s_budget car le modèle « gbm_relatif » n'utilise pas s_budget (effet nul sur la croissance prévue)."
    ],
    "signaux_modifies": {
     "s_budget": {
@@ -43,7 +43,7 @@
     "Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; `effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1.",
     "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
     "Le choc sur « eurostat.nama_10_gdp » ne change aucun signal : cet indicateur n'est relié à aucune famille de dispositifs dans config/fr/indicateurs.yaml (il n'entre pas dans s_contexte).",
-    "Le modèle retenu ne réagit pas à la modification de s_contexte car le modèle « gbm » n'utilise pas s_contexte (effet nul sur la croissance prévue)."
+    "Le modèle retenu ne réagit pas à la modification de s_contexte car le modèle « gbm_relatif » n'utilise pas s_contexte (effet nul sur la croissance prévue)."
    ],
    "signaux_modifies": {
     "s_contexte": {
@@ -123,17 +123,17 @@
    "ecart_moyen_structurel": 0.0
   },
   "rigueur_budgetaire": {
-   "ecart_moyen": -0.021518987341772145,
-   "ecart_pondere": -0.031191181036757887,
+   "ecart_moyen": -0.021518987341772152,
+   "ecart_pondere": -0.03165801340599805,
    "par_horizon": {
     "2027": -0.02151898734177214,
-    "2028": -0.02151898734177215,
-    "2029": -0.02151898734177214
+    "2028": -0.021518987341772156,
+    "2029": -0.02151898734177215
    },
    "par_famille": {
     "autre": 0.0,
     "emploi_formation": 0.0,
-    "energie": -0.05714285714285713,
+    "energie": -0.05714285714285714,
     "export": 0.0,
     "industrie_decarbonation": -0.008333333333333331,
     "innovation": 0.0,
@@ -211,22 +211,22 @@
    "ecart_moyen_structurel": 0.0
   },
   "ralentissement": {
-   "ecart_moyen": -0.022784810126582303,
-   "ecart_pondere": -0.019527796057167368,
+   "ecart_moyen": -0.022784810126582296,
+   "ecart_pondere": -0.01958535289979957,
    "par_horizon": {
-    "2027": -0.022784810126582303,
-    "2028": -0.02278481012658231,
-    "2029": -0.022784810126582296
+    "2027": -0.022784810126582296,
+    "2028": -0.022784810126582303,
+    "2029": -0.0227848101265823
    },
    "par_famille": {
-    "autre": -0.020000000000000004,
-    "emploi_formation": -0.020000000000000018,
-    "energie": -0.020000000000000046,
-    "export": -0.020000000000000018,
-    "industrie_decarbonation": -0.050000000000000044,
-    "innovation": -0.05000000000000006,
+    "autre": -0.02000000000000003,
+    "emploi_formation": -0.020000000000000004,
+    "energie": -0.020000000000000025,
+    "export": -0.019999999999999907,
+    "industrie_decarbonation": -0.05000000000000003,
+    "innovation": -0.05000000000000004,
     "numerique": -0.020000000000000004,
-    "recherche": -0.020000000000000014,
+    "recherche": -0.020000000000000028,
     "territoires": 0.0
    },
    "par_famille_ml": {
@@ -255,34 +255,34 @@
    "ecart_moyen_structurel": -0.022784810126582275
   },
   "acceleration_transition": {
-   "ecart_moyen": 0.029710996505520896,
-   "ecart_pondere": 0.08013716375835633,
+   "ecart_moyen": 0.060268514163461566,
+   "ecart_pondere": 0.11398591124830415,
    "par_horizon": {
-    "2027": 0.03254123940483943,
-    "2028": 0.02908051671003228,
-    "2029": 0.027511233401690965
+    "2027": 0.05940027710471729,
+    "2028": 0.06037728143232515,
+    "2029": 0.061027983953342274
    },
    "par_famille": {
-    "autre": 0.0,
-    "emploi_formation": 0.0,
-    "energie": -0.006694222932983839,
-    "export": 0.0,
-    "industrie_decarbonation": 0.2034073204164937,
-    "innovation": 0.0,
-    "numerique": 0.0,
-    "recherche": 0.0,
-    "territoires": 0.0
+    "autre": 0.0304297138040484,
+    "emploi_formation": 0.03042971555977621,
+    "energie": 0.02349754818692436,
+    "export": 0.03042970508318299,
+    "industrie_decarbonation": 0.24002763440909883,
+    "innovation": 0.03042971353175017,
+    "numerique": 0.030429706110715073,
+    "recherche": 0.027893910323196453,
+    "territoires": 0.028527849410952533
    },
    "par_famille_ml": {
-    "autre": 0.0,
-    "emploi_formation": 0.0,
-    "energie": -0.17224518577748651,
-    "export": 0.0,
-    "industrie_decarbonation": 0.0028394336804114734,
-    "innovation": 0.0,
-    "numerique": 0.0,
-    "recherche": 0.0,
-    "territoires": 0.0
+    "autre": 0.0304297138040484,
+    "emploi_formation": 0.03042971555977621,
+    "energie": -0.14708537651089637,
+    "export": 0.03042970508318299,
+    "industrie_decarbonation": 0.03335636200758239,
+    "innovation": 0.03042971353175017,
+    "numerique": 0.030429706110715073,
+    "recherche": 0.027893910323196453,
+    "territoires": 0.028527849410952533
    },
    "par_famille_structurel": {
     "autre": 0.0,
@@ -295,7 +295,7 @@
     "recherche": 0.0,
     "territoires": 0.0
    },
-   "ecart_moyen_ml": -0.030093156920504724,
+   "ecart_moyen_ml": -0.0013544758946104274,
    "ecart_moyen_structurel": 0.06582278481012659
   }
  },

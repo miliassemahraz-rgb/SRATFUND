@@ -74,6 +74,13 @@ def _f(x, nd: int | None = 4):
     return round(v, nd) if nd is not None else v
 
 
+def _fourchette_env(x) -> dict:
+    c, b, h = _f(x.get("enveloppe_prevue")), _f(x.get("enveloppe_bas")), _f(x.get("enveloppe_haut"))
+    if c is None or b is None or h is None or c <= 0 or h > 20 * c:
+        return {"eb": None, "eh": None}
+    return {"eb": _k(b), "eh": _k(h)}
+
+
 def _k(x):
     """Euros → k€ (une décimale) : aucune suite de neuf chiffres dans la page."""
     v = _f(x, None)
@@ -249,6 +256,9 @@ def _classements(res: dict, fiches: _Fiches, aap_idx: dict) -> tuple[dict, dict]
                 for suf, dst in (("_bas", cb), ("_haut", ch)):
                     if f"{k}{suf}" in mcda.columns:
                         w = _f(x[f"{k}{suf}"], 4) if k not in argent else _k(x[f"{k}{suf}"])
+                        # montant : borne masquée si elle s'écarte de plus d'un facteur 20 du central (HF-64)
+                        if w is not None and k in argent and v and (w > 20 * v or w < v / 20):
+                            w = None
                         if w is not None:
                             dst[k] = w
             rr = r.loc[(t, h, oid)] if r is not None and (t, h, oid) in r.index else None
@@ -329,8 +339,10 @@ def _aap(res: dict, meta: dict | None) -> tuple[dict, dict]:
                     "pb": _f(x.get(ic[0])) if ic else None, "ph": _f(x.get(ic[1])) if ic else None,
                     "w": _s(x.get("fenetre_ouverture")), "mo": _f(x.get("ouverture_mois_median"), 1),
                     "q1": _f(x.get("ouverture_mois_q1"), 1), "q3": _f(x.get("ouverture_mois_q3"), 1),
-                    "e": _k(x.get("enveloppe_prevue")), "eb": _k(x.get("enveloppe_bas")),
-                    "eh": _k(x.get("enveloppe_haut")), "g": _f(x.get("croissance_dispositif")),
+                    "e": _k(x.get("enveloppe_prevue")),
+                    # fourchette publiée seulement si sa borne haute reste < 20 × la prévision centrale : au-delà,
+                    # elle n'informe plus (enveloppes d'appels très irrégulières) et la page dit « sans fourchette »
+                    **(_fourchette_env(x)), "g": _f(x.get("croissance_dispositif")),
                     "m": _s(x.get("modele"))})
             y[str(int(x["annee"]))] = e
         if y:
