@@ -272,13 +272,15 @@ def _prevoir(m, d: pd.DataFrame, panel_s: pd.DataFrame, base: int, choix: dict, 
     xp = features.a_predire(panel_s, base).reindex(d["dispositif_id"])
     g_pred = m.predict(xp)
     from frstrat.forecast import dispositifs
-    d = dispositifs.ancrer(d, xp, g_pred, choix["retenu"], par["amortissement"])   # niveau propre ou dernier montant
+    d = dispositifs.ancrer(d, xp, g_pred, choix["retenu"], par["amortissement"],
+                           dispositifs.partiel_en_cours(panel_s, base))   # niveau propre ou dernier montant
     central1 = d["central"].to_numpy()
     top = dict(zip(d["dispositif_id"], explain_reg.top_variables(m, xp)))
     res = np.asarray(choix.get("residus", []), float)
     lignes = []
     for (_, r), c1 in zip(d.iterrows(), central1):
-        moy = r["moy_propre"] if pd.notna(r["moy_propre"]) else r["dernier"]
+        moy = r["ancre"] if models.formulation(choix["retenu"]) == "propre" else (
+            r["moy_propre"] if pd.notna(r["moy_propre"]) else r["dernier"])
         g = (math.log1p(c1) - math.log1p(r["ancre"])) if pd.notna(c1) else float("nan")
         g1 = c1 / moy - 1 if pd.notna(c1) and moy > 0 else float("nan")
         for an in par["horizons"]:

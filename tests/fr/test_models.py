@@ -251,7 +251,8 @@ def test_prevision_non_testee():
     assert list(prev["horizon"].unique()) == [2027, 2028, 2029] and set(prev["version_collecte"]) == {"2026-S50"}
     assert list(prev.columns) == ["dispositif_id", "horizon", "modele", "montant_central", "montant_bas", "montant_haut",
                                   "croissance", "tendance", "teste", "top_variables", "version_collecte", "moyenne_propre",
-                                  "montant_partiel_annee_en_cours", "alerte_annee_en_cours", "confiance"]
+                                  "montant_partiel_annee_en_cours", "alerte_annee_en_cours", "confiance", "base_niveau",
+                                  "base_inclut_partiel_2026", "horizon_valide"]
 
 
 def test_amortissement():
@@ -324,17 +325,59 @@ def test_tendance_relative_a_la_moyenne_propre():
 def test_alerte_annee_en_cours_sans_fuite():
     base = {2022: 196.0, 2023: 225.0, 2024: 41.0, 2025: 398.0}
     choix = {"retenu": "moyenne_propre", "residus": list(np.linspace(-0.3, 0.3, 20)), "alpha": 0.2}
-    a = dispositifs.prevoir(_panel_serie(base, partiel_2026=845.0), choix, "v")
+    # partiel 2026 de 1000 : base = (41 + 398 + 1000) / 3 = 479,7 < 0,5 × 1000 → alerte
+    a = dispositifs.prevoir(_panel_serie(base, partiel_2026=1000.0), choix, "v")
     r = a[a["horizon"] == 2027].iloc[0]
-    assert r["montant_partiel_annee_en_cours"] == 845.0 and bool(r["alerte_annee_en_cours"]) and r["confiance"] == "basse"
+    assert r["montant_partiel_annee_en_cours"] == 1000.0 and bool(r["alerte_annee_en_cours"]) and r["confiance"] == "basse"
     assert "Alerte" in dispositifs.texte_alerte(2026, 2027, 221.0, 845.0)
-    # le partiel ne change ni le montant central ni aucune variable du modèle (pas de fuite)
+    # un partiel inférieur à la moyenne propre ne change ni le montant central ni aucune variable (pas de fuite)
     b = dispositifs.prevoir(_panel_serie(base, partiel_2026=1.0), choix, "v")
-    rb = b[b["horizon"] == 2027].iloc[0]
-    assert rb["montant_central"] == r["montant_central"] and not bool(rb["alerte_annee_en_cours"]) and rb["confiance"] == "moyenne"
-    # partiel nul ou absent : pas d'alerte
     c = dispositifs.prevoir(_panel_serie(base, partiel_2026=0.0), choix, "v")
-    assert not c["alerte_annee_en_cours"].any()
+    rb, rc = b[b["horizon"] == 2027].iloc[0], c[c["horizon"] == 2027].iloc[0]
+    assert rb["montant_central"] == rc["montant_central"] == pytest.approx((225 + 41 + 398) / 3)
+    assert not bool(rb["alerte_annee_en_cours"]) and rb["confiance"] == "moyenne" and not c["alerte_annee_en_cours"].any()
+
+
+def test_base_partiel_2026():
+    base = {2022: 196.0, 2023: 225.0, 2024: 41.0, 2025: 398.0}
+    choix = {"retenu": "moyenne_propre", "residus": [], "alpha": 0.2}
+    # partiel > moyenne propre (221,3) : base = moyenne(2024, 2025, partiel)
+    r = dispositifs.prevoir(_panel_serie(base, partiel_2026=845.0), choix, "v").query("horizon == 2027").iloc[0]
+    assert r["base_niveau"] == pytest.approx((41 + 398 + 845) / 3) and bool(r["base_inclut_partiel_2026"])
+    assert r["montant_central"] == pytest.approx((41 + 398 + 845) / 3)
+    # partiel <= moyenne propre : base = moyenne propre
+    r2 = dispositifs.prevoir(_panel_serie(base, partiel_2026=100.0), choix, "v").query("horizon == 2027").iloc[0]
+    assert r2["base_niveau"] == pytest.approx((225 + 41 + 398) / 3) and not bool(r2["base_inclut_partiel_2026"])
+    # jamais au test glissant : la prévision du backtest ignore le partiel
+    d = dispositifs.prevoir_moyenne_propre(_panel_serie(base, partiel_2026=845.0), 2025)
+    assert d["central"].iloc[0] == pytest.approx((225 + 41 + 398) / 3) and not bool(d["base_inclut_partiel"].iloc[0])
+
+
+def test_relatif_mediane_nulle():
+    rng = np.random.default_rng(0)
+    n = 31
+    d = pd.DataFrame({"dispositif_id": [f"d{i}" for i in range(n)], "dernier": rng.uniform(100, 1000, n)})
+    d["serie"] = [[x * 0.9, x] for x in d["dernier"]]
+    d["teste"] = True
+    xp = pd.DataFrame(index=d["dispositif_id"])
+    g = rng.normal(-0.5, 0.3, n)                     # forte dérive commune négative
+    out = dispositifs.ancrer(d, xp, g, "gbm_relatif", 0.5)
+    p = np.log1p(out["central"].to_numpy()) - np.log1p(out["ancre"].to_numpy())
+    assert np.median(p) == pytest.approx(0.0, abs=1e-9)                       # composante commune nulle
+    np.testing.assert_allclose(p - np.median(p), (g - np.median(g)), atol=1e-9)    # l'ordre relatif est conservé
+    brut = dispositifs.ancrer(d, xp, g, "gbm", 0.5)
+    assert np.median(np.log1p(brut["central"]) - np.log1p(brut["ancre"])) < -0.3     # le candidat non relatif garde la dérive
+
+
+def test_horizon_valide():
+    p = _panel(REF)
+    prev = dispositifs.prevoir(p, {"retenu": "persistance", "residus": []}, "v", horizons=[2026, 2027, 2028, 2029])
+    v = prev.groupby("horizon")["horizon_valide"].all()
+    assert bool(v[2026]) and not v[2027] and not v[2028] and not v[2029]       # base 2025 : seul 2026 est à 1 an
+    prev = dispositifs.prevoir(p, {"retenu": "persistance", "residus": []}, "v")
+    assert not prev["horizon_valide"].any()                                    # 2027-2029 : aucun horizon testé
+    res = dispositifs.evaluer(_builder(), [2024, 2025], REF)
+    assert res["horizon_teste"] == "1 an"
 
 
 def test_formulation_propre_origine_sans_paire():

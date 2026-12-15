@@ -58,7 +58,7 @@ cellules:
 # Modèles de montants par dispositif (Task 8a) : ridge, gradient boosting peu profond, empilement.
 modeles_dispositifs:
   metrique_selection: mase
-  simplicite: [persistance, croissance_moyenne, moyenne_propre, grille_A_causale, ridge_contraint, gbm, ridge_contraint_pool, gbm_pool, empilement]   # ordre de départage des égalités
+  simplicite: [persistance, croissance_moyenne, moyenne_propre, grille_A_causale, ridge_contraint, gbm, ridge_contraint_pool, gbm_pool, ridge_contraint_relatif, gbm_relatif, empilement]   # ordre de départage des égalités
   borne_croissance_log: 2.0      # la cible d'apprentissage (log du ratio) est écrêtée à ± cette valeur (HF-22)
   alpha_conforme: 0.2            # intervalle de prédiction à 80 %
   alphas_ridge: [0.1, 1, 10, 100]
@@ -74,6 +74,7 @@ modeles_dispositifs:
     n_repeats: 20
     random_state: 0
   top_variables: 3
+  non_publiables: []        # candidats mesurés mais jamais publiés (ex. les modèles dont la prévision garde la dérive commune, HF-60)
   min_paires: 20            # un candidat n'est classé que sur les origines où il a au moins 20 paires d'apprentissage (HF-58)
   plancher:                 # contrôle par le montant partiel observé de l'année en cours (HF-59)
     marge_violation: 0.10   # exclu si sa part de violations dépasse celle de moyenne_propre de plus de 10 points

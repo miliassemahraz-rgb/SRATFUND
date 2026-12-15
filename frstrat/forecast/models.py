@@ -21,13 +21,18 @@ from frstrat.forecast import load_reglages
 from frstrat.forecast.features import COLONNES, COLONNES_PROPRE
 from frstrat.panel import SIGNAUX
 
-NOMS = ("ridge", "ridge_contraint", "gbm", "ridge_contraint_pool", "gbm_pool")
+NOMS = ("ridge", "ridge_contraint", "gbm", "ridge_contraint_pool", "gbm_pool", "ridge_contraint_relatif", "gbm_relatif")
 # `ridge_contraint` et `gbm` : formulation relative au niveau propre (cible = log(montant_{t+1} / moyenne propre_t)) ;
 # les variantes `*_pool` et `ridge` (libre) gardent l'ancienne formulation poolée sur le niveau absolu.
 
 
 def formulation(nom: str) -> str:
-    return "propre" if nom in ("ridge_contraint", "gbm") else "pool"
+    return "propre" if nom in ("ridge_contraint", "gbm", "ridge_contraint_relatif", "gbm_relatif") else "pool"
+
+
+def est_relatif(nom: str) -> bool:
+    """Candidats `*_relatif` : la prévision est recentrée sur la médiane des dispositifs de l'origine (composante commune nulle)."""
+    return nom.endswith("_relatif")
 
 
 def reglages_modeles(reglages: dict | None = None) -> dict:
@@ -240,5 +245,5 @@ def creer(nom: str, reglages: dict | None = None):
     """Instancie un candidat par son nom (voir NOMS)."""
     if nom not in NOMS:
         raise ValueError(f"modèle inconnu : {nom} (attendu : {', '.join(NOMS)})")
-    cls = {"ridge": Ridge, "ridge_contraint": RidgeContraint, "gbm": Gbm}[nom.removesuffix("_pool")]
+    cls = {"ridge": Ridge, "ridge_contraint": RidgeContraint, "gbm": Gbm}[nom.removesuffix("_pool").removesuffix("_relatif")]
     return cls(reglages, COLONNES_PROPRE if formulation(nom) == "propre" else COLONNES)
