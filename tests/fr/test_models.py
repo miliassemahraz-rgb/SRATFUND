@@ -249,10 +249,12 @@ def test_prevision_non_testee():
     assert t["teste"].all() and t[["montant_bas", "montant_haut"]].notna().all().all()
     assert (t["montant_bas"] > 0).all() and (t["montant_bas"] <= t["montant_central"]).all() and (t["montant_central"] <= t["montant_haut"]).all()
     assert list(prev["horizon"].unique()) == [2027, 2028, 2029] and set(prev["version_collecte"]) == {"2026-S50"}
+    _coherent(prev)                                            # HF-71 : libellé et croissance_reference, à chaque horizon
     assert list(prev.columns) == ["dispositif_id", "horizon", "modele", "montant_central", "montant_bas", "montant_haut",
-                                  "croissance", "tendance", "teste", "top_variables", "version_collecte", "moyenne_propre",
-                                  "montant_partiel_annee_en_cours", "alerte_annee_en_cours", "confiance", "base_niveau",
-                                  "base_inclut_partiel_2026", "horizon_valide"]
+                                  "croissance", "croissance_reference", "tendance", "teste", "top_variables",
+                                  "version_collecte", "moyenne_propre", "montant_partiel_annee_en_cours",
+                                  "alerte_annee_en_cours", "confiance", "base_niveau", "base_inclut_partiel_2026",
+                                  "horizon_valide"]
 
 
 def test_amortissement():
@@ -432,3 +434,69 @@ def test_plancher_2026_mesure():
     pl2 = dispositifs.plancher_2026(p2, models.reglages_modeles.__globals__["load_reglages"](),
                                     {"poids": {s: 0.0 for s in SIGNAUX}, "a": 0.0}, {n: 1 / 6 for n in dispositifs.BASES})
     assert pl2["persistance"]["violation"] == 0.0
+
+
+# --- HF-71 : la tendance est le libellé de la croissance par rapport au niveau de référence, à chaque horizon ----------
+# `prevoir` est appelé avec 2026 (h = 1, la 1re année prévue, non publiée) en plus de 2027-2029 (h = 2 à 4).
+
+def _prevoir_fictif(monkeypatch, nom, lignes):
+    """`prevoir` avec un modèle fictif : `lignes` = liste de (dernier, moy_propre, ancre, central de la 1re année)."""
+    d = pd.DataFrame([{"dispositif_id": f"d{i}", "serie": [dernier / 2, dernier], "dernier": dernier, "moy_propre": moy,
+                       "ancre": ancre, "central": central, "teste": True, "base_inclut_partiel": False}
+                      for i, (dernier, moy, ancre, central) in enumerate(lignes)])
+    monkeypatch.setattr(dispositifs, "_prevoir_choisi", lambda *a, **k: d)
+    monkeypatch.setattr(dispositifs, "_variables_principales", lambda *a, **k: {})
+    p = _panel_serie({2022: 1.0, 2023: 1.0, 2024: 1.0, 2025: 1.0})
+    return dispositifs.prevoir(p, {"retenu": nom, "residus": []}, "v", horizons=[2026, 2027, 2028, 2029])
+
+
+def _coherent(prev):
+    from frstrat.forecast import grid
+    for _, r in prev.iterrows():
+        gr = r["croissance_reference"]
+        assert r["tendance"] == grid.tendance(gr, {"forte_hausse": 0.15, "hausse": 0.05, "baisse": -0.05,
+                                                   "forte_baisse": -0.15})
+        att = {"forte hausse": gr >= 0.15, "hausse": 0.05 <= gr < 0.15, "stable": -0.05 < gr < 0.05,
+               "baisse": -0.15 < gr <= -0.05, "forte baisse": gr <= -0.15}      # seuils de config/fr/forecast.yaml
+        assert att.get(r["tendance"], False), (r["tendance"], gr)
+
+
+def test_tendance_coherente_avec_croissance_reference_formulation_propre(monkeypatch):
+    # niveau de référence = ancre = 100 ; le central de la 1re année est 130 (+30 %), puis la croissance est amortie
+    prev = _prevoir_fictif(monkeypatch, "ridge_contraint", [(400.0, 100.0, 100.0, 130.0), (400.0, 100.0, 100.0, 60.0)])
+    _coherent(prev)
+    a = prev[prev["dispositif_id"] == "d0"].set_index("horizon")
+    assert a.loc[2026, "croissance_reference"] == pytest.approx(0.30) and a.loc[2026, "tendance"] == "forte hausse"
+    for h in (2026, 2027, 2028, 2029):
+        assert a.loc[h, "croissance_reference"] == pytest.approx(a.loc[h, "montant_central"] / 100.0 - 1)
+        assert a.loc[h, "base_niveau"] == pytest.approx(100.0)
+        assert a.loc[h, "croissance"] == pytest.approx(a.loc[h, "montant_central"] / 400.0 - 1)   # inchangée : vs dernier
+    assert a.loc[2027, "croissance_reference"] != pytest.approx(a.loc[2026, "croissance_reference"])   # par horizon
+    b = prev[prev["dispositif_id"] == "d1"].set_index("horizon")
+    assert b.loc[2026, "tendance"] == "forte baisse" and b.loc[2026, "croissance_reference"] == pytest.approx(-0.4)
+    assert (b["croissance_reference"] < 0).all()
+
+
+def test_tendance_horizon_1_inchangee(monkeypatch):
+    # ancien calcul : libellé de c1 / moy − 1 pour la 1re année (h = 1), recopié ensuite sur tous les horizons
+    from frstrat.forecast import grid
+    seuils = {"forte_hausse": 0.15, "hausse": 0.05, "baisse": -0.05, "forte_baisse": -0.15}
+    cas = [(400.0, 100.0, 100.0, 130.0), (400.0, 100.0, 100.0, 60.0), (400.0, 100.0, 100.0, 103.0),
+           (400.0, 100.0, 100.0, 92.0), (400.0, 100.0, 100.0, 108.0)]
+    prev = _prevoir_fictif(monkeypatch, "ridge_contraint", cas)
+    h1 = prev[prev["horizon"] == 2026].reset_index(drop=True)
+    assert list(h1["tendance"]) == [grid.tendance(c / moy - 1, seuils) for _, moy, _, c in cas]
+    assert list(h1["tendance"]) == ["forte hausse", "forte baisse", "stable", "baisse", "hausse"]
+
+
+def test_croissance_reference_formulation_pool(monkeypatch):
+    # formulation « pool » : ancre = dernier montant (400), mais le niveau de référence est la moyenne propre (200)
+    prev = _prevoir_fictif(monkeypatch, "persistance", [(400.0, 200.0, 400.0, 300.0), (400.0, float("nan"), 400.0, 300.0)])
+    _coherent(prev)
+    a = prev[(prev["dispositif_id"] == "d0") & (prev["horizon"] == 2026)].iloc[0]
+    assert a["base_niveau"] == pytest.approx(200.0) and a["croissance_reference"] == pytest.approx(0.5)
+    assert a["tendance"] == "forte hausse" and a["croissance"] == pytest.approx(-0.25)       # signes opposés, assumés
+    # sans moyenne propre : repli sur le dernier montant
+    b = prev[(prev["dispositif_id"] == "d1") & (prev["horizon"] == 2026)].iloc[0]
+    assert b["base_niveau"] == pytest.approx(400.0) and b["croissance_reference"] == pytest.approx(-0.25)
+    assert b["tendance"] == "forte baisse"

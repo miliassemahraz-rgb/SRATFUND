@@ -428,7 +428,7 @@ def _variables_principales(nom: str, panel: pd.DataFrame, base_year: int, choix:
 
 
 COLONNES_PREVISION = ["dispositif_id", "horizon", "modele", "montant_central", "montant_bas", "montant_haut", "croissance",
-                      "tendance", "teste", "top_variables", "version_collecte", "moyenne_propre",
+                      "croissance_reference", "tendance", "teste", "top_variables", "version_collecte", "moyenne_propre",
                       "montant_partiel_annee_en_cours", "alerte_annee_en_cours", "confiance", "base_niveau",
                       "base_inclut_partiel_2026", "horizon_valide"]
 HORIZON_TESTE = 1      # années : seules les prévisions à 1 an sont mesurées par le test glissant (HF-60)
@@ -446,8 +446,11 @@ def prevoir(panel: pd.DataFrame, choix: dict, version_collecte: str | None = Non
     """Prévision par dispositif × horizon du modèle retenu (`choix` : clé « choix » du résultat d'`evaluer`).
 
     Colonnes : dispositif_id, horizon, modele, montant_central, montant_bas, montant_haut, croissance (montant central /
-    dernier montant complet − 1), tendance (libellé de la croissance de la 1re année prévue **par rapport à la base de
-    niveau** : moyenne propre, éventuellement avec le partiel de l'année en cours, HF-60), teste, top_variables, version_collecte, moyenne_propre, montant_partiel_annee_en_cours (information
+    dernier montant complet − 1), croissance_reference (montant central / `base_niveau` − 1, de CHAQUE horizon),
+    tendance (libellé de `croissance_reference` selon `seuils_tendance`, donc cohérent avec elle à tout horizon ;
+    HF-71), `base_niveau` = niveau de référence du dispositif : le niveau propre `ancre` en formulation « propre »
+    (moyenne propre, éventuellement avec le partiel de l'année en cours, HF-60), sinon la moyenne propre, à défaut le
+    dernier montant. Puis : teste, top_variables, version_collecte, moyenne_propre, montant_partiel_annee_en_cours (information
     d'affichage : jamais une variable du modèle), alerte_annee_en_cours, confiance (« basse » si alerte ou non testé,
     sinon « moyenne »). Moins de 2 années complètes : teste=False, fourchette manquante."""
     par = reglages or load_reglages()
@@ -465,7 +468,6 @@ def prevoir(panel: pd.DataFrame, choix: dict, version_collecte: str | None = Non
         propre = models.formulation(nom) == "propre" or nom == "moyenne_propre"
         moy = ancre if propre else (r["moy_propre"] if pd.notna(r["moy_propre"]) else r["dernier"])
         g = (math.log1p(c1) - math.log1p(ancre)) if pd.notna(c1) else float("nan")
-        g1 = c1 / moy - 1 if pd.notna(c1) and moy > 0 else float("nan")
         part = float(partiel.get(r["dispositif_id"], float("nan")))
         for an in horizons:
             h = an - by
@@ -475,16 +477,18 @@ def prevoir(panel: pd.DataFrame, choix: dict, version_collecte: str | None = Non
                 lo, hi = conformal.intervalle(res, choix.get("alpha", par["modeles_dispositifs"]["alpha_conforme"]), h)
                 if not math.isnan(lo):
                     bas, haut = c * math.exp(lo), c * math.exp(hi)
+            gr = c / moy - 1 if pd.notna(c) and moy > 0 else float("nan")
             alerte = bool(pd.notna(c) and pd.notna(part) and part > 0 and c < seuil * part)
             lignes.append({"dispositif_id": r["dispositif_id"], "horizon": an, "modele": nom, "montant_central": c,
                            "montant_bas": bas, "montant_haut": haut,
                            "croissance": c / r["dernier"] - 1 if pd.notna(c) and r["dernier"] > 0 else float("nan"),
-                           "tendance": grid.tendance(g1, par["seuils_tendance"]), "teste": bool(r["teste"]),
+                           "croissance_reference": gr,
+                           "tendance": grid.tendance(gr, par["seuils_tendance"]), "teste": bool(r["teste"]),
                            "top_variables": top.get(r["dispositif_id"], []), "version_collecte": version_collecte,
                            "moyenne_propre": r["moy_propre"], "montant_partiel_annee_en_cours": part,
                            "alerte_annee_en_cours": alerte,
                            "confiance": "basse" if (alerte or not r["teste"]) else "moyenne",
-                           "base_niveau": float(ancre), "base_inclut_partiel_2026": bool(r["base_inclut_partiel"]),
+                           "base_niveau": float(moy), "base_inclut_partiel_2026": bool(r["base_inclut_partiel"]),
                            "horizon_valide": bool(h <= HORIZON_TESTE)})
     return pd.DataFrame(lignes, columns=COLONNES_PREVISION)
 
