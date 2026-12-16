@@ -1,5 +1,6 @@
 """Feuille de route 2027-2029, fiches de justification et chaînage (Task 10b et chaînage de la Task 13)."""
 import json
+import re
 from datetime import date
 
 import numpy as np
@@ -37,6 +38,7 @@ def _fd(refs, rng):
             c = base * (1 + g)
             lignes.append({"dispositif_id": r["id"], "horizon": h, "modele": "ridge_contraint", "montant_central": c,
                            "montant_bas": c * 0.6, "montant_haut": c * 1.5, "croissance": g,
+                           "croissance_reference": g - 0.05,          # niveau de référence distinct du dernier montant
                            "tendance": "forte baisse" if g < -0.3 else ("hausse" if g > 0.1 else "stable"),
                            "teste": i != 14, "top_variables": ["n_annees (+0.10)"], "version_collecte": "2026-S51"})
     lignes.append({**lignes[0], "dispositif_id": "autre:ademe"})
@@ -106,11 +108,13 @@ MANIFEST = {"version": "2026-S51", "date": "2026-12-14", "statut": "complete",
                         "aap_eu": {"statut": "ok", "lignes": 5, "sha256_brut": "cd" * 32}}}
 
 
-def _chaine(avec_aap=True, tirages=60):
+def _chaine(avec_aap=True, tirages=60, modifier_fd=None):
     """Chaîne multicritère complète sur données factices ; renvoie (feuille, justifications, res, contexte, options)."""
     rng = np.random.default_rng(7)
     refs = _refs()
     fd, fc, acc = _fd(refs, rng), _fc(rng), _acc(refs, rng)
+    if modifier_fd is not None:
+        fd = modifier_fd(fd)
     md, mc, ma = _modeles()
     cfg = mcda.charger_config()
     cfg["robustesse"] = {**cfg["robustesse"], "tirages": tirages}
@@ -353,3 +357,29 @@ def test_commande_strategie_dans_main(monkeypatch):
     assert cli.main(["strategie", "--etapes", "mcda", "--sans-deduites"]) == 0
     assert vu["etapes"] == ["mcda"] and vu["sans_deduites"] is True
     assert cli.main(["inconnue"]) == 2
+
+
+def test_phrase_eviter_utilise_la_croissance_de_reference():
+    # HF-71 : la tendance et le pourcentage de la phrase sont ceux du niveau de référence, pas C1 (vs année de base)
+    feuille = _chaine()[0]
+    e = feuille[(feuille["annee"] == 2027) & (feuille["rubrique"] == "eviter") & (feuille["element_id"] == "d15")]
+    assert len(e) == 1
+    detail = e.iloc[0]["detail"]
+    assert "tendance « forte baisse »" in detail and "par rapport au niveau de référence du dispositif" in detail
+    assert not re.search(r"par rapport à 20\d\d\)", detail)
+    pct = re.search(r"\(([+\-−]\d+) % par rapport au niveau de référence", detail)
+    assert pct is not None
+    fd = _fd(_refs(), np.random.default_rng(7))
+    assert abs(int(pct.group(1).replace("−", "-")) - 100 * (fd[(fd["dispositif_id"] == "d15")]["croissance_reference"].iloc[0])) <= 1
+
+
+def test_a_eviter_suit_la_tendance_de_l_horizon():
+    # d15 ne tombe en forte baisse qu'en 2029 : il n'est à éviter qu'en 2029 (tendance de l'horizon concerné)
+    def mod(fd):
+        fd = fd.copy()
+        m = (fd["dispositif_id"] == "d15") & (fd["horizon"] < 2029)
+        fd.loc[m, "tendance"] = "stable"
+        return fd
+    feuille = _chaine(modifier_fd=mod)[0]
+    ev = {h: set(feuille[(feuille["annee"] == h) & (feuille["rubrique"] == "eviter")]["element_id"]) for h in H}
+    assert "d15" not in ev[2027] and "d15" not in ev[2028] and "d15" in ev[2029]

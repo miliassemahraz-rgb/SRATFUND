@@ -208,7 +208,8 @@ def options_dispositifs(fd: pd.DataFrame, fc: pd.DataFrame, acc: pd.DataFrame, r
     d["C8"] = np.nan
     d["type"], d["option_id"] = "dispositif", d["dispositif_id"]
     cols = ["type", "horizon", "option_id", "libelle", "famille", "tendance", "modele", "teste"]
-    cols += [x for x in ("confiance", "alerte_annee_en_cours", "montant_partiel_annee_en_cours") if x in d.columns]
+    cols += [x for x in ("croissance_reference", "confiance", "alerte_annee_en_cours", "montant_partiel_annee_en_cours")
+             if x in d.columns]
     c = [f"C{i}{s}" for i in range(1, 9) for s in ("", "_bas", "_haut") if f"C{i}{s}" in d.columns]
     return d[cols + c].reset_index(drop=True)
 
@@ -391,7 +392,8 @@ def feuille_de_route(m: pd.DataFrame, rob: pd.DataFrame, act: pd.DataFrame | Non
       dans « à éviter »), chacun avec son label de robustesse (« robuste » si P(top 10) >= 0,7) ; une priorité
       non robuste figure aussi dans « à surveiller » ;
     - à surveiller : priorités non robustes, ou dispositifs dont le rang change de plus de 10 places dans un scénario ;
-    - à éviter : tendance baisse ou forte baisse d'un dispositif testé, par perte de montant décroissante ;
+    - à éviter : forte baisse (tendance de l'horizon concerné, par rapport au niveau de référence du dispositif) d'un
+      dispositif testé sans alerte, par perte de montant décroissante ;
     - appels à préparer : meilleurs φ net parmi les appels testés ; sans table `aap` publiée, une ligne
       « en attente de collecte » par année."""
     lignes = []
@@ -441,7 +443,11 @@ def feuille_de_route(m: pd.DataFrame, rob: pd.DataFrame, act: pd.DataFrame | Non
                 lignes.append(_ligne(h, "surveiller", i, "dispositif", x["option_id"], x["libelle"], "surveiller",
                                      " ; ".join(raisons), mention_dispositif(mentions["dispositif"], x, base_annee), x, ro))
             for i, (_, x) in enumerate(ev.head(LIMITES["eviter"]).iterrows(), 1):
-                detail = (f"tendance « {x['tendance']} » ({pct(x['C1'], True)} par rapport à {base_annee}), "
+                # la tendance est le libellé de la croissance par rapport au niveau de référence du dispositif (HF-71) :
+                # c'est ce pourcentage, et non C1 (par rapport à l'année de base), qui l'accompagne
+                gr = x["croissance_reference"] if "croissance_reference" in x.index else float("nan")
+                ref = (f" ({pct(gr, True)} par rapport au niveau de référence du dispositif)" if not _nan(gr) else "")
+                detail = (f"tendance « {x['tendance']} »{ref}, "
                           f"perte prévue {eur(x['perte'])} sur {eur(x['C3'] - x['perte'])}")
                 lignes.append(_ligne(h, "eviter", i, "dispositif", x["option_id"], x["libelle"], "éviter", detail,
                                      mention_dispositif(mentions["dispositif"], x, base_annee), x, r.loc[("dispositif", h, x["option_id"])]))
