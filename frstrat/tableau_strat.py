@@ -304,7 +304,7 @@ def _dispositifs(res: dict, libelles: dict) -> list[dict]:
             tv = _val(x, "top_variables")
             tv = [str(v) for v in tv] if tv is not None and not isinstance(tv, float) and len(tv) else None
             e = _c({"c": _k(x.get("montant_central")), "b": _k(x.get("montant_bas")), "h": _k(x.get("montant_haut")),
-                    "g": _f(x.get("croissance")), "t": _s(x.get("tendance")), "te": _b(x.get("teste")),
+                    "g": _f(x.get("croissance")), "gr": _f(x.get("croissance_reference")), "t": _s(x.get("tendance")), "te": _b(x.get("teste")),
                     "m": _s(x.get("modele")), "v": tv})
             if alerte_col is not None and not _nan(x.get(alerte_col)) and x.get(alerte_col) not in (False, 0, ""):
                 e["al"] = True if isinstance(x[alerte_col], (bool,)) or str(x[alerte_col]) in ("True", "1") \

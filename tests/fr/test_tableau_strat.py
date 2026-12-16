@@ -96,6 +96,30 @@ def test_colonnes_absentes_et_alerte(tmp_path, resultats):
     page(tmp_path, resultats=resultats)
 
 
+def test_previsions_exportent_la_croissance_de_reference(tmp_path, resultats):
+    # HF-71 : `gr` (croissance par rapport au niveau de référence) accompagne `g` (par rapport à la dernière année complète)
+    p = resultats / COURANT.name / "forecast_dispositifs.parquet"
+    t = pd.read_parquet(p)
+    t["croissance_reference"] = 0.42
+    t.to_parquet(p)
+    d = ts.donnees(resultats=resultats)
+    es = [e for x in d["dispositifs"] for e in x["y"].values()]
+    assert es and all(e.get("gr") == pytest.approx(0.42) for e in es) and any("g" in e for e in es)
+    html = page(tmp_path, resultats=resultats)
+    assert "par rapport au niveau de référence du dispositif" in html and "crRef" in html
+
+
+def test_previsions_publiees_coherentes():
+    # le libellé des résultats publiés est celui de `croissance_reference` à chaque horizon
+    if COURANT is None:
+        pytest.skip("aucun résultat publié dans results/fr")
+    t = pd.read_parquet(COURANT / "forecast_dispositifs.parquet")
+    assert "croissance_reference" in t.columns
+    from frstrat.forecast import grid
+    attendu = t["croissance_reference"].map(grid.tendance)
+    assert (t["tendance"] == attendu).all()
+
+
 def test_etat_collecte_lu_par_lecture(tmp_path, resultats):
     go(tmp_path, W51, Fake())
     base = tmp_path / "data" / "collecte"

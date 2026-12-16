@@ -1087,7 +1087,7 @@ function rendrePrevisions() {
   const sel = h('select', {id: 'prev-t'}, h('option', {value: ''}, 'Toutes les tendances'), tends.map(t => h('option', {value: t}, t)));
   sel.value = E.tend; sel.addEventListener('change', e => { E.tend = e.target.value; E.n = 40; rendreListePrev(); });
   outils.appendChild(h('div', {c: 'groupe champ'}, h('label', {for: 'prev-t', c: 'sec', style: 'font-size:14px'}, 'Tendance'), sel));
-  const tri = h('select', {id: 'prev-tri'}, h('option', {value: 'montant'}, 'Montant prévu, décroissant'), h('option', {value: 'croissance'}, 'Croissance, décroissante'), h('option', {value: 'nom'}, 'Nom'));
+  const tri = h('select', {id: 'prev-tri'}, h('option', {value: 'montant'}, 'Montant prévu, décroissant'), h('option', {value: 'croissance'}, 'Croissance (niveau de référence), décroissante'), h('option', {value: 'nom'}, 'Nom'));
   tri.value = E.tri; tri.addEventListener('change', e => { E.tri = e.target.value; rendreListePrev(); });
   outils.appendChild(h('div', {c: 'groupe champ'}, h('label', {for: 'prev-tri', c: 'sec', style: 'font-size:14px'}, 'Tri'), tri));
   const inp = h('input', {type: 'search', id: 'prev-q', autocomplete: 'off', placeholder: 'Un dispositif'});
@@ -1108,14 +1108,15 @@ function echelleLog() {
   const lo = Math.floor(Math.log10(bas[Math.floor(bas.length * 0.03)] || 1)), hi = Math.ceil(Math.log10(Math.max.apply(null, haut.concat([10]))));
   return {lo: lo, hi: Math.max(hi, lo + 1)};
 }
+function crRef(e) { return e.gr != null ? e.gr : e.g; }   // croissance par rapport au niveau de référence (à défaut : par rapport à l'année de base)
 function rendreListePrev() {
   const E = ETAT.prev, an = String(E.an), q = E.q.trim().toLowerCase();
   const S = echelleLog(), span = S.hi - S.lo;
   const pos = v => Math.max(0, Math.min(100, (Math.log10(Math.max(v, 1e-9)) - S.lo) / span * 100));
   let l = D.dispositifs.filter(x => x.y && x.y[an] && (E.fam == null || x.fa === E.fam) && (!E.tend || x.y[an].t === E.tend) && (!q || x.l.toLowerCase().indexOf(q) >= 0));
   const tri = E.tri;
-  l = l.slice().sort((a, b) => tri === 'nom' ? a.l.localeCompare(b.l) : tri === 'croissance' ? (b.y[an].g == null ? -9 : b.y[an].g) - (a.y[an].g == null ? -9 : a.y[an].g) : (b.y[an].c || 0) - (a.y[an].c || 0));
-  $('prev-compte').textContent = pl(l.length, 'dispositif', 'dispositifs') + ' en ' + an + '. Année de base de la croissance : ' + ((D.meta && D.meta.annee_base) || 'n/d') + '.';
+  l = l.slice().sort((a, b) => tri === 'nom' ? a.l.localeCompare(b.l) : tri === 'croissance' ? (crRef(b.y[an]) == null ? -9 : crRef(b.y[an])) - (crRef(a.y[an]) == null ? -9 : crRef(a.y[an])) : (b.y[an].c || 0) - (a.y[an].c || 0));
+  $('prev-compte').textContent = pl(l.length, 'dispositif', 'dispositifs') + ' en ' + an + '. Tendance et tri par croissance : par rapport au niveau de référence du dispositif (sa moyenne propre) ; « vs ' + ((D.meta && D.meta.annee_base) || 'n/d') + ' » : écart à la dernière année complète.';
   const axe = vider($('prev-axe'));
   const ax = h('div', {c: 'axe-prev', 'aria-hidden': 'true'}, h('span', null, 'Dispositif'), h('div', {c: 'ticks'}), h('span', null, 'Prévision'), h('span'));
   const tk = ax.querySelector('.ticks');
@@ -1126,7 +1127,7 @@ function rendreListePrev() {
   l.slice(0, E.n).forEach(d => {
     const e = d.y[an], L = ligneCl('dispositif', Number(an), d.i);
     const ctx = {titre: d.l, type: 'dispositif', horizon: Number(an), fi: L ? L.fi : null, ligne: L, clKey: 'dispositif|' + an,
-      faits: [['Montant prévu', eur(e.c)], ['Fourchette à 80 %', e.b != null ? eur(e.b) + ' à ' + eur(e.h) : 'non calculée'], ['Tendance', e.t || 'n/d'], ['Modèle', nomModele(e.m)]].concat(e.al ? [['Alerte', typeof e.al === 'string' ? e.al : 'année en cours']] : []),
+      faits: [['Montant prévu', eur(e.c)], ['Fourchette à 80 %', e.b != null ? eur(e.b) + ' à ' + eur(e.h) : 'non calculée'], ['Tendance', (e.t || 'n/d') + (e.gr != null ? ' (' + pcs(e.gr) + ' par rapport au niveau de référence du dispositif)' : '')], ['Modèle', nomModele(e.m)]].concat(e.al ? [['Alerte', typeof e.al === 'string' ? e.al : 'année en cours']] : []),
       limites: e.te === false ? ['Dispositif non testé : historique insuffisant pour mesurer la fiabilité ; aucune fourchette n\'est publiée.'] : [],
       raison: e.te === false ? 'Dispositif non testé : historique insuffisant, il n\'est pas classé et sa prévision n\'a pas de fiabilité mesurée.' : 'Dispositif exclu du classement multicritère (autres aides sans identité propre ou montant prévu nul).'};
     if (e.v) ctx.limites = (ctx.limites || []).concat([]);
@@ -1136,7 +1137,7 @@ function rendreListePrev() {
     const meta = h('div', {c: 'm'}, e.t ? h('span', {c: 'badge' + (/baisse/.test(e.t) ? ' corail' : (/hausse/.test(e.t) ? ' vert' : ''))}, e.t) : null, e.te === false ? h('span', {c: 'badge sable'}, 'non testé') : null,
       e.al ? h('span', {c: 'badge corail'}, typeof e.al === 'string' ? e.al : 'alerte : année en cours') : null, d.fa ? h('span', null, nomFamille(d.fa)) : null, h('span', null, nomModele(e.m)));
     lst.appendChild(h('div', {c: 'prev'}, h('div', null, h('p', {c: 't'}, d.l), meta), fo,
-      h('div', {c: 'nb'}, h('b', null, eur(e.c)), h('br'), e.b != null ? '[' + eur(e.b) + ' ; ' + eur(e.h) + ']' : 'pas de fourchette (non testé)', h('br'), e.g != null ? h('span', {c: e.g < 0 ? 'neg' : ''}, pcs(e.g) + ' depuis ' + ((D.meta && D.meta.annee_base) || 'la base')) : null),
+      h('div', {c: 'nb'}, h('b', null, eur(e.c)), h('br'), e.b != null ? '[' + eur(e.b) + ' ; ' + eur(e.h) + ']' : 'pas de fourchette (non testé)', h('br'), e.gr != null ? h('span', {c: e.gr < 0 ? 'neg' : ''}, pcs(e.gr) + ' par rapport au niveau de référence du dispositif') : null, e.gr != null && e.g != null ? h('br') : null, e.g != null ? h('span', {c: 'petit' + (e.g < 0 ? ' neg' : '')}, (e.gr != null ? 'vs ' : pcs(e.g) + ' depuis ') + ((D.meta && D.meta.annee_base) || 'la base') + (e.gr != null ? ' : ' + pcs(e.g) : '')) : null),
       btnPourquoi(ctx)));
   });
   if (l.length > E.n) { const b = h('button', {type: 'button', c: 'plus'}, 'Afficher plus (' + nb(l.length - E.n) + ' restants)'); b.addEventListener('click', () => { E.n += 40; rendreListePrev(); }); lst.appendChild(b); }
