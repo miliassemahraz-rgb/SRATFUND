@@ -124,9 +124,9 @@ glossaire:
     d: >-
       Référence naïve : montant prévu égal à la moyenne des trois dernières années complètes du dispositif (au moins
       deux années, sinon le dispositif n'est pas testé). C'est aujourd'hui la meilleure référence que le modèle publié
-      doit battre.
+      doit battre. C'est aussi le niveau de référence auquel se rapporte la tendance d'un dispositif.
     sec: "strat:methode"
-    voir: [persistance, regle_d3]
+    voir: [persistance, regle_d3, niveau_reference]
   - id: croissance_moyenne
     terme: croissance moyenne
     synonymes: ["croissance_moyenne", "référence croissance moyenne"]
@@ -287,11 +287,26 @@ glossaire:
     terme: tendance
     synonymes: ["forte hausse", "forte baisse", "hausse", "baisse", "stable", "tendances"]
     d: >-
-      Libellé de la croissance annuelle prévue : forte hausse à partir de +15 %, hausse à partir de +5 %, stable entre
-      -5 % et +5 %, baisse jusqu'à -15 %, forte baisse au-delà. La forte baisse d'un dispositif testé, sans alerte,
-      le place dans « À éviter ».
+      Libellé de la croissance prévue du montant par rapport au niveau de référence du dispositif, calculée pour
+      chaque année prévue (2027, 2028, 2029) : forte hausse à partir de +15 %, hausse à partir de +5 %, stable entre
+      -5 % et +5 %, baisse jusqu'à -15 %, forte baisse au-delà. Le pourcentage affiché à côté du libellé est cette
+      croissance ; il peut avoir un autre signe que l'écart à 2025 (« vs 2025 »), qui part d'une autre base. La forte
+      baisse d'un dispositif testé, sans alerte, le place dans « À éviter » pour l'année concernée.
     sec: "strat:previsions"
-    voir: [rubrique_eviter, critere_c1]
+    voir: [niveau_reference, rubrique_eviter, critere_c1]
+  - id: niveau_reference
+    terme: niveau de référence du dispositif
+    synonymes: ["niveau de référence", "croissance par rapport au niveau de référence", "croissance_reference", "base de niveau", "vs 2025", "écart à 2025"]
+    d: >-
+      Montant auquel se rapporte la tendance d'un dispositif : sa moyenne propre (moyenne des trois dernières années
+      complètes). En production, si le montant déjà observé de l'année en cours dépasse cette moyenne, le niveau de
+      référence est la moyenne des deux dernières années complètes et de ce montant partiel (un plancher du réel). La
+      croissance par rapport au niveau de référence vaut montant prévu divisé par ce niveau, moins un ; elle donne le
+      libellé de tendance de chaque année. « vs 2025 » est l'écart du montant prévu à la dernière année complète, une
+      autre base : les deux pourcentages peuvent avoir des signes opposés, par exemple quand 2025 a été très inférieur
+      ou très supérieur à la moyenne propre.
+    sec: "strat:previsions"
+    voir: [tendance, moyenne_propre, critere_c1]
   - id: variables_pesent
     terme: variables qui pèsent
     synonymes: ["variables", "importance des variables", "top variables", "permutation", "signaux du panel"]
@@ -472,9 +487,10 @@ glossaire:
     terme: C1 croissance prévue
     synonymes: ["C1", "croissance prévue", "croissance du dispositif"]
     d: >-
-      Croissance annuelle prévue du montant du dispositif par rapport à 2025. À maximiser.
+      Croissance annuelle prévue du montant du dispositif par rapport à 2025 (la dernière année complète), et non par
+      rapport à son niveau de référence : elle peut donc différer du libellé de tendance. À maximiser.
     sec: "strat:multicritere"
-    voir: [tendance]
+    voir: [tendance, niveau_reference]
   - id: critere_c2
     terme: C2 probabilité de financement ou d'ouverture
     synonymes: ["C2", "probabilité de financement ou d'ouverture"]
@@ -565,7 +581,8 @@ glossaire:
     terme: à éviter
     synonymes: ["rubrique à éviter", "éviter", "forte baisse prévue"]
     d: >-
-      Dispositifs testés en forte baisse prévue et sans alerte « année en cours ». Une baisse modérée reste dans
+      Dispositifs testés en forte baisse prévue l'année concernée (par rapport au niveau de référence du dispositif) et
+      sans alerte « année en cours ». Une baisse modérée reste dans
       l'incertitude du modèle (erreur relative médiane de l'ordre de 40 %) ; un montant 2026 déjà observé qui dépasse le
       double de la prévision contredit la baisse.
     sec: "strat:feuille-de-route"
@@ -983,8 +1000,9 @@ faq:
   - q: Que veut dire forte baisse ?
     mots: [forte baisse, baisse, tendance, déclin]
     r: >-
-      C'est une croissance annuelle prévue d'au moins -15 % par rapport à 2025. Un dispositif testé en forte baisse, sans
-      alerte « année en cours », est classé « À éviter ». Une baisse plus modérée reste dans l'incertitude du modèle (erreur
+      C'est une croissance prévue d'au moins -15 % par rapport au niveau de référence du dispositif (sa moyenne propre),
+      pour l'année concernée. Un dispositif testé en forte baisse cette année-là, sans alerte « année en cours », est
+      classé « À éviter » pour cette année. L'écart « vs 2025 » est une autre base et peut avoir un autre signe. Une baisse plus modérée reste dans l'incertitude du modèle (erreur
       relative médiane d'environ 40 %).
     sec: "strat:previsions"
   - q: D'où viennent les données ?
