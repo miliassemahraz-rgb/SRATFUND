@@ -3,7 +3,7 @@
  "version_collecte": "2026-S51",
  "date_collecte": "2026-12-15",
  "statut_collecte": "partielle",
- "genere_le": "2026-12-15T17:07:31+00:00",
+ "genere_le": "2026-12-16T17:54:13+00:00",
  "annee_base": 2025,
  "horizons": [
   2027,
@@ -16,15 +16,15 @@
   "region_code": "*"
  },
  "sha256_entrees": {
-  "forecast_dispositifs.parquet": "40625abf15cc6c592ac78a87e58ca7a397a8d00c139b86771b0426a2b95c46cb",
+  "forecast_dispositifs.parquet": "28af723b3b6642658f86b6f6879ce1220df3ab2cd99e962090eb69e91ddd9db7",
   "forecast_cellules.parquet": "85322a5ab5230b96b3802675d1ddd62af5e01d31f07aeafd61c68afd4c535822",
   "activites.parquet": "55bf60768bf1ba086ef501d4855f561c7f4086e334a52d6c5e4aabe43f09e120",
-  "scenarios.parquet": "d89531a6d3f9ccc840cea8fd9bf591393cb11da71634a3acd7dc8eb6582bd363",
+  "scenarios.parquet": "4baa66191f693ff7b07f23b3dc97e58cafd4cbe92e814e7de8907dfd3dd56770",
   "forecast_aap.parquet": "621cb434db8df9ea73991f753056d689adfb1099abcaa8e9d0bc7474a1fb2157",
   "modeles_dispositifs.json": "2eb4bd28975a8af181a1b0aee1bcac472e32015d77c72a022a558540618a8227",
-  "modeles_cellules.json": "573b37863d8d6ace0f420b8271f4e067d0c6b7ead70f5bd513b63f5b467e1495",
+  "modeles_cellules.json": "6bff8acb5c3f1809c9a46c5f2473ed97ae0c8b513b8e2172d82391f05055bcc4",
   "modeles_aap.json": "244545e2771c464afc3c52fa2b283ee2b8c60051b632a10afe93a4801cba402c",
-  "scenarios.json": "521c6de159107ea27cbc8c1df988dfe614fa5b5f2551b9be2997f21f9b31c06b"
+  "scenarios.json": "1a633d99c688589123c9dbfa7d8915054e34e8f32811acdef439302891013627"
  },
  "sha256_manifeste": "dee5c2a1602e76c6634e5561e6aa288b9cbdc94048a307a60eec77de79e2e6bf",
  "modeles_retenus": {
@@ -49,7 +49,7 @@
    "deduite": "frequence"
   }
  },
- "aap": "5322 éditions, 1361 séries",
+ "aap": "1361 séries prévues",
  "aap_publiee_par_la_collecte": true,
  "classements": {
   "dispositif|2027": {
