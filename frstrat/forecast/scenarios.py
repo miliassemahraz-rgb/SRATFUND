@@ -30,7 +30,7 @@ from frstrat.config import CONFIG, PROCESSED
 from frstrat.forecast import baselines, conformal, explain_reg, features, grid, load_reglages, models
 
 COLONNES_PREVISION = ["dispositif_id", "horizon", "modele", "montant_central", "montant_bas", "montant_haut",
-                      "croissance", "tendance", "teste", "top_variables", "version_collecte"]
+                      "croissance", "croissance_reference", "tendance", "teste", "top_variables", "version_collecte"]
 CLES_SCENARIO = {"id", "nom", "description", "chocs_indicateurs", "chocs_budget", "evenements"}
 CLES_EVENEMENT = {"dispositifs", "familles", "type", "effet", "date"}
 CLES_CHOC_IND = {"variation_pct", "points_croissance", "repli"}
@@ -283,10 +283,10 @@ def _prevoir(m, d: pd.DataFrame, panel_s: pd.DataFrame, base: int, choix: dict, 
         moy = r["ancre"] if models.formulation(choix["retenu"]) == "propre" else (
             r["moy_propre"] if pd.notna(r["moy_propre"]) else r["dernier"])
         g = (math.log1p(c1) - math.log1p(r["ancre"])) if pd.notna(c1) else float("nan")
-        g1 = c1 / moy - 1 if pd.notna(c1) and moy > 0 else float("nan")
         for an in par["horizons"]:
             h = an - base
             c = float(models.montant_prevu(r["ancre"], g, h, par["amortissement"])) if pd.notna(g) else float("nan")
+            gr = c / moy - 1 if pd.notna(c) and moy > 0 else float("nan")       # HF-71 : par rapport au niveau de référence
             bas = haut = float("nan")
             if r["teste"] and pd.notna(c):
                 lo, hi = conformal.intervalle(res, choix.get("alpha", par["modeles_dispositifs"]["alpha_conforme"]), h)
@@ -295,7 +295,8 @@ def _prevoir(m, d: pd.DataFrame, panel_s: pd.DataFrame, base: int, choix: dict, 
             lignes.append({"dispositif_id": r["dispositif_id"], "horizon": an, "modele": choix["retenu"],
                            "montant_central": c, "montant_bas": bas, "montant_haut": haut,
                            "croissance": c / r["dernier"] - 1 if pd.notna(c) and r["dernier"] > 0 else float("nan"),
-                           "tendance": grid.tendance(g1, par["seuils_tendance"]), "teste": bool(r["teste"]),
+                           "croissance_reference": gr,
+                           "tendance": grid.tendance(gr, par["seuils_tendance"]), "teste": bool(r["teste"]),
                            "top_variables": top.get(r["dispositif_id"], []), "version_collecte": version})
     return pd.DataFrame(lignes, columns=COLONNES_PREVISION), g_pred
 
