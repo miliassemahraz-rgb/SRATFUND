@@ -101,6 +101,17 @@ nowcast:
   min_annees_saison: 2           # années complètes minimales pour estimer la saisonnalité d'une source
   tolerance_couverture: 0.05     # la couverture de la fourchette à 80 % ne doit pas baisser de plus de 5 points vs le modèle publié
 
+# Expérience « crédits budgétaires » (HF-87, statut PROPOSÉ) : variante du ridge relatif qui lit la variation des crédits de
+# paiement (LFI de l'année précédente -> PLF de l'année cible) du programme rattaché au dispositif (budget_programmes.yaml).
+# Publiée SEULEMENT si elle bat le modèle publié et les références naïves sur le MASE du test glissant (règle D3) sans
+# dégrader nettement la couverture de la fourchette.
+credits:
+  statut: propose
+  variante: ridge_contraint_relatif_credits
+  borne_basse: -0.5              # variation des CP bornée (programmes nouveaux, amendements, changements de périmètre)
+  borne_haute: 1.0
+  tolerance_couverture: 0.05     # la couverture de la fourchette à 80 % ne doit pas baisser de plus de 5 points vs le modèle publié
+
 # Prévision des appels à projets (Task 8b ; HF-37 à HF-40) : récurrence d'un appel connu, fenêtre, enveloppe.
 aap:
   annees_cible: [2024, 2025, 2026]   # test glissant causal ; 2026 seulement pour les séries dont la source est complète en 2026
