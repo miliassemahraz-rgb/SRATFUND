@@ -12,10 +12,10 @@
     },
     {
      "libelle": "Sources",
-     "valeur": "19"
+     "valeur": "20"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -24,34 +24,9 @@
    },
    "id": "sources:premiere-collecte:2026-S51",
    "importance": 11.785,
-   "resume": "Aucune semaine précédente : toutes les aides publiées sont comptées comme nouvelles (19 sources collectées).",
+   "resume": "Aucune semaine précédente : toutes les aides publiées sont comptées comme nouvelles (20 sources collectées).",
    "rubrique": "Sources",
    "titre": "Première collecte : 261 401 aides, 51,7 Md€",
-   "version": "2026-S51"
-  },
-  {
-   "chiffres": [
-    {
-     "libelle": "Statut",
-     "valeur": "en échec"
-    },
-    {
-     "libelle": "Lignes",
-     "valeur": "53 636"
-    }
-   ],
-   "date": "2026-12-15",
-   "detail": {
-    "regions": [],
-    "secteurs": [],
-    "serie": [],
-    "source_url": ""
-   },
-   "id": "sources:echec:sirene:2026-S51",
-   "importance": 9.9,
-   "resume": "Sirene : la collecte a échoué cette semaine (erreur réseau) ; aucune version antérieure disponible.",
-   "rubrique": "Sources",
-   "titre": "Sirene : source en échec, aucune version à reprendre",
    "version": "2026-S51"
   },
   {
@@ -69,7 +44,7 @@
      "valeur": "+1,3 %"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -118,7 +93,7 @@
      "valeur": "714 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -286,35 +261,35 @@
      "valeur": "204 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
     ],
     "regions": [
      {
-      "nombre": 2810,
+      "nombre": 4787,
       "region_code": "28"
      },
      {
-      "nombre": 292,
+      "nombre": 318,
       "region_code": "11"
      },
      {
-      "nombre": 32,
+      "nombre": 35,
       "region_code": "32"
      },
      {
-      "nombre": 22,
+      "nombre": 26,
       "region_code": "53"
      },
      {
-      "nombre": 14,
-      "region_code": "84"
+      "nombre": 18,
+      "region_code": "75"
      },
      {
-      "nombre": 12,
-      "region_code": "75"
+      "nombre": 18,
+      "region_code": "84"
      },
      {
       "nombre": 6,
@@ -325,81 +300,85 @@
       "region_code": "27"
      },
      {
-      "nombre": 3,
-      "region_code": "44"
+      "nombre": 4,
+      "region_code": "52"
      },
      {
       "nombre": 3,
-      "region_code": "52"
+      "region_code": "44"
      }
     ],
     "secteurs": [
      {
-      "nombre": 917,
-      "section": "O"
-     },
-     {
-      "nombre": 643,
+      "nombre": 1837,
       "section": "P"
      },
      {
-      "nombre": 424,
+      "nombre": 1016,
+      "section": "O"
+     },
+     {
+      "nombre": 470,
       "section": "M"
      },
      {
-      "nombre": 282,
+      "nombre": 345,
       "section": "S"
      },
      {
-      "nombre": 216,
-      "section": "F"
-     },
-     {
-      "nombre": 174,
-      "section": "C"
-     },
-     {
-      "nombre": 134,
+      "nombre": 316,
       "section": "R"
      },
      {
-      "nombre": 103,
-      "section": "H"
+      "nombre": 247,
+      "section": "C"
      },
      {
-      "nombre": 55,
+      "nombre": 238,
+      "section": "F"
+     },
+     {
+      "nombre": 132,
       "section": "J"
      },
      {
-      "nombre": 55,
-      "section": "L"
+      "nombre": 109,
+      "section": "H"
      },
      {
-      "nombre": 51,
+      "nombre": 107,
       "section": "G"
      },
      {
-      "nombre": 48,
+      "nombre": 83,
+      "section": "L"
+     },
+     {
+      "nombre": 79,
       "section": "Q"
      },
      {
-      "nombre": 27,
-      "section": "E"
-     },
-     {
-      "nombre": 25,
+      "nombre": 77,
       "section": "A"
      },
      {
-      "nombre": 16,
+      "nombre": 36,
+      "section": "E"
+     },
+     {
+      "nombre": 33,
       "section": "I"
      },
      {
-      "nombre": 11,
+      "nombre": 27,
       "section": "N"
      },
      {
-      "nombre": 10,
+      "nombre": 22,
+      "section": "K"
+     },
+     {
+      "nombre": 11,
       "section": "D"
      },
      {
@@ -446,52 +425,44 @@
   {
    "chiffres": [
     {
-     "libelle": "C Industrie manufacturière",
-     "valeur": "12 % contre 7,4 % en moyenne en 2024 et 2025"
-    },
-    {
-     "libelle": "M Activités scientifiques et techniques",
-     "valeur": "13 % contre 9,6 % en moyenne en 2024 et 2025"
+     "libelle": "P Enseignement",
+     "valeur": "37 % contre 26 % en moyenne en 2024 et 2025"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "regions": [],
     "secteurs": [
      {
-      "nombre": 749,
-      "section": "C"
-     },
-     {
-      "nombre": 822,
-      "section": "M"
+      "nombre": 3737,
+      "section": "P"
      }
     ],
     "serie": [
      {
       "annee": 2022,
-      "montant_eur": 4526634695.45,
-      "nombre": 15306
+      "montant_eur": 5296298393.06,
+      "nombre": 20075
      },
      {
       "annee": 2023,
-      "montant_eur": 4654174659.59,
-      "nombre": 13038
+      "montant_eur": 5264993658.91,
+      "nombre": 17387
      },
      {
       "annee": 2024,
-      "montant_eur": 4115923180.67,
-      "nombre": 14517
+      "montant_eur": 4659920337.01,
+      "nombre": 19514
      },
      {
       "annee": 2025,
-      "montant_eur": 3980646913.08,
-      "nombre": 13100
+      "montant_eur": 4583584392.37,
+      "nombre": 18948
      },
      {
       "annee": 2026,
-      "montant_eur": 2982495738.46,
-      "nombre": 6264
+      "montant_eur": 3359694838.6,
+      "nombre": 10207
      },
      {
       "annee": 2027,
@@ -502,10 +473,10 @@
     "source_url": "https://tabular-api.data.gouv.fr/api/resources/2b0da9ec-4986-4afe-9755-b54647ff7061/data/"
    },
    "id": "secteurs:2026",
-   "importance": 8.527,
-   "resume": "Sur les aides à SIREN vérifié (33 % du total des aides de 2026 des sources suivies depuis 2024), la part de C Industrie manufacturière, M Activités scientifiques et techniques dépasse d'au moins 3 points la moyenne de 2024 et 2025. L'année 2026 est en cours, donc incomplète. Les aides sans SIREN vérifié ne sont pas classées par secteur.",
+   "importance": 8.574,
+   "resume": "Sur les aides à SIREN vérifié (54 % du total des aides de 2026 des sources suivies depuis 2024), la part de P Enseignement dépasse d'au moins 3 points la moyenne de 2024 et 2025. L'année 2026 est en cours, donc incomplète. Les aides sans SIREN vérifié ne sont pas classées par secteur.",
    "rubrique": "Secteurs",
-   "titre": "2 secteurs en hausse de part dans les aides 2026",
+   "titre": "1 secteur en hausse de part dans les aides 2026",
    "version": "2026-S51"
   },
   {
@@ -527,7 +498,7 @@
      "valeur": "313 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -707,7 +678,7 @@
      "valeur": "267 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -839,7 +810,7 @@
      "valeur": "62 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -983,7 +954,7 @@
      "valeur": "208 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1119,7 +1090,7 @@
      "valeur": "174 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1275,7 +1246,7 @@
      "valeur": "143 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1427,7 +1398,7 @@
      "valeur": "138 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1547,7 +1518,7 @@
      "valeur": "104 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1627,7 +1598,7 @@
      "valeur": "98 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1707,7 +1678,7 @@
      "valeur": "82 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1835,7 +1806,7 @@
      "valeur": "57 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1971,7 +1942,7 @@
      "valeur": "47 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -2115,7 +2086,7 @@
      "valeur": "138 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -2251,7 +2222,7 @@
      "valeur": "6 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [],
     "regions": [
@@ -2377,7 +2348,7 @@
      "valeur": "8 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [],
     "regions": [
@@ -2527,7 +2498,7 @@
      "valeur": "92 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -2699,7 +2670,7 @@
      "valeur": "62 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -2867,7 +2838,7 @@
      "valeur": "394 k€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [],
     "regions": [
@@ -3001,7 +2972,7 @@
      "valeur": "17 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -3113,7 +3084,7 @@
      "valeur": "24 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -3128,12 +3099,12 @@
       "region_code": "11"
      },
      {
-      "nombre": 12,
-      "region_code": "52"
+      "nombre": 13,
+      "region_code": "53"
      },
      {
       "nombre": 12,
-      "region_code": "53"
+      "region_code": "52"
      },
      {
       "nombre": 11,
@@ -3190,12 +3161,12 @@
       "section": "K"
      },
      {
-      "nombre": 7,
-      "section": "M"
+      "nombre": 8,
+      "section": "S"
      },
      {
       "nombre": 7,
-      "section": "S"
+      "section": "M"
      },
      {
       "nombre": 3,
@@ -3285,7 +3256,7 @@
      "valeur": "0 ouverts, 0 à venir"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le statut « ouvert » suppose une date de clôture connue. Financeurs dont certains appels n'en ont pas dans leur source : ANR, Commission européenne, Région Occitanie, Région Île-de-France."
@@ -3365,7 +3336,7 @@
      "valeur": "21 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -3489,7 +3460,7 @@
      "valeur": "1 M€"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -3629,7 +3600,7 @@
      "valeur": "+2,6 %"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3711,7 +3682,7 @@
      "valeur": "71 793"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3796,7 +3767,7 @@
      "valeur": "+23 %"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3851,7 +3822,7 @@
      "valeur": "+13 %"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3930,7 +3901,7 @@
      "valeur": "+0,8 %"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -4009,7 +3980,7 @@
      "valeur": "−7,6 %"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -4088,7 +4059,7 @@
      "valeur": "+2,1 %"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -4167,7 +4138,7 @@
      "valeur": "+0,6 %"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -4246,7 +4217,7 @@
      "valeur": "0,0 %"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -4331,7 +4302,7 @@
      "valeur": "+4,9 %"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -4410,7 +4381,7 @@
      "valeur": "+5,9 %"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -4489,7 +4460,7 @@
      "valeur": "+3,7 %"
     }
    ],
-   "date": "2026-12-15",
+   "date": "2026-12-17",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -4556,24 +4527,24 @@
  ],
  "alertes": [],
  "montant_eur": 51741814776.0777,
- "non_listees_siren_non_verifie": 135255,
+ "non_listees_siren_non_verifie": 108346,
  "nouvelles": 261401,
  "par_categorie": {
   "ETI": {
-   "montant_eur": 8020922407.8749,
-   "n": 25078
+   "montant_eur": 8832147942.0749,
+   "n": 28161
   },
   "GE": {
-   "montant_eur": 13919862240.1993,
-   "n": 10562
+   "montant_eur": 14097612282.2893,
+   "n": 11096
   },
   "PME": {
-   "montant_eur": 11755952588.1075,
-   "n": 90649
+   "montant_eur": 13993270275.9675,
+   "n": 112697
   },
   "inconnu": {
-   "montant_eur": 18045077539.896,
-   "n": 135112
+   "montant_eur": 14818784275.746,
+   "n": 109447
   }
  },
  "par_region_code": {
@@ -4598,146 +4569,146 @@
    "n": 567
   },
   "11": {
-   "montant_eur": 13134446925.9643,
-   "n": 19679
+   "montant_eur": 13247545023.4343,
+   "n": 20342
   },
   "24": {
-   "montant_eur": 592472904.7112,
-   "n": 4746
+   "montant_eur": 592502904.7112,
+   "n": 4749
   },
   "27": {
    "montant_eur": 788071133.9078,
    "n": 6473
   },
   "28": {
-   "montant_eur": 1474072604.1191,
-   "n": 7551
+   "montant_eur": 1761053522.6891,
+   "n": 9543
   },
   "32": {
-   "montant_eur": 1648400494.8312,
-   "n": 5751
+   "montant_eur": 1655009049.9212,
+   "n": 5913
   },
   "44": {
    "montant_eur": 2847567668.1083,
    "n": 13512
   },
   "52": {
-   "montant_eur": 1757981581.423,
-   "n": 11081
+   "montant_eur": 3079133867.043,
+   "n": 18474
   },
   "53": {
-   "montant_eur": 1788565409.0046,
-   "n": 14362
+   "montant_eur": 3384188237.4146,
+   "n": 31078
   },
   "75": {
-   "montant_eur": 2875788068.9099,
-   "n": 15959
+   "montant_eur": 2877744196.6899,
+   "n": 16009
   },
   "76": {
    "montant_eur": 1760009184.1713,
    "n": 11295
   },
   "84": {
-   "montant_eur": 3441328657.954,
-   "n": 13556
+   "montant_eur": 3442078041.954,
+   "n": 13566
   },
   "93": {
-   "montant_eur": 1166987713.6032,
-   "n": 4659
+   "montant_eur": 1167270910.5132,
+   "n": 4664
   },
   "94": {
    "montant_eur": 152621862.5184,
    "n": 1093
   },
   "inconnu": {
-   "montant_eur": 17809946468.9813,
-   "n": 128214
+   "montant_eur": 14483465075.1313,
+   "n": 101220
   }
  },
  "par_section_naf": {
   "A": {
-   "montant_eur": 211783152.1768,
-   "n": 4425
+   "montant_eur": 218704828.9968,
+   "n": 4507
   },
   "B": {
    "montant_eur": 20096725.34,
    "n": 97
   },
   "C": {
-   "montant_eur": 5585137610.5381,
-   "n": 10243
+   "montant_eur": 5594151018.2581,
+   "n": 10345
   },
   "D": {
-   "montant_eur": 2302132061.2231,
-   "n": 1541
+   "montant_eur": 2305756330.1031,
+   "n": 1563
   },
   "E": {
-   "montant_eur": 781567937.4521,
-   "n": 2178
+   "montant_eur": 785520056.3821,
+   "n": 2192
   },
   "F": {
-   "montant_eur": 409437493.7094,
-   "n": 10738
+   "montant_eur": 411051945.7094,
+   "n": 10763
   },
   "G": {
-   "montant_eur": 283674995.9892,
-   "n": 6476
+   "montant_eur": 317220877.6392,
+   "n": 6972
   },
   "H": {
-   "montant_eur": 5629183571.9442005,
-   "n": 2831
+   "montant_eur": 5738963548.3742,
+   "n": 3001
   },
   "I": {
-   "montant_eur": 116032099.5136,
-   "n": 8132
+   "montant_eur": 120464934.3936,
+   "n": 8231
   },
   "J": {
-   "montant_eur": 896997184.1844,
-   "n": 3381
+   "montant_eur": 946331946.5044,
+   "n": 4103
   },
   "K": {
-   "montant_eur": 490090189.31,
-   "n": 1362
+   "montant_eur": 537099184.24,
+   "n": 1416
   },
   "L": {
-   "montant_eur": 426240094.4578,
-   "n": 2389
+   "montant_eur": 437768234.7778,
+   "n": 2441
   },
   "M": {
-   "montant_eur": 3618456394.3909,
-   "n": 8928
+   "montant_eur": 3625198385.1709,
+   "n": 9039
   },
   "N": {
-   "montant_eur": 303248761.0781,
-   "n": 1471
+   "montant_eur": 316395577.2181,
+   "n": 1683
   },
   "O": {
-   "montant_eur": 9446195949.3566,
-   "n": 44534
+   "montant_eur": 10032806048.7766,
+   "n": 45784
   },
   "P": {
-   "montant_eur": 1228577264.2752,
-   "n": 5980
+   "montant_eur": 3337951934.7652,
+   "n": 26685
   },
   "Q": {
-   "montant_eur": 814198653.9974,
-   "n": 2937
+   "montant_eur": 965966664.0374,
+   "n": 3482
   },
   "R": {
-   "montant_eur": 268286213.3844,
-   "n": 4611
+   "montant_eur": 348825273.1444,
+   "n": 5290
   },
   "S": {
-   "montant_eur": 1098907605.7111,
-   "n": 11049
+   "montant_eur": 1196052883.4111,
+   "n": 12697
   },
   "U": {
    "montant_eur": 30000.0,
    "n": 1
   },
   "inconnu": {
-   "montant_eur": 17811540818.0453,
-   "n": 128097
+   "montant_eur": 14485458378.8353,
+   "n": 101109
   }
  },
  "par_source": {
@@ -4900,6 +4871,14 @@
    "source": "subv_regions"
   },
   {
+   "aide_id": "subv_regions:c42dd6519e83fb",
+   "annee": 2022,
+   "dispositif": "Région Bretagne",
+   "montant_eur": 139092692.0,
+   "siren": "253514491",
+   "source": "subv_regions"
+  },
+  {
    "aide_id": "subv_regions:d953caef42b237",
    "annee": 2021,
    "dispositif": "Région Bretagne",
@@ -4920,14 +4899,6 @@
    "annee": 2022,
    "dispositif": "Région Bretagne",
    "montant_eur": 114329525.78,
-   "siren": "552049447",
-   "source": "subv_regions"
-  },
-  {
-   "aide_id": "subv_regions:a585d9849350a2",
-   "annee": 2025,
-   "dispositif": "Région Bretagne",
-   "montant_eur": 112334860.0,
    "siren": "552049447",
    "source": "subv_regions"
   }
@@ -5025,9 +4996,9 @@
    "statut": "ok"
   },
   "sirene": {
-   "lignes": 53636,
+   "lignes": 55333,
    "reprise_de": null,
-   "statut": "echec"
+   "statut": "ok"
   },
   "subv_regions": {
    "lignes": 134998,
@@ -5035,6 +5006,6 @@
    "statut": "ok"
   }
  },
- "statut": "partielle",
+ "statut": "complete",
  "version": "2026-S51"
 }
