@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 
 from eustrat import runlog
-from frstrat import mcda, strategie, targeting
+from frstrat import mcda, pertinence, strategie, targeting
 from frstrat.collecte import lecture
 from frstrat.config import PROCESSED, RESULTS
 from frstrat.justification import compacter, fiabilite_dispositifs
@@ -250,6 +250,9 @@ def _etape_mcda(ctx: Contexte) -> None:
     crit_p, w_p = strategie.criteres_profil(cfg)
 
     acc = accessibilite_dispositifs(aides, ctx.profil, annees)
+    reg_p = pertinence.charger_reglages()
+    fenetre_p = range(base_annee - int(reg_p.get("fenetre_annees", 5)) + 1, base_annee + 1)
+    pert = pertinence.statuts(pertinence.mesurer(aides, fenetre_p), reg_p)
     fiab_d = fiabilite_dispositifs(md)
     options = {"dispositif": strategie.options_dispositifs(fd, fc, acc, refs, fiab_d)}
     if faap is not None:
@@ -257,6 +260,13 @@ def _etape_mcda(ctx: Contexte) -> None:
     rec = fc[fc["recommandable"].astype(bool) & (fc["section_naf"] != "inconnue") & (fc["categorie"] != "inconnue")]
     profils = sorted(set(zip(rec["section_naf"], rec["categorie"])))
     options["profil"] = strategie.options_profils(fc, accessibilite_profils(aides, profils, annees))
+    pert_aap = None
+    if faap is not None:
+        ed_pq0 = P / "editions_aap.parquet"
+        benef = beneficiaires_par_serie(pd.read_parquet(ed_pq0)) if ed_pq0.is_file() else {}
+        series = faap.drop_duplicates("serie")[["serie", "origine", "dispositif_id"]]
+        pert_aap = pertinence.statuts_series(series, benef, pert.set_index("dispositif_id"))
+    options, hors_cible = strategie.appliquer_pertinence(options, pert, pert_aap)
     res = strategie.mcda_complet(options, criteres, w, crit_p, w_p, cfg, sc)
     m = res["mcda"]
     if not len(m):
@@ -264,7 +274,7 @@ def _etape_mcda(ctx: Contexte) -> None:
     mentions = strategie.mentions(md, mc, ma)
     m["mention"] = m["type"].map(mentions)
     ctx_j = strategie.contexte(ctx.version, manifest, {"dispositifs": md, "cellules": mc, "aap": ma}, res, fd,
-                               criteres + [strategie.CRITERE_PRIMO], base_annee)
+                               criteres + [strategie.CRITERE_PRIMO], base_annee, pert)
     eligibles = {}
     ed_pq = P / "editions_aap.parquet"
     if faap is not None and ed_pq.is_file():
@@ -288,6 +298,10 @@ def _etape_mcda(ctx: Contexte) -> None:
             d.to_parquet(sortie / f"{t}.parquet", index=False)
     acc.reset_index().to_parquet(sortie / "accessibilite.parquet", index=False)
     m.to_parquet(sortie / "mcda.parquet", index=False)
+    pert.to_parquet(sortie / "pertinence.parquet", index=False)
+    if pert_aap is not None:
+        pert_aap.to_parquet(sortie / "pertinence_aap.parquet", index=False)
+    hors_cible.to_parquet(sortie / "hors_cible.parquet", index=False)
     res["robustesse"].to_parquet(sortie / "mcda_robustesse.parquet", index=False)
     feuille.to_parquet(sortie / "feuille_de_route.parquet", index=False)
     _ecrire_json(sortie / "justifications.json", compacter(just), compact=True)
@@ -322,8 +336,29 @@ def _etape_mcda(ctx: Contexte) -> None:
             "classements": {k: {"n_options": v["n_options"], "tau_promethee_topsis": v["tau_promethee_topsis"],
                                 "tau_ahp_entropie": v["tau_ahp_entropie"]} for k, v in res["poids"].items()},
             "mentions": mentions,
+            "pertinence": {"statut": reg_p.get("statut"), "fenetre": [fenetre_p[0], fenetre_p[-1]],
+                           "seuil_part_entreprises": reg_p["seuil_part_entreprises"], "couverture_min": reg_p["couverture_min"],
+                           "dispositifs": {k: int((pert["statut"] == k).sum()) for k in pertinence.STATUTS},
+                           "aap": {k: int((pert_aap["statut"] == k).sum()) for k in pertinence.STATUTS} if pert_aap is not None else None,
+                           "exclusions": [e["dispositif_id"] for e in reg_p.get("exclusions") or []],
+                           "inclusions_forcees": [e["dispositif_id"] for e in reg_p.get("inclusions_forcees") or []]},
             "tables": sorted(p.name for p in sortie.iterdir()) + ["meta.json"]}
     _ecrire_json(sortie / "meta.json", meta)
+
+
+def beneficiaires_par_serie(editions: pd.DataFrame) -> dict[str, str]:
+    """Série d'appels -> texte brut des bénéficiaires visés (`beneficiaires_cibles`) de la dernière édition qui le renseigne."""
+    from frstrat.forecast import aap
+    d = aap.preparer(editions)
+    if "beneficiaires_cibles" not in d.columns:
+        return {}
+    out = {}
+    for s, g in d.sort_values("annee").groupby("serie"):
+        v = g["beneficiaires_cibles"].dropna().astype(str)
+        v = v[v.str.strip() != ""]
+        if len(v):
+            out[s] = v.iloc[-1]
+    return out
 
 
 def _profils_eligibles(editions: pd.DataFrame) -> dict[str, str]:

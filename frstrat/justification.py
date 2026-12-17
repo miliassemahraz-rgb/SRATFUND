@@ -51,6 +51,10 @@ HYPOTHESES = {
         ("HF-48", "dispositifs non testés et « autre:… » exclus du classement"),
         ("HF-50", "quadrants croissance × accessibilité (médianes) et actions"),
         ("HF-51", "« à surveiller » : priorité non robuste, ou rang qui change de plus de 10 places dans un scénario"),
+        ("HF-72", "entreprise = type « entreprise » ou entrepreneur individuel identifié par Sirene (personne physique avec NAF)"),
+        ("HF-73", "pertinence entreprises : seuil de 20 % des montants, couverture minimale de 30 %, statuts cible, hors cible, inconnue"),
+        ("HF-74", "exclusions et inclusions forcées : justification obligatoire"),
+        ("HF-75", "les dispositifs hors cible sont retirés du classement et exportés dans « Hors cible entreprises »"),
     ],
     "aap": [
         ("HF-37", "éditions déduites des vagues de dates d'octroi"),
@@ -63,6 +67,8 @@ HYPOTHESES = {
         ("HF-34", "robustesse : Monte Carlo, seuil de 0,7 sur la probabilité du top 10"),
         ("HF-47", "C6 d'un appel = 1 − Brier / 0,25 du modèle publié pour son origine ; C8 = proximité de la fenêtre"),
         ("HF-49", "seuls les appels testés (au moins deux éditions) sont classés ; un appel jamais vu n'est pas prévisible"),
+        ("HF-76", "pertinence d'un appel : héritée du dispositif (édition déduite) ou règle de mots-clés sur les bénéficiaires visés (catalogue)"),
+        ("HF-75", "les appels hors cible sont retirés du classement et exportés dans « Hors cible entreprises »"),
     ],
     "profil": [
         ("HF-26", "cellules famille × section NAF × catégorie ; modalité « inconnue » conservée"),
@@ -228,6 +234,20 @@ def _variables_cellules(modeles: dict | None, cible: str = "y_hausse", n: int = 
     return [f"{r['variable']} (rapport de cotes {r['rapport_cotes']:.2f})" for r in rc[:n]]
 
 
+def pertinence_dispositif(contexte: dict, dispositif_id: str) -> dict | None:
+    """Pertinence pour les entreprises du dispositif (table `pertinence` du contexte) : statut, part, couverture, phrase."""
+    t = contexte.get("pertinence")
+    if t is None or not len(t):
+        return None
+    m = t[t["dispositif_id"] == dispositif_id]
+    if not len(m):
+        return None
+    from frstrat.strategie import phrase_pertinence
+    x = m.iloc[0]
+    return {"statut": x["statut"], "part_entreprises": _nombre(x["part_entreprises"]),
+            "couverture_type": _nombre(x["couverture_type"]), "phrase": phrase_pertinence(x)}
+
+
 def fiche(element: dict, contexte: dict) -> dict:
     """Fiche D10 de `element` = {"type": dispositif|aap|profil|activite, "id": ..., "horizon": 2027|2028|2029}."""
     t = element.get("type")
@@ -264,6 +284,8 @@ def fiche(element: dict, contexte: dict) -> dict:
     if t in ("profil", "activite"):
         f["limites"].append("horizon non validé : la propagation 2027-2029 des cellules n'a pas été testée sur le passé.")
     f["mention"] = mention(fiab)
+    if t == "dispositif":
+        f["pertinence"] = pertinence_dispositif(contexte, eid)
     return f
 
 

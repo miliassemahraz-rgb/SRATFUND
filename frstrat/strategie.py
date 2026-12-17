@@ -359,6 +359,90 @@ def ecarts_scenarios(m: pd.DataFrame, details: dict, scen: pd.DataFrame | None) 
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# Pertinence pour les entreprises (HF-72 à HF-75)
+def _entier_fr(n) -> str:
+    return f"{int(n):,}".replace(",", "\u202f")
+
+
+def phrase_pertinence(x, fenetre: str = "les cinq dernières années") -> str | None:
+    """Phrase claire sur la part des montants versés à des entreprises (ligne de `pertinence.statuts`), None sans mesure."""
+    if x is None or (hasattr(x, "empty") and x.empty):
+        return None
+    g = (lambda k: x.get(k)) if hasattr(x, "get") else (lambda k: x[k])
+    statut, part, couv = g("statut"), g("part_entreprises"), g("couverture_type")
+    motif = str(g("motif") or "")
+    forcee = motif.startswith(("exclu par réglage", "inclus par réglage"))
+    types = g("types_dominants")
+    suite = f" Types observés : {types}." if not _nan(types) and types else ""
+    if _nan(couv):
+        return "Aucun montant ne permet de connaître le type de bénéficiaire : pertinence pour les entreprises non établie."
+    nb_ = g("n_beneficiaires_connus")
+    benef = f", {_entier_fr(nb_)} bénéficiaires identifiés" if not _nan(nb_) and nb_ else ""
+    if statut == "inconnue":
+        t = (f"Le type de bénéficiaire n'est connu que pour {pct(couv)} des montants de {fenetre} : pertinence pour les "
+             f"entreprises non établie.{suite}")
+    else:
+        t = (f"Sur {fenetre}, {pct(part)} des montants à type de bénéficiaire connu vont à des entreprises "
+             f"(type connu pour {pct(couv)} des montants{benef}).{suite}")
+    return t + (f" Règle appliquée : {motif}." if forcee else "")
+
+
+def _suffixe_pertinence(x) -> str:
+    """Fragment ajouté au détail d'une ligne de la feuille de route : part d'entreprises ou avertissement."""
+    st = x["statut_pertinence"] if "statut_pertinence" in x.index else None
+    if _nan(st):
+        return ""
+    if st == "inconnue":
+        c = x["couverture_type"] if "couverture_type" in x.index else None
+        cv = "inconnu" if _nan(c) else f"connu pour {pct(c)} des montants seulement"
+        return f" ; attention : type de bénéficiaire {cv}, pertinence pour les entreprises non établie"
+    p = x["part_entreprises"] if "part_entreprises" in x.index else None
+    return "" if _nan(p) else f" ; entreprises : {pct(p)} des montants à type connu"
+
+
+def appliquer_pertinence(options: dict, pert: pd.DataFrame | None, pert_aap: pd.DataFrame | None
+                         ) -> tuple[dict, pd.DataFrame]:
+    """Retire les options « hors cible » du classement et renvoie (options filtrées, liste « Hors cible entreprises »).
+
+    `pert` : sortie de `pertinence.statuts` (une ligne par dispositif) ; `pert_aap` : colonnes `serie`, `statut`, `motif`
+    (série d'appels). Une option sans mesure reste classée, statut « inconnue ». Les options filtrées portent
+    `part_entreprises`, `couverture_type`, `statut_pertinence` ; l'entrée n'est pas modifiée."""
+    out, hors = dict(options), []
+    cols = ["part_entreprises", "couverture_type", "n_beneficiaires_connus", "types_dominants", "statut", "motif"]
+    spec = {"dispositif": pert.set_index("dispositif_id") if pert is not None and len(pert) else None,
+            "aap": pert_aap.set_index("serie") if pert_aap is not None and len(pert_aap) else None}
+    for t, mesures in spec.items():
+        o = options.get(t)
+        if o is None or not len(o):
+            continue
+        o = o.copy()
+        m = mesures.reindex(o["option_id"]) if mesures is not None else pd.DataFrame(index=o["option_id"])
+        m.index = o.index
+        for c in cols:
+            if c not in m.columns:
+                m[c] = np.nan if c in ("part_entreprises", "couverture_type", "n_beneficiaires_connus") else pd.NA
+        o["statut_pertinence"] = m["statut"].astype(object).where(m["statut"].notna(), "inconnue").to_numpy()
+        for c in ("part_entreprises", "couverture_type"):
+            o[c] = m[c].astype(float).to_numpy()
+        h = o["statut_pertinence"] == "hors cible"
+        if h.any():
+            x = o[h].drop_duplicates("option_id")
+            mm = m.loc[x.index]
+            hors.append(pd.DataFrame({
+                "type": t, "option_id": x["option_id"].to_numpy(), "libelle": x["libelle"].to_numpy(),
+                "famille": x["famille"].to_numpy() if "famille" in x.columns else None,
+                "statut": "hors cible", "part_entreprises": mm["part_entreprises"].astype(float).to_numpy(),
+                "couverture_type": mm["couverture_type"].astype(float).to_numpy(),
+                "n_beneficiaires_connus": mm["n_beneficiaires_connus"].to_numpy(),
+                "types_dominants": mm["types_dominants"].to_numpy(), "motif": mm["motif"].to_numpy()}))
+        out[t] = o[~h].reset_index(drop=True)
+    colonnes = ["type", "option_id", "libelle", "famille", "statut", "part_entreprises", "couverture_type",
+                "n_beneficiaires_connus", "types_dominants", "motif"]
+    liste = pd.concat(hors, ignore_index=True) if hors else pd.DataFrame(columns=colonnes)
+    return out, liste.sort_values(["type", "option_id"], ignore_index=True)[colonnes] if len(liste) else liste
+
+
+# ---------------------------------------------------------------------------------------------------------------
 # Feuille de route
 def mention_dispositif(base: str, x, annee_base: int) -> str:
     """Mention du dispositif ; ajoute l'alerte « année en cours » (HF-27) quand la prévision est très inférieure au
@@ -373,6 +457,12 @@ def mention_dispositif(base: str, x, annee_base: int) -> str:
     return base + " " + texte_alerte(annee_base + 1, int(x["horizon"]), float(x["C3"]), float(x["montant_partiel_annee_en_cours"]))
 
 
+def _pert_val(row, col):
+    if row is None or col not in row.index or _nan(row[col]):
+        return None
+    return float(row[col]) if col == "part_entreprises" else str(row[col])
+
+
 def _ligne(annee, rubrique, rang, type_, eid, libelle, action, detail, mention_txt, row=None, rob=None, fiche=True) -> dict:
     return {"annee": int(annee), "rubrique": rubrique, "rang": int(rang), "element_type": type_, "element_id": eid,
             "libelle": libelle, "action": action, "detail": detail,
@@ -380,6 +470,7 @@ def _ligne(annee, rubrique, rang, type_, eid, libelle, action, detail, mention_t
             "rang_mcda": None if row is None else int(row["rang"]),
             "p_top_k": None if rob is None else float(rob["p_top_k"]),
             "robustesse": None if rob is None else str(rob["label"]),
+            "part_entreprises": _pert_val(row, "part_entreprises"), "statut_pertinence": _pert_val(row, "statut_pertinence"),
             "fiche_id": f"{type_}|{eid}|{int(annee)}" if fiche else None, "mention": mention_txt}
 
 
@@ -421,7 +512,7 @@ def feuille_de_route(m: pd.DataFrame, rob: pd.DataFrame, act: pd.DataFrame | Non
                 acc = "n/d" if _nan(x["C4"]) else f"{x['C4']:.2f}"
                 detail = (f"croissance prévue {pct(x['C1'], True)} par rapport à {base_annee}, montant prévu {eur(x['C3'])} "
                           f"[{eur(x['C3_bas'])} ; {eur(x['C3_haut'])}], accessibilité {acc}, "
-                          f"probabilité d'être dans le top 10 : {ro['p_top_k']:.2f} ({ro['label']})")
+                          f"probabilité d'être dans le top 10 : {ro['p_top_k']:.2f} ({ro['label']})") + _suffixe_pertinence(x)
                 lignes.append(_ligne(h, "priorite", i, "dispositif", x["option_id"], x["libelle"],
                                      x["action"] if not _nan(x["action"]) else "à qualifier", detail,
                                      mention_dispositif(mentions["dispositif"], x, base_annee), x, ro))
@@ -448,7 +539,7 @@ def feuille_de_route(m: pd.DataFrame, rob: pd.DataFrame, act: pd.DataFrame | Non
                 gr = x["croissance_reference"] if "croissance_reference" in x.index else float("nan")
                 ref = (f" ({pct(gr, True)} par rapport au niveau de référence du dispositif)" if not _nan(gr) else "")
                 detail = (f"tendance « {x['tendance']} »{ref}, "
-                          f"perte prévue {eur(x['perte'])} sur {eur(x['C3'] - x['perte'])}")
+                          f"perte prévue {eur(x['perte'])} sur {eur(x['C3'] - x['perte'])}") + _suffixe_pertinence(x)
                 lignes.append(_ligne(h, "eviter", i, "dispositif", x["option_id"], x["libelle"], "éviter", detail,
                                      mention_dispositif(mentions["dispositif"], x, base_annee), x, r.loc[("dispositif", h, x["option_id"])]))
         # appels à projets
@@ -467,7 +558,7 @@ def feuille_de_route(m: pd.DataFrame, rob: pd.DataFrame, act: pd.DataFrame | Non
                 detail = (f"probabilité d'une nouvelle édition {pct(x['p_nouvelle_edition'])}, fenêtre "
                           f"{'n/d' if _nan(fen) else fen}, enveloppe prévue {eur(x['enveloppe_prevue'])} "
                           f"({int(x['n_editions'])} éditions observées) ; profils éligibles : "
-                          f"{elig if elig else 'non renseignés par la source'}")
+                          f"{elig if elig else 'non renseignés par la source'}") + _suffixe_pertinence(x)
                 lignes.append(_ligne(h, "aap", i, "aap", x["option_id"], x["libelle"], "préparer", detail,
                                      mentions["aap"], x, ro))
         # activités
@@ -490,7 +581,7 @@ def feuille_de_route(m: pd.DataFrame, rob: pd.DataFrame, act: pd.DataFrame | Non
             lignes.append(_ligne(h, "profil", i, "profil", x["option_id"], x["libelle"], "prospecter", detail,
                                  mentions["profil"], x, ro))
     cols = ["annee", "rubrique", "rang", "element_type", "element_id", "libelle", "action", "detail", "phi", "rang_mcda",
-            "p_top_k", "robustesse", "fiche_id", "mention"]
+            "p_top_k", "robustesse", "part_entreprises", "statut_pertinence", "fiche_id", "mention"]
     return pd.DataFrame(lignes, columns=cols)
 
 
@@ -535,12 +626,13 @@ def mcda_complet(options: dict[str, pd.DataFrame], criteres: list[dict], poids_a
 # ---------------------------------------------------------------------------------------------------------------
 # Contexte et fiches de justification
 def contexte(version_collecte: str | None, manifest: dict | None, modeles: dict, res: dict, fd: pd.DataFrame,
-             criteres: list[dict], base_annee: int) -> dict:
+             criteres: list[dict], base_annee: int, pertinence: pd.DataFrame | None = None) -> dict:
     """Contexte commun aux fiches : version, manifeste, modèles retenus, classement et poids (voir `justification`)."""
     return {"version_collecte": version_collecte, "manifest": manifest or {},
             "modeles_dispositifs": modeles.get("dispositifs"), "modeles_cellules": modeles.get("cellules"),
             "modeles_aap": modeles.get("aap"), "mcda": res["mcda"], "robustesse": res["robustesse"],
-            "poids": res["poids"], "fd": fd, "criteres": criteres, "base_annee": base_annee}
+            "poids": res["poids"], "fd": fd, "criteres": criteres, "base_annee": base_annee,
+            "pertinence": pertinence}
 
 
 def justifier(ctx: dict, act: pd.DataFrame | None, horizons=HORIZONS) -> dict[str, dict]:
