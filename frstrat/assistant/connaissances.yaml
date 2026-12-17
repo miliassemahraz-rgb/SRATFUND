@@ -930,7 +930,8 @@ glossaire:
       d'entreprises et ses types de bénéficiaires dominants. Un « contrat d'opérateur » (moins de 3 bénéficiaires distincts
       sur les cinq années : SIREN vérifiés distincts plus lignes masquées comptées une à une, par exemple une enveloppe de
       transport versée à un ou deux opérateurs) est aussi hors cible : ce n'est pas un guichet ouvert aux entreprises. Une
-      exclusion inscrite dans les réglages porte une justification factuelle chiffrée.
+      exclusion inscrite dans les réglages porte une justification factuelle chiffrée (par exemple le Corps européen de solidarité,
+      programme de l'Union européenne dont aucun bénéficiaire n'est identifiable : 30 aides, 3,37 M€ sur 2021-2025, exclu le 17/12/2026).
     sec: "strat:multicritere"
     voir: [pertinence_entreprises, part_entreprises]
   - id: opportunite_ouverte

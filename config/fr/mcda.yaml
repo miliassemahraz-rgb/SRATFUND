@@ -27,6 +27,8 @@ pertinence:
   exclusions:
     - dispositif_id: fts_aide_humanitaire_securite_civile
       justification: "Type de bénéficiaire connu pour 28 % des montants seulement (15 bénéficiaires identifiés, collecte 2026-S51, années 2021-2025) : 97 % de ces montants vont à des établissements publics, 3 % à des associations, 0 % à des entreprises. Aide humanitaire et sécurité civile, sans entreprise cliente observée."
+    - dispositif_id: fts_solidarity_corps
+      justification: "Aucun type de bénéficiaire observé : 30 aides pour 3,37 M€ sur 2021-2025 (collecte 2026-S51), 0 % des montants à type de bénéficiaire connu, 0 bénéficiaire identifié (SIREN non vérifiés). Programme « Corps européen de solidarité » du référentiel (volontariat et solidarité des jeunes, financé par la Commission européenne via le Financial Transparency System), sans entreprise cliente identifiable. Approuvé par l'utilisateur le 17/12/2026."
   inclusions_forcees: []
 
 promethee:

@@ -167,3 +167,16 @@ def test_sans_reglage_min_beneficiaires_la_regle_est_inactive():
 def test_reglage_min_beneficiaires_de_mcda_yaml():
     r = pertinence.charger_reglages()
     assert r["min_beneficiaires"] == 3 and "17/12/2026" in r["statut_min_beneficiaires"]
+
+
+def test_exclusion_programme_ue_sans_beneficiaire_identifiable():
+    """HF-80 : le Corps européen de solidarité (aucun type de bénéficiaire observé) est exclu, justification chiffrée."""
+    r = pertinence.charger_reglages()
+    e = {x["dispositif_id"]: x["justification"] for x in r["exclusions"]}
+    j = e["fts_solidarity_corps"]
+    for morceau in ("30 aides", "0 %", "2021-2025", "Corps européen de solidarité", "17/12/2026"):
+        assert morceau in j, morceau
+    m = pd.DataFrame({"dispositif_id": ["fts_solidarity_corps"], "part_entreprises": [float("nan")], "couverture_type": [0.0],
+                      "n_beneficiaires_connus": [0], "n_beneficiaires_distincts": [30], "types_dominants": [""]})
+    s = pertinence.statuts(m, r).iloc[0]
+    assert s["statut"] == "hors cible" and "exclu par réglage" in s["motif"]

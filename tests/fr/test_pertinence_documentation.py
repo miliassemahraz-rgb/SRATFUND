@@ -24,3 +24,8 @@ def test_hypothese_79_contrat_d_operateur_proposee_avec_accord():
     assert h["HF-79"]["statut"] == "proposée" and "17/12/2026" in h["HF-79"]["texte"]
     g = {x["id"]: x["d"] for x in assistant.base()["glossaire"]}
     assert "contrat d'opérateur" in g["hors_cible"] and "3 bénéficiaires" in g["hors_cible"]
+
+
+def test_hypothese_80_exclusions_ue_proposee_avec_accord():
+    h = {x["id"]: x for x in ts.hypotheses()}
+    assert h["HF-80"]["statut"] == "proposée" and "17/12/2026" in h["HF-80"]["texte"]
