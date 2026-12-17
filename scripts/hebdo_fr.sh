@@ -27,6 +27,18 @@ alert() {  # issue GitHub ; ne fait jamais échouer le script
       -f body="Arrêt de scripts/hebdo_fr.sh : $1." >/dev/null 2>&1; then :; else echo "issue non ouverte : $1" >&2; fi
 }
 
+# Quelle part de la stratégie recalculer après la collecte, selon les options données à la collecte :
+#   complet : toute la chaîne (prévisions comprises) ;
+#   mcda    : pertinence + classement multicritère + robustesse seulement (réutilise les prévisions déjà entraînées).
+# Quand seule Sirene est rafraîchie, aucun montant ne change mais les SIREN résolus changent le type des bénéficiaires,
+# donc la pertinence et le classement : on recalcule ces étapes-là, sans relancer les prévisions (trop longues).
+plan_strategie() {
+  if [[ " $* " == *" --sources sirene "* && " $* " != *" --sources sirene "[a-z]* ]]; then echo mcda; else echo complet; fi
+}
+
+# Sourcé (tests) : on s'arrête ici, rien n'est exécuté.
+(return 0 2>/dev/null) && return 0
+
 # identité git d'une session neuve
 git config user.email >/dev/null || git config user.email "fr-strat@users.noreply.github.com"
 git config user.name >/dev/null || git config user.name "fr-strat (collecte hebdomadaire)"
@@ -63,12 +75,12 @@ TABLEAU_OK=1
 
 # 3 ter. Stratégie Strat-Fr recalculée sur la collecte de la semaine (avenant v2, D2). Un échec garde la version
 # publiée précédente (results/fr/CURRENT inchangé) et ne bloque pas la publication des données (alerte seulement).
-# Sautée quand seule Sirene est rafraîchie (aucune donnée de prévision ne change).
+# Collecte Sirene seule : recalcul de la pertinence et du classement uniquement (`--etapes mcda`), puis les deux tableaux.
 STRAT_OK=0
-if [[ " ${ARGS[*]} " != *" --sources sirene "* ]]; then
-  if "$PY" -m frstrat strategie && "$PY" -m frstrat.tableau_strat; then STRAT_OK=1
-  else alert "chaîne stratégique Strat-Fr"; fi
-fi
+if [ "$(plan_strategie "${ARGS[@]}")" = "mcda" ]; then CMD_STRAT=("$PY" -m frstrat strategie --etapes mcda)
+else CMD_STRAT=("$PY" -m frstrat strategie); fi
+if "${CMD_STRAT[@]}" && "$PY" -m frstrat.tableau_strat; then STRAT_OK=1
+else alert "chaîne stratégique Strat-Fr"; fi
 
 # 4. Branche des données : un commit orphelin unique, sans toucher à la branche de travail
 STAGE="$TMP/stage"

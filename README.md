@@ -58,4 +58,5 @@ Outil autonome `frstrat.collecte` : chaque semaine (tâche planifiée Claude Cod
 collecte les sources ouvertes, publie l'instantané sur la branche git `donnees-fr` (un seul commit orphelin remplacé
 chaque semaine) et le journal des nouveautés sur la branche de travail (`results/fr/collecte/journal/`). La
 plateforme lit les données par `frstrat.collecte.load("aides")` ; `lecture.sync()` récupère la branche `donnees-fr`.
-Plafond Sirene ponctuel : `FR_SIRENE_MAX=3000 bash scripts/hebdo_fr.sh`. Détails : `frstrat/collecte/README.md`.
+Plafond Sirene ponctuel : `FR_SIRENE_MAX=3000 bash scripts/hebdo_fr.sh`. Collecte `--sources sirene` seule : le script recalcule
+ensuite la pertinence et le classement (`python -m frstrat strategie --etapes mcda`) et les deux tableaux, sans relancer les prévisions. Détails : `frstrat/collecte/README.md`.
