@@ -15,7 +15,7 @@ from frstrat.config import DATA
 
 BASE = DATA / "collecte"
 _VERSION = re.compile(r"^\d{4}-S\d{2}$")
-TABLES = ("aides", "entreprises", "contexte", "budget", "aap")
+TABLES = ("aides", "entreprises", "contexte", "budget", "aap", "budget_etat")
 
 
 def _base(base) -> Path:
@@ -39,7 +39,7 @@ def _resolve(version: str | None, base: Path) -> str:
 
 
 def load(table: str, version: str | None = None, base: Path | None = None) -> pd.DataFrame:
-    """Table publiée (`aides`, `entreprises`, `contexte`, `budget`, `aap`) de la version donnée (dernière par défaut)."""
+    """Table publiée (`aides`, `entreprises`, `contexte`, `budget`, `aap`, `budget_etat`) de la version donnée (dernière par défaut)."""
     if table not in TABLES:
         raise ValueError(f"Table inconnue « {table} » (attendu : {', '.join(TABLES)}).")
     b = _base(base)

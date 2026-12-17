@@ -12,7 +12,7 @@
     },
     {
      "libelle": "Sources",
-     "valeur": "20"
+     "valeur": "21"
     }
    ],
    "date": "2026-12-17",
@@ -24,7 +24,7 @@
    },
    "id": "sources:premiere-collecte:2026-S51",
    "importance": 11.785,
-   "resume": "Aucune semaine précédente : toutes les aides publiées sont comptées comme nouvelles (20 sources collectées).",
+   "resume": "Aucune semaine précédente : toutes les aides publiées sont comptées comme nouvelles (21 sources collectées).",
    "rubrique": "Sources",
    "titre": "Première collecte : 261 401 aides, 51,7 Md€",
    "version": "2026-S51"
@@ -4937,6 +4937,11 @@
   },
   "bodacc": {
    "lignes": 9,
+   "reprise_de": null,
+   "statut": "ok"
+  },
+  "budget_etat": {
+   "lignes": 11542,
    "reprise_de": null,
    "statut": "ok"
   },

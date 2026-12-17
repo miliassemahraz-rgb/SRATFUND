@@ -24,6 +24,7 @@ LICENCES = {"ademe": "Licence Ouverte 2.0 (data.gouv.fr)", "fonds_vert": "Licenc
             "eurostat": "Réutilisation autorisée par la Commission européenne",
             "insee_climat": "Données publiques de l'INSEE", "insee_creations": "Licence Ouverte 2.0 (INSEE)",
             "insee_defaillances": "Données publiques de l'INSEE", "budget_plf": "Licence Ouverte 2.0 (data.gouv.fr)",
+            "budget_etat": "Licence Ouverte 2.0 (ministères économiques et financiers, data.economie.gouv.fr et data.gouv.fr)",
             "bodacc": "Licence Ouverte (DILA, data.gouv.fr)", "cdc_laureats": "Licence Ouverte 2.0 (Caisse des Dépôts)",
             "sirene": "Licence Ouverte 2.0 (INSEE)",
             "scdl_subventions": "Variable selon le jeu : Licence Ouverte 2.0 le plus souvent, parfois non précisée",

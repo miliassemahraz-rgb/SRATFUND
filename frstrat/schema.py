@@ -35,6 +35,15 @@ BUDGET_COLUMNS: dict[str, str] = {
     "programme": "string", "annee": "Int64", "etape": "string", "ae_eur": "float64",
     "cp_eur": "float64", "source_url": "string",
 }
+BUDGET_ETAT_COLUMNS: dict[str, str] = {
+    "annee": "Int64", "etape": "string",   # plf (projet de loi déposé) ou lfi (loi votée)
+    "perimetre": "string",                 # credits_programme | budget_vert | subventions_operateurs : on ne compare que dans un même périmètre
+    "mission": "string", "programme_code": "string", "programme_libelle": "string",
+    "action": "string", "action_libelle": "string", "operateur": "string",
+    "ae": "float64", "cp": "float64",      # euros ; ae vide pour le budget vert (crédits de paiement seulement)
+    "jeu": "string", "source_url": "string", "licence": "string",
+    "publie_le": "datetime64[ns]",         # date de mise en ligne du jeu (métadonnées data.gouv.fr), NA si inconnue
+}
 AAP_COLUMNS: dict[str, str] = {
     "aap_id": "string", "titre": "string", "financeur": "string", "programme": "string",
     "famille": "string",                    # famille de config/fr/dispositifs.yaml (`autre` si le rattachement n'est pas net)
@@ -51,6 +60,7 @@ REQUIRED: dict[str, tuple[str, ...]] = {
     "entreprises": ("siren",),
     "contexte": ("indicateur_id", "annee", "valeur"),
     "budget": ("programme", "annee", "etape"),
+    "budget_etat": ("annee", "etape", "perimetre", "programme_code", "jeu", "source_url"),
     "aap": ("aap_id", "titre", "financeur", "famille", "origine", "source", "source_url", "source_sha256"),
 }
 # valeurs autorisées (NA toujours admis pour une colonne facultative)
@@ -63,6 +73,7 @@ ALLOWED: dict[str, dict[str, tuple[str, ...]]] = {
                               "personne_physique", "autre"),
     },
     "budget": {"etape": ("PLF", "LFI")},
+    "budget_etat": {"etape": ("plf", "lfi"), "perimetre": ("credits_programme", "budget_vert", "subventions_operateurs")},
     "aap": {"statut": ("ouvert", "clos", "a_venir"), "origine": ("catalogue", "deduite"),
             "famille": ("innovation", "industrie_decarbonation", "energie", "numerique", "recherche",
                         "territoires", "export", "emploi_formation", "autre")},

@@ -86,7 +86,7 @@ BASE_ALERTE = 1e9                 # base conventionnelle (euros) des alertes et 
 BASE_CONTEXTE = 1e8               # base conventionnelle (euros) des indicateurs de contexte
 
 NOMS = {"ademe": "ADEME", "fonds_vert": "Fonds Vert", "minimis": "de minimis", "cordis_fr": "CORDIS FR",
-        "eurostat": "Eurostat", "insee_climat": "INSEE climat", "budget_plf": "Budget PLF", "sirene": "Sirene",
+        "eurostat": "Eurostat", "insee_climat": "INSEE climat", "budget_plf": "Budget PLF", "budget_etat": "Budget de l'État (PLF 2027)", "sirene": "Sirene",
         "tam": "TAM", "insee_creations": "INSEE créations", "insee_defaillances": "INSEE défaillances",
         "scdl_subventions": "Subventions des collectivités", "subv_regions": "Subventions des Régions", "fts_fr": "Subventions UE (FTS)",
         "bodacc": "BODACC procédures collectives", "cdc_laureats": "Caisse des Dépôts relance",

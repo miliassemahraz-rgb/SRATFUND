@@ -1,6 +1,6 @@
 # Paramètres de fr-strat. Toute modification est enregistrée dans le journal d'exécution.
 sources:
-  enabled: [ademe, fonds_vert, minimis, cordis_fr, eurostat, insee_climat, budget_plf, sirene]   # décisions J0 (SOURCES.md)
+  enabled: [ademe, fonds_vert, minimis, cordis_fr, eurostat, insee_climat, budget_plf, budget_etat, sirene]   # décisions J0 (SOURCES.md)
 
 http:
   user_agent: "fr-strat-collecte/0.1 (open data reuse)"
@@ -129,6 +129,34 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
       enabled: true
       url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets"
       datasets: [plf25-depenses-2025-selon-destination, plf-2024-depenses-2024-selon-nomenclatures-destination-et-nature, plf-2023-credits_destination_nature]
+    budget_etat:
+      enabled: true
+      # Crédits de l'État par mission, programme et action : LFI 2021-2026 et PLF 2027 (décision « téléchargement ciblé » de SOURCES.md :
+      # exports et pièces jointes documentés de data.economie.gouv.fr, ressources listées sur data.gouv.fr). 11 requêtes + 1 par jeu de métadonnées.
+      url: "https://data.economie.gouv.fr/api"          # portail Opendatasoft ; les adresses exactes des jeux sont dans `jeux`
+      licence: "Licence Ouverte 2.0"
+      datagouv: "https://www.data.gouv.fr/api/1/datasets"
+      organisation: "534fff8ea3a7292c64a77f02"          # Ministères économiques et financiers (data.gouv.fr)
+      annee_plf: 2027                                    # veille : la LFI de cette année est-elle publiée en données ouvertes ?
+      jeux:
+        - {id: lfi2021, format: csv_lfi, annee: 2021, datagouv: 6025c780ab201817bd7ce5a3,
+           url: "https://data.economie.gouv.fr/api/v2/catalog/datasets/projet-de-loi-de-finances-initiale-pour-2021-lfi-2021/attachments/lfi2021_credits_ae_cp_csv"}
+        - {id: lfi2022, format: csv_lfi, annee: 2022, datagouv: 61e605515ec6763dd136072d,
+           url: "https://data.economie.gouv.fr/api/v2/catalog/datasets/projet-de-loi-de-finances-initiale-pour-2022-lfi-2022/attachments/lfi2022_detaillee_csv"}
+        - {id: lfi2023, format: ods_lfi_amd, annee: 2023, datagouv: 640bc7a04adbf0cd6a30406b,
+           url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/credits-ae-et-cp-votes-nomenclature-par-destination-et-nature-lfi-2023/exports/json"}
+        - {id: plf2024, format: ods_plf, annee: 2024, datagouv: 655d452025f7f2a6f3a6435b,
+           url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf-2024-depenses-2024-selon-nomenclatures-destination-et-nature/exports/json"}
+        - {id: plf2025, format: ods_plf, annee: 2025, datagouv: 6709bd95daeddce062e00b23,
+           url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf25-depenses-2025-selon-destination/exports/json"}
+        - {id: bv2024, format: ods_budget_vert, annee: 2024, datagouv: 655d44fe4a05848738d2b6a4,
+           url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/budgetvert_plf2024_opendata_vf/exports/json"}
+        - {id: bv2025, format: ods_budget_vert, annee: 2025, datagouv: 67884efb3b74bb8c78133b6e,
+           url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf25-budget-vert/exports/json"}
+        - {id: bv2026, format: ods_budget_vert, annee: 2026, datagouv: 6916717fd1613a14a77b95df,
+           url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf-2026-budget-vert/exports/json"}
+        - {id: operateurs2027, format: ods_operateurs, annee: 2027, datagouv: 6aff9028691a726ea34282d4,
+           url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf-2027-pap-operateurs-subventions-lfi-n-1-et-plf-n/exports/json"}
     sirene:
       enabled: true
       url: "https://recherche-entreprises.api.gouv.fr/search"
