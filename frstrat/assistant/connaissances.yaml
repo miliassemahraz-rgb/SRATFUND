@@ -730,7 +730,10 @@ glossaire:
     synonymes: ["base Sirene", "répertoire Sirene", "INSEE Sirene"]
     d: >-
       Base des entreprises de l'INSEE, utilisée pour vérifier les SIREN et connaître la section d'activité et la catégorie
-      des entreprises (Licence Ouverte 2.0). Une source en échec reprend sa dernière version valide, si elle existe.
+      des entreprises (Licence Ouverte 2.0). Une source en échec reprend sa dernière version valide, si elle existe. Les SIREN
+      sont résolus à 1 requête par seconde, dans la limite hebdomadaire ; les plus gros montants des dispositifs au type de
+      bénéficiaire encore inconnu passent en premier. Une coupure réseau ou un refus (429) arrête la collecte sans perdre les SIREN
+      déjà obtenus, qui reprend la semaine suivante.
     sec: "collecte:entreprises"
     voir: [siren_masque, reprise]
   - id: chaine_collecte

@@ -29,3 +29,8 @@ def test_hypothese_79_contrat_d_operateur_proposee_avec_accord():
 def test_hypothese_80_exclusions_ue_proposee_avec_accord():
     h = {x["id"]: x for x in ts.hypotheses()}
     assert h["HF-80"]["statut"] == "proposée" and "17/12/2026" in h["HF-80"]["texte"]
+
+
+def test_hypothese_81_priorisation_sirene_proposee():
+    h = {x["id"]: x for x in ts.hypotheses()}
+    assert h["HF-81"]["statut"] == "proposée" and "429" in h["HF-81"]["texte"]

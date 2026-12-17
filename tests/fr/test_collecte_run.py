@@ -389,3 +389,24 @@ def test_sources_semaine_anterieure_reste_reprise(tmp_path, monkeypatch):
     assert m["sources"]["minimis"]["statut"] == "non_demandee" and m["sources"]["minimis"]["reprise_de"] == "2026-S50"
     m2 = crun.hebdo(W51, base=base, sources=["ademe"], **kw)      # même semaine ensuite : statuts d'origine gardés
     assert m2["statut"] == "partielle" and m2["sources"]["minimis"]["statut"] == "non_demandee"
+
+
+def test_sirene_priorite_par_montant_et_arret_propre_sur_429(tmp_path, monkeypatch):
+    """HF-81 : sans stratégie publiée, le SIREN au plus gros montant est résolu en premier ; un 429 arrête sans perte."""
+    from eustrat.http import SourceError
+    from frstrat.collecte.sources import sirene
+    monkeypatch.setattr(sirene, "statuts_courants", lambda *a, **k: None)
+    f, appels, alertes = Fake(), [], []
+
+    def fetch(siren):
+        appels.append(siren)
+        if len(appels) == 2:
+            raise SourceError("u -> HTTP 429")
+        return {"results": [{**FIRM, "siren": siren}]}
+    m = crun.hebdo(W50, base=tmp_path / "data" / "collecte", sources=["ademe", "sirene"], collectors=f.collectors(),
+                   sirene_fetch=fetch, journal_dir=tmp_path / "j", alert=lambda t, b: alertes.append((t, b)))
+    assert appels == ["552123457", "383474814"]                      # 5 M€ avant 1,2 M€
+    src = m["sources"]["sirene"]
+    assert src["statut"] == "ok" and src["arret"] == "429" and src["resolus"] == 1 and src["restants"] == 1
+    assert (tmp_path / "data/cache/sirene/552123457.json").is_file()   # le SIREN déjà résolu est gardé
+    assert any("429" in a for a in m["alertes"]) and alertes

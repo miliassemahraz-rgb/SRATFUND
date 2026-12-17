@@ -91,6 +91,20 @@ def _ids_connus(journal_dir: Path, version: str) -> set[str]:
     return ids
 
 
+def _priorite_sirene(aides: pd.DataFrame, today: date) -> dict | None:
+    """Ordre de résolution des SIREN (HF-81) : montant d'aide dans les dispositifs « inconnue » de la stratégie publiée, puis
+    dans les dispositifs classés, puis le reste ; par montant décroissant sans stratégie. Calculé sur les aides non masquées
+    de la collecte en cours, qui portent encore les SIREN à résoudre (la table publiée les a déjà masqués). Un échec de ce
+    calcul ne bloque pas la collecte (ordre par défaut)."""
+    try:
+        from frstrat import dispositifs
+        a = dispositifs.assign(aides, dispositifs.load())
+        annees = range(today.year - sirene.FENETRE_ANNEES, today.year)
+        return sirene.scores_priorite(a, sirene.statuts_courants(), annees)
+    except Exception:
+        return None
+
+
 def hebdo(today: date, base: Path | None = None, sources: list[str] | None = None, *,
           collectors: dict[str, Callable] | None = None, sirene_fetch: Callable | None = None,
           sirene_max: int | None = None, journal_dir: Path | None = None, alert: Callable | None = None,
@@ -202,10 +216,16 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
     scfg = cfg["sources"]["sirene"]
     sirene_actif = "sirene" in chosen
     try:
+        prio = _priorite_sirene(aides, today) if sirene_actif and len(aides) else None
         with runlog.run("collecte.sirene") as r:
             ent = sirene.update(r, sirens, cache_dir, scfg["max_par_semaine"] if sirene_actif else 0, today,
-                                fetch=sirene_fetch)
+                                fetch=sirene_fetch, priorite=prio)
         restants = r.record["counts"].get("sirene_restants", 0)
+        arret = r.record["counts"].get("sirene_arret")
+        if arret:
+            alertes.append("sirene : " + ("coupure réseau persistante" if arret == "reseau" else f"HTTP {arret}")
+                           + f", arrêt propre après {r.record['counts'].get('sirene_resolus', 0)} SIREN résolus "
+                           "(cache conservé, reprise à la prochaine exécution).")
         if not sirene_actif and "sirene" in enabled:
             for vdir, vman, vlabel in candidates:        # non demandée : statut de la version reprise (même semaine)
                 prev = (vman.get("sources") or {}).get("sirene")
@@ -219,6 +239,8 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
         if sirene_actif:
             manifest_src["sirene"] = {"statut": "ok", "lignes": int(len(ent)), "restants": int(restants),
                                       "colonnes_sha": None, "sha256_brut": None, "reprise_de": None,
+                                      "resolus": int(r.record["counts"].get("sirene_resolus", 0)),
+                                      **({"arret": arret} if arret else {}),
                                       "duree_s": round(time.monotonic() - t0, 1)}
     except Exception as e:
         cause = f"{type(e).__name__}: {e}"

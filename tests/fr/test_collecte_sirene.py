@@ -175,3 +175,133 @@ def test_update_prefers_never_seen_over_stale(tmp_path):
     sirene.update(Run("t"), {"111111111", "222222222"}, tmp_path, max_new=1, today=TODAY,
                   fetch=fake_fetch({}, calls))
     assert calls == ["222222222"]
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Reprises, arrêt propre, écriture incrémentale et ordre de priorité (lot 3, HF-81) : faux client HTTP, sans réseau
+import pytest
+import requests
+
+from eustrat.http import SourceError
+
+
+class Faux:
+    """Faux client : `plan[siren]` = liste de réponses successives (dict, ou exception à lever)."""
+    def __init__(self, plan=None):
+        self.plan, self.calls = plan or {}, []
+
+    def __call__(self, siren):
+        self.calls.append(siren)
+        suite = self.plan.get(siren)
+        rep = suite.pop(0) if suite else {"results": [{**AIRBUS, "siren": siren}]}
+        if isinstance(rep, Exception):
+            raise rep
+        return rep
+
+
+def _update(tmp_path, sirens, fetch, max_new=100, **kw):
+    attentes = []
+    run = Run("t")
+    df = sirene.update(run, set(sirens), tmp_path, max_new, TODAY, fetch=fetch, sleep=attentes.append, **kw)
+    return df, run, attentes
+
+
+def test_reprise_par_requete_avec_attente_croissante(tmp_path):
+    f = Faux({"111111111": [requests.ConnectionError("reset"), requests.ConnectionError("reset")]})
+    df, run, attentes = _update(tmp_path, ["111111111"], f)
+    assert f.calls == ["111111111"] * 3 and "111111111" in set(df["siren"])    # 3e tentative réussie
+    assert len(attentes) == 2 and attentes[0] < attentes[1]                    # attente croissante
+    assert run.record["counts"].get("sirene_arret") is None and (tmp_path / "111111111.json").is_file()
+
+
+def test_coupure_prolongee_conserve_les_siren_deja_obtenus(tmp_path):
+    coupure = [SourceError("u -> échec réseau : reset")] * 10
+    f = Faux({"333333333": coupure})
+    df, run, attentes = _update(tmp_path, ["111111111", "222222222", "333333333", "444444444"], f)
+    # les deux premiers sont écrits sur disque, le troisième échoue après les reprises, le quatrième n'est pas tenté
+    assert (tmp_path / "111111111.json").is_file() and (tmp_path / "222222222.json").is_file()
+    assert not (tmp_path / "333333333.json").exists() and "444444444" not in f.calls
+    assert {"111111111", "222222222"} <= set(df["siren"])
+    assert run.record["counts"]["sirene_arret"] == "reseau" and run.record["counts"]["sirene_restants"] == 2
+    assert len(attentes) == sirene.REPRISES                                    # nombre borné de reprises
+    # la semaine suivante : reprise là où on s'est arrêté
+    f2 = Faux()
+    _update(tmp_path, ["111111111", "222222222", "333333333", "444444444"], f2)
+    assert f2.calls == ["333333333", "444444444"]
+
+
+@pytest.mark.parametrize("code", [429, 403, 401])
+def test_refus_arret_propre_sans_contournement(tmp_path, code):
+    f = Faux({"222222222": [SourceError(f"u -> HTTP {code}")]})
+    df, run, attentes = _update(tmp_path, ["111111111", "222222222", "333333333"], f)
+    assert f.calls == ["111111111", "222222222"]        # aucune reprise sur 429/403/401, aucune requête après
+    assert attentes == [] and (tmp_path / "111111111.json").is_file()
+    assert run.record["counts"]["sirene_arret"] == str(code) and "111111111" in set(df["siren"])
+
+
+def test_erreur_http_5xx_repetee_traitee_comme_une_coupure(tmp_path):
+    f = Faux({"111111111": [SourceError("u -> HTTP 503")] * 10})
+    _, run, _ = _update(tmp_path, ["111111111", "222222222"], f)
+    assert run.record["counts"]["sirene_arret"] == "reseau" and f.calls.count("111111111") == sirene.REPRISES + 1
+
+
+def test_erreur_inattendue_ne_perd_pas_le_cache_et_remonte(tmp_path):
+    f = Faux({"222222222": [ValueError("bug")]})
+    with pytest.raises(ValueError):
+        _update(tmp_path, ["111111111", "222222222"], f)
+    assert (tmp_path / "111111111.json").is_file()
+
+
+def test_ecriture_atomique_sans_fichier_temporaire_residuel(tmp_path):
+    _update(tmp_path, ["111111111"], Faux())
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["111111111.json"]
+
+
+def test_rythme_une_requete_par_seconde_et_user_agent_du_projet():
+    from frstrat.config import settings
+    h = settings()["http"]
+    assert h["min_interval_seconds"] >= 1.0 and h["user_agent"].startswith("fr-strat")
+
+
+def test_ordre_de_priorite_par_score_decroissant(tmp_path):
+    prio = {"333333333": (0, -500.0), "111111111": (0, -100.0), "222222222": (1, -9000.0), "444444444": (2, -1.0)}
+    f = Faux()
+    _update(tmp_path, ["111111111", "222222222", "333333333", "444444444", "555555555"], f, max_new=4, priorite=prio)
+    assert f.calls == ["333333333", "111111111", "222222222", "444444444"]    # le non scoré (555...) passe en dernier
+
+
+def test_plafond_hebdomadaire_inchange(tmp_path):
+    f = Faux()
+    _, run, _ = _update(tmp_path, [f"1000000{i:02d}" for i in range(10)], f, max_new=3)
+    assert len(f.calls) == 3 and run.record["counts"]["sirene_restants"] == 7
+
+
+def _aides_brutes():
+    return pd.DataFrame({
+        "dispositif_id": ["inc", "inc", "cib", "cib", "cib", "hc", "hc", "inc", "cib"],
+        "siren": ["111111111", "222222222", "111111111", "333333333", "masque", "444444444", "555555555", None, "666666666"],
+        "montant_eur": [100.0, 400.0, 50000.0, 70.0, 99.0, 9e9, 1.0, 10.0, 1.0],
+        "annee": [2024, 2024, 2024, 2023, 2024, 2024, 2024, 2024, 2019]})
+
+
+def test_scores_priorite_inconnues_puis_classes_puis_reste():
+    statuts = {"inc": "inconnue", "cib": "cible", "hc": "hors cible"}
+    p = sirene.scores_priorite(_aides_brutes(), statuts, annees=range(2021, 2026))
+    ordre = sorted(p, key=p.get)
+    # 222 (400 en inconnue) avant 111 (100 en inconnue, malgré 50 000 en cible) ; puis classés : 333 ; puis le reste par montant
+    assert ordre[:3] == ["222222222", "111111111", "333333333"]
+    assert ordre[3:] == ["444444444", "555555555"]            # hors cible : le reste, par montant décroissant
+    assert "masque" not in p and "666666666" not in p          # hors fenêtre ou masqué : non scoré
+
+
+def test_scores_priorite_sans_statuts_par_montant_decroissant():
+    p = sirene.scores_priorite(_aides_brutes(), None, annees=range(2021, 2026))
+    assert sorted(p, key=p.get)[:3] == ["444444444", "111111111", "222222222"]
+
+
+def test_statuts_courants_lit_results_current(tmp_path):
+    assert sirene.statuts_courants(tmp_path) is None                              # pas de CURRENT : repli par montant
+    (tmp_path / "2026-S51").mkdir()
+    (tmp_path / "CURRENT").write_text("2026-S51\n")
+    pd.DataFrame({"dispositif_id": ["a", "b"], "statut": ["inconnue", "cible"]}).to_parquet(tmp_path / "2026-S51" / "pertinence.parquet")
+    assert sirene.statuts_courants(tmp_path) == {"a": "inconnue", "b": "cible"}
