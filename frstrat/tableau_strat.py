@@ -387,6 +387,7 @@ def _dispositifs(res: dict, libelles: dict, fenetre_txt: str = "les cinq derniè
                 e["al"] = True if isinstance(x[alerte_col], (bool,)) or str(x[alerte_col]) in ("True", "1") \
                     else str(x[alerte_col])
             h[str(int(x["horizon"]))] = e
+        dc = _depassement(g)
         e = {"i": str(did), "l": lib.get("l") or str(did).replace("_", " ").replace("autre:", "Autres aides : "),
              "fa": lib.get("fa"), "y": h}
         if pt is not None and did in pt.index:
@@ -396,8 +397,46 @@ def _dispositifs(res: dict, libelles: dict, fenetre_txt: str = "les cinq derniè
                       "nd": int(r["n_beneficiaires_distincts"]) if not _nan(r.get("n_beneficiaires_distincts")) else None})
         if str(did) in hist:
             e["hi"] = hist[str(did)]
+        if dc:
+            e["dc"] = dc
         out.append(_c(e))
     return out
+
+
+def _depassement(g: pd.DataFrame) -> dict | None:
+    """Signal « année en cours déjà au-dessus de la prévision » (HF-85) d'un dispositif : montant partiel, prévision de l'année
+    en cours, ratios, niveau, couverture et date de la dernière donnée de la source ; None s'il n'y a pas de signal."""
+    if "depassement_annee_en_cours" not in g.columns:
+        return None
+    x = g.iloc[0]
+    if _nan(x.get("depassement_annee_en_cours")) or not bool(x["depassement_annee_en_cours"]):
+        return None
+    return _c({"pa": _k(x.get("montant_partiel_annee_en_cours")), "p0": _k(x.get("montant_central_annee_en_cours")),
+               "r0": _f(x.get("ratio_annee_en_cours"), 3), "r1": _f(x.get("ratio_prevision_suivante"), 3),
+               "n": _s(x.get("niveau_depassement")), "cv": _f(x.get("couverture_annee_en_cours"), 3),
+               "dd": _s(x.get("date_derniere_donnee"))})
+
+
+def _annee_en_cours(meta: dict | None) -> dict | None:
+    """Résumé du signal pour la page : année, effectifs, liste des dispositifs, sources avec date de la donnée la plus récente."""
+    a = (meta or {}).get("annee_en_cours")
+    if not a:
+        return None
+    return _c({"statut": a.get("statut"), "annee": a.get("annee"), "n": a.get("n"), "n_forts": a.get("n_forts"),
+               "ids": a.get("ids"), "seuils": a.get("seuils"),
+               "sources": [_c({"s": x.get("source"), "d": x.get("derniere_date"), "c": _f(x.get("couverture"), 3)})
+                           for x in a.get("sources") or []]})
+
+
+def _nowcast(res: dict) -> dict | None:
+    """Expérience nowcast (HF-86) telle que consignée dans modeles.json : décision, MASE, origines, biais."""
+    e = ((res.get("modeles") or {}).get("dispositifs") or {}).get("experience_nowcast")
+    if not e:
+        return None
+    return _c({k: e.get(k) for k in ("statut", "variante", "publiee", "raison", "jour_coupe", "retard_publication_jours", "reference",
+                                     "modele_publie_avant", "origines", "n_origines", "origines_testees", "n_evalues",
+                                     "mase_variante", "mase_publie", "mase_reference", "couverture_variante", "couverture_publie",
+                                     "mase_par_origine", "sensibilite_retard", "notes", "paires_nowcast")})
 
 
 def _hors_cible(res: dict) -> list[dict]:
@@ -677,6 +716,8 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
         "poids": _c({"statut": (res["poids"] or {}).get("statut"), "criteres": (res["poids"] or {}).get("criteres"),
                      "ahp_defaut": (res["poids"] or {}).get("ahp_defaut")}),
         "dispositifs": _dispositifs(res, libelles, fenetre_txt),
+        "annee_en_cours": _annee_en_cours(meta),
+        "nowcast": _nowcast(res),
         "pertinence": _c({"statut": pm.get("statut"), "fenetre": fen, "seuil": pm.get("seuil_part_entreprises"),
                           "couverture_min": pm.get("couverture_min"), "dispositifs": pm.get("dispositifs"),
                           "aap": pm.get("aap")}),

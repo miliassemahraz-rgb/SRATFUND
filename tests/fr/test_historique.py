@@ -139,3 +139,18 @@ def test_l_instantane_est_archive_apres_la_publication(tmp_path):
     ctx.notes["instantane"] = {"version": "2026-S51", "dispositifs": {}}
     rs._archiver_instantane(ctx)
     assert json.loads((tmp_path / "historique" / "2026-S51.json").read_text(encoding="utf-8"))["version"] == "2026-S51"
+
+
+def test_depassements_suivis_dans_l_instantane_et_la_comparaison():
+    m = _mcda([(2027, "a", 1), (2027, "b", 2)])
+    r = _rob([(2027, "a", 0.6, "A"), (2027, "b", 0.1, "B")])
+    p = _pert({"a": "cible", "b": "cible"})
+    av = hs.instantane("2026-S50", m, r, p, _opp(), jour=date(2026, 12, 14), depassements=["b", "c"])
+    cu = hs.instantane("2026-S51", m, r, p, _opp(), jour=date(2026, 12, 21), depassements=["a", "b"])
+    assert cu["depassements"] == ["a", "b"]
+    c = hs.comparer(cu, av, REGLES)
+    assert [x["id"] for x in c["depassements"]["nouveaux"]] == ["a"] and [x["id"] for x in c["depassements"]["disparus"]] == ["c"]
+    assert hs.nombre_changements(c) == 2
+    # un instantané qui ne suit pas encore le signal : pas de comparaison inventée
+    ancien = hs.instantane("2026-S49", m, r, p, _opp(), jour=date(2026, 12, 7))
+    assert "depassements" not in ancien and "depassements" not in hs.comparer(cu, ancien, REGLES)

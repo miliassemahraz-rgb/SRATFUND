@@ -80,6 +80,27 @@ modeles_dispositifs:
     marge_violation: 0.10   # exclu si sa part de violations dépasse celle de moyenne_propre de plus de 10 points
   seuil_alerte_annee_en_cours: 0.5   # alerte si le montant central < 0,5 × montant partiel déjà observé de l'année en cours (HF-27)
 
+# Signal « année en cours déjà au-dessus de la prévision » (HF-85, statut PROPOSÉ : seuils non approuvés). Le montant réalisé
+# PARTIEL de l'année en cours est comparé à la prévision publiée de la même année (horizon 1) et à celle de l'année suivante.
+# Aucune incidence sur le classement multicritère : c'est un avertissement de lecture.
+annee_en_cours:
+  statut: propose
+  seuil_depassement: 1.0         # signal si réalisé partiel >= seuil × prévision de l'année en cours
+  seuil_depassement_fort: 1.0    # niveau « fort » si réalisé partiel >= seuil × prévision de l'année suivante aussi
+  couverture_min: 0.5            # pas de signal si la source ne couvre pas au moins cette part de l'année (dernière date / jours de l'année)
+
+# Expérience « nowcast » (HF-86, statut PROPOSÉ) : variante du ridge relatif qui lit le montant partiel de l'année en cours,
+# ramené en année pleine par la saisonnalité intra-annuelle des dates d'attribution de sa source (apprise sur les années
+# antérieures seulement). Publiée SEULEMENT si elle bat le modèle publié et les références naïves sur le MASE du test glissant.
+nowcast:
+  statut: propose
+  variante: ridge_contraint_relatif_nowcast
+  retard_publication_jours: 90   # retard PRUDENT entre la date d'attribution et la parution de la donnée (non estimable : une seule collecte datée) ; la coupe du test = date de référence − retard
+  sensibilite_retards: [0, 180]  # autres retards mesurés pour information (non décisifs)
+  part_saison_min: 0.25          # pas de projection si la part attendue de l'année à la date de coupe est inférieure
+  min_annees_saison: 2           # années complètes minimales pour estimer la saisonnalité d'une source
+  tolerance_couverture: 0.05     # la couverture de la fourchette à 80 % ne doit pas baisser de plus de 5 points vs le modèle publié
+
 # Prévision des appels à projets (Task 8b ; HF-37 à HF-40) : récurrence d'un appel connu, fenêtre, enveloppe.
 aap:
   annees_cible: [2024, 2025, 2026]   # test glissant causal ; 2026 seulement pour les séries dont la source est complète en 2026

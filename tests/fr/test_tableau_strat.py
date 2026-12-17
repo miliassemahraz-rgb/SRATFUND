@@ -199,3 +199,43 @@ def test_quoi_de_neuf_premiere_semaine_puis_changements(tmp_path, resultats):
 
 def test_quoi_de_neuf_absent_sans_instantane(tmp_path, resultats):
     assert ts.donnees(resultats=resultats)["nouveautes"] is None
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Signal « année en cours déjà au-dessus de la prévision » (HF-85) et expérience nowcast (HF-86)
+
+def test_depassement_exporte_et_affiche(tmp_path, resultats):
+    d = ts.donnees(resultats=resultats)
+    A = d["annee_en_cours"]
+    assert A and A["annee"] == 2026 and A["n"] == len(A["ids"]) > 0 and A["n_forts"] <= A["n"]
+    assert A["seuils"] == {"seuil_depassement": 1.0, "seuil_depassement_fort": 1.0, "couverture_min": 0.5}
+    signales = {x["i"]: x["dc"] for x in d["dispositifs"] if "dc" in x}
+    assert set(signales) == set(A["ids"])
+    dc = signales["ademe_decarbonation_industrie"]               # l'exemple qui a motivé le signal : 845 M€ déjà versés en 2026
+    assert dc["pa"] > 800_000 and dc["pa"] > dc["p0"] and dc["r0"] > 1 and dc["n"] == "fort" and dc["dd"].startswith("2026-")
+    src = {x["s"]: x for x in A["sources"]}
+    assert src["ademe"]["d"].startswith("2026-") and src["ademe"]["c"] > 0.5
+    assert src["fonds_vert"].get("d") is None and src["scdl_subventions"]["c"] < 0.5      # source sans date / peu couverte
+    html = page(tmp_path, resultats=resultats)
+    for t in ("Prévision probablement sous-estimée", "la prévision est probablement sous-estimée.", "prev-dep", "avert-annee",
+              "Prévisions déjà dépassées en "):
+        assert t in html, t
+
+
+def test_depassement_absent_sans_les_colonnes(tmp_path, resultats):
+    p = resultats / COURANT.name / "forecast_dispositifs.parquet"
+    t = pd.read_parquet(p)
+    t.drop(columns=[c for c in ("depassement_annee_en_cours", "niveau_depassement", "ratio_annee_en_cours")]).to_parquet(p)
+    d = ts.donnees(resultats=resultats)
+    assert not any("dc" in x for x in d["dispositifs"])
+    page(tmp_path, resultats=resultats)
+
+
+def test_experience_nowcast_publiee_dans_la_methode(resultats):
+    d = ts.donnees(resultats=resultats)
+    e = d["nowcast"]
+    assert e and e["variante"] == "ridge_contraint_relatif_nowcast" and e["publiee"] is False
+    assert e["mase_variante"] > e["mase_publie"] and e["mase_publie"] < e["mase_reference"] and e["n_origines"] == 1
+    assert e["retard_publication_jours"] == 90 and any("BIAIS" in n for n in e["notes"])
+    assert {c["nom"] for c in d["methode"]["dispositifs"]["candidats"]} >= {"ridge_contraint_relatif_nowcast"}
+    assert d["methode"]["dispositifs"]["choix"]["retenu"] == "ridge_contraint_relatif"

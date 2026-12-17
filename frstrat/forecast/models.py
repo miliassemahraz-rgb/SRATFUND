@@ -27,7 +27,8 @@ NOMS = ("ridge", "ridge_contraint", "gbm", "ridge_contraint_pool", "gbm_pool", "
 
 
 def formulation(nom: str) -> str:
-    return "propre" if nom in ("ridge_contraint", "gbm", "ridge_contraint_relatif", "gbm_relatif") else "pool"
+    return "propre" if nom in ("ridge_contraint", "gbm", "ridge_contraint_relatif", "gbm_relatif",
+                               "ridge_contraint_relatif_nowcast") else "pool"
 
 
 def est_relatif(nom: str) -> bool:

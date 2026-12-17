@@ -306,8 +306,11 @@ def _etape_mcda(ctx: Contexte) -> None:
     feuille.to_parquet(sortie / "feuille_de_route.parquet", index=False)
     strategie.historique_dispositifs(aides, range(base_annee - 4, base_annee + 2)).to_parquet(
         sortie / "historique_dispositifs.parquet", index=False)      # 5 années complètes + année en cours (partielle)
+    depasses = (sorted(fd.loc[fd["depassement_annee_en_cours"].astype(bool), "dispositif_id"].astype(str).unique())
+                if "depassement_annee_en_cours" in fd.columns else None)
     ctx.notes["instantane"] = historique.instantane(
-        ctx.version, m, res["robustesse"], pert, _opportunites_ouvertes(ctx), jour=date.today(), collecte=ctx.version)
+        ctx.version, m, res["robustesse"], pert, _opportunites_ouvertes(ctx), jour=date.today(), collecte=ctx.version,
+        depassements=depasses)
     paliers = strategie.synthese_paliers(res["robustesse"], m, cfg)
     if paliers is not None:
         _ecrire_json(sortie / "paliers.json", paliers)
@@ -343,6 +346,11 @@ def _etape_mcda(ctx: Contexte) -> None:
             "classements": {k: {"n_options": v["n_options"], "tau_promethee_topsis": v["tau_promethee_topsis"],
                                 "tau_ahp_entropie": v["tau_ahp_entropie"]} for k, v in res["poids"].items()},
             "mentions": mentions,
+            "annee_en_cours": md.get("annee_en_cours"),
+            "nowcast": ({k: md["experience_nowcast"].get(k) for k in ("statut", "variante", "publiee", "mase_variante", "mase_publie",
+                                                                       "mase_reference", "reference", "origines", "jour_coupe",
+                                                                       "retard_publication_jours", "raison")}
+                        if md.get("experience_nowcast") else None),
             "pertinence": {"statut": reg_p.get("statut"), "fenetre": [fenetre_p[0], fenetre_p[-1]],
                            "seuil_part_entreprises": reg_p["seuil_part_entreprises"], "couverture_min": reg_p["couverture_min"],
                            "dispositifs": {k: int((pert["statut"] == k).sum()) for k in pertinence.STATUTS},

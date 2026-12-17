@@ -24,9 +24,11 @@ def cle_semaine(version: str):
 
 
 def instantane(version: str, mcda: pd.DataFrame, rob: pd.DataFrame | None, pertinence: pd.DataFrame | None,
-               opportunites: dict | None, jour: date | None = None, collecte: str | None = None) -> dict:
+               opportunites: dict | None, jour: date | None = None, collecte: str | None = None,
+               depassements: list | None = None) -> dict:
     """Instantané compact d'une stratégie : `dispositifs[année][id] = [rang, P(top k), palier]`, libellés, statuts de
-    pertinence, opportunités ouvertes (titre, financeur, clôture)."""
+    pertinence, opportunités ouvertes (titre, financeur, clôture) et, s'il est fourni, la liste des dispositifs dont le
+    montant déjà versé dans l'année en cours dépasse la prévision (`depassements`, HF-85)."""
     disp: dict[str, dict] = {}
     libelles: dict[str, str] = {}
     d = mcda[mcda["type"] == "dispositif"] if mcda is not None and len(mcda) else pd.DataFrame()
@@ -45,8 +47,11 @@ def instantane(version: str, mcda: pd.DataFrame, rob: pd.DataFrame | None, perti
     opp = []
     for o in (opportunites or {}).get("liste", []):
         opp.append({k: o.get(k) for k in ("t", "f", "c") if o.get(k) is not None})
-    return {"version": version, "collecte": collecte or version, "jour": (jour or date.today()).isoformat(),
+    snap = {"version": version, "collecte": collecte or version, "jour": (jour or date.today()).isoformat(),
             "dispositifs": disp, "libelles": libelles, "pertinence": pert, "opportunites": opp}
+    if depassements is not None:
+        snap["depassements"] = sorted(str(i) for i in depassements)
+    return snap
 
 
 def ecrire(dossier: Path, snap: dict) -> Path:
@@ -114,6 +119,10 @@ def comparer(cu: dict, av: dict, regles: dict) -> dict:
     out["statuts"] = [{"id": i, "libelle": _lib(cu, av, i=i), "avant": pa[i], "apres": s}
                       for i, s in sorted(pc_.items()) if i in pa and pa[i] != s]
     out["opportunites"] = _opportunites(cu, av, int(regles.get("jours_cloture", 30)))
+    if "depassements" in cu and "depassements" in av:           # comparaison possible seulement si les deux semaines le suivent
+        dc, da = set(cu["depassements"]), set(av["depassements"])
+        out["depassements"] = {"nouveaux": [{"id": i, "libelle": _lib(cu, av, i=i)} for i in sorted(dc - da)],
+                               "disparus": [{"id": i, "libelle": _lib(cu, av, i=i)} for i in sorted(da - dc)]}
     return out
 
 
@@ -141,4 +150,5 @@ def nombre_changements(c: dict) -> int:
     o = c["opportunites"]
     return (sum(len(v["entrees"]) + len(v["sorties"]) for v in c["top10"].values()) + len(c["statuts"])
             + sum(len(v) for v in c["mouvements"].values()) + sum(len(v) for v in c["paliers"].values())
-            + len(o["nouvelles"]) + len(o["fermees"]) + len(o["clotures_proches"]))
+            + len(o["nouvelles"]) + len(o["fermees"]) + len(o["clotures_proches"])
+            + sum(len(v) for v in (c.get("depassements") or {}).values()))

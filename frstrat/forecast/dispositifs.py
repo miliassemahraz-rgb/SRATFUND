@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from frstrat.forecast import backtest, baselines, conformal, explain_reg, features, grid, load_reglages, models, selection
+from frstrat.forecast import annee_en_cours, backtest, nowcast, baselines, conformal, explain_reg, features, grid, load_reglages, models, selection
 from frstrat.panel import SIGNAUX
 
 REFERENCES = ("persistance", "croissance_moyenne", "moyenne_propre")
@@ -117,6 +117,33 @@ def _prevoir_ml(nom: str, reglages: dict, production: bool = False):
     return prevoir
 
 
+def _prevoir_nowcast(par: dict, a: pd.DataFrame, mj, production: bool = False, coupes: dict | None = None):
+    """Variante nowcast (HF-86) : là où l'écart `ecart_nowcast` est calculable, prévision du ridge à signes cohérents qui lit
+    le montant partiel de l'année en cours, relative à la moyenne propre (sans la règle « partiel plancher » de la base de
+    niveau : le partiel est ici une variable) ; ailleurs, repli sur le ridge relatif de base. Colonne `nowcast` : lignes
+    prévues par la variante."""
+    base = _prevoir_ml(nowcast.BASE, par, production)
+    borne = par["modeles_dispositifs"]["borne_croissance_log"]
+
+    def prevoir(panel: pd.DataFrame, base_year: int) -> pd.DataFrame:
+        d = base(panel, base_year)
+        d["nowcast"] = False
+        modele, xp, _ = nowcast.ajuster(panel, base_year, a, mj, par, coupes)
+        if modele is None:
+            return d
+        xpi = xp.reindex(d["dispositif_id"])
+        ok = (xpi[nowcast.COLONNE].notna() & xpi["moy_propre"].notna()).to_numpy()
+        if ok.any():
+            g = np.clip(modele.predict(xpi[ok]), -borne, borne)
+            moy = xpi.loc[ok, "moy_propre"].to_numpy(float)
+            d.loc[ok, "central"] = models.montant_prevu(moy, g, 1, par["amortissement"])
+            d.loc[ok, "ancre"] = moy
+            d.loc[ok, "base_inclut_partiel"] = False
+            d.loc[ok, "nowcast"] = True
+        return d
+    return prevoir
+
+
 def _prevoir_grille(poids: dict, a: float):
     return lambda panel, by: avec_moy(grid.prevoir_h1(panel, by, poids, a))
 
@@ -204,8 +231,15 @@ def _residus(d: pd.DataFrame) -> np.ndarray:
     return conformal.residu_log(d["reel"], d["central"])
 
 
-def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = None, reglages: dict | None = None) -> dict:
-    """Tableau causal des candidats par origine et en moyenne, choix du modèle publié, paramètres pour `prevoir`."""
+def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = None, reglages: dict | None = None,
+            aides: pd.DataFrame | None = None, nowcast_coupe: tuple[int, int] | None = None) -> dict:
+    """Tableau causal des candidats par origine et en moyenne, choix du modèle publié, paramètres pour `prevoir`.
+
+    `aides` (table des aides avec `dispositif_id`, `date_octroi`, `annee`, `source`, `montant_eur`) active l'expérience
+    nowcast (HF-86) : la variante est mesurée au test glissant en SIMULANT l'année partielle (montants attribués jusqu'à la
+    date de coupe, `nowcast_coupe` = (mois, jour), à défaut date de référence − retard de publication prudent) ; elle
+    ne remplace le modèle publié que si elle le bat, bat les références naïves sur le MASE et ne dégrade pas nettement la
+    couverture (`experience_nowcast` consigne le résultat dans tous les cas)."""
     par = reglages or load_reglages()
     md = par["modeles_dispositifs"]
     origs, ignorees = backtest.origins(panel_builder, annees_cible, as_of_reference, par)
@@ -268,10 +302,16 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
     for n in CANDIDATS:
         candidats[n]["plancher_2026"] = plancher.get(n)
         candidats[n]["exclu"] = exclus.get(n)
+    experience = None
+    if aides is not None and par.get("nowcast") and origs:
+        experience, candidats[nowcast.VARIANTE], residus[nowcast.VARIANTE] = _experience_nowcast(
+            origs, par, aides, as_of_reference, nowcast_coupe, communes, p_today, candidats, metrique)
+        if candidats[nowcast.VARIANTE].get("exclu"):
+            exclus[nowcast.VARIANTE] = candidats[nowcast.VARIANTE]["exclu"]
     # C. choix parmi les candidats restants
     if origs:
         restants = {n: {"famille": c["famille"], "metriques": {metrique: c["moyenne_communes"][metrique]}}
-                    for n, c in candidats.items() if n not in exclus}
+                    for n, c in candidats.items() if n not in exclus and n != nowcast.VARIANTE}
         choix = selection.choisir(restants, metrique, list(md["simplicite"]), coherents=coherents)
         if exclus:
             choix["raison"] += " ; exclus au contrôle du plancher 2026 : " + " ; ".join(f"{n} ({r})" for n, r in exclus.items())
@@ -281,12 +321,15 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
                  "raison": "aucune origine de test exploitable : la référence naïve (persistance) est publiée"}
     choix["origines_communes"] = communes
     choix["exclus"] = exclus
+    if experience is not None:
+        choix = _decider_nowcast(choix, experience, candidats, metrique, nowcast.VARIANTE in exclus)
     retenu = choix["retenu"]
     choix["residus"] = [float(x) for x in residus[retenu] if math.isfinite(x)]
     choix["reglage_grille"] = reglage_final
     choix["poids_empilement"] = poids_emp
     choix["alpha"] = md["alpha_conforme"]
-    return {"schema": 1, "cibles": [o.cible for o in origs], "ignorees": ignorees, "candidats": candidats,
+    sortie_nowcast = {"experience_nowcast": experience} if experience is not None else {}
+    return {**sortie_nowcast, "schema": 1, "cibles": [o.cible for o in origs], "ignorees": ignorees, "candidats": candidats,
             "choix": choix, "origines_communes": communes, "horizon_teste": f"{HORIZON_TESTE} an",
             "metrique_decision": f"{metrique.upper()} sur les origines communes (candidats entraînés sur >= "
                                  f"{md['min_paires']} paires)", "poids_empilement_par_origine": poids_par_origine,
@@ -303,6 +346,136 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
                       "l'apprentissage (aucune à l'origine 2024 : pas assez d'erreurs).",
                       "Empilement : moyenne des huit autres candidats, poids = inverse du MASE moyen des origines "
                       "précédentes (poids égaux à la première origine)."]}
+
+
+def _entree_plancher(d: pd.DataFrame, partiel: pd.Series) -> dict:
+    d = d[d["teste"] & d["central"].notna()]
+    part = d["dispositif_id"].map(partiel)
+    m = (part > 0).to_numpy()
+    if not m.any():
+        return {"violation": None, "ecart_median": None, "n": 0}
+    c, q = d["central"].to_numpy(float)[m], part.to_numpy(float)[m]
+    return {"violation": float(np.mean(c < q)), "ecart_median": float(np.median(c / q - 1.0)), "n": int(m.sum())}
+
+
+def _mesure_variante(origs, par: dict, a: pd.DataFrame, mj) -> tuple[dict, list, dict]:
+    """Mesure de la variante sur chaque origine (partiel simulé à la coupe `mj`) : métriques, résidus, paires d'apprentissage."""
+    prevoir_v = _prevoir_nowcast(par, a, mj)
+    par_origine, res, n_paires = {}, [], {}
+    for o in origs:
+        m, d = _mesurer(o, prevoir_v, par)
+        par_origine[o.cible] = m
+        res.extend(_residus(d))
+        n_paires[o.cible] = nowcast.ajuster(o.apprentissage, o.cible - 1, a, mj, par)[2]
+    return par_origine, res, n_paires
+
+
+def _experience_nowcast(origs, par: dict, aides: pd.DataFrame, as_of_reference, nowcast_coupe, communes: list,
+                        p_today: pd.DataFrame, candidats: dict, metrique: str):
+    """Mesure de la variante nowcast : (bilan de l'expérience, entrée de candidat, résidus). La décision est prise après le
+    choix du modèle publié (`_decider_nowcast`)."""
+    from frstrat import panel as pn
+    nw, md = par["nowcast"], par["modeles_dispositifs"]
+    ref = as_of_reference or date.today()
+    a = nowcast.preparer(aides, pn.load_reglages()["exclure_sources"])
+    mj = nowcast_coupe or nowcast.coupe(ref, nw["retard_publication_jours"])
+    par_origine, res, n_paires = _mesure_variante(origs, par, a, mj)
+    bs = [m["biais"] for m in par_origine.values() if m.get("biais") is not None and not math.isnan(m["biais"])]
+    moy = backtest._moyennes(par_origine)
+    moy["biais"] = float(np.mean(bs)) if bs else None
+    sous = {c: par_origine[c] for c in communes}
+    moy_c = backtest._moyennes(sous)
+    bc = [m["biais"] for m in sous.values() if m.get("biais") is not None and not math.isnan(m["biais"])]
+    moy_c["biais"] = float(np.mean(bc)) if bc else None
+    entree = {"famille": "modele", "par_origine": par_origine, "moyenne": moy, "moyenne_communes": moy_c,
+              "entraine_par_origine": {c: n_paires[c] >= md["min_paires"] for c in par_origine},
+              "paires_nowcast_par_origine": n_paires,
+              "coherence": {"coherent": True, "raison": "signaux bornés >= 0 (ridge contraint) ; la variable `ecart_nowcast` est libre"}}
+    entree["bat_reference"], entree["bat_reference_detail"] = backtest._bat(
+        moy_c, {k: candidats[k]["moyenne_communes"] for k in REFERENCES})
+    # contrôle du plancher de l'année en cours (le partiel est ici une variable : le contrôle vérifie sa bonne prise en compte)
+    by = int(p_today.loc[p_today["complete"].astype(bool), "annee"].max())
+    couv = annee_en_cours.couverture_sources(aides, by + 1, ref)
+    coupes = {s: v["derniere_date"] for s, v in couv.items()}
+    partiel = partiel_en_cours(p_today, by)
+    entree["plancher_2026"] = _entree_plancher(_prevoir_nowcast(par, a, mj, coupes=coupes)(p_today, by), partiel)
+    exclus = exclusions_plancher({**{n: candidats[n].get("plancher_2026") or {} for n in REFERENCES},
+                                  nowcast.VARIANTE: entree["plancher_2026"]},
+                                 {**FAMILLE, nowcast.VARIANTE: "modele"}, md["plancher"]["marge_violation"])
+    entree["exclu"] = exclus.get(nowcast.VARIANTE)
+    sens = []
+    for r in nw.get("sensibilite_retards") or []:
+        mjr = nowcast.coupe(ref, r)
+        po_r, _, _ = _mesure_variante(origs, par, a, mjr)
+        mr = backtest._moyennes({c: po_r[c] for c in communes})
+        sens.append({"retard_jours": int(r), "jour_coupe": f"{mjr[0]:02d}-{mjr[1]:02d}", "mase": mr["mase"], "couverture": mr["couverture"]})
+    retard = (ref - nowcast.date_coupe(ref.year, mj)).days if nowcast_coupe else nw["retard_publication_jours"]
+    exp = {"statut": nw.get("statut", "proposé"), "variante": nowcast.VARIANTE, "base": nowcast.BASE,
+           "retard_publication_jours": int(retard), "jour_coupe": f"{mj[0]:02d}-{mj[1]:02d}", "origines": list(communes),
+           "n_origines": len(communes), "origines_testees": [o.cible for o in origs],
+           "n_evalues": {str(c): par_origine[c]["n"] for c in communes},
+           "paires_nowcast": {str(c): n for c, n in n_paires.items()},
+           "mase_par_origine": {str(c): par_origine[c]["mase"] for c in par_origine},
+           "mase_variante": moy_c["mase"], "couverture_variante": moy_c["couverture"],
+           "mase_publie": None, "mase_reference": None, "reference": None, "couverture_publie": None,
+           "plancher_2026": entree["plancher_2026"], "sensibilite_retard": sens, "publiee": False, "raison": "",
+           "notes": [
+               "Le test SIMULE l'année partielle : pour chaque origine T, montants de l'année T attribués jusqu'à la date de coupe "
+               f"({mj[0]:02d}-{mj[1]:02d}) ; la saisonnalité de chaque source n'utilise que les années complètes antérieures à T.",
+               "BIAIS : la date d'attribution n'est pas la date de publication. Les données réelles arrivent avec retard : le "
+               f"test est optimiste. Retard de publication prudent retenu : {int(retard)} jours (réglage, non mesuré : une seule "
+               "collecte datée, le retard réel de chaque source n'est pas estimable) ; sensibilité aux autres retards donnée.",
+               "Ce que la mesure valide : l'estimation de l'année EN COURS à partir de son montant partiel (horizon 1). Les années "
+               "suivantes (2027-2029) reprennent ce niveau sans croissance additionnelle : non mesurées.",
+               "Une seule origine entraînée (2025) sert à la décision : l'origine 2024 n'a aucune paire d'apprentissage (la variante y "
+               "vaut le modèle de base). Peu de recul : conclusion fragile."]}
+    return exp, entree, res
+
+
+def _decider_nowcast(choix: dict, exp: dict, candidats: dict, metrique: str, exclu: bool) -> dict:
+    """Règle D3 appliquée à la variante : elle remplace le modèle publié seulement si son MASE (origines communes) bat celui du
+    modèle publié ET la meilleure référence naïve, et si la couverture de la fourchette ne baisse pas de plus de
+    `tolerance_couverture` ; sinon le modèle publié est conservé. Le bilan est consigné dans `exp` dans tous les cas."""
+    tol = load_reglages()["nowcast"]["tolerance_couverture"]
+    v = candidats[nowcast.VARIANTE]["moyenne_communes"]
+    pub = choix["retenu"]
+    m_pub = (candidats[pub]["moyenne_communes"] or {}).get(metrique)
+    cov_pub = (candidats[pub]["moyenne_communes"] or {}).get("couverture")
+    m_ref, cov_v, m_v = choix.get("valeur_reference"), v.get("couverture"), v.get(metrique)
+    exp.update({"modele_publie_avant": pub, "mase_publie": m_pub, "mase_reference": m_ref, "reference": choix.get("reference"),
+                "couverture_publie": cov_pub})
+    pas = []
+    if exclu:
+        pas.append("exclue au contrôle du plancher de l'année en cours")
+    if m_v is None or m_pub is None or not m_v < m_pub:
+        pas.append(f"MASE {_f3(m_v)} non inférieur à celui du modèle publié {pub} ({_f3(m_pub)})")
+    if m_v is None or m_ref is None or not m_v < m_ref:
+        pas.append(f"MASE {_f3(m_v)} non inférieur à celui de la référence naïve {choix.get('reference')} ({_f3(m_ref)})")
+    if cov_v is not None and cov_pub is not None and cov_v < cov_pub - tol:
+        pas.append(f"couverture de la fourchette à 80 % dégradée ({100 * cov_v:.0f} % contre {100 * cov_pub:.0f} %)")
+    if pas:
+        exp["publiee"] = False
+        exp["raison"] = (f"{nowcast.VARIANTE} n'est pas publiée : " + " ; ".join(pas) + f". Le modèle publié ({pub}) est conservé "
+                         f"(MASE {_f3(m_v)} pour la variante contre {_f3(m_pub)}, sur {exp['n_origines']} origine(s) comparable(s)).")
+        return choix
+    exp["publiee"] = True
+    exp["raison"] = (f"{nowcast.VARIANTE} bat le modèle publié {pub} ({_f3(m_v)} contre {_f3(m_pub)}) et la référence "
+                     f"{choix.get('reference')} ({_f3(m_ref)}) sur le MASE, sans dégrader la couverture ({cov_v if cov_v is None else round(100 * cov_v)} % "
+                     f"contre {cov_pub if cov_pub is None else round(100 * cov_pub)} %) ; mesuré sur {exp['n_origines']} origine(s), "
+                     f"année partielle simulée à la coupe {exp['jour_coupe']} (retard de publication prudent de "
+                     f"{exp['retard_publication_jours']} jours).")
+    nouveau = {**choix, "retenu": nowcast.VARIANTE, "valeur": m_v, "bat_reference": True,
+               "raison": exp["raison"] + " Modèle de nowcast : il lit le montant partiel de l'année en cours.",
+               "modele_remplace": pub}
+    petit = sorted(((n, (c["moyenne_communes"] or {}).get(metrique)) for n, c in candidats.items()
+                    if (c["moyenne_communes"] or {}).get(metrique) is not None), key=lambda nv: nv[1])
+    nouveau["classement"] = petit
+    nouveau["residus"] = []
+    return nouveau
+
+
+def _f3(v) -> str:
+    return "n/d" if v is None or (isinstance(v, float) and math.isnan(v)) else f"{v:.3f}"
 
 
 def plancher_2026(panel: pd.DataFrame, par: dict, reglage_grille: dict, poids_empilement: dict) -> dict:
@@ -401,9 +574,14 @@ def _importances(origs: list[backtest.Origine], par: dict) -> dict:
 # ---------------------------------------------------------------------------------------------------------------
 # Prévision 2027-2029
 
-def _prevoir_choisi(nom: str, panel: pd.DataFrame, base_year: int, choix: dict, par: dict) -> pd.DataFrame:
+def _prevoir_choisi(nom: str, panel: pd.DataFrame, base_year: int, choix: dict, par: dict, nw=None) -> pd.DataFrame:
     pv = prevoirs_base(par, choix.get("reglage_grille") or {"poids": par["poids_depart"], "a": par["a_depart"]},
                        production=True)
+    if nom == nowcast.VARIANTE:
+        if nw is None:
+            raise ValueError("la variante nowcast exige les aides datées (paramètre `aides` de `prevoir`)")
+        a, mj, coupes = nw
+        return _prevoir_nowcast(par, a, mj, production=True, coupes=coupes)(panel, base_year)
     if nom == "empilement":
         return _prevoir_empilement(pv, choix["poids_empilement"], None)(panel, base_year)
     if nom in pv:
@@ -411,9 +589,20 @@ def _prevoir_choisi(nom: str, panel: pd.DataFrame, base_year: int, choix: dict, 
     raise ValueError(f"modèle inconnu : {nom}")
 
 
-def _variables_principales(nom: str, panel: pd.DataFrame, base_year: int, choix: dict, par: dict, ids) -> dict:
+def _variables_principales(nom: str, panel: pd.DataFrame, base_year: int, choix: dict, par: dict, ids, nw=None) -> dict:
     """Trois variables principales par dispositif (modèles à variables ; dans l'empilement, le modèle à variables de
-    plus fort poids)."""
+    plus fort poids ; variante nowcast : ses propres variables, `ecart_nowcast` comprise, là où elle prévoit, le ridge
+    relatif de base ailleurs)."""
+    if nom == nowcast.VARIANTE:
+        out = _variables_principales(nowcast.BASE, panel, base_year, choix, par, ids)
+        a, mj, coupes = nw
+        modele, xp, _ = nowcast.ajuster(panel, base_year, a, mj, par, coupes)
+        if modele is not None:
+            xpi = xp.reindex(ids)
+            ok = (xpi[nowcast.COLONNE].notna() & xpi["moy_propre"].notna()).to_numpy()
+            if ok.any():
+                out.update(dict(zip(np.asarray(ids)[ok], explain_reg.top_variables(modele, xpi[ok]))))
+        return out
     if nom == "empilement":
         w = choix["poids_empilement"]
         nom = max(ML, key=lambda n: w.get(n, 0.0))
@@ -430,7 +619,9 @@ def _variables_principales(nom: str, panel: pd.DataFrame, base_year: int, choix:
 COLONNES_PREVISION = ["dispositif_id", "horizon", "modele", "montant_central", "montant_bas", "montant_haut", "croissance",
                       "croissance_reference", "tendance", "teste", "top_variables", "version_collecte", "moyenne_propre",
                       "montant_partiel_annee_en_cours", "alerte_annee_en_cours", "confiance", "base_niveau",
-                      "base_inclut_partiel_2026", "horizon_valide"]
+                      "base_inclut_partiel_2026", "horizon_valide", "montant_central_annee_en_cours", "ratio_annee_en_cours",
+                      "ratio_prevision_suivante", "depassement_annee_en_cours", "niveau_depassement",
+                      "couverture_annee_en_cours", "date_derniere_donnee"]
 HORIZON_TESTE = 1      # années : seules les prévisions à 1 an sont mesurées par le test glissant (HF-60)
 
 
@@ -442,7 +633,8 @@ def texte_alerte(annee_en_cours: int, horizon: int, central: float, partiel: flo
 
 
 def prevoir(panel: pd.DataFrame, choix: dict, version_collecte: str | None = None, horizons=None,
-            reglages: dict | None = None) -> pd.DataFrame:
+            reglages: dict | None = None, couverture: dict | None = None, aides: pd.DataFrame | None = None,
+            nowcast_coupe: tuple[int, int] | None = None) -> pd.DataFrame:
     """Prévision par dispositif × horizon du modèle retenu (`choix` : clé « choix » du résultat d'`evaluer`).
 
     Colonnes : dispositif_id, horizon, modele, montant_central, montant_bas, montant_haut, croissance (montant central /
@@ -452,16 +644,30 @@ def prevoir(panel: pd.DataFrame, choix: dict, version_collecte: str | None = Non
     (moyenne propre, éventuellement avec le partiel de l'année en cours, HF-60), sinon la moyenne propre, à défaut le
     dernier montant. Puis : teste, top_variables, version_collecte, moyenne_propre, montant_partiel_annee_en_cours (information
     d'affichage : jamais une variable du modèle), alerte_annee_en_cours, confiance (« basse » si alerte ou non testé,
-    sinon « moyenne »). Moins de 2 années complètes : teste=False, fourchette manquante."""
+    sinon « moyenne »). Moins de 2 années complètes : teste=False, fourchette manquante.
+
+    Signal de l'année en cours (HF-85) : `montant_central_annee_en_cours` (prévision publiée de l'année en cours, horizon 1),
+    `ratio_annee_en_cours` (partiel / cette prévision), `ratio_prevision_suivante` (partiel / prévision de l'année suivante),
+    `depassement_annee_en_cours` et `niveau_depassement` (« simple » ou « fort »), `couverture_annee_en_cours` et
+    `date_derniere_donnee` de la source principale (`couverture` : sortie d'`annee_en_cours.couverture_sources` ;
+    sans elle, aucun signal)."""
     par = reglages or load_reglages()
     horizons = list(horizons if horizons is not None else par["horizons"])
     by = int(panel.loc[panel["complete"].astype(bool), "annee"].max())
     nom = choix["retenu"]
-    d = _prevoir_choisi(nom, panel, by, choix, par)
-    top = _variables_principales(nom, panel, by, choix, par, list(d["dispositif_id"]))
+    nw = None
+    if nom == nowcast.VARIANTE and aides is not None:
+        from frstrat import panel as pn
+        nwp = par["nowcast"]
+        mj = nowcast_coupe or nowcast.coupe(date.today(), nwp["retard_publication_jours"])
+        coupes = {s: v.get("derniere_date") for s, v in (couverture or {}).items()}
+        nw = (nowcast.preparer(aides, pn.load_reglages()["exclure_sources"]), mj, coupes)
+    d = _prevoir_choisi(nom, panel, by, choix, par, nw)
+    top = _variables_principales(nom, panel, by, choix, par, list(d["dispositif_id"]), nw)
     res = np.asarray(choix.get("residus", []), float)
     partiel = partiel_en_cours(panel, by)
     seuil = par["modeles_dispositifs"]["seuil_alerte_annee_en_cours"]
+    sources = panel.drop_duplicates("dispositif_id").set_index("dispositif_id")["source_principale"].to_dict()
     lignes = []
     for _, r in d.iterrows():
         c1, ancre = r["central"], r["ancre"]
@@ -469,9 +675,15 @@ def prevoir(panel: pd.DataFrame, choix: dict, version_collecte: str | None = Non
         moy = ancre if propre else (r["moy_propre"] if pd.notna(r["moy_propre"]) else r["dernier"])
         g = (math.log1p(c1) - math.log1p(ancre)) if pd.notna(c1) else float("nan")
         part = float(partiel.get(r["dispositif_id"], float("nan")))
+        cov = (couverture or {}).get(sources.get(r["dispositif_id"])) or {}
+        plat = bool(r["nowcast"]) if "nowcast" in r.index else False      # variante : niveau de l'année en cours maintenu
+        c_cur, c_suiv = (float(c1 if plat else models.montant_prevu(ancre, g, k, par["amortissement"]))
+                         if pd.notna(g) else float("nan") for k in (1, 2))
+        sg = annee_en_cours.signal(part, c_cur, c_suiv, cov.get("couverture"), par["annee_en_cours"])
+        dd = cov.get("derniere_date")
         for an in horizons:
             h = an - by
-            c = float(models.montant_prevu(ancre, g, h, par["amortissement"])) if pd.notna(g) else float("nan")
+            c = float(c1 if plat else models.montant_prevu(ancre, g, h, par["amortissement"])) if pd.notna(g) else float("nan")
             bas = haut = float("nan")
             if r["teste"] and pd.notna(c):
                 lo, hi = conformal.intervalle(res, choix.get("alpha", par["modeles_dispositifs"]["alpha_conforme"]), h)
@@ -489,7 +701,12 @@ def prevoir(panel: pd.DataFrame, choix: dict, version_collecte: str | None = Non
                            "alerte_annee_en_cours": alerte,
                            "confiance": "basse" if (alerte or not r["teste"]) else "moyenne",
                            "base_niveau": float(moy), "base_inclut_partiel_2026": bool(r["base_inclut_partiel"]),
-                           "horizon_valide": bool(h <= HORIZON_TESTE)})
+                           "horizon_valide": bool(h <= HORIZON_TESTE), "montant_central_annee_en_cours": c_cur,
+                           "ratio_annee_en_cours": sg["ratio_annee_en_cours"],
+                           "ratio_prevision_suivante": sg["ratio_prevision_suivante"],
+                           "depassement_annee_en_cours": sg["depassement"], "niveau_depassement": sg["niveau"],
+                           "couverture_annee_en_cours": cov.get("couverture") if cov.get("couverture") is not None else float("nan"),
+                           "date_derniere_donnee": dd.isoformat() if dd else None})
     return pd.DataFrame(lignes, columns=COLONNES_PREVISION)
 
 
@@ -543,11 +760,16 @@ def main(argv: list[str] | None = None) -> Path:
             cache[as_of] = panel.build(aides, ctx, bud, regl, refs, as_of)
         return cache[as_of]
 
-    res = evaluer(builder)
+    res = evaluer(builder, aides=aides)
     version = lecture.manifest().get("version") if hasattr(lecture, "manifest") else None
     res["version_collecte"] = version
     p_today = builder(date.today())
-    prev = prevoir(p_today, res["choix"], version)
+    par = load_reglages()
+    by = int(p_today.loc[p_today["complete"].astype(bool), "annee"].max())
+    exclues = panel.load_reglages()["exclure_sources"]
+    couv = annee_en_cours.couverture_sources(aides[~aides["source"].astype("string").isin(exclues)], by + 1, date.today())
+    prev = prevoir(p_today, res["choix"], version, couverture=couv, aides=aides)
+    res["annee_en_cours"] = annee_en_cours.synthese(prev, couv, by + 1, par["annee_en_cours"])
     sortie.mkdir(parents=True, exist_ok=True)
     out_pq = sortie / "forecast_dispositifs.parquet"
     prev.to_parquet(out_pq, index=False)

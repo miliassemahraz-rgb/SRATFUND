@@ -254,7 +254,9 @@ def test_prevision_non_testee():
                                   "croissance", "croissance_reference", "tendance", "teste", "top_variables",
                                   "version_collecte", "moyenne_propre", "montant_partiel_annee_en_cours",
                                   "alerte_annee_en_cours", "confiance", "base_niveau", "base_inclut_partiel_2026",
-                                  "horizon_valide"]
+                                  "horizon_valide", "montant_central_annee_en_cours", "ratio_annee_en_cours",
+                                  "ratio_prevision_suivante", "depassement_annee_en_cours", "niveau_depassement",
+                                  "couverture_annee_en_cours", "date_derniere_donnee"]   # HF-85 : signal de l'année en cours
 
 
 def test_amortissement():
@@ -385,6 +387,7 @@ def test_horizon_valide():
 def test_formulation_propre_origine_sans_paire():
     # origine 2024 : aucune paire exploitable pour la formulation propre → ces modèles valent la moyenne propre
     res = dispositifs.evaluer(_builder(), [2024, 2025], REF)
+    assert "experience_nowcast" not in res and "ridge_contraint_relatif_nowcast" not in res["candidats"]   # sans aides : pas d'expérience
     assert res["candidats"]["ridge_contraint"]["par_origine"][2024]["mase"] == pytest.approx(
         res["candidats"]["moyenne_propre"]["par_origine"][2024]["mase"])
 

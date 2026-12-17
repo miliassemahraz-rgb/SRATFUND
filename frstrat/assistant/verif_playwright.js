@@ -255,8 +255,51 @@ async function verifierFiche(navigateur, enIframe) {
   await ctx.close();
 }
 
+/* Signal « année en cours déjà au-dessus de la prévision » (HF-85) : compteur, filtre et marqueur dans Prévisions, encadré de la
+   fiche ademe_decarbonation_industrie, bloc de l'expérience nowcast (HF-86) dans Méthode. Navigation par aller() uniquement. */
+async function verifierDepassement(navigateur, enIframe) {
+  const nom = 'dépassement année en cours' + (enIframe ? ' (iframe)' : '');
+  console.log('--- strat : ' + nom);
+  fs.mkdirSync(CAPTURES, { recursive: true });
+  const { ctx, page, erreurs } = await nouvellePage(navigateur, { viewport: { width: 1280, height: 900 } });
+  let cible = page;
+  if (enIframe) cible = await ouvrirIframe(page, PAGES.strat.fichier); else await ouvrirDirect(page, PAGES.strat.fichier);
+  const n = await cible.evaluate(() => { const d = [].find.call(document.querySelectorAll('#chiffres > div'), x => /Prévisions déjà dépassées/.test(x.innerText)); const m = d && /^(\d+)\s*sur/.exec(d.querySelector('dd').innerText.replace(/[\u202f\u00a0]/g, ' ')); return m ? Number(m[1]) : 0; });
+  verifie(n > 0, nom + ' : ' + n + ' dispositifs signalés (D.annee_en_cours)');
+  verifie(await cible.evaluate(() => [].some.call(document.querySelectorAll('#chiffres > div'), d => /Prévisions déjà dépassées en 2026/.test(d.innerText) && /sur/.test(d.querySelector('dd').innerText))), nom + ' : compteur dans la vue d\'ensemble');
+  await cible.click('#chiffres a.lien-voir:has-text("Voir la liste dans Prévisions")'); await attends(400);
+  verifie(await cible.evaluate(() => !document.getElementById('v-previsions').hidden && document.getElementById('prev-dep').value === '1'), nom + ' : le lien du compteur ouvre Prévisions avec le filtre actif');
+  const compte = await cible.innerText('#prev-compte');
+  verifie(new RegExp('^' + n + ' dispositifs? en 2027').test(compte.replace(/\u202f|\u00a0/g, ' ')), nom + ' : le filtre ne garde que les dispositifs signalés (' + compte.slice(0, 40) + ')');
+  verifie(await cible.evaluate(() => document.querySelectorAll('#prev-liste .badge.corail').length > 0 && /déjà dépassée en 2026/.test(document.getElementById('prev-liste').innerText)), nom + ' : marqueur « déjà dépassée en 2026 » sur les lignes');
+  await page.screenshot({ path: path.join(CAPTURES, 'previsions-depassement' + (enIframe ? '-iframe' : '') + '.png'), fullPage: false });
+  await cible.evaluate(() => { document.getElementById('prev-dep').value = ''; document.getElementById('prev-dep').dispatchEvent(new Event('change')); });
+  await cible.fill('#prev-q', 'décarbonation'); await attends(200);
+  await cible.click('#prev-liste a.lien-disp:has-text("décarbonation") >> nth=0'); await attends(400);
+  verifie(await cible.evaluate(() => !document.getElementById('v-dispositif').hidden), nom + ' : fiche ouverte par clic depuis Prévisions');
+  if (!(await cible.evaluate(() => !!document.querySelector('#fiche-corps .avert-annee') && /écarbonation/.test(document.getElementById('t-fiche').textContent)))) {
+    await cible.evaluate(() => aller('previsions')); await attends(200);
+    await cible.evaluate(() => aller('dispositif/ademe_decarbonation_industrie')); await attends(400);
+  }
+  const txt = await cible.innerText('#fiche-corps');
+  const t = txt.replace(/\u202f|\u00a0/g, ' ');
+  verifie(await cible.evaluate(() => !!document.querySelector('#fiche-corps .avert-annee[role="note"]')), nom + ' : encadré d\'avertissement dans la fiche ademe_decarbonation_industrie');
+  verifie(/Prévision probablement sous-estimée/.test(t) && /Le montant déjà versé en 2026 \(8\d\d(,\d)? M€\) dépasse la prévision de l'année en cours \(.* M€\)/.test(t) && /la prévision est probablement sous-estimée\./.test(t), nom + ' : texte « Le montant déjà versé en 2026 (X) dépasse la prévision … » (' + (t.match(/Le montant déjà versé[^]*?sous-estimée\./) || [''])[0].slice(0, 200) + ')');
+  verifie(/Données de la source arrêtées au \d+(er)? décembre 2026 \(9\d % de l'année couverte\)/.test(t), nom + ' : date de la dernière donnée et couverture affichées');
+  verifie(/Prévision indicative ; fiabilité mesurée : .* un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains\./.test(t), nom + ' : mention obligatoire des prévisions');
+  await page.screenshot({ path: path.join(CAPTURES, 'fiche-depassement' + (enIframe ? '-iframe' : '') + '.png'), fullPage: false });
+  await cible.evaluate(() => aller('methode')); await attends(400);
+  const m = (await cible.innerText('#meth-corps')).replace(/\u202f|\u00a0/g, ' ');
+  verifie(/Expérience : prise en compte de l'année en cours \(nowcast\)/.test(m) && /BIAIS|biais/.test(m) && /retard de publication/i.test(m), nom + ' : bloc de l\'expérience nowcast dans Méthode (biais et retard documentés)');
+  verifie(await cible.evaluate(() => !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(document.body.innerText)), nom + ' : aucun identifiant à 9 chiffres affiché');
+  verifie(erreurs.length === 0, nom + ' : aucune erreur console / réseau (' + erreurs.join(' | ') + ')');
+  await ctx.close();
+}
+
 (async () => {
   const navigateur = await chromium.launch();
+  await verifierDepassement(navigateur, false);
+  await verifierDepassement(navigateur, true);
   await verifierOpportunites(navigateur);
   await verifierFiche(navigateur, false);
   await verifierFiche(navigateur, true);

@@ -505,6 +505,28 @@ glossaire:
       calcul (results/fr/historique) ; la première semaine suivie n'a rien à comparer (HF-84, seuils proposés).
     sec: "strat:vue-ensemble"
     voir: [robuste, palier_priorite]
+  - id: depassement_annee_en_cours
+    terme: prévision déjà dépassée
+    synonymes: ["déjà dépassée", "dépassement de la prévision", "signal année en cours", "prévision sous-estimée", "déjà versé", "montant déjà versé", "dépassée en 2026"]
+    d: >-
+      Signal de lecture : le montant déjà versé dans l'année en cours (2026, incomplète) atteint ou dépasse la prévision
+      publiée pour cette même année ; il est « fort » s'il atteint aussi la prévision de l'année suivante. La prévision est
+      alors probablement sous-estimée, car le modèle publié ne lit pas l'année partielle comme une information. Le signal
+      n'est émis que si la source couvre au moins la moitié de l'année (date de sa dernière donnée affichée) ; il est proposé,
+      non approuvé (HF-85) et ne change pas le classement multicritère.
+    sec: "strat:previsions"
+    voir: [annee_complete, alerte_annee_en_cours, nowcast]
+  - id: nowcast
+    terme: nowcast
+    synonymes: ["prise en compte de l'année en cours", "variante nowcast", "ridge_contraint_relatif_nowcast", "année partielle simulée", "retard de publication"]
+    d: >-
+      Expérience (HF-86, proposée) : une variante du modèle qui lit le montant déjà attribué dans l'année en cours, ramené à
+      l'année pleine par la saisonnalité des dates d'attribution de sa source. Elle est testée sur le passé en simulant
+      l'année partielle ; la date d'attribution n'étant pas la date de publication, le test est optimiste, d'où un retard de
+      publication prudent. Elle n'est publiée que si elle bat le modèle publié et les références sur le MASE (règle D3) ; la
+      page Méthode donne le résultat, publiée ou non.
+    sec: "strat:methode"
+    voir: [regle_d3, depassement_annee_en_cours]
   - id: tau_kendall
     terme: tau de Kendall
     synonymes: ["τ de Kendall", "tau-b", "accord entre classements", "concordance"]
@@ -1087,6 +1109,15 @@ faq:
       aléatoires. Il complète, sans la remplacer, la règle « robuste » (top 10, seuil 0,7), qu'aucun dispositif n'atteint
       aujourd'hui. Les seuils sont proposés, à valider au jalon J3.
     sec: "strat:vue-ensemble"
+  - q: Pourquoi la prévision est-elle inférieure à ce qui est déjà versé ?
+    mots: [prévision, inférieure, déjà, versé, dépassée, sous-estimée, année en cours, 2026]
+    r: >-
+      Le modèle publié se calcule sur les années complètes (2025 est la dernière) et ne lit pas l'année en cours, encore
+      incomplète. Quand le montant déjà versé en 2026 atteint la prévision de 2026 (et parfois celle de 2027), la fiche du
+      dispositif et l'onglet Prévisions le signalent : la prévision est probablement sous-estimée. Le signal tient compte de
+      la date de la dernière donnée de la source et n'est pas émis si moins de la moitié de l'année est couverte. Il est
+      proposé (HF-85) et ne modifie pas le classement.
+    sec: "strat:previsions"
   - q: Que veut dire quoi de neuf cette semaine ?
     mots: [nouveautés, semaine, changements, précédente, comparaison]
     r: >-

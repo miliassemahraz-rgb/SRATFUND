@@ -333,6 +333,9 @@ footer .libelle{max-width:90ch}
 .retour{margin-bottom:18px}
 .fiche-tete{display:flex;flex-wrap:wrap;gap:8px 10px;margin:10px 0 18px}
 .fiche-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:24px}
+.avert-annee{margin:0 0 24px;padding:16px 20px;border-radius:12px;background:var(--panneau);border:2px solid var(--corail);max-width:90ch}
+.avert-annee .t{font:700 18px/1.3 var(--corps);margin:0 0 6px}
+.avert-annee p+p{margin-top:6px}
 .fiche-bloc{margin-bottom:32px}
 .fiche-bloc h3{margin-bottom:10px}
 .graph-fiche{width:100%;height:auto;max-width:780px;display:block;background:var(--panneau);border-radius:12px}
@@ -523,6 +526,8 @@ const FAMILLES = {autre:'Autres', emploi_formation:'Emploi et formation', energi
   recherche:'Recherche', territoires:'Territoires'};
 const MODELES = {persistance:'Persistance (référence)', croissance_moyenne:'Croissance moyenne (référence)',
   grille_A_causale:'Grille A causale', ridge:'Ridge', ridge_contraint:'Ridge à signes cohérents', gbm:'Gradient boosting peu profond',
+  moyenne_propre:'Moyenne propre (référence)', ridge_contraint_relatif:'Ridge à signes cohérents, relatif au niveau propre', gbm_relatif:'Gradient boosting, relatif au niveau propre',
+  ridge_contraint_relatif_nowcast:'Ridge relatif avec l\'année en cours (nowcast)', ridge_contraint_pool:'Ridge à signes cohérents (niveau absolu)', gbm_pool:'Gradient boosting (niveau absolu)',
   empilement:'Empilement', frequence:'Fréquence historique (référence)', logit:'Régression logistique', gbm_clf:'Gradient boosting (classification)'};
 const ACTIONS = {prioriser:'c', 'préparer':'d', niche:'q', 'éviter':'t', surveiller:'c v', prospecter:'c v', 'à qualifier':'c v'};
 const CRITERES_FMT = {C1:'pcs', C2:'pc', C3:'eur', C4:'n2', C5:'n2', C6:'n2', C7:'eur', C8:'n2', C9:'pc'};
@@ -785,6 +790,9 @@ function itemFeuille(x, compact) {
 }
 
 /* ---------- vue d'ensemble ---------- */
+const AEC = D.annee_en_cours;
+function an0() { return String(ANNEES[0]); }
+function anEnCours() { return AEC && AEC.annee ? String(AEC.annee) : String(((D.meta && D.meta.annee_base) || ANNEES[0] - 2) + 1); }
 function rendreEnsemble() {
   const C = D.collecte;
   if (!D.present) {
@@ -812,8 +820,13 @@ function rendreEnsemble() {
     ['Appels prévisibles', nb(nPrev) + ' sur ' + nb(nSer), 'Appels vus au moins deux fois ; les autres ont une récurrence inconnue.'],
     ['Activités recommandées', nb(acts.length), 'Sections d\'activité NAF recommandables en ' + ANNEES[0] + '. Horizon non validé.'],
     ['Appels ouverts pertinents', O && O.publie ? nb(O.liste.length) : 'n/d', O && O.publie ? 'Appels du catalogue ouverts ou à venir au ' + dateLongue(O.jour) + ', ouverts aux entreprises' + (O.liste.some(x => x.pe === 'inconnue') ? ' ou à bénéficiaires non précisés' : '') + ' ; dont ' + nb(O.liste.filter(x => x.j != null && x.j < O.seuil_jours).length) + ' à clôture sous ' + O.seuil_jours + ' jours.' : 'Table des appels non publiée par la collecte.', {href: '#opportunites', t: 'Voir les opportunités ouvertes'}],
+    ['Prévisions déjà dépassées en ' + anEnCours(), AEC ? nb(AEC.n) + ' sur ' + nb(D.dispositifs.length) : 'n/d', AEC ? 'Dispositifs dont le montant déjà versé en ' + anEnCours() + ' (année en cours, partielle) atteint ou dépasse la prévision de la même année' + (AEC.n_forts != null ? ' ; ' + nb(AEC.n_forts) + ' dépassent aussi celle de ' + ANNEES[0] : '') + '. Signal de lecture (statut : ' + (AEC.statut || 'proposé') + ') : la prévision est probablement sous-estimée ; le classement n\'en tient pas compte.' : 'Signal non publié.', {href: '#previsions', t: 'Voir la liste dans Prévisions', filtre: true}],
     ['Hors cible entreprises', nb(nHc), 'Dispositifs retirés du classement : moins de ' + pc(PT.seuil != null ? PT.seuil : 0.2) + ' de leurs montants vont à des entreprises' + (PT.fenetre ? ' (années ' + PT.fenetre[0] + '-' + PT.fenetre[1] + ')' : '') + '. Liste dans Multicritère.', {href: '#multicritere', t: 'Voir la liste dans Multicritère'}]];
-  kpi.forEach(k => dl.appendChild(h('div', null, h('dt', null, k[0]), h('dd', null, k[1], h('small', null, k[2]), k[3] ? h('a', {c: 'lien-voir', href: k[3].href}, k[3].t) : null))));
+  kpi.forEach(k => {
+    const lien = k[3] ? h('a', {c: 'lien-voir', href: k[3].href}, k[3].t) : null;
+    if (lien && k[3].filtre) lien.addEventListener('click', () => { ETAT.prev.dep = true; ETAT.prev.fam = null; ETAT.prev.tend = ''; ETAT.prev.q = ''; ETAT.prev.n = 40; });
+    dl.appendChild(h('div', null, h('dt', null, k[0]), h('dd', null, k[1], h('small', null, k[2]), lien)));
+  });
   rendreEtatCollecte();
   $('horizon').appendChild(horizonSvg(true));
   rendreNouveautes(); rendreNoyau();
@@ -883,6 +896,12 @@ function rendreNouveautes() {
   if (pa.length) {
     const c = h('div', {c: 'nouv-carte'}, h('h3', null, 'Changements de palier'));
     pa.forEach(an => { c.appendChild(h('h4', {style: 'margin-top:10px'}, an)); c.appendChild(listeLiens(N.paliers[an], x => [nom(x), ' : ' + (x.avant ? 'palier ' + x.avant : 'sans palier') + ' → ' + (x.apres ? 'palier ' + x.apres : 'sans palier')], 5)); });
+    g.appendChild(c);
+  }
+  if (N.depassements && (N.depassements.nouveaux.length || N.depassements.disparus.length)) {
+    const c = h('div', {c: 'nouv-carte'}, h('h3', null, 'Prévisions déjà dépassées en ' + anEnCours()), h('p', {c: 'petit'}, 'Dispositifs dont le montant déjà versé dans l\'année en cours atteint la prévision de cette année (HF-85).'));
+    if (N.depassements.nouveaux.length) { c.appendChild(h('h4', {style: 'margin-top:10px'}, 'Nouveaux signaux (' + nb(N.depassements.nouveaux.length) + ')')); c.appendChild(listeLiens(N.depassements.nouveaux, x => nom(x), 5)); }
+    if (N.depassements.disparus.length) { c.appendChild(h('h4', {style: 'margin-top:10px'}, 'Signaux disparus (' + nb(N.depassements.disparus.length) + ')')); c.appendChild(listeLiens(N.depassements.disparus, x => nom(x), 5)); }
     g.appendChild(c);
   }
   const O = N.opportunites || {};
@@ -970,7 +989,7 @@ function horizonSvg(avec) {
 
 /* ---------- état des vues ---------- */
 const ETAT = {feu: {an: ANNEES[0], fam: null, act: null}, aap: {an: ANNEES[0], fam: null, q: '', lim: {}}, act: {hz: String(ANNEES[0]), table: false, sel: null},
-  prev: {an: ANNEES[0], fam: null, tend: '', q: '', tri: 'montant', n: 40}, mcda: {type: 'dispositif', an: ANNEES[0], rob: false, noy: false, n: 20},
+  prev: {an: ANNEES[0], fam: null, tend: '', q: '', tri: 'montant', n: 40, dep: false}, mcda: {type: 'dispositif', an: ANNEES[0], rob: false, noy: false, n: 20},
   scen: {id: null, an: ANNEES[0]}, meth: {q: '', statut: ''}, opp: {fam: '', reg: '', q: '', n: 30}, hc: {n: 15}};
 const RENDUS = {};
 
@@ -1294,6 +1313,11 @@ function rendrePrevisions() {
   const sel = h('select', {id: 'prev-t'}, h('option', {value: ''}, 'Toutes les tendances'), tends.map(t => h('option', {value: t}, t)));
   sel.value = E.tend; sel.addEventListener('change', e => { E.tend = e.target.value; E.n = 40; rendreListePrev(); });
   outils.appendChild(h('div', {c: 'groupe champ'}, h('label', {for: 'prev-t', c: 'sec', style: 'font-size:14px'}, 'Tendance'), sel));
+  if (AEC) {
+    const sd = h('select', {id: 'prev-dep'}, h('option', {value: ''}, 'Toutes les prévisions'), h('option', {value: '1'}, 'Déjà dépassées en ' + anEnCours() + ' (' + nb(AEC.n) + ')'));
+    sd.value = E.dep ? '1' : ''; sd.addEventListener('change', e => { E.dep = e.target.value === '1'; E.n = 40; rendreListePrev(); });
+    outils.appendChild(h('div', {c: 'groupe champ'}, h('label', {for: 'prev-dep', c: 'sec', style: 'font-size:14px'}, 'Année en cours'), sd));
+  }
   const tri = h('select', {id: 'prev-tri'}, h('option', {value: 'montant'}, 'Montant prévu, décroissant'), h('option', {value: 'croissance'}, 'Croissance (niveau de référence), décroissante'), h('option', {value: 'nom'}, 'Nom'));
   tri.value = E.tri; tri.addEventListener('change', e => { E.tri = e.target.value; rendreListePrev(); });
   outils.appendChild(h('div', {c: 'groupe champ'}, h('label', {for: 'prev-tri', c: 'sec', style: 'font-size:14px'}, 'Tri'), tri));
@@ -1320,7 +1344,7 @@ function rendreListePrev() {
   const E = ETAT.prev, an = String(E.an), q = E.q.trim().toLowerCase();
   const S = echelleLog(), span = S.hi - S.lo;
   const pos = v => Math.max(0, Math.min(100, (Math.log10(Math.max(v, 1e-9)) - S.lo) / span * 100));
-  let l = D.dispositifs.filter(x => x.y && x.y[an] && (E.fam == null || x.fa === E.fam) && (!E.tend || x.y[an].t === E.tend) && (!q || x.l.toLowerCase().indexOf(q) >= 0));
+  let l = D.dispositifs.filter(x => x.y && x.y[an] && (E.fam == null || x.fa === E.fam) && (!E.tend || x.y[an].t === E.tend) && (!E.dep || x.dc) && (!q || x.l.toLowerCase().indexOf(q) >= 0));
   const tri = E.tri;
   l = l.slice().sort((a, b) => tri === 'nom' ? a.l.localeCompare(b.l) : tri === 'croissance' ? (crRef(b.y[an]) == null ? -9 : crRef(b.y[an])) - (crRef(a.y[an]) == null ? -9 : crRef(a.y[an])) : (b.y[an].c || 0) - (a.y[an].c || 0));
   $('prev-compte').textContent = pl(l.length, 'dispositif', 'dispositifs') + ' en ' + an + '. Tendance et tri par croissance : par rapport au niveau de référence du dispositif (sa moyenne propre) ; « vs ' + ((D.meta && D.meta.annee_base) || 'n/d') + ' » : écart à la dernière année complète.';
@@ -1342,7 +1366,8 @@ function rendreListePrev() {
     if (e.b != null && e.h != null) fo.appendChild(h('i', {c: 'bar' + (e.te === false ? ' nt' : ''), style: 'left:' + pos(e.b).toFixed(2) + '%;width:' + Math.max(0.6, pos(e.h) - pos(e.b)).toFixed(2) + '%'}));
     fo.appendChild(h('i', {c: 'pt', style: 'left:' + pos(e.c).toFixed(2) + '%'}));
     const meta = h('div', {c: 'm'}, e.t ? h('span', {c: 'badge' + (/baisse/.test(e.t) ? ' corail' : (/hausse/.test(e.t) ? ' vert' : ''))}, e.t) : null, e.te === false ? h('span', {c: 'badge sable'}, 'non testé') : null, d.sp === 'hors cible' ? h('span', {c: 'badge sable'}, 'hors cible entreprises') : null,
-      e.al ? h('span', {c: 'badge corail'}, typeof e.al === 'string' ? e.al : 'alerte : année en cours') : null, d.fa ? h('span', null, nomFamille(d.fa)) : null, h('span', null, nomModele(e.m)));
+      e.al ? h('span', {c: 'badge corail'}, typeof e.al === 'string' ? e.al : 'alerte : année en cours') : null,
+      d.dc ? h('span', {c: 'badge corail', title: 'Le montant déjà versé en ' + anEnCours() + ' (' + eur(d.dc.pa) + ') atteint la prévision de l\'année en cours (' + eur(d.dc.p0) + ')' + (d.dc.n === 'fort' ? ' et celle de ' + an0() : '') + ' : prévision probablement sous-estimée.'}, 'déjà dépassée en ' + anEnCours() + (d.dc.n === 'fort' ? ' (fort)' : '')) : null, d.fa ? h('span', null, nomFamille(d.fa)) : null, h('span', null, nomModele(e.m)));
     lst.appendChild(h('div', {c: 'prev'}, h('div', null, h('p', {c: 't'}, lienDisp(d.i, d.l)), meta), fo,
       h('div', {c: 'nb'}, h('b', null, eur(e.c)), h('br'), e.b != null ? '[' + eur(e.b) + ' ; ' + eur(e.h) + ']' : 'pas de fourchette (non testé)', h('br'), e.gr != null ? h('span', {c: e.gr < 0 ? 'neg' : ''}, pcs(e.gr) + ' par rapport au niveau de référence du dispositif') : null, e.gr != null && e.g != null ? h('br') : null, e.g != null ? h('span', {c: 'petit' + (e.g < 0 ? ' neg' : '')}, (e.gr != null ? 'vs ' : pcs(e.g) + ' depuis ') + ((D.meta && D.meta.annee_base) || 'la base') + (e.gr != null ? ' : ' + pcs(e.g) : '')) : null),
       btnPourquoi(ctx)));
@@ -1530,6 +1555,22 @@ function rendreMethode() {
     b.appendChild(h('p', {c: 'petit', style: 'margin-top:6px'}, 'MASE : erreur rapportée à celle de la persistance, en dessous de 1 on fait mieux que répéter l\'année précédente. Plus bas est meilleur.'));
     z.appendChild(b);
   }
+  if (D.present && D.nowcast) {
+    const e = D.nowcast, b = h('div', {c: 'bloc', id: 'meth-nowcast'}, h('h3', {style: 'margin-bottom:8px'}, 'Expérience : prise en compte de l\'année en cours (nowcast)'));
+    b.appendChild(h('p', {c: 'intro', style: 'max-width:80ch'}, 'Variante du modèle publié qui lit le montant déjà attribué dans l\'année en cours, ramené à l\'année pleine par la saisonnalité des dates d\'attribution de sa source. Statut : ' + (e.statut || 'proposé') + '. Règle D3 inchangée : la variante ne remplace le modèle publié que si elle le bat, bat les références naïves sur le MASE et ne dégrade pas nettement la couverture.'));
+    b.appendChild(h('p', {style: 'max-width:80ch'}, h('b', null, e.publiee ? 'Variante publiée. ' : 'Variante non publiée. '), e.raison || ''));
+    const tb = h('tbody');
+    [['MASE de la variante', e.mase_variante != null ? nb(e.mase_variante, 3) : 'n/d'], ['MASE du modèle publié' + (e.modele_publie_avant ? ' (' + nomModele(e.modele_publie_avant) + ')' : ''), e.mase_publie != null ? nb(e.mase_publie, 3) : 'n/d'],
+      ['MASE de la meilleure référence' + (e.reference ? ' (' + nomModele(e.reference) + ')' : ''), e.mase_reference != null ? nb(e.mase_reference, 3) : 'n/d'],
+      ['Couverture de la fourchette à 80 % : variante / modèle publié', pc(e.couverture_variante) + ' / ' + pc(e.couverture_publie)],
+      ['Origines comparées', (e.origines || []).join(', ') + ' (' + nb(e.n_origines) + ' origine entraînée sur ' + nb((e.origines_testees || []).length) + ' testées)'],
+      ['Date de coupe simulée', e.jour_coupe + ' (retard de publication prudent : ' + nb(e.retard_publication_jours) + ' jours, réglage non mesuré)']]
+      .forEach(r => tb.appendChild(h('tr', null, h('th', {scope: 'row'}, r[0]), h('td', {c: 'n'}, r[1]))));
+    b.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('caption', {c: 'sec', style: 'text-align:left;margin:8px 0'}, 'Résultat de l\'expérience'), tb)));
+    if ((e.sensibilite_retard || []).length) b.appendChild(h('p', {c: 'petit', style: 'margin-top:8px;max-width:80ch'}, 'Sensibilité au retard de publication (information, non décisive) : ' + e.sensibilite_retard.map(x => 'retard ' + nb(x.retard_jours) + ' jours (coupe ' + x.jour_coupe + ') : MASE ' + (x.mase != null ? nb(x.mase, 3) : 'n/d')).join(' ; ') + '.'));
+    b.appendChild(h('ul', {c: 'liste-s', style: 'margin-top:10px'}, (e.notes || []).map(t => h('li', null, t))));
+    z.appendChild(b);
+  }
   if (D.present && M.cellules) {
     const c = M.cellules, b = h('div', {c: 'bloc'}, h('h3', {style: 'margin-bottom:8px'}, 'Activités et profils de clients (classification)'));
     b.appendChild(h('p', {c: 'intro', style: 'max-width:80ch'}, 'Deux questions par cellule (famille de dispositifs, section d\'activité, catégorie d\'entreprise) : sera-t-elle financée, et son financement augmentera-t-il ? Les probabilités sont calibrées.' + (c.derniere_complete ? ' Dernière période complète : ' + c.derniere_complete + '.' : '')));
@@ -1662,6 +1703,13 @@ function rendreFiche() {
     d.sp ? h('span', {c: 'badge ' + (d.sp === 'cible' ? 'vert' : 'sable')}, d.sp === 'cible' ? 'cible entreprises' : d.sp === 'hors cible' ? 'hors cible entreprises' : 'entreprises : à vérifier') : null,
     ANNEES.map(a => { const L = cl(a); return L && L.pl ? h('span', {c: 'badge pal' + (L.pl === 'A' ? ' vert' : L.pl === 'C' ? ' sable' : '')}, a + ' : palier ' + L.pl) : null; }));
   z.appendChild(badges);
+  if (d.dc) {
+    const dc = d.dc, e1 = d.y && d.y[String(ANNEES[0])];
+    z.appendChild(h('div', {c: 'avert-annee', role: 'note', 'aria-labelledby': 'av-titre'},
+      h('p', {c: 't', id: 'av-titre'}, 'Prévision probablement sous-estimée'),
+      h('p', null, 'Le montant déjà versé en ' + anEnCours() + ' (' + eur(dc.pa) + ') dépasse la prévision de l\'année en cours (' + eur(dc.p0) + ')' + (dc.n === 'fort' && e1 ? ' et celle de ' + ANNEES[0] + ' (' + eur(e1.c) + ')' : '') + ' : la prévision est probablement sous-estimée.'),
+      h('p', {c: 'petit'}, (dc.dd ? 'Données de la source arrêtées au ' + dateLongue(dc.dd) + (dc.cv != null ? ' (' + pc(dc.cv) + ' de l\'année couverte)' : '') + '. ' : '') + 'L\'année en cours est incomplète et le modèle publié ne la lit pas comme une information : ' + (dc.r0 != null ? 'le versé représente ' + nb(dc.r0, 1) + ' fois la prévision de l\'année en cours. ' : '') + 'Signal proposé (non approuvé) ; le classement multicritère n\'en tient pas compte.')));
+  }
   z.appendChild(mentions(['dispositif']));
   z.appendChild(noteHorizon('dispositifs'));
 
