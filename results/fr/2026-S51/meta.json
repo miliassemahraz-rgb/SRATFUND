@@ -3,7 +3,7 @@
  "version_collecte": "2026-S51",
  "date_collecte": "2026-12-17",
  "statut_collecte": "complete",
- "genere_le": "2026-12-17T13:29:12+00:00",
+ "genere_le": "2026-12-17T22:16:33+00:00",
  "annee_base": 2025,
  "horizons": [
   2027,
@@ -16,15 +16,15 @@
   "region_code": "*"
  },
  "sha256_entrees": {
-  "forecast_dispositifs.parquet": "28af723b3b6642658f86b6f6879ce1220df3ab2cd99e962090eb69e91ddd9db7",
-  "forecast_cellules.parquet": "85322a5ab5230b96b3802675d1ddd62af5e01d31f07aeafd61c68afd4c535822",
-  "activites.parquet": "55bf60768bf1ba086ef501d4855f561c7f4086e334a52d6c5e4aabe43f09e120",
-  "scenarios.parquet": "4baa66191f693ff7b07f23b3dc97e58cafd4cbe92e814e7de8907dfd3dd56770",
+  "forecast_dispositifs.parquet": "f04c19ecff891f40e1ed7550732c5c3c9bedb675ea274220f583733477463302",
+  "forecast_cellules.parquet": "e9aef92699cc524c1907b2362bc0467eebab7ccb8f4e189627fae7ae3abbcf35",
+  "activites.parquet": "4f2f7b17c56e79cce6e12b31415801b2fb8ff56f6143de8744e12c0f7e283987",
+  "scenarios.parquet": "c2a992d9eb821e629623e6cfc0babec5636e499328bf193ee089c43d6f940059",
   "forecast_aap.parquet": "621cb434db8df9ea73991f753056d689adfb1099abcaa8e9d0bc7474a1fb2157",
-  "modeles_dispositifs.json": "2eb4bd28975a8af181a1b0aee1bcac472e32015d77c72a022a558540618a8227",
-  "modeles_cellules.json": "6bff8acb5c3f1809c9a46c5f2473ed97ae0c8b513b8e2172d82391f05055bcc4",
+  "modeles_dispositifs.json": "048b3366ef71a442846af32732659c33bced4c434641c5437f5e24027f6d5c61",
+  "modeles_cellules.json": "7698109b33203ca43def12cf405e877446054bdc4239cff8601f13fabec05d90",
   "modeles_aap.json": "244545e2771c464afc3c52fa2b283ee2b8c60051b632a10afe93a4801cba402c",
-  "scenarios.json": "1a633d99c688589123c9dbfa7d8915054e34e8f32811acdef439302891013627"
+  "scenarios.json": "222246cd1f6754713aac69ec5a8b40b34ef9f0febae2d7c6cdbd21be9290c5b9"
  },
  "sha256_manifeste": "375479e64d7fed8ee9d7de9ae2aa06a0463bab607cc002c419727b42568d79f6",
  "modeles_retenus": {
@@ -37,11 +37,11 @@
   "cellules": {
    "y_finance": {
     "modele": "gbm_clf",
-    "brier": 0.10188040483281971
+    "brier": 0.10860138312116864
    },
    "y_hausse": {
     "modele": "gbm_clf",
-    "brier": 0.20258047917045321
+    "brier": 0.2038279134627182
    }
   },
   "aap": {
@@ -49,23 +49,23 @@
    "deduite": "frequence"
   }
  },
- "aap": "1361 séries prévues",
+ "aap": "5322 éditions, 1361 séries",
  "aap_publiee_par_la_collecte": true,
  "classements": {
   "dispositif|2027": {
    "n_options": 105,
-   "tau_promethee_topsis": 0.49084249084249076,
-   "tau_ahp_entropie": 0.4164835164835164
+   "tau_promethee_topsis": 0.6245421245421244,
+   "tau_ahp_entropie": 0.5362637362637362
   },
   "dispositif|2028": {
    "n_options": 105,
-   "tau_promethee_topsis": 0.5135531135531135,
-   "tau_ahp_entropie": 0.4413919413919413
+   "tau_promethee_topsis": 0.6769230769230768,
+   "tau_ahp_entropie": 0.7128205128205127
   },
   "dispositif|2029": {
    "n_options": 105,
-   "tau_promethee_topsis": 0.5135531135531135,
-   "tau_ahp_entropie": 0.4351648351648351
+   "tau_promethee_topsis": 0.6663003663003662,
+   "tau_ahp_entropie": 0.7282051282051282
   },
   "aap|2027": {
    "n_options": 329,
@@ -84,25 +84,119 @@
   },
   "profil|2027": {
    "n_options": 52,
-   "tau_promethee_topsis": 0.5987933634992458,
-   "tau_ahp_entropie": 0.363499245852187
+   "tau_promethee_topsis": 0.526395173453997,
+   "tau_ahp_entropie": 0.3167420814479638
   },
   "profil|2028": {
    "n_options": 52,
-   "tau_promethee_topsis": 0.5822021116138762,
-   "tau_ahp_entropie": 0.34238310708898945
+   "tau_promethee_topsis": 0.555052790346908,
+   "tau_ahp_entropie": 0.3438914027149321
   },
   "profil|2029": {
    "n_options": 52,
-   "tau_promethee_topsis": 0.61236802413273,
-   "tau_ahp_entropie": 0.3891402714932127
+   "tau_promethee_topsis": 0.5429864253393665,
+   "tau_ahp_entropie": 0.3559577677224736
   }
  },
  "mentions": {
   "dispositif": "Prévision indicative ; fiabilité mesurée : MASE = 0.951 (référence moyenne_propre : 1.078) ; MdAPE 0.40 ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
-  "profil": "Prévision indicative ; fiabilité mesurée : Brier = 0.203 (référence frequence : 0.295) ; AUC 0.71 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
-  "activite": "Prévision indicative ; fiabilité mesurée : Brier = 0.203 (référence frequence : 0.295) ; AUC 0.71 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "profil": "Prévision indicative ; fiabilité mesurée : Brier = 0.204 (référence frequence : 0.303) ; AUC 0.72 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "activite": "Prévision indicative ; fiabilité mesurée : Brier = 0.204 (référence frequence : 0.303) ; AUC 0.72 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
   "aap": "Prévision indicative ; fiabilité mesurée : Brier = 0.179 (référence frequence : 0.433) ; origine catalogue ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains."
+ },
+ "annee_en_cours": {
+  "statut": "propose",
+  "annee": 2026,
+  "n": 34,
+  "n_forts": 31,
+  "ids": [
+   "ademe_audit_efficacite_industrie",
+   "ademe_decarbonation_industrie",
+   "ademe_fonds_chaleur_geothermie",
+   "ademe_innovation_energie",
+   "ademe_methanisation",
+   "ademe_pacte_industrie",
+   "autre:ademe",
+   "horizon_csa",
+   "horizon_eic_accelerator",
+   "horizon_ia",
+   "horizon_ju_csa",
+   "horizon_ju_ria",
+   "horizon_msca",
+   "horizon_ria",
+   "reg52:autres-operations-sur-le-materiel-roulant",
+   "reg52:contrat-regional-de-bassin-versant",
+   "reg52:ct-eau",
+   "reg52:equipement-des-eple",
+   "reg52:equipements-culturels",
+   "reg52:fonctionnement-des-lycees-prives-forfait-d-externat-bis",
+   "reg52:fonctionnement-des-lycees-prives-sous-contrat-d-association",
+   "reg52:investissement-agriculture-durable-projets-precompetitifs-ag",
+   "reg52:peel-aap-renovation-exemplaire",
+   "reg52:soutien-aux-investissements-touristiques",
+   "reg52:trajectoire-europe",
+   "reg52:trajectoire-nationale-an",
+   "reg53:creation-developpement-et-transmission-d-entreprises",
+   "reg53:developpement-des-secteurs-cles-de-l-economie-bretonne",
+   "reg53:eau",
+   "reg53:formations-sanitaires-et-sociales-et-sante",
+   "reg53:offre-de-formation",
+   "reg53:participation-au-fonctionnement-des-etablissements-prives",
+   "reg53:recherche",
+   "reg53:spectacle-vivant-arts-plastiques-et-pratiques-culturelles"
+  ],
+  "seuils": {
+   "seuil_depassement": 1.0,
+   "seuil_depassement_fort": 1.0,
+   "couverture_min": 0.5
+  },
+  "sources": [
+   {
+    "source": "ademe",
+    "derniere_date": "2026-12-11",
+    "couverture": 0.9452
+   },
+   {
+    "source": "cordis_fr",
+    "derniere_date": "2026-11-18",
+    "couverture": 0.8822
+   },
+   {
+    "source": "fonds_vert",
+    "derniere_date": null,
+    "couverture": null
+   },
+   {
+    "source": "fts_fr",
+    "derniere_date": null,
+    "couverture": null
+   },
+   {
+    "source": "scdl_subventions",
+    "derniere_date": "2026-05-26",
+    "couverture": 0.4
+   },
+   {
+    "source": "subv_regions",
+    "derniere_date": "2026-11-30",
+    "couverture": 0.9151
+   }
+  ]
+ },
+ "nowcast": {
+  "statut": "propose",
+  "variante": "ridge_contraint_relatif_nowcast",
+  "publiee": false,
+  "mase_variante": 0.9755552245186422,
+  "mase_publie": 0.951366500318731,
+  "mase_reference": 1.0775790918963408,
+  "reference": "moyenne_propre",
+  "origines": [
+   2025
+  ],
+  "jour_coupe": "09-18",
+  "retard_publication_jours": 90,
+  "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : exclue au contrôle du plancher de l'année en cours ; MASE 0.976 non inférieur à celui du modèle publié ridge_contraint_relatif (0.951). Le modèle publié (ridge_contraint_relatif) est conservé (MASE 0.976 pour la variante contre 0.951, sur 1 origine(s) comparable(s))."
  },
  "pertinence": {
   "statut": "proposé, à valider au jalon J3",
