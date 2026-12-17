@@ -131,7 +131,9 @@ def classer(options: pd.DataFrame, criteres: list[dict], poids_depart: dict[str,
     tau_ae = robustesse.kendall(prom["rang"], prom_e["rang"]) if n > 1 else float("nan")
     rc = cfg["robustesse"]
     rob = robustesse.monte_carlo(bas, haut, w, sens, n=rc["tirages"], concentration=rc["concentration"],
-                                 top_k=rc["top_k"], graine=rc["graine"], seuil=rc["seuil_robuste"])
+                                 top_k=rc["top_k"], graine=rc["graine"], seuil=rc["seuil_robuste"],
+                                 paliers=(rc.get("paliers") or {}).get("niveaux"),
+                                 seuil_palier=(rc.get("paliers") or {}).get("seuil", rc["seuil_robuste"]))
     k = contributions(Xn, w, sens, q, p)
     table = pd.DataFrame({"phi": prom["phi"], "rang": prom["rang"], "topsis_c": top["c"], "rang_topsis": top["rang"],
                           "criteres_manquants": prom["criteres_manquants"]}, index=X.index)
@@ -583,6 +585,43 @@ def feuille_de_route(m: pd.DataFrame, rob: pd.DataFrame, act: pd.DataFrame | Non
     cols = ["annee", "rubrique", "rang", "element_type", "element_id", "libelle", "action", "detail", "phi", "rang_mcda",
             "p_top_k", "robustesse", "part_entreprises", "statut_pertinence", "fiche_id", "mention"]
     return pd.DataFrame(lignes, columns=cols)
+
+
+def historique_dispositifs(aides: pd.DataFrame, annees) -> pd.DataFrame:
+    """Montant total et nombre d'aides par dispositif et par année (fiche détaillée d'un dispositif) : agrégats seulement."""
+    a = aides[aides["dispositif_id"].notna() & aides["annee"].isin(list(annees))]
+    g = a.assign(m=pd.to_numeric(a["montant_eur"], errors="coerce")).groupby(["dispositif_id", "annee"])
+    out = g.agg(montant_eur=("m", "sum"), n_aides=("m", "size")).reset_index()
+    out["annee"] = out["annee"].astype(int)
+    return out
+
+
+RAPPEL_PALIERS = ("Les paliers complètent la règle « robuste » (probabilité d'être dans le top 10 ≥ 0,7), qui reste inchangée : "
+                  "le noyau stable (palier A) n'est pas la liste des priorités robustes.")
+
+
+def synthese_paliers(rob: pd.DataFrame, m: pd.DataFrame, cfg: dict) -> dict | None:
+    """Paliers de priorité (HF-82) des dispositifs classés (non « hors cible »), par horizon : liste du palier A (noyau
+    stable), du palier B, nombre en C. None si la table de robustesse n'a pas de colonne `palier`."""
+    if rob is None or "palier" not in rob.columns:
+        return None
+    pal = (cfg.get("robustesse") or {}).get("paliers") or {}
+    d = rob[(rob["type"] == "dispositif") & rob["palier"].notna()]
+    lib = m[m["type"] == "dispositif"].set_index(["horizon", "option_id"]) if len(m) else None
+    out = {}
+    for h, g in d.groupby("horizon", sort=True):
+        e = {"n_options": int(len(g)), "C": int((g["palier"] == "C").sum())}
+        for nom in ("A", "B"):
+            lignes = []
+            for _, x in g[g["palier"] == nom].iterrows():
+                r = lib.loc[(h, x["option_id"])] if lib is not None and (h, x["option_id"]) in lib.index else None
+                lignes.append({"id": str(x["option_id"]), "libelle": None if r is None else str(r["libelle"]),
+                               "rang": None if r is None else int(r["rang"]),
+                               "p_top_k": float(x["p_top_k"]), **{c: float(x[c]) for c in g.columns if c.startswith("p_top_") and c != "p_top_k"}})
+            e[nom] = sorted(lignes, key=lambda z: (z["rang"] is None, z["rang"] or 0))
+        out[str(int(h))] = e
+    return {"statut": pal.get("statut"), "seuil": pal.get("seuil"), "niveaux": pal.get("niveaux"),
+            "top_k": (cfg.get("robustesse") or {}).get("top_k"), "rappel": RAPPEL_PALIERS, "par_horizon": out}
 
 
 def mentions(modeles_dispositifs: dict | None, modeles_cellules: dict | None, modeles_aap: dict | None) -> dict[str, str]:

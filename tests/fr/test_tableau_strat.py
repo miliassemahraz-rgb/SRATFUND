@@ -143,3 +143,59 @@ def test_lien_vers_strat_dans_la_collecte(tmp_path, monkeypatch):
 def test_hypotheses_lues():
     hf = ts.hypotheses()
     assert len(hf) >= 50 and hf[0]["id"] == "HF-01" and all(h["texte"] for h in hf)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Paliers de priorité (HF-82), fiche d'un dispositif (HF-83), quoi de neuf (HF-84)
+def test_paliers_exportes_dans_les_donnees(tmp_path, resultats):
+    d = ts.donnees(resultats=resultats)
+    if not (resultats / COURANT.name / "paliers.json").is_file():
+        pytest.skip("résultats publiés avant les paliers")
+    p = d["paliers"]
+    assert "proposé" in p["statut"] and p["niveaux"] == {"A": 20, "B": 40} and "règle" in p["rappel"]
+    for an in ("2027", "2028", "2029"):
+        a = p["par_horizon"][an]["a"]
+        assert all(x["p2"] >= 0.7 for x in a)                                   # palier A : P(top 20) ≥ 0,7
+        assert [x["rg"] for x in a] == sorted(x["rg"] for x in a)
+    ligne = d["classements"]["dispositif|2027"]["lignes"][0]
+    assert ligne["pl"] in ("A", "B", "C") and "p2" in ligne and "p4" in ligne
+    # un seul dispositif hors cible n'a de palier : seuls les dispositifs classés en ont
+    hc = {x["i"] for x in d["hors_cible"] if x["t"] == "dispositif"}
+    assert not hc & {x["i"] for x in d["classements"]["dispositif|2027"]["lignes"]}
+
+
+def test_fiche_dispositif_donnees_historique_et_pertinence(tmp_path, resultats):
+    d = ts.donnees(resultats=resultats)
+    avec = [x for x in d["dispositifs"] if x.get("hi")]
+    if not (resultats / COURANT.name / "historique_dispositifs.parquet").is_file():
+        pytest.skip("résultats publiés avant l'historique")
+    assert avec and all(isinstance(v[0], (int, float, type(None))) and isinstance(v[1], int) for x in avec for v in x["hi"].values())
+    assert any("nd" in x and "mo" in x for x in d["dispositifs"])
+    html = page(tmp_path, resultats=resultats)
+    assert "#dispositif/" in html or "dispositif/" in html and "rendreFiche" in html
+    assert not NEUF.findall(HACHE.sub("", html))                                # toujours aucun SIREN ni 9 chiffres
+    assert LIBELLE in html
+
+
+def _instantane(version, rang_a=1, statut="cible"):
+    return {"version": version, "jour": "2026-12-21", "libelles": {"x": "Dispositif X"},
+            "dispositifs": {"2027": {"x": [rang_a, 0.5, "A"]}}, "pertinence": {"x": statut}, "opportunites": []}
+
+
+def test_quoi_de_neuf_premiere_semaine_puis_changements(tmp_path, resultats):
+    from frstrat import historique as hs
+    hdir = resultats / "historique"
+    hs.ecrire(hdir, _instantane(COURANT.name))
+    n = ts.donnees(resultats=resultats)["nouveautes"]
+    assert n == {"premiere": True, "version": COURANT.name}
+    html = page(tmp_path, resultats=resultats)
+    assert "Première semaine suivie : les changements apparaîtront à partir de la prochaine collecte" in html
+    hs.ecrire(hdir, _instantane("2026-S50", rang_a=15, statut="inconnue"))
+    n = ts.donnees(resultats=resultats)["nouveautes"]
+    assert n["premiere"] is False and n["precedente"] == "2026-S50" and n["n"] >= 2
+    assert n["top10"]["2027"]["entrees"][0]["id"] == "x" and n["statuts"][0]["apres"] == "cible"
+    assert n["seuil_mouvement_rang"] == 10
+
+
+def test_quoi_de_neuf_absent_sans_instantane(tmp_path, resultats):
+    assert ts.donnees(resultats=resultats)["nouveautes"] is None

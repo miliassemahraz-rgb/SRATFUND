@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 
 from eustrat import runlog
-from frstrat import mcda, pertinence, strategie, targeting
+from frstrat import historique, mcda, pertinence, strategie, targeting
 from frstrat.collecte import lecture
 from frstrat.config import PROCESSED, RESULTS
 from frstrat.justification import compacter, fiabilite_dispositifs
@@ -304,6 +304,13 @@ def _etape_mcda(ctx: Contexte) -> None:
     hors_cible.to_parquet(sortie / "hors_cible.parquet", index=False)
     res["robustesse"].to_parquet(sortie / "mcda_robustesse.parquet", index=False)
     feuille.to_parquet(sortie / "feuille_de_route.parquet", index=False)
+    strategie.historique_dispositifs(aides, range(base_annee - 4, base_annee + 2)).to_parquet(
+        sortie / "historique_dispositifs.parquet", index=False)      # 5 années complètes + année en cours (partielle)
+    ctx.notes["instantane"] = historique.instantane(
+        ctx.version, m, res["robustesse"], pert, _opportunites_ouvertes(ctx), jour=date.today(), collecte=ctx.version)
+    paliers = strategie.synthese_paliers(res["robustesse"], m, cfg)
+    if paliers is not None:
+        _ecrire_json(sortie / "paliers.json", paliers)
     _ecrire_json(sortie / "justifications.json", compacter(just), compact=True)
     bt, mod = _separer_modeles(md, mc, ma)
     _ecrire_json(sortie / "backtest.json", bt)
@@ -344,6 +351,23 @@ def _etape_mcda(ctx: Contexte) -> None:
                            "inclusions_forcees": [e["dispositif_id"] for e in reg_p.get("inclusions_forcees") or []]},
             "tables": sorted(p.name for p in sortie.iterdir()) + ["meta.json"]}
     _ecrire_json(sortie / "meta.json", meta)
+
+
+def _opportunites_ouvertes(ctx: Contexte) -> dict | None:
+    """Opportunités ouvertes du catalogue (mêmes règles que le tableau, HF-76/77) pour l'instantané hebdomadaire."""
+    from frstrat import tableau_strat
+    try:
+        t_aap = lecture.load("aap", ctx.version, ctx.collecte_base)
+    except (OSError, ValueError, KeyError):
+        return None
+    return tableau_strat.opportunites(t_aap, date.today(), set(), set())
+
+
+def _archiver_instantane(ctx: Contexte) -> None:
+    """Écrit l'instantané de la semaine (`results/fr/historique/<version>.json`) ; appelé après la publication seulement."""
+    snap = ctx.notes.get("instantane")
+    if snap:
+        historique.ecrire(ctx.resultats / "historique", snap)
 
 
 def beneficiaires_par_serie(editions: pd.DataFrame) -> dict[str, str]:
@@ -439,6 +463,7 @@ def strategie_complete(etapes=ETAPES, *, version: str | None = None, processed: 
         courante = "publication"
         if "mcda" in ordre:
             final = _publier(ctx)
+            _archiver_instantane(ctx)
             print(f"\nStratégie publiée : {final} (version de collecte {version_c}) ; CURRENT = {version_c}.")
         else:
             print("\nÉtape mcda non demandée : aucun résultat publié, `results/fr/CURRENT` inchangé.")

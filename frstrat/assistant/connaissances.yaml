@@ -475,6 +475,36 @@ glossaire:
       à regarder aussi les options voisines.
     sec: "strat:multicritere"
     voir: [p_top10, rubrique_surveiller]
+  - id: palier_priorite
+    terme: palier de priorité
+    synonymes: ["palier", "paliers", "palier A", "palier B", "palier C", "noyau stable", "top 20", "top 40", "P(top 20)", "P(top 40)"]
+    d: >-
+      Palier calculé sur les mêmes tirages aléatoires que le top 10, en complément de la règle « robuste » qui reste
+      inchangée : A si la probabilité d'être dans le top 20 atteint 0,7, B si celle du top 40 l'atteint, sinon C. Le palier A
+      forme le « noyau stable » de chaque année. Seuls les dispositifs classés (non « hors cible ») en ont un. Statut :
+      proposé, à valider au jalon J3 (hypothèse HF-82). Ce n'est pas la règle du top 10.
+    sec: "strat:multicritere"
+    voir: [robuste, p_top10]
+  - id: fiche_dispositif
+    terme: fiche d'un dispositif
+    synonymes: ["fiche dispositif", "fiche détaillée", "ouvrir un dispositif", "page d'un dispositif"]
+    d: >-
+      Un clic sur le nom d'un dispositif (feuille de route, prévisions, multicritère, opportunités, noyau stable) ouvre sa
+      fiche : montants réalisés et prévus avec graphique et tableau, pertinence pour les entreprises, rang, probabilités du
+      top 10, 20 et 40 et palier par année, scores par critère, opportunités ouvertes liées et justification. Elle porte le
+      libellé obligatoire des prévisions. Le bouton « Retour » ramène à la vue d'origine (HF-83).
+    sec: "strat:dispositif"
+    voir: [dispositif, palier_priorite]
+  - id: quoi_de_neuf
+    terme: quoi de neuf cette semaine
+    synonymes: ["nouveautés", "changements de la semaine", "instantané hebdomadaire", "comparaison avec la semaine précédente", "gros mouvement de rang"]
+    d: >-
+      Section de la vue d'ensemble qui compare la stratégie de la semaine à celle de la semaine précédente : entrées et sorties
+      du top 10 par année, changements de statut (cible, hors cible, inconnue), changements de palier, mouvements de rang d'au
+      moins 10 places, nouvelles opportunités, clôtures sous 30 jours. Elle s'appuie sur un instantané enregistré à chaque
+      calcul (results/fr/historique) ; la première semaine suivie n'a rien à comparer (HF-84, seuils proposés).
+    sec: "strat:vue-ensemble"
+    voir: [robuste, palier_priorite]
   - id: tau_kendall
     terme: tau de Kendall
     synonymes: ["τ de Kendall", "tau-b", "accord entre classements", "concordance"]
@@ -955,7 +985,7 @@ sections:
       role: "Résumer la stratégie 2027-2029 : fiabilité des montants, nombre de priorités robustes, appels prévisibles, activités recommandées, état de la collecte, puis les priorités de chaque année."
       lecture: "Les cartes du haut donnent l'ordre de grandeur et la fiabilité (MASE contre la référence). Le graphique d'horizon montre la croissance médiane et sa fourchette, qui s'élargit avec l'horizon. Plus bas, chaque année a ses priorités, ses appels à préparer et ses profils à prospecter ; « Pourquoi ? » ouvre la fiche."
       decisions: "Repérer l'année et la rubrique sur lesquelles agir, vérifier que la collecte est à jour, puis ouvrir la feuille de route pour le détail."
-      questions: ["Que veut dire la fiabilité des montants ?", "Pourquoi si peu de priorités robustes ?", "D'où viennent les données ?"]
+      questions: ["Que veut dire la fiabilité des montants ?", "Pourquoi si peu de priorités robustes ?", "Qu'est-ce que le noyau stable ?"]
     opportunites:
       titre: Opportunités ouvertes
       role: "Lister les appels du catalogue ouverts ou à venir qui s'adressent à des entreprises, par date de clôture, pour savoir quoi déposer maintenant."
@@ -992,6 +1022,12 @@ sections:
       lecture: "Les poids AHP (préférences) et d'entropie (données) sont comparés ; le tau de Kendall dit si les méthodes s'accordent. Le tableau donne le flux net φ, le rang TOPSIS, l'intervalle de rang et la probabilité du top 10 avec le verdict robuste ou non."
       decisions: "Vérifier que le classement tient aux variations de poids et de valeurs avant de s'y fier, et ne retenir comme priorités solides que les options robustes."
       questions: ["Pourquoi ce dispositif est-il robuste ?", "Que veulent dire AHP et entropie ?", "Comment lire le tau de Kendall ?"]
+    dispositif:
+      titre: Fiche d'un dispositif
+      role: "Réunir sur une page tout ce que la stratégie sait d'un dispositif : historique, prévisions, pertinence, classement, opportunités liées, justification."
+      lecture: "Le graphique montre les montants réalisés (barres, l'année en cours est partielle) et prévus (point et fourchette à 80 %) ; le tableau dessous donne les mêmes valeurs. Les tableaux de classement donnent le rang, le flux net, les probabilités du top 10, 20 et 40 et le palier de chaque année, puis les scores par critère. La prévision porte toujours son libellé obligatoire."
+      decisions: "Décider si un dispositif mérite un dossier : montant et tendance, part d'entreprises, stabilité du rang, appels ouverts."
+      questions: ["Que veut dire palier A ?", "Pourquoi l'année en cours est-elle en pointillés ?", "Que veut dire hors cible ?"]
     scenarios:
       titre: Scénarios
       role: "Montrer ce que devient la prévision si le contexte change (budget, réforme, ralentissement, transition)."
@@ -1044,6 +1080,19 @@ sections:
 
 # ---------------------------------------------------------------------------------------------------------------
 faq:
+  - q: Qu'est-ce que le noyau stable ?
+    mots: [noyau, stable, palier, top 20, top 40]
+    r: >-
+      Le noyau stable est le palier A : les dispositifs dont la probabilité d'être dans le top 20 atteint 0,7 sur les tirages
+      aléatoires. Il complète, sans la remplacer, la règle « robuste » (top 10, seuil 0,7), qu'aucun dispositif n'atteint
+      aujourd'hui. Les seuils sont proposés, à valider au jalon J3.
+    sec: "strat:vue-ensemble"
+  - q: Que veut dire quoi de neuf cette semaine ?
+    mots: [nouveautés, semaine, changements, précédente, comparaison]
+    r: >-
+      La section compare la stratégie courante à celle de la semaine précédente (instantané enregistré à chaque calcul). La
+      toute première semaine suivie n'a rien à comparer : les changements apparaissent à partir de la collecte suivante.
+    sec: "strat:vue-ensemble"
   - q: Quels clients cibler en premier ?
     mots: [cibler, clients, prospecter, profil, premier, démarcher]
     r: >-

@@ -41,6 +41,19 @@ robustesse:
   top_k: 10
   seuil_robuste: 0.7
   graine: 20261214
+  # Paliers de priorité (HF-82), EN COMPLÉMENT de la règle « robuste » ci-dessus (P(top 10) ≥ 0,7), qui reste inchangée.
+  # Calculés sur les mêmes rangs simulés : A si P(top 20) ≥ seuil, B si P(top 40) ≥ seuil, sinon C. STATUT : PROPOSÉ.
+  paliers:
+    statut: "proposé, à valider au jalon J3"
+    seuil: 0.7
+    niveaux: {A: 20, B: 40}      # rang maximal de chaque palier
+
+# « Quoi de neuf cette semaine » (HF-84) : comparaison de la stratégie courante à celle de la semaine précédente
+# (instantanés results/fr/historique/<AAAA-Sss>.json). STATUT : PROPOSÉ, À VALIDER AU JALON J3.
+suivi:
+  statut: "proposé, à valider au jalon J3"
+  seuil_mouvement_rang: 10      # un dispositif qui gagne ou perd au moins ce nombre de places est signalé
+  jours_cloture: 30             # une opportunité qui clôt dans moins de ce nombre de jours est signalée
 
 criteres:
   - {id: C1, libelle: "Croissance prévue du dispositif", sens: 1, unite: "% par an",

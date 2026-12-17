@@ -328,6 +328,31 @@ footer .libelle{max-width:90ch}
   #pourquoi{width:100%;padding:16px 16px 48px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;animation:none !important}}
+.lien-disp{font-weight:600;color:var(--texte);text-decoration:underline;text-decoration-color:var(--ok2);text-decoration-thickness:2px;text-underline-offset:3px}
+.lien-disp:hover{color:var(--ok)}
+.retour{margin-bottom:18px}
+.fiche-tete{display:flex;flex-wrap:wrap;gap:8px 10px;margin:10px 0 18px}
+.fiche-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:24px}
+.fiche-bloc{margin-bottom:32px}
+.fiche-bloc h3{margin-bottom:10px}
+.graph-fiche{width:100%;height:auto;max-width:780px;display:block;background:var(--panneau);border-radius:12px}
+.graph-fiche text{font:500 12px var(--corps);fill:var(--texte2)}
+.graph-fiche .val{fill:var(--texte)}
+.legende-g{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0;font-size:14px;color:var(--texte2)}
+.legende-g i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+.noyau{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.noyau>section{border-top:3px solid var(--sable);padding-top:14px}
+.noyau .an{font:600 22px/1.1 var(--titre);margin-bottom:6px}
+.noyau ol{margin:10px 0 0;padding-left:22px;display:grid;gap:6px}
+.noyau li .petit{display:block}
+.nouv-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.nouv-carte{background:var(--panneau);border-radius:12px;padding:16px 18px}
+.nouv-carte h3{margin-bottom:8px}
+.nouv-carte ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.nouv-carte details{margin-top:6px}
+.nouv-carte summary{cursor:pointer;color:var(--ok);font-weight:600}
+.pal{font-variant-numeric:tabular-nums}
+@media (max-width:900px){.noyau{grid-template-columns:minmax(0,1fr)}}
 .entree{animation:entree .18s ease-out}
 @keyframes entree{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
@@ -371,6 +396,18 @@ footer .libelle{max-width:90ch}
       </div>
     </div>
   </div>
+  <div class="bande" id="bande-nouv" aria-labelledby="t-nouv" hidden>
+    <div class="cadre">
+      <h2 id="t-nouv">Quoi de neuf cette semaine</h2>
+      <div id="nouv-corps"></div>
+    </div>
+  </div>
+  <div class="bande" id="bande-noyau" aria-labelledby="t-noyau" hidden>
+    <div class="cadre">
+      <h2 id="t-noyau">Noyau stable des priorités</h2>
+      <div id="noyau-corps"></div>
+    </div>
+  </div>
   <div class="bande" aria-labelledby="t-portes">
     <div class="cadre">
       <h2 id="t-portes">Une année après l'autre</h2>
@@ -379,6 +416,12 @@ footer .libelle{max-width:90ch}
       <div class="portes" id="portes"></div>
     </div>
   </div>
+</section>
+
+<section class="vue" id="v-dispositif" aria-labelledby="t-fiche" hidden>
+  <div class="bande"><div class="cadre">
+    <div id="fiche-corps"></div>
+  </div></div>
 </section>
 
 <section class="vue" id="v-opportunites" aria-labelledby="t-opp" hidden>
@@ -542,6 +585,14 @@ function badgeAction(a) { return h('span', {c: 'badge ' + classeAct(a)}, forme(a
 function badgeRob(l) {
   if (!l) return null;
   return h('span', {c: 'badge ' + (l === 'robuste' ? 'vert' : 'corail')}, l);
+}
+function badgePalier(p) {
+  if (!p) return null;
+  return h('span', {c: 'badge pal' + (p === 'A' ? ' vert' : p === 'C' ? ' sable' : ''), title: 'Palier ' + p + ' : ' + (p === 'A' ? 'noyau stable' : p === 'B' ? 'palier intermédiaire' : 'sous les deux seuils') + ' (voir la définition des paliers dans Multicritère)'}, 'palier ' + p);
+}
+function lienDisp(id, texte) {   /* nom de dispositif cliquable : ouvre sa fiche (route #dispositif/<id>, via aller()) */
+  if (!id || !LIB_DISP[id]) return document.createTextNode(texte);
+  return h('a', {c: 'lien-disp', href: '#dispositif/' + encodeURIComponent(id)}, texte);
 }
 function badgePert(sp) { return sp === 'inconnue' ? h('span', {c: 'badge sable'}, 'entreprises : à vérifier') : null; }
 function tagHz(txt) { return h('span', {c: 'tag-hz'}, h('i', {'aria-hidden': 'true'}), txt || 'horizon non validé'); }
@@ -723,11 +774,11 @@ function itemFeuille(x, compact) {
   const meta = h('div', {c: compact ? 'm' : 'badges'}, x.ac ? badgeAction(x.ac) : null, x.rb ? badgeRob(x.rb) : null, badgePert(x.sp),
     x.t === 'profil' || x.t === 'activite' ? tagHz() : null);
   if (compact) {
-    const li = h('li', {c: 'item-c'}, h('span', {c: 't'}, nb(x.g) + '. ' + x.l), meta, btnPourquoi(ctx));
+    const li = h('li', {c: 'item-c'}, h('span', {c: 't'}, nb(x.g) + '. ', x.t === 'dispositif' ? lienDisp(x.e, x.l) : x.l), meta, btnPourquoi(ctx));
     return li;
   }
   return h('li', null, h('div', {c: 'ligne'}, h('span', {c: 'rg'}, nb(x.g)),
-    h('div', null, h('p', {c: 't'}, x.l), x.d ? h('p', {c: 'd'}, x.d) : null,
+    h('div', null, h('p', {c: 't'}, x.t === 'dispositif' ? lienDisp(x.e, x.l) : x.l), x.d ? h('p', {c: 'd'}, x.d) : null,
       h('div', {c: 'badges'}, x.ac ? badgeAction(x.ac) : null, x.q ? h('span', {c: 'badge'}, x.q) : null, x.rb ? badgeRob(x.rb) : null,
         x.fa ? h('span', {c: 'badge'}, nomFamille(x.fa)) : null, badgePert(x.sp), x.t === 'profil' || x.t === 'activite' ? tagHz() : null)),
     btnPourquoi(ctx)));
@@ -757,6 +808,7 @@ function rendreEnsemble() {
   const kpi = [
     ['Fiabilité des montants', mr.valeur != null ? nb(mr.valeur, 2) : 'n/d', (mr.metrique || 'MASE') + ' du modèle publié' + (ch.valeur_reference != null ? ', contre ' + nb(ch.valeur_reference, 2) + ' pour la référence ' + (ch.reference || '') : '') + ' ; plus bas est meilleur.'],
     ['Priorités robustes', nb(robustes) + ' sur ' + nb(nP), 'Priorités dont la probabilité d\'être dans le top 10 est d\'au moins 0,7' + (pMax != null ? ' ; la plus élevée est de ' + nb(pMax, 2) : '') + '. Un faible nombre signale un classement serré, où plusieurs options sont proches : ce n\'est pas un échec ; voir Multicritère.'],
+    ['Noyau stable (palier A)', D.paliers ? ANNEES.map(a => nb(((D.paliers.par_horizon[a] || {}).a || []).length)).join(' / ') : 'n/d', D.paliers ? 'Dispositifs dont la probabilité d\'être dans le top 20 atteint ' + nb(D.paliers.seuil, 1) + ', en ' + ANNEES.join(' / ') + '. Ce n\'est pas la règle « robuste » (top 10) ; statut : ' + D.paliers.statut + '.' : 'Paliers non publiés.'],
     ['Appels prévisibles', nb(nPrev) + ' sur ' + nb(nSer), 'Appels vus au moins deux fois ; les autres ont une récurrence inconnue.'],
     ['Activités recommandées', nb(acts.length), 'Sections d\'activité NAF recommandables en ' + ANNEES[0] + '. Horizon non validé.'],
     ['Appels ouverts pertinents', O && O.publie ? nb(O.liste.length) : 'n/d', O && O.publie ? 'Appels du catalogue ouverts ou à venir au ' + dateLongue(O.jour) + ', ouverts aux entreprises' + (O.liste.some(x => x.pe === 'inconnue') ? ' ou à bénéficiaires non précisés' : '') + ' ; dont ' + nb(O.liste.filter(x => x.j != null && x.j < O.seuil_jours).length) + ' à clôture sous ' + O.seuil_jours + ' jours.' : 'Table des appels non publiée par la collecte.', {href: '#opportunites', t: 'Voir les opportunités ouvertes'}],
@@ -764,6 +816,7 @@ function rendreEnsemble() {
   kpi.forEach(k => dl.appendChild(h('div', null, h('dt', null, k[0]), h('dd', null, k[1], h('small', null, k[2]), k[3] ? h('a', {c: 'lien-voir', href: k[3].href}, k[3].t) : null))));
   rendreEtatCollecte();
   $('horizon').appendChild(horizonSvg(true));
+  rendreNouveautes(); rendreNoyau();
   $('ens-mentions').appendChild(mentions(['dispositif', 'aap', 'profil']));
   $('ens-mentions').appendChild(noteHorizon());
   /* portes */
@@ -784,6 +837,78 @@ function rendreEnsemble() {
     col.appendChild(lien);
     z.appendChild(col);
   });
+}
+function listeLiens(items, rendu, max) {
+  max = max || 8;
+  const ul = h('ul'); items.slice(0, max).forEach(x => ul.appendChild(h('li', null, rendu(x))));
+  if (items.length <= max) return ul;
+  const d = h('details', null, h('summary', null, 'Voir les ' + nb(items.length - max) + ' autres'), h('ul', null, items.slice(max).map(x => h('li', null, rendu(x)))));
+  return h('div', null, ul, d);
+}
+function rendreNouveautes() {
+  const N = D.nouveautes, b = $('bande-nouv');
+  if (!N) { b.hidden = true; return; }
+  b.hidden = false;
+  const z = vider($('nouv-corps'));
+  if (N.premiere) {
+    z.appendChild(h('p', {c: 'panneau', role: 'status'}, 'Première semaine suivie : les changements apparaîtront à partir de la prochaine collecte.'));
+    z.appendChild(h('p', {c: 'petit', style: 'margin-top:10px;max-width:80ch'}, 'La stratégie de la version ' + N.version + ' est enregistrée comme point de départ. À la prochaine collecte, cette section listera les entrées et sorties du top 10, les changements de statut (cible, hors cible, inconnue), les gros mouvements de rang, les nouvelles opportunités et les clôtures proches.'));
+    return;
+  }
+  z.appendChild(h('p', {c: 'intro', style: 'margin-bottom:16px'}, 'Comparaison de la version ' + N.version + ' avec la version ' + N.precedente + '. Un mouvement de rang est signalé à partir de ' + nb(N.seuil_mouvement_rang) + ' places ; une clôture est dite proche sous ' + nb(N.jours_cloture) + ' jours. Réglages proposés, à valider au jalon J3.'));
+  if (!N.n) { z.appendChild(h('p', {c: 'panneau', role: 'status'}, 'Aucun changement depuis la version ' + N.precedente + '.')); return; }
+  const g = h('div', {c: 'nouv-grille'});
+  const nom = x => lienDisp(x.id, x.libelle || x.id);
+  const t10 = Object.keys(N.top10 || {});
+  if (t10.length) {
+    const c = h('div', {c: 'nouv-carte'}, h('h3', null, 'Top 10 : entrées et sorties'));
+    t10.forEach(an => {
+      const e = N.top10[an];
+      c.appendChild(h('h4', {style: 'margin-top:10px'}, an));
+      const ul = h('ul');
+      e.entrees.forEach(x => ul.appendChild(h('li', null, 'Entre : ', nom(x), ' (rang ' + nb(x.rang) + (x.rang_avant != null ? ', était ' + nb(x.rang_avant) : ', nouveau') + ')')));
+      e.sorties.forEach(x => ul.appendChild(h('li', null, 'Sort : ', nom(x), ' (rang ' + (x.rang != null ? nb(x.rang) : 'hors classement') + ', était ' + nb(x.rang_avant) + ')')));
+      c.appendChild(ul);
+    });
+    g.appendChild(c);
+  }
+  if ((N.statuts || []).length) g.appendChild(h('div', {c: 'nouv-carte'}, h('h3', null, 'Changements de statut'), h('p', {c: 'petit'}, 'Pertinence pour les entreprises : cible, hors cible ou inconnue.'), listeLiens(N.statuts, x => [nom(x), ' : ' + x.avant + ' → ' + x.apres])));
+  const mv = Object.keys(N.mouvements || {});
+  if (mv.length) {
+    const c = h('div', {c: 'nouv-carte'}, h('h3', null, 'Gros mouvements de rang'));
+    mv.forEach(an => { c.appendChild(h('h4', {style: 'margin-top:10px'}, an)); c.appendChild(listeLiens(N.mouvements[an], x => [nom(x), ' : rang ' + nb(x.rang_avant) + ' → ' + nb(x.rang) + ' (' + (x.ecart > 0 ? '+' : '−') + nb(Math.abs(x.ecart)) + ' places)'], 5)); });
+    g.appendChild(c);
+  }
+  const pa = Object.keys(N.paliers || {});
+  if (pa.length) {
+    const c = h('div', {c: 'nouv-carte'}, h('h3', null, 'Changements de palier'));
+    pa.forEach(an => { c.appendChild(h('h4', {style: 'margin-top:10px'}, an)); c.appendChild(listeLiens(N.paliers[an], x => [nom(x), ' : ' + (x.avant ? 'palier ' + x.avant : 'sans palier') + ' → ' + (x.apres ? 'palier ' + x.apres : 'sans palier')], 5)); });
+    g.appendChild(c);
+  }
+  const O = N.opportunites || {};
+  const ligneOpp = x => [h('b', null, x.t || 'Appel sans titre'), (x.f ? ' · ' + x.f : '') + (x.c ? ' · clôture le ' + dateLongue(x.c) : '') + (x.jours != null ? ' (' + nb(x.jours) + ' jours)' : '')];
+  if ((O.nouvelles || []).length) g.appendChild(h('div', {c: 'nouv-carte'}, h('h3', null, 'Nouvelles opportunités (' + nb(O.n_nouvelles != null ? O.n_nouvelles : O.nouvelles.length) + ')'), listeLiens(O.nouvelles, ligneOpp, 5), h('p', {c: 'petit', style: 'margin-top:6px'}, h('a', {href: '#opportunites'}, 'Voir les opportunités ouvertes'))));
+  if ((O.clotures_proches || []).length) g.appendChild(h('div', {c: 'nouv-carte'}, h('h3', null, 'Clôtures proches (' + nb(O.clotures_proches.length) + ')'), listeLiens(O.clotures_proches, ligneOpp, 5)));
+  if ((O.fermees || []).length) g.appendChild(h('div', {c: 'nouv-carte'}, h('h3', null, 'Opportunités closes ou retirées (' + nb(O.n_fermees != null ? O.n_fermees : O.fermees.length) + ')'), listeLiens(O.fermees, ligneOpp, 5)));
+  z.appendChild(g);
+}
+function rendreNoyau() {
+  const P = D.paliers, b = $('bande-noyau');
+  if (!P) { b.hidden = true; return; }
+  b.hidden = false;
+  const z = vider($('noyau-corps'));
+  z.appendChild(h('p', {c: 'intro', style: 'margin-bottom:12px'}, 'Les dispositifs dont la probabilité d\'être dans le top ' + nb(P.niveaux.A) + ' atteint ' + nb(P.seuil, 1) + ' sur les tirages aléatoires des poids et des critères (palier A). Statut : ' + P.statut + '.'));
+  z.appendChild(h('p', {c: 'mention', role: 'note'}, h('b', null, 'À ne pas confondre : '), 'ce noyau stable n\'est pas la règle « robuste » de la feuille de route (probabilité d\'être dans le top ' + nb(P.top_k) + ' d\'au moins ' + nb(P.seuil, 1) + '), qui reste inchangée. Le palier A est une mesure plus large : le dispositif tient dans les ' + nb(P.niveaux.A) + ' premiers, pas dans les ' + nb(P.top_k) + ' premiers.'));
+  const g = h('div', {c: 'noyau', style: 'margin-top:16px'});
+  ANNEES.forEach(an => {
+    const e = P.par_horizon[an] || {a: []};
+    const s = h('section', {'aria-label': 'Noyau stable ' + an}, h('p', {c: 'an'}, String(an)), h('p', {c: 'petit'}, pl((e.a || []).length, 'dispositif', 'dispositifs') + ' au palier A, ' + nb(e.nb || 0) + ' au palier B, ' + nb(e.nc || 0) + ' au palier C, sur ' + nb(e.n || 0) + ' classés.'));
+    if ((e.a || []).length) s.appendChild(h('ol', null, e.a.map(x => h('li', null, lienDisp(x.i, x.l || x.i), h('span', {c: 'petit'}, 'rang ' + nb(x.rg) + ' · top 20 : ' + nb(x.p2, 2) + ' · top 10 : ' + nb(x.p, 2))))));
+    else s.appendChild(h('p', {c: 'petit', style: 'margin-top:8px'}, 'Aucun dispositif n\'atteint le seuil cette année.'));
+    g.appendChild(s);
+  });
+  z.appendChild(g);
+  z.appendChild(h('p', {c: 'petit', style: 'margin-top:14px'}, h('a', {href: '#multicritere'}, 'Voir la colonne « Palier » dans Multicritère')));
 }
 function rendreEtatCollecte() {
   const C = D.collecte, z = vider($('etat-collecte'));
@@ -845,7 +970,7 @@ function horizonSvg(avec) {
 
 /* ---------- état des vues ---------- */
 const ETAT = {feu: {an: ANNEES[0], fam: null, act: null}, aap: {an: ANNEES[0], fam: null, q: '', lim: {}}, act: {hz: String(ANNEES[0]), table: false, sel: null},
-  prev: {an: ANNEES[0], fam: null, tend: '', q: '', tri: 'montant', n: 40}, mcda: {type: 'dispositif', an: ANNEES[0], rob: false, n: 20},
+  prev: {an: ANNEES[0], fam: null, tend: '', q: '', tri: 'montant', n: 40}, mcda: {type: 'dispositif', an: ANNEES[0], rob: false, noy: false, n: 20},
   scen: {id: null, an: ANNEES[0]}, meth: {q: '', statut: ''}, opp: {fam: '', reg: '', q: '', n: 30}, hc: {n: 15}};
 const RENDUS = {};
 
@@ -889,7 +1014,8 @@ function carteOpp(x, O) {
   return h('div', {c: 'opp'}, h('div', null, h('p', {c: 't'}, x.t), h('p', {c: 'm'}, [x.f, x.r && (x.f || '').indexOf(x.r) < 0 ? x.r : null, x.fa && x.fa !== 'autre' ? nomFamille(x.fa) : null].filter(Boolean).join(' · ')), badges),
     h('div', {c: 'dt'}, h('p', {c: 'jr' + (urgent ? ' urgent' : '')}, jr),
       h('p', null, 'Ouverture : ', h('b', null, x.o ? dateLongue(x.o) : 'n/d')), h('p', null, 'Clôture : ', h('b', null, x.c ? dateLongue(x.c) : 'n/d')),
-      x.u ? h('a', {c: 'off', href: x.u, target: '_blank', rel: 'noopener noreferrer'}, 'Page officielle de l\'appel') : h('span', {c: 'petit'}, 'Pas de lien officiel publié')));
+      x.u ? h('a', {c: 'off', href: x.u, target: '_blank', rel: 'noopener noreferrer'}, 'Page officielle de l\'appel') : h('span', {c: 'petit'}, 'Pas de lien officiel publié'),
+      x.di && LIB_DISP[x.di] ? h('p', {c: 'petit', style: 'margin-top:6px'}, 'Dispositif lié : ', lienDisp(x.di, LIB_DISP[x.di].l)) : null));
 }
 function rendreListeOpp() {
   const E = ETAT.opp, O = D.opportunites, q = E.q.trim().toLowerCase();
@@ -1217,7 +1343,7 @@ function rendreListePrev() {
     fo.appendChild(h('i', {c: 'pt', style: 'left:' + pos(e.c).toFixed(2) + '%'}));
     const meta = h('div', {c: 'm'}, e.t ? h('span', {c: 'badge' + (/baisse/.test(e.t) ? ' corail' : (/hausse/.test(e.t) ? ' vert' : ''))}, e.t) : null, e.te === false ? h('span', {c: 'badge sable'}, 'non testé') : null, d.sp === 'hors cible' ? h('span', {c: 'badge sable'}, 'hors cible entreprises') : null,
       e.al ? h('span', {c: 'badge corail'}, typeof e.al === 'string' ? e.al : 'alerte : année en cours') : null, d.fa ? h('span', null, nomFamille(d.fa)) : null, h('span', null, nomModele(e.m)));
-    lst.appendChild(h('div', {c: 'prev'}, h('div', null, h('p', {c: 't'}, d.l), meta), fo,
+    lst.appendChild(h('div', {c: 'prev'}, h('div', null, h('p', {c: 't'}, lienDisp(d.i, d.l)), meta), fo,
       h('div', {c: 'nb'}, h('b', null, eur(e.c)), h('br'), e.b != null ? '[' + eur(e.b) + ' ; ' + eur(e.h) + ']' : 'pas de fourchette (non testé)', h('br'), e.gr != null ? h('span', {c: e.gr < 0 ? 'neg' : ''}, pcs(e.gr) + ' par rapport au niveau de référence du dispositif') : null, e.gr != null && e.g != null ? h('br') : null, e.g != null ? h('span', {c: 'petit' + (e.g < 0 ? ' neg' : '')}, (e.gr != null ? 'vs ' : pcs(e.g) + ' depuis ') + ((D.meta && D.meta.annee_base) || 'la base') + (e.gr != null ? ' : ' + pcs(e.g) : '')) : null),
       btnPourquoi(ctx)));
   });
@@ -1271,11 +1397,16 @@ function rendreMulticritere() {
   const b3 = h('div', {c: 'bloc'}, h('h3', {style: 'margin-bottom:8px'}, 'Classement PROMETHEE II, contrôlé par TOPSIS'));
   const bt = h('button', {type: 'button', 'aria-pressed': String(E.rob)}, 'Robustes seulement');
   bt.addEventListener('click', () => { E.rob = !E.rob; E.n = 20; rendreMulticritere(); });
-  b3.appendChild(h('div', {c: 'outils'}, bt));
-  const lignes = cl.lignes.filter(x => !E.rob || x.lab === 'robuste');
+  const bn = h('button', {type: 'button', 'aria-pressed': String(E.noy)}, 'Noyau stable (palier A) seulement');
+  bn.addEventListener('click', () => { E.noy = !E.noy; E.n = 20; rendreMulticritere(); });
+  const avecPalier = E.type === 'dispositif' && cl.lignes.some(x => x.pl);
+  b3.appendChild(h('div', {c: 'outils'}, bt, avecPalier ? bn : null));
+  if (avecPalier) b3.appendChild(h('p', {c: 'petit', style: 'max-width:80ch;margin-bottom:10px'}, 'Paliers de priorité (' + (D.paliers && D.paliers.statut ? D.paliers.statut : 'statut non précisé') + '), calculés sur les mêmes tirages que le top 10 : A si la probabilité d\'être dans le top ' + nb(D.paliers && D.paliers.niveaux ? D.paliers.niveaux.A : 0) + ' atteint ' + nb(D.paliers && D.paliers.seuil != null ? D.paliers.seuil : 0.7, 1) + ', B si celle du top ' + nb(D.paliers && D.paliers.niveaux ? D.paliers.niveaux.B : 0) + ' l\'atteint, sinon C. Ils complètent la règle « robuste » (top 10), qui reste inchangée.'));
+  const lignes = cl.lignes.filter(x => (!E.rob || x.lab === 'robuste') && (!E.noy || x.pl === 'A'));
   b3.appendChild(h('p', {c: 'compte'}, pl(lignes.length, 'option', 'options') + ' sur ' + nb(cl.n) + '. La probabilité d\'être dans le top 10 vient de tirages aléatoires des poids et des critères ; l\'intervalle donné est celui du rang (10 % à 90 % des tirages).'));
   const avecPe = E.type !== 'profil';
-  const th = h('tr', null, ['Rang', 'Option', 'Flux net φ', 'Rang TOPSIS', 'Rang médian et intervalle', 'Top 10', 'Verdict'].concat(avecPe ? ['Entreprises'] : []).concat(['']).map((t, i) => h('th', {c: [0, 2, 3, 5].indexOf(i) >= 0 ? 'n' : ''}, t)));
+  const avecPal = E.type === 'dispositif' && cl.lignes.some(x => x.pl);
+  const th = h('tr', null, ['Rang', 'Option', 'Flux net φ', 'Rang TOPSIS', 'Rang médian et intervalle', 'Top 10', 'Verdict'].concat(avecPal ? ['Palier'] : []).concat(avecPe ? ['Entreprises'] : []).concat(['']).map((t, i) => h('th', {c: [0, 2, 3, 5].indexOf(i) >= 0 ? 'n' : ''}, t)));
   const tb = h('tbody');
   lignes.slice(0, E.n).forEach(x => {
     const titre = x.l || (x.s != null ? serieAap(x.s).t : x.i);
@@ -1283,8 +1414,8 @@ function rendreMulticritere() {
       faits: [['Rang PROMETHEE', nb(x.rg)], ['Rang TOPSIS', nb(x.rt)], ['Flux net φ', nb(x.phi, 3)]]};
     const rg = h('div', {c: 'rang-i', role: 'img', 'aria-label': x.r10 != null ? 'Rang ' + nb(x.r10) + ' à ' + nb(x.r90) + ' sur ' + nb(cl.n) : 'Intervalle de rang non publié'});
     if (x.r10 != null) { rg.appendChild(h('i', {style: 'left:' + ((x.r10 - 1) / cl.n * 100).toFixed(1) + '%;width:' + Math.max(1, (x.r90 - x.r10 + 1) / cl.n * 100).toFixed(1) + '%'})); if (x.rm != null) rg.appendChild(h('u', {style: 'left:' + ((x.rm - 0.5) / cl.n * 100).toFixed(1) + '%'})); }
-    tb.appendChild(h('tr', null, h('td', {c: 'n'}, nb(x.rg)), h('td', null, titre, x.q ? h('div', {c: 'petit'}, x.q) : null), h('td', {c: 'n'}, nb(x.phi, 3)), h('td', {c: 'n'}, nb(x.rt)),
-      h('td', null, rg, h('span', {c: 'petit'}, x.r10 != null ? nb(x.r10) + ' à ' + nb(x.r90) : '')), h('td', {c: 'n'}, x.p != null ? nb(x.p, 2) : 'n/d'), h('td', null, badgeRob(x.lab)), avecPe ? h('td', null, x.sp === 'inconnue' ? h('span', {c: 'badge sable'}, 'à vérifier') : (x.pe != null ? pc(x.pe) : 'n/d')) : null, h('td', null, btnPourquoi(ctx))));
+    tb.appendChild(h('tr', null, h('td', {c: 'n'}, nb(x.rg)), h('td', null, E.type === 'dispositif' ? lienDisp(x.i, titre) : titre, x.q ? h('div', {c: 'petit'}, x.q) : null), h('td', {c: 'n'}, nb(x.phi, 3)), h('td', {c: 'n'}, nb(x.rt)),
+      h('td', null, rg, h('span', {c: 'petit'}, x.r10 != null ? nb(x.r10) + ' à ' + nb(x.r90) : '')), h('td', {c: 'n'}, x.p != null ? nb(x.p, 2) : 'n/d'), h('td', null, badgeRob(x.lab)), avecPal ? h('td', null, badgePalier(x.pl) || 'n/d') : null, avecPe ? h('td', null, x.sp === 'inconnue' ? h('span', {c: 'badge sable'}, 'à vérifier') : (x.pe != null ? pc(x.pe) : 'n/d')) : null, h('td', null, btnPourquoi(ctx))));
   });
   b3.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('thead', null, th), tb)));
   if (lignes.length > E.n) { const b = h('button', {type: 'button', c: 'plus'}, 'Afficher plus (' + nb(lignes.length - E.n) + ' restantes)'); b.addEventListener('click', () => { E.n += 20; rendreMulticritere(); }); b3.appendChild(b); }
@@ -1469,6 +1600,161 @@ function rendreMethode() {
   z.appendChild(bs);
 }
 
+
+/* ---------- fiche détaillée d'un dispositif (route #dispositif/<id>, ouverte par aller()) ---------- */
+function ctxFiche(d, an) {
+  const L = ligneCl('dispositif', an, d.i), e = d.y && d.y[an];
+  return {titre: d.l, type: 'dispositif', horizon: an, fi: L ? L.fi : null, ligne: L, clKey: 'dispositif|' + an,
+    faits: e ? [['Montant prévu', eur(e.c)], ['Fourchette à 80 %', e.b != null ? eur(e.b) + ' à ' + eur(e.h) : 'non calculée'], ['Tendance', e.t || 'n/d'], ['Modèle', nomModele(e.m)]] : [],
+    raison: d.sp === 'hors cible' ? 'Dispositif retiré du classement : ' + (d.ph || 'la plupart des montants ne vont pas à des entreprises.') : 'Dispositif non classé.'};
+}
+function graphiqueFiche(d) {
+  const base = (D.meta && D.meta.annee_base) || null, hi = d.hi || {}, pts = [];
+  Object.keys(hi).map(Number).sort((a, b) => a - b).forEach(a => pts.push({an: a, t: base != null && a > base ? 'hp' : 'h', c: hi[a][0], n: hi[a][1]}));
+  ANNEES.forEach(a => { const e = d.y && d.y[String(a)]; if (e && e.c != null) pts.push({an: a, t: 'p', c: e.c, b: e.b, h: e.h, te: e.te}); });
+  if (!pts.length) return null;
+  const W = 720, H = 300, L = 74, R = 64, T = 26, B = 52, n = pts.length, bw = (W - L - R) / n;
+  const mx = Math.max.apply(null, pts.map(p => p.c || 0).concat([1e-9]));
+  const haut = Math.max.apply(null, pts.map(p => Math.max(p.c || 0, p.h != null ? Math.min(p.h, 2.5 * mx) : 0)).concat([1e-9])) * 1.08;
+  const y = v => T + (H - T - B) * (1 - Math.max(0, Math.min(v, haut)) / haut);
+  const svg = sv('svg', {viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-labelledby': 'gf-titre gf-desc'});
+  svg.setAttribute('class', 'graph-fiche');
+  svg.appendChild(sv('title', {id: 'gf-titre'}, 'Montants annuels du dispositif ' + d.l + ' : historique et prévision'));
+  svg.appendChild(sv('desc', {id: 'gf-desc'}, pts.map(p => p.an + ' : ' + eur(p.c) + (p.t === 'p' ? ' prévu' + (p.b != null ? ' (de ' + eur(p.b) + ' à ' + eur(p.h) + ')' : '') : p.t === 'hp' ? ' (année en cours, partielle)' : '')).join(' ; ') + '. Les valeurs exactes sont dans le tableau sous le graphique.'));
+  for (let i = 0; i <= 4; i++) {
+    const v = haut * i / 4, yy = y(v);
+    svg.appendChild(sv('line', {x1: L, x2: W - R, y1: yy, y2: yy, stroke: '#1b525b', 'stroke-width': 1}));
+    svg.appendChild(sv('text', {x: L - 8, y: yy + 4, 'text-anchor': 'end'}, eur(v)));
+  }
+  pts.forEach((p, i) => {
+    const cx = L + bw * (i + 0.5), w = Math.min(bw * 0.55, 54);
+    if (p.t === 'p') {
+      if (p.b != null && p.h != null) {
+        const cl = p.h > haut;
+        svg.appendChild(sv('line', {x1: cx, x2: cx, y1: y(p.h), y2: y(p.b), stroke: '#e3b95b', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: p.te === false ? 0.45 : 1}));
+        if (cl) svg.appendChild(sv('path', {d: 'M' + (cx - 6) + ' ' + (T + 6) + ' L' + cx + ' ' + (T - 4) + ' L' + (cx + 6) + ' ' + (T + 6) + ' Z', fill: '#e3b95b'}));
+      }
+      svg.appendChild(sv('circle', {cx: cx, cy: y(p.c), r: 7, fill: '#e3b95b', stroke: '#04252b', 'stroke-width': 2}));
+      svg.appendChild(sv('text', {x: cx + 12, y: y(p.c) + 4, class: 'val'}, eur(p.c)));
+    } else {
+      const top = y(p.c || 0);
+      svg.appendChild(sv('rect', {x: cx - w / 2, y: top, width: w, height: Math.max(1, y(0) - top), fill: p.t === 'hp' ? 'none' : '#2f7f86', stroke: p.t === 'hp' ? '#5fd3c4' : 'none', 'stroke-width': 2, 'stroke-dasharray': p.t === 'hp' ? '5 4' : '0'}));
+      svg.appendChild(sv('text', {x: cx, y: top - 6, 'text-anchor': 'middle', class: 'val'}, eur(p.c)));
+    }
+    svg.appendChild(sv('text', {x: cx, y: H - B + 18, 'text-anchor': 'middle', class: 'val'}, String(p.an)));
+    svg.appendChild(sv('text', {x: cx, y: H - B + 34, 'text-anchor': 'middle'}, p.t === 'p' ? 'prévu' : p.t === 'hp' ? 'partielle' : 'réalisé'));
+  });
+  return {svg: svg, pts: pts};
+}
+function rendreFiche() {
+  const z = vider($('fiche-corps')), id = FICHE, d = id ? LIB_DISP[id] : null;
+  const retour = h('button', {type: 'button', c: 'retour'}, '← Retour');
+  retour.addEventListener('click', () => aller(RETOUR && RETOUR !== 'dispositif' ? RETOUR : 'previsions'));
+  z.appendChild(retour);
+  if (!D.present || !d) {
+    z.appendChild(h('h2', {id: 't-fiche', tabindex: '-1'}, 'Dispositif introuvable'));
+    z.appendChild(h('div', {c: 'attente', role: 'status'}, h('p', null, 'Aucun dispositif ne porte l\'identifiant « ' + (id || '') + ' » dans les résultats de cette version. Revenez à la liste des prévisions pour en choisir un.')));
+    return;
+  }
+  z.appendChild(h('h2', {id: 't-fiche', tabindex: '-1'}, d.l));
+  const cl = a => ligneCl('dispositif', a, d.i);
+  const badges = h('div', {c: 'fiche-tete'}, d.fa ? h('span', {c: 'badge'}, nomFamille(d.fa)) : null,
+    d.sp ? h('span', {c: 'badge ' + (d.sp === 'cible' ? 'vert' : 'sable')}, d.sp === 'cible' ? 'cible entreprises' : d.sp === 'hors cible' ? 'hors cible entreprises' : 'entreprises : à vérifier') : null,
+    ANNEES.map(a => { const L = cl(a); return L && L.pl ? h('span', {c: 'badge pal' + (L.pl === 'A' ? ' vert' : L.pl === 'C' ? ' sable' : '')}, a + ' : palier ' + L.pl) : null; }));
+  z.appendChild(badges);
+  z.appendChild(mentions(['dispositif']));
+  z.appendChild(noteHorizon('dispositifs'));
+
+  /* historique et prévisions */
+  const b1 = h('section', {c: 'fiche-bloc', 'aria-labelledby': 'fb-hist'}, h('h3', {id: 'fb-hist'}, 'Historique et prévisions'));
+  const gr = graphiqueFiche(d);
+  if (!gr) b1.appendChild(h('p', {c: 'petit'}, 'Aucun montant historique ni prévision n\'est publié pour ce dispositif.'));
+  else {
+    b1.appendChild(gr.svg);
+    b1.appendChild(h('div', {c: 'legende-g'}, h('span', null, h('i', {style: 'background:#2f7f86'}), 'Montant réalisé, année complète'), h('span', null, h('i', {style: 'border:2px dashed #5fd3c4'}), 'Année en cours, partielle'), h('span', null, h('i', {style: 'background:#e3b95b;border-radius:50%'}), 'Montant prévu (point) et fourchette à 80 % (trait)')));
+    const tb = h('tbody');
+    gr.pts.forEach(p => {
+      const e = p.t === 'p' ? d.y[String(p.an)] : null;
+      tb.appendChild(h('tr', null, h('td', null, String(p.an)), h('td', null, p.t === 'p' ? 'prévision' : p.t === 'hp' ? 'réalisé partiel (année en cours)' : 'réalisé'), h('td', {c: 'n'}, eur(p.c)),
+        h('td', {c: 'n'}, e && e.b != null ? eur(e.b) + ' à ' + eur(e.h) : p.t === 'p' ? 'non calculée' : ''), h('td', {c: 'n'}, p.n != null ? nb(p.n) : ''),
+        h('td', null, e ? (e.t || 'n/d') + (e.gr != null ? ' (' + pcs(e.gr) + ' par rapport au niveau de référence)' : '') : ''), h('td', null, e ? nomModele(e.m) + (e.te === false ? ', non testé' : '') : '')));
+    });
+    b1.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('caption', {c: 'sec', style: 'text-align:left;margin:8px 0'}, 'Données du graphique : montants annuels de ' + d.l), h('thead', null, h('tr', null, ['Année', 'Nature', 'Montant', 'Fourchette à 80 %', 'Nombre d\'aides', 'Tendance', 'Modèle'].map((x, i) => h('th', {c: i >= 2 && i <= 4 ? 'n' : ''}, x)))), tb)));
+    b1.appendChild(h('p', {c: 'petit', style: 'margin-top:8px;max-width:80ch'}, 'Prévision indicative : fiabilité mesurée à un an d\'avance seulement (voir le libellé ci-dessus) ; un score n\'établit pas de lien de cause à effet ; non contrôlée par des experts humains.'));
+  }
+  z.appendChild(b1);
+
+  /* pertinence */
+  const PT = D.pertinence || {};
+  const b2 = h('section', {c: 'fiche-bloc', 'aria-labelledby': 'fb-pert'}, h('h3', {id: 'fb-pert'}, 'Pertinence pour les entreprises'));
+  if (!d.sp) b2.appendChild(h('p', {c: 'petit'}, 'Aucune mesure de pertinence n\'est publiée pour ce dispositif.'));
+  else {
+    const dl = h('dl', {c: 'cle', style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px'});
+    dl.appendChild(cle('Statut', d.sp === 'cible' ? 'cible' : d.sp === 'hors cible' ? 'hors cible' : 'inconnue (couverture insuffisante)'));
+    dl.appendChild(cle('Part des montants versés à des entreprises', d.pe != null ? pc(d.pe) + (PT.seuil != null ? ' (seuil : ' + pc(PT.seuil) + ')' : '') : 'n/d'));
+    dl.appendChild(cle('Montants dont le type de bénéficiaire est connu', d.cv != null ? pc(d.cv) + (PT.couverture_min != null ? ' (minimum : ' + pc(PT.couverture_min) + ')' : '') : 'n/d'));
+    dl.appendChild(cle('Bénéficiaires distincts' + (PT.fenetre ? ', ' + PT.fenetre[0] + '-' + PT.fenetre[1] : ''), d.nd != null ? nb(d.nd) : 'n/d'));
+    if (d.mo) dl.appendChild(cle('Motif du statut', d.mo));
+    b2.appendChild(dl);
+    if (d.ph) b2.appendChild(h('p', {style: 'margin-top:8px;max-width:80ch'}, d.ph));
+  }
+  z.appendChild(b2);
+
+  /* classement multicritère */
+  const b3 = h('section', {c: 'fiche-bloc', 'aria-labelledby': 'fb-mcda'}, h('h3', {id: 'fb-mcda'}, 'Classement multicritère, probabilité du top 10 et palier'));
+  const lignes = ANNEES.map(a => ({a: a, L: cl(a), n: (D.classements['dispositif|' + a] || {}).n}));
+  if (!lignes.some(x => x.L)) b3.appendChild(h('p', {c: 'petit'}, d.sp === 'hors cible' ? 'Ce dispositif est hors cible entreprises : il est retiré du classement multicritère.' : 'Ce dispositif n\'est pas classé : prévision non testée ou montant prévu nul.'));
+  else {
+    const tb = h('tbody');
+    lignes.forEach(x => {
+      const L = x.L;
+      if (!L) { tb.appendChild(h('tr', null, h('td', null, String(x.a)), h('td', {colspan: '8'}, 'non classé'))); return; }
+      tb.appendChild(h('tr', null, h('td', null, String(x.a)), h('td', {c: 'n'}, nb(L.rg) + ' sur ' + nb(x.n)), h('td', {c: 'n'}, nb(L.phi, 3)), h('td', {c: 'n'}, L.rt != null ? nb(L.rt) : 'n/d'),
+        h('td', {c: 'n'}, L.rm != null ? nb(L.rm) + (L.r10 != null ? ' (' + nb(L.r10) + ' à ' + nb(L.r90) + ')' : '') : 'n/d'),
+        h('td', {c: 'n'}, L.p != null ? nb(L.p, 2) : 'n/d'), h('td', {c: 'n'}, L.p2 != null ? nb(L.p2, 2) : 'n/d'), h('td', {c: 'n'}, L.p4 != null ? nb(L.p4, 2) : 'n/d'),
+        h('td', null, badgeRob(L.lab), ' ', badgePalier(L.pl))));
+    });
+    b3.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('thead', null, h('tr', null, ['Année', 'Rang PROMETHEE', 'Flux net φ', 'Rang TOPSIS', 'Rang médian (10 % à 90 %)', 'Top 10', 'Top 20', 'Top 40', 'Verdict et palier'].map((x, i) => h('th', {c: i >= 1 && i <= 7 ? 'n' : ''}, x)))), tb)));
+    const ks = Object.keys((D.poids && D.poids.criteres) || {}).filter(k => lignes.some(x => x.L && x.L.c && x.L.c[k] != null));
+    if (ks.length) {
+      const tc = h('tbody');
+      ks.forEach(k => tc.appendChild(h('tr', null, h('td', null, k + ' ' + D.poids.criteres[k]), lignes.map(x => h('td', {c: 'n'}, x.L && x.L.c ? fmtC(k, x.L.c[k]) : 'n/d')))));
+      b3.appendChild(h('h4', {style: 'margin:16px 0 8px'}, 'Scores par critère'));
+      b3.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('thead', null, h('tr', null, [h('th', null, 'Critère')].concat(ANNEES.map(a => h('th', {c: 'n'}, String(a)))))), tc)));
+    }
+    b3.appendChild(h('p', {c: 'petit', style: 'margin-top:8px;max-width:80ch'}, 'Top 10, 20 et 40 : probabilité d\'être dans les 10, 20 ou 40 premiers sur les tirages aléatoires. Le verdict « robuste » (top 10 ≥ ' + nb(D.paliers ? D.paliers.seuil : 0.7, 1) + ') reste la règle approuvée ; le palier la complète (' + (D.paliers ? D.paliers.statut : 'statut non précisé') + ').'));
+  }
+  z.appendChild(b3);
+
+  /* opportunités ouvertes liées */
+  const O = D.opportunites, b4 = h('section', {c: 'fiche-bloc', 'aria-labelledby': 'fb-opp'}, h('h3', {id: 'fb-opp'}, 'Opportunités ouvertes liées'));
+  const liees = O && O.publie ? O.liste.filter(x => x.di === d.i) : [];
+  if (!O || !O.publie) b4.appendChild(h('p', {c: 'petit'}, 'Table des appels non publiée par la collecte.'));
+  else if (!liees.length) b4.appendChild(h('p', {c: 'petit', style: 'max-width:80ch'}, 'Aucun appel ouvert ou à venir n\'est rattaché à ce dispositif dans le catalogue au ' + dateLongue(O.jour) + '. Seuls les appels que la collecte relie à ce dispositif sont listés ; un appel sans rattachement n\'y figure pas.'));
+  else liees.forEach(x => b4.appendChild(carteOpp(x, O)));
+  z.appendChild(b4);
+
+  /* justification */
+  const b5 = h('section', {c: 'fiche-bloc', 'aria-labelledby': 'fb-just'}, h('h3', {id: 'fb-just'}, 'Justification'));
+  const jl = h('ul');
+  lignes.forEach(x => {
+    if (!x.L) return;
+    const L = x.L, e = d.y && d.y[String(x.a)], fi = L.fi != null ? D.fiches[L.fi] : null;
+    const bits = [];
+    if (L.a) bits.push('action « ' + L.a + ' »');
+    if (L.q) bits.push(L.q);
+    if (fi && fi.k) {
+      const top = Object.keys(fi.k).sort((a, b) => Math.abs(fi.k[b]) - Math.abs(fi.k[a])).slice(0, 3);
+      bits.push('critères qui pèsent le plus : ' + top.map(k => k + ' (' + (fi.k[k] >= 0 ? '+' : '−') + nb(Math.abs(fi.k[k]), 3) + ')').join(', '));
+    }
+    if (e && e.v) bits.push('variables du modèle : ' + e.v.join(', '));
+    jl.appendChild(h('li', null, h('b', null, x.a + ' : '), bits.join(' ; ') + ' ', btnPourquoi(ctxFiche(d, x.a))));
+  });
+  if (!jl.childNodes.length) b5.appendChild(h('p', {c: 'petit'}, 'Pas de fiche de justification : le dispositif n\'est pas classé.'));
+  else b5.appendChild(jl);
+  z.appendChild(b5);
+}
+
 /* navigation sans dépendre des ancres : dans un cadre intégré (claude.ai, page de chargement), « #x » peut viser
    l'adresse de la page parente et recharger le cadre ; on intercepte donc les liens internes. */
 let CIBLE = null;
@@ -1489,13 +1775,19 @@ window.addEventListener('hashchange', () => { CIBLE = null; });
 /* ---------- routage ---------- */
 const ROUTES = {'vue-ensemble': ['Vue d\'ensemble', null], opportunites: ['Opportunités ouvertes', rendreOpportunites], 'feuille-de-route': ['Feuille de route', rendreFeuille], 'appels-a-projets': ['Appels à projets', rendreAap],
   'activites-clients': ['Activités et clients', rendreActivites], previsions: ['Prévisions', rendrePrevisions], multicritere: ['Multicritère', rendreMulticritere],
-  scenarios: ['Scénarios', rendreScenarios], methode: ['Méthode et fiabilité', rendreMethode]};
+  scenarios: ['Scénarios', rendreScenarios], methode: ['Méthode et fiabilité', rendreMethode],
+  dispositif: ['Fiche d\'un dispositif', rendreFiche]};
 function majBords(nav) { nav.classList.toggle('bg', nav.scrollLeft > 2); nav.classList.toggle('bd', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2); }
-let ROUTE = null;
+let ROUTE = null, FICHE = null, RETOUR = null;
 function route() {
   let r = CIBLE || (location.hash || '').replace(/^#/, '');
+  let fiche = null;
+  const mf = /^dispositif\/(.+)$/.exec(r);
+  if (mf) { try { fiche = decodeURIComponent(mf[1]); } catch (e) { fiche = mf[1]; } r = 'dispositif'; }
   if (!ROUTES[r]) r = 'vue-ensemble';
-  const change = r !== ROUTE; ROUTE = r;
+  const change = r !== ROUTE || fiche !== FICHE;
+  if (r === 'dispositif' && ROUTE && ROUTE !== 'dispositif') RETOUR = ROUTE;
+  ROUTE = r; FICHE = fiche;
   Object.keys(ROUTES).forEach(id => { $('v-' + id).hidden = id !== r; });
   document.querySelectorAll('#nav a').forEach(a => {
     if (a.getAttribute('data-route') === r) {
@@ -1504,10 +1796,11 @@ function route() {
       nav.scrollLeft += (g.left + g.width / 2) - (n.left + n.width / 2); majBords(nav);
     } else a.removeAttribute('aria-current');
   });
-  document.title = ROUTES[r][0] + ' · Stratégie Strat-Fr';
+  document.title = (r === 'dispositif' && fiche && LIB_DISP[fiche] ? LIB_DISP[fiche].l + ' · ' : '') + ROUTES[r][0] + ' · Stratégie Strat-Fr';
   if (ROUTES[r][1]) ROUTES[r][1]();
   fermerPourquoi();
   if (change) window.scrollTo(0, 0);
+  if (change && r === 'dispositif') { const t = $('t-fiche'); if (t) t.focus(); }
 }
 function pied() {
   const p = $('pied');

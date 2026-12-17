@@ -210,9 +210,56 @@ async function verifierOpportunites(navigateur) {
   await ctx.close();
 }
 
+/* Fiche d'un dispositif (ouverte par clic, via aller()), noyau stable, palier et « quoi de neuf » (Strat-Fr), direct et dans un iframe. */
+async function verifierFiche(navigateur, enIframe) {
+  const nom = 'fiche dispositif' + (enIframe ? ' (iframe)' : '');
+  console.log('--- strat : ' + nom);
+  fs.mkdirSync(CAPTURES, { recursive: true });
+  const { ctx, page, erreurs } = await nouvellePage(navigateur, { viewport: { width: 1280, height: 900 } });
+  let cible = page;
+  if (enIframe) cible = await ouvrirIframe(page, PAGES.strat.fichier); else await ouvrirDirect(page, PAGES.strat.fichier);
+  verifie(await cible.evaluate(() => !document.getElementById('bande-nouv').hidden && /Quoi de neuf cette semaine/.test(document.getElementById('t-nouv').textContent)), nom + ' : section « Quoi de neuf » en vue d\'ensemble');
+  const txtNouv = await cible.innerText('#nouv-corps');
+  verifie(/Première semaine suivie : les changements apparaîtront à partir de la prochaine collecte|Comparaison de la version/.test(txtNouv), nom + ' : contenu de « Quoi de neuf » (' + txtNouv.slice(0, 60).replace(/\n/g, ' ') + ')');
+  verifie(await cible.evaluate(() => /pas la règle « robuste »/.test(document.getElementById('noyau-corps').innerText)), nom + ' : rappel « noyau stable ≠ règle top 10 »');
+  const nLiens = await cible.evaluate(() => document.querySelectorAll('#noyau-corps a.lien-disp').length);
+  verifie(nLiens > 0, nom + ' : noms de dispositifs cliquables dans le noyau stable (' + nLiens + ')');
+  const nom1 = await cible.evaluate(() => document.querySelector('#noyau-corps a.lien-disp').textContent);
+  await cible.click('#noyau-corps a.lien-disp >> nth=0'); await attends(400);
+  verifie(await cible.evaluate(() => !document.getElementById('v-dispositif').hidden), nom + ' : la fiche s\'ouvre au clic');
+  verifie(await cible.evaluate(n => document.getElementById('t-fiche').textContent === n && document.activeElement.id === 't-fiche', nom1), nom + ' : titre de la fiche = nom cliqué, focus sur le titre');
+  const f = await cible.innerText('#fiche-corps');
+  verifie(/Historique et prévisions/.test(f) && /Pertinence pour les entreprises/.test(f) && /Classement multicritère/.test(f) && /Opportunités ouvertes liées/.test(f) && /Justification/.test(f), nom + ' : cinq blocs présents');
+  verifie(/Prévision indicative ; fiabilité mesurée : .* un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains\./.test(f), nom + ' : mention obligatoire des prévisions');
+  verifie(await cible.evaluate(() => { const s = document.querySelector('#fiche-corps svg.graph-fiche'); return !!s && s.getAttribute('role') === 'img' && !!s.querySelector('title') && !!s.querySelector('desc') && !!document.querySelector('#fiche-corps table caption'); }), nom + ' : graphique SVG accessible (titre, description) et tableau de données');
+  verifie(await cible.evaluate(() => /palier [ABC]/.test(document.getElementById('fiche-corps').innerText) && /Top 20/.test(document.getElementById('fiche-corps').innerText)), nom + ' : palier et probabilités top 10/20/40');
+  await page.screenshot({ path: path.join(CAPTURES, 'fiche-dispositif' + (enIframe ? '-iframe' : '') + '.png'), fullPage: !enIframe });
+  verifie(await cible.evaluate(() => !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(document.body.innerText)), nom + ' : aucun identifiant à 9 chiffres affiché');
+  await cible.click('#fiche-corps button.retour'); await attends(300);
+  verifie(await cible.evaluate(() => document.getElementById('v-dispositif').hidden && document.getElementById('v-vue-ensemble').hidden === false), nom + ' : « Retour » ramène à la vue d\'origine');
+  /* depuis le classement et les prévisions */
+  await cible.evaluate(() => document.querySelector('#nav a[data-route="multicritere"]').click()); await attends(300);
+  verifie(await cible.evaluate(() => /Palier/.test(document.querySelector('#mcda-corps thead').innerText) && document.querySelectorAll('#mcda-corps tbody a.lien-disp').length > 0), nom + ' : colonne « Palier » et noms cliquables dans Multicritère');
+  await cible.click('#mcda-corps tbody a.lien-disp >> nth=1'); await attends(300);
+  verifie(await cible.evaluate(() => !document.getElementById('v-dispositif').hidden), nom + ' : ouverture depuis le classement');
+  await cible.click('#fiche-corps button.retour'); await attends(250);
+  verifie(await cible.evaluate(() => !document.getElementById('v-multicritere').hidden), nom + ' : retour au classement');
+  await cible.evaluate(() => document.querySelector('#nav a[data-route="previsions"]').click()); await attends(300);
+  await cible.click('#prev-liste a.lien-disp >> nth=0'); await attends(300);
+  verifie(await cible.evaluate(() => !document.getElementById('v-dispositif').hidden), nom + ' : ouverture depuis les prévisions');
+  await cible.click('#fiche-corps button.retour'); await attends(250);
+  await cible.evaluate(() => document.querySelector('#nav a[data-route="feuille-de-route"]').click()); await attends(300);
+  await cible.click('#feu-corps a.lien-disp >> nth=0'); await attends(300);
+  verifie(await cible.evaluate(() => !document.getElementById('v-dispositif').hidden), nom + ' : ouverture depuis la feuille de route');
+  verifie(erreurs.length === 0, nom + ' : aucune erreur console / réseau (' + erreurs.join(' | ') + ')');
+  await ctx.close();
+}
+
 (async () => {
   const navigateur = await chromium.launch();
   await verifierOpportunites(navigateur);
+  await verifierFiche(navigateur, false);
+  await verifierFiche(navigateur, true);
   for (const nom of Object.keys(PAGES)) {
     const cfg = PAGES[nom];
     /* chargement direct, 1280 x 800 */

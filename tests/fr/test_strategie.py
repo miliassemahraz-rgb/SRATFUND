@@ -383,3 +383,43 @@ def test_a_eviter_suit_la_tendance_de_l_horizon():
     feuille = _chaine(modifier_fd=mod)[0]
     ev = {h: set(feuille[(feuille["annee"] == h) & (feuille["rubrique"] == "eviter")]["element_id"]) for h in H}
     assert "d15" not in ev[2027] and "d15" not in ev[2028] and "d15" in ev[2029]
+
+
+def test_synthese_paliers_dispositifs_seulement():
+    # HF-82 : noyau stable = palier A par année ; seuls les dispositifs sont synthétisés ; export JSON sérialisable
+    rob = pd.DataFrame([
+        {"type": "dispositif", "horizon": 2027, "option_id": "a", "p_top_k": 0.6, "p_top_20": 0.9, "p_top_40": 1.0, "palier": "A"},
+        {"type": "dispositif", "horizon": 2027, "option_id": "b", "p_top_k": 0.1, "p_top_20": 0.4, "p_top_40": 0.8, "palier": "B"},
+        {"type": "dispositif", "horizon": 2027, "option_id": "c", "p_top_k": 0.0, "p_top_20": 0.0, "p_top_40": 0.1, "palier": "C"},
+        {"type": "aap", "horizon": 2027, "option_id": "x", "p_top_k": 0.9, "p_top_20": 1.0, "p_top_40": 1.0, "palier": "A"},
+    ])
+    m = pd.DataFrame([{"type": "dispositif", "horizon": 2027, "option_id": o, "libelle": o.upper(), "rang": r}
+                      for o, r in (("a", 2), ("b", 15), ("c", 50))])
+    cfg = {"robustesse": {"top_k": 10, "seuil_robuste": 0.7,
+                          "paliers": {"statut": "proposé, à valider au jalon J3", "seuil": 0.7, "niveaux": {"A": 20, "B": 40}}}}
+    s = strategie.synthese_paliers(rob, m, cfg)
+    h = s["par_horizon"]["2027"]
+    assert [x["id"] for x in h["A"]] == ["a"] and [x["id"] for x in h["B"]] == ["b"] and h["C"] == 1
+    assert h["A"][0]["libelle"] == "A" and h["A"][0]["rang"] == 2 and h["A"][0]["p_top_k"] == 0.6
+    assert s["statut"].startswith("proposé") and s["niveaux"] == {"A": 20, "B": 40}
+    assert "top 10" in s["rappel"] and "règle" in s["rappel"]
+    import json
+    json.dumps(s)
+
+
+def test_synthese_paliers_sans_colonne_palier():
+    rob = pd.DataFrame([{"type": "dispositif", "horizon": 2027, "option_id": "a", "p_top_k": 0.6}])
+    assert strategie.synthese_paliers(rob, pd.DataFrame(), {"robustesse": {}}) is None
+
+
+def test_historique_dispositifs_montants_et_nombre_d_aides():
+    aides = pd.DataFrame({"dispositif_id": ["a", "a", "a", "b", "b", None],
+                          "annee": [2021, 2021, 2022, 2021, 2030, 2021],
+                          "montant_eur": [100.0, 50.0, 70.0, np.nan, 9.0, 5.0]})
+    h = strategie.historique_dispositifs(aides, range(2021, 2023))
+    assert list(h.columns) == ["dispositif_id", "annee", "montant_eur", "n_aides"]
+    a21 = h[(h["dispositif_id"] == "a") & (h["annee"] == 2021)].iloc[0]
+    assert a21["montant_eur"] == 150.0 and a21["n_aides"] == 2
+    b21 = h[(h["dispositif_id"] == "b") & (h["annee"] == 2021)].iloc[0]
+    assert b21["n_aides"] == 1 and b21["montant_eur"] == 0.0           # aide sans montant : comptée, 0 €
+    assert not ((h["annee"] > 2022) | h["dispositif_id"].isna()).any()

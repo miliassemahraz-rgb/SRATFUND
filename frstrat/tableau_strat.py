@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from frstrat import assistant, config, pertinence, strategie
+from frstrat import assistant, config, historique, mcda, pertinence, strategie
 from frstrat.collecte import lecture
 from frstrat.collecte.tableau import LICENCES
 from frstrat.justification import AVERTISSEMENT
@@ -36,7 +36,7 @@ HORIZONS = (2027, 2028, 2029)
 TAILLE_MAX = 3_000_000                       # octets de JSON embarqué
 COMMANDE = "python -m frstrat strategie"
 SECTIONS = ("vue-ensemble", "opportunites", "feuille-de-route", "appels-a-projets", "activites-clients", "previsions",
-            "multicritere", "scenarios", "methode")
+            "multicritere", "scenarios", "methode", "dispositif")
 ATTENTE = {
     "vue-ensemble": "Stratégie 2027-2029 en attente de résultats : lancer `{c}` pour produire les prévisions.",
     "opportunites": "Opportunités ouvertes en attente : elles se lisent dans la table « aap » publiée par la collecte, "
@@ -49,6 +49,7 @@ ATTENTE = {
     "multicritere": "Classement multicritère en attente de résultats : lancer `{c}`.",
     "scenarios": "Scénarios en attente de résultats : lancer `{c}`.",
     "methode": "Tableau des modèles candidats en attente de résultats : lancer `{c}`.",
+    "dispositif": "Fiche d'un dispositif en attente de résultats : lancer `{c}`.",
 }
 
 
@@ -233,6 +234,7 @@ REGIONS = {"11": "Île-de-France", "24": "Centre-Val de Loire", "27": "Bourgogne
            "01": "Guadeloupe", "02": "Martinique", "03": "Guyane", "04": "La Réunion", "06": "Mayotte"}
 REGION_NATIONALE = "National ou non précisée"
 SEUIL_CLOTURE_JOURS = 30
+NOUVEAUTES_MAX = 60                          # opportunités nouvelles ou fermées transmises à la page
 
 
 def _date(x):
@@ -275,6 +277,7 @@ def opportunites(aap: pd.DataFrame | None, jour: date, familles_prio: set, dispo
                          "fa": fam, "o": o.isoformat() if o else None, "c": c.isoformat() if c else None,
                          "j": (c - jour).days if c else None, "s": _s(x.get("statut")), "pe": pe,
                          "u": url if url and url.startswith("https://") else None,
+                         "di": did,
                          "lp": True if (fam and fam != "autre" and fam in familles_prio) or (did and did in dispositifs_prio) else None}))
     liste.sort(key=lambda z: (z.get("c") is None, z.get("c") or "", z["t"]))
     return {"publie": True, "jour": jour.isoformat(), "liste": liste, "n_hors_cible": hors,
@@ -333,7 +336,8 @@ def _classements(res: dict, fiches: _Fiches, aap_idx: dict) -> tuple[dict, dict]
             if rr is not None:
                 ligne.update(_c({"p": _f(rr.get("p_top_k"), 4), "rm": _f(rr.get("rang_median"), 1),
                                  "r10": _f(rr.get("rang_p10"), 1), "r90": _f(rr.get("rang_p90"), 1),
-                                 "lab": _s(rr.get("label"))}))
+                                 "lab": _s(rr.get("label")), "pl": _s(rr.get("palier")),
+                                 "p2": _f(rr.get("p_top_20"), 3), "p4": _f(rr.get("p_top_40"), 3)}))
             ligne["fi"] = fiches.idx(f"{t}|{oid}|{int(h)}")
             if t == "profil":
                 ligne.update(_c({"sn": _s(_val(x, "section_naf")), "ca": _s(_val(x, "categorie")),
@@ -350,12 +354,24 @@ def _classements(res: dict, fiches: _Fiches, aap_idx: dict) -> tuple[dict, dict]
     return out, libelles
 
 
+def _historique(res: dict) -> dict:
+    """Historique par dispositif pour la fiche : `{id: {année: [montant en k€, nombre d'aides]}}` (agrégats seulement)."""
+    h = res.get("historique_dispositifs")
+    out: dict = {}
+    if h is None:
+        return out
+    for _, x in h.iterrows():
+        out.setdefault(str(x["dispositif_id"]), {})[str(int(x["annee"]))] = [_k(x["montant_eur"]), int(x["n_aides"])]
+    return out
+
+
 def _dispositifs(res: dict, libelles: dict, fenetre_txt: str = "les cinq dernières années") -> list[dict]:
     fd = res.get("forecast_dispositifs")
     if fd is None:
         return []
     pt = res.get("pertinence")
     pt = pt.set_index("dispositif_id") if pt is not None else None
+    hist = _historique(res)
     alerte_col = next((c for c in fd.columns if c.startswith("alerte")), None)
     out = []
     for did, g in fd.groupby("dispositif_id", sort=False):
@@ -376,7 +392,10 @@ def _dispositifs(res: dict, libelles: dict, fenetre_txt: str = "les cinq derniè
         if pt is not None and did in pt.index:
             r = pt.loc[did]
             e.update({"sp": _s(r["statut"]), "pe": _f(r["part_entreprises"], 3), "cv": _f(r["couverture_type"], 3),
-                      "ph": strategie.phrase_pertinence(r, fenetre_txt)})
+                      "ph": strategie.phrase_pertinence(r, fenetre_txt), "mo": _s(r.get("motif")),
+                      "nd": int(r["n_beneficiaires_distincts"]) if not _nan(r.get("n_beneficiaires_distincts")) else None})
+        if str(did) in hist:
+            e["hi"] = hist[str(did)]
         out.append(_c(e))
     return out
 
@@ -393,6 +412,43 @@ def _hors_cible(res: dict) -> list[dict]:
                        "n": int(x["n_beneficiaires_connus"]) if not _nan(x.get("n_beneficiaires_connus")) else None,
                        "ty": _s(x.get("types_dominants")), "m": _s(x.get("motif"))}))
     return sorted(out, key=lambda z: (z["t"] != "dispositif", z.get("pe") if z.get("pe") is not None else 2, z["l"] or ""))
+
+
+def _paliers(p: dict | None) -> dict | None:
+    """Paliers de priorité (HF-82) : noyau stable (palier A) par année avec noms, effectifs des paliers B et C."""
+    if not p:
+        return None
+    par = {}
+    for an, e in (p.get("par_horizon") or {}).items():
+        par[an] = _c({"n": e.get("n_options"), "nb": len(e.get("B") or []), "nc": e.get("C"),
+                      "a": [_c({"i": x["id"], "l": x.get("libelle"), "rg": x.get("rang"), "p": _f(x.get("p_top_k"), 3),
+                                "p2": _f(x.get("p_top_20"), 3)}) for x in e.get("A") or []]})
+    return _c({"statut": p.get("statut"), "seuil": p.get("seuil"), "niveaux": p.get("niveaux"), "top_k": p.get("top_k"),
+               "rappel": p.get("rappel"), "par_horizon": par})
+
+
+def _nouveautes(dossier: Path | None, meta: dict | None) -> dict | None:
+    """« Quoi de neuf cette semaine » : changements entre l'instantané de la version affichée et le précédent (HF-84)."""
+    version = (meta or {}).get("version")
+    if not version or dossier is None:
+        return None
+    base = dossier.parent / "historique"
+    cu = historique.lire(base, version)
+    if cu is None:
+        return None
+    av = historique.precedent(base, version)
+    if av is None:
+        return {"premiere": True, "version": version}
+    cfg = mcda.charger_config()
+    c = historique.comparer(cu, av, historique.regles(cfg))
+    o = c["opportunites"]
+    o.update({f"n_{k}": len(o[k]) for k in ("nouvelles", "fermees", "clotures_proches")})
+    for k in ("nouvelles", "fermees"):
+        o[k] = o[k][:NOUVEAUTES_MAX]                    # la page affiche les premières ; le total reste connu (`n_<liste>`)
+    c.update({"premiere": False, "n": historique.nombre_changements(c), "jour": cu.get("jour"),
+              "seuil_mouvement_rang": historique.regles(cfg).get("seuil_mouvement_rang"),
+              "jours_cloture": historique.regles(cfg).get("jours_cloture")})
+    return c
 
 
 def _aap(res: dict, meta: dict | None) -> tuple[dict, dict]:
@@ -593,9 +649,11 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
         return d
     res = {n: _lire_table(dossier, n) for n in ("forecast_dispositifs", "forecast_cellules", "forecast_aap", "activites",
                                                "correlations", "scenarios", "accessibilite", "mcda", "mcda_robustesse",
-                                               "feuille_de_route", "pertinence", "hors_cible", "pertinence_aap")}
+                                               "feuille_de_route", "pertinence", "hors_cible", "pertinence_aap",
+                                               "historique_dispositifs")}
     res.update({"poids": _lire_json(dossier, "poids.json"), "modeles": _lire_json(dossier, "modeles.json"),
-                "backtest": _lire_json(dossier, "backtest.json"), "scenarios_json": _lire_json(dossier, "scenarios.json")})
+                "backtest": _lire_json(dossier, "backtest.json"), "scenarios_json": _lire_json(dossier, "scenarios.json"),
+                "paliers": _lire_json(dossier, "paliers.json")})
     fiches = _Fiches(_lire_json(dossier, "justifications.json"))
     aap, aap_idx = _aap(res, meta)
     cl, libelles = _classements(res, fiches, aap_idx)
@@ -625,6 +683,8 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
         "hors_cible": _hors_cible(res),
         "opportunites": {**opportunites(t_aap, date.today(), prio_fam, prio_ids), "annee_priorites": an0},
         "classements": cl,
+        "paliers": _paliers(res.get("paliers")),
+        "nouveautes": _nouveautes(dossier, meta),
         "aap": aap,
         "activites": _activites(res, fiches),
         "feuille": feuille,

@@ -309,7 +309,15 @@
   "concentration": 50,
   "top_k": 10,
   "seuil_robuste": 0.7,
-  "graine": 20261214
+  "graine": 20261214,
+  "paliers": {
+   "statut": "proposé, à valider au jalon J3",
+   "seuil": 0.7,
+   "niveaux": {
+    "A": 20,
+    "B": 40
+   }
+  }
  },
  "seuils_promethee": {
   "quantile_indifference": 0.1,

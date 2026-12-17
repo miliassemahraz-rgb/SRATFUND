@@ -306,3 +306,48 @@ def test_promethee_and_topsis_agree_on_clear_ordering():
     w = np.array([0.5, 0.5])
     t = robustesse.kendall(promethee.classer(X, w, np.ones(2))["rang"], topsis.classer(X, w, np.ones(2))["rang"])
     assert t == pytest.approx(1.0)
+
+
+# ----------------------------------------------------------------------------- paliers de priorité (HF-82)
+def test_paliers_a_partir_des_rangs_simules():
+    # option 0 : toujours 1re (palier A) ; 1 option sur 40 est trop floue pour le top 20 mais reste dans le top 40
+    X = _jeu(60, 4)
+    X[0] = X.max(axis=0) + 1.0
+    w = np.array([0.25] * 4)
+    out = robustesse.monte_carlo(X * 0.9, X * 1.1, w, np.ones(4), n=200, top_k=10, graine=3,
+                                 paliers={"A": 20, "B": 40}, seuil_palier=0.7)
+    assert {"p_top_20", "p_top_40", "palier"} <= set(out.columns)
+    assert out.loc[0, "palier"] == "A" and out.loc[0, "p_top_20"] == pytest.approx(1.0)
+    # monotonie : P(top 10) ≤ P(top 20) ≤ P(top 40)
+    assert (out["p_top_k"] <= out["p_top_20"] + 1e-12).all() and (out["p_top_20"] <= out["p_top_40"] + 1e-12).all()
+    # règle : A si P(top 20) ≥ 0,7 ; sinon B si P(top 40) ≥ 0,7 ; sinon C
+    attendu = np.where(out["p_top_20"] >= 0.7, "A", np.where(out["p_top_40"] >= 0.7, "B", "C"))
+    assert out["palier"].tolist() == attendu.tolist()
+    assert set(out["palier"]) <= {"A", "B", "C"}
+
+
+def test_paliers_ne_changent_pas_la_regle_top_10():
+    X = _jeu(60, 4)
+    w = np.array([0.25] * 4)
+    sans = robustesse.monte_carlo(X * 0.9, X * 1.1, w, np.ones(4), n=100, top_k=10, graine=3)
+    avec = robustesse.monte_carlo(X * 0.9, X * 1.1, w, np.ones(4), n=100, top_k=10, graine=3,
+                                  paliers={"A": 20, "B": 40})
+    for c in ("rang_median", "rang_p10", "rang_p90", "p_top_k", "label"):
+        assert sans[c].tolist() == avec[c].tolist()
+    assert "palier" not in sans.columns
+
+
+def test_palier_non_calcule_quand_le_groupe_est_trop_petit():
+    # 15 options : « top 20 » ne départage rien, le palier n'est pas affiché (None) plutôt que « A » pour tous
+    X = _jeu(15, 4)
+    out = robustesse.monte_carlo(X * 0.9, X * 1.1, np.array([0.25] * 4), np.ones(4), n=50, top_k=5, graine=1,
+                                 paliers={"A": 20, "B": 40})
+    assert out["palier"].isna().all()
+
+
+def test_config_paliers_proposes_a_valider():
+    cfg = mcda.charger_config()["robustesse"]
+    assert cfg["seuil_robuste"] == 0.7 and cfg["top_k"] == 10          # règle approuvée inchangée
+    p = cfg["paliers"]
+    assert p["niveaux"] == {"A": 20, "B": 40} and p["seuil"] == 0.7
+    assert "proposé" in p["statut"] and "J3" in p["statut"]
