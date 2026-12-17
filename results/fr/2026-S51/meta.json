@@ -3,7 +3,7 @@
  "version_collecte": "2026-S51",
  "date_collecte": "2026-12-15",
  "statut_collecte": "partielle",
- "genere_le": "2026-12-17T09:29:18+00:00",
+ "genere_le": "2026-12-17T11:53:02+00:00",
  "annee_base": 2025,
  "horizons": [
   2027,
@@ -53,34 +53,34 @@
  "aap_publiee_par_la_collecte": true,
  "classements": {
   "dispositif|2027": {
-   "n_options": 159,
-   "tau_promethee_topsis": 0.4740864580845474,
-   "tau_ahp_entropie": 0.42536422259374257
+   "n_options": 153,
+   "tau_promethee_topsis": 0.4879600963192295,
+   "tau_ahp_entropie": 0.41400068799449613
   },
   "dispositif|2028": {
-   "n_options": 159,
-   "tau_promethee_topsis": 0.49701456890374973,
-   "tau_ahp_entropie": 0.44813311042114484
+   "n_options": 153,
+   "tau_promethee_topsis": 0.5051599587203303,
+   "tau_ahp_entropie": 0.43670450636394914
   },
   "dispositif|2029": {
-   "n_options": 159,
-   "tau_promethee_topsis": 0.5013135896823502,
-   "tau_ahp_entropie": 0.44813311042114484
+   "n_options": 153,
+   "tau_promethee_topsis": 0.5137598899208807,
+   "tau_ahp_entropie": 0.43687650498796016
   },
   "aap|2027": {
-   "n_options": 383,
-   "tau_promethee_topsis": 0.7730992473056361,
-   "tau_ahp_entropie": 0.7378819990428658
+   "n_options": 377,
+   "tau_promethee_topsis": 0.771235834544659,
+   "tau_ahp_entropie": 0.7328408024625527
   },
   "aap|2028": {
-   "n_options": 383,
-   "tau_promethee_topsis": 0.7713816913926299,
-   "tau_ahp_entropie": 0.7303890066315717
+   "n_options": 377,
+   "tau_promethee_topsis": 0.769341499901211,
+   "tau_ahp_entropie": 0.7257331564537526
   },
   "aap|2029": {
-   "n_options": 383,
-   "tau_promethee_topsis": 0.7620564709099609,
-   "tau_ahp_entropie": 0.7295959526902304
+   "n_options": 377,
+   "tau_promethee_topsis": 0.7591238815659489,
+   "tau_ahp_entropie": 0.7241243049479241
   },
   "profil|2027": {
    "n_options": 52,
@@ -113,17 +113,18 @@
   "seuil_part_entreprises": 0.2,
   "couverture_min": 0.3,
   "dispositifs": {
-   "cible": 88,
-   "hors cible": 138,
-   "inconnue": 104
+   "cible": 83,
+   "hors cible": 144,
+   "inconnue": 103
   },
   "aap": {
-   "cible": 217,
-   "hors cible": 255,
-   "inconnue": 889
+   "cible": 212,
+   "hors cible": 261,
+   "inconnue": 888
   },
   "exclusions": [
-   "fts_aide_humanitaire_securite_civile"
+   "fts_aide_humanitaire_securite_civile",
+   "fts_solidarity_corps"
   ],
   "inclusions_forcees": []
  },
