@@ -11,6 +11,20 @@ statut: "proposé, à valider au jalon J3"
 ciblage:
   min_beneficiaires: 10     # en dessous, l'accessibilité d'un dispositif n'est pas calculée (NA)
 
+# Pertinence pour les ENTREPRISES clientes du cabinet (HF-72 à HF-75). STATUT : PROPOSÉ, À VALIDER AU JALON J3.
+# Un dispositif « hors cible » (la plupart des montants vont à des collectivités, associations, particuliers ou
+# établissements publics) est retiré du classement ; il reste exporté dans la liste « Hors cible entreprises ».
+pertinence:
+  statut: "proposé, à valider au jalon J3"
+  fenetre_annees: 5               # années complètes les plus récentes (jusqu'à l'année de base)
+  seuil_part_entreprises: 0.2     # part des montants (à type connu) versés à des entreprises ; en dessous : hors cible
+  couverture_min: 0.3             # part des montants dont le type est connu ; en dessous : « inconnue » (classée, avec avertissement)
+  # Chaque entrée : dispositif_id + justification FACTUELLE (types de bénéficiaires observés), jamais au jugé.
+  exclusions:
+    - dispositif_id: fts_aide_humanitaire_securite_civile
+      justification: "Type de bénéficiaire connu pour 28 % des montants seulement (15 bénéficiaires identifiés, collecte 2026-S51, années 2021-2025) : 97 % de ces montants vont à des établissements publics, 3 % à des associations, 0 % à des entreprises. Aide humanitaire et sécurité civile, sans entreprise cliente observée."
+  inclusions_forcees: []
+
 promethee:
   quantile_indifference: 0.10   # q = quantile 10 % des écarts absolus entre options, critère par critère
   quantile_preference: 0.90     # p = quantile 90 %
