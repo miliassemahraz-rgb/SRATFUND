@@ -150,6 +150,8 @@ a{color:var(--ok);font-weight:600}
 .mois-t span{font:400 15px/1.3 var(--corps);color:var(--texte2)}
 .aap{background:var(--panneau);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px) auto;gap:10px 20px;align-items:start}
 .aap+.aap{margin-top:8px}
+.hc-liste{margin-top:12px;overflow-x:auto}
+.hc-liste td.m{font-size:14px;color:var(--texte2)}
 .aap .t{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 .aap .m{font-size:14px;color:var(--texte2);margin-top:2px}
 .aap .env{font-size:14px;color:var(--texte2);margin-top:6px}
@@ -521,6 +523,7 @@ function badgeRob(l) {
   if (!l) return null;
   return h('span', {c: 'badge ' + (l === 'robuste' ? 'vert' : 'corail')}, l);
 }
+function badgePert(sp) { return sp === 'inconnue' ? h('span', {c: 'badge sable'}, 'entreprises : à vérifier') : null; }
 function tagHz(txt) { return h('span', {c: 'tag-hz'}, h('i', {'aria-hidden': 'true'}), txt || 'horizon non validé'); }
 function pl(n, un, plus) { return nb(n) + ' ' + (n > 1 ? plus : un); }
 function bascule(cont, options, courant, surChoix, etiquette) {
@@ -608,6 +611,8 @@ function rendrePanneau(ctx) {
   p.lastChild.firstChild.textContent = (ctx.type === 'activite' ? 'Activité' : ctx.type === 'profil' ? 'Profil de clients' : ctx.type === 'aap' ? 'Appel à projets' : 'Dispositif') + (ctx.horizon ? ', ' + ctx.horizon : '');
   p.appendChild(h('h3', null, ctx.titre));
   if (ctx.faits && ctx.faits.length) { const dl = h('dl', {c: 'cle'}); ctx.faits.forEach(f => dl.appendChild(cle(f[0], f[1]))); p.appendChild(dl); }
+  const dp = ctx.type === 'dispositif' && ctx.ligne && LIB_DISP[ctx.ligne.i] ? LIB_DISP[ctx.ligne.i] : null;
+  if (dp && dp.ph) { p.appendChild(h('h4', null, 'Pertinence pour les entreprises')); p.appendChild(h('p', null, dp.ph)); }
   /* libellé obligatoire */
   const mtxt = cm ? cm.mention : ((D.meta && D.meta.mentions && D.meta.mentions[ctx.type]) || null);
   p.appendChild(h('h4', null, 'Libellé obligatoire'));
@@ -695,7 +700,7 @@ function ctxFeuille(x) {
 }
 function itemFeuille(x, compact) {
   const ctx = ctxFeuille(x);
-  const meta = h('div', {c: compact ? 'm' : 'badges'}, x.ac ? badgeAction(x.ac) : null, x.rb ? badgeRob(x.rb) : null,
+  const meta = h('div', {c: compact ? 'm' : 'badges'}, x.ac ? badgeAction(x.ac) : null, x.rb ? badgeRob(x.rb) : null, badgePert(x.sp),
     x.t === 'profil' || x.t === 'activite' ? tagHz() : null);
   if (compact) {
     const li = h('li', {c: 'item-c'}, h('span', {c: 't'}, nb(x.g) + '. ' + x.l), meta, btnPourquoi(ctx));
@@ -704,7 +709,7 @@ function itemFeuille(x, compact) {
   return h('li', null, h('div', {c: 'ligne'}, h('span', {c: 'rg'}, nb(x.g)),
     h('div', null, h('p', {c: 't'}, x.l), x.d ? h('p', {c: 'd'}, x.d) : null,
       h('div', {c: 'badges'}, x.ac ? badgeAction(x.ac) : null, x.q ? h('span', {c: 'badge'}, x.q) : null, x.rb ? badgeRob(x.rb) : null,
-        x.fa ? h('span', {c: 'badge'}, nomFamille(x.fa)) : null, x.t === 'profil' || x.t === 'activite' ? tagHz() : null)),
+        x.fa ? h('span', {c: 'badge'}, nomFamille(x.fa)) : null, badgePert(x.sp), x.t === 'profil' || x.t === 'activite' ? tagHz() : null)),
     btnPourquoi(ctx)));
 }
 
@@ -727,12 +732,15 @@ function rendreEnsemble() {
   const robustes = A_FEUILLE.filter(x => x.r === 'priorite' && x.rb === 'robuste').length;
   const nSer = D.aap.series.length, nPrev = D.aap.series.filter(s => s.y).length;
   const acts = (D.activites || []).filter(x => x.n === 'section' && x.h === String(ANNEES[0]) && x.rc);
+  const pMax = (() => { const v = A_FEUILLE.filter(x => x.r === 'priorite' && x.p != null).map(x => x.p); return v.length ? Math.max.apply(null, v) : null; })();
+  const nHc = (D.hors_cible || []).filter(x => x.t === 'dispositif').length, PT = D.pertinence || {};
   const kpi = [
     ['Fiabilité des montants', mr.valeur != null ? nb(mr.valeur, 2) : 'n/d', (mr.metrique || 'MASE') + ' du modèle publié' + (ch.valeur_reference != null ? ', contre ' + nb(ch.valeur_reference, 2) + ' pour la référence ' + (ch.reference || '') : '') + ' ; plus bas est meilleur.'],
-    ['Priorités robustes', nb(robustes) + ' sur ' + nb(nP), 'Priorités dont la probabilité d\'être dans le top 10 est d\'au moins 0,7. Un faible nombre signale un classement serré, où plusieurs options sont proches : ce n\'est pas un échec ; voir Multicritère.'],
+    ['Priorités robustes', nb(robustes) + ' sur ' + nb(nP), 'Priorités dont la probabilité d\'être dans le top 10 est d\'au moins 0,7' + (pMax != null ? ' ; la plus élevée est de ' + nb(pMax, 2) : '') + '. Un faible nombre signale un classement serré, où plusieurs options sont proches : ce n\'est pas un échec ; voir Multicritère.'],
     ['Appels prévisibles', nb(nPrev) + ' sur ' + nb(nSer), 'Appels vus au moins deux fois ; les autres ont une récurrence inconnue.'],
-    ['Activités recommandées', nb(acts.length), 'Sections d\'activité NAF recommandables en ' + ANNEES[0] + '. Horizon non validé.']];
-  kpi.forEach(k => dl.appendChild(h('div', null, h('dt', null, k[0]), h('dd', null, k[1], h('small', null, k[2])))));
+    ['Activités recommandées', nb(acts.length), 'Sections d\'activité NAF recommandables en ' + ANNEES[0] + '. Horizon non validé.'],
+    ['Hors cible entreprises', nb(nHc), 'Dispositifs retirés du classement : moins de ' + pc(PT.seuil != null ? PT.seuil : 0.2) + ' de leurs montants vont à des entreprises' + (PT.fenetre ? ' (années ' + PT.fenetre[0] + '-' + PT.fenetre[1] + ')' : '') + '. Liste dans Multicritère.', {href: '#multicritere', t: 'Voir la liste dans Multicritère'}]];
+  kpi.forEach(k => dl.appendChild(h('div', null, h('dt', null, k[0]), h('dd', null, k[1], h('small', null, k[2]), k[3] ? h('a', {c: 'lien-voir', href: k[3].href}, k[3].t) : null))));
   rendreEtatCollecte();
   $('horizon').appendChild(horizonSvg(true));
   $('ens-mentions').appendChild(mentions(['dispositif', 'aap', 'profil']));
@@ -817,7 +825,7 @@ function horizonSvg(avec) {
 /* ---------- état des vues ---------- */
 const ETAT = {feu: {an: ANNEES[0], fam: null, act: null}, aap: {an: ANNEES[0], fam: null, q: '', lim: {}}, act: {hz: String(ANNEES[0]), table: false, sel: null},
   prev: {an: ANNEES[0], fam: null, tend: '', q: '', tri: 'montant', n: 40}, mcda: {type: 'dispositif', an: ANNEES[0], rob: false, n: 20},
-  scen: {id: null, an: ANNEES[0]}, meth: {q: '', statut: ''}};
+  scen: {id: null, an: ANNEES[0]}, meth: {q: '', statut: ''}, hc: {n: 15}};
 const RENDUS = {};
 
 /* ---------- feuille de route ---------- */
@@ -926,7 +934,7 @@ function carteAap(s, i, an) {
     raison: 'Cet appel n\'est pas classé : seuls les appels testés avec un critère de classement complet le sont.'};
   const env = h('p', {c: 'env'}, 'Enveloppe prévue : ', h('b', null, eur(e.e)), e.eb != null ? ' [' + eur(e.eb) + ' ; ' + eur(e.eh) + ']' : ' (sans fourchette)');
   const haut = h('div', null, h('p', {c: 't'}, s.t), h('p', {c: 'm'}, (s.fi || 'financeur n/d') + ', ' + nomFamille(s.fa) + ', ' + pl(s.n || 0, 'édition observée', 'éditions observées') + (s.d ? ' (dernière : ' + s.d + ')' : '') + (s.o === 'deduite' ? ', éditions déduites des dates d\'octroi' : '')), env,
-    L ? h('div', {c: 'badges', style: 'margin-top:8px;display:flex;gap:8px;flex-wrap:wrap'}, h('span', {c: 'badge'}, 'rang ' + nb(L.rg)), badgeRob(L.lab)) : null);
+    L || s.sp === 'hors cible' ? h('div', {c: 'badges', style: 'margin-top:8px;display:flex;gap:8px;flex-wrap:wrap'}, L ? h('span', {c: 'badge'}, 'rang ' + nb(L.rg)) : null, L ? badgeRob(L.lab) : null, s.sp === 'hors cible' ? h('span', {c: 'badge sable'}, 'hors cible entreprises : non classé') : null) : null);
   const c = h('div', {c: 'aap'}, haut, h('div', {c: 'jauge-b'}, h('p', {c: 'petit', style: 'margin-bottom:4px'}, 'Probabilité d\'une nouvelle édition en ' + an), jauge(e.p, e.pb, e.ph, false)), btnPourquoi(ctx));
   if (e.mo != null) c.appendChild(railAap(e)); else c.appendChild(h('p', {c: 'petit rail'}, 'Fenêtre non déterminée : les éditions passées n\'ont pas de date d\'ouverture exploitable.'));
   return c;
@@ -1129,12 +1137,12 @@ function rendreListePrev() {
     const ctx = {titre: d.l, type: 'dispositif', horizon: Number(an), fi: L ? L.fi : null, ligne: L, clKey: 'dispositif|' + an,
       faits: [['Montant prévu', eur(e.c)], ['Fourchette à 80 %', e.b != null ? eur(e.b) + ' à ' + eur(e.h) : 'non calculée'], ['Tendance', (e.t || 'n/d') + (e.gr != null ? ' (' + pcs(e.gr) + ' par rapport au niveau de référence du dispositif)' : '')], ['Modèle', nomModele(e.m)]].concat(e.al ? [['Alerte', typeof e.al === 'string' ? e.al : 'année en cours']] : []),
       limites: e.te === false ? ['Dispositif non testé : historique insuffisant pour mesurer la fiabilité ; aucune fourchette n\'est publiée.'] : [],
-      raison: e.te === false ? 'Dispositif non testé : historique insuffisant, il n\'est pas classé et sa prévision n\'a pas de fiabilité mesurée.' : 'Dispositif exclu du classement multicritère (autres aides sans identité propre ou montant prévu nul).'};
+      raison: d.sp === 'hors cible' ? 'Dispositif retiré du classement : ' + (d.ph || 'la plupart des montants ne vont pas à des entreprises.') : e.te === false ? 'Dispositif non testé : historique insuffisant, il n\'est pas classé et sa prévision n\'a pas de fiabilité mesurée.' : 'Dispositif exclu du classement multicritère (autres aides sans identité propre ou montant prévu nul).'};
     if (e.v) ctx.limites = (ctx.limites || []).concat([]);
     const fo = h('div', {c: 'fourch', role: 'img', style: '--dec:' + (100 / span) + '%;--ox:0%', 'aria-label': 'Montant prévu ' + eur(e.c) + (e.b != null ? ', fourchette de ' + eur(e.b) + ' à ' + eur(e.h) : ', sans fourchette')});
     if (e.b != null && e.h != null) fo.appendChild(h('i', {c: 'bar' + (e.te === false ? ' nt' : ''), style: 'left:' + pos(e.b).toFixed(2) + '%;width:' + Math.max(0.6, pos(e.h) - pos(e.b)).toFixed(2) + '%'}));
     fo.appendChild(h('i', {c: 'pt', style: 'left:' + pos(e.c).toFixed(2) + '%'}));
-    const meta = h('div', {c: 'm'}, e.t ? h('span', {c: 'badge' + (/baisse/.test(e.t) ? ' corail' : (/hausse/.test(e.t) ? ' vert' : ''))}, e.t) : null, e.te === false ? h('span', {c: 'badge sable'}, 'non testé') : null,
+    const meta = h('div', {c: 'm'}, e.t ? h('span', {c: 'badge' + (/baisse/.test(e.t) ? ' corail' : (/hausse/.test(e.t) ? ' vert' : ''))}, e.t) : null, e.te === false ? h('span', {c: 'badge sable'}, 'non testé') : null, d.sp === 'hors cible' ? h('span', {c: 'badge sable'}, 'hors cible entreprises') : null,
       e.al ? h('span', {c: 'badge corail'}, typeof e.al === 'string' ? e.al : 'alerte : année en cours') : null, d.fa ? h('span', null, nomFamille(d.fa)) : null, h('span', null, nomModele(e.m)));
     lst.appendChild(h('div', {c: 'prev'}, h('div', null, h('p', {c: 't'}, d.l), meta), fo,
       h('div', {c: 'nb'}, h('b', null, eur(e.c)), h('br'), e.b != null ? '[' + eur(e.b) + ' ; ' + eur(e.h) + ']' : 'pas de fourchette (non testé)', h('br'), e.gr != null ? h('span', {c: e.gr < 0 ? 'neg' : ''}, pcs(e.gr) + ' par rapport au niveau de référence du dispositif') : null, e.gr != null && e.g != null ? h('br') : null, e.g != null ? h('span', {c: 'petit' + (e.g < 0 ? ' neg' : '')}, (e.gr != null ? 'vs ' : pcs(e.g) + ' depuis ') + ((D.meta && D.meta.annee_base) || 'la base') + (e.gr != null ? ' : ' + pcs(e.g) : '')) : null),
@@ -1193,7 +1201,8 @@ function rendreMulticritere() {
   b3.appendChild(h('div', {c: 'outils'}, bt));
   const lignes = cl.lignes.filter(x => !E.rob || x.lab === 'robuste');
   b3.appendChild(h('p', {c: 'compte'}, pl(lignes.length, 'option', 'options') + ' sur ' + nb(cl.n) + '. La probabilité d\'être dans le top 10 vient de tirages aléatoires des poids et des critères ; l\'intervalle donné est celui du rang (10 % à 90 % des tirages).'));
-  const th = h('tr', null, ['Rang', 'Option', 'Flux net φ', 'Rang TOPSIS', 'Rang médian et intervalle', 'Top 10', 'Verdict', ''].map((t, i) => h('th', {c: [0, 2, 3, 5].indexOf(i) >= 0 ? 'n' : ''}, t)));
+  const avecPe = E.type !== 'profil';
+  const th = h('tr', null, ['Rang', 'Option', 'Flux net φ', 'Rang TOPSIS', 'Rang médian et intervalle', 'Top 10', 'Verdict'].concat(avecPe ? ['Entreprises'] : []).concat(['']).map((t, i) => h('th', {c: [0, 2, 3, 5].indexOf(i) >= 0 ? 'n' : ''}, t)));
   const tb = h('tbody');
   lignes.slice(0, E.n).forEach(x => {
     const titre = x.l || (x.s != null ? serieAap(x.s).t : x.i);
@@ -1202,11 +1211,26 @@ function rendreMulticritere() {
     const rg = h('div', {c: 'rang-i', role: 'img', 'aria-label': x.r10 != null ? 'Rang ' + nb(x.r10) + ' à ' + nb(x.r90) + ' sur ' + nb(cl.n) : 'Intervalle de rang non publié'});
     if (x.r10 != null) { rg.appendChild(h('i', {style: 'left:' + ((x.r10 - 1) / cl.n * 100).toFixed(1) + '%;width:' + Math.max(1, (x.r90 - x.r10 + 1) / cl.n * 100).toFixed(1) + '%'})); if (x.rm != null) rg.appendChild(h('u', {style: 'left:' + ((x.rm - 0.5) / cl.n * 100).toFixed(1) + '%'})); }
     tb.appendChild(h('tr', null, h('td', {c: 'n'}, nb(x.rg)), h('td', null, titre, x.q ? h('div', {c: 'petit'}, x.q) : null), h('td', {c: 'n'}, nb(x.phi, 3)), h('td', {c: 'n'}, nb(x.rt)),
-      h('td', null, rg, h('span', {c: 'petit'}, x.r10 != null ? nb(x.r10) + ' à ' + nb(x.r90) : '')), h('td', {c: 'n'}, x.p != null ? nb(x.p, 2) : 'n/d'), h('td', null, badgeRob(x.lab)), h('td', null, btnPourquoi(ctx))));
+      h('td', null, rg, h('span', {c: 'petit'}, x.r10 != null ? nb(x.r10) + ' à ' + nb(x.r90) : '')), h('td', {c: 'n'}, x.p != null ? nb(x.p, 2) : 'n/d'), h('td', null, badgeRob(x.lab)), avecPe ? h('td', null, x.sp === 'inconnue' ? h('span', {c: 'badge sable'}, 'à vérifier') : (x.pe != null ? pc(x.pe) : 'n/d')) : null, h('td', null, btnPourquoi(ctx))));
   });
   b3.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('thead', null, th), tb)));
   if (lignes.length > E.n) { const b = h('button', {type: 'button', c: 'plus'}, 'Afficher plus (' + nb(lignes.length - E.n) + ' restantes)'); b.addEventListener('click', () => { E.n += 20; rendreMulticritere(); }); b3.appendChild(b); }
   z.appendChild(b3);
+  /* hors cible entreprises */
+  const hc = (D.hors_cible || []).filter(x => x.t === E.type);
+  if (E.type !== 'profil') {
+    const b4 = h('div', {c: 'bloc'}, h('h3', {style: 'margin-bottom:8px'}, 'Hors cible entreprises'));
+    b4.appendChild(h('p', {c: 'petit', style: 'max-width:80ch;margin-bottom:12px'}, 'Options retirées du classement ci-dessus : ' + (E.type === 'dispositif' ? 'moins de ' + pc((D.pertinence && D.pertinence.seuil) != null ? D.pertinence.seuil : 0.2) + ' des montants à type de bénéficiaire connu vont à des entreprises (ou exclusion motivée dans mcda.yaml).' : 'bénéficiaires visés sans entreprise (appel du catalogue) ou dispositif d\'origine hors cible (édition déduite).') + ' Le classement est calculé sans elles, pour tous les critères et pour la robustesse.'));
+    if (!hc.length) b4.appendChild(h('p', {c: 'petit'}, 'Aucune option hors cible.'));
+    else {
+      const tb2 = h('tbody');
+      hc.slice(0, ETAT.hc.n).forEach(x => tb2.appendChild(h('tr', null, h('td', null, x.l || x.i), h('td', {c: 'n'}, x.pe != null ? pc(x.pe) : 'n/d'), h('td', {c: 'n'}, x.cv != null ? pc(x.cv) : 'n/d'), h('td', {c: 'm'}, x.ty || 'n/d'), h('td', {c: 'm'}, x.m || ''))));
+      b4.appendChild(h('p', {c: 'compte'}, pl(hc.length, 'option hors cible', 'options hors cible') + '. Part d\'entreprises : montants versés à des entreprises sur les montants à type connu ; couverture : montants à type connu sur le total.'));
+      b4.appendChild(h('div', {c: 'tab-def hc-liste'}, h('table', null, h('thead', null, h('tr', null, ['Option', 'Part d\'entreprises', 'Couverture du type', 'Types dominants', 'Motif'].map((t, i) => h('th', {c: i === 1 || i === 2 ? 'n' : ''}, t)))), tb2)));
+      if (hc.length > ETAT.hc.n) { const b = h('button', {type: 'button', c: 'plus'}, 'Afficher plus (' + nb(hc.length - ETAT.hc.n) + ' restantes)'); b.addEventListener('click', () => { ETAT.hc.n += 30; rendreMulticritere(); }); b4.appendChild(b); }
+    }
+    z.appendChild(b4);
+  }
 }
 
 /* ---------- scénarios ---------- */

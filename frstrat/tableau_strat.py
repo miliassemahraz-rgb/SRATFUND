@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from frstrat import assistant, config
+from frstrat import assistant, config, pertinence, strategie
 from frstrat.collecte import lecture
 from frstrat.collecte.tableau import LICENCES
 from frstrat.justification import AVERTISSEMENT
@@ -270,7 +270,8 @@ def _classements(res: dict, fiches: _Fiches, aap_idx: dict) -> tuple[dict, dict]
                      "q": _s(_val(x, "quadrant")), "a": _s(_val(x, "action")),
                      "ec": _f(_val(x, "ecart_rang_max"), 1), "sc": _s(_val(x, "scenario_ecart_max")),
                      "te": _b(_val(x, "teste")), "m": _s(_val(x, "modele")),
-                     "mq": int(x["criteres_manquants"]) if not _nan(_val(x, "criteres_manquants")) else None}
+                     "mq": int(x["criteres_manquants"]) if not _nan(_val(x, "criteres_manquants")) else None,
+                     "pe": _f(_val(x, "part_entreprises"), 3), "sp": _s(_val(x, "statut_pertinence"))}
             if rr is not None:
                 ligne.update(_c({"p": _f(rr.get("p_top_k"), 4), "rm": _f(rr.get("rang_median"), 1),
                                  "r10": _f(rr.get("rang_p10"), 1), "r90": _f(rr.get("rang_p90"), 1),
@@ -291,10 +292,12 @@ def _classements(res: dict, fiches: _Fiches, aap_idx: dict) -> tuple[dict, dict]
     return out, libelles
 
 
-def _dispositifs(res: dict, libelles: dict) -> list[dict]:
+def _dispositifs(res: dict, libelles: dict, fenetre_txt: str = "les cinq dernières années") -> list[dict]:
     fd = res.get("forecast_dispositifs")
     if fd is None:
         return []
+    pt = res.get("pertinence")
+    pt = pt.set_index("dispositif_id") if pt is not None else None
     alerte_col = next((c for c in fd.columns if c.startswith("alerte")), None)
     out = []
     for did, g in fd.groupby("dispositif_id", sort=False):
@@ -310,9 +313,28 @@ def _dispositifs(res: dict, libelles: dict) -> list[dict]:
                 e["al"] = True if isinstance(x[alerte_col], (bool,)) or str(x[alerte_col]) in ("True", "1") \
                     else str(x[alerte_col])
             h[str(int(x["horizon"]))] = e
-        out.append(_c({"i": str(did), "l": lib.get("l") or str(did).replace("_", " ").replace("autre:", "Autres aides : "),
-                       "fa": lib.get("fa"), "y": h}))
+        e = {"i": str(did), "l": lib.get("l") or str(did).replace("_", " ").replace("autre:", "Autres aides : "),
+             "fa": lib.get("fa"), "y": h}
+        if pt is not None and did in pt.index:
+            r = pt.loc[did]
+            e.update({"sp": _s(r["statut"]), "pe": _f(r["part_entreprises"], 3), "cv": _f(r["couverture_type"], 3),
+                      "ph": strategie.phrase_pertinence(r, fenetre_txt)})
+        out.append(_c(e))
     return out
+
+
+def _hors_cible(res: dict) -> list[dict]:
+    """Liste « Hors cible entreprises » : dispositifs et appels retirés du classement, avec part d'entreprises et types."""
+    h = res.get("hors_cible")
+    if h is None:
+        return []
+    out = []
+    for _, x in h.iterrows():
+        out.append(_c({"t": _s(x["type"]), "i": _s(x["option_id"]), "l": _s(x["libelle"]), "fa": _s(x.get("famille")),
+                       "pe": _f(x.get("part_entreprises"), 3), "cv": _f(x.get("couverture_type"), 3),
+                       "n": int(x["n_beneficiaires_connus"]) if not _nan(x.get("n_beneficiaires_connus")) else None,
+                       "ty": _s(x.get("types_dominants")), "m": _s(x.get("motif"))}))
+    return sorted(out, key=lambda z: (z["t"] != "dispositif", z.get("pe") if z.get("pe") is not None else 2, z["l"] or ""))
 
 
 def _aap(res: dict, meta: dict | None) -> tuple[dict, dict]:
@@ -321,6 +343,8 @@ def _aap(res: dict, meta: dict | None) -> tuple[dict, dict]:
     if fa is None:
         return {"publie": False, "series": []}, {}
     cols = fa.columns
+    pa = res.get("pertinence_aap")
+    pa = pa.set_index("serie")["statut"].to_dict() if pa is not None else {}
     paires = (("p_bas", "p_haut"), ("p_nouvelle_edition_bas", "p_nouvelle_edition_haut"), ("p_ic_bas", "p_ic_haut"))
     ic = next((p for p in paires if p[0] in cols and p[1] in cols), None)
     series, idx = [], {}
@@ -329,7 +353,7 @@ def _aap(res: dict, meta: dict | None) -> tuple[dict, dict]:
         s = _c({"k": str(sid), "t": _s(a.get("titre")), "fi": _s(a.get("financeur")), "fa": _s(a.get("famille")),
                 "o": _s(a.get("origine")), "n": int(a["n_editions"]) if not _nan(a.get("n_editions")) else None,
                 "d": int(a["annee_derniere_edition"]) if not _nan(a.get("annee_derniere_edition")) else None,
-                "di": _s(a.get("dispositif_id"))})
+                "di": _s(a.get("dispositif_id")), "sp": pa.get(str(sid))})
         y = {}
         for _, x in g.iterrows():
             if not bool(x.get("teste")):
@@ -390,6 +414,7 @@ def _feuille(res: dict, fiches: _Fiches, aap_idx: dict, cl: dict) -> list[dict]:
                        "s": aap_idx.get(eid) if t == "aap" else None, "l": _s(x.get("libelle")),
                        "ac": _s(x.get("action")), "d": _s(x.get("detail")), "rm": _f(x.get("rang_mcda"), 0),
                        "p": _f(x.get("p_top_k"), 4), "rb": _s(x.get("robustesse")),
+                       "pe": _f(x.get("part_entreprises"), 3), "sp": _s(x.get("statut_pertinence")),
                        "fa": cle_f[0], "q": cle_f[1], "fi": fiches.idx(_s(x.get("fiche_id")))}))
     return out
 
@@ -510,12 +535,15 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
         return d
     res = {n: _lire_table(dossier, n) for n in ("forecast_dispositifs", "forecast_cellules", "forecast_aap", "activites",
                                                "correlations", "scenarios", "accessibilite", "mcda", "mcda_robustesse",
-                                               "feuille_de_route")}
+                                               "feuille_de_route", "pertinence", "hors_cible", "pertinence_aap")}
     res.update({"poids": _lire_json(dossier, "poids.json"), "modeles": _lire_json(dossier, "modeles.json"),
                 "backtest": _lire_json(dossier, "backtest.json"), "scenarios_json": _lire_json(dossier, "scenarios.json")})
     fiches = _Fiches(_lire_json(dossier, "justifications.json"))
     aap, aap_idx = _aap(res, meta)
     cl, libelles = _classements(res, fiches, aap_idx)
+    pm = (meta.get("pertinence") or {}) if meta else {}
+    fen = pm.get("fenetre")
+    fenetre_txt = f"les années {fen[0]}-{fen[1]}" if fen else "les cinq dernières années"
     d.update({
         "version": meta.get("version"),
         "meta": _c({k: meta.get(k) for k in ("version", "version_collecte", "date_collecte", "statut_collecte", "genere_le",
@@ -523,7 +551,11 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
                                              "aap_publiee_par_la_collecte")}),
         "poids": _c({"statut": (res["poids"] or {}).get("statut"), "criteres": (res["poids"] or {}).get("criteres"),
                      "ahp_defaut": (res["poids"] or {}).get("ahp_defaut")}),
-        "dispositifs": _dispositifs(res, libelles),
+        "dispositifs": _dispositifs(res, libelles, fenetre_txt),
+        "pertinence": _c({"statut": pm.get("statut"), "fenetre": fen, "seuil": pm.get("seuil_part_entreprises"),
+                          "couverture_min": pm.get("couverture_min"), "dispositifs": pm.get("dispositifs"),
+                          "aap": pm.get("aap")}),
+        "hors_cible": _hors_cible(res),
         "classements": cl,
         "aap": aap,
         "activites": _activites(res, fiches),

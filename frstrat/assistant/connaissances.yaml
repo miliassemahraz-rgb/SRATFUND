@@ -891,6 +891,43 @@ glossaire:
     sec: "collecte:entreprises"
     voir: [siren_masque, section_naf]
 
+  - id: pertinence_entreprises
+    terme: pertinence pour les entreprises
+    synonymes: ["pertinence", "dispositif cible", "cible entreprises", "statut de pertinence", "pertinence entreprises"]
+    d: >-
+      La pertinence dit si un dispositif s'adresse à des entreprises, clientes du cabinet. Elle se mesure sur les cinq
+      dernières années complètes : « cible » si au moins 20 % des montants à type de bénéficiaire connu vont à des
+      entreprises (et si ce type est connu pour au moins 30 % des montants), « hors cible » sinon, « inconnue » si le type est
+      trop peu connu. Les entrepreneurs individuels identifiés par Sirene comptent comme des entreprises. Règle proposée, à valider.
+    sec: "strat:multicritere"
+    voir: [part_entreprises, hors_cible, couverture_type]
+  - id: part_entreprises
+    terme: part d'entreprises
+    synonymes: ["part_entreprises", "part des montants versés à des entreprises", "montants aux entreprises"]
+    d: >-
+      Part des montants versés à des entreprises, rapportée aux seuls montants dont le type de bénéficiaire est connu
+      (entreprise, collectivité, association, établissement public, particulier). Les entrepreneurs individuels identifiés
+      par Sirene sont comptés comme entreprises ; un particulier déclaré par la source ne l'est pas.
+    sec: "strat:multicritere"
+    voir: [pertinence_entreprises, couverture_type]
+  - id: couverture_type
+    terme: couverture du type de bénéficiaire
+    synonymes: ["couverture_type", "type connu", "type de bénéficiaire connu", "couverture du type"]
+    d: >-
+      Part des montants d'un dispositif dont on connaît le type de bénéficiaire. Sous 30 %, la part d'entreprises n'est pas
+      fiable : le dispositif est « inconnu », il reste classé mais porte un avertissement « à vérifier ». Le nombre de
+      bénéficiaires connus compte les SIREN distincts non masqués.
+    sec: "strat:multicritere"
+    voir: [part_entreprises, pertinence_entreprises]
+  - id: hors_cible
+    terme: hors cible entreprises
+    synonymes: ["hors cible", "dispositif hors cible", "liste hors cible", "retiré du classement"]
+    d: >-
+      Un dispositif ou un appel « hors cible » reçoit moins de 20 % de ses montants d'entreprises (ou ses bénéficiaires
+      visés excluent les entreprises) : il est retiré du classement, des priorités et de la robustesse, mais reste listé avec sa part
+      d'entreprises et ses types de bénéficiaires dominants. Une exclusion inscrite dans les réglages porte une justification.
+    sec: "strat:multicritere"
+    voir: [pertinence_entreprises, part_entreprises]
 # ---------------------------------------------------------------------------------------------------------------
 sections:
   strat:
@@ -1157,3 +1194,10 @@ faq:
       On refait la prévision à une date passée avec seulement l'information connue alors, puis on la compare au réel (origines
       2024 et 2025). C'est ce qui donne la fiabilité mesurée.
     sec: "strat:methode"
+  - q: Pourquoi ce dispositif est-il hors cible ?
+    mots: [hors cible, entreprises, collectivités, retiré, pertinence, exclu]
+    r: >-
+      Moins de 20 % de ses montants, parmi ceux dont on connaît le type de bénéficiaire, vont à des entreprises : l'essentiel va
+      à des collectivités, associations, établissements publics ou particuliers. Il n'est donc pas classé, mais figure dans
+      la liste « Hors cible entreprises » du Multicritère avec sa part d'entreprises. Le seuil est un réglage proposé.
+    sec: "strat:multicritere"
