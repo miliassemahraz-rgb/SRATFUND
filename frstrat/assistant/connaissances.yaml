@@ -928,6 +928,16 @@ glossaire:
       d'entreprises et ses types de bénéficiaires dominants. Une exclusion inscrite dans les réglages porte une justification.
     sec: "strat:multicritere"
     voir: [pertinence_entreprises, part_entreprises]
+  - id: opportunite_ouverte
+    terme: opportunité ouverte
+    synonymes: ["appel ouvert", "appels ouverts pertinents", "appel à venir", "clôture sous 30 jours", "lié à une priorité"]
+    d: >-
+      Appel du catalogue ouvert ou à venir à la date de génération de la page, ou dont la clôture n'est pas passée, et qui
+      n'est pas hors cible pour des entreprises. Les éditions déduites des aides sont exclues : elles n'ont pas de vraies dates.
+      Le badge « Lié à une priorité » signale une famille ou un dispositif des priorités de l'année la plus proche.
+    sec: "strat:opportunites"
+    voir: [pertinence_entreprises, edition_deduite]
+
 # ---------------------------------------------------------------------------------------------------------------
 sections:
   strat:
@@ -937,6 +947,12 @@ sections:
       lecture: "Les cartes du haut donnent l'ordre de grandeur et la fiabilité (MASE contre la référence). Le graphique d'horizon montre la croissance médiane et sa fourchette, qui s'élargit avec l'horizon. Plus bas, chaque année a ses priorités, ses appels à préparer et ses profils à prospecter ; « Pourquoi ? » ouvre la fiche."
       decisions: "Repérer l'année et la rubrique sur lesquelles agir, vérifier que la collecte est à jour, puis ouvrir la feuille de route pour le détail."
       questions: ["Que veut dire la fiabilité des montants ?", "Pourquoi si peu de priorités robustes ?", "D'où viennent les données ?"]
+    opportunites:
+      titre: Opportunités ouvertes
+      role: "Lister les appels du catalogue ouverts ou à venir qui s'adressent à des entreprises, par date de clôture, pour savoir quoi déposer maintenant."
+      lecture: "Chaque carte donne le titre, le financeur, la région, la famille, les dates d'ouverture et de clôture, les jours restants (à la date de génération) et le lien officiel. Les badges signalent une clôture sous 30 jours, un lien avec une priorité et des bénéficiaires non précisés. Filtrer par famille, région ou texte."
+      decisions: "Choisir les appels à monter en premier (clôture proche, lien avec une priorité) et vérifier sur la page officielle que l'appel est bien ouvert aux entreprises du client."
+      questions: ["Pourquoi si peu d'appels ouverts ?", "Que veut dire lié à une priorité ?", "Que veut dire bénéficiaires non précisés ?"]
     feuille-de-route:
       titre: Feuille de route
       role: "Dire quoi faire chaque année : priorités, appels à préparer, activités et profils à prospecter, éléments à surveiller et à éviter."
@@ -1194,6 +1210,13 @@ faq:
       On refait la prévision à une date passée avec seulement l'information connue alors, puis on la compare au réel (origines
       2024 et 2025). C'est ce qui donne la fiabilité mesurée.
     sec: "strat:methode"
+  - q: Pourquoi si peu d'appels ouverts ?
+    mots: [appels ouverts, opportunités, peu, clôture, calendrier, aucun]
+    r: >-
+      Seuls les appels du catalogue qui portent un statut ouvert ou à venir, ou une date de clôture à venir, sont listés. Les
+      sources qui ne publient ni calendrier ni clôture n'apparaissent pas : cela ne signifie pas qu'aucun appel n'y est ouvert.
+      Les appels réservés à des collectivités, associations ou particuliers sont écartés.
+    sec: "strat:opportunites"
   - q: Pourquoi ce dispositif est-il hors cible ?
     mots: [hors cible, entreprises, collectivités, retiré, pertinence, exclu]
     r: >-

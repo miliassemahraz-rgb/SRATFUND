@@ -35,10 +35,12 @@ HYPOTHESES_MD = Path(__file__).with_name("docs") / "HYPOTHESES.md"
 HORIZONS = (2027, 2028, 2029)
 TAILLE_MAX = 3_000_000                       # octets de JSON embarqué
 COMMANDE = "python -m frstrat strategie"
-SECTIONS = ("vue-ensemble", "feuille-de-route", "appels-a-projets", "activites-clients", "previsions",
+SECTIONS = ("vue-ensemble", "opportunites", "feuille-de-route", "appels-a-projets", "activites-clients", "previsions",
             "multicritere", "scenarios", "methode")
 ATTENTE = {
     "vue-ensemble": "Stratégie 2027-2029 en attente de résultats : lancer `{c}` pour produire les prévisions.",
+    "opportunites": "Opportunités ouvertes en attente : elles se lisent dans la table « aap » publiée par la collecte, "
+                    "puis dans les résultats de `{c}`.",
     "feuille-de-route": "Feuille de route en attente de résultats : lancer `{c}`.",
     "appels-a-projets": "Appels à projets en attente de collecte : la stratégie les prévoit à partir de la table « aap » "
                         "publiée par la collecte, puis de `{c}`.",
@@ -221,6 +223,62 @@ class _Fiches:
         self._idx[cle] = len(self.liste)
         self.liste.append(e)
         return self._idx[cle]
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Opportunités ouvertes (HF-76 à HF-78)
+REGIONS = {"11": "Île-de-France", "24": "Centre-Val de Loire", "27": "Bourgogne-Franche-Comté", "28": "Normandie",
+           "32": "Hauts-de-France", "44": "Grand Est", "52": "Pays de la Loire", "53": "Bretagne", "75": "Nouvelle-Aquitaine",
+           "76": "Occitanie", "84": "Auvergne-Rhône-Alpes", "93": "Provence-Alpes-Côte d'Azur", "94": "Corse",
+           "01": "Guadeloupe", "02": "Martinique", "03": "Guyane", "04": "La Réunion", "06": "Mayotte"}
+REGION_NATIONALE = "National ou non précisée"
+SEUIL_CLOTURE_JOURS = 30
+
+
+def _date(x):
+    t = pd.to_datetime(x, errors="coerce")
+    return None if pd.isna(t) else t.date()
+
+
+def opportunites(aap: pd.DataFrame | None, jour: date, familles_prio: set, dispositifs_prio: set) -> dict:
+    """Appels du catalogue ouverts ou à venir à la date `jour`, pertinents pour des entreprises.
+
+    Retenus (HF-76) : `origine` « catalogue » (une édition déduite n'a pas de vraies dates), statut « ouvert » ou « a_venir »
+    ou date de clôture ≥ `jour`, hors appel dont la clôture est passée (un « ouvert » périmé n'est pas une opportunité) et
+    hors appel « hors cible » (bénéficiaires visés sans entreprise, `pertinence.statut_beneficiaires_cibles`). Un appel
+    « inconnue » est gardé avec ce statut. Tri : clôture croissante, sans clôture à la fin, puis titre. `lp` : la famille
+    (hors « autre ») ou le dispositif de l'appel figure dans les priorités de l'année la plus proche. Lien : https seulement."""
+    if aap is None:
+        return {"publie": False, "liste": []}
+    d = aap
+    if "origine" in d.columns:
+        d = d[d["origine"].astype("string").fillna("catalogue") == "catalogue"]
+    col = lambda c: d[c] if c in d.columns else pd.Series(pd.NA, index=d.index)
+    cloture = pd.to_datetime(col("date_cloture"), errors="coerce")
+    statut = col("statut").astype("string")
+    ouvert = statut.isin(["ouvert", "a_venir"]).fillna(False).astype(bool)
+    futur = (cloture.dt.date >= jour).fillna(False).astype(bool)
+    passe = (cloture.dt.date < jour).fillna(False).astype(bool)
+    d = d[(ouvert | futur) & ~passe]
+    liste, hors = [], 0
+    for _, x in d.iterrows():
+        pe, _motif = pertinence.statut_beneficiaires_cibles(x.get("beneficiaires_cibles"))
+        if pe == "hors cible":
+            hors += 1
+            continue
+        c, o = _date(x.get("date_cloture")), _date(x.get("date_ouverture"))
+        url = _s(x.get("url"))
+        fam, did = _s(x.get("famille")), _s(x.get("dispositif_id"))
+        reg = _s(x.get("region_code"))
+        liste.append(_c({"t": _s(x.get("titre")) or "Appel sans titre", "f": _s(x.get("financeur")),
+                         "r": REGIONS.get(reg, REGION_NATIONALE) if reg else REGION_NATIONALE,
+                         "fa": fam, "o": o.isoformat() if o else None, "c": c.isoformat() if c else None,
+                         "j": (c - jour).days if c else None, "s": _s(x.get("statut")), "pe": pe,
+                         "u": url if url and url.startswith("https://") else None,
+                         "lp": True if (fam and fam != "autre" and fam in familles_prio) or (did and did in dispositifs_prio) else None}))
+    liste.sort(key=lambda z: (z.get("c") is None, z.get("c") or "", z["t"]))
+    return {"publie": True, "jour": jour.isoformat(), "liste": liste, "n_hors_cible": hors,
+            "seuil_jours": SEUIL_CLOTURE_JOURS}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -544,6 +602,15 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
     pm = (meta.get("pertinence") or {}) if meta else {}
     fen = pm.get("fenetre")
     fenetre_txt = f"les années {fen[0]}-{fen[1]}" if fen else "les cinq dernières années"
+    feuille = _feuille(res, fiches, aap_idx, cl)
+    an0 = (meta.get("horizons") or [HORIZONS[0]])[0]
+    prio = [x for x in feuille if x["r"] == "priorite" and x["a"] == an0]
+    prio_ids = {x["e"] for x in prio if x.get("e")}
+    prio_fam = {x["fa"] for x in prio if x.get("fa")}
+    try:
+        t_aap = lecture.load("aap", meta.get("version_collecte"), collecte_base)
+    except (OSError, ValueError, KeyError):
+        t_aap = None
     d.update({
         "version": meta.get("version"),
         "meta": _c({k: meta.get(k) for k in ("version", "version_collecte", "date_collecte", "statut_collecte", "genere_le",
@@ -556,16 +623,19 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
                           "couverture_min": pm.get("couverture_min"), "dispositifs": pm.get("dispositifs"),
                           "aap": pm.get("aap")}),
         "hors_cible": _hors_cible(res),
+        "opportunites": {**opportunites(t_aap, date.today(), prio_fam, prio_ids), "annee_priorites": an0},
         "classements": cl,
         "aap": aap,
         "activites": _activites(res, fiches),
-        "feuille": _feuille(res, fiches, aap_idx, cl),
+        "feuille": feuille,
         "scenarios": _scenarios(res),
         "methode": _methode(res),
         "communs": fiches.communs, "fiches": fiches.liste})
     d["attente"] = {}
     if not aap["series"]:
         d["attente"]["appels-a-projets"] = ATTENTE["appels-a-projets"].format(c=COMMANDE)
+    if not d["opportunites"]["publie"]:
+        d["attente"]["opportunites"] = ATTENTE["opportunites"].format(c=COMMANDE)
     if not d["scenarios"]:
         d["attente"]["scenarios"] = ATTENTE["scenarios"].format(c=COMMANDE)
     if not d["dispositifs"]:

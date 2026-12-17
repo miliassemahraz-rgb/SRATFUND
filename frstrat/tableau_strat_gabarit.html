@@ -146,10 +146,21 @@ a{color:var(--ok);font-weight:600}
 .liste-r{list-style:none;margin:0;padding:0}
 
 /* appels à projets */
+@media (max-width:700px){.opp{grid-template-columns:minmax(0,1fr)}}
 .mois-t{display:flex;align-items:baseline;gap:12px;margin:28px 0 10px;font:600 20px/1.2 var(--titre);text-transform:none}
 .mois-t span{font:400 15px/1.3 var(--corps);color:var(--texte2)}
 .aap{background:var(--panneau);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px) auto;gap:10px 20px;align-items:start}
 .aap+.aap{margin-top:8px}
+.opp{background:var(--panneau);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,250px);gap:8px 24px;align-items:start}
+.opp+.opp{margin-top:8px}
+.opp .t{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.opp .m{font-size:14px;color:var(--texte2);margin-top:2px}
+.opp .badges{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:8px;align-items:center}
+.opp .dt{font-size:14px;color:var(--texte2);line-height:1.5}
+.opp .dt b{color:var(--texte);font-weight:600}
+.opp .jr{font:600 16px/1.3 var(--corps);color:var(--texte);margin-bottom:4px}
+.opp .jr.urgent{color:var(--corail)}
+.opp .off{display:inline-block;margin-top:6px;font-size:15px}
 .hc-liste{margin-top:12px;overflow-x:auto}
 .hc-liste td.m{font-size:14px;color:var(--texte2)}
 .aap .t{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
@@ -331,6 +342,7 @@ footer .libelle{max-width:90ch}
     <nav aria-label="Sections du tableau de bord">
       <ul id="nav">
         <li><a href="#vue-ensemble" data-route="vue-ensemble">Vue d'ensemble</a></li>
+        <li><a href="#opportunites" data-route="opportunites">Opportunités ouvertes</a></li>
         <li><a href="#feuille-de-route" data-route="feuille-de-route">Feuille de route</a></li>
         <li><a href="#appels-a-projets" data-route="appels-a-projets">Appels à projets</a></li>
         <li><a href="#activites-clients" data-route="activites-clients">Activités et clients</a></li>
@@ -367,6 +379,14 @@ footer .libelle{max-width:90ch}
       <div class="portes" id="portes"></div>
     </div>
   </div>
+</section>
+
+<section class="vue" id="v-opportunites" aria-labelledby="t-opp" hidden>
+  <div class="bande"><div class="cadre">
+    <h2 id="t-opp">Opportunités ouvertes</h2>
+    <p class="intro" id="opp-intro">Les appels du catalogue ouverts ou à venir à la date de génération de la page, classés par date de clôture, qui ne sont pas réservés à des collectivités, des associations ou des particuliers.</p>
+    <div id="opp-corps"></div>
+  </div></div>
 </section>
 
 <section class="vue" id="v-feuille-de-route" aria-labelledby="t-feuille" hidden>
@@ -733,12 +753,13 @@ function rendreEnsemble() {
   const nSer = D.aap.series.length, nPrev = D.aap.series.filter(s => s.y).length;
   const acts = (D.activites || []).filter(x => x.n === 'section' && x.h === String(ANNEES[0]) && x.rc);
   const pMax = (() => { const v = A_FEUILLE.filter(x => x.r === 'priorite' && x.p != null).map(x => x.p); return v.length ? Math.max.apply(null, v) : null; })();
-  const nHc = (D.hors_cible || []).filter(x => x.t === 'dispositif').length, PT = D.pertinence || {};
+  const O = D.opportunites, nHc = (D.hors_cible || []).filter(x => x.t === 'dispositif').length, PT = D.pertinence || {};
   const kpi = [
     ['Fiabilité des montants', mr.valeur != null ? nb(mr.valeur, 2) : 'n/d', (mr.metrique || 'MASE') + ' du modèle publié' + (ch.valeur_reference != null ? ', contre ' + nb(ch.valeur_reference, 2) + ' pour la référence ' + (ch.reference || '') : '') + ' ; plus bas est meilleur.'],
     ['Priorités robustes', nb(robustes) + ' sur ' + nb(nP), 'Priorités dont la probabilité d\'être dans le top 10 est d\'au moins 0,7' + (pMax != null ? ' ; la plus élevée est de ' + nb(pMax, 2) : '') + '. Un faible nombre signale un classement serré, où plusieurs options sont proches : ce n\'est pas un échec ; voir Multicritère.'],
     ['Appels prévisibles', nb(nPrev) + ' sur ' + nb(nSer), 'Appels vus au moins deux fois ; les autres ont une récurrence inconnue.'],
     ['Activités recommandées', nb(acts.length), 'Sections d\'activité NAF recommandables en ' + ANNEES[0] + '. Horizon non validé.'],
+    ['Appels ouverts pertinents', O && O.publie ? nb(O.liste.length) : 'n/d', O && O.publie ? 'Appels du catalogue ouverts ou à venir au ' + dateLongue(O.jour) + ', ouverts aux entreprises' + (O.liste.some(x => x.pe === 'inconnue') ? ' ou à bénéficiaires non précisés' : '') + ' ; dont ' + nb(O.liste.filter(x => x.j != null && x.j < O.seuil_jours).length) + ' à clôture sous ' + O.seuil_jours + ' jours.' : 'Table des appels non publiée par la collecte.', {href: '#opportunites', t: 'Voir les opportunités ouvertes'}],
     ['Hors cible entreprises', nb(nHc), 'Dispositifs retirés du classement : moins de ' + pc(PT.seuil != null ? PT.seuil : 0.2) + ' de leurs montants vont à des entreprises' + (PT.fenetre ? ' (années ' + PT.fenetre[0] + '-' + PT.fenetre[1] + ')' : '') + '. Liste dans Multicritère.', {href: '#multicritere', t: 'Voir la liste dans Multicritère'}]];
   kpi.forEach(k => dl.appendChild(h('div', null, h('dt', null, k[0]), h('dd', null, k[1], h('small', null, k[2]), k[3] ? h('a', {c: 'lien-voir', href: k[3].href}, k[3].t) : null))));
   rendreEtatCollecte();
@@ -825,8 +846,60 @@ function horizonSvg(avec) {
 /* ---------- état des vues ---------- */
 const ETAT = {feu: {an: ANNEES[0], fam: null, act: null}, aap: {an: ANNEES[0], fam: null, q: '', lim: {}}, act: {hz: String(ANNEES[0]), table: false, sel: null},
   prev: {an: ANNEES[0], fam: null, tend: '', q: '', tri: 'montant', n: 40}, mcda: {type: 'dispositif', an: ANNEES[0], rob: false, n: 20},
-  scen: {id: null, an: ANNEES[0]}, meth: {q: '', statut: ''}, hc: {n: 15}};
+  scen: {id: null, an: ANNEES[0]}, meth: {q: '', statut: ''}, opp: {fam: '', reg: '', q: '', n: 30}, hc: {n: 15}};
 const RENDUS = {};
+
+/* ---------- opportunités ouvertes ---------- */
+function rendreOpportunites() {
+  const z = vider($('opp-corps')), O = D.opportunites;
+  if (!D.present || !O || !O.publie) { z.appendChild(attente('opportunites')); return; }
+  const E = ETAT.opp, L = O.liste;
+  $('opp-intro').textContent = 'Les appels du catalogue ouverts ou à venir au ' + dateLongue(O.jour) + ', classés par date de clôture, qui ne sont pas réservés à des collectivités, des associations ou des particuliers' + (O.n_hors_cible ? ' (' + pl(O.n_hors_cible, 'appel écarté', 'appels écartés') + ' pour cette raison)' : '') + '. Les éditions déduites des aides n\'y figurent pas : elles n\'ont pas de vraies dates.';
+  if (!L.length) {
+    z.appendChild(h('div', {c: 'attente', role: 'status'}, h('p', null, 'Aucun appel ouvert ou à venir ne ressort au ' + dateLongue(O.jour) + '.'),
+      h('p', {c: 'petit'}, 'Seuls les appels du catalogue qui portent un statut « ouvert » ou « à venir », ou une date de clôture à venir, sont listés. Les sources qui ne publient ni calendrier ni date de clôture n\'y apparaissent pas : cela ne veut pas dire qu\'aucun appel n\'est ouvert chez elles.')));
+    return;
+  }
+  const fams = Array.from(new Set(L.map(x => x.fa).filter(Boolean))).sort((a, b) => nomFamille(a).localeCompare(nomFamille(b)));
+  const regs = Array.from(new Set(L.map(x => x.r).filter(Boolean))).sort();
+  const outils = h('div', {c: 'outils'});
+  const sf = h('select', {id: 'opp-fam'}, h('option', {value: ''}, 'Toutes les familles'), fams.map(f => h('option', {value: f}, nomFamille(f))));
+  const sr = h('select', {id: 'opp-reg'}, h('option', {value: ''}, 'Toutes les régions'), regs.map(r => h('option', {value: r}, r)));
+  sf.value = E.fam; sr.value = E.reg;
+  sf.addEventListener('change', e => { E.fam = e.target.value; E.n = 30; rendreListeOpp(); });
+  sr.addEventListener('change', e => { E.reg = e.target.value; E.n = 30; rendreListeOpp(); });
+  const inp = h('input', {type: 'search', id: 'opp-q', autocomplete: 'off', placeholder: 'Un titre, un financeur', value: E.q});
+  inp.value = E.q;
+  inp.addEventListener('input', e => { E.q = e.target.value; E.n = 30; rendreListeOpp(); });
+  outils.appendChild(h('div', {c: 'groupe champ'}, h('label', {for: 'opp-fam', style: 'font-size:14px'}, 'Famille'), sf));
+  outils.appendChild(h('div', {c: 'groupe champ'}, h('label', {for: 'opp-reg', style: 'font-size:14px'}, 'Région'), sr));
+  outils.appendChild(h('div', {c: 'groupe champ'}, h('label', {for: 'opp-q', style: 'font-size:14px'}, 'Rechercher'), inp));
+  z.appendChild(outils);
+  z.appendChild(h('p', {c: 'compte', id: 'opp-compte', 'aria-live': 'polite'}));
+  z.appendChild(h('div', {id: 'opp-liste'}));
+  rendreListeOpp();
+}
+function carteOpp(x, O) {
+  const urgent = x.j != null && x.j < O.seuil_jours;
+  const jr = x.j == null ? 'Date de clôture non communiquée' : x.j === 0 ? 'Clôture aujourd\'hui' : x.j === 1 ? 'Clôture demain (1 jour restant)' : nb(x.j) + ' jours restants';
+  const badges = h('div', {c: 'badges'}, x.lp ? h('span', {c: 'badge vert'}, 'Lié à une priorité ' + ((D.opportunites && D.opportunites.annee_priorites) || ANNEES[0])) : null,
+    urgent ? h('span', {c: 'badge corail'}, 'Clôture < ' + O.seuil_jours + ' jours') : null,
+    x.s === 'a_venir' ? h('span', {c: 'badge'}, 'à venir') : null,
+    x.pe === 'inconnue' ? h('span', {c: 'badge sable'}, 'bénéficiaires non précisés : à vérifier') : null);
+  return h('div', {c: 'opp'}, h('div', null, h('p', {c: 't'}, x.t), h('p', {c: 'm'}, [x.f, x.r && (x.f || '').indexOf(x.r) < 0 ? x.r : null, x.fa && x.fa !== 'autre' ? nomFamille(x.fa) : null].filter(Boolean).join(' · ')), badges),
+    h('div', {c: 'dt'}, h('p', {c: 'jr' + (urgent ? ' urgent' : '')}, jr),
+      h('p', null, 'Ouverture : ', h('b', null, x.o ? dateLongue(x.o) : 'n/d')), h('p', null, 'Clôture : ', h('b', null, x.c ? dateLongue(x.c) : 'n/d')),
+      x.u ? h('a', {c: 'off', href: x.u, target: '_blank', rel: 'noopener noreferrer'}, 'Page officielle de l\'appel') : h('span', {c: 'petit'}, 'Pas de lien officiel publié')));
+}
+function rendreListeOpp() {
+  const E = ETAT.opp, O = D.opportunites, q = E.q.trim().toLowerCase();
+  const l = O.liste.filter(x => (!E.fam || x.fa === E.fam) && (!E.reg || x.r === E.reg) && (!q || ((x.t || '') + ' ' + (x.f || '')).toLowerCase().indexOf(q) >= 0));
+  $('opp-compte').textContent = pl(l.length, 'appel', 'appels') + ' sur ' + nb(O.liste.length) + ' ; ' + nb(l.filter(x => x.j != null && x.j < O.seuil_jours).length) + ' à clôture sous ' + O.seuil_jours + ' jours, ' + nb(l.filter(x => x.lp).length) + ' liés à une priorité ' + (O.annee_priorites || ANNEES[0]) + '. Jours restants calculés à la date de génération de la page.';
+  const z = vider($('opp-liste'));
+  if (!l.length) { z.appendChild(h('div', {c: 'attente'}, h('p', null, 'Aucun appel ne correspond à ces filtres.'))); return; }
+  l.slice(0, E.n).forEach(x => z.appendChild(carteOpp(x, O)));
+  if (l.length > E.n) { const b = h('button', {type: 'button', c: 'plus'}, 'Afficher plus (' + nb(l.length - E.n) + ' restants)'); b.addEventListener('click', () => { E.n += 30; rendreListeOpp(); }); z.appendChild(b); }
+}
 
 /* ---------- feuille de route ---------- */
 function rendreFeuille() {
@@ -1414,7 +1487,7 @@ document.addEventListener('click', e => {
 });
 window.addEventListener('hashchange', () => { CIBLE = null; });
 /* ---------- routage ---------- */
-const ROUTES = {'vue-ensemble': ['Vue d\'ensemble', null], 'feuille-de-route': ['Feuille de route', rendreFeuille], 'appels-a-projets': ['Appels à projets', rendreAap],
+const ROUTES = {'vue-ensemble': ['Vue d\'ensemble', null], opportunites: ['Opportunités ouvertes', rendreOpportunites], 'feuille-de-route': ['Feuille de route', rendreFeuille], 'appels-a-projets': ['Appels à projets', rendreAap],
   'activites-clients': ['Activités et clients', rendreActivites], previsions: ['Prévisions', rendrePrevisions], multicritere: ['Multicritère', rendreMulticritere],
   scenarios: ['Scénarios', rendreScenarios], methode: ['Méthode et fiabilité', rendreMethode]};
 function majBords(nav) { nav.classList.toggle('bg', nav.scrollLeft > 2); nav.classList.toggle('bd', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2); }

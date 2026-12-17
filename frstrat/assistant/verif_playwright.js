@@ -170,8 +170,49 @@ async function scenarioIA(navigateur, nom, cfg, photo) {
   await r.ctx.close();
 }
 
+/* Section « Opportunités ouvertes » et cartes de la vue d'ensemble (Strat-Fr) : route, filtres, badges, liens https, KPI. */
+const CAPTURES = process.argv[3] || '/tmp/claude-0/s/295771012736/scratchpad/ameliorations';
+async function verifierOpportunites(navigateur) {
+  console.log('--- strat : Opportunités ouvertes');
+  fs.mkdirSync(CAPTURES, { recursive: true });
+  const { ctx, page, erreurs } = await nouvellePage(navigateur, { viewport: { width: 1280, height: 800 } });
+  await ouvrirDirect(page, PAGES.strat.fichier);
+  const nav = await page.evaluate(() => [...document.querySelectorAll('#nav a')].map(a => a.getAttribute('data-route')));
+  verifie(nav[0] === 'vue-ensemble' && nav[1] === 'opportunites', 'opportunités : placée juste après la vue d\'ensemble (' + nav.slice(0, 3).join(', ') + ')');
+  await page.screenshot({ path: path.join(CAPTURES, 'vue-ensemble-1280x800.png') });
+  const kpi = await page.evaluate(() => [...document.querySelectorAll('#chiffres > div')].map(d => d.querySelector('dt').textContent));
+  verifie(kpi.includes('Appels ouverts pertinents') && kpi.includes('Hors cible entreprises'), 'vue d\'ensemble : cartes « Appels ouverts pertinents » et « Hors cible entreprises » (' + kpi.join(' | ') + ')');
+  await page.click('#chiffres a[href="#opportunites"]'); await attends(300);
+  verifie(await page.evaluate(() => !document.getElementById('v-opportunites').hidden && document.querySelector('#nav a[aria-current="page"]').getAttribute('data-route') === 'opportunites'), 'la carte KPI pointe vers la section Opportunités');
+  const n = await page.evaluate(() => document.querySelectorAll('#opp-liste .opp').length);
+  verifie(n > 0, 'opportunités : ' + n + ' cartes affichées');
+  const liens = await page.evaluate(() => [...document.querySelectorAll('#opp-liste .opp a.off')].map(a => a.getAttribute('href')));
+  verifie(liens.length > 0 && liens.every(u => /^https:\/\//.test(u)), 'opportunités : liens officiels en https seulement (' + liens.length + ')');
+  verifie(await page.evaluate(() => [...document.querySelectorAll('#opp-liste .opp a.off')].every(a => /noopener/.test(a.rel) && a.target === '_blank')), 'opportunités : liens externes noopener');
+  const tri = await page.evaluate(() => [...document.querySelectorAll('#opp-liste .opp')].map(c => (c.querySelectorAll('.dt p')[2] || {}).textContent || ''));
+  verifie(tri.length > 1, 'opportunités : dates de clôture affichées (' + tri[0] + ')');
+  await page.screenshot({ path: path.join(CAPTURES, 'opportunites-1280x800.png') });
+  const avant = n;
+  await page.fill('#opp-q', 'zzzzintrouvable'); await attends(200);
+  verifie(await page.evaluate(() => /Aucun appel ne correspond/.test(document.getElementById('opp-liste').innerText)), 'opportunités : état vide du filtre texte');
+  await page.fill('#opp-q', ''); await attends(150);
+  const regs = await page.evaluate(() => [...document.querySelectorAll('#opp-reg option')].map(o => o.value).filter(Boolean));
+  if (regs.length) { await page.selectOption('#opp-reg', regs[0]); await attends(150); }
+  const fams = await page.evaluate(() => [...document.querySelectorAll('#opp-fam option')].map(o => o.value).filter(Boolean));
+  if (fams.length) { await page.selectOption('#opp-fam', fams[0]); await attends(150); }
+  verifie(await page.evaluate(() => document.querySelectorAll('#opp-liste .opp').length) <= avant, 'opportunités : les filtres région et famille fonctionnent');
+  verifie(await page.evaluate(() => /appels? sur \d+/.test(document.getElementById('opp-compte').textContent)), 'opportunités : compteur');
+  await page.selectOption('#opp-reg', ''); await page.selectOption('#opp-fam', ''); await attends(100);
+  await page.click('#nav a[data-route="multicritere"]'); await attends(300);
+  verifie(await page.evaluate(() => /Hors cible entreprises/.test(document.getElementById('mcda-corps').innerText) && !!document.querySelector('#mcda-corps .hc-liste')), 'multicritère : liste « Hors cible entreprises »');
+  await page.screenshot({ path: path.join(CAPTURES, 'multicritere-1280x800.png'), fullPage: false });
+  verifie(erreurs.length === 0, 'opportunités : aucune erreur console / réseau (' + erreurs.join(' | ') + ')');
+  await ctx.close();
+}
+
 (async () => {
   const navigateur = await chromium.launch();
+  await verifierOpportunites(navigateur);
   for (const nom of Object.keys(PAGES)) {
     const cfg = PAGES[nom];
     /* chargement direct, 1280 x 800 */
