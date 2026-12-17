@@ -17,3 +17,10 @@ def test_hypotheses_72_a_76_enregistrees_proposees():
     h = {x["id"]: x for x in ts.hypotheses()}
     for i in range(72, 77):
         assert f"HF-{i}" in h and h[f"HF-{i}"]["statut"] == "proposée", i
+
+
+def test_hypothese_79_contrat_d_operateur_proposee_avec_accord():
+    h = {x["id"]: x for x in ts.hypotheses()}
+    assert h["HF-79"]["statut"] == "proposée" and "17/12/2026" in h["HF-79"]["texte"]
+    g = {x["id"]: x["d"] for x in assistant.base()["glossaire"]}
+    assert "contrat d'opérateur" in g["hors_cible"] and "3 bénéficiaires" in g["hors_cible"]

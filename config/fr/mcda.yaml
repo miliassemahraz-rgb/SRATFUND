@@ -19,6 +19,10 @@ pertinence:
   fenetre_annees: 5               # années complètes les plus récentes (jusqu'à l'année de base)
   seuil_part_entreprises: 0.2     # part des montants (à type connu) versés à des entreprises ; en dessous : hors cible
   couverture_min: 0.3             # part des montants dont le type est connu ; en dessous : « inconnue » (classée, avec avertissement)
+  # Contrat d'opérateur (HF-79) : en dessous de ce nombre de bénéficiaires distincts sur la fenêtre (SIREN vérifiés distincts +
+  # lignes masquées comptées une par une), le dispositif est « hors cible ». 0 : règle inactive.
+  min_beneficiaires: 3
+  statut_min_beneficiaires: "proposé ; approuvé par l'utilisateur le 17/12/2026"
   # Chaque entrée : dispositif_id + justification FACTUELLE (types de bénéficiaires observés), jamais au jugé.
   exclusions:
     - dispositif_id: fts_aide_humanitaire_securite_civile

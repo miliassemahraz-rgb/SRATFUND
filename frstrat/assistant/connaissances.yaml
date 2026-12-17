@@ -898,7 +898,9 @@ glossaire:
       La pertinence dit si un dispositif s'adresse à des entreprises, clientes du cabinet. Elle se mesure sur les cinq
       dernières années complètes : « cible » si au moins 20 % des montants à type de bénéficiaire connu vont à des
       entreprises (et si ce type est connu pour au moins 30 % des montants), « hors cible » sinon, « inconnue » si le type est
-      trop peu connu. Les entrepreneurs individuels identifiés par Sirene comptent comme des entreprises. Règle proposée, à valider.
+      trop peu connu. Les entrepreneurs individuels identifiés par Sirene comptent comme des entreprises. Un dispositif qui a
+      servi moins de 3 bénéficiaires distincts sur la fenêtre (contrat d'opérateur) est « hors cible » quelle que soit sa part
+      d'entreprises. Règle proposée, à valider.
     sec: "strat:multicritere"
     voir: [part_entreprises, hors_cible, couverture_type]
   - id: part_entreprises
@@ -925,7 +927,10 @@ glossaire:
     d: >-
       Un dispositif ou un appel « hors cible » reçoit moins de 20 % de ses montants d'entreprises (ou ses bénéficiaires
       visés excluent les entreprises) : il est retiré du classement, des priorités et de la robustesse, mais reste listé avec sa part
-      d'entreprises et ses types de bénéficiaires dominants. Une exclusion inscrite dans les réglages porte une justification.
+      d'entreprises et ses types de bénéficiaires dominants. Un « contrat d'opérateur » (moins de 3 bénéficiaires distincts
+      sur les cinq années : SIREN vérifiés distincts plus lignes masquées comptées une à une, par exemple une enveloppe de
+      transport versée à un ou deux opérateurs) est aussi hors cible : ce n'est pas un guichet ouvert aux entreprises. Une
+      exclusion inscrite dans les réglages porte une justification factuelle chiffrée.
     sec: "strat:multicritere"
     voir: [pertinence_entreprises, part_entreprises]
   - id: opportunite_ouverte
@@ -1222,5 +1227,7 @@ faq:
     r: >-
       Moins de 20 % de ses montants, parmi ceux dont on connaît le type de bénéficiaire, vont à des entreprises : l'essentiel va
       à des collectivités, associations, établissements publics ou particuliers. Il n'est donc pas classé, mais figure dans
-      la liste « Hors cible entreprises » du Multicritère avec sa part d'entreprises. Le seuil est un réglage proposé.
+      la liste « Hors cible entreprises » du Multicritère avec sa part d'entreprises. Le seuil est un réglage proposé. Autre motif :
+      « contrat d'opérateur (moins de 3 bénéficiaires) », quand le dispositif n'a servi que un ou deux bénéficiaires sur cinq
+      ans (règle approuvée le 17/12/2026, réglage `min_beneficiaires`).
     sec: "strat:multicritere"

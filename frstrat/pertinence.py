@@ -12,6 +12,11 @@ l'entrepreneur individuel se reconnaît à `siren_statut` = `masque_personne_phy
 vient que du rapprochement au SIREN dans Sirene). Un particulier déclaré par la source (sans SIREN : « Private Persons »
 du Financial Transparency System, aides aux ménages) n'a pas de NAF : il n'est pas une entreprise.
 
+Contrat d'opérateur (HF-79) : un dispositif qui a servi moins de `min_beneficiaires` bénéficiaires distincts sur la fenêtre
+est « hors cible » (une enveloppe versée à un ou deux opérateurs, pas un guichet ouvert aux entreprises). Bénéficiaires
+distincts = SIREN vérifiés distincts + lignes masquées (SIREN = « masque ») ou sans identifiant, comptées une par une : borne
+haute prudente, qui ne crée jamais un faux « opérateur ». `inclusions_forcees` garde la priorité.
+
 Statut (HF-73) : « cible » (part ≥ seuil et couverture ≥ minimum), « hors cible » (part < seuil et couverture ≥ minimum),
 « inconnue » (couverture < minimum ou non mesurable). Les inconnues restent classées avec un avertissement. Les listes
 `exclusions` et `inclusions_forcees` de `config/fr/mcda.yaml` (section `pertinence`, HF-74) forcent le statut d'un dispositif ;
@@ -32,7 +37,7 @@ STATUTS = ("cible", "hors cible", "inconnue")
 LIBELLES_TYPES = {"entreprise": "entreprise", "collectivite": "collectivité", "association": "association",
                   "public": "établissement public", "personne_physique": "particulier", "autre": "autre"}
 COLONNES = ["dispositif_id", "part_entreprises", "couverture_type", "n_beneficiaires_connus", "montant_total",
-            "montant_connu", "types_dominants"]
+            "montant_connu", "types_dominants", "n_beneficiaires_distincts"]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -82,8 +87,12 @@ def mesurer(aides: pd.DataFrame, annees) -> pd.DataFrame:
     # un entrepreneur individuel est une entreprise : son type d'affichage l'est aussi
     a["_type"] = bt.mask(a["_ent"], "entreprise").astype(object)
     reel = a["siren"].notna() & (a["siren"].astype("string") != "masque") if "siren" in a.columns else pd.Series(False, index=a.index)
+    sir = a["siren"].astype("string") if "siren" in a.columns else pd.Series(pd.NA, index=a.index, dtype="string")
     lignes = []
     for did, g in a.groupby("dispositif_id", sort=True):
+        sg = sir.loc[g.index]
+        sans_id = sg.isna() | (sg == "masque")          # masquée ou sans identifiant : une ligne = un bénéficiaire
+        distincts = int(sg[~sans_id].nunique() + sans_id.sum())
         total = float(g["montant_eur"].sum())
         c = g[g["_connu"]]
         connu = float(c["montant_eur"].sum())
@@ -93,7 +102,7 @@ def mesurer(aides: pd.DataFrame, annees) -> pd.DataFrame:
                        "couverture_type": connu / total if total > 0 else np.nan,
                        "n_beneficiaires_connus": int(c.loc[reel.loc[c.index], "siren"].nunique()),
                        "montant_total": total, "montant_connu": connu,
-                       "types_dominants": _types_dominants(c, connu)})
+                       "types_dominants": _types_dominants(c, connu), "n_beneficiaires_distincts": distincts})
     return pd.DataFrame(lignes, columns=COLONNES)
 
 
@@ -110,14 +119,20 @@ def statuts(mesures: pd.DataFrame, reg: dict | None = None) -> pd.DataFrame:
     seuil, couv_min = float(reg["seuil_part_entreprises"]), float(reg["couverture_min"])
     excl = {e["dispositif_id"]: e["justification"].strip() for e in reg.get("exclusions") or []}
     incl = {e["dispositif_id"]: e["justification"].strip() for e in reg.get("inclusions_forcees") or []}
+    min_b = int(reg.get("min_beneficiaires") or 0)         # 0 ou absent : règle du contrat d'opérateur inactive
     out = mesures.copy()
     st, mo = [], []
     for _, x in out.iterrows():
         did, part, couv = x["dispositif_id"], x["part_entreprises"], x["couverture_type"]
+        nb = x["n_beneficiaires_distincts"] if "n_beneficiaires_distincts" in x.index else None
         if did in incl:
             st.append("cible"), mo.append(f"inclus par réglage : {incl[did]}")
         elif did in excl:
             st.append("hors cible"), mo.append(f"exclu par réglage : {excl[did]}")
+        elif min_b and not _nan(nb) and nb < min_b:
+            st.append("hors cible")
+            mo.append(f"contrat d'opérateur (moins de {min_b} bénéficiaires) : {int(nb)} bénéficiaire"
+                      f"{'s' if nb > 1 else ''} distinct{'s' if nb > 1 else ''} sur la fenêtre")
         elif _nan(couv) or couv < couv_min:
             st.append("inconnue")
             mo.append("type de bénéficiaire connu pour " + ("aucun montant" if _nan(couv) else f"{100 * couv:.0f} % des montants")

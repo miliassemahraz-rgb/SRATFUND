@@ -104,3 +104,66 @@ def test_statut_des_series_aap():
     out = pertinence.statuts_series(series, cibles, disp).set_index("serie")
     assert out["statut"].to_dict() == {"s1": "hors cible", "s2": "hors cible", "s3": "cible", "s4": "inconnue"}
 
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Contrats d'opérateur (HF-79) : moins de `min_beneficiaires` bénéficiaires distincts sur la fenêtre
+REG_OP = {**REG, "min_beneficiaires": 3}
+
+
+def _aides_siren(rows):
+    """(dispositif_id, annee, montant, siren) ; le type est « entreprise », le SIREN est donné tel quel (« masque », NA...)."""
+    d = pd.DataFrame(rows, columns=["dispositif_id", "annee", "montant_eur", "siren"])
+    d["beneficiaire_type"], d["siren_statut"], d["naf"] = "entreprise", "verifie", "62.01Z"
+    return d
+
+
+def test_beneficiaires_distincts_siren_verifies_et_lignes_masquees():
+    a = _aides_siren([("d", 2024, 1.0, "111111111"), ("d", 2024, 1.0, "111111111"), ("d", 2024, 1.0, "222222222"),
+                      ("d", 2024, 1.0, "masque"), ("d", 2024, 1.0, "masque"),   # masquées : une par une
+                      ("e", 2024, 1.0, "111111111"), ("e", 2023, 1.0, "111111111"),
+                      ("f", 2019, 1.0, "333333333")])                              # hors fenêtre
+    m = pertinence.mesurer(a, range(2021, 2026)).set_index("dispositif_id")
+    assert m.loc["d", "n_beneficiaires_distincts"] == 4      # 2 SIREN distincts + 2 lignes masquées
+    assert m.loc["e", "n_beneficiaires_distincts"] == 1
+    assert "f" not in m.index
+
+
+def test_beneficiaires_distincts_sans_identifiant_compte_les_lignes():
+    a = _aides_siren([("d", 2024, 1.0, None), ("d", 2024, 1.0, None), ("d", 2024, 1.0, None), ("d", 2024, 1.0, None)])
+    m = pertinence.mesurer(a, range(2021, 2026)).set_index("dispositif_id")
+    assert m.loc["d", "n_beneficiaires_distincts"] == 4      # aucune source d'identifiant : une ligne = un bénéficiaire
+
+
+def test_contrat_d_operateur_hors_cible():
+    a = _aides_siren([("op", 2024, 900.0, "111111111"), ("op", 2025, 900.0, "111111111"), ("op", 2025, 50.0, "222222222"),
+                      ("ok", 2024, 10.0, "111111111"), ("ok", 2024, 10.0, "222222222"), ("ok", 2024, 10.0, "333333333"),
+                      ("mq", 2024, 10.0, "masque"), ("mq", 2024, 10.0, "masque"), ("mq", 2024, 10.0, "masque")])
+    s = pertinence.statuts(pertinence.mesurer(a, range(2021, 2026)), REG_OP).set_index("dispositif_id")
+    assert s.loc["op", "statut"] == "hors cible"
+    assert s.loc["op", "motif"].startswith("contrat d'opérateur (moins de 3 bénéficiaires)")
+    assert s.loc["ok", "statut"] == "cible"                 # 3 bénéficiaires : pas un contrat d'opérateur
+    assert s.loc["mq", "statut"] == "cible"                 # 3 lignes masquées comptent pour 3 (borne haute prudente)
+
+
+def test_contrat_d_operateur_prioritaire_sur_la_couverture_et_cede_aux_reglages():
+    m = pd.DataFrame({"dispositif_id": ["a", "b", "c"], "part_entreprises": [float("nan")] * 3,
+                      "couverture_type": [0.0, 0.9, 0.9], "n_beneficiaires_connus": [0] * 3,
+                      "n_beneficiaires_distincts": [1, 2, 2], "types_dominants": [""] * 3})
+    reg = {**REG_OP, "inclusions_forcees": [{"dispositif_id": "b", "justification": "clients du cabinet"}],
+           "exclusions": [{"dispositif_id": "c", "justification": "établissements publics"}]}
+    s = pertinence.statuts(m, reg).set_index("dispositif_id")
+    assert s.loc["a", "statut"] == "hors cible" and s.loc["a", "motif"].startswith("contrat d'opérateur")
+    assert s.loc["b", "statut"] == "cible" and "clients" in s.loc["b", "motif"]          # inclusion forcée : priorité
+    assert s.loc["c", "statut"] == "hors cible" and "établissements publics" in s.loc["c", "motif"]
+
+
+def test_sans_reglage_min_beneficiaires_la_regle_est_inactive():
+    m = pd.DataFrame({"dispositif_id": ["a"], "part_entreprises": [0.9], "couverture_type": [0.9],
+                      "n_beneficiaires_connus": [1], "n_beneficiaires_distincts": [1], "types_dominants": [""]})
+    assert pertinence.statuts(m, REG).iloc[0]["statut"] == "cible"
+
+
+def test_reglage_min_beneficiaires_de_mcda_yaml():
+    r = pertinence.charger_reglages()
+    assert r["min_beneficiaires"] == 3 and "17/12/2026" in r["statut_min_beneficiaires"]
