@@ -803,6 +803,74 @@
      "n": 191
     },
     "exclu": "violation du plancher 2026 30 % contre 19 % pour moyenne_propre (écart > 10 points)"
+   },
+   "ridge_contraint_relatif_credits": {
+    "famille": "modele",
+    "par_origine": {
+     "2024": {
+      "n": 224,
+      "mdape": 0.3429579865002353,
+      "mase": 1.0352870577339348,
+      "spearman": 0.1565879918602585,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.3392857142857143,
+      "couverture": null,
+      "biais": 0.05074324040036471
+     },
+     "2025": {
+      "n": 252,
+      "mdape": 0.44718422370325417,
+      "mase": 0.951366500318731,
+      "spearman": 0.09798229078364334,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.28174603174603174,
+      "couverture": 0.6944444444444444,
+      "biais": 0.08766216607695765
+     }
+    },
+    "moyenne": {
+     "mdape": 0.3950711051017447,
+     "mase": 0.9933267790263329,
+     "spearman": 0.12728514132195093,
+     "precision_top": 0.3,
+     "exactitude_tendance": 0.310515873015873,
+     "couverture": 0.6944444444444444,
+     "n": 476,
+     "biais": 0.06920270323866118
+    },
+    "moyenne_communes": {
+     "mdape": 0.44718422370325417,
+     "mase": 0.951366500318731,
+     "spearman": 0.09798229078364334,
+     "precision_top": 0.3,
+     "exactitude_tendance": 0.28174603174603174,
+     "couverture": 0.6944444444444444,
+     "n": 252,
+     "biais": 0.08766216607695765
+    },
+    "entraine_par_origine": {
+     "2024": false,
+     "2025": false
+    },
+    "paires_credits_par_origine": {
+     "2024": 0,
+     "2025": 6
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "signaux bornés >= 0 (ridge contraint) ; la variable `var_credits` est libre"
+    },
+    "bat_reference": true,
+    "bat_reference_detail": {
+     "mase": true,
+     "mdape": false
+    },
+    "plancher_2026": {
+     "violation": 0.17801047120418848,
+     "ecart_median": 0.7165383733935806,
+     "n": 191
+    },
+    "exclu": null
    }
   }
  },

@@ -60,6 +60,54 @@
    ],
    "modele_publie_avant": "ridge_contraint_relatif"
   },
+  "experience_credits": {
+   "statut": "propose",
+   "variante": "ridge_contraint_relatif_credits",
+   "base": "ridge_contraint_relatif",
+   "origines": [
+    2025
+   ],
+   "n_origines": 1,
+   "origines_testees": [
+    2024,
+    2025
+   ],
+   "n_evalues": {
+    "2025": 252
+   },
+   "paires_credits": {
+    "2024": 0,
+    "2025": 6
+   },
+   "dispositifs_rattaches_par_origine": {
+    "2024": 15,
+    "2025": 16
+   },
+   "mase_par_origine": {
+    "2024": 1.0352870577339348,
+    "2025": 0.951366500318731
+   },
+   "mase_variante": 0.951366500318731,
+   "couverture_variante": 0.6944444444444444,
+   "mase_publie": 0.951366500318731,
+   "mase_reference": 1.0775790918963408,
+   "reference": "moyenne_propre",
+   "couverture_publie": 0.6944444444444444,
+   "plancher_2026": {
+    "violation": 0.17801047120418848,
+    "ecart_median": 0.7165383733935806,
+    "n": 191
+   },
+   "publiee": false,
+   "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 0.951 non inférieur à celui du modèle publié ridge_contraint_relatif (0.951). Le modèle publié (ridge_contraint_relatif) est conservé (MASE 0.951 pour la variante contre 0.951, sur 1 origine(s) comparable(s)).",
+   "notes": [
+    "Variable : variation des crédits de paiement du programme rattaché (LFI de l'année précédente -> PLF de l'année cible), connue à l'origine (PLF déposé en octobre de l'année précédente, HF-14), bornée à [-0.5, 1.0]. Seuls les dispositifs rattachés dans config/fr/budget_programmes.yaml (statut proposé) en bénéficient ; les autres gardent le ridge relatif de base.",
+    "L'historique des variations mêle trois périmètres (crédits par programme, budget vert, subventions aux opérateurs) : on ne compare jamais deux périmètres dans une même variation, mais le coefficient appris les mélange.",
+    "Le PLF 2027 n'entre pas dans cette variante (l'horizon 1 est l'année 2026) : il agit par le scénario « PLF 2027 » (HF-88).",
+    "Peu de paires rattachées et peu d'origines entraînées : conclusion fragile."
+   ],
+   "modele_publie_avant": "ridge_contraint_relatif"
+  },
   "schema": 1,
   "choix": {
    "retenu": "ridge_contraint_relatif",

@@ -439,6 +439,41 @@ def _nowcast(res: dict) -> dict | None:
                                      "mase_par_origine", "sensibilite_retard", "notes", "paires_nowcast")})
 
 
+def _credits(res: dict) -> dict | None:
+    """Expérience « crédits budgétaires » (HF-87) telle que consignée dans modeles.json."""
+    e = ((res.get("modeles") or {}).get("dispositifs") or {}).get("experience_credits")
+    if not e:
+        return None
+    return _c({k: e.get(k) for k in ("statut", "variante", "publiee", "raison", "reference", "modele_publie_avant", "origines",
+                                     "n_origines", "origines_testees", "n_evalues", "mase_variante", "mase_publie", "mase_reference",
+                                     "couverture_variante", "couverture_publie", "mase_par_origine", "notes", "paires_credits",
+                                     "dispositifs_rattaches_par_origine")})
+
+
+def _m(v) -> float | None:
+    """Euros -> millions d'euros (une décimale) : jamais d'entier brut de plus de huit chiffres dans la page."""
+    return None if v is None or _nan(v) else round(float(v) / 1e6, 1)
+
+
+def _budget(res: dict) -> dict | None:
+    """Budget de l'État (budget_etat.json) : par dispositif rattaché (programme, crédits LFI -> PLF en M€, variation, historique),
+    programmes, jeux sources. Indicateur approché : subventions aux opérateurs."""
+    b = res.get("budget_etat")
+    if not b or not b.get("present"):
+        return None
+    pd_ = {}
+    for did, x in (b.get("dispositifs") or {}).items():
+        pd_[did] = _c({"pg": x.get("programmes"), "vc": _f(x.get("var_cp"), 4), "va": _f(x.get("var_ae"), 4),
+                       "cb": _m(x.get("cp_base")), "cc": _m(x.get("cp_cible")), "ab": _m(x.get("ae_base")), "ac": _m(x.get("ae_cible")),
+                       "pe": x.get("perimetre"), "j": x.get("justification"), "sv": x.get("sans_variation") or None,
+                       "h": {str(k): _f(v, 4) for k, v in (x.get("historique") or {}).items()} or None})
+    prog = [_c({"c": p["code"], "l": p.get("libelle"), "pe": p.get("perimetre"), "cb": _m(p.get("cp_base")), "cc": _m(p.get("cp_cible")),
+                "vc": _f(p.get("var_cp"), 4), "va": _f(p.get("var_ae"), 4), "r": p.get("remarque") or None})
+            for p in b.get("programmes") or []]
+    return _c({"annee": b.get("annee"), "etape": b.get("etape"), "el": b.get("etape_libelle"), "ind": b.get("indicateur"),
+               "d": pd_, "p": prog, "jeux": b.get("jeux")})
+
+
 def _hors_cible(res: dict) -> list[dict]:
     """Liste « Hors cible entreprises » : dispositifs et appels retirés du classement, avec part d'entreprises et types."""
     h = res.get("hors_cible")
@@ -579,9 +614,17 @@ def _scenarios(res: dict) -> dict:
     out = {"modele": (js or {}).get("modele"), "annee_base": (js or {}).get("annee_base"),
            "defs": {}, "lignes": {}}
     for sid, d in ((js or {}).get("scenarios") or {}).items():
+        plf = d.get("plf_2027")
+        if plf:
+            plf = _c({"annee": plf.get("annee"), "plafond": plf.get("plafond"), "el": plf.get("elasticite"), "statut": plf.get("statut"),
+                      "ind": plf.get("indicateur"),
+                      "d": {k: _c({"b": _f(v.get("var_brute"), 4), "p": _f(v.get("var_plafonnee"), 4), "e": _f(v.get("effet"), 4),
+                                   "pl": bool(v.get("plafonnee")), "pg": v.get("programmes"), "r": v.get("raison") or None})
+                            for k, v in (plf.get("dispositifs") or {}).items()},
+                      "cl": (js or {}).get("classement_plf_2027")})
         out["defs"][sid] = _c({"nom": d.get("nom"), "description": d.get("description"), "notes": d.get("notes") or None,
                                "signaux": d.get("signaux_modifies") or None,
-                               "sens": ((js or {}).get("sensibilite") or {}).get(sid)})
+                               "sens": ((js or {}).get("sensibilite") or {}).get(sid), "plf": plf})
     if t is not None:
         has = {c: c in t.columns for c in ("effet_ml", "effet_structurel", "ecart_vs_central")}
         centre = t[t["scenario_id"] == "central"].set_index(["dispositif_id", "horizon"])
@@ -692,7 +735,8 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
                                                "historique_dispositifs")}
     res.update({"poids": _lire_json(dossier, "poids.json"), "modeles": _lire_json(dossier, "modeles.json"),
                 "backtest": _lire_json(dossier, "backtest.json"), "scenarios_json": _lire_json(dossier, "scenarios.json"),
-                "paliers": _lire_json(dossier, "paliers.json")})
+                "paliers": _lire_json(dossier, "paliers.json"),
+                "budget_etat": _lire_json(dossier, "budget_etat.json")})
     fiches = _Fiches(_lire_json(dossier, "justifications.json"))
     aap, aap_idx = _aap(res, meta)
     cl, libelles = _classements(res, fiches, aap_idx)
@@ -718,6 +762,8 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
         "dispositifs": _dispositifs(res, libelles, fenetre_txt),
         "annee_en_cours": _annee_en_cours(meta),
         "nowcast": _nowcast(res),
+        "credits": _credits(res),
+        "budget": _budget(res),
         "pertinence": _c({"statut": pm.get("statut"), "fenetre": fen, "seuil": pm.get("seuil_part_entreprises"),
                           "couverture_min": pm.get("couverture_min"), "dispositifs": pm.get("dispositifs"),
                           "aap": pm.get("aap")}),

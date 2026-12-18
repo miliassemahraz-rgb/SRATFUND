@@ -411,6 +411,12 @@ footer .libelle{max-width:90ch}
       <div id="noyau-corps"></div>
     </div>
   </div>
+  <div class="bande" id="bande-plf" aria-labelledby="t-plf" hidden>
+    <div class="cadre">
+      <h2 id="t-plf">PLF 2027</h2>
+      <div id="plf-corps"></div>
+    </div>
+  </div>
   <div class="bande" aria-labelledby="t-portes">
     <div class="cadre">
       <h2 id="t-portes">Une année après l'autre</h2>
@@ -527,7 +533,7 @@ const FAMILLES = {autre:'Autres', emploi_formation:'Emploi et formation', energi
 const MODELES = {persistance:'Persistance (référence)', croissance_moyenne:'Croissance moyenne (référence)',
   grille_A_causale:'Grille A causale', ridge:'Ridge', ridge_contraint:'Ridge à signes cohérents', gbm:'Gradient boosting peu profond',
   moyenne_propre:'Moyenne propre (référence)', ridge_contraint_relatif:'Ridge à signes cohérents, relatif au niveau propre', gbm_relatif:'Gradient boosting, relatif au niveau propre',
-  ridge_contraint_relatif_nowcast:'Ridge relatif avec l\'année en cours (nowcast)', ridge_contraint_pool:'Ridge à signes cohérents (niveau absolu)', gbm_pool:'Gradient boosting (niveau absolu)',
+  ridge_contraint_relatif_credits:'Ridge relatif avec les crédits budgétaires', ridge_contraint_relatif_nowcast:'Ridge relatif avec l\'année en cours (nowcast)', ridge_contraint_pool:'Ridge à signes cohérents (niveau absolu)', gbm_pool:'Gradient boosting (niveau absolu)',
   empilement:'Empilement', frequence:'Fréquence historique (référence)', logit:'Régression logistique', gbm_clf:'Gradient boosting (classification)'};
 const ACTIONS = {prioriser:'c', 'préparer':'d', niche:'q', 'éviter':'t', surveiller:'c v', prospecter:'c v', 'à qualifier':'c v'};
 const CRITERES_FMT = {C1:'pcs', C2:'pc', C3:'eur', C4:'n2', C5:'n2', C6:'n2', C7:'eur', C8:'n2', C9:'pc'};
@@ -545,6 +551,9 @@ function eur(k) { /* k : montant en milliers d'euros */
   if (a >= 1) return nb(k, a >= 100 ? 0 : 1) + ' k€';
   return nb(k * 1000, 0) + ' €';
 }
+function eurM(m) { return m == null ? 'n/d' : eur(m * 1000); }   /* m : millions d'euros */
+function pageJeu(u) { const m = /\/datasets\/([^\/]+)/.exec(u || ''); return m ? 'https://data.economie.gouv.fr/explore/dataset/' + m[1] + '/' : u; }
+function jeuOperateurs() { const J = (D.budget && D.budget.jeux) || []; return J.find(j => j.jeu === 'operateurs2027') || J[J.length - 1] || null; }
 function fmtC(c, v) {
   if (v == null) return 'n/d';
   const f = CRITERES_FMT[c];
@@ -829,7 +838,7 @@ function rendreEnsemble() {
   });
   rendreEtatCollecte();
   $('horizon').appendChild(horizonSvg(true));
-  rendreNouveautes(); rendreNoyau();
+  rendreNouveautes(); rendreNoyau(); rendrePLF();
   $('ens-mentions').appendChild(mentions(['dispositif', 'aap', 'profil']));
   $('ens-mentions').appendChild(noteHorizon());
   /* portes */
@@ -904,12 +913,47 @@ function rendreNouveautes() {
     if (N.depassements.disparus.length) { c.appendChild(h('h4', {style: 'margin-top:10px'}, 'Signaux disparus (' + nb(N.depassements.disparus.length) + ')')); c.appendChild(listeLiens(N.depassements.disparus, x => nom(x), 5)); }
     g.appendChild(c);
   }
+  if (N.credits && (N.credits.changements.length || N.credits.etape_avant !== N.credits.etape)) {
+    const K = N.credits, c = h('div', {c: 'nouv-carte'}, h('h3', null, 'Budget de l\'État : crédits ' + (K.annee || '')), h('p', {c: 'petit'}, 'Étape : ' + (K.etape_avant || 'n/d') + ' → ' + (K.etape || 'n/d') + '. Variation des crédits du programme rattaché (indicateur approché, voir PLF 2027).'));
+    if (K.changements.length) c.appendChild(listeLiens(K.changements, x => [nom(x), ' : ' + (x.avant && x.avant[0] != null ? pcs(x.avant[0], 1) : 'n/d') + ' → ' + (x.apres && x.apres[0] != null ? pcs(x.apres[0], 1) : 'n/d') + (x.apres && x.apres[1] != null ? ' (crédits ' + eurM(x.apres[1]) + ')' : '')], 5));
+    g.appendChild(c);
+  }
   const O = N.opportunites || {};
   const ligneOpp = x => [h('b', null, x.t || 'Appel sans titre'), (x.f ? ' · ' + x.f : '') + (x.c ? ' · clôture le ' + dateLongue(x.c) : '') + (x.jours != null ? ' (' + nb(x.jours) + ' jours)' : '')];
   if ((O.nouvelles || []).length) g.appendChild(h('div', {c: 'nouv-carte'}, h('h3', null, 'Nouvelles opportunités (' + nb(O.n_nouvelles != null ? O.n_nouvelles : O.nouvelles.length) + ')'), listeLiens(O.nouvelles, ligneOpp, 5), h('p', {c: 'petit', style: 'margin-top:6px'}, h('a', {href: '#opportunites'}, 'Voir les opportunités ouvertes'))));
   if ((O.clotures_proches || []).length) g.appendChild(h('div', {c: 'nouv-carte'}, h('h3', null, 'Clôtures proches (' + nb(O.clotures_proches.length) + ')'), listeLiens(O.clotures_proches, ligneOpp, 5)));
   if ((O.fermees || []).length) g.appendChild(h('div', {c: 'nouv-carte'}, h('h3', null, 'Opportunités closes ou retirées (' + nb(O.n_fermees != null ? O.n_fermees : O.fermees.length) + ')'), listeLiens(O.fermees, ligneOpp, 5)));
   z.appendChild(g);
+}
+function rendrePLF() {
+  const B = D.budget, b = $('bande-plf');
+  if (!B || !B.d) { b.hidden = true; return; }
+  b.hidden = false;
+  const z = vider($('plf-corps')), an = B.annee;
+  z.appendChild(h('p', {c: 'intro', style: 'margin-bottom:12px;max-width:80ch'}, 'Étape : ' + B.el + '. Variation des crédits de paiement du programme budgétaire rattaché à chaque dispositif national, PLF ' + an + ' contre LFI ' + (an - 1) + '. Indicateur approché : à ce jour, seules les subventions de l\'État aux opérateurs (jeu « PAP Opérateurs ») sont publiées pour le PLF ' + an + ', non les crédits du programme entier.'));
+  const prio = {}; A_FEUILLE.filter(x => x.r === 'priorite' && x.e).forEach(x => { (prio[x.e] = prio[x.e] || []).push(x.a); });
+  const ids = Object.keys(B.d), avec = ids.filter(i => B.d[i].vc != null);
+  const touche = avec.filter(i => prio[i]).sort((a, c) => Math.abs(B.d[c].vc) - Math.abs(B.d[a].vc));
+  const hausse = touche.filter(i => B.d[i].vc > 0), baisse = touche.filter(i => B.d[i].vc < 0);
+  z.appendChild(h('p', {style: 'max-width:80ch'}, pl(avec.length, 'dispositif rattaché a une variation connue', 'dispositifs rattachés ont une variation connue') + ' sur ' + nb(ids.length) + ' ; ' + nb(ids.length - avec.length) + ' sans variation (programme sans opérateur subventionné, ou nouveau). Parmi eux, ' + pl(hausse.length, 'prioritaire est en hausse', 'priorités sont en hausse') + ' et ' + pl(baisse.length, 'prioritaire est en baisse', 'priorités sont en baisse') + '.'));
+  const cartes = h('div', {c: 'nouv-grille', style: 'margin-top:12px'});
+  [['Programmes en hausse touchant les priorités', hausse], ['Programmes en baisse touchant les priorités', baisse]].forEach(g => {
+    const c = h('div', {c: 'nouv-carte'}, h('h3', null, g[0]));
+    if (!g[1].length) c.appendChild(h('p', {c: 'petit'}, 'Aucun.'));
+    else c.appendChild(listeLiens(g[1], i => [lienDisp(i, (LIB_DISP[i] || {}).l || i), ' : programme ' + B.d[i].pg.join(', ') + ', ' + pcs(B.d[i].vc, 1) + ' (' + eurM(B.d[i].cb) + ' → ' + eurM(B.d[i].cc) + ')'], 6));
+    cartes.appendChild(c);
+  });
+  const sc = D.scenarios && D.scenarios.defs && D.scenarios.defs.plf_2027, cl = sc && sc.plf && sc.plf.cl && sc.plf.cl[an0()];
+  if (cl) {
+    const nA = cl.noyau_stable;
+    cartes.appendChild(h('div', {c: 'nouv-carte'}, h('h3', null, 'Effet du scénario « PLF ' + an + ' » sur le classement ' + an0()),
+      h('p', null, cl.entrees_top.length || cl.sorties_top.length ? 'Le top ' + nb(cl.top_k) + ' change : ' + nb(cl.entrees_top.length) + ' entrée(s), ' + nb(cl.sorties_top.length) + ' sortie(s).' : 'Le top ' + nb(cl.top_k) + ' est inchangé.'),
+      h('p', null, nb(cl.n_rangs_changes) + ' dispositif(s) sur ' + nb(cl.n_options) + ' changent de rang' + (cl.changements.length ? ' (au plus ' + nb(Math.abs(cl.changements[0].ecart)) + ' place(s))' : '') + (nA ? ' ; noyau stable : ' + nb(nA.sortent.length) + ' sortie(s) sur ' + nb(nA.n) + '.' : '.')),
+      h('p', {c: 'petit'}, h('a', {href: '#scenarios'}, 'Voir le scénario'))));
+  }
+  z.appendChild(cartes);
+  z.appendChild(mentions(['dispositif']));
+  z.appendChild(h('p', {c: 'petit', style: 'margin-top:10px;max-width:80ch'}, 'Les crédits n\'établissent pas de lien de cause à effet avec les montants versés ; le rattachement dispositif → programme est proposé, à valider au jalon J3.'));
 }
 function rendreNoyau() {
   const P = D.paliers, b = $('bande-noyau');
@@ -1490,6 +1534,21 @@ function rendreScenarios() {
       h('div', null, h('span', null, 'Effet structurel déclaré'), h('b', null, sens.ecart_moyen_structurel != null ? pcs(sens.ecart_moyen_structurel, 1) : 'n/d'))));
     z.appendChild(h('p', {c: 'petit', style: 'max-width:80ch'}, 'Écart total = effet ML + effet structurel déclaré (composés : (1 + ML) × (1 + structurel) − 1). L\'écart est relatif au scénario central, moyenné sur les dispositifs.'));
   }
+  if (def.plf) {
+    const P = def.plf, ids2 = Object.keys(P.d || {}), c1 = ids2.filter(i => P.d[i].e != null);
+    const bp = h('div', {c: 'bloc', id: 'scen-plf', style: 'margin:12px 0'}, h('h3', {style: 'margin-bottom:8px'}, 'Indicateur approché : subventions de l\'État aux opérateurs'));
+    bp.appendChild(h('p', {style: 'max-width:80ch'}, h('b', null, 'À lire avec prudence. '), P.ind + '. La variation appliquée à chaque dispositif est celle du programme rattaché, PLAFONNÉE à ±' + nb(P.plafond * 100) + ' % ; élasticité ' + nb(P.el, 1) + ' (' + (P.statut || 'proposé') + '). Programmes sans opérateur subventionné (Fonds vert, programme 380) ou nouveaux (programme 386) : aucun effet.'));
+    const tb = h('tbody');
+    ids2.sort((a, c) => Math.abs((P.d[c].b || 0)) - Math.abs((P.d[a].b || 0))).forEach(i => { const x = P.d[i]; tb.appendChild(h('tr', null, h('td', null, lienDisp(i, (LIB_DISP[i] || {}).l || i)), h('td', null, (x.pg || []).join(', ')), h('td', {c: 'n'}, x.b != null ? pcs(x.b, 1) : 'n/d'), h('td', {c: 'n'}, x.p != null ? pcs(x.p, 1) + (x.pl ? ' (plafonnée)' : '') : 'n/d'), h('td', {c: 'n'}, x.e != null ? pcs(x.e, 1) : (x.r || 'aucun effet')))); });
+    bp.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('caption', {c: 'sec', style: 'text-align:left;margin:8px 0'}, nb(c1.length) + ' dispositifs avec effet sur ' + nb(ids2.length) + ' rattachés'), h('thead', null, h('tr', null, ['Dispositif', 'Programme', 'Variation brute des crédits', 'Variation appliquée', 'Effet sur le montant'].map(t => h('th', null, t)))), tb)));
+    const cl = P.cl && P.cl[String(E.an)];
+    if (cl) {
+      bp.appendChild(h('h4', {style: 'margin:14px 0 6px'}, 'Effet sur le classement multicritère ' + E.an));
+      bp.appendChild(h('p', {style: 'max-width:80ch'}, (cl.entrees_top.length || cl.sorties_top.length ? 'Top ' + nb(cl.top_k) + ' : ' + nb(cl.entrees_top.length) + ' entrée(s), ' + nb(cl.sorties_top.length) + ' sortie(s). ' : 'Le top ' + nb(cl.top_k) + ' est inchangé. ') + nb(cl.n_rangs_changes) + ' dispositif(s) sur ' + nb(cl.n_options) + ' changent de rang. ' + (cl.noyau_stable ? 'Noyau stable (palier A) : ' + nb(cl.noyau_stable.n) + ' dispositifs, ' + nb(cl.noyau_stable.sortent.length) + ' sortent du top ' + nb(cl.noyau_stable.rang_max) + ' et ' + nb(cl.noyau_stable.rang_change.length) + ' changent de rang.' : '')));
+      if (cl.changements.length) bp.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('caption', {c: 'sec', style: 'text-align:left;margin:8px 0'}, 'Plus grands écarts de rang (rang central → rang PLF 2027)'), h('tbody', null, cl.changements.slice(0, 8).map(x => h('tr', null, h('td', null, lienDisp(x.id, x.libelle)), h('td', {c: 'n'}, nb(x.rang_central) + ' → ' + nb(x.rang_plf) + ' (' + (x.ecart > 0 ? '+' : '−') + nb(Math.abs(x.ecart)) + ')')))))));
+    }
+    z.appendChild(bp);
+  }
   if (def.notes && def.notes.length) z.appendChild(h('ul', {c: 'liste-s'}, def.notes.map(n => h('li', null, n.replace(/`/g, '')))));
   const L = S.lignes && S.lignes[E.id];
   const bl = h('div', {c: 'bloc', style: 'margin-top:28px'}, h('h3', {style: 'margin-bottom:8px'}, 'Dispositifs les plus touchés en ' + E.an));
@@ -1568,6 +1627,20 @@ function rendreMethode() {
       .forEach(r => tb.appendChild(h('tr', null, h('th', {scope: 'row'}, r[0]), h('td', {c: 'n'}, r[1]))));
     b.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('caption', {c: 'sec', style: 'text-align:left;margin:8px 0'}, 'Résultat de l\'expérience'), tb)));
     if ((e.sensibilite_retard || []).length) b.appendChild(h('p', {c: 'petit', style: 'margin-top:8px;max-width:80ch'}, 'Sensibilité au retard de publication (information, non décisive) : ' + e.sensibilite_retard.map(x => 'retard ' + nb(x.retard_jours) + ' jours (coupe ' + x.jour_coupe + ') : MASE ' + (x.mase != null ? nb(x.mase, 3) : 'n/d')).join(' ; ') + '.'));
+    b.appendChild(h('ul', {c: 'liste-s', style: 'margin-top:10px'}, (e.notes || []).map(t => h('li', null, t))));
+    z.appendChild(b);
+  }
+  if (D.present && D.credits) {
+    const e = D.credits, b = h('div', {c: 'bloc', id: 'meth-credits'}, h('h3', {style: 'margin-bottom:8px'}, 'Expérience : crédits budgétaires du programme rattaché'));
+    b.appendChild(h('p', {c: 'intro', style: 'max-width:80ch'}, 'Variante du modèle publié qui lit la variation des crédits de paiement du programme budgétaire rattaché au dispositif (LFI de l\'année précédente → PLF de l\'année cible, connue à l\'origine). Statut : ' + (e.statut || 'proposé') + '. Règle D3 inchangée : la variante ne remplace le modèle publié que si elle le bat, bat les références naïves et ne dégrade pas nettement la couverture.'));
+    b.appendChild(h('p', {style: 'max-width:80ch'}, h('b', null, e.publiee ? 'Variante publiée. ' : 'Variante non publiée. '), e.raison || ''));
+    const tb = h('tbody');
+    [['MASE de la variante', e.mase_variante != null ? nb(e.mase_variante, 3) : 'n/d'], ['MASE du modèle publié' + (e.modele_publie_avant ? ' (' + nomModele(e.modele_publie_avant) + ')' : ''), e.mase_publie != null ? nb(e.mase_publie, 3) : 'n/d'],
+      ['MASE de la meilleure référence' + (e.reference ? ' (' + nomModele(e.reference) + ')' : ''), e.mase_reference != null ? nb(e.mase_reference, 3) : 'n/d'],
+      ['Couverture de la fourchette à 80 % : variante / modèle publié', pc(e.couverture_variante) + ' / ' + pc(e.couverture_publie)],
+      ['Paires d\'apprentissage avec variation connue, par origine', e.paires_credits ? Object.keys(e.paires_credits).map(k => k + ' : ' + nb(e.paires_credits[k])).join(' ; ') : 'n/d']]
+      .forEach(r => tb.appendChild(h('tr', null, h('th', {scope: 'row'}, r[0]), h('td', {c: 'n'}, r[1]))));
+    b.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('caption', {c: 'sec', style: 'text-align:left;margin:8px 0'}, 'Résultat de l\'expérience'), tb)));
     b.appendChild(h('ul', {c: 'liste-s', style: 'margin-top:10px'}, (e.notes || []).map(t => h('li', null, t))));
     z.appendChild(b);
   }
@@ -1774,6 +1847,29 @@ function rendreFiche() {
   }
   z.appendChild(b3);
 
+  /* budget de l'État */
+  const BU = D.budget, bx = BU && BU.d && BU.d[d.i];
+  if (bx) {
+    const b6 = h('section', {c: 'fiche-bloc', 'aria-labelledby': 'fb-bud'}, h('h3', {id: 'fb-bud'}, 'Budget de l\'État'));
+    const prog = (BU.p || []).filter(p => bx.pg.indexOf(p.c) >= 0);
+    const dl = h('dl', {c: 'cle', style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px'});
+    dl.appendChild(cle('Programme budgétaire (rattachement proposé)', bx.pg.map(c => { const p = prog.find(q => q.c === c); return c + (p && p.l ? ' ' + p.l : ''); }).join(' ; ')));
+    dl.appendChild(cle('Étape', BU.el));
+    dl.appendChild(cle('Crédits de paiement : LFI ' + (BU.annee - 1) + ' → PLF ' + BU.annee, bx.cb != null ? eurM(bx.cb) + ' → ' + eurM(bx.cc) : 'n/d'));
+    dl.appendChild(cle('Variation des crédits de paiement', bx.vc != null ? pcs(bx.vc, 1) : 'indisponible'));
+    dl.appendChild(cle('Variation des autorisations d\'engagement', bx.va != null ? pcs(bx.va, 1) : 'n/d'));
+    if (bx.pe) dl.appendChild(cle('Périmètre de la variation', bx.pe === 'subventions_operateurs' ? 'subventions de l\'État aux opérateurs (PAP Opérateurs) : indicateur approché' : bx.pe));
+    b6.appendChild(dl);
+    if (bx.vc == null) b6.appendChild(h('p', {c: 'petit', style: 'margin-top:8px;max-width:80ch'}, 'Aucune variation PLF ' + BU.annee + ' : programme sans opérateur subventionné dans le jeu ouvert, ou programme nouveau. Le scénario « PLF ' + BU.annee + ' » n\'a alors aucun effet sur ce dispositif.'));
+    const hs = bx.h ? Object.keys(bx.h).sort() : [];
+    if (hs.length) b6.appendChild(h('p', {style: 'margin-top:8px;max-width:80ch'}, h('b', null, 'Historique des variations annuelles (CP) : '), hs.map(a => a + ' ' + pcs(bx.h[a], 1)).join(' ; ') + '. Les périmètres changent selon les années (crédits par programme, budget vert).'));
+    if (bx.j) b6.appendChild(h('p', {c: 'petit', style: 'margin-top:8px;max-width:80ch'}, 'Justification du rattachement : ' + bx.j));
+    const J = jeuOperateurs();
+    b6.appendChild(h('p', {c: 'petit', style: 'margin-top:8px'}, 'Source : jeu « PAP Opérateurs » du PLF ' + BU.annee + (J && J.publie_le ? ', publié le ' + dateLongue(J.publie_le) : '') + ', ' + (J && J.licence ? J.licence + ' ; ' : ''), J ? h('a', {href: pageJeu(J.source_url), target: '_blank', rel: 'noopener'}, 'data.economie.gouv.fr') : ''));
+    b6.appendChild(mentions(['dispositif']));
+    b6.appendChild(h('p', {c: 'petit', style: 'margin-top:6px;max-width:80ch'}, 'Les crédits n\'établissent pas de lien de cause à effet avec les montants versés.'));
+    z.appendChild(b6);
+  }
   /* opportunités ouvertes liées */
   const O = D.opportunites, b4 = h('section', {c: 'fiche-bloc', 'aria-labelledby': 'fb-opp'}, h('h3', {id: 'fb-opp'}, 'Opportunités ouvertes liées'));
   const liees = O && O.publie ? O.liste.filter(x => x.di === d.i) : [];

@@ -3,7 +3,7 @@
  "version_collecte": "2026-S51",
  "date_collecte": "2026-12-17",
  "statut_collecte": "complete",
- "genere_le": "2026-12-17T22:16:33+00:00",
+ "genere_le": "2026-12-18T10:23:01+00:00",
  "annee_base": 2025,
  "horizons": [
   2027,
@@ -19,14 +19,14 @@
   "forecast_dispositifs.parquet": "f04c19ecff891f40e1ed7550732c5c3c9bedb675ea274220f583733477463302",
   "forecast_cellules.parquet": "e9aef92699cc524c1907b2362bc0467eebab7ccb8f4e189627fae7ae3abbcf35",
   "activites.parquet": "4f2f7b17c56e79cce6e12b31415801b2fb8ff56f6143de8744e12c0f7e283987",
-  "scenarios.parquet": "c2a992d9eb821e629623e6cfc0babec5636e499328bf193ee089c43d6f940059",
+  "scenarios.parquet": "c9cd43704443a5f3b223baf896a923193039f730d2b061405d42e84d0d0b2e97",
   "forecast_aap.parquet": "621cb434db8df9ea73991f753056d689adfb1099abcaa8e9d0bc7474a1fb2157",
-  "modeles_dispositifs.json": "048b3366ef71a442846af32732659c33bced4c434641c5437f5e24027f6d5c61",
+  "modeles_dispositifs.json": "aa10a910883f0e67bdef9316451c4bde952c77e433e20a1ece04839141a3e222",
   "modeles_cellules.json": "7698109b33203ca43def12cf405e877446054bdc4239cff8601f13fabec05d90",
   "modeles_aap.json": "244545e2771c464afc3c52fa2b283ee2b8c60051b632a10afe93a4801cba402c",
-  "scenarios.json": "222246cd1f6754713aac69ec5a8b40b34ef9f0febae2d7c6cdbd21be9290c5b9"
+  "scenarios.json": "a8875aff2a2c739c283614eb9bc1d2e143fc1a744821face995a4c35c9aa7688"
  },
- "sha256_manifeste": "375479e64d7fed8ee9d7de9ae2aa06a0463bab607cc002c419727b42568d79f6",
+ "sha256_manifeste": "19a8daa9f6cf993181fd9457525142b446dac6c81a5a5858bcaa42e9a6c703b3",
  "modeles_retenus": {
   "dispositifs": {
    "modele": "ridge_contraint_relatif",
@@ -49,7 +49,7 @@
    "deduite": "frequence"
   }
  },
- "aap": "5322 éditions, 1361 séries",
+ "aap": "1361 séries prévues",
  "aap_publiee_par_la_collecte": true,
  "classements": {
   "dispositif|2027": {
@@ -183,6 +183,19 @@
    }
   ]
  },
+ "credits": {
+  "statut": "propose",
+  "variante": "ridge_contraint_relatif_credits",
+  "publiee": false,
+  "mase_variante": 0.951366500318731,
+  "mase_publie": 0.951366500318731,
+  "mase_reference": 1.0775790918963408,
+  "reference": "moyenne_propre",
+  "origines": [
+   2025
+  ],
+  "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 0.951 non inférieur à celui du modèle publié ridge_contraint_relatif (0.951). Le modèle publié (ridge_contraint_relatif) est conservé (MASE 0.951 pour la variante contre 0.951, sur 1 origine(s) comparable(s))."
+ },
  "nowcast": {
   "statut": "propose",
   "variante": "ridge_contraint_relatif_nowcast",
@@ -226,6 +239,7 @@
   "accessibilite.parquet",
   "activites.parquet",
   "backtest.json",
+  "budget_etat.json",
   "correlations.parquet",
   "feuille_de_route.parquet",
   "forecast_aap.parquet",
