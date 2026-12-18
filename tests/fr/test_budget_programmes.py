@@ -89,3 +89,32 @@ def test_charger_correspondances_fichier_reel():
     for did in c:                       # jamais de régional ni d'européen
         assert d[did]["operateur"] and not did.startswith(("fts_", "horizon_", "scdl_", "reg"))
     assert "cir" not in c and "cii" not in c
+
+
+def test_historique_compare_les_credits_et_l_etape():
+    from frstrat import historique
+    base = {"jour": "2026-12-14", "dispositifs": {}, "libelles": {"d1": "Dispositif un"}, "pertinence": {}, "opportunites": []}
+    av = {**base, "version": "2026-S51", "credits": {"etape": "plf", "annee": 2027, "dispositifs": {"d1": [0.10, 1237.7]}}}
+    cu = {**base, "version": "2026-S52", "credits": {"etape": "lfi", "annee": 2027, "dispositifs": {"d1": [0.05, 1180.0], "d2": [None, 5.0]}}}
+    c = historique.comparer(cu, av, {"top_k": 10})
+    k = c["credits"]
+    assert k["etape_avant"] == "plf" and k["etape"] == "lfi"
+    assert [x["id"] for x in k["changements"]] == ["d1", "d2"] and k["changements"][0]["avant"] == [0.10, 1237.7]
+    assert historique.nombre_changements(c) >= 3
+    sans = historique.comparer({**cu, "credits": None}, av, {"top_k": 10})
+    assert "credits" not in sans
+
+
+def test_effet_scenario_plf_classement_recalcule():
+    from frstrat import strategie
+    from frstrat.mcda import promethee
+    ids = ["C1", "C3"]
+    X = pd.DataFrame({"C1": [0.1, 0.2, 0.3, 0.4], "C3": [10.0, 20.0, 30.0, 40.0]}, index=list("abcd"))
+    r = {"X": X, "ids": ids, "poids_ahp": {"C1": 0.5, "C3": 0.5}, "sens": [1, 1], "q": np.array([0.01, 1.0]), "p": np.array([0.2, 20.0])}
+    scen = pd.DataFrame({"scenario_id": "plf_2027", "dispositif_id": list("abcd"), "horizon": 2027,
+                         "croissance": [0.1, 0.2, 0.3, 0.4], "montant_central": [100.0, 20.0, 30.0, 40.0]})
+    m = pd.DataFrame({"type": "dispositif", "horizon": 2027, "option_id": list("abcd"), "libelle": list("ABCD")})
+    out = strategie.effet_scenario_plf({("dispositif", 2027): r}, scen, m, None, {"robustesse": {"top_k": 2}})["2027"]
+    assert out["top_k"] == 2 and out["n_options"] == 4
+    assert "a" in out["entrees_top"] and out["sorties_top"] != [] and out["n_rangs_changes"] >= 1
+    assert strategie.effet_scenario_plf({}, scen[scen["scenario_id"] != "plf_2027"], m, None, {}) is None

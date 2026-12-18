@@ -61,7 +61,7 @@ def _sc(cfg, sid):
 
 def test_config_scenarios_fournis(cfg):
     ids = [s["id"] for s in cfg["scenarios"]]
-    assert ids == ["central", "rigueur_budgetaire", "reforme_cir", "ralentissement", "acceleration_transition"]
+    assert ids == ["central", "rigueur_budgetaire", "reforme_cir", "ralentissement", "acceleration_transition", "plf_2027"]
     assert all(e["type"] in panel_mod.TYPES_REGL for s in cfg["scenarios"] for e in s["evenements"])
 
 
@@ -227,3 +227,50 @@ def test_central_inchange(ent, cfg):
     np.testing.assert_array_equal(r["montant_central"].to_numpy(), cen["montant_central"].to_numpy())
     notes = " ".join(res.attrs["meta"]["scenarios"]["reforme_cir"]["notes"])
     assert "CIR/CII absents des données ouvertes par bénéficiaire" in notes
+
+
+# ---- scénario « PLF 2027 » (HF-88) ---------------------------------------------------------------------------------
+
+def _entrees_plf():
+    vp = {"annee": 2027, "dispositifs": {
+        "a": {"programmes": ["181"], "var_cp": 0.10, "perimetre": "subventions_operateurs", "cp_base": 100.0, "cp_cible": 110.0},
+        "b": {"programmes": ["424"], "var_cp": 1.20, "perimetre": "subventions_operateurs", "cp_base": 50.0, "cp_cible": 110.0},
+        "c": {"programmes": ["380"], "var_cp": None}, "d": {"programmes": ["386"], "var_cp": None}}}
+    return {"refs": [], "variations_plf": vp}
+
+
+def test_plf_2027_plafonne_et_sans_effet_si_variation_absente(cfg):
+    sc = _sc(cfg, "plf_2027")
+    d = scenarios.detail_plf(_entrees_plf(), sc, cfg)
+    assert d["a"]["effet"] == pytest.approx(0.10) and not d["a"]["plafonnee"]
+    assert d["b"]["var_brute"] == pytest.approx(1.20) and d["b"]["var_plafonnee"] == pytest.approx(0.30) and d["b"]["plafonnee"]
+    assert d["c"]["effet"] is None and d["d"]["effet"] is None and d["c"]["raison"]
+    eff = scenarios.effets_structurels(_entrees_plf(), sc, ["a", "b", "c", "d", "e"], 2025, cfg)
+    assert eff["a"] == pytest.approx(0.10) and eff["b"] == pytest.approx(0.30) and eff[["c", "d", "e"]].abs().sum() == 0
+
+
+def test_plf_2027_plafond_configurable(cfg):
+    import copy
+    c2 = copy.deepcopy(cfg)
+    c2["elasticites"]["plf_2027"]["plafond"] = 0.5
+    c2["elasticites"]["plf_2027"]["elasticite"] = 0.5
+    d = scenarios.detail_plf(_entrees_plf(), _sc(c2, "plf_2027"), c2)
+    assert d["b"]["var_plafonnee"] == pytest.approx(0.5) and d["b"]["effet"] == pytest.approx(0.25)
+
+
+def test_plf_2027_absent_de_la_collecte_aucun_effet(cfg):
+    ent = {"refs": [], "variations_plf": {}}
+    assert scenarios.detail_plf(ent, _sc(cfg, "plf_2027"), cfg) == {}
+    notes = []
+    eff = scenarios.effets_structurels(ent, _sc(cfg, "plf_2027"), ["a"], 2025, cfg, notes)
+    assert eff["a"] == 0 and any("budget_etat absente" in n for n in notes)
+
+
+def test_config_plf_invalide_refusee(tmp_path, cfg):
+    import copy, yaml
+    c2 = copy.deepcopy(cfg)
+    del c2["elasticites"]["plf_2027"]
+    f = tmp_path / "s.yaml"
+    f.write_text(yaml.safe_dump(c2, allow_unicode=True), encoding="utf-8")
+    with pytest.raises(ValueError, match="plf_2027"):
+        scenarios.charger(f)
