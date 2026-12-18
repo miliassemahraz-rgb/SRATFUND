@@ -40,6 +40,14 @@ elasticites:
     programmes_directs: ["380", "181", "424"]    # Fonds vert, Fonds chaleur, France 2030
     statut: "proposé, à valider au jalon J3"
     justification: "Les crédits de paiement financent directement les engagements de ces dispositifs (identité comptable, non une corrélation) : élasticité 1 ; pour les autres programmes, le CP n'est qu'une partie du financement, élasticité 0,5 par prudence."
+  plf_2027:
+    # Scénario « PLF 2027 » (HF-88) : variation du montant = élasticité × variation PLAFONNÉE des crédits de l'État du programme
+    # rattaché (config/fr/budget_programmes.yaml), PLF 2027 contre LFI 2026. Indicateur APPROCHÉ : aucun jeu ouvert ne donne les
+    # crédits par programme du PLF 2027 ; on utilise les subventions de l'État aux opérateurs du jeu « PAP Opérateurs ».
+    elasticite: 1.0
+    plafond: 0.30              # variation appliquée plafonnée à ±30 % (ex. programme 424 : +120 % brut, effet de calendrier France 2030 probable)
+    statut: "proposé, à valider au jalon J3"
+    justification: "Les subventions aux opérateurs financent directement leurs aides : élasticité 1 par défaut ; plafond de ±30 % car une variation très forte relève plutôt d'un calendrier de décaissement que d'un changement durable de l'activité. Programmes sans opérateur subventionné (380) ou nouveaux (386) : aucun effet."
   evenement:
     effet_pct_par_point: 15    # effet réglementaire de scénario ±1 -> ±15 % sur les dispositifs visés
     statut: "proposé, à valider au jalon J3"
@@ -117,3 +125,12 @@ scenarios:
       - familles: [energie, industrie_decarbonation]
         type: renforcement
         effet: 1
+
+  - id: plf_2027
+    nom: PLF 2027
+    description: "Variation PLAFONNÉE (±30 %) des crédits de l'État du programme rattaché à chaque dispositif national, PLF 2027 contre LFI 2026, appliquée aux prévisions 2027 (propagée à 2028-2029 comme les autres scénarios). Indicateur approché : subventions de l'État aux opérateurs (PAP Opérateurs), non crédits du programme entier ; élasticité 1 proposée, à valider au jalon J3."
+    chocs_indicateurs: {}
+    chocs_budget: {}
+    evenements: []
+    variation_credits:
+      annee: 2027

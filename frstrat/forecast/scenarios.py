@@ -31,7 +31,7 @@ from frstrat.forecast import baselines, conformal, explain_reg, features, grid, 
 
 COLONNES_PREVISION = ["dispositif_id", "horizon", "modele", "montant_central", "montant_bas", "montant_haut",
                       "croissance", "croissance_reference", "tendance", "teste", "top_variables", "version_collecte"]
-CLES_SCENARIO = {"id", "nom", "description", "chocs_indicateurs", "chocs_budget", "evenements"}
+CLES_SCENARIO = {"id", "nom", "description", "chocs_indicateurs", "chocs_budget", "evenements", "variation_credits"}
 CLES_EVENEMENT = {"dispositifs", "familles", "type", "effet", "date"}
 CLES_CHOC_IND = {"variation_pct", "points_croissance", "repli"}
 
@@ -65,6 +65,15 @@ def charger(chemin: Path | None = None) -> dict:
         for e in s["evenements"]:
             valider_evenement(e, s["id"])
     el = cfg.get("elasticites") or {}
+    for s_ in cfg["scenarios"]:
+        vc = s_.get("variation_credits")
+        if vc is not None:
+            if not isinstance(vc, dict) or not isinstance(vc.get("annee"), int):
+                raise ValueError(f"Scénario « {s_['id']} » : `variation_credits` attend un dictionnaire avec `annee` (entier).")
+            pl = el.get("plf_2027") or {}
+            if not (isinstance(pl.get("elasticite"), (int, float)) and isinstance(pl.get("plafond"), (int, float)) and pl["plafond"] > 0
+                    and str(pl.get("justification", "")).strip() and pl.get("statut")):
+                raise ValueError("Bloc `elasticites.plf_2027` : elasticite, plafond (> 0), statut et justification obligatoires.")
     for k in ("budget", "evenement", "conjoncture"):
         if k not in el:
             raise ValueError(f"Bloc `elasticites.{k}` absent de scenarios.yaml.")
@@ -103,7 +112,22 @@ def charger_entrees(as_of: date | None = None) -> dict:
     refs = dispositifs.etendre(refs, aides)
     return {"aides": aides, "contexte": lecture.load("contexte"), "budget": lecture.load("budget"),
             "regl": panel_mod.load_reglementation(), "refs": refs, "as_of": as_of or date.today(),
-            "version_collecte": lecture.manifest().get("version")}
+            "version_collecte": lecture.manifest().get("version"), "variations_plf": variations_plf()}
+
+
+def variations_plf(annee: int = 2027, version: str | None = None, base: Path | None = None) -> dict:
+    """Variation des crédits de l'État de l'année `annee` (PLF contre LFI précédente) par dispositif rattaché
+    (`frstrat.budget_etat.resume`), {} si la table `budget_etat` n'est pas publiée. Indicateur approché : à ce jour, subventions de
+    l'État aux opérateurs (PAP Opérateurs), non crédits du programme entier."""
+    from frstrat import budget_etat
+    from frstrat.collecte import lecture
+    try:
+        b = lecture.load("budget_etat", version, base)
+    except FileNotFoundError:
+        return {}
+    corr = budget_etat.charger_correspondances()
+    t = budget_etat.variations_dispositifs(budget_etat.variations_programmes(b), corr)
+    return {"annee": annee, "dispositifs": budget_etat.resume(t, corr, annee)}
 
 
 def _construire(e: dict, contexte: pd.DataFrame, budget: pd.DataFrame, regl: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -322,6 +346,24 @@ def _dernier_plf(budget: pd.DataFrame, base: int, as_of: date, par: dict) -> tup
     return int(pub[-1]), plf[plf["annee"] == pub[-1]]
 
 
+def detail_plf(entrees: dict, scenario: dict, cfg: dict) -> dict[str, dict]:
+    """Par dispositif rattaché : variation brute des CP (PAP Opérateurs), variation plafonnée à ±`plafond`, élasticité et effet
+    (= élasticité × variation plafonnée). Variation indisponible (programme sans opérateur subventionné) ou non définie
+    (programme nouveau) : aucun effet (`effet` None)."""
+    pl = cfg["elasticites"]["plf_2027"]
+    vp = (entrees.get("variations_plf") or {}).get("dispositifs") or {}
+    out = {}
+    for did, x in vp.items():
+        brute = x.get("var_cp")
+        plaf = None if brute is None else float(np.clip(brute, -pl["plafond"], pl["plafond"]))
+        out[did] = {"programmes": x["programmes"], "perimetre": x.get("perimetre"), "var_brute": brute, "var_plafonnee": plaf,
+                    "plafonnee": brute is not None and abs(brute) > pl["plafond"], "cp_base": x.get("cp_base"),
+                    "cp_cible": x.get("cp_cible"), "elasticite": float(pl["elasticite"]),
+                    "effet": None if plaf is None else float(pl["elasticite"]) * plaf,
+                    "raison": ("" if brute is not None else "variation PLF 2027 indisponible ou non définie : aucun effet")}
+    return out
+
+
 def effets_structurels(entrees: dict, scenario: dict, ids: list[str], base: int, cfg: dict,
                        notes: list[str] | None = None) -> pd.Series:
     """Effet relatif sur le montant de chaque dispositif (somme budget + événements + conjoncture), élasticités de
@@ -351,6 +393,13 @@ def effets_structurels(entrees: dict, scenario: dict, ids: list[str], base: int,
             var = float((w * v).sum() / w.sum()) if w.sum() > 0 else float(v.mean())
             k = el["budget"]["directe"] if directs & set(progs) else el["budget"]["defaut"]
             eff[did] += k * var
+    # scénario « PLF 2027 » (HF-88) : variation plafonnée des crédits du programme rattaché × élasticité déclarée
+    if scenario.get("variation_credits"):
+        for did, x in detail_plf(entrees, scenario, cfg).items():
+            if did in eff.index and x["effet"] is not None:
+                eff[did] += x["effet"]
+        if not (entrees.get("variations_plf") or {}).get("dispositifs"):
+            notes.append("Table budget_etat absente de la collecte : le scénario « PLF 2027 » n'a aucun effet.")
     # événements fictifs : effet ±1 -> ± effet_pct_par_point
     for e in scenario.get("evenements") or []:
         vises = list(e.get("dispositifs") or []) + [r["id"] for r in entrees["refs"] if r["famille"] in (e.get("familles") or [])]
@@ -509,6 +558,13 @@ def executer(entrees: dict, choix: dict, cfg: dict | None = None, ids: list[str]
             notes[0:0] = origines
         meta_s[sc["id"]] = {"nom": sc["nom"], "description": sc["description"], "notes": notes,
                             "signaux_modifies": signaux}
+        if sc.get("variation_credits"):
+            meta_s[sc["id"]]["plf_2027"] = {"annee": sc["variation_credits"]["annee"], "plafond": cfg["elasticites"]["plf_2027"]["plafond"],
+                                            "elasticite": cfg["elasticites"]["plf_2027"]["elasticite"],
+                                            "statut": cfg["elasticites"]["plf_2027"]["statut"],
+                                            "indicateur": "approché : variation des subventions de l'État aux opérateurs (PAP Opérateurs), "
+                                                          "non des crédits du programme entier",
+                                            "dispositifs": detail_plf(entrees, sc, cfg)}
     if scenarios and scenarios[0]["id"] != "central":
         raise ValueError("Le scénario « central » doit venir en premier.")
     res = pd.concat(morceaux, ignore_index=True)
