@@ -1339,7 +1339,7 @@
   {
    "jeu": "plf2024",
    "source_url": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf-2024-depenses-2024-selon-nomenclatures-destination-et-nature/exports/json",
-   "licence": "notspecified",
+   "licence": "Non spécifiée par le producteur (data.gouv.fr et data.economie.gouv.fr)",
    "publie_le": "2023-10-03",
    "annees": "2024-2024"
   },

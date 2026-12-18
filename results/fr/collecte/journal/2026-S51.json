@@ -15,7 +15,7 @@
      "valeur": "21"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -44,7 +44,7 @@
      "valeur": "+1,3 %"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -93,7 +93,7 @@
      "valeur": "714 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -261,7 +261,7 @@
      "valeur": "204 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -429,7 +429,7 @@
      "valeur": "37 % contre 26 % en moyenne en 2024 et 2025"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "regions": [],
     "secteurs": [
@@ -482,6 +482,35 @@
   {
    "chiffres": [
     {
+     "libelle": "Subventions aux opérateurs, LFI 2026",
+     "valeur": "50,9 Md€"
+    },
+    {
+     "libelle": "Subventions aux opérateurs, PLF 2027",
+     "valeur": "50,6 Md€"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "−0,6 %"
+    }
+   ],
+   "date": "2026-12-18",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": "https://data.economie.gouv.fr/explore/dataset/plf-2027-pap-operateurs-subventions-lfi-n-1-et-plf-n/"
+   },
+   "id": "budget-etat:plf2027",
+   "importance": 8.564,
+   "resume": "Le jeu « PAP Opérateurs » du PLF 2027 publié le 09/11/2026 donne 50,6 Md€ de subventions de l'État aux opérateurs, contre 50,9 Md€ en LFI 2026 (−0,6 %) : 24 programme(s) en hausse, 36 en baisse. Étape : PLF 2027 déposé ; aucun jeu LFI 2027 publié. Indicateur approché : subventions aux opérateurs, non crédits des programmes entiers.",
+   "rubrique": "Budget",
+   "titre": "Budget de l'État : PLF 2027, subventions aux opérateurs publié le 09/11/2026",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
      "libelle": "Source",
      "valeur": "Fonds Vert"
     },
@@ -498,7 +527,7 @@
      "valeur": "313 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -678,7 +707,7 @@
      "valeur": "267 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -810,7 +839,7 @@
      "valeur": "62 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -954,7 +983,7 @@
      "valeur": "208 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1090,7 +1119,7 @@
      "valeur": "174 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1246,7 +1275,7 @@
      "valeur": "143 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1398,7 +1427,7 @@
      "valeur": "138 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1518,7 +1547,7 @@
      "valeur": "104 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1598,7 +1627,7 @@
      "valeur": "98 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1678,7 +1707,7 @@
      "valeur": "82 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1806,7 +1835,7 @@
      "valeur": "57 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -1942,7 +1971,7 @@
      "valeur": "47 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -2086,7 +2115,7 @@
      "valeur": "138 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -2222,7 +2251,7 @@
      "valeur": "6 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [],
     "regions": [
@@ -2348,7 +2377,7 @@
      "valeur": "8 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [],
     "regions": [
@@ -2498,7 +2527,7 @@
      "valeur": "92 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -2670,7 +2699,7 @@
      "valeur": "62 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -2838,7 +2867,7 @@
      "valeur": "394 k€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [],
     "regions": [
@@ -2972,7 +3001,7 @@
      "valeur": "17 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -3084,7 +3113,7 @@
      "valeur": "24 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -3256,7 +3285,7 @@
      "valeur": "0 ouverts, 0 à venir"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le statut « ouvert » suppose une date de clôture connue. Financeurs dont certains appels n'en ont pas dans leur source : ANR, Commission européenne, Région Occitanie, Région Île-de-France."
@@ -3336,7 +3365,7 @@
      "valeur": "21 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -3460,7 +3489,7 @@
      "valeur": "1 M€"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -3600,7 +3629,7 @@
      "valeur": "+2,6 %"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3682,7 +3711,7 @@
      "valeur": "71 793"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3767,7 +3796,7 @@
      "valeur": "+23 %"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3822,7 +3851,7 @@
      "valeur": "+13 %"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3901,7 +3930,7 @@
      "valeur": "+0,8 %"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -3980,7 +4009,7 @@
      "valeur": "−7,6 %"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -4059,7 +4088,7 @@
      "valeur": "+2,1 %"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -4138,7 +4167,7 @@
      "valeur": "+0,6 %"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -4217,7 +4246,7 @@
      "valeur": "0,0 %"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -4302,7 +4331,7 @@
      "valeur": "+4,9 %"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -4381,7 +4410,7 @@
      "valeur": "+5,9 %"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -4460,7 +4489,7 @@
      "valeur": "+3,7 %"
     }
    ],
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "detail": {
     "regions": [],
     "secteurs": [],

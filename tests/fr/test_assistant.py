@@ -28,7 +28,8 @@ TERMES_STRAT = ["MASE", "PROMETHEE", "TOPSIS", "AHP", "entropie", "Kendall", "Br
                 "Flux net", "Ratio de cohérence", "Libellé obligatoire", "Appels prévisibles", "Activités recommandées",
                 "Probabilité de hausse", "Probabilité de financement", "élasticité", "effet structurel", "Tendance exacte",
                 "Erreur de calibration", "Hypothèses", "cellule", "quadrant", "primo", "Accessibilité", "fenêtre",
-                "Enveloppe", "récurrence", "Fourchette", "tirages", "Variables qui pèsent", "Rang médian"]
+                "Enveloppe", "récurrence", "Fourchette", "tirages", "Variables qui pèsent", "Rang médian",
+                "PLF", "LFI", "programme budgétaire", "PAP Opérateurs"]
 TERMES_COLLECTE = ["Prochaine collecte", "SIREN vérifiés", "masqué", "reprise", "Empreinte", "Licence", "Chaîne de collecte",
                    "Confidentialité", "Contexte économique", "Profil des entreprises", "NAF", "ETI", "Nouveau", "À la une",
                    "Sources collectées"]

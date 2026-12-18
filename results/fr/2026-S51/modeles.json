@@ -5,7 +5,7 @@
    "variante": "ridge_contraint_relatif_nowcast",
    "base": "ridge_contraint_relatif",
    "retard_publication_jours": 90,
-   "jour_coupe": "09-18",
+   "jour_coupe": "09-19",
    "origines": [
     2025
    ],
@@ -23,9 +23,9 @@
    },
    "mase_par_origine": {
     "2024": 1.0352870577339348,
-    "2025": 0.9755552245186422
+    "2025": 0.975502596458483
    },
-   "mase_variante": 0.9755552245186422,
+   "mase_variante": 0.975502596458483,
    "couverture_variante": 0.6944444444444444,
    "mase_publie": 0.951366500318731,
    "mase_reference": 1.0775790918963408,
@@ -33,27 +33,27 @@
    "couverture_publie": 0.6944444444444444,
    "plancher_2026": {
     "violation": 0.3036649214659686,
-    "ecart_median": 0.4539701414060484,
+    "ecart_median": 0.4525130352348046,
     "n": 191
    },
    "sensibilite_retard": [
     {
      "retard_jours": 0,
-     "jour_coupe": "12-17",
-     "mase": 0.8999232180759205,
+     "jour_coupe": "12-18",
+     "mase": 0.8987649723102871,
      "couverture": 0.75
     },
     {
      "retard_jours": 180,
-     "jour_coupe": "06-20",
-     "mase": 0.9820746222755771,
+     "jour_coupe": "06-21",
+     "mase": 0.9820686663077309,
      "couverture": 0.6825396825396826
     }
    ],
    "publiee": false,
    "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : exclue au contrôle du plancher de l'année en cours ; MASE 0.976 non inférieur à celui du modèle publié ridge_contraint_relatif (0.951). Le modèle publié (ridge_contraint_relatif) est conservé (MASE 0.976 pour la variante contre 0.951, sur 1 origine(s) comparable(s)).",
    "notes": [
-    "Le test SIMULE l'année partielle : pour chaque origine T, montants de l'année T attribués jusqu'à la date de coupe (09-18) ; la saisonnalité de chaque source n'utilise que les années complètes antérieures à T.",
+    "Le test SIMULE l'année partielle : pour chaque origine T, montants de l'année T attribués jusqu'à la date de coupe (09-19) ; la saisonnalité de chaque source n'utilise que les années complètes antérieures à T.",
     "BIAIS : la date d'attribution n'est pas la date de publication. Les données réelles arrivent avec retard : le test est optimiste. Retard de publication prudent retenu : 90 jours (réglage, non mesuré : une seule collecte datée, le retard réel de chaque source n'est pas estimable) ; sensibilité aux autres retards donnée.",
     "Ce que la mesure valide : l'estimation de l'année EN COURS à partir de son montant partiel (horizon 1). Les années suivantes (2027-2029) reprennent ce niveau sans croissance additionnelle : non mesurées.",
     "Une seule origine entraînée (2025) sert à la décision : l'origine 2024 n'a aucune paire d'apprentissage (la variante y vaut le modèle de base). Peu de recul : conclusion fragile."
@@ -619,9 +619,9 @@
   }
  },
  "cellules": {
-  "as_of": "2026-12-17",
+  "as_of": "2026-12-18",
   "version_collecte": "2026-S51",
-  "duree_s": 95.5,
+  "duree_s": 91.4,
   "periodes": {
    "derniere_complete": "2025-S2",
    "premiere": "2022-S1",

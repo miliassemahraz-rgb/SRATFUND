@@ -1,9 +1,9 @@
 {
  "version": "2026-S51",
  "version_collecte": "2026-S51",
- "date_collecte": "2026-12-17",
+ "date_collecte": "2026-12-18",
  "statut_collecte": "complete",
- "genere_le": "2026-12-18T10:23:01+00:00",
+ "genere_le": "2026-12-18T10:35:28+00:00",
  "annee_base": 2025,
  "horizons": [
   2027,
@@ -21,12 +21,12 @@
   "activites.parquet": "4f2f7b17c56e79cce6e12b31415801b2fb8ff56f6143de8744e12c0f7e283987",
   "scenarios.parquet": "c9cd43704443a5f3b223baf896a923193039f730d2b061405d42e84d0d0b2e97",
   "forecast_aap.parquet": "621cb434db8df9ea73991f753056d689adfb1099abcaa8e9d0bc7474a1fb2157",
-  "modeles_dispositifs.json": "aa10a910883f0e67bdef9316451c4bde952c77e433e20a1ece04839141a3e222",
-  "modeles_cellules.json": "7698109b33203ca43def12cf405e877446054bdc4239cff8601f13fabec05d90",
+  "modeles_dispositifs.json": "0ee1b0e0ad753f6acad71cb79ed2986e3a79510d52313f76d4ff40d3d438c80e",
+  "modeles_cellules.json": "de2efd41f66427b84814d48cb91444562d88c19461fb3b048b9cb127f26fe2c7",
   "modeles_aap.json": "244545e2771c464afc3c52fa2b283ee2b8c60051b632a10afe93a4801cba402c",
   "scenarios.json": "a8875aff2a2c739c283614eb9bc1d2e143fc1a744821face995a4c35c9aa7688"
  },
- "sha256_manifeste": "19a8daa9f6cf993181fd9457525142b446dac6c81a5a5858bcaa42e9a6c703b3",
+ "sha256_manifeste": "86eae36b4e5b53aaeba0cdf71f4b154b7c428b1013bece8cfe85a52c79cdc114",
  "modeles_retenus": {
   "dispositifs": {
    "modele": "ridge_contraint_relatif",
@@ -49,7 +49,7 @@
    "deduite": "frequence"
   }
  },
- "aap": "1361 séries prévues",
+ "aap": "5322 éditions, 1361 séries",
  "aap_publiee_par_la_collecte": true,
  "classements": {
   "dispositif|2027": {
@@ -200,14 +200,14 @@
   "statut": "propose",
   "variante": "ridge_contraint_relatif_nowcast",
   "publiee": false,
-  "mase_variante": 0.9755552245186422,
+  "mase_variante": 0.975502596458483,
   "mase_publie": 0.951366500318731,
   "mase_reference": 1.0775790918963408,
   "reference": "moyenne_propre",
   "origines": [
    2025
   ],
-  "jour_coupe": "09-18",
+  "jour_coupe": "09-19",
   "retard_publication_jours": 90,
   "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : exclue au contrôle du plancher de l'année en cours ; MASE 0.976 non inférieur à celui du modèle publié ridge_contraint_relatif (0.951). Le modèle publié (ridge_contraint_relatif) est conservé (MASE 0.976 pour la variante contre 0.951, sur 1 origine(s) comparable(s))."
  },

@@ -516,6 +516,61 @@ glossaire:
       non approuvé (HF-85) et ne change pas le classement multicritère.
     sec: "strat:previsions"
     voir: [annee_complete, alerte_annee_en_cours, nowcast]
+  - id: plf_def
+    terme: PLF
+    synonymes: ["projet de loi de finances", "PLF 2027", "loi de finances en préparation", "projet de budget"]
+    d: >-
+      Le projet de loi de finances (PLF) est le budget de l'État proposé au Parlement à l'automne pour l'année suivante. Le
+      PLF 2027 est déposé ; il n'est pas voté. La plateforme lit les jeux ouverts de ses crédits (source budget_etat) et s'en
+      sert pour un scénario, jamais pour la prévision publiée.
+    sec: "strat:scenarios"
+    voir: [lfi_def, scenario_plf_2027, programme_budgetaire]
+  - id: lfi_def
+    terme: LFI
+    synonymes: ["loi de finances initiale", "LFI 2026", "budget voté"]
+    d: >-
+      La loi de finances initiale (LFI) est le budget voté et promulgué pour une année. La LFI 2026 sert de base de
+      comparaison au PLF 2027 ; aucun jeu ouvert de la LFI 2027 n'est publié à ce jour, l'étape affichée est donc « PLF 2027
+      déposé ».
+    sec: "strat:scenarios"
+    voir: [plf_def, cp_ae_def]
+  - id: cp_ae_def
+    terme: AE et CP
+    synonymes: ["autorisations d'engagement", "crédits de paiement", "AE", "CP", "engagements et paiements"]
+    d: >-
+      Les autorisations d'engagement (AE) sont le plafond des dépenses que l'État peut engager ; les crédits de paiement
+      (CP) sont le plafond de ce qu'il peut décaisser dans l'année. Les variations affichées portent surtout sur les CP, qui
+      suivent le mieux les versements de l'année ; les AE sont données à titre d'information.
+    sec: "strat:dispositif"
+    voir: [programme_budgetaire, plf_def]
+  - id: programme_budgetaire
+    terme: programme budgétaire
+    synonymes: ["programme", "programmes budgétaires", "programme 181", "programme 380", "programme 424", "mission budgétaire", "rattachement au programme"]
+    d: >-
+      Un programme budgétaire regroupe des crédits de l'État pour une politique publique (par exemple 181 Prévention des
+      risques, qui finance l'ADEME, 380 Fonds vert, 424 France 2030). Le rattachement d'un dispositif à son programme est
+      proposé, vérifié sur les libellés des documents budgétaires, et à valider au jalon J3 ; régionaux et européens n'en ont pas.
+    sec: "strat:dispositif"
+    voir: [operateur_def, cp_ae_def]
+  - id: operateur_def
+    terme: opérateur de l'État
+    synonymes: ["opérateur", "opérateurs", "PAP Opérateurs", "subventions aux opérateurs", "subvention pour charges de service public"]
+    d: >-
+      Un opérateur est un organisme public financé par l'État pour mettre en oeuvre une politique (ADEME, ANR, Bpifrance par
+      exemple). Le jeu « PAP Opérateurs » donne leurs subventions LFI 2026 et PLF 2027 par programme : c'est le seul jeu ouvert
+      du PLF 2027, d'où un indicateur approché, qui ne couvre pas tous les crédits du programme.
+    sec: "strat:scenarios"
+    voir: [programme_budgetaire, scenario_plf_2027]
+  - id: scenario_plf_2027
+    terme: scénario PLF 2027
+    synonymes: ["scénario PLF", "plafond de la variation", "variation plafonnée", "effet du PLF"]
+    d: >-
+      Scénario toujours livré : il applique aux prévisions des dispositifs rattachés la variation des crédits de leur programme
+      (PLF 2027 contre LFI 2026), plafonnée à plus ou moins 30 %, avec une élasticité de 1 (proposée, à valider au jalon J3). Le
+      classement multicritère est recalculé ; l'écart de rang avec le central est affiché. Les programmes sans variation (380,
+      386) n'ont aucun effet. Hypothèse de scénario, non une prévision.
+    sec: "strat:scenarios"
+    voir: [plf_def, elasticite, operateur_def]
   - id: nowcast
     terme: nowcast
     synonymes: ["prise en compte de l'année en cours", "variante nowcast", "ridge_contraint_relatif_nowcast", "année partielle simulée", "retard de publication"]
@@ -736,8 +791,9 @@ glossaire:
     synonymes: ["scénario", "scénario central", "rigueur budgétaire", "ralentissement économique", "accélération de la transition", "réforme du CIR", "choc", "chocs"]
     d: >-
       Un scénario applique des chocs déclarés aux entrées (contexte économique, crédits de paiement, événements
-      réglementaires fictifs) puis recalcule la prévision. Cinq scénarios : central, rigueur budgétaire (crédits en baisse
-      de 10 %), réforme du CIR et du CII, ralentissement économique, accélération de la transition. Ce n'est pas une
+      réglementaires fictifs) puis recalcule la prévision. Six scénarios : central, rigueur budgétaire (crédits en baisse
+      de 10 %), réforme du CIR et du CII, ralentissement économique, accélération de la transition, PLF 2027 (variation
+      plafonnée des crédits de l'État du programme rattaché). Ce n'est pas une
       prévision.
     sec: "strat:scenarios"
     voir: [elasticite, effet_ml_structurel]
@@ -896,7 +952,7 @@ glossaire:
     voir: [scenarios_def]
   - id: budget_plf
     terme: crédits de paiement (PLF)
-    synonymes: ["budget PLF", "crédits de paiement", "CP", "PLF", "projet de loi de finances", "LFI", "programmes"]
+    synonymes: ["budget PLF", "crédits de paiement (PLF)", "projet de loi de finances"]
     d: >-
       Crédits de paiement de l'État par exercice, tirés du projet de loi de finances (loi de finances initiale si elle est
       présente). La variation d'une année à l'autre est publiée comme actualité « Budget » et le choc de budget d'un
@@ -1102,6 +1158,15 @@ sections:
 
 # ---------------------------------------------------------------------------------------------------------------
 faq:
+  - q: Comment le PLF 2027 est-il pris en compte ?
+    mots: [PLF, 2027, budget, crédits, programme, scénario, LFI, loi de finances]
+    r: >-
+      La collecte lit les jeux ouverts du budget de l'État (LFI 2021 à 2023, PLF 2024 à 2027). Chaque dispositif national
+      financé par l'État est rattaché à un programme budgétaire (proposé, à valider). Le PLF 2027 agit de deux façons : le
+      scénario « PLF 2027 » applique aux prévisions la variation plafonnée à plus de ou moins 30 % des crédits du programme et
+      recalcule le classement ; une variante de modèle testée sur le passé (HF-87) n'est publiée que si elle bat le modèle
+      publié. La prévision centrale n'est pas modifiée. L'indicateur est approché : subventions de l'État aux opérateurs.
+    sec: "strat:scenarios"
   - q: Qu'est-ce que le noyau stable ?
     mots: [noyau, stable, palier, top 20, top 40]
     r: >-
