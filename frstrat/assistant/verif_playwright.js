@@ -141,49 +141,7 @@ async function scenarioIA(navigateur, nom, cfg, photo) {
   await page.waitForFunction(() => !document.querySelector('.as-envoi').hidden, null, { timeout: 5000 });
   const c2 = await page.evaluate(() => window.__appels[1].input.map(m => m.role).join(','));
   verifie(c2 === 'user,user,assistant,user', nom + ' : historique renvoyé en messages (' + c2 + ')');
-  const out = await page.evaluate/* Budget de l'État (PLF 2027) : carte de la vue d'ensemble, bloc de la fiche (rattaché, non rattaché), onglet Scénarios
-   (indicateur approché, valeur brute et plafonnée, effet sur le classement), bloc crédits de Méthode. Navigation par aller(). */
-async function verifierBudget(navigateur, enIframe) {
-  const nom = 'budget de l\'État' + (enIframe ? ' (iframe)' : '');
-  console.log('--- strat : ' + nom);
-  fs.mkdirSync(CAPTURES, { recursive: true });
-  const { ctx, page, erreurs } = await nouvellePage(navigateur, { viewport: { width: 1280, height: 900 } });
-  let cible = page;
-  if (enIframe) cible = await ouvrirIframe(page, PAGES.strat.fichier); else await ouvrirDirect(page, PAGES.strat.fichier);
-  const norm = t => t.replace(/\u202f|\u00a0/g, ' ');
-  verifie(await cible.evaluate(() => !document.getElementById('bande-plf').hidden), nom + ' : carte « PLF 2027 » visible dans la vue d\'ensemble');
-  const carte = norm(await cible.innerText('#plf-corps'));
-  verifie(/PLF 2027 déposé/.test(carte) && /Indicateur approché/.test(carte) && /subventions de l'État aux opérateurs/.test(carte) && /Programmes en hausse/.test(carte), nom + ' : étape et indicateur approché affichés');
-  verifie(/Prévision indicative ; fiabilité mesurée : .* un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains\./.test(carte), nom + ' : mention obligatoire sous la carte');
-  if (!enIframe) await page.screenshot({ path: path.join(CAPTURES, 'vue-ensemble-plf.png'), fullPage: false });
-  await cible.evaluate(() => aller('dispositif/ademe_fonds_chaleur_reseaux')); await attends(400);
-  const f = norm(await cible.innerText('#fiche-corps'));
-  verifie(/Budget de l'État/.test(f) && /Programme budgétaire \(rattachement proposé\)/.test(f) && /181 Prévention des risques/.test(f), nom + ' : bloc « Budget de l\'État » de la fiche (programme 181)');
-  verifie(/LFI 2026 → PLF 2027/.test(f) && /[+]10[,.]0 %|\+10,0 %/.test(f) && /PAP Opérateurs/.test(f) && /data\.economie\.gouv\.fr/.test(f), nom + ' : crédits LFI 2026 → PLF 2027, variation et source');
-  verifie(/Les crédits n'établissent pas de lien de cause à effet/.test(f), nom + ' : mise en garde causale');
-  if (!enIframe) await page.screenshot({ path: path.join(CAPTURES, 'fiche-budget.png'), fullPage: false });
-  await cible.evaluate(() => aller('dispositif/fv_zfe_mobilites')); await attends(400);
-  const g = norm(await cible.innerText('#fiche-corps'));
-  verifie(/Programme budgétaire \(rattachement proposé\)/.test(g) && /380/.test(g) && /indisponible/.test(g) && /aucun effet/.test(g), nom + ' : programme 380 : variation indisponible, aucun effet');
-  await cible.evaluate(() => aller('dispositif/cir')); await attends(400);
-  verifie(!/Budget de l'État/.test(await cible.innerText('#fiche-corps')), nom + ' : pas de bloc budget pour un dispositif non rattaché (CIR)');
-  await cible.evaluate(() => aller('scenarios')); await attends(300);
-  await cible.click('#scen-corps button:has-text("PLF 2027")'); await attends(400);
-  const sc = norm(await cible.innerText('#scen-corps'));
-  verifie(/Indicateur approché : subventions de l'État aux opérateurs/.test(sc) && /PLAFONNÉE à ±30 %/.test(sc), nom + ' : scénario PLF 2027 : indicateur approché et plafond');
-  verifie(/\+120(,\d)? %/.test(sc) && /\+30(,\d)? % \(plafonnée\)/.test(sc), nom + ' : valeur brute (+120 %) et valeur plafonnée (+30 %) affichées');
-  verifie(/Le top 10 est inchangé|Top 10 : \d+ entrée/.test(sc) && /Noyau stable \(palier A\)/.test(sc), nom + ' : effet sur le top 10 et le noyau stable');
-  verifie(/Prévision indicative ; fiabilité mesurée/.test(sc), nom + ' : mention obligatoire dans l\'onglet Scénarios');
-  if (!enIframe) await page.screenshot({ path: path.join(CAPTURES, 'scenario-plf-2027.png'), fullPage: true });
-  await cible.evaluate(() => aller('methode')); await attends(400);
-  const m = norm(await cible.innerText('#meth-corps'));
-  verifie(/Expérience : crédits budgétaires du programme rattaché/.test(m) && /Variante non publiée|Variante publiée/.test(m), nom + ' : bloc de l\'expérience crédits dans Méthode');
-  verifie(await cible.evaluate(() => !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(document.body.innerText)), nom + ' : aucun identifiant à 9 chiffres affiché');
-  verifie(erreurs.length === 0, nom + ' : aucune erreur console / réseau (' + erreurs.join(' | ') + ')');
-  await ctx.close();
-}
-
-(async () => {
+  const out = await page.evaluate(async () => {
     const T = {}; window.__outils.forEach(t => { T[t.name] = t; });
     const g = await T.chercher_glossaire.execute({ requete: 'MASE' }, {});
     const s = await T.lire_section.execute({ id: Object.keys(window.__outils).length ? document.querySelector('section.vue').id.replace('v-', '') : '' }, {});
@@ -333,6 +291,48 @@ async function verifierDepassement(navigateur, enIframe) {
   await cible.evaluate(() => aller('methode')); await attends(400);
   const m = (await cible.innerText('#meth-corps')).replace(/\u202f|\u00a0/g, ' ');
   verifie(/Expérience : prise en compte de l'année en cours \(nowcast\)/.test(m) && /BIAIS|biais/.test(m) && /retard de publication/i.test(m), nom + ' : bloc de l\'expérience nowcast dans Méthode (biais et retard documentés)');
+  verifie(await cible.evaluate(() => !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(document.body.innerText)), nom + ' : aucun identifiant à 9 chiffres affiché');
+  verifie(erreurs.length === 0, nom + ' : aucune erreur console / réseau (' + erreurs.join(' | ') + ')');
+  await ctx.close();
+}
+
+/* Budget de l'État (PLF 2027) : carte de la vue d'ensemble, bloc de la fiche (rattaché, non rattaché), onglet Scénarios
+   (indicateur approché, valeur brute et plafonnée, effet sur le classement), bloc crédits de Méthode. Navigation par aller(). */
+async function verifierBudget(navigateur, enIframe) {
+  const nom = 'budget de l\'État' + (enIframe ? ' (iframe)' : '');
+  console.log('--- strat : ' + nom);
+  fs.mkdirSync(CAPTURES, { recursive: true });
+  const { ctx, page, erreurs } = await nouvellePage(navigateur, { viewport: { width: 1280, height: 900 } });
+  let cible = page;
+  if (enIframe) cible = await ouvrirIframe(page, PAGES.strat.fichier); else await ouvrirDirect(page, PAGES.strat.fichier);
+  const norm = t => t.replace(/\u202f|\u00a0/g, ' ');
+  verifie(await cible.evaluate(() => !document.getElementById('bande-plf').hidden), nom + ' : carte « PLF 2027 » visible dans la vue d\'ensemble');
+  const carte = norm(await cible.innerText('#plf-corps'));
+  verifie(/PLF 2027 déposé/.test(carte) && /Indicateur approché/.test(carte) && /subventions de l'État aux opérateurs/.test(carte) && /Programmes en hausse/.test(carte), nom + ' : étape et indicateur approché affichés');
+  verifie(/Prévision indicative ; fiabilité mesurée : .* un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains\./.test(carte), nom + ' : mention obligatoire sous la carte');
+  if (!enIframe) await page.screenshot({ path: path.join(CAPTURES, 'vue-ensemble-plf.png'), fullPage: false });
+  await cible.evaluate(() => aller('dispositif/ademe_fonds_chaleur_reseaux')); await attends(400);
+  const f = norm(await cible.innerText('#fiche-corps'));
+  verifie(/Budget de l'État/.test(f) && /Programme budgétaire \(rattachement proposé\)/.test(f) && /181 Prévention des risques/.test(f), nom + ' : bloc « Budget de l\'État » de la fiche (programme 181)');
+  verifie(/LFI 2026 → PLF 2027/.test(f) && /[+]10[,.]0 %|\+10,0 %/.test(f) && /PAP Opérateurs/.test(f) && /data\.economie\.gouv\.fr/.test(f), nom + ' : crédits LFI 2026 → PLF 2027, variation et source');
+  verifie(/Les crédits n'établissent pas de lien de cause à effet/.test(f), nom + ' : mise en garde causale');
+  if (!enIframe) await page.screenshot({ path: path.join(CAPTURES, 'fiche-budget.png'), fullPage: false });
+  await cible.evaluate(() => aller('dispositif/fv_zfe_mobilites')); await attends(400);
+  const g = norm(await cible.innerText('#fiche-corps'));
+  verifie(/Programme budgétaire \(rattachement proposé\)/.test(g) && /380/.test(g) && /indisponible/.test(g) && /aucun effet/.test(g), nom + ' : programme 380 : variation indisponible, aucun effet');
+  await cible.evaluate(() => aller('dispositif/cir')); await attends(400);
+  verifie(!/Budget de l'État/.test(await cible.innerText('#fiche-corps')), nom + ' : pas de bloc budget pour un dispositif non rattaché (CIR)');
+  await cible.evaluate(() => aller('scenarios')); await attends(300);
+  await cible.click('#scen-corps button:has-text("PLF 2027")'); await attends(400);
+  const sc = norm(await cible.innerText('#scen-corps'));
+  verifie(/Indicateur approché : subventions de l'État aux opérateurs/.test(sc) && /PLAFONNÉE à ±30 %/.test(sc), nom + ' : scénario PLF 2027 : indicateur approché et plafond');
+  verifie(/\+120(,\d)? %/.test(sc) && /\+30(,\d)? % \(plafonnée\)/.test(sc), nom + ' : valeur brute (+120 %) et valeur plafonnée (+30 %) affichées');
+  verifie(/Le top 10 est inchangé|Top 10 : \d+ entrée/.test(sc) && /Noyau stable \(palier A\)/.test(sc), nom + ' : effet sur le top 10 et le noyau stable');
+  verifie(/Prévision indicative ; fiabilité mesurée/.test(sc), nom + ' : mention obligatoire dans l\'onglet Scénarios');
+  if (!enIframe) await page.screenshot({ path: path.join(CAPTURES, 'scenario-plf-2027.png'), fullPage: true });
+  await cible.evaluate(() => aller('methode')); await attends(400);
+  const m = norm(await cible.innerText('#meth-corps'));
+  verifie(/Expérience : crédits budgétaires du programme rattaché/.test(m) && /Variante non publiée|Variante publiée/.test(m), nom + ' : bloc de l\'expérience crédits dans Méthode');
   verifie(await cible.evaluate(() => !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(document.body.innerText)), nom + ' : aucun identifiant à 9 chiffres affiché');
   verifie(erreurs.length === 0, nom + ' : aucune erreur console / réseau (' + erreurs.join(' | ') + ')');
   await ctx.close();
