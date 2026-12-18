@@ -222,6 +222,42 @@ def _separer_modeles(md: dict | None, mc: dict | None, ma: dict | None) -> tuple
     return bt, mod
 
 
+def _budget_etat(ctx: Contexte, sortie: Path) -> dict | None:
+    """Crédits de l'État par dispositif rattaché (PLF 2027 contre LFI 2026) et par programme : écrit `budget_etat.json`
+    (indicateur approché, voir `frstrat/budget_etat.py`). None si la table `budget_etat` n'est pas publiée par la collecte."""
+    from frstrat import budget_etat
+    try:
+        b = lecture.load("budget_etat", ctx.version, ctx.collecte_base)
+    except FileNotFoundError:
+        _ecrire_json(sortie / "budget_etat.json", {"present": False})
+        return None
+    corr = budget_etat.charger_correspondances()
+    v = budget_etat.variations_programmes(b)
+    t = budget_etat.variations_dispositifs(v, corr)
+    annee = int(pd.to_numeric(b.loc[b["etape"] == "plf", "annee"]).max())
+    etapes_lfi = b[(b["etape"] == "lfi") & (pd.to_numeric(b["annee"]) >= annee)]
+    etape = "lfi" if len(etapes_lfi) else "plf"
+    prog = v[v["annee"] == annee]
+    libelles = b.dropna(subset=["programme_libelle"]).drop_duplicates("programme_code").set_index("programme_code")["programme_libelle"]
+    jeux = (b.sort_values("publie_le").groupby("jeu").agg(source_url=("source_url", "first"), licence=("licence", "first"),
+                                                          publie_le=("publie_le", "max"), annee_min=("annee", "min"),
+                                                          annee_max=("annee", "max")).reset_index())
+    nan = lambda x: None if x is None or (isinstance(x, float) and np.isnan(x)) else x     # noqa: E731
+    res = {"present": True, "annee": annee, "etape": etape,
+           "etape_libelle": f"PLF {annee} déposé (LFI {annee} non publiée dans les jeux ouverts)" if etape == "plf" else f"LFI {annee} promulguée",
+           "indicateur": "approché : variation des subventions de l'État aux opérateurs (PAP Opérateurs), non des crédits du programme entier",
+           "dispositifs": budget_etat.resume(t, corr, annee),
+           "programmes": [{"code": str(r["programme_code"]), "libelle": str(libelles.get(r["programme_code"], "")),
+                           "perimetre": r["perimetre"], "cp_base": nan(r["cp_base"]), "cp_cible": nan(r["cp_cible"]),
+                           "var_cp": nan(r["var_cp"]), "ae_base": nan(r["ae_base"]), "ae_cible": nan(r["ae_cible"]),
+                           "var_ae": nan(r["var_ae"]), "remarque": r["remarque"]} for _, r in prog.iterrows()],
+           "jeux": [{"jeu": r["jeu"], "source_url": r["source_url"], "licence": r["licence"],
+                     "publie_le": None if pd.isna(r["publie_le"]) else str(r["publie_le"])[:10],
+                     "annees": f"{int(r['annee_min'])}-{int(r['annee_max'])}"} for _, r in jeux.iterrows()]}
+    _ecrire_json(sortie / "budget_etat.json", res)
+    return res
+
+
 def _etape_mcda(ctx: Contexte) -> None:
     from frstrat import dispositifs
     P = ctx.processed
@@ -308,9 +344,18 @@ def _etape_mcda(ctx: Contexte) -> None:
         sortie / "historique_dispositifs.parquet", index=False)      # 5 années complètes + année en cours (partielle)
     depasses = (sorted(fd.loc[fd["depassement_annee_en_cours"].astype(bool), "dispositif_id"].astype(str).unique())
                 if "depassement_annee_en_cours" in fd.columns else None)
+    budget = _budget_etat(ctx, sortie)
+    credits_snap = None
+    if budget:
+        credits_snap = {"etape": budget["etape"], "annee": budget["annee"],
+                        "dispositifs": {k: [None if v["var_cp"] is None else round(v["var_cp"], 4), v["cp_cible"]]
+                                        for k, v in budget["dispositifs"].items() if v["cp_cible"] is not None}}
     ctx.notes["instantane"] = historique.instantane(
         ctx.version, m, res["robustesse"], pert, _opportunites_ouvertes(ctx), jour=date.today(), collecte=ctx.version,
-        depassements=depasses)
+        depassements=depasses, credits=credits_snap)
+    effet_plf = strategie.effet_scenario_plf(res["details"], sc, m, res["robustesse"], cfg)
+    if effet_plf is not None:
+        scmeta["classement_plf_2027"] = effet_plf
     paliers = strategie.synthese_paliers(res["robustesse"], m, cfg)
     if paliers is not None:
         _ecrire_json(sortie / "paliers.json", paliers)
@@ -347,6 +392,9 @@ def _etape_mcda(ctx: Contexte) -> None:
                                 "tau_ahp_entropie": v["tau_ahp_entropie"]} for k, v in res["poids"].items()},
             "mentions": mentions,
             "annee_en_cours": md.get("annee_en_cours"),
+            "credits": ({k: md["experience_credits"].get(k) for k in ("statut", "variante", "publiee", "mase_variante", "mase_publie",
+                                                                      "mase_reference", "reference", "origines", "raison")}
+                        if md.get("experience_credits") else None),
             "nowcast": ({k: md["experience_nowcast"].get(k) for k in ("statut", "variante", "publiee", "mase_variante", "mase_publie",
                                                                        "mase_reference", "reference", "origines", "jour_coupe",
                                                                        "retard_publication_jours", "raison")}

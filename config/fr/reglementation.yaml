@@ -18,4 +18,10 @@
 #     effet: 1
 #     source_url: https://www.legifrance.gouv.fr/...
 #     citation: "..."
+#
+# PLF 2027 (17/12/2026) : AUCUNE entrée ajoutée. Un projet de loi de finances déposé n'est pas un événement réglementaire (il
+# n'est pas voté) ; sa date de dépôt, son étape et ses articles ne sont vérifiables que sur budget.gouv.fr et Légifrance, tous
+# deux protégés par des défis anti-robots (Incapsula, Cloudflare) que la plateforme ne contourne pas. Le seul fait vérifié est la
+# publication, le 09/11/2026, du jeu ouvert « PLF 2027 - PAP Opérateurs - Subventions LFI N-1 et PLF N » (data.economie.gouv.fr) :
+# il alimente la source `budget_etat` et le scénario « PLF 2027 », non ce fichier.
 []

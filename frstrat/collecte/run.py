@@ -281,13 +281,17 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
     prev_aap = None
     if prev_v and (prev_dir / "aap.parquet").is_file():
         prev_aap = pd.read_parquet(prev_dir / "aap.parquet")
+    prev_be = None
+    if prev_v and (prev_dir / "budget_etat.parquet").is_file():
+        prev_be = pd.read_parquet(prev_dir / "budget_etat.parquet")
     jr = journal.semaine(prev_aides, aides_pub, version, None,
                          extra={"statut": statut, "alertes": alertes,
                                 "sources": {k: {x: v.get(x) for x in ("statut", "lignes", "reprise_de")}
                                             for k, v in manifest_src.items()}})
     jr["actualites"] = actualites.actualites(aides_pub, publies["contexte"], publies["budget"], manifest, jr,
                                              precedent=prev_m, connues=_ids_connus(journal_dir, version),
-                                             aap=publies["aap"], aap_precedent=prev_aap)
+                                             aap=publies["aap"], aap_precedent=prev_aap,
+                                             budget_etat=publies.get("budget_etat"), budget_etat_precedent=prev_be)
     journal.ecrire(jr, version, journal_dir)
 
     final = base / version

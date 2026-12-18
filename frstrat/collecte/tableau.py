@@ -48,7 +48,7 @@ def _comptes(s: pd.Series, vide: str) -> list[dict]:
     return [{"cle": str(k), "n": int(v)} for k, v in c.items()]
 
 
-def _actualites(v: str, jr: dict, jd: Path, aides, ctx, bud, man, base, aap=None, aap_prec=None) -> list[dict]:
+def _actualites(v: str, jr: dict, jd: Path, aides, ctx, bud, man, base, aap=None, aap_prec=None, be=None, be_prec=None) -> list[dict]:
     """Actualités de la version courante (journal, sinon calculées) + celles des 8 journaux précédents,
     dédupliquées par id : un fait « événement » (dispositif, secteurs) garde sa PREMIÈRE semaine (pas de nouvelle carte
     chaque semaine), un fait « état » (contexte, budget, de minimis, sources) la plus récente. Plus récentes d'abord."""
@@ -56,7 +56,7 @@ def _actualites(v: str, jr: dict, jd: Path, aides, ctx, bud, man, base, aap=None
     if cour is None:
         prec = next((x for x in reversed(lecture.versions(base)) if x < v), None)
         cour = moteur.actualites(aides, ctx, bud, man, jr, precedent=lecture.manifest(prec, base) if prec else None,
-                                 aap=aap, aap_precedent=aap_prec)
+                                 aap=aap, aap_precedent=aap_prec, budget_etat=be, budget_etat_precedent=be_prec)
     toutes = list(cour)
     anciens = sorted((p for p in jd.glob("*.json") if p.stem < v), reverse=True)[:JOURNAUX_PRECEDENTS] if jd.is_dir() else []
     for p in anciens:
@@ -122,7 +122,11 @@ def donnees(version: str | None = None, base: Path | None = None, journal_dir: P
                 for i, x in ctx.groupby("indicateur_id")]
     bud = lecture.load("budget", v, base)
     aap, aap_prec = _aap(v, base)
-    actus = _actualites(v, jr, jd, aides, ctx_brut, bud, man, base, aap, aap_prec)
+    try:
+        be = lecture.load("budget_etat", v, base)
+    except FileNotFoundError:
+        be = None
+    actus = _actualites(v, jr, jd, aides, ctx_brut, bud, man, base, aap, aap_prec, be)
     cp = bud.assign(annee=bud["annee"].astype(int), cp_eur=bud["cp_eur"].astype(float)).groupby("annee")["cp_eur"].sum()
 
     return {

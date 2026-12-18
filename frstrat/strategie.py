@@ -325,6 +325,57 @@ def ajouter_quadrants(m: pd.DataFrame) -> pd.DataFrame:
     return m
 
 
+SCENARIO_PLF = "plf_2027"      # traité à part (HF-88) : ne compte pas dans l'écart de rang maximal des scénarios de conjoncture
+
+
+def _rangs_scenario(r: dict, g: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
+    """(rang central, rang du scénario) des options d'un groupe (type, horizon) : C1 et C3 remplacés par ceux du scénario."""
+    X, ids = r["X"], r["ids"]
+    w = np.array([r["poids_ahp"][i] for i in ids])
+    rang_c = pd.Series(rankdata(-promethee.flux(X.to_numpy(), w, r["sens"], r["q"], r["p"]), method="min"), index=X.index)
+    g = g.drop_duplicates("dispositif_id").set_index("dispositif_id").reindex(X.index)
+    Xs = X.copy()
+    if "C1" in ids:
+        Xs["C1"] = g["croissance"].where(g["croissance"].notna(), X["C1"])
+    if "C3" in ids:
+        Xs["C3"] = g["montant_central"].where(g["montant_central"].notna(), X["C3"])
+    rs = pd.Series(rankdata(-promethee.flux(Xs.to_numpy(), w, r["sens"], r["q"], r["p"]), method="min"), index=X.index)
+    return rang_c, rs
+
+
+def effet_scenario_plf(details: dict, scen: pd.DataFrame | None, m: pd.DataFrame, rob: pd.DataFrame | None, cfg: dict) -> dict | None:
+    """Effet du scénario « PLF 2027 » sur le classement des dispositifs (HF-88), par horizon : rangs central et scénario de
+    chaque dispositif dont le rang change, entrées et sorties du top 10, effet sur le noyau stable (palier A). Le classement
+    est recalculé comme pour les autres scénarios (poids du central, C1 et C3 du scénario). None sans scénario PLF."""
+    if scen is None or not len(scen) or SCENARIO_PLF not in set(scen["scenario_id"]):
+        return None
+    top_k = int((cfg.get("robustesse") or {}).get("top_k", 10))
+    out = {}
+    for (t, h), r in sorted(details.items()):
+        if t != "dispositif":
+            continue
+        g = scen[(scen["horizon"] == h) & (scen["scenario_id"] == SCENARIO_PLF)]
+        rc, rs = _rangs_scenario(r, g)
+        lib = m[(m["type"] == "dispositif") & (m["horizon"] == h)].set_index("option_id")["libelle"]
+        chg = [{"id": str(i), "libelle": str(lib.get(i, i)), "rang_central": int(rc[i]), "rang_plf": int(rs[i]),
+                "ecart": int(rc[i] - rs[i])} for i in rc.index if rc[i] != rs[i]]
+        chg.sort(key=lambda z: (-abs(z["ecart"]), z["id"]))
+        t_c, t_s = set(rc.index[rc <= top_k]), set(rs.index[rs <= top_k])
+        e = {"top_k": top_k, "n_options": int(len(rc)), "n_rangs_changes": len(chg), "changements": chg[:15],
+             "entrees_top": sorted(str(i) for i in t_s - t_c), "sorties_top": sorted(str(i) for i in t_c - t_s),
+             "top_central": [{"id": str(i), "libelle": str(lib.get(i, i)), "rang_central": int(rc[i]), "rang_plf": int(rs[i])}
+                             for i in sorted(t_c | t_s, key=lambda i: (rs[i], rc[i]))]}
+        if rob is not None and "palier" in rob.columns:
+            niv = ((cfg.get("robustesse") or {}).get("paliers") or {}).get("niveaux") or {"A": 20}
+            kA = int(niv.get("A", 20))
+            a = rob[(rob["type"] == "dispositif") & (rob["horizon"] == h) & (rob["palier"] == "A")]["option_id"].astype(str)
+            noy = [{"id": i, "libelle": str(lib.get(i, i)), "rang_central": int(rc[i]), "rang_plf": int(rs[i])} for i in a if i in rc.index]
+            e["noyau_stable"] = {"rang_max": kA, "n": len(noy), "sortent": [x for x in noy if x["rang_plf"] > kA],
+                                 "rang_change": [x for x in noy if x["rang_plf"] != x["rang_central"]]}
+        out[str(int(h))] = e
+    return out
+
+
 def ecarts_scenarios(m: pd.DataFrame, details: dict, scen: pd.DataFrame | None) -> pd.DataFrame:
     """Pour chaque dispositif et horizon : plus grand écart de rang (en valeur absolue) dans un scénario et le scénario.
 
@@ -343,7 +394,7 @@ def ecarts_scenarios(m: pd.DataFrame, details: dict, scen: pd.DataFrame | None) 
         rang_c = pd.Series(rankdata(-promethee.flux(X.to_numpy(), w, r["sens"], r["q"], r["p"]), method="min"), index=X.index)
         meilleur = pd.Series(0.0, index=X.index)
         quel = pd.Series("", index=X.index, dtype=object)
-        for sid, g in scen[(scen["horizon"] == h) & (scen["scenario_id"] != "central")].groupby("scenario_id"):
+        for sid, g in scen[(scen["horizon"] == h) & ~scen["scenario_id"].isin(["central", SCENARIO_PLF])].groupby("scenario_id"):
             g = g.drop_duplicates("dispositif_id").set_index("dispositif_id").reindex(X.index)
             Xs = X.copy()
             if "C1" in ids:

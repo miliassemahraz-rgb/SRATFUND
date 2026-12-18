@@ -452,6 +452,65 @@ def _budget(bud: pd.DataFrame, man: dict) -> list[dict]:
                   resume, chiffres, par[y], serie=serie, source_url=str(urls.iloc[-1]) if len(urls) else "")]
 
 
+def _page_jeu(url: str) -> str:
+    """Page du jeu de données sur data.economie.gouv.fr (et non l'adresse du téléchargement), à partir de l'adresse collectée."""
+    m = re.search(r"/datasets/([^/]+)", str(url or ""))
+    return f"https://data.economie.gouv.fr/explore/dataset/{m.group(1)}/" if m else str(url or "")
+
+
+def _plf_operateurs(be: pd.DataFrame) -> tuple[int, pd.DataFrame] | None:
+    """(année du dernier PLF, tableau programme -> CP de la LFI précédente et du PLF) pour les subventions aux opérateurs."""
+    o = be[be["perimetre"].astype(str) == "subventions_operateurs"].copy()
+    if o.empty:
+        return None
+    o["annee"] = pd.to_numeric(o["annee"], errors="coerce")
+    o["cp"] = pd.to_numeric(o["cp"], errors="coerce").fillna(0.0)
+    y = int(o.loc[o["etape"] == "plf", "annee"].max())
+    base = o[(o["etape"] == "lfi") & (o["annee"] == y - 1)].groupby("programme_code")["cp"].sum()
+    cible = o[(o["etape"] == "plf") & (o["annee"] == y)].groupby("programme_code")["cp"].sum()
+    return y, pd.DataFrame({"base": base, "cible": cible}).fillna(0.0)
+
+
+def _budget_etat(be: pd.DataFrame | None, be_prec: pd.DataFrame | None, man: dict) -> list[dict]:
+    """Budget de l'État (source `budget_etat`) : publication du jeu PLF de l'année et, d'une semaine à l'autre, changements
+    de crédits ou d'étape. Faits tirés des jeux ouverts seulement (aucun site officiel consultable sans contournement)."""
+    if be is None or be.empty:
+        return []
+    r = _plf_operateurs(be)
+    if r is None:
+        return []
+    y, t = r
+    res = []
+    op = be[(be["perimetre"].astype(str) == "subventions_operateurs") & (be["etape"] == "plf")]
+    pub = pd.to_datetime(op["publie_le"], errors="coerce").dropna()
+    url = _page_jeu(op["source_url"].dropna().iloc[0]) if op["source_url"].notna().any() else ""
+    tb, tc = float(t["base"].sum()), float(t["cible"].sum())
+    hausse, baisse = int(((t["cible"] > t["base"]) & (t["base"] > 0)).sum()), int(((t["cible"] < t["base"]) & (t["cible"] > 0)).sum())
+    quand = f" publié le {pub.max():%d/%m/%Y}" if len(pub) else ""
+    ch = [(f"Subventions aux opérateurs, LFI {y - 1}", _eur(tb)), (f"Subventions aux opérateurs, PLF {y}", _eur(tc))]
+    resume = (f"Le jeu « PAP Opérateurs » du PLF {y}{quand} donne {_eur(tc)} de subventions de l'État aux opérateurs, contre "
+              f"{_eur(tb)} en LFI {y - 1}")
+    if tb > 0:
+        ch.append(("Variation", _pct((tc - tb) / tb)))
+        resume += f" ({_pct((tc - tb) / tb)})"
+    resume += (f" : {hausse} programme(s) en hausse, {baisse} en baisse. Étape : PLF {y} déposé ; aucun jeu LFI {y} publié. "
+               "Indicateur approché : subventions aux opérateurs, non crédits des programmes entiers.")
+    res.append(_item(man, f"budget-etat:plf{y}", "Budget", f"Budget de l'État : PLF {y}, subventions aux opérateurs{quand}",
+                     resume, ch, tc, source_url=url))
+    if be_prec is not None and not be_prec.empty:
+        rp = _plf_operateurs(be_prec)
+        if rp is not None:
+            yp, tp = rp
+            diff = (t["cible"].reindex(tp.index.union(t.index)).fillna(0.0) - tp["cible"].reindex(tp.index.union(t.index)).fillna(0.0))
+            n = int((diff.abs() > 1.0).sum())
+            if yp != y or n:
+                txt = (f"L'exercice du PLF passe de {yp} à {y}." if yp != y else f"{n} programme(s) voient leurs crédits PLF {y} modifiés "
+                       "par rapport à la collecte précédente.")
+                res.append(_item(man, f"budget-etat:changements:{y}", "Budget", f"Budget de l'État : crédits {y} modifiés depuis la semaine précédente",
+                                 txt, [("Programmes modifiés", str(n))], float(diff.abs().sum()), source_url=url))
+    return res
+
+
 def _de_minimis(a: pd.DataFrame, man: dict, d: date) -> list[dict]:
     m = a[(a["source"] == "minimis") & a["date_octroi"].notna()].copy()
     if m.empty:
@@ -545,7 +604,8 @@ def _appels(aap: pd.DataFrame | None, aap_prec: pd.DataFrame | None, man: dict) 
 # --- point d'entrée ------------------------------------------------------------------------------------------
 def actualites(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame, manifeste: dict,
                journal: dict, precedent: dict | None = None, connues=None, aap: pd.DataFrame | None = None,
-               aap_precedent: pd.DataFrame | None = None) -> list[dict]:
+               aap_precedent: pd.DataFrame | None = None, budget_etat: pd.DataFrame | None = None,
+               budget_etat_precedent: pd.DataFrame | None = None) -> list[dict]:
     """Actualités de la version décrite par `manifeste` (voir la docstring du module).
 
     `aides` : table publiée (masquée) ; `precedent` : manifeste de la version précédente, ou None ;
@@ -570,6 +630,7 @@ def actualites(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame
     res += _sources(manifeste, journal or {}, precedent)
     res += _contexte(contexte, manifeste)
     res += _budget(budget, manifeste)
+    res += _budget_etat(budget_etat, budget_etat_precedent, manifeste)
     res += _de_minimis(a, manifeste, d)
     res += _appels(aap, aap_precedent, manifeste)
     if connues:

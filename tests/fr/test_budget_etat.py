@@ -183,3 +183,31 @@ def test_hebdo_publie_la_table_et_reprend_la_derniere_version_valide(tmp_path, m
     s = m2["sources"]["budget_etat"]
     assert s["statut"] == "reprise" and s["reprise_de"] == "2026-S51" and s["lignes"] == n
     assert len(lecture.load("budget_etat", base=base)) == n                      # jamais une table vide
+
+
+def _be(cible_181=120.0):
+    import pandas as pd
+    r = []
+    for etape, an, prog, cp in [("lfi", 2026, "181", 100.0e6), ("plf", 2027, "181", cible_181 * 1e6),
+                                ("lfi", 2026, "424", 50.0e6), ("plf", 2027, "424", 40.0e6)]:
+        r.append({"perimetre": "subventions_operateurs", "etape": etape, "annee": an, "programme_code": prog, "cp": cp,
+                  "publie_le": pd.Timestamp("2026-11-09"),
+                  "source_url": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf-2027-pap/exports/json"})
+    return pd.DataFrame(r)
+
+
+def test_actualites_budget_etat_faits_et_changements():
+    import pandas as pd
+    from frstrat.collecte import actualites as A
+    man = {"version": "2026-S52", "date": "2026-12-21", "statut": "complete", "alertes": [], "sources": {}}
+    res = A.actualites(pd.DataFrame(columns=["source", "annee"]), pd.DataFrame(), pd.DataFrame(), man, {},
+                       budget_etat=_be(), budget_etat_precedent=_be(110.0))
+    ids = {x["id"]: x for x in res}
+    x = ids["budget-etat:plf2027"]
+    assert x["rubrique"] == "Budget" and "09/11/2026" in x["titre"] and "deposé" not in x["resume"]
+    assert x["detail"]["source_url"] == "https://data.economie.gouv.fr/explore/dataset/plf-2027-pap/"
+    assert "1 programme(s) en hausse, 1 en baisse" in x["resume"] and "PLF 2027 déposé" in x["resume"]
+    assert "budget-etat:changements:2027" in ids
+    sans = A.actualites(pd.DataFrame(columns=["source", "annee"]), pd.DataFrame(), pd.DataFrame(), man, {},
+                        budget_etat=_be(), budget_etat_precedent=_be())
+    assert "budget-etat:changements:2027" not in {y["id"] for y in sans}

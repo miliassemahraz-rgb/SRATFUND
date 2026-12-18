@@ -25,7 +25,7 @@ def cle_semaine(version: str):
 
 def instantane(version: str, mcda: pd.DataFrame, rob: pd.DataFrame | None, pertinence: pd.DataFrame | None,
                opportunites: dict | None, jour: date | None = None, collecte: str | None = None,
-               depassements: list | None = None) -> dict:
+               depassements: list | None = None, credits: dict | None = None) -> dict:
     """Instantané compact d'une stratégie : `dispositifs[année][id] = [rang, P(top k), palier]`, libellés, statuts de
     pertinence, opportunités ouvertes (titre, financeur, clôture) et, s'il est fourni, la liste des dispositifs dont le
     montant déjà versé dans l'année en cours dépasse la prévision (`depassements`, HF-85)."""
@@ -49,6 +49,8 @@ def instantane(version: str, mcda: pd.DataFrame, rob: pd.DataFrame | None, perti
         opp.append({k: o.get(k) for k in ("t", "f", "c") if o.get(k) is not None})
     snap = {"version": version, "collecte": collecte or version, "jour": (jour or date.today()).isoformat(),
             "dispositifs": disp, "libelles": libelles, "pertinence": pert, "opportunites": opp}
+    if credits is not None:      # crédits de l'État (PLF 2027) : étape, variation et crédits cibles par dispositif rattaché
+        snap["credits"] = credits
     if depassements is not None:
         snap["depassements"] = sorted(str(i) for i in depassements)
     return snap
@@ -123,6 +125,14 @@ def comparer(cu: dict, av: dict, regles: dict) -> dict:
         dc, da = set(cu["depassements"]), set(av["depassements"])
         out["depassements"] = {"nouveaux": [{"id": i, "libelle": _lib(cu, av, i=i)} for i in sorted(dc - da)],
                                "disparus": [{"id": i, "libelle": _lib(cu, av, i=i)} for i in sorted(da - dc)]}
+    if cu.get("credits") and av.get("credits"):                  # idem : les deux semaines doivent suivre les crédits
+        cc, ca = cu["credits"], av["credits"]
+        ch = []
+        for i in sorted(set(cc.get("dispositifs", {})) | set(ca.get("dispositifs", {}))):
+            x, y = cc.get("dispositifs", {}).get(i), ca.get("dispositifs", {}).get(i)
+            if x != y and (x is None or y is None or abs((x[0] or 0) - (y[0] or 0)) > 1e-3 or (x[1] or 0) != (y[1] or 0)):
+                ch.append({"id": i, "libelle": _lib(cu, av, i=i), "avant": y, "apres": x})
+        out["credits"] = {"etape_avant": ca.get("etape"), "etape": cc.get("etape"), "annee": cc.get("annee"), "changements": ch}
     return out
 
 
@@ -151,4 +161,6 @@ def nombre_changements(c: dict) -> int:
     return (sum(len(v["entrees"]) + len(v["sorties"]) for v in c["top10"].values()) + len(c["statuts"])
             + sum(len(v) for v in c["mouvements"].values()) + sum(len(v) for v in c["paliers"].values())
             + len(o["nouvelles"]) + len(o["fermees"]) + len(o["clotures_proches"])
-            + sum(len(v) for v in (c.get("depassements") or {}).values()))
+            + sum(len(v) for v in (c.get("depassements") or {}).values())
+            + (len((c.get("credits") or {}).get("changements", [])) + (1 if (c.get("credits") or {}).get("etape_avant") != (c.get("credits") or {}).get("etape") else 0)
+               if c.get("credits") else 0))
