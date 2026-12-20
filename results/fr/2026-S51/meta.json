@@ -3,7 +3,7 @@
  "version_collecte": "2026-S51",
  "date_collecte": "2026-12-18",
  "statut_collecte": "complete",
- "genere_le": "2026-12-18T11:42:39+00:00",
+ "genere_le": "2026-12-20T14:29:27+00:00",
  "annee_base": 2025,
  "horizons": [
   2027,
@@ -83,19 +83,19 @@
    "tau_ahp_entropie": 0.7424079498683674
   },
   "profil|2027": {
-   "n_options": 52,
-   "tau_promethee_topsis": 0.526395173453997,
-   "tau_ahp_entropie": 0.3167420814479638
+   "n_options": 39,
+   "tau_promethee_topsis": 0.3792172739541161,
+   "tau_ahp_entropie": 0.29824561403508776
   },
   "profil|2028": {
-   "n_options": 52,
-   "tau_promethee_topsis": 0.555052790346908,
-   "tau_ahp_entropie": 0.3438914027149321
+   "n_options": 39,
+   "tau_promethee_topsis": 0.4197031039136302,
+   "tau_ahp_entropie": 0.3252361673414305
   },
   "profil|2029": {
-   "n_options": 52,
-   "tau_promethee_topsis": 0.5429864253393665,
-   "tau_ahp_entropie": 0.3559577677224736
+   "n_options": 39,
+   "tau_promethee_topsis": 0.4143049932523617,
+   "tau_ahp_entropie": 0.34143049932523617
   }
  },
  "mentions": {
@@ -226,7 +226,15 @@
   },
   "min_observations": 5,
   "min_observations_profil": 30,
-  "liste_courte": 8
+  "liste_courte": 8,
+  "sections_exclues": {
+   "O": "Section O (administration publique) : 11,8 % des montants à section connue des dispositifs cibles sur 2021-2025 (1,58 G€ sur 13,38 G€). Type de bénéficiaire connu pour 100 % de ces montants : 49,9 % vont à des collectivités, 48 % à des établissements publics, 1,8 % à des bénéficiaires de type « autre », 0,2 % à des associations, 0 % à des entreprises. Structures publiques ou parapubliques, pas des clients entreprises d'un cabinet de conseil."
+  },
+  "profils_ecartes": {
+   "section_exclue": 3,
+   "observations_insuffisantes": 8,
+   "aucun_dispositif": 2
+  }
  },
  "pertinence": {
   "statut": "proposé, à valider au jalon J3",
@@ -274,6 +282,7 @@
   "pertinence.parquet",
   "pertinence_aap.parquet",
   "poids.json",
+  "profils_ecartes.parquet",
   "scenarios.json",
   "scenarios.parquet",
   "meta.json"

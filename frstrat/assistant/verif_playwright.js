@@ -286,6 +286,17 @@ async function verifierProfil(navigateur, enIframe) {
   verifie(await cible.evaluate(() => /en 2029/.test(document.getElementById('profil-rang').innerText)), nom + ' : année 2029 appliquée au classement');
   await cible.click('#tab-pf-rang tbody button >> nth=0'); await attends(300);
   verifie(await cible.evaluate(() => /en 2029/.test(document.getElementById('pf-synth').textContent) && document.getElementById('pf-cat').value !== ''), nom + ' : « Voir » applique le profil du classement');
+  /* Profils écartés (HF-90) : absents du classement, listés avec leur motif, consultables dans le sélecteur */
+  verifie(await cible.evaluate(() => { const t = document.getElementById('tab-pf-rang'); return !!t && !/Administration publique/.test(t.innerText) && !/(^|\s)O × /.test(t.innerText); }), nom + ' : l\'administration publique (section O) est absente du classement des profils');
+  verifie(await cible.evaluate(() => { const t = document.getElementById('tab-profils-ecartes-pf'); return !!t && /Administration publique × PME/.test(t.innerText) && /Section NAF exclue/.test(t.innerText) && /Aucun dispositif accessible/.test(t.innerText) && /Observations insuffisantes/.test(t.innerText) && /collectivités/.test(t.innerText); }), nom + ' : liste « Profils écartés » avec les trois motifs');
+  verifie(await cible.evaluate(() => !!document.querySelector('#profils-ecartes-pf button[data-csv]')), nom + ' : export CSV des profils écartés');
+  await cible.click('#tab-profils-ecartes-pf tbody tr:has-text("Administration publique × PME") button'); await attends(350);
+  verifie(await cible.evaluate(() => !document.getElementById('v-profil').hidden && document.getElementById('pf-sec').value === 'O' && document.getElementById('pf-cat').value === 'PME' && /Profil écarté du classement : section naf exclue/i.test((document.getElementById('pf-ecarte') || {}).innerText || '') && /approuvé par l'utilisateur le 20\/12\/2026/.test(document.getElementById('pf-ecarte').innerText)), nom + ' : le profil écarté reste consultable, motif affiché');
+  await page.screenshot({ path: path.join(CAPTURES, 'profil-ecarte' + (enIframe ? '-iframe' : '') + '.png'), fullPage: !enIframe });
+  await aller(cible, 'activites-clients'); await attends(300);
+  verifie(await cible.evaluate(() => { const b = document.getElementById('v-activites-clients'); const prof = Array.from(b.querySelectorAll('.bloc')).find(x => /Profils de clients recommandés/.test(x.innerText)); return !!prof && !/Administration publique|(^|\s)O × /.test(prof.innerText) && !!document.getElementById('profils-ecartes-act'); }), nom + ' : activités et clients, profils recommandés sans section O, liste des profils écartés présente');
+  await aller(cible, 'synthese'); await attends(300);
+  verifie(await cible.evaluate(() => /profils? écartés? avant le classement/.test(document.getElementById('v-synthese').innerText) && !/Administration publique × /.test(document.getElementById('v-synthese').innerText.split('Profils clients à cibler')[1].split('Dispositifs à éviter')[0].split('profils écartés')[0])), nom + ' : synthèse, profils écartés signalés, section O absente de la tête');
   verifie(await cible.evaluate(() => !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(document.body.innerText)), nom + ' : aucun identifiant à 9 chiffres');
   verifie(erreurs.length === 0, nom + ' : aucune erreur console / réseau (' + erreurs.join(' | ') + ')');
   await ctx.close();

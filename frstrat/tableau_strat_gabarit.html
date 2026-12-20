@@ -1579,7 +1579,7 @@ function blocProfilsEcartes(idv, titre) {   /* liste « Profils écartés » ave
     const bt = h('button', {type: 'button', c: 'btn-profil', 'aria-label': 'Consulter le profil ' + (NOM_SEC[x.sn] || x.sn) + ' × ' + x.ca}, 'Consulter');
     bt.addEventListener('click', () => { E.s = x.sn; E.k = x.ca; E.r = ''; E.n = C.courte; E.no = 6; aller('profil'); });
     tb.appendChild(h('tr', null, h('td', null, (NOM_SEC[x.sn] || x.sn) + ' × ' + x.ca, h('div', {c: 'petit'}, x.sn + ' × ' + x.ca)),
-      h('td', null, h('span', {c: 'badge'}, LIB_MOTIF[x.mc] || x.mc), h('div', {c: 'petit', style: 'margin-top:4px'}, x.m)),
+      h('td', null, h('span', {c: 'badge'}, LIB_MOTIF[x.mc] || x.mc), h('div', {c: 'petit', style: 'margin-top:4px'}, x.mc === 'section_exclue' ? x.m.split(' : ')[0] + ' : structures publiques, pas des clients entreprises (justification chiffrée en consultant le profil).' : x.m)),
       h('td', {c: 'n'}, nb(x.n)), h('td', {c: 'n'}, nb(x.nd)), h('td', null, bt)));
   });
   b.appendChild(h('div', {c: 'tab-def'}, h('table', {id: 'tab-profils-ecartes-' + idv}, h('caption', {c: 'petit', style: 'text-align:left;padding:0 0 6px'}, 'Profils écartés du classement, avec motif'),
