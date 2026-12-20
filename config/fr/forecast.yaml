@@ -2,7 +2,11 @@
 
 # Années cibles du test glissant ; une année est écartée si moins de `part_min_complete_cible` des dispositifs y sont
 # complets (2026 est incomplète : elle n'est donc jamais une cible).
-annees_cible: [2024, 2025, 2026]
+# HF-91 (PROPOSÉ) : historique allongé depuis 2016 => origines de 2019 à 2026 (ancien réglage : [2024, 2025, 2026]).
+# `premiere_origine` ne retient que les origines >= cette année ; une origine n'est testée que pour les dispositifs
+# ayant au moins `min_annees_completes` années complètes avant elle.
+annees_cible: [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+premiere_origine: 2019
 part_min_complete_cible: 0.5
 horizons: [2027, 2028, 2029]
 

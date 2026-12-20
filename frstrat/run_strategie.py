@@ -208,7 +208,7 @@ def _separer_modeles(md: dict | None, mc: dict | None, ma: dict | None) -> tuple
     bt, mod = {}, {}
     if md:
         md = _sans_residus(md)
-        bt["dispositifs"] = {k: md[k] for k in ("cibles", "ignorees", "effectifs", "candidats") if k in md}
+        bt["dispositifs"] = {k: md[k] for k in ("cibles", "ignorees", "effectifs", "candidats", "historique") if k in md}
         mod["dispositifs"] = {k: v for k, v in md.items() if k not in bt["dispositifs"]}
     if mc:
         bt["cellules"] = {c: {"candidats": v.get("candidats"), "par_periode": v.get("par_periode"),

@@ -866,6 +866,28 @@ def variations_credits(version: str | None = None, base: Path | None = None) -> 
     return budget_etat.variation_par_annee(budget_etat.variations_dispositifs(budget_etat.variations_programmes(b), corr))
 
 
+def _historique(aides, builder, res: dict) -> dict:
+    """HF-91 (proposée) : début du panel, années exclues, ruptures détectées et effectifs par origine (lisibles dans la Méthode)."""
+    from frstrat import panel, ruptures
+    par = panel.load_reglages()
+    seuils = par.get("ruptures") or {}
+    exclues = par.get("exclure_sources") or []
+    a = aides[~aides["source"].astype("string").isin(exclues)]
+    derniere = max((int(c) for c in res.get("cibles") or [2025]), default=2025)
+    rup = ruptures.detecter(a, float(seuils.get("seuil_ratio", 3.0)), float(seuils.get("montant_min_eur", 5e6)), derniere)
+    par_origine = ruptures.bilan_origines(builder, [int(c) for c in res.get("cibles") or []])
+    def meur(rs):
+        return [{"cle": r["cle"], "annee": r["annee"], "avant_meur": round(float(r["avant_eur"]) / 1e6, 1),
+                 "apres_meur": round(float(r["apres_eur"]) / 1e6, 1), "sens": r["sens"]} for r in rs]
+    return {"statut": "proposee", "annee_debut": par.get("annee_debut"), "annee_fin": par.get("annee_fin"),
+            "premiere_origine": load_reglages().get("premiere_origine"),
+            "annees_exclues": par.get("annees_exclues") or {},
+            "seuils_ruptures": {"seuil_ratio": seuils.get("seuil_ratio"), "montant_min_meur": float(seuils.get("montant_min_eur", 0)) / 1e6},
+            "ruptures_sources": meur(rup["sources"]), "n_ruptures_dispositifs": len(rup["dispositifs"]),
+            "ruptures_dispositifs": meur(sorted(rup["dispositifs"], key=lambda r: -abs(float(r["apres_eur"]) - float(r["avant_eur"])))[:15]),
+            "origines": {str(T): v for T, v in par_origine.items()}}
+
+
 def main(argv: list[str] | None = None) -> Path:
     from frstrat import dispositifs, panel
     from frstrat.collecte import lecture
@@ -890,6 +912,7 @@ def main(argv: list[str] | None = None) -> Path:
     res = evaluer(builder, aides=aides, credits_var=cvar)
     version = lecture.manifest().get("version") if hasattr(lecture, "manifest") else None
     res["version_collecte"] = version
+    res["historique"] = _historique(aides, builder, res)
     p_today = builder(date.today())
     par = load_reglages()
     by = int(p_today.loc[p_today["complete"].astype(bool), "annee"].max())
