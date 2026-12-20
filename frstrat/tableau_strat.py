@@ -160,7 +160,10 @@ def _collecte(meta: dict | None, collecte_base: Path | None) -> dict | None:
     if man:
         out["alertes"] = [moteur.alerte_lisible(a) for a in man.get("alertes", [])]
         out["sources"] = [_c({"nom": k, "statut": s.get("statut"), "lignes": int(s.get("lignes") or 0),
-                              "licence": LICENCES.get(k)}) for k, s in (man.get("sources") or {}).items()]
+                              "licence": LICENCES.get(k), "sante": (s.get("qualite") or {}).get("sante"),
+                              "motifs": (s.get("qualite") or {}).get("motifs")})
+                          for k, s in (man.get("sources") or {}).items()]
+        out["qualite"] = man.get("qualite")
     if recentes and out["version"] and recentes[-1] > out["version"]:
         out["plus_recente"] = recentes[-1]
     return _c(out)
@@ -702,6 +705,7 @@ def _methode(res: dict) -> dict:
                                                                  "valeur_reference", "bat_reference", "raison")},
                                  "candidats": cands, "cibles": (bd or {}).get("cibles"),
                                  "ignorees": (bd or {}).get("ignorees"), "effectifs": (bd or {}).get("effectifs"),
+                                 "historique": (bd or {}).get("historique"),
                                  "notes": d.get("notes")})
     cel = mod.get("cellules")
     if cel and cel.get("cibles"):

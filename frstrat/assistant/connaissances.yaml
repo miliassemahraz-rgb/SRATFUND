@@ -1322,7 +1322,7 @@ faq:
     mots: [fiabilité, montants, MASE, fiable, confiance]
     r: >-
       C'est le MASE du modèle publié comparé à celui de la meilleure référence naïve : en dessous de 1, le modèle fait
-      mieux qu'une simple répétition du passé. Elle mesure l'erreur à un an d'avance sur 2024 et 2025, pas à 2027-2029 :
+      mieux qu'une simple répétition du passé. Elle mesure l'erreur à un an d'avance sur les origines 2019 à 2025, pas à 2027-2029 :
       l'horizon est non validé.
     sec: "strat:methode"
   - q: Pourquoi si peu de priorités robustes ?
@@ -1460,7 +1460,7 @@ faq:
     mots: [backtest, test glissant, test passé, vérifier]
     r: >-
       On refait la prévision à une date passée avec seulement l'information connue alors, puis on la compare au réel (origines
-      2024 et 2025). C'est ce qui donne la fiabilité mesurée.
+      de 2019 à 2025). C'est ce qui donne la fiabilité mesurée.
     sec: "strat:methode"
   - q: Pourquoi si peu d'appels ouverts ?
     mots: [appels ouverts, opportunités, peu, clôture, calendrier, aucun]

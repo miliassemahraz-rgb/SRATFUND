@@ -25,7 +25,8 @@ def cle_semaine(version: str):
 
 def instantane(version: str, mcda: pd.DataFrame, rob: pd.DataFrame | None, pertinence: pd.DataFrame | None,
                opportunites: dict | None, jour: date | None = None, collecte: str | None = None,
-               depassements: list | None = None, credits: dict | None = None) -> dict:
+               depassements: list | None = None, credits: dict | None = None,
+               qualite: dict | None = None) -> dict:
     """Instantané compact d'une stratégie : `dispositifs[année][id] = [rang, P(top k), palier]`, libellés, statuts de
     pertinence, opportunités ouvertes (titre, financeur, clôture) et, s'il est fourni, la liste des dispositifs dont le
     montant déjà versé dans l'année en cours dépasse la prévision (`depassements`, HF-85)."""
@@ -51,6 +52,8 @@ def instantane(version: str, mcda: pd.DataFrame, rob: pd.DataFrame | None, perti
             "dispositifs": disp, "libelles": libelles, "pertinence": pert, "opportunites": opp}
     if credits is not None:      # crédits de l'État (PLF 2027) : étape, variation et crédits cibles par dispositif rattaché
         snap["credits"] = credits
+    if qualite is not None:      # santé de chaque source de données (vert / orange / rouge), HF-92 (proposée)
+        snap["qualite"] = {str(k): str(v) for k, v in sorted(qualite.items())}
     if depassements is not None:
         snap["depassements"] = sorted(str(i) for i in depassements)
     return snap
@@ -133,6 +136,11 @@ def comparer(cu: dict, av: dict, regles: dict) -> dict:
             if x != y and (x is None or y is None or abs((x[0] or 0) - (y[0] or 0)) > 1e-3 or (x[1] or 0) != (y[1] or 0)):
                 ch.append({"id": i, "libelle": _lib(cu, av, i=i), "avant": y, "apres": x})
         out["credits"] = {"etape_avant": ca.get("etape"), "etape": cc.get("etape"), "annee": cc.get("annee"), "changements": ch}
+    if "qualite" in cu and "qualite" in av:                      # sources qui passent à orange ou rouge depuis la semaine précédente
+        ordre = ["vert", "orange", "rouge"]
+        out["qualite"] = [{"source": k, "avant": av["qualite"].get(k, "vert"), "apres": v}
+                          for k, v in sorted(cu["qualite"].items())
+                          if v != "vert" and ordre.index(v) > ordre.index(av["qualite"].get(k, "vert"))]
     return out
 
 
@@ -162,5 +170,6 @@ def nombre_changements(c: dict) -> int:
             + sum(len(v) for v in c["mouvements"].values()) + sum(len(v) for v in c["paliers"].values())
             + len(o["nouvelles"]) + len(o["fermees"]) + len(o["clotures_proches"])
             + sum(len(v) for v in (c.get("depassements") or {}).values())
+            + len(c.get("qualite") or [])
             + (len((c.get("credits") or {}).get("changements", [])) + (1 if (c.get("credits") or {}).get("etape_avant") != (c.get("credits") or {}).get("etape") else 0)
                if c.get("credits") else 0))

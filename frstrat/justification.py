@@ -35,7 +35,7 @@ HYPOTHESES = {
     "dispositif": [
         ("HF-13", "année complète par source : 2026 n'est jamais lue comme une baisse"),
         ("HF-14", "datation des signaux : aucune information postérieure à la date de coupure"),
-        ("HF-18", "test glissant (origines 2024 et 2025) qui mesure la fiabilité"),
+        ("HF-18", "test glissant (origines 2019 à 2025, historique allongé depuis 2016 (HF-91)) qui mesure la fiabilité"),
         ("HF-21", "règle D3 : un modèle n'est publié que s'il bat la référence naïve"),
         ("HF-22", "modèles de montants : cible en log, apprentissage poolé"),
         ("HF-23", "fourchette conforme à 80 % en échelle log"),

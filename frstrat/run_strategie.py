@@ -359,9 +359,15 @@ def _etape_mcda(ctx: Contexte) -> None:
         credits_snap = {"etape": budget["etape"], "annee": budget["annee"],
                         "dispositifs": {k: [None if v["var_cp"] is None else round(v["var_cp"], 4), v["cp_cible"]]
                                         for k, v in budget["dispositifs"].items() if v["cp_cible"] is not None}}
+    try:
+        from frstrat.collecte import lecture as _lec
+        _q = {k: (v.get("qualite") or {}).get("sante") for k, v in (_lec.manifest(ctx.version).get("sources") or {}).items()}
+        _q = {k: v for k, v in _q.items() if v} or None
+    except (OSError, ValueError, KeyError):
+        _q = None
     ctx.notes["instantane"] = historique.instantane(
         ctx.version, m, res["robustesse"], pert, _opportunites_ouvertes(ctx), jour=date.today(), collecte=ctx.version,
-        depassements=depasses, credits=credits_snap)
+        depassements=depasses, credits=credits_snap, qualite=_q)
     effet_plf = strategie.effet_scenario_plf(res["details"], sc, m, res["robustesse"], cfg)
     if effet_plf is not None:
         scmeta["classement_plf_2027"] = effet_plf

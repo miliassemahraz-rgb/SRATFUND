@@ -1053,6 +1053,11 @@ function rendreNouveautes() {
     if (N.depassements.disparus.length) { c.appendChild(h('h4', {style: 'margin-top:10px'}, 'Signaux disparus (' + nb(N.depassements.disparus.length) + ')')); c.appendChild(listeLiens(N.depassements.disparus, x => nom(x), 5)); }
     g.appendChild(c);
   }
+  if (N.qualite && N.qualite.length) {
+    const c = h('div', {c: 'nouv-carte'}, h('h3', null, 'Qualité des données : sources à surveiller'), h('p', {c: 'petit'}, 'Sources dont la santé s\'est dégradée depuis la semaine précédente (HF-92, proposée). Le détail est dans la plateforme de collecte, section Qualité.'));
+    c.appendChild(h('ul', {c: 'liste-s'}, N.qualite.map(x => h('li', null, h('b', null, x.source), ' : ' + x.avant + ' → ' + x.apres))));
+    g.appendChild(c);
+  }
   if (N.credits && (N.credits.changements.length || N.credits.etape_avant !== N.credits.etape)) {
     const K = N.credits, c = h('div', {c: 'nouv-carte'}, h('h3', null, 'Budget de l\'État : crédits ' + (K.annee || '')), h('p', {c: 'petit'}, 'Étape : ' + (K.etape_avant || 'n/d') + ' → ' + (K.etape || 'n/d') + '. Variation des crédits du programme rattaché (indicateur approché, voir PLF 2027).'));
     if (K.changements.length) c.appendChild(listeLiens(K.changements, x => [nom(x), ' : ' + (x.avant && x.avant[0] != null ? pcs(x.avant[0], 1) : 'n/d') + ' → ' + (x.apres && x.apres[0] != null ? pcs(x.apres[0], 1) : 'n/d') + (x.apres && x.apres[1] != null ? ' (crédits ' + eurM(x.apres[1]) + ')' : '')], 5));
@@ -2086,6 +2091,24 @@ function rendreMethode() {
     b.appendChild(tableMetriques([['Modèle'], ['mase', 'mase'], ['mdape', 'mdape', v => pc(v)], ['exactitude', 'exactitude', v => pc(v)], ['couverture', 'couverture', v => pc(v)], ['spearman', 'spearman']].map(c => c[0] === 'Modèle' ? ['Modèle', 'nom'] : [({mase: 'MASE', mdape: 'Erreur relative médiane', exactitude: 'Tendance exacte', couverture: 'Couverture 80 %', spearman: 'Spearman'})[c[0]], c[1], c[2]]), d.candidats.slice().sort((a, c) => (a.mase == null ? 9 : a.mase) - (c.mase == null ? 9 : c.mase)), ch.retenu));
     b.appendChild(h('p', {style: 'margin-top:12px;max-width:80ch'}, h('b', null, 'Pourquoi ' + nomModele(ch.retenu) + ' ? '), ch.raison));
     b.appendChild(h('p', {c: 'petit', style: 'margin-top:6px'}, 'MASE : erreur rapportée à celle de la persistance, en dessous de 1 on fait mieux que répéter l\'année précédente. Plus bas est meilleur.'));
+    z.appendChild(b);
+  }
+  if (D.present && M.dispositifs && M.dispositifs.historique) {
+    const H = M.dispositifs.historique, b = h('div', {c: 'bloc', id: 'meth-historique'}, h('h3', {style: 'margin-bottom:8px'}, 'Historique et origines de test'));
+    b.appendChild(h('p', {c: 'intro', style: 'max-width:80ch'}, 'Le panel démarre en ' + H.annee_debut + ' (statut : proposé, HF-91). Chaque origine est une année cible testée avec la seule information antérieure ; plus il y a d\'origines, plus la fiabilité mesurée est solide. Les années les plus anciennes reposent sur moins de dispositifs et sur des sources dont le périmètre a pu changer.'));
+    const tb = h('tbody');
+    Object.keys(H.origines || {}).sort().forEach(T => { const o = H.origines[T], e = ((M.dispositifs.effectifs || {})[T] || {}); tb.appendChild(h('tr', null, h('th', {scope: 'row'}, T), h('td', {c: 'n'}, nb(o.dispositifs_apprentissage)), h('td', {c: 'n'}, nb(o.testes)), h('td', {c: 'n'}, e.evalues != null ? nb(e.evalues) : 'n/d'))); });
+    b.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('caption', {c: 'sec', style: 'text-align:left;margin:8px 0'}, 'Dispositifs par origine de test'), h('thead', null, h('tr', null, ['Origine', 'À l\'apprentissage', 'Éligibles au test', 'Évalués'].map(t => h('th', {scope: 'col'}, t)))), tb)));
+    const ex = Object.keys(H.annees_exclues || {});
+    b.appendChild(h('p', {c: 'petit', style: 'margin-top:10px;max-width:80ch'}, ex.length ? 'Années exclues de l\'apprentissage (rupture manifeste) : ' + ex.map(k => k + ' ' + H.annees_exclues[k].join(', ')).join(' ; ') + '.' : 'Aucune année exclue de l\'apprentissage.'));
+    b.appendChild(h('p', {c: 'petit', style: 'max-width:80ch'}, 'Sauts de volume repérés (au moins ×' + H.seuils_ruptures.seuil_ratio + ' d\'une année à l\'autre, au-delà de ' + nb(H.seuils_ruptures.montant_min_meur) + ' M€) : ' + nb((H.ruptures_sources || []).length) + ' par source et ' + nb(H.n_ruptures_dispositifs) + ' par dispositif.' + ((H.ruptures_sources || []).length ? ' Par source : ' + H.ruptures_sources.map(r => r.cle + ' ' + r.annee + ' (' + nb(r.avant_meur) + ' → ' + nb(r.apres_meur) + ' M€)').join(' ; ') + '.' : '')));
+    z.appendChild(b);
+  }
+  if (D.present && D.collecte && D.collecte.qualite) {
+    const Q = D.collecte.qualite, b = h('div', {c: 'bloc', id: 'meth-qualite'}, h('h3', {style: 'margin-bottom:8px'}, 'Qualité des données'));
+    b.appendChild(h('p', {c: 'intro', style: 'max-width:80ch'}, 'Santé des sources lues par cette stratégie (fraîcheur, volume, colonnes, montants, doublons ; seuils proposés, HF-92) : ' + nb(Q.vert || 0) + ' vertes, ' + nb(Q.orange || 0) + ' orange, ' + nb(Q.rouge || 0) + ' rouges.'));
+    const surv = (D.collecte.sources || []).filter(s => s.sante && s.sante !== 'vert');
+    if (surv.length) b.appendChild(h('ul', {c: 'liste-s'}, surv.map(s => h('li', null, h('b', null, s.nom), ' : ' + s.sante + (s.motifs && s.motifs.length ? ' (' + s.motifs.join(' ; ') + ')' : '')))));
     z.appendChild(b);
   }
   if (D.present && D.nowcast) {
