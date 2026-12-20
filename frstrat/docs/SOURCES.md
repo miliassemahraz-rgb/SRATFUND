@@ -86,7 +86,7 @@ Aides de minimis octroyées depuis le 01/01/2026 (secteurs général, SIEG, pêc
 | 2025 | 536 | 273 | 366,2 |
 | 2026 | 762 | 430 | 318,0 |
 
-Dernière signature : 2026-11-20. SIREN dérivé du numéro de TVA (`vatNumber` renseigné à 98,1 %, format `FRkk<SIREN>` valide à 99,8 %) ; PME renseigné à 99,9 %. La baisse de 2022 à 2025 reflète les cohortes d'appels (première vague de signatures en 2022), pas forcément un recul de la participation française. Le programme Horizon Europe n'a pas d'équivalent avant 2021 dans ce fichier (H2020 hors périmètre).
+Dernière signature : 2026-11-20. SIREN dérivé du numéro de TVA (`vatNumber` renseigné à 98,1 %, format `FRkk<SIREN>` valide à 99,8 %) ; PME renseigné à 99,9 %. La baisse de 2022 à 2025 reflète les cohortes d'appels (première vague de signatures en 2022), pas forcément un recul de la participation française. Le programme Horizon Europe n'a pas d'équivalent avant 2021 dans ce fichier (H2020 collecté à part depuis le 20 décembre 2026 : voir 8.13).
 
 ### 2.6 Budget de l'État (`probe_budget.py`, `probe_budget2.py`, `probe_budget3.py`, `probe_datagouv.py`)
 
@@ -357,6 +357,27 @@ Colonnes jamais lues : `nomBeneficiaire` / `nombeneficiaire` / `TIERS ATTRIBUTAI
 Régions et jeux sans source utilisable : Auvergne-Rhône-Alpes, Nouvelle-Aquitaine, Corse et outre-mer (aucun jeu d'aides ou de subventions) ; PACA (catalogue figé de 2019, sans dates, sur `www.datasud.fr` hors liste) ; Hauts-de-France : MOBI (tabular-api) et REHA (classeur Excel) sont collectés ; ACB (`ACB_28042021.xlsx`, `ACB_01_01_2022-09_2024.xlsx` : commune de domicile, âge et puissance du véhicule, boîtier, aide par dossier, aucun SIRET ni date de convention), PERM et AREL visent des particuliers : non collectés (HF-70) ; Pays de la Loire « dispositifs économiques » (catalogue 2017). La seule voie nationale pour ces Régions serait Aides-territoires (§ 8.11), faute de jeton fourni.
 
 Limites : un jeu qui échoue une semaine disparaît de cette version (alerte de perte de lignes au-delà de 20 %) ; les libellés de dispositif sont de saisie libre (Pays de la Loire : `LIBELLE_AIDE` mêle noms de dispositifs et de sites) ; les éditions déduites sont des vagues d'octroi, pas des appels (HF-66).
+
+## 8.13 Historique allongé depuis 2016 (lots 1 à 3, 20 décembre 2026 ; HF-91 et HF-92, proposées)
+
+Objectif : mesurer la fiabilité des prévisions sur plus de deux origines. Collecte réelle du 20/12/2026 (version 2026-S51), mêmes règles que le reste de la plateforme (téléchargements et API documentés, robots.txt, 1 requête par seconde et par hôte, User-Agent `fr-strat`, reprises avec attente, aucun contournement de 401/403/429, aucune colonne de nom ni de contact, SIREN de personnes physiques masqués).
+
+| Source | Années ajoutées | Lignes et montants après doublons (M EUR) | Licence |
+|---|---|---|---|
+| `subv_regions` (paramètre `annee_min: 2016`) | 2016 à 2020 | 2016 874 ; 2017 1 841 ; 2018 2 108 ; 2019 2 789 ; 2020 2 573 (puis 2021 3 389, 2022 4 668, 2023 4 737, 2024 4 265, 2025 3 985) ; 195 353 lignes au total | Licence Ouverte 2.0 ou non spécifiée selon la Région (voir 8.12) |
+| `fts_fr` (classeurs FTS 2016 à 2026) | 2016 à 2020 | 2016 573 (1 137 lignes) ; 2017 723 ; 2018 934 ; 2019 1 200 (2 116 lignes) ; 2020 1 468 ; 2025 : classeur republié (1 781 lignes, 1 892) | réutilisation de la Commission européenne (décision 2011/833/UE) |
+| `cordis_h2020` (nouvelle source, `cordis-h2020projects-csv.zip`) | 2016 à 2020 (+ queue 2021) | 4 252 lignes ; 2016 331 ; 2017 350 ; 2018 370 ; 2019 440 ; 2020 472 ; 2021 166 (queue de signatures, non complète) ; 1 184 lignes écartées (contribution absente) | réutilisation de la Commission européenne (CC BY 4.0) |
+| Centre-Val de Loire (dans `subv_regions`) | 2018 à 2020 (jeux annuels `e4135b31...`, `d06c6936...`, `8cfbc4b0...`) | inclus ci-dessus | non spécifiée |
+
+Décision robots.txt : H2020 suit la décision du 14 décembre 2026 (§ 8) : un seul téléchargement hebdomadaire de l'URL publiée comme accès aux données, aucune énumération. `cordis-h2020organizations-csv.zip` renvoie 404 : le rattachement des organisations passe par le fichier projets (même structure que Horizon Europe).
+
+**Horizon 2020 et Horizon Europe.** Les deux programmes ne sont pas fusionnés. `config/fr/h2020_correspondance.yaml` propose, pour chaque schéma de financement H2020, une cible Horizon Europe avec une justification et un niveau (claire, partielle, aucune), le tout au statut « proposée ». Sans correspondance approuvée, un schéma H2020 forme un dispositif distinct (`h2020:<schéma>`) et ne sert pas d'historique à Horizon Europe. Exemples : RIA, IA, CSA, MSCA-* et ERC-* ont une correspondance claire ; SME-2 vers EIC Accelerator est claire, SME (ancien instrument) partielle, SME-1 sans correspondance ; les entreprises communes (ECSEL, CS2, FCH2, IMI2, BBI, Shift2Rail, SESAR) sont partielles. Dans FTS, les lignes « Horizon 2020 » sont exclues comme Horizon Europe et Euratom.
+
+**Sources sans historique plus ancien, et raison.** ADEME : le fichier publié commence en 2021. Fonds Vert : créé en 2023. Pays de la Loire : jeu publié depuis 2022. Centre-Val de Loire : aucun jeu pour 2016 et 2017. Bourgogne-Franche-Comté : années 2019, 2023 et 2024 seulement. Hauts-de-France : aides MOBI et REHA depuis 2019 et de faible montant. Minimis : année 2026 uniquement (hors panel). CORDIS Horizon Europe : le programme démarre en 2021 (2 projets, 9,4 M EUR, contre 799,8 M EUR en 2022). Les SCDL (`scdl_subventions`) couvraient déjà 2015 à 2025. Budget de l'État : PLF 2023 à 2027 inchangé.
+
+**Ruptures de série.** Voir `frstrat/ruptures.py` et `config/fr/panel.yaml` (`ruptures`). Sauts de plus de ×3 repérés par source : `cordis_fr` 2022 (montée en charge), `cordis_h2020` 2022 (fin du programme), `scdl_subventions` 2017, 2020 et 2024. Rupture de périmètre FTS en 2021 : les programmes de 2014-2020 (Transport, Energy, Marco Polo, etc.) disparaissent au profit des programmes 2021-2027 ; ils sont versés dans le dispositif `autre:fts_fr` qui ne sert pas de série de prévision, tandis que les programmes de même nom (Erasmus+, LIFE, Creative Europe) continuent. Les régions montent en charge de façon inégale (Grand Est : 22 lignes en 2017, 3 521 en 2020 ; Normandie : 292 lignes en 2023 contre 1 000 à 2 200 avant). Seule l'année 2021 de CORDIS Horizon Europe est exclue de l'apprentissage (`annees_exclues`) ; les autres sauts restent dans l'apprentissage et sont signalés dans la Méthode du tableau stratégique.
+
+**Qualité des données (lot 3).** `frstrat/collecte/qualite.py` et `config/fr/qualite.yaml` (seuils proposés) calculent à chaque collecte, par source : fraîcheur selon le rythme de la source (continue, annuelle, figée), nombre de lignes et écart avec la version précédente, colonnes ajoutées ou retirées, part de montants nuls ou négatifs, doublons et montants aberrants, avec une santé verte, orange ou rouge et ses motifs. Le résultat est écrit dans le manifeste (`qualite`, `transitions_qualite`).
 
 ## 9. Budget de l'État (PLF 2027 et LFI 2021 à 2026) : source `budget_etat`
 

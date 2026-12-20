@@ -32,6 +32,231 @@
   {
    "chiffres": [
     {
+     "libelle": "Source",
+     "valeur": "Appels Île-de-France"
+    },
+    {
+     "libelle": "Santé",
+     "valeur": "rouge"
+    }
+   ],
+   "date": "2026-12-20",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:qualite:aap_idf:2026-S51",
+   "importance": 9.9,
+   "resume": "Appels Île-de-France : indicateur de santé rouge (100 % de montants nuls, négatifs ou absents). Premier relevé de qualité : l'état précédent n'est pas connu.",
+   "rubrique": "Sources",
+   "titre": "Qualité des données : Appels Île-de-France passe à rouge",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Appels Occitanie"
+    },
+    {
+     "libelle": "Santé",
+     "valeur": "rouge"
+    }
+   ],
+   "date": "2026-12-20",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:qualite:aap_occitanie:2026-S51",
+   "importance": 9.9,
+   "resume": "Appels Occitanie : indicateur de santé rouge (100 % de montants nuls, négatifs ou absents). Premier relevé de qualité : l'état précédent n'est pas connu.",
+   "rubrique": "Sources",
+   "titre": "Qualité des données : Appels Occitanie passe à rouge",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Aides transition écologique (appels)"
+    },
+    {
+     "libelle": "Santé",
+     "valeur": "rouge"
+    }
+   ],
+   "date": "2026-12-20",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:qualite:aap_tee:2026-S51",
+   "importance": 9.9,
+   "resume": "Aides transition écologique (appels) : indicateur de santé rouge (donnée la plus récente du 02/06/2025 (566 jours de retard); 100 % de montants nuls, négatifs ou absents). Premier relevé de qualité : l'état précédent n'est pas connu.",
+   "rubrique": "Sources",
+   "titre": "Qualité des données : Aides transition écologique (appels) passe à rouge",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Budget de l'État (PLF 2027)"
+    },
+    {
+     "libelle": "Santé",
+     "valeur": "orange"
+    }
+   ],
+   "date": "2026-12-20",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:qualite:budget_etat:2026-S51",
+   "importance": 9.9,
+   "resume": "Budget de l'État (PLF 2027) : indicateur de santé orange (12 % de montants nuls, négatifs ou absents). Premier relevé de qualité : l'état précédent n'est pas connu.",
+   "rubrique": "Sources",
+   "titre": "Qualité des données : Budget de l'État (PLF 2027) passe à orange",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "CORDIS Horizon 2020"
+    },
+    {
+     "libelle": "Santé",
+     "valeur": "rouge"
+    }
+   ],
+   "date": "2026-12-20",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:qualite:cordis_h2020:2026-S51",
+   "importance": 9.9,
+   "resume": "CORDIS Horizon 2020 : indicateur de santé rouge (22 % de montants nuls, négatifs ou absents). Premier relevé de qualité : l'état précédent n'est pas connu.",
+   "rubrique": "Sources",
+   "titre": "Qualité des données : CORDIS Horizon 2020 passe à rouge",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Subventions UE (FTS)"
+    },
+    {
+     "libelle": "Santé",
+     "valeur": "orange"
+    }
+   ],
+   "date": "2026-12-20",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:qualite:fts_fr:2026-S51",
+   "importance": 9.9,
+   "resume": "Subventions UE (FTS) : indicateur de santé orange (2.8 % de lignes en doublon (452)). Premier relevé de qualité : l'état précédent n'est pas connu.",
+   "rubrique": "Sources",
+   "titre": "Qualité des données : Subventions UE (FTS) passe à orange",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "INSEE créations"
+    },
+    {
+     "libelle": "Santé",
+     "valeur": "rouge"
+    }
+   ],
+   "date": "2026-12-20",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:qualite:insee_creations:2026-S51",
+   "importance": 9.9,
+   "resume": "INSEE créations : indicateur de santé rouge (donnée la plus récente du 2025 (354 jours de retard)). Premier relevé de qualité : l'état précédent n'est pas connu.",
+   "rubrique": "Sources",
+   "titre": "Qualité des données : INSEE créations passe à rouge",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "INSEE défaillances"
+    },
+    {
+     "libelle": "Santé",
+     "valeur": "orange"
+    }
+   ],
+   "date": "2026-12-20",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:qualite:insee_defaillances:2026-S51",
+   "importance": 9.9,
+   "resume": "INSEE défaillances : indicateur de santé orange (donnée la plus récente du 26/08/2026 (116 jours de retard)). Premier relevé de qualité : l'état précédent n'est pas connu.",
+   "rubrique": "Sources",
+   "titre": "Qualité des données : INSEE défaillances passe à orange",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Subventions des collectivités"
+    },
+    {
+     "libelle": "Santé",
+     "valeur": "rouge"
+    }
+   ],
+   "date": "2026-12-20",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:qualite:scdl_subventions:2026-S51",
+   "importance": 9.9,
+   "resume": "Subventions des collectivités : indicateur de santé rouge (11.6 % de lignes en doublon (2406)). Premier relevé de qualité : l'état précédent n'est pas connu.",
+   "rubrique": "Sources",
+   "titre": "Qualité des données : Subventions des collectivités passe à rouge",
+   "version": "2026-S51"
+  },
+  {
+   "chiffres": [
+    {
      "libelle": "Crédits de paiement 2025 (PLF)",
      "valeur": "823,0 Md€"
     },
