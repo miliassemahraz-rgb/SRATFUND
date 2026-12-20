@@ -370,3 +370,14 @@ def test_fts_fr_exclut_horizon_2020_deja_dans_cordis_h2020():
     from frstrat.collecte.sources import fts_fr
     assert fts_fr.EXCLUS_PROGRAMMES.search("Horizon 2020") and fts_fr.EXCLUS_PROGRAMMES.search("Horizon Europe")
     assert not fts_fr.EXCLUS_PROGRAMMES.search("Erasmus+")
+
+
+def test_actualite_qualite_source_passee_a_orange():
+    from frstrat.collecte import actualites
+    man = {"version": "2026-S51", "date": "2026-12-20", "statut": "complete", "alertes": [],
+           "sources": {"ademe": {"statut": "ok", "lignes": 3}},
+           "transitions_qualite": [{"source": "ademe", "avant": "vert", "apres": "orange", "motifs": ["hausse de 300 %"],
+                                    "premier_releve": False}]}
+    items = actualites._sources(man, {}, None)
+    q = [x for x in items if x["id"].startswith("sources:qualite:ademe")]
+    assert len(q) == 1 and "orange" in q[0]["titre"] and "hausse de 300" in q[0]["resume"]

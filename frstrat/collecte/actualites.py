@@ -373,6 +373,15 @@ def _sources(man: dict, jr: dict, precedent: dict | None) -> list[dict]:
             res += " La semaine précédente, la source était à jour."
         out.append(_item(man, f"sources:{st}:{src}:{v}", "Sources", titre, res,
                          [("Statut", "reprise" if st == "reprise" else "en échec"), ("Lignes", _fr(int(s.get("lignes") or 0)))], BASE_ALERTE))
+    for t in man.get("transitions_qualite") or []:      # qualité des données (HF-92) : source passée à orange ou rouge
+        src, niveau = t["source"], t["apres"]
+        motifs = "; ".join(t.get("motifs") or [])[:240]
+        titre = f"Qualité des données : {_nom(src)} passe à {niveau}"
+        res = f"{_nom(src)} : indicateur de santé {niveau}" + (f" ({motifs})." if motifs else ".")
+        if t.get("premier_releve"):
+            res += " Premier relevé de qualité : l'état précédent n'est pas connu."
+        out.append(_item(man, f"sources:qualite:{src}:{v}", "Sources", titre, res,
+                         [("Source", _nom(src)), ("Santé", niveau)], BASE_ALERTE))
     for al in man.get("alertes", []):
         al = str(al)
         src = al.split(" : ")[0]
