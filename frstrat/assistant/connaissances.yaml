@@ -1094,6 +1094,12 @@ sections:
       lecture: "Choisir au moins une dimension et une année. La phrase de synthèse résume le résultat ; les cartes donnent le volume attendu avec sa fourchette, la probabilité de hausse, le rang du profil et le nombre de dispositifs accessibles. Le tableau liste les dispositifs triés par rang multicritère, avec la part de leurs montants versée à ce profil. Un profil observé sur moins de 30 entreprises n'a aucun chiffre."
       decisions: "Savoir quels dispositifs proposer à un client donné, vérifier qu'il y a assez d'observations, repérer les appels à déposer et choisir les profils de clients à démarcher en premier."
       questions: ["Comment trouver les dispositifs pour un client donné ?", "Pourquoi données insuffisantes ?", "Comment est calculé le volume attendu d'un profil ?"]
+    synthese:
+      titre: Note de synthèse
+      role: "Réunir sur deux pages A4 l'essentiel de la stratégie 2027-2029 pour un comité de direction : contexte, priorités robustes et noyau stable, profils à cibler, dispositifs à éviter, signaux, appels qui ferment, limites."
+      lecture: "Chaque bloc renvoie à la section où se lit le chiffre. Le bouton « Imprimer / PDF » met la page en forme pour le papier (fond clair, sans navigation). Les exports CSV des tableaux principaux sont dans leurs sections."
+      decisions: "Présenter la stratégie en comité, repérer ce qui est solide et ce qui reste à valider au jalon J3, et agir sur les appels qui ferment bientôt."
+      questions: ["Comment imprimer ou enregistrer la note en PDF ?", "Comment exporter un tableau en CSV ?", "Que veut dire noyau stable ?"]
     previsions:
       titre: Prévisions par dispositif
       role: "Donner le montant annuel prévu de chaque dispositif, avec sa fourchette à 80 %."
@@ -1164,6 +1170,22 @@ sections:
 
 # ---------------------------------------------------------------------------------------------------------------
 faq:
+  - q: Comment imprimer ou enregistrer la note en PDF ?
+    mots: [imprimer, PDF, impression, note, synthèse, comité, papier, A4]
+    r: >-
+      Ouvrez « Note de synthèse » puis « Imprimer / PDF » (ou Ctrl+P) : la mise en page d'impression est en fond clair, sans
+      navigation ni assistant, sur deux pages A4 au plus. Le même bouton, en haut de page, imprime aussi les autres vues.
+      Dans un cadre intégré (aperçu d'une plateforme), le navigateur bloque l'impression : un message l'indique, ouvrez
+      alors la page dans un onglet.
+    sec: "strat:synthese"
+  - q: Comment exporter un tableau en CSV ?
+    mots: [exporter, CSV, Excel, export, tableau, télécharger, fichier]
+    r: >-
+      Les boutons « Exporter CSV » de Multicritère, Prévisions, Opportunités et Clients cibles téléchargent le tableau
+      affiché, avec ses filtres courants : séparateur « ; », encodage UTF-8 avec BOM pour qu'Excel français affiche les
+      accents. Aucun nom de bénéficiaire n'y figure ; la mention obligatoire des prévisions est ajoutée en dernière ligne.
+      Dans un cadre intégré, le téléchargement est bloqué : le texte du CSV s'affiche alors pour être copié.
+    sec: "strat:multicritere"
   - q: Comment trouver les dispositifs pour un client donné ?
     mots: [client, profil, trouver, dispositifs, accessibles, PME, ETI, secteur, région, cibler]
     r: >-

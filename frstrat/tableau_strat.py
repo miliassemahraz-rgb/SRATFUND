@@ -36,7 +36,7 @@ HORIZONS = (2027, 2028, 2029)
 TAILLE_MAX = 3_000_000                       # octets de JSON embarqué
 COMMANDE = "python -m frstrat strategie"
 SECTIONS = ("vue-ensemble", "opportunites", "feuille-de-route", "appels-a-projets", "activites-clients", "profil", "previsions",
-            "multicritere", "scenarios", "methode", "dispositif")
+            "multicritere", "scenarios", "synthese", "methode", "dispositif")
 ATTENTE = {
     "vue-ensemble": "Stratégie 2027-2029 en attente de résultats : lancer `{c}` pour produire les prévisions.",
     "opportunites": "Opportunités ouvertes en attente : elles se lisent dans la table « aap » publiée par la collecte, "
@@ -46,6 +46,7 @@ ATTENTE = {
                         "publiée par la collecte, puis de `{c}`.",
     "activites-clients": "Activités et clients en attente de résultats : lancer `{c}`.",
     "profil": "Ciblage par profil de client en attente de résultats : lancer `{c}`.",
+    "synthese": "Note de synthèse en attente de résultats : lancer `{c}`.",
     "previsions": "Prévisions par dispositif en attente de résultats : lancer `{c}`.",
     "multicritere": "Classement multicritère en attente de résultats : lancer `{c}`.",
     "scenarios": "Scénarios en attente de résultats : lancer `{c}`.",

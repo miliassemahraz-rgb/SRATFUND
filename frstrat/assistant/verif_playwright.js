@@ -291,6 +291,67 @@ async function verifierProfil(navigateur, enIframe) {
   await ctx.close();
 }
 
+/* Note de synthèse, impression (émulation print), exports CSV en direct et repli dans un iframe sandbox. */
+async function verifierSynthese(navigateur) {
+  const nom = 'synthèse';
+  console.log('--- strat : ' + nom);
+  fs.mkdirSync(CAPTURES, { recursive: true });
+  let { ctx, page, erreurs } = await nouvellePage(navigateur, { viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+  await ouvrirDirect(page, PAGES.strat.fichier);
+  await aller(page, 'synthese');
+  const t = await page.innerText('#synth-corps');
+  for (const m of ['Contexte et fiabilité', 'Priorités robustes et noyau stable', 'Profils clients à cibler en premier', 'Dispositifs à éviter', 'Signaux', 'Opportunités qui ferment sous 30 jours', 'Limites et éléments à valider'])
+    verifie(t.includes(m), nom + ' : bloc « ' + m + ' »');
+  verifie(/Prévision indicative ; fiabilité mesurée : .* un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains\./.test(t), nom + ' : mention obligatoire');
+  verifie(await page.evaluate(() => document.querySelectorAll('#synth-corps .renvoi a').length >= 6), nom + ' : chaque bloc renvoie à sa section');
+  await page.screenshot({ path: path.join(CAPTURES, 'synthese-ecran.png'), fullPage: true });
+  await page.click('#synth-corps .renvoi a >> nth=0'); await attends(300);
+  verifie(await page.evaluate(() => !document.getElementById('v-methode').hidden), nom + ' : le renvoi ouvre la section (aller)');
+  await aller(page, 'synthese');
+  /* impression */
+  await page.emulateMedia({ media: 'print' });
+  const pr = await page.evaluate(() => { const c = e => getComputedStyle(document.querySelector(e)); return { fond: c('body').backgroundColor, texte: c('body').color, nav: c('.barre').display, assist: c('#assistant-racine').display, btn: c('#synth-imprimer').display }; });
+  verifie(pr.fond === 'rgb(255, 255, 255)' && pr.nav === 'none' && pr.assist === 'none' && pr.btn === 'none', nom + ' : print : fond clair, sans navigation, assistant ni boutons (' + JSON.stringify(pr) + ')');
+  await page.screenshot({ path: path.join(CAPTURES, 'synthese-print.png'), fullPage: true });
+  const pdf = await page.pdf({ format: 'A4', printBackground: false, preferCSSPageSize: true });
+  const nPages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+  verifie(nPages >= 1 && nPages <= 2, nom + ' : impression sur ' + nPages + ' page(s) A4 (2 maximum)');
+  fs.writeFileSync(path.join(CAPTURES, 'synthese.pdf'), pdf);
+  for (const r of ['profil', 'multicritere', 'opportunites']) {
+    await page.emulateMedia({ media: 'screen' }); await aller(page, r); await page.emulateMedia({ media: 'print' });
+    const ok = await page.evaluate(() => getComputedStyle(document.body).backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(document.querySelector('.barre')).display === 'none');
+    verifie(ok, nom + ' : print propre aussi sur ' + r);
+    if (r === 'profil') await page.screenshot({ path: path.join(CAPTURES, 'profil-print.png'), fullPage: true });
+  }
+  await page.emulateMedia({ media: 'screen' });
+  /* exports CSV */
+  const exports = [['multicritere', '#mcda-corps button[data-csv]'], ['previsions', '#prev-corps button[data-csv]'], ['opportunites', '#opp-corps button[data-csv]'], ['profil', '#profil-rang button[data-csv]']];
+  for (const [r, sel] of exports) {
+    await aller(page, r);
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }), page.click(sel + ' >> nth=0')]);
+    const f = path.join(CAPTURES, 'export-' + r + '.csv'); await dl.saveAs(f);
+    const b = fs.readFileSync(f);
+    const txt = b.toString('utf-8');
+    verifie(b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF && /;/.test(txt.split('\r\n')[0]) && /\.csv$/.test(dl.suggestedFilename()), nom + ' : export CSV ' + r + ' (' + dl.suggestedFilename() + ', BOM, séparateur « ; », ' + txt.split('\r\n').length + ' lignes)');
+    verifie(!/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(txt), nom + ' : export ' + r + ' sans suite de neuf chiffres');
+    if (r !== 'opportunites') verifie(/Prévision indicative/.test(txt) || /un score n'établit pas/.test(txt), nom + ' : export ' + r + ' avec la mention obligatoire');
+  }
+  verifie(erreurs.length === 0, nom + ' : aucune erreur console / réseau (' + erreurs.join(' | ') + ')');
+  await ctx.close();
+  /* iframe sandbox : repli sans erreur */
+  ({ ctx, page, erreurs } = await nouvellePage(navigateur, { viewport: { width: 1280, height: 900 } }));
+  const fr = await ouvrirIframe(page, PAGES.strat.fichier);
+  await aller(fr, 'synthese');
+  await fr.click('#synth-imprimer'); await attends(250);
+  verifie(await fr.evaluate(() => /Impression indisponible dans ce cadre/.test((document.getElementById('repli') || {}).innerText || '')), nom + ' (iframe) : repli clair pour l\'impression');
+  await fr.click('#repli button:has-text("Fermer")');
+  await aller(fr, 'multicritere');
+  await fr.click('#mcda-corps button[data-csv] >> nth=0'); await attends(250);
+  verifie(await fr.evaluate(() => /Export CSV indisponible dans ce cadre/.test(document.getElementById('repli').innerText) && document.querySelector('#repli textarea').value.charCodeAt(0) === 0xFEFF), nom + ' (iframe) : repli CSV (texte à copier)');
+  verifie(erreurs.length === 0, nom + ' (iframe) : aucune erreur console / réseau (' + erreurs.join(' | ') + ')');
+  await ctx.close();
+}
+
 /* Signal « année en cours déjà au-dessus de la prévision » (HF-85) : compteur, filtre et marqueur dans Prévisions, encadré de la
    fiche ademe_decarbonation_industrie, bloc de l'expérience nowcast (HF-86) dans Méthode. Navigation par aller() uniquement. */
 async function verifierDepassement(navigateur, enIframe) {
@@ -383,6 +444,7 @@ async function verifierBudget(navigateur, enIframe) {
   await verifierOpportunites(navigateur);
   await verifierProfil(navigateur, false);
   await verifierProfil(navigateur, true);
+  await verifierSynthese(navigateur);
   await verifierFiche(navigateur, false);
   await verifierFiche(navigateur, true);
   for (const nom of Object.keys(PAGES)) {

@@ -259,3 +259,17 @@ def test_ciblage_en_attente_sans_resultats(tmp_path):
     vide.mkdir()
     d = ts.donnees(resultats=vide, collecte_base=tmp_path / "x")
     assert "profil" in d["attente"] and "profil" in ts.SECTIONS
+
+
+def test_synthese_impression_et_exports_dans_le_gabarit(tmp_path):
+    html = page(tmp_path, resultats=tmp_path / "x")
+    assert 'id="v-synthese"' in html and "synthese" in ts.SECTIONS and 'data-route="synthese"' in html
+    assert "@media print" in html and "@page{size:A4" in html and "window.print()" in html
+    assert "\\ufeff" in html and "text/csv;charset=utf-8" in html and "join(';')" in html     # BOM et séparateur « ; »
+    assert "enCadre()" in html and "Impression indisponible dans ce cadre" in html           # repli sandbox
+    assert "location.hash" not in html.replace("(location.hash || '')", "")                   # navigation par aller()/CIBLE
+
+
+def test_aucune_suite_de_neuf_chiffres_dans_la_page(tmp_path, resultats):
+    html = page(tmp_path, resultats=resultats)
+    assert not re.search(r"(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)", HACHE.sub("", html))

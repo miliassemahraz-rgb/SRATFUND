@@ -370,6 +370,54 @@ footer .libelle{max-width:90ch}
 .crit-acces ul{margin:6px 0 4px;padding-left:20px;display:grid;gap:4px}
 .table-rang td .petit{display:block}
 .btn-profil{min-height:44px}
+/* synthèse, exports, impression */
+.btn-sec{font-size:15px;min-height:44px}
+.synth-tete{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.synth-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.synth-bloc{background:var(--panneau);border-radius:12px;padding:16px 18px}
+.synth-bloc h3{margin-bottom:8px}
+.synth-bloc ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.synth-bloc .an{font-weight:600}
+.synth-large{grid-column:1 / -1}
+.renvoi{font-size:13px;color:var(--texte2);white-space:nowrap}
+.renvoi a{font-weight:600}
+#repli{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;background:var(--panneau);border:1px solid var(--sable);border-radius:12px;padding:14px 16px;max-width:760px;box-shadow:0 8px 30px #0008}
+#repli textarea{width:100%;height:120px;background:var(--fond);color:var(--texte);border:1px solid var(--trait);border-radius:8px;font:13px ui-monospace,monospace;margin:8px 0}
+#repli .rangee{display:flex;gap:8px;flex-wrap:wrap}
+#msg-export{position:fixed;left:12px;bottom:12px;z-index:60;background:var(--panneau);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:10px 14px;max-width:520px;font-size:15px}
+.sr-seul{position:absolute;left:-9999px}
+@media print{
+  @page{size:A4;margin:12mm}
+  :root{--fond:#fff;--panneau:#fff;--texte:#111;--texte2:#333;--ok:#0b6b62;--corail:#b3341a;--gris:#666;--trait:#bbb;--ok2:#1f7a72;--ok3:#6aa39d;--sable:#8a6a10;color-scheme:light}
+  html,body{background:#fff !important;color:#111 !important;color-scheme:light;overflow:visible !important}
+  body{font-size:10.5pt;line-height:1.35;min-height:0}
+  .barre,.saut,#assistant-racine,#pourquoi,#repli,#msg-export,.no-print,button,.outils,.plus,noscript,.lien-voir,.horizon-note .hach{display:none !important}
+  .bande{padding:8px 0 !important;border-top:0 !important}
+  .cadre{max-width:none;padding:0}
+  h1{font-size:20pt}h2{font-size:16pt;margin-bottom:6px}h3{font-size:11.5pt}
+  h2,h3,h4{break-after:avoid}
+  a{color:#111 !important;text-decoration:none !important;font-weight:400}
+  .panneau,.mention,.opp,.act,.prev,.nouv-carte,.carte-profil,.synth-bloc,.attente,.insuffisant,.crit-acces,.ph-synth,.porte,.bloc,tr,figure,svg{break-inside:avoid;background:#fff !important;border-color:#999 !important}
+  .mention,.ph-synth{border:1px solid #999;border-left:3px solid #555}
+  .badge{background:#fff !important;color:#111 !important;border:1px solid #888}
+  .jauge .piste,.jauge .rempl,.jauge .ic,.fourch,.fourch i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .jauge .piste{background:#ddd}
+  .tab-def{overflow:visible}
+  table{font-size:9.5pt}
+  th,td{padding:4px 6px}
+  footer{border-top:1px solid #999;margin-top:8px;padding-top:6px;font-size:9pt}
+  footer .cadre a{display:none}
+  #v-synthese{font-size:9.5pt;line-height:1.25}
+  #v-synthese .mention{padding:4px 8px;font-size:8.5pt}
+  #v-synthese .mentions{gap:3px;margin:6px 0 0}
+  #v-synthese h2{margin-bottom:4px}
+  .synth-grille{grid-template-columns:1fr 1fr;gap:8px}
+  .synth-bloc{padding:6px 10px;border:1px solid #999}
+  .synth-bloc ul{margin:2px 0 0;gap:1px}
+  .synth-large{grid-column:1 / -1}
+  .renvoi{font-size:8.5pt}
+  .synth-tete{margin-bottom:6px}
+}
 .entree{animation:entree .18s ease-out}
 @keyframes entree{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
@@ -392,9 +440,11 @@ footer .libelle{max-width:90ch}
         <li><a href="#previsions" data-route="previsions">Prévisions</a></li>
         <li><a href="#multicritere" data-route="multicritere">Multicritère</a></li>
         <li><a href="#scenarios" data-route="scenarios">Scénarios</a></li>
+        <li><a href="#synthese" data-route="synthese">Note de synthèse</a></li>
         <li><a href="#methode" data-route="methode">Méthode et fiabilité</a></li>
       </ul>
     </nav>
+    <button type="button" id="btn-imprimer" class="btn-sec" title="Imprimer cette page ou l'enregistrer en PDF">Imprimer / PDF</button>
     <a class="lien-col" id="lien-collecte" href="{{LIEN_COLLECTE}}" target="_blank" rel="noopener">Plateforme de collecte →</a>
   </div>
 </header>
@@ -512,6 +562,16 @@ footer .libelle{max-width:90ch}
   </div></div>
 </section>
 
+<section class="vue" id="v-synthese" aria-labelledby="t-synth" hidden>
+  <div class="bande"><div class="cadre">
+    <div class="synth-tete">
+      <div><h2 id="t-synth">Note de synthèse 2027-2029</h2><p class="petit" id="synth-sous"></p></div>
+      <button type="button" class="btn-sec" id="synth-imprimer">Imprimer / PDF</button>
+    </div>
+    <div id="synth-corps"></div>
+  </div></div>
+</section>
+
 <section class="vue" id="v-methode" aria-labelledby="t-meth" hidden>
   <div class="bande"><div class="cadre">
     <h2 id="t-meth">Méthode et fiabilité</h2>
@@ -523,6 +583,7 @@ footer .libelle{max-width:90ch}
 
 <aside id="pourquoi" role="complementary" aria-label="Pourquoi ? Fiche de justification" tabindex="-1" hidden></aside>
 
+<div id="zone-messages" aria-live="polite"></div>
 <footer>
   <div class="cadre">
     <p class="libelle" id="pied-libelle">Toute prévision de cette page porte le libellé : « Prévision indicative ; fiabilité mesurée : (voir chaque vue) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains. »</p>
@@ -645,6 +706,61 @@ function bascule(cont, options, courant, surChoix, etiquette) {
   cont.appendChild(g);
 }
 function groupe(etiq, noeud) { return h('div', {c: 'groupe'}, h('span', null, etiq), noeud); }
+
+
+/* ---------- exports CSV et impression (repli dans un cadre sandboxé) ---------- */
+function enCadre() { try { return window.self !== window.top; } catch (e) { return true; } }
+function csvCellule(v) {
+  if (v == null) return '';
+  if (typeof v === 'number') return isFinite(v) ? String(Math.round(v * 1e6) / 1e6).replace('.', ',') : '';
+  let t = String(v).replace(/\s+/g, ' ').trim();
+  if (/^[=+\-@]/.test(t)) t = "'" + t;
+  return /[;"\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+}
+function csvTexte(entetes, lignes) {   /* séparateur « ; », UTF-8 avec BOM (Excel français) */
+  return '\ufeff' + [entetes].concat(lignes).map(l => l.map(csvCellule).join(';')).join('\r\n') + '\r\n';
+}
+function messageTemp(txt) {
+  const z = $('zone-messages'); vider(z);
+  const m = h('p', {id: 'msg-export', role: 'status'}, txt); z.appendChild(m);
+  setTimeout(() => { if (m.parentNode) m.parentNode.removeChild(m); }, 6000);
+}
+function repliTexte(titre, explication, texte) {   /* repli : le téléchargement ou l'impression est bloqué dans ce cadre */
+  const z = vider($('zone-messages'));
+  const ta = h('textarea', {readonly: 'readonly', 'aria-label': titre}); ta.value = texte || '';
+  const fermer = h('button', {type: 'button'}, 'Fermer'); fermer.addEventListener('click', () => vider(z));
+  const rangee = h('div', {c: 'rangee'});
+  if (texte) {
+    const cop = h('button', {type: 'button'}, 'Copier le texte');
+    cop.addEventListener('click', () => { ta.select(); try { navigator.clipboard.writeText(texte).then(() => { cop.textContent = 'Copié'; }, () => { document.execCommand('copy'); }); } catch (e) { try { document.execCommand('copy'); } catch (e2) { /* sélection manuelle */ } } });
+    rangee.appendChild(cop);
+  }
+  rangee.appendChild(fermer);
+  z.appendChild(h('div', {id: 'repli', role: 'dialog', 'aria-label': titre}, h('p', null, h('b', null, titre)), h('p', {c: 'petit'}, explication), texte ? ta : null, rangee));
+  fermer.focus();
+}
+function exporterCsv(nom, entetes, lignes) {
+  const texte = csvTexte(entetes, lignes);
+  if (enCadre()) { repliTexte('Export CSV indisponible dans ce cadre', 'Le téléchargement est bloqué quand la page est intégrée dans un cadre. Copiez le texte ci-dessous (à coller dans Excel ou un fichier .csv) ou ouvrez la page dans un onglet.', texte); return; }
+  try {
+    const url = URL.createObjectURL(new Blob([texte], {type: 'text/csv;charset=utf-8'}));
+    const a = h('a', {href: url, download: nom}); a.style.display = 'none'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    messageTemp('Fichier « ' + nom + ' » généré (' + pl(lignes.length, 'ligne', 'lignes') + ').');
+  } catch (e) { repliTexte('Export CSV impossible', 'Le navigateur a refusé le téléchargement. Copiez le texte ci-dessous.', texte); }
+}
+function btnCsv(nom, fabrique) {   /* `fabrique()` renvoie {entetes, lignes} au moment du clic : l'export suit les filtres courants */
+  const b = h('button', {type: 'button', c: 'btn-sec no-print', 'data-csv': nom, title: 'Exporter le tableau affiché en CSV (séparateur « ; », UTF-8 avec BOM)'}, 'Exporter CSV');
+  b.addEventListener('click', () => { const f = fabrique(); exporterCsv(nom, f.entetes, f.lignes); });
+  return b;
+}
+function imprimer() {
+  if (enCadre()) { repliTexte('Impression indisponible dans ce cadre', 'L\'impression est bloquée quand la page est intégrée dans un cadre. Ouvrez la page dans un onglet du navigateur, puis utilisez « Imprimer / PDF » (ou Ctrl+P).', ''); return; }
+  try { window.print(); } catch (e) { repliTexte('Impression impossible', 'Le navigateur a refusé l\'impression : utilisez Ctrl+P (ou Cmd+P).', ''); }
+}
+const MENTION_COURTE = 'Prévision indicative ; fiabilité mesurée : voir chaque vue ; un score n\'établit pas de lien de cause à effet ; non contrôlée par des experts humains.';
+function lignesMention(types) { const m = (D.meta && D.meta.mentions) || {}, vus = {}; const l = [[]]; types.forEach(t => { const x = m[t] || MENTION_COURTE; if (!vus[x]) { vus[x] = 1; l.push(['Mention', x]); } }); return l; }
+function exportBase(type) { return 'strat-fr_' + type + '_' + (D.version || 'sans-version'); }
 
 /* ---------- libellé obligatoire et horizon ---------- */
 function mentions(types) {
@@ -1085,6 +1201,9 @@ function rendreOpportunites() {
   outils.appendChild(h('div', {c: 'groupe champ'}, h('label', {for: 'opp-fam', style: 'font-size:14px'}, 'Famille'), sf));
   outils.appendChild(h('div', {c: 'groupe champ'}, h('label', {for: 'opp-reg', style: 'font-size:14px'}, 'Région'), sr));
   outils.appendChild(h('div', {c: 'groupe champ'}, h('label', {for: 'opp-q', style: 'font-size:14px'}, 'Rechercher'), inp));
+  outils.appendChild(groupe('Export', btnCsv(exportBase('opportunites') + '.csv', () => ({
+    entetes: ['Titre', 'Financeur', 'Région', 'Famille', 'Ouverture', 'Clôture', 'Jours restants', 'Statut', 'Lien officiel'],
+    lignes: (E.last || []).map(x => [x.t, x.f, x.r, x.fa && x.fa !== 'autre' ? nomFamille(x.fa) : '', x.o, x.c, x.j, x.s, x.u])}))));
   z.appendChild(outils);
   z.appendChild(h('p', {c: 'compte', id: 'opp-compte', 'aria-live': 'polite'}));
   z.appendChild(h('div', {id: 'opp-liste'}));
@@ -1107,6 +1226,7 @@ function rendreListeOpp() {
   const E = ETAT.opp, O = D.opportunites, q = E.q.trim().toLowerCase();
   const l = O.liste.filter(x => (!E.fam || x.fa === E.fam) && (!E.reg || x.r === E.reg) && (!q || ((x.t || '') + ' ' + (x.f || '')).toLowerCase().indexOf(q) >= 0));
   $('opp-compte').textContent = pl(l.length, 'appel', 'appels') + ' sur ' + nb(O.liste.length) + ' ; ' + nb(l.filter(x => x.j != null && x.j < O.seuil_jours).length) + ' à clôture sous ' + O.seuil_jours + ' jours, ' + nb(l.filter(x => x.lp).length) + ' liés à une priorité ' + (O.annee_priorites || ANNEES[0]) + '. Jours restants calculés à la date de génération de la page.';
+  E.last = l;
   const z = vider($('opp-liste'));
   if (!l.length) { z.appendChild(h('div', {c: 'attente'}, h('p', null, 'Aucun appel ne correspond à ces filtres.'))); return; }
   l.slice(0, E.n).forEach(x => z.appendChild(carteOpp(x, O)));
@@ -1503,6 +1623,9 @@ function majProfil() {
       else {
         const rangs = res.dispositifs.map(x => ({x: x, L: ligneCl('dispositif', an, x.id)})).sort((a, c2) => ((a.L && a.L.rg) || 9999) - ((c2.L && c2.L.rg) || 9999) || c2.x.part - a.x.part);
         b.appendChild(h('p', {c: 'compte', style: 'margin-top:12px'}, pl(rangs.length, 'dispositif', 'dispositifs') + ', triés par rang multicritère ' + an + '.'));
+        b.appendChild(h('div', {c: 'outils', style: 'margin-top:8px'}, btnCsv(exportBase('profil-dispositifs') + '_' + an + '.csv', () => ({
+          entetes: ['Rang ' + an, 'Dispositif', 'Part du profil', 'Bénéficiaires observés', 'Montant prévu pour le profil (k€)'],
+          lignes: rangs.map(z2 => { const d = LIB_DISP[z2.x.id] || {}, y = d.y && d.y[String(an)]; return [z2.L ? z2.L.rg : null, d.l || z2.x.id, z2.x.part, z2.x.n, y && y.c != null ? y.c * z2.x.part : null]; }).concat(lignesMention(['dispositif', 'profil']))}))));
         const tb = h('tbody');
         rangs.slice(0, E.n).forEach(z2 => {
           const d = LIB_DISP[z2.x.id] || {}, y = d.y && d.y[String(an)];
@@ -1550,6 +1673,9 @@ function rendreRangProfils() {
   if (!tout.length) { z.appendChild(attente('profil', 'Classement des profils en attente de résultats : lancer `' + D.commande + '`.')); return; }
   const ok = tout.filter(t => t.v), nOk = tout.length - ok.length;
   z.appendChild(mentions(['dispositif', 'profil']));
+  z.appendChild(h('div', {c: 'outils'}, btnCsv(exportBase('profils-a-cibler') + '_' + an + '.csv', () => ({
+    entetes: ['Rang', 'Section NAF', 'Secteur', 'Catégorie', 'Robustesse', 'Palier', 'Volume attendu (k€)', 'Fourchette basse (k€)', 'Fourchette haute (k€)', 'Variation vs ' + C.annee_base, 'Dispositifs accessibles', 'Probabilité de hausse', 'Observations suffisantes'],
+    lignes: tout.map(t => [t.x.rg, t.x.sn, NOM_SEC[t.x.sn] || t.x.sn, t.x.ca, t.x.lab, t.x.pl, t.v ? t.v.c : null, t.v && t.v.bornes ? t.v.b : null, t.v && t.v.bornes ? t.v.h : null, t.v ? t.v.g : null, t.res ? t.res.dispositifs.length : null, t.x.c && t.x.c.C2 != null ? t.x.c.C2 : null, t.v ? 'oui' : 'non']).concat(lignesMention(['dispositif', 'profil']))}))));
   z.appendChild(h('p', {c: 'compte'}, 'Les ' + nb(Math.min(10, ok.length)) + ' premiers sur ' + nb(ok.length) + ' profils suffisamment observés' + (nOk ? ' (' + pl(nOk, 'profil écarté', 'profils écartés') + ' pour données insuffisantes)' : '') + '.'));
   const tb = h('tbody');
   ok.slice(0, 10).forEach(t => {
@@ -1561,6 +1687,87 @@ function rendreRangProfils() {
   });
   z.appendChild(h('div', {c: 'tab-def'}, h('table', {c: 'table-rang', id: 'tab-pf-rang'}, h('caption', {c: 'petit', style: 'text-align:left;padding:0 0 6px'}, 'Profils à cibler en premier en ' + an),
     h('thead', null, h('tr', null, ['Rang', 'Profil', 'Robustesse', 'Volume attendu ' + an, 'Variation vs ' + C.annee_base, 'Dispositifs accessibles', 'Probabilité de hausse', ''].map((t, i) => h('th', {c: i === 0 || i >= 3 && i < 7 ? 'n' : ''}, t)))), tb)));
+}
+
+/* ---------- note de synthèse (route #synthese, imprimable sur 2 pages A4) ---------- */
+function court(t, n) { t = String(t || ''); return t.length > n ? t.slice(0, n - 1).trim() + '…' : t; }
+function renvoi(route, texte) { return h('span', {c: 'renvoi'}, ' → ', h('a', {href: '#' + route}, texte || 'voir')); }
+function blocSynth(titre, route, lienTexte, large) {
+  return h('section', {c: 'synth-bloc' + (large ? ' synth-large' : '')}, h('h3', null, titre, route ? renvoi(route, lienTexte) : null));
+}
+function rendreSynthese() {
+  const z = vider($('synth-corps'));
+  if (!D.present || !A_FEUILLE.length) { z.appendChild(attente('synthese')); return; }
+  const C = D.collecte, mr = (D.meta.modeles_retenus || {}).dispositifs || {}, ch = ((D.methode || {}).dispositifs || {}).choix || {};
+  $('synth-sous').textContent = 'Collecte ' + (C ? C.version : D.version) + ' du ' + dateLongue(C && C.date) + ' (' + ((C && C.statut) || 'statut n/d') + ') ; résultats ' + D.version + ' ; note générée le ' + dateLongue(D.genere) + '.';
+  const g = h('div', {c: 'synth-grille'});
+  /* contexte */
+  const b1 = blocSynth('Contexte et fiabilité', 'methode', 'Méthode', true);
+  const O = D.opportunites, pt = D.pertinence || {};
+  b1.appendChild(h('ul', null,
+    h('li', null, 'Base : collecte ' + (C ? C.version : 'n/d') + ' (' + dateLongue(C && C.date) + ', ' + ((C && C.statut) || 'statut n/d') + ') ; ' + pl((D.dispositifs || []).length, 'dispositif prévu', 'dispositifs prévus') + ', dont ' + nb(((D.classements['dispositif|' + an0()] || {}).n) || 0) + ' classés (cibles entreprises).'),
+    h('li', null, 'Fiabilité mesurée des montants : ' + (mr.metrique || 'MASE') + ' ' + (mr.valeur != null ? nb(mr.valeur, 2) : 'n/d') + (ch.valeur_reference != null ? ' contre ' + nb(ch.valeur_reference, 2) + ' pour la référence ' + (ch.reference || '') : '') + ' (plus bas est meilleur), mesurée à un an d\'avance : les années ' + ANNEES.join(', ') + ' sont un horizon non validé.')));
+  g.appendChild(b1);
+  /* priorités robustes et noyau stable */
+  const b2 = blocSynth('Priorités robustes et noyau stable', 'feuille-de-route', 'Feuille de route', true);
+  const ul2 = h('ul');
+  ANNEES.forEach(an => {
+    const pr = lignesFeuille(an, 'priorite'), rob = pr.filter(x => x.rb === 'robuste');
+    const noy = (((D.paliers || {}).par_horizon || {})[an] || {}).a || [];
+    ul2.appendChild(h('li', null, h('span', {c: 'an'}, an + ' : '), nb(rob.length) + ' priorité(s) robuste(s) sur ' + nb(pr.length) + (rob.length ? ' (' + rob.slice(0, 2).map(x => court(x.l, 50)).join(' ; ') + ')' : '') + ' ; noyau stable : ' + (noy.length ? nb(noy.length) + ' dispositif(s) (' + noy.slice(0, 3).map(x => court(x.l || x.i, 40)).join(' ; ') + ')' : 'aucun') + '. En tête : ' + pr.slice(0, 2).map(x => court(x.l, 45)).join(' ; ') + '.'));
+  });
+  b2.appendChild(ul2);
+  b2.appendChild(h('p', {c: 'petit'}, 'Robuste : probabilité d\'être dans le top 10 d\'au moins 0,7 sur les tirages ; noyau stable (palier A) : top 20, mesure plus large qui ne remplace pas la règle robuste. Seuils proposés, à valider au jalon J3.'));
+  g.appendChild(b2);
+  /* profils */
+  const b3 = blocSynth('Profils clients à cibler en premier', 'profil', 'Clients cibles');
+  const ul3 = h('ul'); const C2 = D.ciblage;
+  ANNEES.forEach(an => {
+    const l = C2 ? lignesRangProfils(an).filter(t => t.v).slice(0, 3) : [];
+    ul3.appendChild(h('li', null, h('span', {c: 'an'}, an + ' : '), l.length ? l.map(t => court(NOM_SEC[t.x.sn] || t.x.sn, 28) + ' × ' + t.x.ca + (t.v.n && t.v.c > 0 ? ' (' + eur(t.v.c) + ')' : '')).join(' ; ') : 'classement non disponible.'));
+  });
+  b3.appendChild(ul3);
+  b3.appendChild(h('p', {c: 'petit'}, 'Rang multicritère des profils, restreint aux profils observés sur au moins ' + nb(C2 ? C2.min_profil : 30) + ' entreprises ; volume attendu = prévisions des dispositifs accessibles × part du profil (HF-89, proposée).'));
+  g.appendChild(b3);
+  /* à éviter */
+  const b4 = blocSynth('Dispositifs à éviter', 'feuille-de-route', 'Feuille de route');
+  const ul4 = h('ul');
+  ANNEES.forEach(an => { const l = lignesFeuille(an, 'eviter'); ul4.appendChild(h('li', null, h('span', {c: 'an'}, an + ' : '), l.length ? l.slice(0, 3).map(x => court(x.l, 40)).join(' ; ') + (l.length > 3 ? ' (+ ' + nb(l.length - 3) + ')' : '') : 'aucun.')); });
+  b4.appendChild(ul4); b4.appendChild(h('p', {c: 'petit'}, 'Baisse prévue et fiable : ne pas y investir de temps.'));
+  g.appendChild(b4);
+  /* signaux */
+  const b5 = blocSynth('Signaux', 'previsions', 'Prévisions');
+  const ul5 = h('ul');
+  ul5.appendChild(h('li', null, AEC ? nb(AEC.n) + ' prévision(s) déjà dépassée(s) par le montant versé en ' + anEnCours() + ' (année partielle), dont ' + nb(AEC.n_forts || 0) + ' fort(s) ; la prévision est probablement sous-estimée (HF-85, proposée).' : 'Signal de l\'année en cours non disponible.'));
+  const B = D.budget;
+  if (B && B.d) {
+    const ids = Object.keys(B.d), av = ids.filter(i => B.d[i].vc != null), pr = {}; A_FEUILLE.filter(x => x.r === 'priorite' && x.e).forEach(x => { pr[x.e] = 1; });
+    const sc = D.scenarios && D.scenarios.defs && D.scenarios.defs.plf_2027, cl = sc && sc.plf && sc.plf.cl && sc.plf.cl[an0()];
+    ul5.appendChild(h('li', null, 'PLF ' + B.annee + ' : ' + nb(av.filter(i => B.d[i].vc > 0).length) + ' dispositif(s) rattaché(s) en hausse de crédits, ' + nb(av.filter(i => B.d[i].vc < 0).length) + ' en baisse (' + nb(av.filter(i => pr[i]).length) + ' parmi les priorités)' + (cl ? ' ; effet sur le classement ' + an0() + ' : ' + (cl.entrees_top.length || cl.sorties_top.length ? 'le top ' + nb(cl.top_k) + ' change' : 'top ' + nb(cl.top_k) + ' inchangé') + ', ' + nb(cl.n_rangs_changes) + ' rang(s) modifié(s)' : '') + '. Indicateur approché.'), renvoi('scenarios', 'Scénarios'));
+  }
+  b5.appendChild(ul5);
+  g.appendChild(b5);
+  /* opportunités qui ferment */
+  const b6 = blocSynth('Opportunités qui ferment sous ' + ((O && O.seuil_jours) || 30) + ' jours', 'opportunites', 'Opportunités');
+  if (!O || !O.publie) b6.appendChild(h('p', {c: 'petit'}, 'Opportunités non publiées.'));
+  else {
+    const l = O.liste.filter(x => x.j != null && x.j < O.seuil_jours);
+    if (!l.length) b6.appendChild(h('p', {c: 'petit'}, 'Aucun appel ne ferme sous ' + O.seuil_jours + ' jours au ' + dateLongue(O.jour) + '.'));
+    else { const u = h('ul'); l.slice(0, 4).forEach(x => u.appendChild(h('li', null, court(x.t, 60) + ' : clôture le ' + dateLongue(x.c) + ' (' + pl(x.j, 'jour', 'jours') + ').'))); if (l.length > 4) u.appendChild(h('li', null, '+ ' + nb(l.length - 4) + ' autre(s).')); b6.appendChild(u); }
+    b6.appendChild(h('p', {c: 'petit'}, nb(O.liste.length) + ' appels ouverts ou à venir au total.'));
+  }
+  g.appendChild(b6);
+  /* limites */
+  const hyp = (D.hypotheses || []), nProp = hyp.filter(x => /propos/i.test(x.statut || '')).length;
+  const b7 = blocSynth('Limites et éléments à valider (jalon J3)', 'methode', 'Méthode et fiabilité', true);
+  b7.appendChild(h('ul', null,
+    h('li', null, 'Horizon non validé : les prévisions ' + ANNEES.join(', ') + ' prolongent un modèle testé à un an d\'avance ; les probabilités par cellule ne sont pas testées au-delà.'),
+    h('li', null, nb(nProp) + ' hypothèse(s) sur ' + nb(hyp.length) + ' sont au statut « proposée » (seuils, pertinence, paliers, ciblage par profil) : à valider au jalon J3.'),
+    h('li', null, 'Accessibilité d\'un profil observée sur les aides passées : elle n\'établit pas l\'éligibilité d\'un client précis. Aucune donnée de personne physique ; agrégats seulement.'),
+    h('li', null, 'Un score n\'établit pas de lien de cause à effet ; aucune prévision n\'a été contrôlée par des experts humains.')));
+  g.appendChild(b7);
+  z.appendChild(g);
+  z.appendChild(mentions(['dispositif', 'aap', 'profil']));
 }
 
 /* ---------- prévisions par dispositif ---------- */
@@ -1589,6 +1796,11 @@ function rendrePrevisions() {
   const inp = h('input', {type: 'search', id: 'prev-q', autocomplete: 'off', placeholder: 'Un dispositif'});
   inp.value = E.q; inp.addEventListener('input', e => { E.q = e.target.value; E.n = 40; rendreListePrev(); });
   outils.appendChild(h('div', {c: 'groupe champ'}, h('label', {for: 'prev-q', c: 'sec', style: 'font-size:14px'}, 'Rechercher'), inp));
+  outils.appendChild(groupe('Export', btnCsv(exportBase('previsions') + '_' + an + '.csv', () => {
+    const l = E.last || [];
+    return {entetes: ['Dispositif', 'Famille', 'Année', 'Montant prévu (k€)', 'Fourchette basse (k€)', 'Fourchette haute (k€)', 'Croissance vs niveau de référence', 'Tendance', 'Testé'],
+      lignes: l.map(d => { const e = d.y[an]; return [d.l, nomFamille(d.fa), Number(an), e.c, e.b, e.h, e.gr != null ? e.gr : e.g, e.t, e.te === false ? 'non' : 'oui']; }).concat(lignesMention(['dispositif']))};
+  })));
   z.appendChild(outils);
   z.appendChild(mentions(['dispositif']));
   z.appendChild(noteHorizon('dispositifs'));
@@ -1611,7 +1823,9 @@ function rendreListePrev() {
   const pos = v => Math.max(0, Math.min(100, (Math.log10(Math.max(v, 1e-9)) - S.lo) / span * 100));
   let l = D.dispositifs.filter(x => x.y && x.y[an] && (E.fam == null || x.fa === E.fam) && (!E.tend || x.y[an].t === E.tend) && (!E.dep || x.dc) && (!q || x.l.toLowerCase().indexOf(q) >= 0));
   const tri = E.tri;
+  E.last = l;
   l = l.slice().sort((a, b) => tri === 'nom' ? a.l.localeCompare(b.l) : tri === 'croissance' ? (crRef(b.y[an]) == null ? -9 : crRef(b.y[an])) - (crRef(a.y[an]) == null ? -9 : crRef(a.y[an])) : (b.y[an].c || 0) - (a.y[an].c || 0));
+  E.last = l;
   $('prev-compte').textContent = pl(l.length, 'dispositif', 'dispositifs') + ' en ' + an + '. Tendance et tri par croissance : par rapport au niveau de référence du dispositif (sa moyenne propre) ; « vs ' + ((D.meta && D.meta.annee_base) || 'n/d') + ' » : écart à la dernière année complète.';
   const axe = vider($('prev-axe'));
   const ax = h('div', {c: 'axe-prev', 'aria-hidden': 'true'}, h('span', null, 'Dispositif'), h('div', {c: 'ticks'}), h('span', null, 'Prévision'), h('span'));
@@ -1690,7 +1904,11 @@ function rendreMulticritere() {
   const bn = h('button', {type: 'button', 'aria-pressed': String(E.noy)}, 'Noyau stable (palier A) seulement');
   bn.addEventListener('click', () => { E.noy = !E.noy; E.n = 20; rendreMulticritere(); });
   const avecPalier = E.type === 'dispositif' && cl.lignes.some(x => x.pl);
-  b3.appendChild(h('div', {c: 'outils'}, bt, avecPalier ? bn : null));
+  b3.appendChild(h('div', {c: 'outils'}, bt, avecPalier ? bn : null, btnCsv(exportBase('classement-' + E.type) + '_' + E.an + '.csv', () => {
+    const ls = cl.lignes.filter(x => (!E.rob || x.lab === 'robuste') && (!E.noy || x.pl === 'A'));
+    return {entetes: ['Rang', 'Option', 'Flux net', 'Rang TOPSIS', 'Rang médian', 'Rang p10', 'Rang p90', 'Probabilité top 10', 'Verdict', 'Palier', 'Part entreprises'],
+      lignes: ls.map(x => [x.rg, x.l || (x.s != null ? serieAap(x.s).t : x.i), x.phi, x.rt, x.rm, x.r10, x.r90, x.p, x.lab, x.pl, x.pe]).concat(lignesMention([E.type]))};
+  })));
   if (avecPalier) b3.appendChild(h('p', {c: 'petit', style: 'max-width:80ch;margin-bottom:10px'}, 'Paliers de priorité (' + (D.paliers && D.paliers.statut ? D.paliers.statut : 'statut non précisé') + '), calculés sur les mêmes tirages que le top 10 : A si la probabilité d\'être dans le top ' + nb(D.paliers && D.paliers.niveaux ? D.paliers.niveaux.A : 0) + ' atteint ' + nb(D.paliers && D.paliers.seuil != null ? D.paliers.seuil : 0.7, 1) + ', B si celle du top ' + nb(D.paliers && D.paliers.niveaux ? D.paliers.niveaux.B : 0) + ' l\'atteint, sinon C. Ils complètent la règle « robuste » (top 10), qui reste inchangée.'));
   const lignes = cl.lignes.filter(x => (!E.rob || x.lab === 'robuste') && (!E.noy || x.pl === 'A'));
   b3.appendChild(h('p', {c: 'compte'}, pl(lignes.length, 'option', 'options') + ' sur ' + nb(cl.n) + '. La probabilité d\'être dans le top 10 vient de tirages aléatoires des poids et des critères ; l\'intervalle donné est celui du rang (10 % à 90 % des tirages).'));
@@ -2140,7 +2358,7 @@ window.addEventListener('hashchange', () => { CIBLE = null; });
 /* ---------- routage ---------- */
 const ROUTES = {'vue-ensemble': ['Vue d\'ensemble', null], opportunites: ['Opportunités ouvertes', rendreOpportunites], 'feuille-de-route': ['Feuille de route', rendreFeuille], 'appels-a-projets': ['Appels à projets', rendreAap],
   'activites-clients': ['Activités et clients', rendreActivites], profil: ['Clients cibles', rendreProfil], previsions: ['Prévisions', rendrePrevisions], multicritere: ['Multicritère', rendreMulticritere],
-  scenarios: ['Scénarios', rendreScenarios], methode: ['Méthode et fiabilité', rendreMethode],
+  scenarios: ['Scénarios', rendreScenarios], synthese: ['Note de synthèse', rendreSynthese], methode: ['Méthode et fiabilité', rendreMethode],
   dispositif: ['Fiche d\'un dispositif', rendreFiche]};
 function majBords(nav) { nav.classList.toggle('bg', nav.scrollLeft > 2); nav.classList.toggle('bd', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2); }
 let ROUTE = null, FICHE = null, RETOUR = null;
@@ -2172,7 +2390,8 @@ function pied() {
   p.textContent = D.present ? 'Résultats ' + D.version + ', collecte ' + (D.collecte ? D.collecte.version : 'n/d') + ' du ' + dateLongue(D.collecte && D.collecte.date) + ' ; page générée le ' + dateLongue(D.genere) + '.'
     : 'Aucun résultat publié ; page générée le ' + dateLongue(D.genere) + '.';
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerPourquoi(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { fermerPourquoi(); vider($('zone-messages')); } });
+$('btn-imprimer').addEventListener('click', imprimer); $('synth-imprimer').addEventListener('click', imprimer);
 window.addEventListener('hashchange', route);
 { const nv = document.querySelector('.barre nav'); nv.addEventListener('scroll', () => majBords(nv)); window.addEventListener('resize', () => majBords(nv)); }
 rendreEnsemble(); pied(); route();
