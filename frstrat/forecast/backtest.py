@@ -47,6 +47,8 @@ def origins(panel_builder, annees_cible=None, as_of_reference: date | None = Non
     """Origines du test glissant. `panel_builder(as_of: date) -> panel`. Renvoie (origines, ignorées)."""
     par = reglages or load_reglages()
     annees = list(annees_cible if annees_cible is not None else par["annees_cible"])
+    if annees_cible is None and par.get("premiere_origine"):       # HF-91 : première origine configurable
+        annees = [T for T in annees if T >= int(par["premiere_origine"])]
     ref = panel_builder(as_of_reference or date.today())
     out, ignorees = [], []
     for T in annees:

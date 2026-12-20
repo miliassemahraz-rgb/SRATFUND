@@ -161,3 +161,13 @@ def test_metriques_proba():
     p = np.array([0.9, 0.8, 0.2, 0.3, 0.6, 0.1])
     m = backtest.metriques_proba(y, p)
     assert m["auc"] == 1.0 and m["brier"] == pytest.approx(np.mean((p - y) ** 2))
+
+
+def test_premiere_origine_configurable():
+    """HF-91 : `premiere_origine` écarte (sans les compter comme ignorées) les cibles antérieures."""
+    par = {**backtest.load_reglages(), "annees_cible": [2023, 2024, 2025], "premiere_origine": 2025}
+    origs, ign = backtest.origins(_builder(), None, as_of_reference=REF, reglages=par)
+    assert [o.cible for o in origs] == [2025] and ign == []
+    par["premiere_origine"] = None
+    origs, _ = backtest.origins(_builder(), None, as_of_reference=REF, reglages=par)
+    assert [o.cible for o in origs] == [2023, 2024, 2025]

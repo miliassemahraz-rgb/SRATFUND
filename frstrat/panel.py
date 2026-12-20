@@ -39,6 +39,13 @@ def load_reglages(chemin: Path | None = None) -> dict:
         return yaml.safe_load(f)
 
 
+def annees_du_panel(par: dict) -> list[int]:
+    """Années du panel : liste explicite `annees` si présente, sinon `annee_debut` à `annee_fin` (HF-91, début configurable)."""
+    if par.get("annees"):
+        return [int(a) for a in par["annees"]]
+    return list(range(int(par["annee_debut"]), int(par["annee_fin"]) + 1))
+
+
 def load_indicateurs(chemin: Path | None = None) -> tuple[list[dict], dict]:
     """Renvoie (indicateurs, table familles -> priorités de l'UE)."""
     with open(chemin or CONFIG / "indicateurs.yaml", encoding="utf-8") as f:
@@ -149,7 +156,7 @@ def build(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame, reg
         ind0, eu0 = load_indicateurs()
         indicateurs = ind0 if indicateurs is None else indicateurs
         europe = eu0 if europe is None else europe
-    annees = [int(a) for a in par["annees"]]
+    annees = annees_du_panel(par)
 
     a = aides
     if "dispositif_id" not in a.columns:
@@ -184,9 +191,11 @@ def build(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame, reg
 
     derniere = par.get("complete") or {}
 
+    exclues = {str(k): {int(y) for y in v} for k, v in (par.get("annees_exclues") or {}).items()}
+
     def _complete(src: str, an: int) -> bool:
         borne = derniere.get(src)
-        return an <= as_of.year - 1 and (borne is None or an <= borne)
+        return an <= as_of.year - 1 and (borne is None or an <= borne) and an not in exclues.get(src, set())
     p["complete"] = [_complete(s, an) for s, an in zip(p["source_principale"], p["annee"])]
 
     # --- signaux bruts par ligne ---

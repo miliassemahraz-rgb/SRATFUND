@@ -251,3 +251,19 @@ def test_load_reglementation_rejects_invalid(tmp_path):
 
 def test_reglementation_yaml_du_depot_est_valide():
     assert isinstance(panel.load_reglementation(), list)
+
+
+# --- Historique allongé (HF-91) : début du panel configurable, années en rupture exclues de l'apprentissage ----------
+def test_annees_du_panel_derivees_de_annee_debut_et_fin():
+    par = {k: v for k, v in REGL_PARAMS.items() if k != "annees"}
+    par.update(annee_debut=2019, annee_fin=2026)
+    assert panel.annees_du_panel(par) == list(range(2019, 2027))
+    assert panel.annees_du_panel(REGL_PARAMS) == [2022, 2023, 2024, 2025, 2026]       # liste explicite prioritaire
+
+
+def test_annee_en_rupture_exclue_de_l_apprentissage():
+    par = dict(REGL_PARAMS, annees_exclues={"ademe": [2022]})
+    p = _build(reglages=par)
+    ligne = p[(p["dispositif_id"] == "d_innov") & (p["annee"] == 2022)].iloc[0]
+    assert not ligne["complete"] and ligne["montant"] == 100.0           # le montant reste affiché, mais n'apprend pas
+    assert p[(p["dispositif_id"] == "d_innov") & (p["annee"] == 2023)]["complete"].iloc[0]
