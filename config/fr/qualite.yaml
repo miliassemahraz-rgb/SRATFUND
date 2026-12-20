@@ -1,0 +1,50 @@
+# Surveillance de la qualité des données (HF-92, statut PROPOSÉ : seuils non approuvés, à valider au jalon J3).
+# Pour chaque source et à chaque collecte : fraîcheur, nombre de lignes et écart avec la version précédente, colonnes ajoutées ou
+# retirées, part de montants nuls ou négatifs, doublons, montants aberrants. Indicateur de santé : vert, orange, rouge, avec motifs.
+# Aucun de ces seuils ne touche les règles de collecte, de prévision ou de classement.
+statut: propose
+
+# Écart du nombre de lignes avec la version précédente (relatif). Une baisse au-delà de `orange` : orange ; au-delà de `rouge` : rouge.
+# (L'alerte historique de la collecte, perte de plus de 20 %, reste inchangée.) Une hausse au-delà de `hausse_orange` : orange
+# (volume anormal, ou extension volontaire de l'historique : le motif le dit).
+ecart_lignes: {orange: 0.20, rouge: 0.50, hausse_orange: 1.0}
+
+# Part des lignes brutes dont le montant est nul, négatif ou absent (écartées par le collecteur, ou nulles dans la table).
+montants_nuls_ou_negatifs: {orange: 0.05, rouge: 0.20}
+
+# Part des lignes identiques sur toutes les colonnes d'identification et de montant (hors identifiant technique).
+doublons: {orange: 0.02, rouge: 0.10}
+
+# Montant d'une ligne d'aide jugé aberrant (euros) ; une seule ligne au-dessus : orange ; part de lignes au-dessus de `rouge_part` : rouge.
+aberrants: {montant_eur: 1000000000, rouge_part: 0.001}
+
+# Fraîcheur : retard (jours) entre la date de la donnée la plus récente et la date de la collecte.
+#   continue : la source publie au fil de l'eau (retard attendu de quelques semaines) ;
+#   annuelle : la source publie après la fin de l'exercice (retard attendu de plusieurs mois) ;
+#   figee    : la source ne se met plus à jour (programme terminé, jeu clos) : fraîcheur non jugée.
+fraicheur:
+  continue: {orange: 90, rouge: 180}
+  annuelle: {orange: 540, rouge: 900}
+sources:
+  ademe: continue
+  fonds_vert: annuelle
+  minimis: continue
+  cordis_fr: continue
+  cordis_h2020: figee
+  scdl_subventions: annuelle
+  subv_regions: continue
+  fts_fr: annuelle
+  eurostat: annuelle
+  insee_climat: continue
+  insee_creations: continue
+  insee_defaillances: continue
+  bodacc: continue
+  cdc_laureats: figee
+  budget_plf: figee
+  budget_etat: annuelle
+  aap_eu: continue
+  aap_idf: continue
+  aap_occitanie: continue
+  aap_anr_dgpie: continue
+  aap_tee: continue
+  sirene: continue
