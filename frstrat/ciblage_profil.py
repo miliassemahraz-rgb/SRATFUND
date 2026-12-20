@@ -172,21 +172,19 @@ def profils_ecartes(profils, agr: pd.DataFrame, obs: pd.DataFrame, regles: dict)
     exclues = sections_exclues(regles)
     lignes = []
     for s, k in sorted(set((str(a), str(b)) for a, b in profils)):
-        n_disp, n_obs, code, motif = 0, 0, None, None
+        e = evaluer(agr, obs, {"section_naf": s, "categorie": k, "region_code": "*"}, regles)
+        n_obs, n_disp, code, motif = int(e["n_profil"]), len(e["dispositifs"]), None, None     # informatifs pour tous les motifs
         if s in exclues:
             code, motif = "section_exclue", f"Section NAF {s} exclue des profils clients ({_approbation(regles, s)}) : {exclues[s]}"
-        else:
-            e = evaluer(agr, obs, {"section_naf": s, "categorie": k, "region_code": "*"}, regles)
-            n_obs, n_disp = int(e["n_profil"]), len(e["dispositifs"])
-            if not e["suffisant"]:
-                code = "observations_insuffisantes"
-                motif = (f"Profil observé sur {n_obs} entreprise{'s' if n_obs > 1 else ''} distincte{'s' if n_obs > 1 else ''} "
-                         f"seulement (seuil {int(regles['min_observations_profil'])}) : aucun chiffre ne peut être avancé, "
-                         "donc le profil ne peut pas être une priorité.")
-            elif not n_disp:
-                code = "aucun_dispositif"
-                motif = ("Aucun dispositif cible n'est accessible à ce profil selon la règle d'accessibilité (HF-89) : "
-                         "sans dispositif à proposer, le profil ne peut pas être une priorité.")
+        elif not e["suffisant"]:
+            code = "observations_insuffisantes"
+            motif = (f"Profil observé sur {n_obs} entreprise{'s' if n_obs > 1 else ''} distincte{'s' if n_obs > 1 else ''} "
+                     f"seulement (seuil {int(regles['min_observations_profil'])}) : aucun chiffre ne peut être avancé, "
+                     "donc le profil ne peut pas être une priorité.")
+        elif not n_disp:
+            code = "aucun_dispositif"
+            motif = ("Aucun dispositif cible n'est accessible à ce profil selon la règle d'accessibilité (HF-89) : "
+                     "sans dispositif à proposer, le profil ne peut pas être une priorité.")
         if code:
             lignes.append({"option_id": f"{s}|{k}", "section_naf": s, "categorie": k, "motif_code": code, "motif": motif,
                            "n_entreprises": n_obs, "n_dispositifs": n_disp})

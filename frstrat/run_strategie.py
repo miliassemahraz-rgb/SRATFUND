@@ -303,6 +303,12 @@ def _etape_mcda(ctx: Contexte) -> None:
         series = faap.drop_duplicates("serie")[["serie", "origine", "dispositif_id"]]
         pert_aap = pertinence.statuts_series(series, benef, pert.set_index("dispositif_id"))
     options, hors_cible = strategie.appliquer_pertinence(options, pert, pert_aap)
+    # HF-90 : profils écartés (section NAF exclue, profil sans dispositif accessible) AVANT classement et robustesse
+    regles_cp = ciblage_profil.charger_reglages()
+    ids_cibles = sorted(options["dispositif"]["option_id"].astype(str).unique())
+    tables_cp = ciblage_profil.calculer(aides, ids_cibles, fenetre_p, regles_cp)
+    ecartes = ciblage_profil.profils_ecartes(profils, *tables_cp, regles_cp)
+    options, profils_ecartes = strategie.ecarter_profils(options, ecartes)
     res = strategie.mcda_complet(options, criteres, w, crit_p, w_p, cfg, sc)
     m = res["mcda"]
     if not len(m):
@@ -338,8 +344,9 @@ def _etape_mcda(ctx: Contexte) -> None:
     if pert_aap is not None:
         pert_aap.to_parquet(sortie / "pertinence_aap.parquet", index=False)
     hors_cible.to_parquet(sortie / "hors_cible.parquet", index=False)
-    meta_ciblage = ciblage_profil.ecrire(aides, sorted(m.loc[m["type"] == "dispositif", "option_id"].astype(str).unique()),
-                                         fenetre_p, sortie)           # HF-89 : agrégats pour « Trouver mes clients cibles »
+    meta_ciblage = ciblage_profil.ecrire(aides, ids_cibles, fenetre_p, sortie, regles_cp, tables=tables_cp)   # HF-89
+    profils_ecartes.to_parquet(sortie / "profils_ecartes.parquet", index=False)
+    meta_ciblage["profils_ecartes"] = {k: int((profils_ecartes["motif_code"] == k).sum()) for k in ciblage_profil.MOTIFS}
     res["robustesse"].to_parquet(sortie / "mcda_robustesse.parquet", index=False)
     feuille.to_parquet(sortie / "feuille_de_route.parquet", index=False)
     strategie.historique_dispositifs(aides, range(base_annee - 4, base_annee + 2)).to_parquet(

@@ -489,9 +489,21 @@ def _ciblage(res: dict, meta: dict | None) -> dict | None:
     regions = sorted({str(c) for dim, c in zip(agr["dim"], agr["cle"]) if dim == "r" and c != "*"})
     return {"statut": mc.get("statut"), "fenetre": mc.get("fenetre"), "part_min": mc.get("part_min"),
             "min_obs": mc.get("min_observations"), "min_profil": mc.get("min_observations_profil"),
+            "ex": mc.get("sections_exclues") or {},
             "courte": mc.get("liste_courte"), "annee_base": (meta or {}).get("annee_base"),
             "regions": {c: REGIONS.get(c, c) for c in regions}, "categories": list(ciblage_profil.CATEGORIES),
             "o": {f"{dim}:{cle}": int(n) for dim, cle, n in zip(obs["dim"], obs["cle"], obs["n_entreprises"])}, "d": d}
+
+
+def _profils_ecartes(res: dict) -> list[dict]:
+    """Liste « Profils écartés » (HF-90) : profils retirés du classement avant le calcul, avec leur motif."""
+    p = res.get("profils_ecartes")
+    if p is None:
+        return []
+    out = [_c({"i": _s(x["option_id"]), "sn": _s(x["section_naf"]), "ca": _s(x["categorie"]), "mc": _s(x["motif_code"]),
+               "m": _s(x["motif"]), "n": int(x["n_entreprises"]), "nd": int(x["n_dispositifs"])}) for _, x in p.iterrows()]
+    ordre = {"section_exclue": 0, "aucun_dispositif": 1, "observations_insuffisantes": 2}
+    return sorted(out, key=lambda z: (ordre.get(z["mc"], 9), z["i"]))
 
 
 def _hors_cible(res: dict) -> list[dict]:
@@ -752,7 +764,7 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
     res = {n: _lire_table(dossier, n) for n in ("forecast_dispositifs", "forecast_cellules", "forecast_aap", "activites",
                                                "correlations", "scenarios", "accessibilite", "mcda", "mcda_robustesse",
                                                "feuille_de_route", "pertinence", "hors_cible", "pertinence_aap",
-                                               "historique_dispositifs", "ciblage_profils", "ciblage_observations")}
+                                               "historique_dispositifs", "ciblage_profils", "ciblage_observations", "profils_ecartes")}
     res.update({"poids": _lire_json(dossier, "poids.json"), "modeles": _lire_json(dossier, "modeles.json"),
                 "backtest": _lire_json(dossier, "backtest.json"), "scenarios_json": _lire_json(dossier, "scenarios.json"),
                 "paliers": _lire_json(dossier, "paliers.json"),
@@ -789,6 +801,7 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
                           "aap": pm.get("aap")}),
         "hors_cible": _hors_cible(res),
         "ciblage": _ciblage(res, meta),
+        "profils_ecartes": _profils_ecartes(res),
         "opportunites": {**opportunites(t_aap, date.today(), prio_fam, prio_ids), "annee_priorites": an0},
         "classements": cl,
         "paliers": _paliers(res.get("paliers")),

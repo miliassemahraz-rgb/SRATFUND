@@ -273,3 +273,23 @@ def test_synthese_impression_et_exports_dans_le_gabarit(tmp_path):
 def test_aucune_suite_de_neuf_chiffres_dans_la_page(tmp_path, resultats):
     html = page(tmp_path, resultats=resultats)
     assert not re.search(r"(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)", HACHE.sub("", html))
+
+
+def test_profils_ecartes_exportes_et_absents_du_classement(resultats):
+    """HF-90 : la section O et les profils non actionnables ne sont pas classés ; ils sont listés avec leur motif."""
+    d = ts.donnees(resultats=resultats)
+    ec = d["profils_ecartes"]
+    assert ec and {x["mc"] for x in ec} <= {"section_exclue", "aucun_dispositif", "observations_insuffisantes"}
+    assert all(x["m"] and x["i"] == x["sn"] + "|" + x["ca"] for x in ec)
+    assert {x["i"] for x in ec if x["mc"] == "section_exclue"} == {"O|PME", "O|ETI", "O|GE"}
+    assert "F|GE" in {x["i"] for x in ec if x["mc"] == "aucun_dispositif"}
+    assert "O" in d["ciblage"]["ex"] and "collectivit" in d["ciblage"]["ex"]["O"]
+    classes = {x["sn"] + "|" + x["ca"] for h in ("2027", "2028", "2029") for x in d["classements"]["profil|" + h]["lignes"]}
+    assert not classes & {x["i"] for x in ec}                       # écartés AVANT le classement
+    assert not any(x["e"].startswith("O|") for x in d["feuille"] if x["r"] == "profil")
+
+
+def test_profils_ecartes_dans_la_page(resultats, tmp_path):
+    html = page(tmp_path, resultats=resultats)
+    assert "blocProfilsEcartes" in html and "Profils écartés" in html
+    assert not re.search(r"(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)", html)

@@ -55,7 +55,8 @@ def test_profils_ecartes_trois_motifs():
     assert e.loc["O|PME", "motif_code"] == "section_exclue" and "Aucune entreprise cliente" in e.loc["O|PME", "motif"]
     assert e.loc["J|ETI", "motif_code"] == "observations_insuffisantes" and e.loc["J|ETI", "n_entreprises"] == 2
     assert e.loc["Z|ETI", "motif_code"] == "observations_insuffisantes" and e.loc["Z|ETI", "n_entreprises"] == 0
-    assert (e["n_dispositifs"] == 0).all()
+    assert e.loc["O|PME", "n_entreprises"] == 5 and e.loc["O|PME", "n_dispositifs"] == 1     # chiffres informatifs, motif inchangé
+    assert e.loc["J|ETI", "n_dispositifs"] == 0
 
 
 def test_profil_sans_dispositif_accessible_est_ecarte():

@@ -360,7 +360,9 @@ glossaire:
     d: >-
       Un profil de clients est un couple section d'activité × catégorie d'entreprise (par exemple « M × PME »). Seuls
       les profils dont au moins une cellule est recommandable sont classés ; les sections ou catégories inconnues sont
-      exclues. Le classement utilise les mêmes critères multicritères que les dispositifs.
+      exclues. Le classement utilise les mêmes critères multicritères que les dispositifs. Un profil dont la section NAF est
+      exclue (administration publique, approuvé par l'utilisateur le 20/12/2026) ou qui n'a aucun dispositif accessible
+      est écarté avant le classement et listé avec son motif (HF-90).
     sec: "strat:activites-clients"
     voir: [cellule, critere_c9]
   - id: categorie_entreprise
@@ -1091,9 +1093,9 @@ sections:
     profil:
       titre: Clients cibles
       role: "Trouver, pour un profil de client (catégorie d'entreprise, secteur NAF, région) et une année, le volume d'aides attendu, les dispositifs accessibles, les appels ouverts qui conviennent et les profils à cibler en premier."
-      lecture: "Choisir au moins une dimension et une année. La phrase de synthèse résume le résultat ; les cartes donnent le volume attendu avec sa fourchette, la probabilité de hausse, le rang du profil et le nombre de dispositifs accessibles. Le tableau liste les dispositifs triés par rang multicritère, avec la part de leurs montants versée à ce profil. Un profil observé sur moins de 30 entreprises n'a aucun chiffre."
+      lecture: "Choisir au moins une dimension et une année. La phrase de synthèse résume le résultat ; les cartes donnent le volume attendu avec sa fourchette, la probabilité de hausse, le rang du profil et le nombre de dispositifs accessibles. Le tableau liste les dispositifs triés par rang multicritère, avec la part de leurs montants versée à ce profil. Un profil observé sur moins de 30 entreprises n'a aucun chiffre. Les profils écartés avant le classement (section publique, aucun dispositif accessible) sont listés en bas de page avec leur motif et restent consultables."
       decisions: "Savoir quels dispositifs proposer à un client donné, vérifier qu'il y a assez d'observations, repérer les appels à déposer et choisir les profils de clients à démarcher en premier."
-      questions: ["Comment trouver les dispositifs pour un client donné ?", "Pourquoi données insuffisantes ?", "Comment est calculé le volume attendu d'un profil ?"]
+      questions: ["Comment trouver les dispositifs pour un client donné ?", "Pourquoi données insuffisantes ?", "Comment est calculé le volume attendu d'un profil ?", "Pourquoi certains profils sont-ils écartés ?"]
     synthese:
       titre: Note de synthèse
       role: "Réunir sur deux pages A4 l'essentiel de la stratégie 2027-2029 pour un comité de direction : contexte, priorités robustes et noyau stable, profils à cibler, dispositifs à éviter, signaux, appels qui ferment, limites."
@@ -1195,6 +1197,17 @@ faq:
       mcda.yaml), triés par rang multicritère, avec le volume attendu, les appels ouverts qui conviennent et une phrase de
       synthèse. Sous 30 entreprises observées, le profil n'a pas de chiffres. L'accessibilité observée n'établit pas
       l'éligibilité d'un client précis (HF-89, proposée).
+    sec: "strat:profil"
+  - q: Pourquoi certains profils sont-ils écartés ?
+    mots: [profil, écarté, écartés, exclu, exclue, administration publique, section O, non actionnable, aucun dispositif, priorité]
+    r: >-
+      Deux cas, appliqués avant le classement multicritère et le calcul de robustesse (HF-90). 1) Une section NAF qui n'est
+      pas un client entreprise : l'administration publique (section O) est exclue, approuvé par l'utilisateur le 20/12/2026,
+      car près de 98 % de ses montants vont à des collectivités et établissements publics et aucun à des entreprises.
+      2) Un profil section × catégorie sans aucun dispositif accessible (règle HF-89), ou observé sur moins de 30 entreprises
+      donc sans chiffre : il ne peut pas être une priorité. Ces profils sont listés avec leur motif dans « Activités et
+      clients » et « Clients cibles », qui permet de les consulter ; ils n'ont ni rang ni robustesse. Seuils d'accessibilité
+      proposés, à valider au jalon J3.
     sec: "strat:profil"
   - q: Comment est calculé le volume attendu d'un profil ?
     mots: [volume, attendu, profil, part, fourchette, accessible]

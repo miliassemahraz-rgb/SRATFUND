@@ -991,6 +991,7 @@ function rendreEnsemble() {
       const bloc = h('div', null, h('h4', null, r[1]));
       if (!l.length) bloc.appendChild(h('p', {c: 'petit'}, r[0] === 'aap' ? 'Aucun appel prévisible pour cette année.' : 'Aucun élément.'));
       else bloc.appendChild(h('ol', {c: 'liste-c'}, l.slice(0, r[2]).map(x => itemFeuille(x, true))));
+      if (r[0] === 'profil' && (D.profils_ecartes || []).length) bloc.appendChild(h('p', {c: 'petit'}, pl(D.profils_ecartes.length, 'profil écarté', 'profils écartés') + ' avant le classement (section publique, aucun dispositif accessible) : ', h('a', {href: '#profil'}, 'voir la liste et les motifs')));
       col.appendChild(bloc);
     });
     const lien = h('a', {c: 'lien-voir', href: '#feuille-de-route'}, 'Toute la feuille de route ' + an);
@@ -1396,6 +1397,7 @@ function rendreActivites() {
     b2.appendChild(tb);
   }
   z.appendChild(b2);
+  const be = blocProfilsEcartes('act'); if (be) z.appendChild(be);
   /* matrice */
   z.appendChild(h('div', {c: 'bloc', id: 'matrice-bloc'}));
   rendreMatrice(an);
@@ -1556,6 +1558,34 @@ function ligneProfil(an, s, k) {
   const cl = D.classements && D.classements['profil|' + an];
   return cl ? cl.lignes.find(x => x.sn === s && x.ca === k) || null : null;
 }
+const LIB_MOTIF = {section_exclue: 'Section NAF exclue', aucun_dispositif: 'Aucun dispositif accessible', observations_insuffisantes: 'Observations insuffisantes'};
+function ecartDe(p) {   /* motif d'écart d'un profil {s, k} : section exclue (dès le secteur seul) ou profil de la liste des profils écartés ; null sinon */
+  const C = D.ciblage, ex = (C && C.ex) || {};
+  if (p.s && ex[p.s]) return {mc: 'section_exclue', m: 'Section NAF ' + p.s + ' exclue des profils clients (approuvé par l\'utilisateur le 20/12/2026) : ' + ex[p.s]};
+  if (p.s && p.k) return (D.profils_ecartes || []).find(x => x.sn === p.s && x.ca === p.k) || null;
+  return null;
+}
+function blocProfilsEcartes(idv, titre) {   /* liste « Profils écartés » avec motif ; null si aucun */
+  const L = D.profils_ecartes || [];
+  if (!L.length) return null;
+  const E = ETAT.profil, C = D.ciblage;
+  const b = h('div', {c: 'bloc', id: 'profils-ecartes-' + idv}, h('h3', {style: 'margin-bottom:8px'}, titre || ('Profils écartés (' + nb(L.length) + ')')),
+    h('p', {c: 'petit', style: 'max-width:90ch;margin-bottom:12px'}, 'Ces profils sont retirés AVANT le classement multicritère et le calcul de robustesse : une section NAF qui n\'est pas un client entreprise (approuvé par l\'utilisateur le 20/12/2026), ou un profil sans dispositif accessible (règle HF-89) ou observé sur trop peu d\'entreprises pour avancer un chiffre. Ils ne peuvent pas être une priorité ; la page « Clients cibles » permet de les consulter. Seuils et principe : HF-90.'));
+  b.appendChild(h('div', {c: 'outils'}, btnCsv(exportBase('profils-ecartes') + '.csv', () => ({
+    entetes: ['Profil', 'Section NAF', 'Secteur', 'Catégorie', 'Motif', 'Entreprises observées', 'Dispositifs accessibles', 'Détail du motif'],
+    lignes: L.map(x => [x.i, x.sn, NOM_SEC[x.sn] || x.sn, x.ca, LIB_MOTIF[x.mc] || x.mc, x.n, x.nd, x.m]).concat(lignesMention(['dispositif', 'profil']))}))));
+  const tb = h('tbody');
+  L.forEach(x => {
+    const bt = h('button', {type: 'button', c: 'btn-profil', 'aria-label': 'Consulter le profil ' + (NOM_SEC[x.sn] || x.sn) + ' × ' + x.ca}, 'Consulter');
+    bt.addEventListener('click', () => { E.s = x.sn; E.k = x.ca; E.r = ''; E.n = C.courte; E.no = 6; aller('profil'); });
+    tb.appendChild(h('tr', null, h('td', null, (NOM_SEC[x.sn] || x.sn) + ' × ' + x.ca, h('div', {c: 'petit'}, x.sn + ' × ' + x.ca)),
+      h('td', null, h('span', {c: 'badge'}, LIB_MOTIF[x.mc] || x.mc), h('div', {c: 'petit', style: 'margin-top:4px'}, x.m)),
+      h('td', {c: 'n'}, nb(x.n)), h('td', {c: 'n'}, nb(x.nd)), h('td', null, bt)));
+  });
+  b.appendChild(h('div', {c: 'tab-def'}, h('table', {id: 'tab-profils-ecartes-' + idv}, h('caption', {c: 'petit', style: 'text-align:left;padding:0 0 6px'}, 'Profils écartés du classement, avec motif'),
+    h('thead', null, h('tr', null, ['Profil', 'Motif', 'Entreprises observées', 'Dispositifs accessibles', ''].map((t, i) => h('th', {c: i === 2 || i === 3 ? 'n' : ''}, t)))), tb)));
+  return b;
+}
 function rendreProfil() {
   const z = vider($('profil-corps')), C = D.ciblage;
   if (!D.present || !C) { z.appendChild(attente('profil')); return; }
@@ -1575,6 +1605,7 @@ function rendreProfil() {
   z.appendChild(outils);
   z.appendChild(h('div', {id: 'profil-res'}));
   z.appendChild(h('div', {id: 'profil-rang', c: 'bloc'}));
+  z.appendChild(h('div', {id: 'profil-ecartes-zone'}));
   majProfil();
 }
 function majProfil() {
@@ -1590,6 +1621,9 @@ function majProfil() {
     const opps = res.suffisant ? ciblOpps(C, p, res) : null;
     z.appendChild(h('h3', {style: 'margin-bottom:12px', id: 'pf-titre', tabindex: '-1'}, ciblQui(p, an, nomReg).replace(/^Pour /, 'Profil : ').replace(/ en \d{4}$/, '') + ', ' + an));
     z.appendChild(h('p', {c: 'ph-synth', role: 'status', 'aria-live': 'polite', id: 'pf-synth'}, ciblPhrase(C, p, an, res, v, L, opps)));
+    const ec = ecartDe(p);
+    if (ec) z.appendChild(h('div', {c: 'insuffisant', role: 'note', id: 'pf-ecarte'}, h('p', null, h('b', null, 'Profil écarté du classement : ' + (LIB_MOTIF[ec.mc] || '').toLowerCase() + '.')),
+      h('p', null, ec.m), h('p', {c: 'petit'}, 'Ce profil n\'a ni rang ni robustesse : il est retiré avant le classement multicritère et ne peut pas être une priorité. Il reste consultable ici à titre d\'information (HF-90).')));
     if (!res.suffisant) {
       z.appendChild(h('div', {c: 'insuffisant', role: 'note'}, h('p', null, h('b', null, 'Données insuffisantes pour ce profil.')),
         h('p', null, 'Seulement ' + pl(res.nProfil, 'entreprise distincte', 'entreprises distinctes') + ' de ce profil figurent dans les aides des dispositifs cibles de 2021 à 2025 ; le seuil est de ' + nb(C.min_profil) + '. En dessous, un volume ou une liste de dispositifs reposerait sur trop peu d\'observations pour être fiable : aucun chiffre n\'est donné.'),
@@ -1668,6 +1702,7 @@ function lignesRangProfils(an) {   /* tous les profils du classement multicritè
 function rendreRangProfils() {
   const C = D.ciblage, E = ETAT.profil, an = E.an, z = vider($('profil-rang'));
   const tout = lignesRangProfils(an);
+  const ze = vider($('profil-ecartes-zone')), be = blocProfilsEcartes('pf'); if (be) ze.appendChild(be);
   z.appendChild(h('h3', {style: 'margin-bottom:8px'}, 'Quels profils cibler en premier en ' + an));
   z.appendChild(h('p', {c: 'petit', style: 'max-width:90ch;margin-bottom:12px'}, 'Le classement est celui des profils (section × catégorie) de l\'aide multicritère, sans règle nouvelle : on ne garde que les profils observés sur au moins ' + nb(C.min_profil) + ' entreprises distinctes. Le volume attendu, sa variation et le nombre de dispositifs accessibles sont des compléments d\'information, calculés comme ci-dessus pour toutes les régions.'));
   if (!tout.length) { z.appendChild(attente('profil', 'Classement des profils en attente de résultats : lancer `' + D.commande + '`.')); return; }
@@ -1676,7 +1711,7 @@ function rendreRangProfils() {
   z.appendChild(h('div', {c: 'outils'}, btnCsv(exportBase('profils-a-cibler') + '_' + an + '.csv', () => ({
     entetes: ['Rang', 'Section NAF', 'Secteur', 'Catégorie', 'Robustesse', 'Palier', 'Volume attendu (k€)', 'Fourchette basse (k€)', 'Fourchette haute (k€)', 'Variation vs ' + C.annee_base, 'Dispositifs accessibles', 'Probabilité de hausse', 'Observations suffisantes'],
     lignes: tout.map(t => [t.x.rg, t.x.sn, NOM_SEC[t.x.sn] || t.x.sn, t.x.ca, t.x.lab, t.x.pl, t.v ? t.v.c : null, t.v && t.v.bornes ? t.v.b : null, t.v && t.v.bornes ? t.v.h : null, t.v ? t.v.g : null, t.res ? t.res.dispositifs.length : null, t.x.c && t.x.c.C2 != null ? t.x.c.C2 : null, t.v ? 'oui' : 'non']).concat(lignesMention(['dispositif', 'profil']))}))));
-  z.appendChild(h('p', {c: 'compte'}, 'Les ' + nb(Math.min(10, ok.length)) + ' premiers sur ' + nb(ok.length) + ' profils suffisamment observés' + (nOk ? ' (' + pl(nOk, 'profil écarté', 'profils écartés') + ' pour données insuffisantes)' : '') + '.'));
+  z.appendChild(h('p', {c: 'compte'}, 'Les ' + nb(Math.min(10, ok.length)) + ' premiers sur ' + nb(ok.length) + ' profils suffisamment observés' + (nOk ? ' (' + pl(nOk, 'profil', 'profils') + ' du classement sans chiffres)' : '') + (D.profils_ecartes && D.profils_ecartes.length ? ' ; ' + pl(D.profils_ecartes.length, 'profil écarté', 'profils écartés') + ' avant le classement, listés plus bas' : '') + '.'));
   const tb = h('tbody');
   ok.slice(0, 10).forEach(t => {
     const x = t.x, bt = h('button', {type: 'button', c: 'btn-profil', 'aria-label': 'Voir le profil ' + x.l}, 'Voir');
@@ -1727,7 +1762,7 @@ function rendreSynthese() {
     ul3.appendChild(h('li', null, h('span', {c: 'an'}, an + ' : '), l.length ? l.map(t => court(NOM_SEC[t.x.sn] || t.x.sn, 28) + ' × ' + t.x.ca + (t.v.n && t.v.c > 0 ? ' (' + eur(t.v.c) + ')' : '')).join(' ; ') : 'classement non disponible.'));
   });
   b3.appendChild(ul3);
-  b3.appendChild(h('p', {c: 'petit'}, 'Rang multicritère des profils, restreint aux profils observés sur au moins ' + nb(C2 ? C2.min_profil : 30) + ' entreprises ; volume attendu = prévisions des dispositifs accessibles × part du profil (HF-89, proposée).'));
+  b3.appendChild(h('p', {c: 'petit'}, 'Rang multicritère des profils (section × catégorie) ayant au moins un dispositif accessible et observés sur au moins ' + nb(C2 ? C2.min_profil : 30) + ' entreprises ; volume attendu = prévisions des dispositifs accessibles × part du profil (HF-89, proposée).' + ((D.profils_ecartes || []).length ? ' ' + pl(D.profils_ecartes.length, 'profil écarté', 'profils écartés') + ' avant le classement, dont la section NAF « ' + (NOM_SEC.O || 'O') + ' » (structures publiques, approuvé par l\'utilisateur le 20/12/2026) : voir Clients cibles (HF-90).' : '')));
   g.appendChild(b3);
   /* à éviter */
   const b4 = blocSynth('Dispositifs à éviter', 'feuille-de-route', 'Feuille de route');
