@@ -149,3 +149,16 @@ def test_historique_evenement_garde_premiere_semaine_etat_garde_la_plus_recente(
     par_id = {x["id"]: x for x in d["actualites"]}
     assert par_id["dispositif-nouveau:ademe:abcd1234"]["version"] == "2026-S45"     # événement : première semaine
     assert par_id["budget:2025"]["version"] == "2026-S51"                           # état : la plus récente
+
+
+def test_donnees_qualite(base, tmp_path):
+    """HF-92 : la section « Qualité des données » lit le manifeste ; aucun SIREN, montants arrondis."""
+    d = tableau.donnees(base=base, journal_dir=tmp_path / "journal")
+    q = d["qualite"]
+    assert q["synthese"]["vert"] + q["synthese"]["orange"] + q["synthese"]["rouge"] == len(q["sources"]) >= 3
+    ademe = next(x for x in q["sources"] if x["nom"] == "ademe")
+    assert ademe["sante"] in ("vert", "orange", "rouge") and "motifs" in ademe and ademe["lignes"] == 3
+    assert ademe["fraicheur"]["retard_jours"] is not None
+    assert set(q["seuils"]) >= {"ecart_lignes", "doublons", "fraicheur"} and q["seuils"]["statut"] == "propose"
+    json.dumps(q, allow_nan=False)
+    assert not re.search(r"(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)", json.dumps(q))

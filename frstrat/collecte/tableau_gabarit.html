@@ -192,6 +192,11 @@ a:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
 .src dt{color:var(--texte2);font-size:15px}
 .src dd{margin:0;overflow-wrap:anywhere}
 .chiffre-src{font-weight:600}
+.sante{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;border:1px solid var(--bordure,#cfd6dc);border-radius:999px;padding:2px 10px}
+.sante i{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--ok)}
+.sante.orange i{background:#d98a00}.sante.rouge i{background:var(--corail)}
+.motifs{margin:8px 0 0;padding-left:20px;font-size:15px}
+.qualite-resume{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 16px}
 
 /* licences */
 .licences{margin:12px 0 0;padding-left:20px;color:var(--texte2);font-size:15px}
@@ -234,6 +239,7 @@ a:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
         <li><a href="#vue-ensemble" data-route="vue-ensemble">Vue d'ensemble</a></li>
         <li><a href="#actualites" data-route="actualites">Actualités<span class="pastille" id="pastille" hidden></span></a></li>
         <li><a href="#sources" data-route="sources">Sources</a></li>
+        <li><a href="#qualite" data-route="qualite">Qualité</a></li>
         <li><a href="#aides" data-route="aides">Aides</a></li>
         <li><a href="#entreprises" data-route="entreprises">Entreprises</a></li>
         <li><a href="#contexte" data-route="contexte">Contexte</a></li>
@@ -294,6 +300,17 @@ a:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
       <h2 id="t-sources">Sources collectées</h2>
       <p class="intro">Les huit sources de la dernière collecte : statut, volume, durée, reprise éventuelle, empreinte du fichier brut et licence. Survolez le schéma orbital de la vue d'ensemble pour les retrouver en un coup d'œil.</p>
       <div class="liste-src" id="liste-src"></div>
+    </div>
+  </div>
+</section>
+
+<section class="vue" id="v-qualite" aria-labelledby="t-qualite" hidden>
+  <div class="bande">
+    <div class="cadre">
+      <h2 id="t-qualite">Qualité des données</h2>
+      <p class="intro" id="qualite-intro"></p>
+      <div class="liste-src" id="qualite-liste"></div>
+      <p class="sec" id="qualite-seuils"></p>
     </div>
   </div>
 </section>
@@ -764,6 +781,35 @@ function rendreSources() {
   });
 }
 
+/* qualité des données (HF-92) */
+const SANTE = {vert: 'Vert', orange: 'Orange', rouge: 'Rouge'};
+function rendreQualite() {
+  const Q = DONNEES.qualite || {sources: [], synthese: {vert: 0, orange: 0, rouge: 0}, transitions: [], seuils: {}};
+  const sy = Q.synthese;
+  $('qualite-intro').textContent = Q.sources.length ? ('Pour chaque source, à chaque collecte : fraîcheur, volume et écart avec la version précédente, colonnes, montants nuls ou négatifs, doublons et montants aberrants. Indicateur de santé : ' + pl(sy.vert, 'source verte', 'sources vertes') + ', ' + pl(sy.orange, 'orange', 'oranges') + ', ' + pl(sy.rouge, 'rouge', 'rouges') + '.') : 'Aucun relevé de qualité pour cette version.';
+  const z = $('qualite-liste'); z.textContent = '';
+  const ordre = {rouge: 0, orange: 1, vert: 2};
+  Q.sources.slice().sort((a, b) => ordre[a.sante] - ordre[b.sante] || a.nom.localeCompare(b.nom)).forEach(x => {
+    const c = h('article', {class: 'panneau src', 'data-source': x.nom});
+    const t = h('h3'); t.appendChild(document.createTextNode(nom(x.nom))); c.appendChild(t);
+    const b = h('span', {class: 'sante ' + x.sante}); b.appendChild(h('i')); b.appendChild(document.createTextNode('Santé : ' + SANTE[x.sante]));
+    c.appendChild(b);
+    if (x.motifs.length) { const ul = h('ul', {class: 'motifs'}); x.motifs.forEach(m => ul.appendChild(h('li', null, m))); c.appendChild(ul); }
+    const dl = h('dl'); dl.style.marginTop = '12px';
+    const ligne = (a, v) => { dl.appendChild(h('dt', null, a)); dl.appendChild(h('dd', null, v)); };
+    const f = x.fraicheur || {};
+    ligne('Donnée la plus récente', f.derniere_date ? (f.precision === 'annee' ? 'Année ' + f.derniere_date.slice(0, 4) : f.derniere_date.split('-').reverse().join('/')) + ' (retard : ' + pl(f.retard_jours, 'jour', 'jours') + ')' : 'Non datée');
+    ligne('Lignes', fr.format(x.lignes) + (x.ecart_lignes !== null && x.ecart_lignes !== undefined ? ' (' + (x.ecart_lignes >= 0 ? '+' : '') + nb(100 * x.ecart_lignes, 1) + ' % depuis la version précédente)' : ' (pas de version de référence)'));
+    ligne('Colonnes', x.colonnes_ajoutees.length || x.colonnes_retirees.length ? pl(x.colonnes_ajoutees.length, 'ajoutée', 'ajoutées') + ', ' + pl(x.colonnes_retirees.length, 'retirée', 'retirées') : 'Inchangées');
+    ligne('Montants nuls ou négatifs', x.nuls ? nb(100 * x.nuls.part, 1) + ' % (' + fr.format(x.nuls.n) + ')' : 'Sans objet');
+    ligne('Doublons', x.doublons ? nb(100 * x.doublons.part, 1) + ' % (' + fr.format(x.doublons.n) + ')' : 'Sans objet');
+    ligne('Montants aberrants', x.aberrants ? (x.aberrants.n ? pl(x.aberrants.n, 'ligne', 'lignes') : 'Aucun') + ' (seuil : ' + fr.format(x.aberrants.seuil_meur) + ' M€)' : 'Sans objet');
+    c.appendChild(dl); z.appendChild(c);
+  });
+  const sz = Q.seuils || {};
+  $('qualite-seuils').textContent = sz.statut ? 'Seuils proposés (hypothèse HF-92, à valider) : baisse du nombre de lignes orange à ' + nb(100 * sz.ecart_lignes.orange) + ' %, rouge à ' + nb(100 * sz.ecart_lignes.rouge) + ' % ; montants nuls ou négatifs orange à ' + nb(100 * sz.montants_nuls_ou_negatifs.orange) + ' %, rouge à ' + nb(100 * sz.montants_nuls_ou_negatifs.rouge) + ' % ; doublons orange à ' + nb(100 * sz.doublons.orange) + ' %, rouge à ' + nb(100 * sz.doublons.rouge) + ' %. La fraîcheur est jugée selon le rythme de publication de la source (continu : orange après ' + sz.fraicheur.continue.orange + ' jours, rouge après ' + sz.fraicheur.continue.rouge + ' ; annuel : ' + sz.fraicheur.annuelle.orange + ' et ' + sz.fraicheur.annuelle.rouge + ' ; source figée : non jugée).' : '';
+}
+
 /* actualités */
 const REGIONS = {'01':'Guadeloupe','02':'Martinique','03':'Guyane','04':'La Réunion','06':'Mayotte','11':'Île-de-France',
   '24':'Centre-Val de Loire','27':'Bourgogne-Franche-Comté','28':'Normandie','32':'Hauts-de-France','44':'Grand Est',
@@ -984,8 +1030,8 @@ document.addEventListener('click', e => {
 });
 window.addEventListener('hashchange', () => { CIBLE = null; });
 /* routage par hash */
-const ROUTES = ['vue-ensemble', 'actualites', 'sources', 'aides', 'entreprises', 'contexte'];
-const TITRES = {'vue-ensemble': 'Vue d\'ensemble', actualites: 'Actualités', sources: 'Sources', aides: 'Aides', entreprises: 'Entreprises', contexte: 'Contexte'};
+const ROUTES = ['vue-ensemble', 'actualites', 'sources', 'qualite', 'aides', 'entreprises', 'contexte'];
+const TITRES = {'vue-ensemble': 'Vue d\'ensemble', actualites: 'Actualités', sources: 'Sources', qualite: 'Qualité des données', aides: 'Aides', entreprises: 'Entreprises', contexte: 'Contexte'};
 let ROUTE_COURANTE = null;
 function route() {
   let r = CIBLE || (location.hash || '').replace(/^#/, '');
@@ -1013,7 +1059,7 @@ function brancherActualites() {
 }
 
 (function () { const l = (DONNEES.liens || {}).strat; if (l) { const a = $('lien-strat'); a.href = l; a.hidden = false; } })();
-rendreConstat(); rendreOrbite(); rendreUnes(); rendreSources(); rendreMultiples(); brancherBascule(); rendreConfidentialite();
+rendreConstat(); rendreOrbite(); rendreUnes(); rendreSources(); rendreQualite(); rendreMultiples(); brancherBascule(); rendreConfidentialite();
 rendreProfil(); rendreContexte(); rendreChaine(); rendrePied(); majPastille(); brancherActualites(); route();
 try {   /* l'assistant est facultatif : son échec ne doit jamais gêner le tableau de bord */
   window.AssistantFr.init({plateforme: 'collecte', donnees: DONNEES, aller: aller, route: () => ROUTE_COURANTE, sections: TITRES, version: DONNEES.version, date: DONNEES.genere});

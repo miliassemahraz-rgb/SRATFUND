@@ -10,12 +10,12 @@ from pathlib import Path
 import pandas as pd
 
 from frstrat import assistant
-from frstrat.collecte import actualites as moteur, lecture
+from frstrat.collecte import actualites as moteur, lecture, qualite as qualite_mod
 from frstrat.config import RESULTS, liens
 
 GABARIT = Path(__file__).with_name("tableau_gabarit.html")
 MARQUEUR = "/*DONNEES*/null"
-ANNEE_MIN = 2021
+ANNEE_MIN = 2016                  # première année affichée (historique allongé, HF-91)
 JOURNAUX_PRECEDENTS = 8
 SOURCES_AIDES = ("ademe", "fonds_vert", "minimis", "cordis_fr", "cordis_h2020", "scdl_subventions", "subv_regions", "fts_fr")
 LICENCES = {"ademe": "Licence Ouverte 2.0 (data.gouv.fr)", "fonds_vert": "Licence Ouverte 2.0 (data.gouv.fr)",
@@ -82,6 +82,29 @@ def _aap(v: str, base) -> tuple:
             return None
     prec = next((x for x in reversed(lecture.versions(base)) if x < v), None)
     return charge(v), (charge(prec) if prec else None)
+
+
+def _qualite(man: dict) -> dict:
+    """Qualité des données par source (HF-92), depuis le manifeste : champs choisis, montants en millions d'euros."""
+    out = []
+    for nom, s in man["sources"].items():
+        q = s.get("qualite")
+        if not q:
+            continue
+        ab = q.get("aberrants") or {}
+        out.append({"nom": nom, "sante": q["sante"], "motifs": list(q.get("motifs") or []), "statut": q.get("statut_collecte"),
+                    "lignes": int(q.get("lignes") or 0), "lignes_precedentes": q.get("lignes_precedentes"),
+                    "ecart_lignes": q.get("ecart_lignes"), "fraicheur": q.get("fraicheur"),
+                    "colonnes_ajoutees": list(q.get("colonnes_ajoutees") or []),
+                    "colonnes_retirees": list(q.get("colonnes_retirees") or []),
+                    "nuls": q.get("part_montants_nuls_ou_negatifs"), "doublons": q.get("doublons"),
+                    "aberrants": ({"n": int(ab.get("n", 0)), "seuil_meur": round(float(ab["seuil_eur"]) / 1e6),
+                                   "maximum_meur": round(float(ab["maximum_eur"]) / 1e6, 1) if ab.get("maximum_eur") is not None else None}
+                                  if ab else None)})
+    seuils = qualite_mod.charger_seuils()
+    return {"sources": out, "synthese": man.get("qualite") or qualite_mod.synthese({x["nom"]: x for x in out}),
+            "transitions": [{k: t.get(k) for k in ("source", "avant", "apres", "motifs")} for t in man.get("transitions_qualite") or []],
+            "seuils": {k: seuils[k] for k in ("statut", "ecart_lignes", "montants_nuls_ou_negatifs", "doublons", "aberrants", "fraicheur")}}
 
 
 def donnees(version: str | None = None, base: Path | None = None, journal_dir: Path | None = None) -> dict:
@@ -152,6 +175,7 @@ def donnees(version: str | None = None, base: Path | None = None, journal_dir: P
         "budget": [{"annee": int(y), "cp_eur": float(c)} for y, c in cp.items()],
         "journal": {"nouvelles": int(jr.get("nouvelles", 0)), "montant_eur": float(jr.get("montant_eur", 0.0)),
                     "premiere_collecte": bool(jr.get("premiere_collecte", False))},
+        "qualite": _qualite(man),
         "actualites": actus,
         "noms": dict(moteur.NOMS), "licences": dict(LICENCES),
         "prochaine": _lundi_suivant(d_man).isoformat(),
