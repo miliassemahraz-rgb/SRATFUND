@@ -410,3 +410,34 @@ def test_sirene_priorite_par_montant_et_arret_propre_sur_429(tmp_path, monkeypat
     assert src["statut"] == "ok" and src["arret"] == "429" and src["resolus"] == 1 and src["restants"] == 1
     assert (tmp_path / "data/cache/sirene/552123457.json").is_file()   # le SIREN déjà résolu est gardé
     assert any("429" in a for a in m["alertes"]) and alertes
+
+
+# --- Qualité des données (HF-92) --------------------------------------------------------------------------------
+def test_qualite_dans_le_manifeste(tmp_path):
+    m, _ = go(tmp_path, W50, Fake())
+    q = m["sources"]["ademe"]["qualite"]
+    assert q["sante"] in ("vert", "orange", "rouge") and q["lignes"] == 3 and q["fraicheur"]["retard_jours"] is not None
+    assert set(m["qualite"]) >= {"vert", "orange", "rouge", "sources_a_surveiller"}
+    relu = lecture.manifest(base=tmp_path / "data/collecte")
+    assert relu["sources"]["ademe"]["qualite"]["sante"] == q["sante"]
+
+
+def test_qualite_source_en_echec_rouge_et_alerte_de_transition(tmp_path):
+    f = Fake()
+    f.ademe_rows = f.ademe_rows + [("9", "383474814", 2026, 1_000)]
+    go(tmp_path, W50, f)
+    f.fail.add("ademe")
+    m2, _ = go(tmp_path, W51, f)
+    assert m2["sources"]["ademe"]["qualite"]["sante"] == "orange"          # reprise de la version précédente
+    assert any(t["source"] == "ademe" for t in m2["transitions_qualite"])
+    assert m2["sources"]["ademe"]["qualite"]["ecart_lignes"] == 0.0
+
+
+def test_qualite_ecart_de_lignes_avec_la_version_precedente(tmp_path):
+    f = Fake()
+    f.ademe_rows = f.ademe_rows + [("9", "383474814", 2026, 1_000)]
+    go(tmp_path, W50, f)
+    f.ademe_rows = f.ademe_rows + [(str(i), "383474814", 2026, 1000 + i) for i in range(10, 20)]
+    m2, _ = go(tmp_path, W51, f)
+    q = m2["sources"]["ademe"]["qualite"]
+    assert q["lignes_precedentes"] == 4 and q["lignes"] == 14 and q["sante"] == "orange"

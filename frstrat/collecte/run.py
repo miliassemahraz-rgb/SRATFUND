@@ -21,7 +21,7 @@ from typing import Callable
 import pandas as pd
 
 from eustrat import runlog
-from frstrat.collecte import actualites, controles, dedup, journal, lecture, masque
+from frstrat.collecte import actualites, controles, dedup, journal, lecture, masque, qualite
 from frstrat.collecte.sources import sirene
 from frstrat.config import DATA, RESULTS, settings
 from frstrat.schema import (AAP_COLUMNS, AIDES_COLUMNS, BUDGET_COLUMNS, BUDGET_ETAT_COLUMNS, CONTEXTE_COLUMNS, ENTREPRISES_COLUMNS,
@@ -165,7 +165,7 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
                         keep["erreur"] = cause
                     manifest_src[name] = keep
                     return
-                manifest_src[name] = {**{k: prev.get(k) for k in ("lignes", "colonnes_sha", "colonnes", "sha256_brut")},
+                manifest_src[name] = {**{k: prev.get(k) for k in ("lignes", "colonnes_sha", "colonnes", "sha256_brut", "ecartees")},
                                       "statut": statut, "reprise_de": prev.get("reprise_de") or vlabel,
                                       "erreur": cause}
                 return
@@ -189,12 +189,13 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
                 reprise(name, "colonnes changées : source arrêtée, aucune ligne lue")
                 continue
             table = TABLE_OF[name]
+            ecartees = int(df.attrs.get("dropped", 0))
             df = validate(df, COLUMNS[table], table) if len(df) else df
             (tmp / table).mkdir(exist_ok=True)
             df.to_parquet(tmp / table / f"{name}.parquet", index=False)
             manifest_src[name] = {"statut": "ok", "lignes": int(len(df)), "colonnes_sha": controles.colonnes_sha(cols),
                                   "colonnes": cols, "sha256_brut": sha, "reprise_de": None,
-                                  "duree_s": round(time.monotonic() - t0, 1)}
+                                  "ecartees": ecartees, "duree_s": round(time.monotonic() - t0, 1)}
         except Exception as e:      # une source en échec n'arrête pas les autres
             cause = f"{type(e).__name__}: {e}"
             alertes.append(f"{name} : échec ({cause}).")
@@ -270,8 +271,23 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
 
     ok = all(v["statut"] == "ok" for v in manifest_src.values())
     statut = "complete" if ok else "partielle"
+    # qualité des données (HF-92) : comparée à la version précédente, à défaut à l'exécution précédente de la même semaine
+    ref_m = prev_m or next((m for _, m, lab in candidates if lab == version), None)
+    prev_src = (ref_m or {}).get("sources") or {}
+    try:
+        quals = qualite.evaluer_version(tmp, manifest_src, TABLE_OF, prev_src, today)
+        for nom, q in quals.items():
+            manifest_src[nom]["qualite"] = q
+        trans = qualite.transitions(quals, {k: v.get("qualite") for k, v in prev_src.items() if v.get("qualite")} or None)
+        resume_q = qualite.synthese(quals)
+    except Exception as e:          # la surveillance ne doit jamais faire échouer la collecte
+        alertes.append(f"qualité : calcul impossible ({type(e).__name__}).")
+        trans, resume_q = [], None
     manifest = {"version": version, "date": today.isoformat(), "statut": statut, "sources": manifest_src,
                 "alertes": alertes, "lignes": {t: int(len(d)) for t, d in publies.items()}}
+    if resume_q is not None:
+        manifest["qualite"] = resume_q
+        manifest["transitions_qualite"] = trans
     (tmp / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
 
     # --- journal : sur les aides masquées, comparées à la semaine précédente ---------------------------------
