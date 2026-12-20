@@ -250,13 +250,31 @@ glossaire:
       sous 1 000 exemples, isotonique au-delà), jamais par validation aléatoire.
     sec: "strat:methode"
     voir: [brier, auc]
+  - id: sante_source
+    terme: santé d'une source (qualité des données)
+    synonymes: ["santé", "qualité des données", "indicateur de santé", "vert orange rouge", "source orange", "source rouge", "fraîcheur", "doublons", "montants aberrants"]
+    d: >-
+      Indicateur vert, orange ou rouge calculé pour chaque source à chaque collecte, avec ses motifs : retard de la donnée
+      la plus récente, écart du nombre de lignes avec la version précédente, colonnes ajoutées ou retirées, part de montants
+      nuls ou négatifs, doublons, montants aberrants. Les seuils sont proposés (hypothèse HF-92), pas encore validés.
+    sec: "collecte:qualite"
+    voir: [rupture_serie]
+  - id: rupture_serie
+    terme: rupture de série (historique allongé)
+    synonymes: ["rupture", "saut de volume", "changement de périmètre", "année exclue", "historique allongé", "Horizon 2020"]
+    d: >-
+      Changement brutal de périmètre entre deux années d'une même source ou d'un même dispositif, visible à un saut de
+      volume. Une année en rupture manifeste n'entre pas dans l'apprentissage des modèles. Horizon 2020 et Horizon Europe
+      restent des dispositifs distincts tant que la table de correspondance proposée n'est pas approuvée.
+    sec: "strat:methode"
+    voir: [backtest]
   - id: backtest
     terme: backtest à origine glissante
     synonymes: ["backtest", "test glissant", "rolling origin", "test passé", "origine glissante", "origines 2024 et 2025", "causal"]
     d: >-
-      Pour chaque année testée (2024, 2025), le modèle ne voit que l'information connue au 1er janvier de cette année
-      et prévoit l'année suivante, que l'on compare au réel. Aucune information postérieure n'est utilisée. Les années
-      incomplètes (2026) ne sont pas testées.
+      Pour chaque année testée (la liste est affichée sur la page Méthode : l'historique allongé permet de remonter avant 2024),
+      le modèle ne voit que l'information connue au 1er janvier de cette année et prévoit l'année suivante, que l'on compare
+      au réel. Aucune information postérieure n'est utilisée. Les années incomplètes (2026) ne sont pas testées.
     sec: "strat:methode"
     voir: [horizon_valide, mase]
   - id: horizon_valide
@@ -1145,6 +1163,12 @@ sections:
       lecture: "Filtrer par rubrique, chercher un mot, ouvrir une actualité pour son détail chiffré et sa série. Le badge « Nouveau » signale celles non consultées."
       decisions: "Repérer les dispositifs nouveaux, en hausse ou en baisse, et les secteurs en progression, à creuser dans la stratégie."
       questions: ["Qu'est-ce qu'une actualité ?", "Pourquoi un dispositif est-il arrêté ?", "Que veut dire Nouveau ?"]
+    qualite:
+      titre: Qualité des données
+      role: "Dire, pour chaque source, si la collecte est fiable cette semaine : fraîcheur, volume, colonnes, montants, doublons."
+      lecture: "Chaque carte donne la santé de la source (vert, orange, rouge, écrite en toutes lettres) avec ses motifs, la date de la donnée la plus récente et son retard, l'écart du nombre de lignes avec la version précédente, les colonnes changées, les parts de montants nuls ou négatifs et de doublons, et les montants aberrants. Les sources à surveiller sont en tête."
+      decisions: "Décider si l'on peut s'appuyer sur une source cette semaine ou s'il faut attendre sa correction, avant de lire la stratégie."
+      questions: ["Que veut dire source orange ?", "Pourquoi une source est-elle rouge ?", "Quels seuils sont utilisés ?"]
     sources:
       titre: Sources collectées
       role: "Détailler chaque source : statut, lignes, durée, reprise, empreinte et licence."
@@ -1153,7 +1177,7 @@ sections:
       questions: ["Que veut dire reprise ?", "Quelles licences s'appliquent ?", "Qu'est-ce que l'empreinte ?"]
     aides:
       titre: Aides collectées
-      role: "Montrer le nombre d'aides ou le montant par source et par année depuis 2021, et la part de SIREN vérifiés."
+      role: "Montrer le nombre d'aides ou le montant par source et par année depuis 2016 (selon les sources), et la part de SIREN vérifiés."
       lecture: "Basculer entre nombre et montant. Chaque graphique a sa propre échelle ; l'année en cours est partielle. La barre de confidentialité répartit les aides selon le statut du SIREN."
       decisions: "Voir quelles sources pèsent et comment elles évoluent, sans confondre année partielle et baisse."
       questions: ["Pourquoi 2026 semble-t-elle plus basse ?", "Que veut dire SIREN masqué ?", "Nombre ou montant ?"]
@@ -1172,6 +1196,21 @@ sections:
 
 # ---------------------------------------------------------------------------------------------------------------
 faq:
+  - q: Que veut dire une source orange ou rouge ?
+    mots: [orange, rouge, vert, santé, qualité, source, alerte, fraîcheur]
+    r: >-
+      C'est l'indicateur de santé de la source, calculé à chaque collecte. Orange : un point demande attention (donnée en retard,
+      nombre de lignes très différent de la version précédente, colonnes changées, trop de doublons ou de montants nuls). Rouge :
+      un point est grave (collecte en échec, baisse de plus de la moitié des lignes, montants aberrants nombreux). Les motifs sont
+      écrits sur la carte de la source, dans « Qualité des données » ; les seuils sont proposés (HF-92) et restent à valider.
+    sec: "collecte:qualite"
+  - q: Pourquoi la fiabilité est-elle mesurée sur plus d'années qu'avant ?
+    mots: [années testées, origines, historique, 2016, 2019, fiabilité, backtest, allongé]
+    r: >-
+      Les sources dont le jeu le permet (subventions des Régions, subventions européennes, Horizon 2020) ont été collectées
+      depuis 2016, ce qui permet de tester les prévisions sur plus d'années que 2024 et 2025. Les années en rupture manifeste
+      sont écartées de l'apprentissage. La page Méthode donne les années testées et le nombre de dispositifs par année.
+    sec: "strat:methode"
   - q: Comment imprimer ou enregistrer la note en PDF ?
     mots: [imprimer, PDF, impression, note, synthèse, comité, papier, A4]
     r: >-

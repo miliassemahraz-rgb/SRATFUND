@@ -104,7 +104,8 @@ def _qualite(man: dict) -> dict:
     seuils = qualite_mod.charger_seuils()
     return {"sources": out, "synthese": man.get("qualite") or qualite_mod.synthese({x["nom"]: x for x in out}),
             "transitions": [{k: t.get(k) for k in ("source", "avant", "apres", "motifs")} for t in man.get("transitions_qualite") or []],
-            "seuils": {k: seuils[k] for k in ("statut", "ecart_lignes", "montants_nuls_ou_negatifs", "doublons", "aberrants", "fraicheur")}}
+            "seuils": {**{k: seuils[k] for k in ("statut", "ecart_lignes", "montants_nuls_ou_negatifs", "doublons", "fraicheur")},
+                       "aberrants_meur": round(float(seuils["aberrants"]["montant_eur"]) / 1e6)}}
 
 
 def donnees(version: str | None = None, base: Path | None = None, journal_dir: Path | None = None) -> dict:

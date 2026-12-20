@@ -19,7 +19,7 @@ JS = assistant.JS.read_text(encoding="utf-8")
 CSS = assistant.CSS.read_text(encoding="utf-8")
 BASE = assistant.base()
 NEUF = re.compile(r"(?<!\d)\d{9,}(?!\d)")
-SECTIONS_COLLECTE = ("vue-ensemble", "actualites", "sources", "aides", "entreprises", "contexte")
+SECTIONS_COLLECTE = ("vue-ensemble", "actualites", "sources", "qualite", "aides", "entreprises", "contexte")
 NS_SVG = "http://www.w3.org/2000/svg"
 
 # libellés et titres présents dans les gabarits, que la base doit expliquer
