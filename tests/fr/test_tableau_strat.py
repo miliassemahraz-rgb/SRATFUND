@@ -239,3 +239,23 @@ def test_experience_nowcast_publiee_dans_la_methode(resultats):
     assert e["retard_publication_jours"] == 90 and any("BIAIS" in n for n in e["notes"])
     assert {c["nom"] for c in d["methode"]["dispositifs"]["candidats"]} >= {"ridge_contraint_relatif_nowcast"}
     assert d["methode"]["dispositifs"]["choix"]["retenu"] == "ridge_contraint_relatif"
+
+
+def test_ciblage_exporte_agregats_seulement(resultats):
+    d = ts.donnees(resultats=resultats)
+    c = d["ciblage"]
+    assert c["statut"] and c["part_min"] and c["min_obs"] >= 3 and c["min_profil"] >= 1 and c["fenetre"] == [2021, 2025]
+    assert set(c["categories"]) == {"PME", "ETI", "GE"} and c["regions"] and c["d"] and c["o"]
+    ex = next(iter(c["d"].values()))
+    assert set(ex) <= {"c", "s", "r", "k"} and "*" in ex["c"]
+    cases = [v for e in c["d"].values() for dim, m in e.items() for cle, v in m.items() if cle != "*"]
+    assert cases and all(v[1] >= c["min_obs"] for v in cases)            # aucune case sous le plancher de bénéficiaires
+    assert all(x["i"] in {y["i"] for y in d["dispositifs"]} for x in [{"i": i} for i in c["d"]])
+    assert d["opportunites"]["national"] and any("bt" in x for x in d["opportunites"]["liste"])
+
+
+def test_ciblage_en_attente_sans_resultats(tmp_path):
+    vide = tmp_path / "vide"
+    vide.mkdir()
+    d = ts.donnees(resultats=vide, collecte_base=tmp_path / "x")
+    assert "profil" in d["attente"] and "profil" in ts.SECTIONS

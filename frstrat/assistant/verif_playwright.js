@@ -255,6 +255,42 @@ async function verifierFiche(navigateur, enIframe) {
   await ctx.close();
 }
 
+/* Ciblage par profil (HF-89) : sélection d'un profil, résultat, liens vers les fiches, profil insuffisant, classement, mention. */
+async function verifierProfil(navigateur, enIframe) {
+  const nom = 'profil' + (enIframe ? ' (iframe)' : '');
+  console.log('--- strat : ' + nom);
+  fs.mkdirSync(CAPTURES, { recursive: true });
+  const { ctx, page, erreurs } = await nouvellePage(navigateur, { viewport: { width: 1280, height: 900 } });
+  let cible = page;
+  if (enIframe) cible = await ouvrirIframe(page, PAGES.strat.fichier); else await ouvrirDirect(page, PAGES.strat.fichier);
+  await aller(cible, 'profil');
+  verifie(await cible.evaluate(() => !document.getElementById('v-profil').hidden && !!document.getElementById('profil-rang').querySelector('table')), nom + ' : section ouverte, classement des profils présent');
+  verifie(await cible.evaluate(() => /Choisissez au moins une dimension/.test(document.getElementById('profil-res').innerText)), nom + ' : invite à choisir une dimension');
+  await cible.selectOption('#pf-cat', 'PME'); await cible.selectOption('#pf-sec', 'C'); await cible.selectOption('#pf-reg', '53'); await attends(250);
+  const syn = await cible.innerText('#pf-synth');
+  verifie(/^Pour une PME du secteur « Industrie manufacturière » dans la région Bretagne en 2027 : \d+ dispositifs? cibles? accessibles?/.test(syn), nom + ' : phrase de synthèse (' + syn.slice(0, 90) + ')');
+  const txt = await cible.innerText('#profil-res');
+  verifie(/Prévision indicative ; fiabilité mesurée : .* un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains\./.test(txt), nom + ' : mention obligatoire');
+  verifie(/Volume d'aides attendu/.test(txt) && /Probabilité de hausse/.test(txt) && /Rang et palier du profil/.test(txt) && /Appels ouverts pertinents/.test(txt), nom + ' : volume, probabilité, rang, appels');
+  verifie(await cible.evaluate(() => document.querySelectorAll('#tab-pf-disp tbody a.lien-disp').length > 0 && /Comment un dispositif est jugé accessible/.test(document.getElementById('pf-disp').innerText)), nom + ' : dispositifs cliquables et critère exposé');
+  await page.screenshot({ path: path.join(CAPTURES, 'profil' + (enIframe ? '-iframe' : '') + '.png'), fullPage: !enIframe });
+  const nom1 = await cible.evaluate(() => document.querySelector('#tab-pf-disp tbody a.lien-disp').textContent);
+  await cible.click('#tab-pf-disp tbody a.lien-disp >> nth=0'); await attends(400);
+  verifie(await cible.evaluate(n => !document.getElementById('v-dispositif').hidden && document.getElementById('t-fiche').textContent === n, nom1), nom + ' : le lien ouvre la fiche du dispositif');
+  await cible.click('#fiche-corps button.retour'); await attends(300);
+  verifie(await cible.evaluate(() => !document.getElementById('v-profil').hidden && document.getElementById('pf-cat').value === 'PME'), nom + ' : retour au profil, sélection conservée');
+  await cible.selectOption('#pf-reg', ''); await cible.selectOption('#pf-cat', 'GE'); await cible.selectOption('#pf-sec', 'A'); await attends(250);
+  verifie(await cible.evaluate(() => /Données insuffisantes/.test(document.getElementById('profil-res').innerText) && !/Volume d'aides attendu/.test(document.getElementById('profil-res').innerText)), nom + ' : profil sans données suffisantes, aucun chiffre');
+  await cible.selectOption('#pf-cat', ''); await cible.selectOption('#pf-sec', ''); await attends(200);
+  await cible.click('#v-profil .bascule button:has-text("2029")'); await attends(250);
+  verifie(await cible.evaluate(() => /en 2029/.test(document.getElementById('profil-rang').innerText)), nom + ' : année 2029 appliquée au classement');
+  await cible.click('#tab-pf-rang tbody button >> nth=0'); await attends(300);
+  verifie(await cible.evaluate(() => /en 2029/.test(document.getElementById('pf-synth').textContent) && document.getElementById('pf-cat').value !== ''), nom + ' : « Voir » applique le profil du classement');
+  verifie(await cible.evaluate(() => !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(document.body.innerText)), nom + ' : aucun identifiant à 9 chiffres');
+  verifie(erreurs.length === 0, nom + ' : aucune erreur console / réseau (' + erreurs.join(' | ') + ')');
+  await ctx.close();
+}
+
 /* Signal « année en cours déjà au-dessus de la prévision » (HF-85) : compteur, filtre et marqueur dans Prévisions, encadré de la
    fiche ademe_decarbonation_industrie, bloc de l'expérience nowcast (HF-86) dans Méthode. Navigation par aller() uniquement. */
 async function verifierDepassement(navigateur, enIframe) {
@@ -345,6 +381,8 @@ async function verifierBudget(navigateur, enIframe) {
   await verifierBudget(navigateur, false);
   await verifierBudget(navigateur, true);
   await verifierOpportunites(navigateur);
+  await verifierProfil(navigateur, false);
+  await verifierProfil(navigateur, true);
   await verifierFiche(navigateur, false);
   await verifierFiche(navigateur, true);
   for (const nom of Object.keys(PAGES)) {

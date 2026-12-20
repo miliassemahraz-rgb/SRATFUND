@@ -356,6 +356,20 @@ footer .libelle{max-width:90ch}
 .nouv-carte summary{cursor:pointer;color:var(--ok);font-weight:600}
 .pal{font-variant-numeric:tabular-nums}
 @media (max-width:900px){.noyau{grid-template-columns:minmax(0,1fr)}}
+/* ciblage par profil (HF-89) */
+.ph-synth{background:var(--panneau);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:16px 20px;font-size:18px;line-height:1.5;margin:0 0 20px;max-width:92ch}
+.cartes-profil{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:0 0 24px}
+.carte-profil{background:var(--panneau);border-radius:10px;padding:14px 16px}
+.carte-profil .k{font-size:14px;color:var(--texte2)}
+.carte-profil .v{font:600 22px/1.2 var(--titre);margin:6px 0;overflow-wrap:anywhere}
+.carte-profil .d{font-size:14px;color:var(--texte2);line-height:1.4}
+.insuffisant{background:var(--panneau);border:1px dashed var(--sable);border-radius:12px;padding:20px 22px;max-width:80ch}
+.insuffisant p+p{margin-top:8px}
+.crit-acces{background:var(--panneau);border-radius:10px;padding:12px 16px;margin:12px 0 0;max-width:92ch}
+.crit-acces summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.crit-acces ul{margin:6px 0 4px;padding-left:20px;display:grid;gap:4px}
+.table-rang td .petit{display:block}
+.btn-profil{min-height:44px}
 .entree{animation:entree .18s ease-out}
 @keyframes entree{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
@@ -374,6 +388,7 @@ footer .libelle{max-width:90ch}
         <li><a href="#feuille-de-route" data-route="feuille-de-route">Feuille de route</a></li>
         <li><a href="#appels-a-projets" data-route="appels-a-projets">Appels à projets</a></li>
         <li><a href="#activites-clients" data-route="activites-clients">Activités et clients</a></li>
+        <li><a href="#profil" data-route="profil">Clients cibles</a></li>
         <li><a href="#previsions" data-route="previsions">Prévisions</a></li>
         <li><a href="#multicritere" data-route="multicritere">Multicritère</a></li>
         <li><a href="#scenarios" data-route="scenarios">Scénarios</a></li>
@@ -462,6 +477,14 @@ footer .libelle{max-width:90ch}
     <h2 id="t-act">Activités et clients</h2>
     <p class="intro">Quelles activités seront financées, quels profils de clients viser, et où se placent les dispositifs entre croissance et accessibilité.</p>
     <div id="act-corps"></div>
+  </div></div>
+</section>
+
+<section class="vue" id="v-profil" aria-labelledby="t-profil" hidden>
+  <div class="bande"><div class="cadre">
+    <h2 id="t-profil">Trouver mes clients cibles</h2>
+    <p class="intro">Choisissez le profil d'un client (catégorie d'entreprise, secteur, région) et une année : la page donne le volume d'aides attendu, les dispositifs accessibles à ce type d'entreprise, les appels ouverts qui conviennent, et une phrase de synthèse. Tout est calculé dans la page, à partir des aides observées de 2021 à 2025.</p>
+    <div id="profil-corps"></div>
   </div></div>
 </section>
 
@@ -1032,7 +1055,7 @@ function horizonSvg(avec) {
 }
 
 /* ---------- état des vues ---------- */
-const ETAT = {feu: {an: ANNEES[0], fam: null, act: null}, aap: {an: ANNEES[0], fam: null, q: '', lim: {}}, act: {hz: String(ANNEES[0]), table: false, sel: null},
+const ETAT = {feu: {an: ANNEES[0], fam: null, act: null}, aap: {an: ANNEES[0], fam: null, q: '', lim: {}}, act: {hz: String(ANNEES[0]), table: false, sel: null}, profil: {an: ANNEES[0], s: '', k: '', r: '', n: 8, no: 6},
   prev: {an: ANNEES[0], fam: null, tend: '', q: '', tri: 'montant', n: 40, dep: false}, mcda: {type: 'dispositif', an: ANNEES[0], rob: false, noy: false, n: 20},
   scen: {id: null, an: ANNEES[0]}, meth: {q: '', statut: ''}, opp: {fam: '', reg: '', q: '', n: 30}, hc: {n: 15}};
 const RENDUS = {};
@@ -1340,6 +1363,204 @@ function rendreMatrice(an) {
   z.appendChild(detail);
   choisir(Math.max(0, tri.findIndex(x => x.i === E.sel)), false);
   z.appendChild(mentions(['dispositif']));
+}
+
+/* ---------- ciblage par profil de client (HF-89) : « Trouver mes clients cibles » ---------- */
+/*CIBLAGE_DEBUT*/
+function ciblComposantes(p) {   /* [dimension, clé] testées pour un profil {s, k, r} ('' = toutes) ; vide si aucune dimension */
+  const o = [];
+  if (p.s && p.k) o.push(['k', p.s + '|' + p.k]); else if (p.s) o.push(['s', p.s]); else if (p.k) o.push(['c', p.k]);
+  if (p.r) o.push(['r', p.r]);
+  return o;
+}
+function ciblEvaluer(C, p) {    /* version navigateur de frstrat.ciblage_profil.evaluer */
+  const comps = ciblComposantes(p);
+  if (!comps.length) return null;
+  let nProfil = Infinity;
+  comps.forEach(c => { nProfil = Math.min(nProfil, C.o[c[0] + ':' + c[1]] || 0); });
+  const res = {comps: comps, nProfil: nProfil, suffisant: nProfil >= C.min_profil, dispositifs: []};
+  if (!res.suffisant) return res;
+  Object.keys(C.d).sort().forEach(id => {
+    let part = 1, nm = null, ok = true;
+    for (let i = 0; i < comps.length; i++) {
+      const dm = C.d[id][comps[i][0]];
+      if (!dm || !dm[comps[i][1]] || !dm['*']) { ok = false; break; }
+      const x = dm[comps[i][1]], t = dm['*'], q = t[0] > 0 ? x[0] / t[0] : 0;
+      if (q < C.part_min[comps[i][0]] || x[1] < C.min_obs) { ok = false; break; }
+      part *= q; nm = nm == null ? x[1] : Math.min(nm, x[1]);
+    }
+    if (ok) res.dispositifs.push({id: id, part: part, n: nm});
+  });
+  res.dispositifs.sort((a, b) => (b.part - a.part) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return res;
+}
+function ciblVolume(res, an, base, disp) {   /* somme, sur les dispositifs accessibles, de la prévision × part du profil (k€) ; `base` : année réalisée de référence */
+  const v = {c: 0, b: 0, h: 0, ref: 0, n: 0, sans: 0, bornes: true};
+  res.dispositifs.forEach(x => {
+    const d = disp[x.id], y = d && d.y && d.y[an];
+    if (!y || y.c == null) { v.sans++; return; }
+    v.n++; v.c += y.c * x.part;
+    if (y.b == null || y.h == null) v.bornes = false; else { v.b += y.b * x.part; v.h += y.h * x.part; }
+    const r = d.hi && d.hi[String(base)]; if (r && r[0] != null) v.ref += r[0] * x.part;
+  });
+  v.g = v.ref > 0 ? v.c / v.ref - 1 : null;
+  return v;
+}
+function ciblTaillesOk(opp, k) { return !k || !opp.bt || opp.bt.indexOf(k) >= 0; }
+function ciblRegionOk(opp, nomRegion, national) { return !nomRegion || opp.r === national || opp.r === nomRegion; }
+/*CIBLAGE_FIN*/
+const NOM_SEC = {}; (D.activites || []).forEach(x => { if (x.n === 'section' && x.c) NOM_SEC[x.c] = x.l; });
+const NOM_CAT = {PME: 'une PME', ETI: 'une ETI', GE: 'une grande entreprise'};
+function ciblQui(p, an, nomReg) {
+  return 'Pour ' + (NOM_CAT[p.k] || 'une entreprise') + (p.s ? ' du secteur « ' + (NOM_SEC[p.s] || p.s) + ' »' : '') + (p.r ? ' dans la région ' + nomReg : '') + ' en ' + an;
+}
+function ciblOpps(C, p, res) {
+  const O = D.opportunites; if (!O || !O.publie) return null;
+  const nomReg = p.r ? C.regions[p.r] : '', ids = {}; res.dispositifs.forEach(x => { ids[x.id] = true; });
+  const l = O.liste.filter(x => ciblTaillesOk(x, p.k) && ciblRegionOk(x, nomReg, O.national));
+  l.forEach(x => { x._lie = !!(x.di && ids[x.di]); });
+  return l.map((x, i) => ({x: x, i: i})).sort((a, b) => (b.x._lie - a.x._lie) || (a.i - b.i)).map(z => z.x);
+}
+function ciblPhrase(C, p, an, res, v, L, opps) {
+  const nomReg = p.r ? C.regions[p.r] : '', debut = ciblQui(p, an, nomReg) + ' : ';
+  if (!res.suffisant) return debut + 'données insuffisantes (' + pl(res.nProfil, 'entreprise observée', 'entreprises observées') + ' pour 2021-2025, seuil ' + nb(C.min_profil) + '), aucun chiffre n\'est avancé.';
+  if (!res.dispositifs.length) return debut + 'aucun dispositif cible n\'est observé comme accessible à ce profil selon les critères affichés ; ' + (opps ? pl(opps.length, 'appel ouvert convient', 'appels ouverts conviennent') + '.' : 'les appels ouverts ne sont pas publiés.');
+  const tete = res.dispositifs.map(x => ({x: x, L: ligneCl('dispositif', an, x.id)})).sort((a, b) => ((a.L && a.L.rg) || 9999) - ((b.L && b.L.rg) || 9999)).slice(0, 3).map(z => { const n = (LIB_DISP[z.x.id] || {}).l || z.x.id; return n.length > 52 ? n.slice(0, 50).trim() + '…' : n; });
+  let t = debut + pl(res.dispositifs.length, 'dispositif cible accessible', 'dispositifs cibles accessibles') + ' (en tête : ' + tete.join(' ; ') + ')';
+  if (v.n && v.c > 0) t += ' ; volume d\'aides attendu ' + eur(v.c) + (v.bornes ? ' [' + eur(v.b) + ' ; ' + eur(v.h) + ']' : '') + (v.g != null ? ', soit ' + pcs(v.g) + ' par rapport à ' + C.annee_base : '');
+  if (L && L.c && L.c.C2 != null) t += ' ; probabilité de hausse ' + pc(L.c.C2);
+  if (opps) t += ' ; ' + (opps.length ? pl(opps.length, 'appel ouvert convient', 'appels ouverts conviennent') + (opps.filter(x => x.j != null && x.j < D.opportunites.seuil_jours).length ? ', dont ' + nb(opps.filter(x => x.j != null && x.j < D.opportunites.seuil_jours).length) + ' à clôture sous ' + D.opportunites.seuil_jours + ' jours' : '') : 'aucun appel ouvert ne convient actuellement');
+  return t + '.';
+}
+function ligneProfil(an, s, k) {
+  const cl = D.classements && D.classements['profil|' + an];
+  return cl ? cl.lignes.find(x => x.sn === s && x.ca === k) || null : null;
+}
+function rendreProfil() {
+  const z = vider($('profil-corps')), C = D.ciblage;
+  if (!D.present || !C) { z.appendChild(attente('profil')); return; }
+  const E = ETAT.profil;
+  const secs = Array.from(new Set(Object.keys(C.d).reduce((a, id) => a.concat(Object.keys(C.d[id].s || {})), []))).filter(c => c !== '*').sort();
+  const outils = h('div', {c: 'outils'});
+  const sel = (id, lib, opts, val, maj) => {
+    const s = h('select', {id: id}, opts.map(o => h('option', {value: o[0]}, o[1])));
+    s.value = val; s.addEventListener('change', e => { maj(e.target.value); E.n = C.courte; E.no = 6; majProfil(); });
+    return h('div', {c: 'groupe champ'}, h('label', {for: id, style: 'font-size:14px'}, lib), s);
+  };
+  outils.appendChild(sel('pf-cat', 'Catégorie d\'entreprise', [['', 'Toutes les catégories']].concat(C.categories.map(c => [c, c === 'GE' ? 'Grande entreprise (GE)' : c === 'ETI' ? 'ETI' : 'PME (dont micro-entreprises)'])), E.k, v => { E.k = v; }));
+  outils.appendChild(sel('pf-sec', 'Secteur (section NAF)', [['', 'Tous les secteurs']].concat(secs.map(c => [c, c + ' · ' + (NOM_SEC[c] || c)])), E.s, v => { E.s = v; }));
+  outils.appendChild(sel('pf-reg', 'Région', [['', 'Toutes les régions']].concat(Object.keys(C.regions).sort((a, b) => C.regions[a].localeCompare(C.regions[b])).map(c => [c, C.regions[c]])), E.r, v => { E.r = v; }));
+  const bA = h('div'); outils.appendChild(groupe('Année', bA));
+  bascule(bA, ANNEES.map(a => ({k: a, l: String(a)})), E.an, k => { E.an = k; E.n = C.courte; E.no = 6; rendreProfil(); }, 'Année du profil');
+  z.appendChild(outils);
+  z.appendChild(h('div', {id: 'profil-res'}));
+  z.appendChild(h('div', {id: 'profil-rang', c: 'bloc'}));
+  majProfil();
+}
+function majProfil() {
+  const C = D.ciblage, E = ETAT.profil, an = E.an, p = {s: E.s, k: E.k, r: E.r};
+  const z = vider($('profil-res'));
+  const res = ciblEvaluer(C, p);
+  if (!res) {
+    z.appendChild(h('div', {c: 'attente', role: 'status'}, h('p', null, 'Choisissez au moins une dimension : une catégorie d\'entreprise, un secteur ou une région.'),
+      h('p', {c: 'petit'}, 'Vous pouvez aussi partir du classement « Quels profils cibler en premier » plus bas.')));
+  } else {
+    const nomReg = p.r ? C.regions[p.r] : '', L = p.s && p.k ? ligneProfil(an, p.s, p.k) : null;
+    const v = res.suffisant ? ciblVolume(res, String(an), C.annee_base, LIB_DISP) : null;
+    const opps = res.suffisant ? ciblOpps(C, p, res) : null;
+    z.appendChild(h('h3', {style: 'margin-bottom:12px', id: 'pf-titre', tabindex: '-1'}, ciblQui(p, an, nomReg).replace(/^Pour /, 'Profil : ').replace(/ en \d{4}$/, '') + ', ' + an));
+    z.appendChild(h('p', {c: 'ph-synth', role: 'status', 'aria-live': 'polite', id: 'pf-synth'}, ciblPhrase(C, p, an, res, v, L, opps)));
+    if (!res.suffisant) {
+      z.appendChild(h('div', {c: 'insuffisant', role: 'note'}, h('p', null, h('b', null, 'Données insuffisantes pour ce profil.')),
+        h('p', null, 'Seulement ' + pl(res.nProfil, 'entreprise distincte', 'entreprises distinctes') + ' de ce profil figurent dans les aides des dispositifs cibles de 2021 à 2025 ; le seuil est de ' + nb(C.min_profil) + '. En dessous, un volume ou une liste de dispositifs reposerait sur trop peu d\'observations pour être fiable : aucun chiffre n\'est donné.'),
+        h('p', {c: 'petit'}, 'Élargissez le profil (toutes les catégories, tous les secteurs ou toutes les régions) pour obtenir un résultat. Seuil proposé, à valider au jalon J3.')));
+    } else {
+      z.appendChild(mentions(['dispositif', 'profil']));
+      z.appendChild(noteHorizon('dispositifs'));
+      /* (a) volume et probabilité */
+      const cartes = h('div', {c: 'cartes-profil'});
+      cartes.appendChild(h('div', {c: 'carte-profil'}, h('p', {c: 'k'}, 'Volume d\'aides attendu en ' + an), h('p', {c: 'v'}, v.n && v.c > 0 ? eur(v.c) : 'n/d'),
+        h('p', {c: 'd'}, v.n && v.c > 0 ? (v.bornes ? 'Fourchette indicative : de ' + eur(v.b) + ' à ' + eur(v.h) + ' (somme des bornes à 80 % de chaque dispositif). ' : '') + (v.g != null ? pcs(v.g) + ' par rapport aux ' + eur(v.ref) + ' estimés pour ' + C.annee_base + '. ' : '') + 'Somme, sur ' + pl(v.n, 'dispositif accessible', 'dispositifs accessibles') + ', de la prévision du dispositif × la part de ses montants versée à ce profil.' : 'Aucun dispositif accessible n\'a de prévision.'), tagHz()));
+      const ph = L ? L.c.C2 : (p.s && !p.k ? ((D.activites || []).find(x => x.n === 'section' && x.c === p.s && x.h === String(an)) || {}).ph : null);
+      const phb = L ? (L.cb && L.cb.C2) : null, phh = L ? (L.ch && L.ch.C2) : null;
+      cartes.appendChild(h('div', {c: 'carte-profil'}, h('p', {c: 'k'}, 'Probabilité de hausse'), h('div', {style: 'margin:8px 0'}, ph != null ? jauge(ph, phb, phh, false) : h('p', {c: 'v'}, 'n/d')),
+        h('p', {c: 'd'}, L ? 'Moyenne des ' + nb(L.nc || 0) + ' cellules famille × secteur × catégorie de ce profil, pondérée par le nombre d\'aides. Nationale : le modèle ne prévoit pas par région.' : (p.s && !p.k ? 'Probabilité qu\'au moins une cellule du secteur soit en hausse (indépendance supposée, plutôt haute).' : 'Le modèle prévoit par secteur × catégorie : choisissez les deux pour une probabilité de hausse du profil.'))));
+      cartes.appendChild(h('div', {c: 'carte-profil'}, h('p', {c: 'k'}, 'Rang et palier du profil'),
+        h('p', {c: 'v'}, L ? nb(L.rg) + ' sur ' + nb(D.classements['profil|' + an].n) : 'Sans rang'),
+        h('div', {c: 'badges', style: 'display:flex;gap:8px;flex-wrap:wrap'}, L ? badgeRob(L.lab) : null, L ? badgePalier(L.pl) : null),
+        h('p', {c: 'd', style: 'margin-top:6px'}, L ? 'Rang multicritère existant des profils (section × catégorie), voir Multicritère.' : 'Le classement multicritère ne couvre que les croisements section × catégorie recommandables : choisissez les deux, sans région.')));
+      cartes.appendChild(h('div', {c: 'carte-profil'}, h('p', {c: 'k'}, 'Dispositifs accessibles'), h('p', {c: 'v'}, nb(res.dispositifs.length)),
+        h('p', {c: 'd'}, 'Dispositifs cibles dont les aides 2021-2025 ont bien atteint ce profil (' + pl(res.nProfil, 'entreprise observée', 'entreprises observées') + ').')));
+      z.appendChild(cartes);
+      /* (b) dispositifs */
+      const b = h('div', {c: 'bloc', id: 'pf-disp'}, h('h3', {style: 'margin-bottom:8px'}, 'Dispositifs cibles accessibles à ce profil'));
+      const crit = h('details', {c: 'crit-acces'}, h('summary', null, 'Comment un dispositif est jugé accessible (critère et seuils, statut ' + (C.statut || 'proposé') + ')'),
+        h('ul', null, res.comps.map(c => h('li', null, ({k: 'Case secteur × catégorie ', s: 'Secteur ', c: 'Catégorie ', r: 'Région '})[c[0]] + c[1].replace('|', ' × ') + ' : au moins ' + nb(C.min_obs) + ' bénéficiaires distincts dans le dispositif' + (C.part_min[c[0]] > 0 ? ' et au moins ' + pc(C.part_min[c[0]], 1) + ' des montants du dispositif versés à cette composante (lignes où la dimension est connue).' : ' ; aucun seuil de part (un dispositif national n\'est pas fermé aux régions dont la part est faible), la part sert à estimer le volume.'))),
+          h('li', null, 'Observations : aides de ' + C.fenetre[0] + ' à ' + C.fenetre[1] + ' des dispositifs cibles ; le profil doit compter au moins ' + nb(C.min_profil) + ' entreprises distinctes.'),
+          h('li', null, 'La part d\'un profil est le produit des parts de ses composantes (région supposée indépendante du croisement secteur × catégorie).')));
+      b.appendChild(crit);
+      if (!res.dispositifs.length) b.appendChild(h('p', {c: 'petit', style: 'margin-top:10px'}, 'Aucun dispositif cible n\'atteint ces seuils pour ce profil.'));
+      else {
+        const rangs = res.dispositifs.map(x => ({x: x, L: ligneCl('dispositif', an, x.id)})).sort((a, c2) => ((a.L && a.L.rg) || 9999) - ((c2.L && c2.L.rg) || 9999) || c2.x.part - a.x.part);
+        b.appendChild(h('p', {c: 'compte', style: 'margin-top:12px'}, pl(rangs.length, 'dispositif', 'dispositifs') + ', triés par rang multicritère ' + an + '.'));
+        const tb = h('tbody');
+        rangs.slice(0, E.n).forEach(z2 => {
+          const d = LIB_DISP[z2.x.id] || {}, y = d.y && d.y[String(an)];
+          tb.appendChild(h('tr', null, h('td', {c: 'n'}, z2.L && z2.L.rg != null ? nb(z2.L.rg) : 'n/d'), h('td', null, lienDisp(z2.x.id, d.l || z2.x.id), d.fa ? h('div', {c: 'petit'}, nomFamille(d.fa)) : null),
+            h('td', {c: 'n'}, pc(z2.x.part, z2.x.part < 0.1 ? 1 : 0)), h('td', {c: 'n'}, nb(z2.x.n)), h('td', {c: 'n'}, y && y.c != null ? eur(y.c * z2.x.part) : 'n/d'),
+            h('td', null, z2.L ? [badgeRob(z2.L.lab), ' ', badgePalier(z2.L.pl)] : null)));
+        });
+        b.appendChild(h('div', {c: 'tab-def'}, h('table', {id: 'tab-pf-disp'}, h('caption', {c: 'petit', style: 'text-align:left;padding:0 0 6px'}, 'Dispositifs accessibles au profil'),
+          h('thead', null, h('tr', null, ['Rang ' + an, 'Dispositif', 'Part du profil', 'Bénéficiaires observés', 'Montant prévu pour le profil', 'Robustesse'].map((t, i) => h('th', {c: i === 1 || i === 5 ? '' : 'n'}, t)))), tb)));
+        if (rangs.length > E.n) { const bt = h('button', {type: 'button', c: 'plus'}, 'Voir les ' + nb(rangs.length - E.n) + ' autres'); bt.addEventListener('click', () => { E.n += 20; majProfil(); }); b.appendChild(bt); }
+        b.appendChild(h('p', {c: 'petit', style: 'margin-top:10px;max-width:80ch'}, 'Accessibilité observée sur les aides passées : elle n\'établit ni l\'éligibilité d\'un client précis ni ses chances de succès. Vérifiez les conditions sur la page officielle du dispositif.'));
+      }
+      z.appendChild(b);
+      /* (c) opportunités */
+      const bo = h('div', {c: 'bloc', id: 'pf-opp'}, h('h3', {style: 'margin-bottom:8px'}, 'Appels ouverts pertinents pour ce profil'));
+      if (!opps) bo.appendChild(attente('opportunites'));
+      else {
+        bo.appendChild(h('p', {c: 'petit', style: 'max-width:90ch;margin-bottom:12px'}, 'Appels du catalogue ouverts ou à venir au ' + dateLongue(D.opportunites.jour) + ', filtrés sur la région (un appel national convient à toutes) et sur la taille d\'entreprise quand la source la précise (PME, ETI, grande entreprise) ; sans mention de taille, l\'appel est gardé. Le secteur n\'est pas filtré : la source ne le renseigne pas de façon exploitable. Les appels liés à un dispositif accessible passent en premier.'));
+        if (!opps.length) bo.appendChild(h('div', {c: 'attente'}, h('p', null, 'Aucun appel ouvert ne correspond à ce profil au ' + dateLongue(D.opportunites.jour) + '.')));
+        else {
+          bo.appendChild(h('p', {c: 'compte'}, pl(opps.length, 'appel', 'appels') + ' ; ' + nb(opps.filter(x => x._lie).length) + ' lié(s) à un dispositif accessible.'));
+          opps.slice(0, E.no).forEach(x => { const c = carteOpp(x, D.opportunites); if (x._lie) c.querySelector('.badges').appendChild(h('span', {c: 'badge vert'}, 'dispositif accessible à ce profil')); bo.appendChild(c); });
+          if (opps.length > E.no) { const bt = h('button', {type: 'button', c: 'plus'}, 'Voir les ' + nb(opps.length - E.no) + ' autres'); bt.addEventListener('click', () => { E.no += 20; majProfil(); }); bo.appendChild(bt); }
+        }
+      }
+      z.appendChild(bo);
+    }
+  }
+  rendreRangProfils();
+}
+function lignesRangProfils(an) {   /* tous les profils du classement multicritère, avec volume, croissance et dispositifs accessibles (région : toutes) */
+  const C = D.ciblage, cl = D.classements && D.classements['profil|' + an];
+  if (!cl) return [];
+  return cl.lignes.map(x => {
+    const res = ciblEvaluer(C, {s: x.sn, k: x.ca, r: ''});
+    const v = res && res.suffisant ? ciblVolume(res, String(an), C.annee_base, LIB_DISP) : null;
+    return {x: x, res: res, v: v};
+  });
+}
+function rendreRangProfils() {
+  const C = D.ciblage, E = ETAT.profil, an = E.an, z = vider($('profil-rang'));
+  const tout = lignesRangProfils(an);
+  z.appendChild(h('h3', {style: 'margin-bottom:8px'}, 'Quels profils cibler en premier en ' + an));
+  z.appendChild(h('p', {c: 'petit', style: 'max-width:90ch;margin-bottom:12px'}, 'Le classement est celui des profils (section × catégorie) de l\'aide multicritère, sans règle nouvelle : on ne garde que les profils observés sur au moins ' + nb(C.min_profil) + ' entreprises distinctes. Le volume attendu, sa variation et le nombre de dispositifs accessibles sont des compléments d\'information, calculés comme ci-dessus pour toutes les régions.'));
+  if (!tout.length) { z.appendChild(attente('profil', 'Classement des profils en attente de résultats : lancer `' + D.commande + '`.')); return; }
+  const ok = tout.filter(t => t.v), nOk = tout.length - ok.length;
+  z.appendChild(mentions(['dispositif', 'profil']));
+  z.appendChild(h('p', {c: 'compte'}, 'Les ' + nb(Math.min(10, ok.length)) + ' premiers sur ' + nb(ok.length) + ' profils suffisamment observés' + (nOk ? ' (' + pl(nOk, 'profil écarté', 'profils écartés') + ' pour données insuffisantes)' : '') + '.'));
+  const tb = h('tbody');
+  ok.slice(0, 10).forEach(t => {
+    const x = t.x, bt = h('button', {type: 'button', c: 'btn-profil', 'aria-label': 'Voir le profil ' + x.l}, 'Voir');
+    bt.addEventListener('click', () => { E.s = x.sn; E.k = x.ca; E.n = C.courte; E.no = 6; rendreProfil(); const e = $('pf-titre'); if (e) { e.scrollIntoView(); e.focus(); } });
+    tb.appendChild(h('tr', null, h('td', {c: 'n'}, nb(x.rg)), h('td', null, (NOM_SEC[x.sn] || x.sn) + ' × ' + x.ca, h('div', {c: 'petit'}, x.sn + ' × ' + x.ca)),
+      h('td', null, badgeRob(x.lab), ' ', badgePalier(x.pl)), h('td', {c: 'n'}, t.v.n && t.v.c > 0 ? eur(t.v.c) : 'n/d', t.v.bornes && t.v.c > 0 ? h('div', {c: 'petit'}, eur(t.v.b) + ' à ' + eur(t.v.h)) : null),
+      h('td', {c: 'n'}, t.v.g != null ? pcs(t.v.g) : 'n/d'), h('td', {c: 'n'}, nb(t.res.dispositifs.length)), h('td', {c: 'n'}, x.c && x.c.C2 != null ? pc(x.c.C2) : 'n/d'), h('td', null, bt)));
+  });
+  z.appendChild(h('div', {c: 'tab-def'}, h('table', {c: 'table-rang', id: 'tab-pf-rang'}, h('caption', {c: 'petit', style: 'text-align:left;padding:0 0 6px'}, 'Profils à cibler en premier en ' + an),
+    h('thead', null, h('tr', null, ['Rang', 'Profil', 'Robustesse', 'Volume attendu ' + an, 'Variation vs ' + C.annee_base, 'Dispositifs accessibles', 'Probabilité de hausse', ''].map((t, i) => h('th', {c: i === 0 || i >= 3 && i < 7 ? 'n' : ''}, t)))), tb)));
 }
 
 /* ---------- prévisions par dispositif ---------- */
@@ -1918,7 +2139,7 @@ document.addEventListener('click', e => {
 window.addEventListener('hashchange', () => { CIBLE = null; });
 /* ---------- routage ---------- */
 const ROUTES = {'vue-ensemble': ['Vue d\'ensemble', null], opportunites: ['Opportunités ouvertes', rendreOpportunites], 'feuille-de-route': ['Feuille de route', rendreFeuille], 'appels-a-projets': ['Appels à projets', rendreAap],
-  'activites-clients': ['Activités et clients', rendreActivites], previsions: ['Prévisions', rendrePrevisions], multicritere: ['Multicritère', rendreMulticritere],
+  'activites-clients': ['Activités et clients', rendreActivites], profil: ['Clients cibles', rendreProfil], previsions: ['Prévisions', rendrePrevisions], multicritere: ['Multicritère', rendreMulticritere],
   scenarios: ['Scénarios', rendreScenarios], methode: ['Méthode et fiabilité', rendreMethode],
   dispositif: ['Fiche d\'un dispositif', rendreFiche]};
 function majBords(nav) { nav.classList.toggle('bg', nav.scrollLeft > 2); nav.classList.toggle('bd', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2); }

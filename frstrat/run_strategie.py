@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 
 from eustrat import runlog
-from frstrat import historique, mcda, pertinence, strategie, targeting
+from frstrat import ciblage_profil, historique, mcda, pertinence, strategie, targeting
 from frstrat.collecte import lecture
 from frstrat.config import PROCESSED, RESULTS
 from frstrat.justification import compacter, fiabilite_dispositifs
@@ -338,6 +338,8 @@ def _etape_mcda(ctx: Contexte) -> None:
     if pert_aap is not None:
         pert_aap.to_parquet(sortie / "pertinence_aap.parquet", index=False)
     hors_cible.to_parquet(sortie / "hors_cible.parquet", index=False)
+    meta_ciblage = ciblage_profil.ecrire(aides, sorted(m.loc[m["type"] == "dispositif", "option_id"].astype(str).unique()),
+                                         fenetre_p, sortie)           # HF-89 : agrégats pour « Trouver mes clients cibles »
     res["robustesse"].to_parquet(sortie / "mcda_robustesse.parquet", index=False)
     feuille.to_parquet(sortie / "feuille_de_route.parquet", index=False)
     strategie.historique_dispositifs(aides, range(base_annee - 4, base_annee + 2)).to_parquet(
@@ -399,6 +401,7 @@ def _etape_mcda(ctx: Contexte) -> None:
                                                                        "mase_reference", "reference", "origines", "jour_coupe",
                                                                        "retard_publication_jours", "raison")}
                         if md.get("experience_nowcast") else None),
+            "ciblage_profil": meta_ciblage,
             "pertinence": {"statut": reg_p.get("statut"), "fenetre": [fenetre_p[0], fenetre_p[-1]],
                            "seuil_part_entreprises": reg_p["seuil_part_entreprises"], "couverture_min": reg_p["couverture_min"],
                            "dispositifs": {k: int((pert["statut"] == k).sum()) for k in pertinence.STATUTS},

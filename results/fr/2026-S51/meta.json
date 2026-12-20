@@ -3,7 +3,7 @@
  "version_collecte": "2026-S51",
  "date_collecte": "2026-12-18",
  "statut_collecte": "complete",
- "genere_le": "2026-12-18T10:35:28+00:00",
+ "genere_le": "2026-12-18T11:42:39+00:00",
  "annee_base": 2025,
  "horizons": [
   2027,
@@ -49,7 +49,7 @@
    "deduite": "frequence"
   }
  },
- "aap": "5322 éditions, 1361 séries",
+ "aap": "1361 séries prévues",
  "aap_publiee_par_la_collecte": true,
  "classements": {
   "dispositif|2027": {
@@ -211,6 +211,23 @@
   "retard_publication_jours": 90,
   "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : exclue au contrôle du plancher de l'année en cours ; MASE 0.976 non inférieur à celui du modèle publié ridge_contraint_relatif (0.951). Le modèle publié (ridge_contraint_relatif) est conservé (MASE 0.976 pour la variante contre 0.951, sur 1 origine(s) comparable(s))."
  },
+ "ciblage_profil": {
+  "statut": "proposé, à valider au jalon J3",
+  "fenetre": [
+   2021,
+   2025
+  ],
+  "n_dispositifs": 105,
+  "part_min": {
+   "c": 0.1,
+   "s": 0.05,
+   "r": 0.0,
+   "k": 0.02
+  },
+  "min_observations": 5,
+  "min_observations_profil": 30,
+  "liste_courte": 8
+ },
  "pertinence": {
   "statut": "proposé, à valider au jalon J3",
   "fenetre": [
@@ -240,6 +257,8 @@
   "activites.parquet",
   "backtest.json",
   "budget_etat.json",
+  "ciblage_observations.parquet",
+  "ciblage_profils.parquet",
   "correlations.parquet",
   "feuille_de_route.parquet",
   "forecast_aap.parquet",

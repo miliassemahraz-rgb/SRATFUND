@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from frstrat import assistant, config, historique, mcda, pertinence, strategie
+from frstrat import assistant, ciblage_profil, config, historique, mcda, pertinence, strategie
 from frstrat.collecte import lecture
 from frstrat.collecte.tableau import LICENCES
 from frstrat.justification import AVERTISSEMENT
@@ -35,7 +35,7 @@ HYPOTHESES_MD = Path(__file__).with_name("docs") / "HYPOTHESES.md"
 HORIZONS = (2027, 2028, 2029)
 TAILLE_MAX = 3_000_000                       # octets de JSON embarqué
 COMMANDE = "python -m frstrat strategie"
-SECTIONS = ("vue-ensemble", "opportunites", "feuille-de-route", "appels-a-projets", "activites-clients", "previsions",
+SECTIONS = ("vue-ensemble", "opportunites", "feuille-de-route", "appels-a-projets", "activites-clients", "profil", "previsions",
             "multicritere", "scenarios", "methode", "dispositif")
 ATTENTE = {
     "vue-ensemble": "Stratégie 2027-2029 en attente de résultats : lancer `{c}` pour produire les prévisions.",
@@ -45,6 +45,7 @@ ATTENTE = {
     "appels-a-projets": "Appels à projets en attente de collecte : la stratégie les prévoit à partir de la table « aap » "
                         "publiée par la collecte, puis de `{c}`.",
     "activites-clients": "Activités et clients en attente de résultats : lancer `{c}`.",
+    "profil": "Ciblage par profil de client en attente de résultats : lancer `{c}`.",
     "previsions": "Prévisions par dispositif en attente de résultats : lancer `{c}`.",
     "multicritere": "Classement multicritère en attente de résultats : lancer `{c}`.",
     "scenarios": "Scénarios en attente de résultats : lancer `{c}`.",
@@ -277,11 +278,11 @@ def opportunites(aap: pd.DataFrame | None, jour: date, familles_prio: set, dispo
                          "fa": fam, "o": o.isoformat() if o else None, "c": c.isoformat() if c else None,
                          "j": (c - jour).days if c else None, "s": _s(x.get("statut")), "pe": pe,
                          "u": url if url and url.startswith("https://") else None,
-                         "di": did,
+                         "di": did, "bt": ciblage_profil.tailles_visees(x.get("beneficiaires_cibles")) or None,
                          "lp": True if (fam and fam != "autre" and fam in familles_prio) or (did and did in dispositifs_prio) else None}))
     liste.sort(key=lambda z: (z.get("c") is None, z.get("c") or "", z["t"]))
     return {"publie": True, "jour": jour.isoformat(), "liste": liste, "n_hors_cible": hors,
-            "seuil_jours": SEUIL_CLOTURE_JOURS}
+            "seuil_jours": SEUIL_CLOTURE_JOURS, "national": REGION_NATIONALE}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -472,6 +473,24 @@ def _budget(res: dict) -> dict | None:
             for p in b.get("programmes") or []]
     return _c({"annee": b.get("annee"), "etape": b.get("etape"), "el": b.get("etape_libelle"), "ind": b.get("indicateur"),
                "d": pd_, "p": prog, "jeux": b.get("jeux")})
+
+
+def _ciblage(res: dict, meta: dict | None) -> dict | None:
+    """Agrégats de « Trouver mes clients cibles » (HF-89) : par dispositif cible, montant (k€) et bénéficiaires distincts par
+    catégorie `c`, section `s`, région `r` et case section × catégorie `k` (clé `*` : total de la dimension) ; entreprises
+    distinctes par profil `o` ; règles d'accessibilité. Agrégats seulement : aucune ligne individuelle."""
+    agr, obs, mc = res.get("ciblage_profils"), res.get("ciblage_observations"), (meta or {}).get("ciblage_profil")
+    if agr is None or obs is None or not mc:
+        return None
+    d: dict = {}
+    for did, dim, cle, m, n in zip(agr["dispositif_id"], agr["dim"], agr["cle"], agr["montant_eur"], agr["n_beneficiaires"]):
+        d.setdefault(str(did), {}).setdefault(str(dim), {})[str(cle)] = [_k(m), int(n)]
+    regions = sorted({str(c) for dim, c in zip(agr["dim"], agr["cle"]) if dim == "r" and c != "*"})
+    return {"statut": mc.get("statut"), "fenetre": mc.get("fenetre"), "part_min": mc.get("part_min"),
+            "min_obs": mc.get("min_observations"), "min_profil": mc.get("min_observations_profil"),
+            "courte": mc.get("liste_courte"), "annee_base": (meta or {}).get("annee_base"),
+            "regions": {c: REGIONS.get(c, c) for c in regions}, "categories": list(ciblage_profil.CATEGORIES),
+            "o": {f"{dim}:{cle}": int(n) for dim, cle, n in zip(obs["dim"], obs["cle"], obs["n_entreprises"])}, "d": d}
 
 
 def _hors_cible(res: dict) -> list[dict]:
@@ -732,7 +751,7 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
     res = {n: _lire_table(dossier, n) for n in ("forecast_dispositifs", "forecast_cellules", "forecast_aap", "activites",
                                                "correlations", "scenarios", "accessibilite", "mcda", "mcda_robustesse",
                                                "feuille_de_route", "pertinence", "hors_cible", "pertinence_aap",
-                                               "historique_dispositifs")}
+                                               "historique_dispositifs", "ciblage_profils", "ciblage_observations")}
     res.update({"poids": _lire_json(dossier, "poids.json"), "modeles": _lire_json(dossier, "modeles.json"),
                 "backtest": _lire_json(dossier, "backtest.json"), "scenarios_json": _lire_json(dossier, "scenarios.json"),
                 "paliers": _lire_json(dossier, "paliers.json"),
@@ -768,6 +787,7 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
                           "couverture_min": pm.get("couverture_min"), "dispositifs": pm.get("dispositifs"),
                           "aap": pm.get("aap")}),
         "hors_cible": _hors_cible(res),
+        "ciblage": _ciblage(res, meta),
         "opportunites": {**opportunites(t_aap, date.today(), prio_fam, prio_ids), "annee_priorites": an0},
         "classements": cl,
         "paliers": _paliers(res.get("paliers")),
@@ -791,6 +811,8 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
         d["attente"]["multicritere"] = ATTENTE["multicritere"].format(c=COMMANDE)
     if not d["activites"]:
         d["attente"]["activites-clients"] = ATTENTE["activites-clients"].format(c=COMMANDE)
+    if not d["ciblage"]:
+        d["attente"]["profil"] = ATTENTE["profil"].format(c=COMMANDE)
     if not d["feuille"]:
         d["attente"]["feuille-de-route"] = ATTENTE["feuille-de-route"].format(c=COMMANDE)
     return _arrondir(d)

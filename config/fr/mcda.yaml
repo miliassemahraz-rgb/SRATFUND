@@ -135,3 +135,17 @@ ahp:
        justification: "La fiabilité est la condition de tout le reste, alors que la proximité de la fenêtre ne change que le calendrier de prospection : nettement plus importante."}
     - {a: C7, b: C8, plus_important: C7, intensite: 2,
        justification: "Le revenu par dossier est une propriété durable du dispositif, la fenêtre d'ouverture un facteur de calendrier qui se déplace d'une année à l'autre : le ticket est un peu plus important."}
+
+# Ciblage par profil de client (HF-89) : quels dispositifs sont accessibles à une catégorie d'entreprise, un secteur
+# (section NAF) et une région, d'après la part des montants réellement versés à ce type d'entreprise sur la fenêtre de
+# pertinence (2021-2025). STATUT : PROPOSÉ, À VALIDER AU JALON J3. Aucun seuil approuvé n'est modifié.
+ciblage_profil:
+  statut: "proposé, à valider au jalon J3"
+  # Part minimale des montants d'un dispositif (lignes où la dimension est connue) versée à la composante du profil.
+  # c : catégorie seule ; s : section seule ; k : case section × catégorie (plus fine, donc seuil plus bas) ; r : région,
+  # sans seuil de part (0) : un dispositif national n'est pas fermé aux régions dont la part est faible, la présence
+  # observée (min_observations) suffit ; la part de la région sert ensuite à estimer le volume.
+  part_min: {c: 0.10, s: 0.05, r: 0.0, k: 0.02}
+  min_observations: 5            # bénéficiaires distincts de la composante dans le dispositif (jamais sous 3, HF-79)
+  min_observations_profil: 30    # entreprises distinctes observées pour le profil, tous dispositifs : en dessous, aucun chiffre
+  liste_courte: 8                # dispositifs affichés avant « Voir les autres »

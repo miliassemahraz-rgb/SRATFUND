@@ -1088,6 +1088,12 @@ sections:
       lecture: "Chaque activité donne une probabilité de hausse et une probabilité de financement avec leur intervalle, et un statut (forte probabilité, probable). La matrice croise croissance et accessibilité pour chaque dispositif."
       decisions: "Choisir les secteurs à prospecter et repérer les dispositifs à prioriser (croissance et accessibilité hautes), à préparer ou de niche."
       questions: ["Qu'est-ce qu'une cellule ?", "Pourquoi 100 % partout ?", "Que veut dire préparer, niche, éviter ?"]
+    profil:
+      titre: Clients cibles
+      role: "Trouver, pour un profil de client (catégorie d'entreprise, secteur NAF, région) et une année, le volume d'aides attendu, les dispositifs accessibles, les appels ouverts qui conviennent et les profils à cibler en premier."
+      lecture: "Choisir au moins une dimension et une année. La phrase de synthèse résume le résultat ; les cartes donnent le volume attendu avec sa fourchette, la probabilité de hausse, le rang du profil et le nombre de dispositifs accessibles. Le tableau liste les dispositifs triés par rang multicritère, avec la part de leurs montants versée à ce profil. Un profil observé sur moins de 30 entreprises n'a aucun chiffre."
+      decisions: "Savoir quels dispositifs proposer à un client donné, vérifier qu'il y a assez d'observations, repérer les appels à déposer et choisir les profils de clients à démarcher en premier."
+      questions: ["Comment trouver les dispositifs pour un client donné ?", "Pourquoi données insuffisantes ?", "Comment est calculé le volume attendu d'un profil ?"]
     previsions:
       titre: Prévisions par dispositif
       role: "Donner le montant annuel prévu de chaque dispositif, avec sa fourchette à 80 %."
@@ -1158,6 +1164,24 @@ sections:
 
 # ---------------------------------------------------------------------------------------------------------------
 faq:
+  - q: Comment trouver les dispositifs pour un client donné ?
+    mots: [client, profil, trouver, dispositifs, accessibles, PME, ETI, secteur, région, cibler]
+    r: >-
+      Ouvrez « Clients cibles », choisissez la catégorie d'entreprise (PME, ETI, grande entreprise), le secteur NAF et la
+      région du client, puis l'année. La page liste les dispositifs cibles réellement atteints par ce type d'entreprise de
+      2021 à 2025 (au moins 5 bénéficiaires distincts et une part minimale des montants, seuils proposés dans
+      mcda.yaml), triés par rang multicritère, avec le volume attendu, les appels ouverts qui conviennent et une phrase de
+      synthèse. Sous 30 entreprises observées, le profil n'a pas de chiffres. L'accessibilité observée n'établit pas
+      l'éligibilité d'un client précis (HF-89, proposée).
+    sec: "strat:profil"
+  - q: Comment est calculé le volume attendu d'un profil ?
+    mots: [volume, attendu, profil, part, fourchette, accessible]
+    r: >-
+      Pour chaque dispositif accessible au profil, la prévision du dispositif est multipliée par la part de ses montants
+      versée à ce profil sur 2021-2025 ; la somme donne le volume, et la somme des bornes à 80 % la fourchette
+      indicative. La région est supposée indépendante du croisement secteur × catégorie. C'est un calcul dérivé (HF-89,
+      proposée), pas une prévision propre du modèle ; l'horizon n'est pas validé.
+    sec: "strat:profil"
   - q: Comment le PLF 2027 est-il pris en compte ?
     mots: [PLF, 2027, budget, crédits, programme, scénario, LFI, loi de finances]
     r: >-
