@@ -1,5 +1,9 @@
 # Réglages du panel dispositif × année (Task 6). Séparé de settings.yaml à dessein.
-annees: [2022, 2023, 2024, 2025, 2026]
+# Historique du panel (HF-91, statut PROPOSÉ) : première et dernière année. L'historique allongé (subventions des Régions, FTS et
+# CORDIS Horizon 2020 depuis 2016) permet des origines de test plus anciennes ; mettre `annee_debut: 2022` retrouve l'ancien
+# panel. Une liste explicite `annees:` l'emporterait sur ces deux bornes.
+annee_debut: 2016
+annee_fin: 2026
 
 # Sources exclues du panel : le registre de minimis ne couvre qu'une année (décision J0) ; il sert au contexte et au
 # ciblage seulement.
@@ -12,9 +16,22 @@ complete:
   ademe: 2025
   fonds_vert: 2025
   cordis_fr: 2025
+  cordis_h2020: 2020          # Horizon 2020 : dernières conventions signées en 2021-2022, 2021 n'est pas une année pleine (HF-91)
   fts_fr: 2025
   scdl_subventions: 2023      # très peu de lignes après 2023 (398 en 2024, 289 en 2025)
   cdc_laureats: 2025
+
+# Années en rupture manifeste, exclues de l'APPRENTISSAGE (le montant reste affiché, `complete` passe à faux) (HF-91, PROPOSÉ).
+# Seule rupture manifeste de début de série : la montée en charge de CORDIS Horizon Europe en 2021 (2 projets, 9,4 M€ contre
+# 799,8 M€ en 2022). Les autres sauts détectés (cf. `ruptures`) sont de la volatilité normale de programmes à appels ou des
+# changements de périmètre propres à un dispositif : ils sont signalés, pas exclus (une exclusion en milieu de série fausserait
+# la différence du MASE).
+annees_exclues:
+  cordis_fr: [2021]
+
+# Détection des ruptures (ruptures.py) : une année dont le montant est à plus de `seuil_ratio` fois (ou moins de 1/ratio)
+# celui de l'année précédente, au-dessus de `montant_min_eur`, est signalée par source et par dispositif (HF-91, PROPOSÉ).
+ruptures: {statut: propose, seuil_ratio: 3.0, montant_min_eur: 5000000}
 
 # Règle de publication du PLF de l'année N : le 1er octobre de N-1 (HF-14).
 plf_publication: {mois: 10, jour: 1}
