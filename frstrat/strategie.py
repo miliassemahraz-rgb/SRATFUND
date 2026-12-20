@@ -283,6 +283,26 @@ def options_profils(fc: pd.DataFrame, prof_acc: pd.DataFrame, horizons=HORIZONS)
     return d
 
 
+def ecarter_profils(options: dict, ecartes: pd.DataFrame | None) -> tuple[dict, pd.DataFrame]:
+    """Retire du classement les profils écartés (section NAF exclue, profil non actionnable : HF-90), AVANT le classement
+    multicritère et la robustesse, comme `appliquer_pertinence` pour les dispositifs hors cible. Renvoie (options filtrées,
+    liste « Profils écartés » : `type`, `option_id`, `libelle`, `section_naf`, `categorie`, `motif_code`, `motif`,
+    `n_entreprises`, `n_dispositifs`). L'entrée n'est pas modifiée."""
+    colonnes = ["type", "option_id", "libelle", "section_naf", "categorie", "motif_code", "motif", "n_entreprises", "n_dispositifs"]
+    vide = pd.DataFrame(columns=colonnes)
+    o = options.get("profil")
+    if o is None or not len(o) or ecartes is None or not len(ecartes):
+        return dict(options), vide
+    ids = set(ecartes["option_id"])
+    out = dict(options)
+    out["profil"] = o[~o["option_id"].isin(ids)].reset_index(drop=True)
+    lib = o.drop_duplicates("option_id").set_index("option_id")["libelle"]
+    liste = ecartes.copy()
+    liste.insert(0, "type", "profil")
+    liste["libelle"] = [lib.get(i, f"{s} × {k}") for i, s, k in zip(liste["option_id"], liste["section_naf"], liste["categorie"])]
+    return out, liste[colonnes].sort_values("option_id", ignore_index=True)
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # Classement par type et horizon
 def classer_groupes(options: pd.DataFrame, criteres: list[dict], poids_depart: dict, cfg: dict) -> dict:

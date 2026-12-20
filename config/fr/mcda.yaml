@@ -149,3 +149,11 @@ ciblage_profil:
   min_observations: 5            # bénéficiaires distincts de la composante dans le dispositif (jamais sous 3, HF-79)
   min_observations_profil: 30    # entreprises distinctes observées pour le profil, tous dispositifs : en dessous, aucun chiffre
   liste_courte: 8                # dispositifs affichés avant « Voir les autres »
+  # Profils écartés AVANT le classement multicritère et la robustesse (HF-90) : (1) les sections NAF listées ici ne sont pas
+  # des clients entreprises ; (2) un profil sans aucun dispositif accessible selon la règle ci-dessus (ou observé sur moins de
+  # `min_observations_profil` entreprises, donc sans chiffre) ne peut pas être une priorité. Ils restent consultables dans
+  # « Clients cibles » avec leur motif. Chaque entrée : section + justification FACTUELLE + approbation.
+  sections_exclues:
+    - section: O
+      approbation: "approuvé par l'utilisateur le 20/12/2026"
+      justification: "Section O (administration publique) : 11,8 % des montants à section connue des dispositifs cibles sur 2021-2025 (1,58 G€ sur 13,38 G€). Type de bénéficiaire connu pour 100 % de ces montants : 49,9 % vont à des collectivités, 48 % à des établissements publics, 1,8 % à des bénéficiaires de type « autre », 0,2 % à des associations, 0 % à des entreprises. Structures publiques ou parapubliques, pas des clients entreprises d'un cabinet de conseil."

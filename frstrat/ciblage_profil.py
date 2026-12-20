@@ -29,6 +29,9 @@ CATEGORIES = ("PME", "ETI", "GE")
 DIMS = ("c", "s", "r", "k")
 NOMS_DIM = {"c": "catégorie d'entreprise", "s": "secteur (section NAF)", "r": "région", "k": "section × catégorie"}
 COLONNES = ["dispositif_id", "dim", "cle", "montant_eur", "n_beneficiaires"]
+COLONNES_ECARTES = ["option_id", "section_naf", "categorie", "motif_code", "motif", "n_entreprises", "n_dispositifs"]
+MOTIFS = {"section_exclue": "Section NAF exclue", "observations_insuffisantes": "Observations insuffisantes",
+          "aucun_dispositif": "Aucun dispositif accessible"}
 
 
 def charger_reglages(chemin=None) -> dict:
@@ -39,7 +42,22 @@ def charger_reglages(chemin=None) -> dict:
         raise ValueError(f"ciblage_profil.part_min doit donner un seuil pour {', '.join(DIMS)}.")
     if int(r.get("min_observations", 0)) < 3:
         raise ValueError("ciblage_profil.min_observations ne peut pas descendre sous 3 (plancher approuvé, HF-79).")
+    sections_exclues(r)                      # validation
     return r
+
+
+def sections_exclues(regles: dict) -> dict[str, str]:
+    """Sections NAF retirées des profils clients (HF-90) : `{lettre: justification factuelle}`. Refuse une entrée sans
+    lettre de section (A à U) ou sans justification."""
+    out = {}
+    for e in regles.get("sections_exclues") or []:
+        sec, just = str(e.get("section") or "").strip().upper(), str(e.get("justification") or "").strip()
+        if len(sec) != 1 or not sec.isalpha():
+            raise ValueError(f"ciblage_profil.sections_exclues : section NAF invalide ({e.get('section')!r}).")
+        if not just:
+            raise ValueError(f"ciblage_profil.sections_exclues : la section {sec} n'a pas de justification factuelle.")
+        out[sec] = just
+    return out
 
 
 def _preparer(aides: pd.DataFrame, ids, annees) -> pd.DataFrame:
@@ -139,20 +157,64 @@ def evaluer(agr: pd.DataFrame, obs: pd.DataFrame, profil: dict, regles: dict) ->
     return res
 
 
-def ecrire(aides: pd.DataFrame, ids, annees, dossier, regles: dict | None = None) -> dict:
-    """Écrit `ciblage_profils.parquet` et `ciblage_observations.parquet` dans `dossier` ; renvoie le résumé pour meta.json."""
+def calculer(aides: pd.DataFrame, ids, annees, regles: dict | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Agrégats et observations (tables de `ecrire`), sans les écrire : permet d'écarter les profils avant le classement."""
+    regles = regles or charger_reglages()
+    ids = sorted(set(ids))
+    return (agregats(aides, ids, list(annees), plancher=int(regles["min_observations"])),
+            observations(aides, ids, list(annees)))
+
+
+def profils_ecartes(profils, agr: pd.DataFrame, obs: pd.DataFrame, regles: dict) -> pd.DataFrame:
+    """Profils (section, catégorie) à retirer du classement, avec le motif (HF-90) : section NAF exclue par la config ;
+    profil observé sur trop peu d'entreprises (aucun chiffre) ; profil sans aucun dispositif accessible (règle HF-89).
+    Le premier motif applicable est retenu, dans cet ordre. Région : toutes."""
+    exclues = sections_exclues(regles)
+    lignes = []
+    for s, k in sorted(set((str(a), str(b)) for a, b in profils)):
+        n_disp, n_obs, code, motif = 0, 0, None, None
+        if s in exclues:
+            code, motif = "section_exclue", f"Section NAF {s} exclue des profils clients ({_approbation(regles, s)}) : {exclues[s]}"
+        else:
+            e = evaluer(agr, obs, {"section_naf": s, "categorie": k, "region_code": "*"}, regles)
+            n_obs, n_disp = int(e["n_profil"]), len(e["dispositifs"])
+            if not e["suffisant"]:
+                code = "observations_insuffisantes"
+                motif = (f"Profil observé sur {n_obs} entreprise{'s' if n_obs > 1 else ''} distincte{'s' if n_obs > 1 else ''} "
+                         f"seulement (seuil {int(regles['min_observations_profil'])}) : aucun chiffre ne peut être avancé, "
+                         "donc le profil ne peut pas être une priorité.")
+            elif not n_disp:
+                code = "aucun_dispositif"
+                motif = ("Aucun dispositif cible n'est accessible à ce profil selon la règle d'accessibilité (HF-89) : "
+                         "sans dispositif à proposer, le profil ne peut pas être une priorité.")
+        if code:
+            lignes.append({"option_id": f"{s}|{k}", "section_naf": s, "categorie": k, "motif_code": code, "motif": motif,
+                           "n_entreprises": n_obs, "n_dispositifs": n_disp})
+    return pd.DataFrame(lignes, columns=COLONNES_ECARTES)
+
+
+def _approbation(regles: dict, section: str) -> str:
+    for e in regles.get("sections_exclues") or []:
+        if str(e.get("section")).strip().upper() == section and e.get("approbation"):
+            return str(e["approbation"])
+    return "statut proposé"
+
+
+def ecrire(aides: pd.DataFrame, ids, annees, dossier, regles: dict | None = None, tables: tuple | None = None) -> dict:
+    """Écrit `ciblage_profils.parquet` et `ciblage_observations.parquet` dans `dossier` ; renvoie le résumé pour meta.json.
+    `tables` : `(agregats, observations)` déjà calculés par `calculer` (évite de refaire le calcul)."""
     from pathlib import Path
     regles = regles or charger_reglages()
     annees = list(annees)
     ids = sorted(set(ids))
-    agr = agregats(aides, ids, annees, plancher=int(regles["min_observations"]))
-    obs = observations(aides, ids, annees)
+    agr, obs = tables if tables is not None else calculer(aides, ids, annees, regles)
     d = Path(dossier)
     agr.to_parquet(d / "ciblage_profils.parquet", index=False)
     obs.to_parquet(d / "ciblage_observations.parquet", index=False)
     return {"statut": regles.get("statut"), "fenetre": [int(annees[0]), int(annees[-1])], "n_dispositifs": len(ids),
             "part_min": regles["part_min"], "min_observations": int(regles["min_observations"]),
-            "min_observations_profil": int(regles["min_observations_profil"]), "liste_courte": int(regles.get("liste_courte", 8))}
+            "min_observations_profil": int(regles["min_observations_profil"]), "liste_courte": int(regles.get("liste_courte", 8)),
+            "sections_exclues": sections_exclues(regles)}
 
 
 # ---------------------------------------------------------------------------------------------------------------
