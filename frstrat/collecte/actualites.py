@@ -85,7 +85,7 @@ POIDS = {"Appels à projets": 1.0, "Dispositifs": 1.0, "Secteurs": 0.9, "Sources
 BASE_ALERTE = 1e9                 # base conventionnelle (euros) des alertes et sources reprises
 BASE_CONTEXTE = 1e8               # base conventionnelle (euros) des indicateurs de contexte
 
-NOMS = {"ademe": "ADEME", "fonds_vert": "Fonds Vert", "minimis": "de minimis", "cordis_fr": "CORDIS FR",
+NOMS = {"ademe": "ADEME", "fonds_vert": "Fonds Vert", "minimis": "de minimis", "cordis_fr": "CORDIS FR", "cordis_h2020": "CORDIS Horizon 2020",
         "eurostat": "Eurostat", "insee_climat": "INSEE climat", "budget_plf": "Budget PLF", "budget_etat": "Budget de l'État (PLF 2027)", "sirene": "Sirene",
         "tam": "TAM", "insee_creations": "INSEE créations", "insee_defaillances": "INSEE défaillances",
         "scdl_subventions": "Subventions des collectivités", "subv_regions": "Subventions des Régions", "fts_fr": "Subventions UE (FTS)",

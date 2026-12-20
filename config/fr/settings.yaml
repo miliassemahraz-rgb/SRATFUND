@@ -34,6 +34,10 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
     cordis_fr:
       enabled: true
       url: "https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip"
+    cordis_h2020:
+      enabled: true                                     # Horizon 2020 (2014-2020) : jeu CORDIS distinct, jamais fusionné automatiquement (HF-91)
+      url: "https://cordis.europa.eu/data/cordis-h2020projects-csv.zip"
+      annee_min: 2016                                   # première année d'historique collectée (signatures)
     tam:
       enabled: false                                    # aucun export fourni ; lit un fichier déposé
       depot: "data/fr/depot/tam"                        # *.csv | *.xlsx
@@ -67,9 +71,9 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
       # Subventions attribuées (SCDL) par sept Régions, jeux data.gouv. Accès : téléchargement direct quand la ressource est
       # sur static.data.gouv.fr (Bourgogne-Franche-Comté), sinon API tabular-api.data.gouv.fr (colonnes demandées une à une).
       url: "https://tabular-api.data.gouv.fr/api/resources/{rid}/"
-      annee_min: 2021                   # 5 dernières années et année en cours ; plus ancien écarté et compté
+      annee_min: 2016                   # première année d'historique collectée (HF-91) ; plus ancien écarté et compté
       page_size: 200                    # maximum vérifié de tabular-api
-      pages_max: 600                    # plafond explicite par ressource (Bretagne : environ 230 pages)
+      pages_max: 800                    # plafond explicite par ressource (Bretagne depuis 2016 : environ 520 pages)
       min_aides_dispositif: 20          # sous ce nombre d'aides, un libellé de dispositif régional reste dans autre:subv_regions
       jeux:
         - {id: bfc, code: "27", nom: "Région Bourgogne-Franche-Comté", dataset_id: 676944516d3a92c2fb87d6f8,
@@ -79,9 +83,12 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
         - {id: bretagne, code: "53", nom: "Région Bretagne", dataset_id: 5d36f8119ce2e7204990b698,
            licence: "Licence Ouverte 2.0", dispositif: programmelibl,
            ressources: [{id: f382371b-d673-462b-8916-769bcbfe4240}]}
-        # un jeu par année : à compléter chaque janvier avec le jeu de l'année (conventions-... AAAA)
+        # un jeu par année : à compléter chaque janvier avec le jeu de l'année (conventions-... AAAA) ; 2018 à 2020 ajoutés (HF-91),
+        # aucun jeu publié pour 2016 et 2017
         - {id: cvl, code: "24", nom: "Région Centre-Val de Loire", licence: "Licence Ouverte 2.0", filtre_serveur: false,
-           ressources: [{id: e7388f26-851b-4044-8b73-770683d342eb, annee: 2021}, {id: 41c30d0d-425c-4994-937d-997e8f746740, annee: 2022},
+           ressources: [{id: e4135b31-d06c-4cd6-b75c-bd4d243fb07e, annee: 2018}, {id: d06c6936-2ba4-424c-bf3a-4e61c0cf647f, annee: 2019},
+                        {id: 8cfbc4b0-5fd5-42bd-98c5-0bde30ee7db4, annee: 2020},
+                        {id: e7388f26-851b-4044-8b73-770683d342eb, annee: 2021}, {id: 41c30d0d-425c-4994-937d-997e8f746740, annee: 2022},
                         {id: 0c34fc95-d663-442e-8014-32eee6e3f42d, annee: 2023}, {id: 64ed951e-cd79-478b-9aee-1ff998872133, annee: 2024},
                         {id: 60460372-21a1-458e-9c9c-e57b50be1d4f, annee: 2025}, {id: 7367a7de-7844-41a7-994f-13429121a81f, annee: 2026}]}
         - {id: grand_est, code: "44", nom: "Région Grand Est", dataset_id: 6a033463c762c94feac14ad0,
@@ -105,7 +112,7 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
     fts_fr:
       enabled: true
       url: "https://ec.europa.eu/budget/financial-transparency-system/download/{year}_FTS_dataset_en.xlsx"
-      annees: [2021, 2022, 2023, 2024, 2025, 2026]       # un classeur par exercice ; un exercice absent est sauté
+      annees: [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]       # un classeur par exercice (2016 à 2020 : historique allongé, HF-91) ; un exercice absent est sauté
     aap_eu:
       enabled: true
       url: "results/q1/{version}/links.parquet"         # lecture LOCALE d'eu-strat (version de results/CURRENT) : aucune requête réseau

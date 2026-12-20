@@ -27,7 +27,7 @@ from frstrat.config import DATA, RESULTS, settings
 from frstrat.schema import (AAP_COLUMNS, AIDES_COLUMNS, BUDGET_COLUMNS, BUDGET_ETAT_COLUMNS, CONTEXTE_COLUMNS, ENTREPRISES_COLUMNS,
                             validate)
 
-TABLE_OF = {"ademe": "aides", "fonds_vert": "aides", "minimis": "aides", "cordis_fr": "aides", "tam": "aides",
+TABLE_OF = {"ademe": "aides", "fonds_vert": "aides", "minimis": "aides", "cordis_fr": "aides", "cordis_h2020": "aides", "tam": "aides",
             "scdl_subventions": "aides", "subv_regions": "aides", "fts_fr": "aides",
             "eurostat": "contexte", "insee_climat": "contexte", "insee_creations": "contexte",
             "insee_defaillances": "contexte", "bodacc": "contexte", "cdc_laureats": "contexte",
@@ -35,7 +35,7 @@ TABLE_OF = {"ademe": "aides", "fonds_vert": "aides", "minimis": "aides", "cordis
             "aap_eu": "aap", "aap_idf": "aap", "aap_occitanie": "aap", "aap_anr_dgpie": "aap", "aap_tee": "aap"}
 COLUMNS = {"aides": AIDES_COLUMNS, "contexte": CONTEXTE_COLUMNS, "budget": BUDGET_COLUMNS, "aap": AAP_COLUMNS,
            "budget_etat": BUDGET_ETAT_COLUMNS}
-ORDRE = ("ademe", "fonds_vert", "minimis", "cordis_fr", "tam", "scdl_subventions", "subv_regions", "fts_fr", "aap_eu", "aap_idf",
+ORDRE = ("ademe", "fonds_vert", "minimis", "cordis_fr", "cordis_h2020", "tam", "scdl_subventions", "subv_regions", "fts_fr", "aap_eu", "aap_idf",
          "aap_occitanie", "aap_anr_dgpie", "aap_tee", "eurostat",
          "insee_climat", "insee_creations", "insee_defaillances", "bodacc", "cdc_laureats", "budget_plf", "budget_etat", "sirene")
 
@@ -47,9 +47,9 @@ def version_of(today: date) -> str:
 
 def default_collectors() -> dict[str, Callable]:
     from frstrat.collecte.sources import (aap_anr_dgpie, aap_eu, aap_idf, aap_occitanie, aap_tee, ademe, bodacc,
-                                          budget_etat, budget_plf, cdc_laureats, cordis_fr, eurostat, fonds_vert, fts_fr, insee,
+                                          budget_etat, budget_plf, cdc_laureats, cordis_fr, cordis_h2020, eurostat, fonds_vert, fts_fr, insee,
                                           insee_creations, insee_defaillances, minimis, scdl_subventions, subv_regions, tam)
-    return {m.NAME: m.collect for m in (ademe, fonds_vert, minimis, cordis_fr, tam, scdl_subventions, subv_regions, fts_fr,
+    return {m.NAME: m.collect for m in (ademe, fonds_vert, minimis, cordis_fr, cordis_h2020, tam, scdl_subventions, subv_regions, fts_fr,
                                         aap_eu, aap_idf, aap_occitanie, aap_anr_dgpie, aap_tee, eurostat,
                                         insee, insee_creations, insee_defaillances, bodacc, cdc_laureats, budget_plf, budget_etat)}
 

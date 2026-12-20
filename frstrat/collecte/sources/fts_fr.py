@@ -4,7 +4,7 @@ français, un classeur Excel par exercice (`<année>_FTS_dataset_en.xlsx`, même
 Règles de correspondance (décisions C6) :
 - Retenus : pays du bénéficiaire = France et type de contrat « Action Grant », « Operating Grant » ou « Prizes »
   (subventions et prix ; les marchés, études, informatique et frais administratifs sont des contrats, pas des aides) ;
-- écartés : Horizon Europe et Euratom (déjà dans `cordis_fr`, ce serait un double compte) ; montants nuls ou négatifs ;
+- écartés : Horizon Europe, Horizon 2020 et Euratom (déjà dans `cordis_fr` et `cordis_h2020`, ce serait un double compte) ; montants nuls ou négatifs ;
 - `annee` = exercice budgétaire (`Year`) ; `date_octroi` : NA ; `montant_eur` = montant contractualisé du
   bénéficiaire (`Beneficiary's contracted amount (EUR)`), `montant_type` = `subvention` ;
 - `dispositif_source` = nom du programme sans son code (« Erasmus+ », « Programme for Environment and Climate Action
@@ -36,7 +36,7 @@ from .cordis_fr import siren_from_vat
 
 NAME = "fts_fr"
 CONTRATS = ("Action Grant", "Operating Grant", "Prizes")
-EXCLUS_PROGRAMMES = re.compile(r"Horizon Europe|Euratom", re.I)
+EXCLUS_PROGRAMMES = re.compile(r"Horizon Europe|Horizon 2020|Euratom", re.I)
 COLONNES = ("Year", "Reference of the Legal Commitment (LC)", "Reference (Budget)", "Name of beneficiary",
             "VAT number of beneficiary", "Beneficiary country", "Beneficiary’s contracted amount (EUR)", "Project ID",
             "Subject of grant or contract", "Programme name", "Beneficiary type", "Type of contract*")

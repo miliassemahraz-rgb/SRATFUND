@@ -115,3 +115,45 @@ def test_revue_sans_siren():
     for interdit in ("AIRBUS", "Dupont", "secret", "552100554"):
         assert interdit not in txt
     assert "Taux de rattachement" in txt and "Limites" in txt
+
+
+# --- Horizon 2020 : dispositifs distincts, correspondance proposée jamais appliquée sans approbation (HF-91) -----
+def _h2020(formes):
+    return _aides({"source": ["cordis_h2020"] * len(formes), "dispositif_source": formes,
+                   "dispositif_libelle": [pd.NA] * len(formes)})
+
+
+def test_h2020_dispositif_distinct_par_forme_de_financement():
+    out = dispositifs.assign(_h2020(["RIA", "SME-2", "MSCA-ITN-ETN"]), REFS)
+    assert out["dispositif_id"].tolist() == ["h2020:ria", "h2020:sme-2", "h2020:msca-itn-etn"]
+    refs = dispositifs.etendre(REFS, out)
+    h = {r["id"]: r for r in refs if r["id"].startswith("h2020:")}
+    assert set(h) == {"h2020:ria", "h2020:sme-2", "h2020:msca-itn-etn"}
+    assert h["h2020:sme-2"]["nom"].startswith("Horizon 2020") and h["h2020:ria"]["operateur"].startswith("Commission")
+
+
+def test_h2020_correspondance_proposee_ne_fusionne_pas():
+    corr = [{"h2020": "RIA", "cible": "horizon_ria", "statut": "proposee", "justification": "x", "famille": "recherche"}]
+    out = dispositifs.assign(_h2020(["RIA"]), REFS, correspondance_h2020=corr)
+    assert out["dispositif_id"].tolist() == ["h2020:ria"]
+
+
+def test_h2020_correspondance_approuvee_rattache():
+    corr = [{"h2020": "RIA", "cible": "horizon_ria", "statut": "approuvee", "justification": "x", "famille": "recherche"}]
+    out = dispositifs.assign(_h2020(["RIA", "IA"]), REFS, correspondance_h2020=corr)
+    assert out["dispositif_id"].tolist() == ["horizon_ria", "h2020:ia"]
+
+
+def test_table_correspondance_h2020_valide_et_toute_proposee():
+    tab = dispositifs.charger_correspondance_h2020()
+    assert tab, "table vide"
+    ids = {r["id"] for r in dispositifs.load()}
+    for e in tab:
+        assert e["statut"] == "proposee", e                  # aucune correspondance n'est approuvée par défaut
+        assert str(e["justification"]).strip() and e["correspondance"] in ("claire", "partielle", "aucune")
+        assert e["famille"] in dispositifs.FAMILLES
+        if e["cible"]:
+            assert e["cible"] in ids, e                      # la cible existe dans le référentiel
+        else:
+            assert e["correspondance"] == "aucune"
+    assert any(e["h2020"] == "SME-2" and e["cible"] == "horizon_eic_accelerator" for e in tab)

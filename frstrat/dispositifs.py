@@ -62,7 +62,29 @@ def load(chemin: Path | None = None) -> list[dict]:
 
 
 SOURCE_REGIONALE = "subv_regions"
+SOURCE_H2020 = "cordis_h2020"
+CORRESPONDANCE_H2020 = CONFIG / "h2020_correspondance.yaml"
 _SLUG_MAX = 60
+
+
+def charger_correspondance_h2020(chemin: Path | None = None) -> list[dict]:
+    """Table de correspondance Horizon 2020 -> Horizon Europe (`config/fr/h2020_correspondance.yaml`, HF-91). Chaque ligne a
+    un statut (`proposee` ou `approuvee`) : seules les lignes approuvées rattachent une forme H2020 à un dispositif
+    d'Horizon Europe. `ValueError` si une ligne est incomplète ou sans justification."""
+    p = Path(chemin) if chemin is not None else CORRESPONDANCE_H2020
+    with open(p, encoding="utf-8") as f:
+        tab = yaml.safe_load(f) or []
+    vus: set[str] = set()
+    for e in tab:
+        manque = [k for k in ("h2020", "statut", "correspondance", "famille", "justification") if e.get(k) in (None, "")]
+        if manque or "cible" not in e:
+            raise ValueError(f"Correspondance H2020 « {e.get('h2020', '?')} » : champ(s) manquant(s) {manque or ['cible']}.")
+        if e["statut"] not in ("proposee", "approuvee") or e["famille"] not in FAMILLES:
+            raise ValueError(f"Correspondance H2020 « {e['h2020']} » : statut ou famille invalide.")
+        if e["h2020"] in vus:
+            raise ValueError(f"Correspondance H2020 en doublon : « {e['h2020']} ».")
+        vus.add(e["h2020"])
+    return tab
 
 
 def _slug(libelle) -> str:
@@ -92,10 +114,29 @@ def _ids_regionaux(out: pd.DataFrame) -> pd.Series:
     return ident.where(ok & (n >= minimum))
 
 
-def etendre(refs: list[dict], aides: pd.DataFrame) -> list[dict]:
-    """`refs` + une entrée par dispositif régional (`reg<code>:<slug>`) présent dans `aides` (porteuse de `dispositif_id`)."""
+def _ids_h2020(out: pd.DataFrame, correspondance: list[dict] | None) -> pd.Series:
+    """`h2020:<slug de la forme de financement>` pour les aides CORDIS Horizon 2020 ; la `cible` d'Horizon Europe quand la
+    correspondance de la forme est APPROUVÉE (une correspondance « proposée » ne change rien). NA ailleurs."""
+    res = pd.Series(pd.NA, index=out.index, dtype="string")
+    if "dispositif_source" not in out.columns:
+        return res
+    est = (out["source"].astype("string") == SOURCE_H2020) & out["dispositif_source"].notna()
+    forme = out["dispositif_source"].astype("string")
+    ident = ("h2020:" + forme.map(lambda x: _slug(x) if pd.notna(x) else "")).where(est)
+    ident = ident.where(ident != "h2020:")
+    approuvees = {e["h2020"]: e["cible"] for e in (correspondance or []) if e["statut"] == "approuvee" and e.get("cible")}
+    if approuvees:
+        cible = forme.map(approuvees)
+        ident = cible.where(est & cible.notna(), ident)
+    return ident
+
+
+def etendre(refs: list[dict], aides: pd.DataFrame, correspondance_h2020: list[dict] | None = None) -> list[dict]:
+    """`refs` + une entrée par dispositif régional (`reg<code>:<slug>`) et par forme de financement Horizon 2020
+    (`h2020:<slug>`) présents dans `aides` (porteuse de `dispositif_id`)."""
     if "dispositif_id" not in aides.columns or "dispositif_libelle" not in aides.columns:
         return refs
+    refs = _etendre_h2020(refs, aides, correspondance_h2020)
     a = aides[aides["dispositif_id"].astype("string").str.match(r"^reg\d+:", na=False)]
     connus = {r["id"] for r in refs}
     nouveaux = []
@@ -111,8 +152,34 @@ def etendre(refs: list[dict], aides: pd.DataFrame) -> list[dict]:
     return refs + nouveaux
 
 
-def assign(aides: pd.DataFrame, refs: list[dict]) -> pd.DataFrame:
-    """Renvoie une copie de `aides` avec `dispositif_id` (première règle qui correspond, sinon `autre:<source>`)."""
+def _etendre_h2020(refs: list[dict], aides: pd.DataFrame, correspondance: list[dict] | None) -> list[dict]:
+    a = aides[aides["dispositif_id"].astype("string").str.match(r"^h2020:", na=False)]
+    if a.empty:
+        return refs
+    famille = {e["h2020"]: e["famille"] for e in (correspondance if correspondance is not None else _corr_defaut())}
+    connus = {r["id"] for r in refs}
+    nouveaux = []
+    for did, g in a.groupby("dispositif_id", sort=True):
+        if did in connus:
+            continue
+        forme = g["dispositif_source"].dropna().astype(str)
+        forme = forme.value_counts().index[0] if len(forme) else str(did)[6:]
+        nouveaux.append({"id": str(did), "nom": f"Horizon 2020 - {forme}", "famille": famille.get(forme, "recherche"),
+                         "operateur": "Commission européenne (CORDIS)", "programmes_lfi": [], "regles": [],
+                         "debut": None, "fin": 2022})
+    return refs + nouveaux
+
+
+def _corr_defaut() -> list[dict]:
+    try:
+        return charger_correspondance_h2020()
+    except OSError:
+        return []
+
+
+def assign(aides: pd.DataFrame, refs: list[dict], correspondance_h2020: list[dict] | None = None) -> pd.DataFrame:
+    """Renvoie une copie de `aides` avec `dispositif_id` (première règle qui correspond, sinon `autre:<source>`).
+    Les aides `cordis_h2020` vont au dispositif distinct `h2020:<forme>` (HF-91), sauf correspondance approuvée."""
     out = aides.copy()
     src = out["source"].astype("string")
     ident = pd.Series(pd.NA, index=out.index, dtype="string")
@@ -129,6 +196,9 @@ def assign(aides: pd.DataFrame, refs: list[dict]) -> pd.DataFrame:
             ident[ok] = r["id"]
             libre &= ~ok
     ident = ident.where(ident.notna(), _ids_regionaux(out))
+    if (src == SOURCE_H2020).any():
+        corr = correspondance_h2020 if correspondance_h2020 is not None else _corr_defaut()
+        ident = ident.where(ident.notna(), _ids_h2020(out, corr))
     out["dispositif_id"] = ident.where(ident.notna(), "autre:" + src)
     return out
 

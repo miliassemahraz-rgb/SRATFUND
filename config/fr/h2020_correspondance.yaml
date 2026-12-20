@@ -1,0 +1,87 @@
+# Table de correspondance Horizon 2020 -> Horizon Europe (HF-91, statut PROPOSÉ pour chaque ligne).
+#
+# Horizon 2020 (CORDIS, 2014-2020, source `cordis_h2020`) est un programme distinct d'Horizon Europe (2021-2027, source
+# `cordis_fr`). Chaque forme de financement H2020 (`fundingScheme`) est un dispositif distinct `h2020:<forme>`. Une ligne de
+# cette table ne rattache la forme H2020 au dispositif d'Horizon Europe `cible` QUE si son `statut` vaut `approuvee`
+# (approbation du commanditaire) : `proposee` (défaut ici) ne change rien, la forme H2020 ne sert alors pas d'historique.
+#   correspondance : claire (même instrument, mêmes règles de participation, même public), partielle (instrument voisin dont le
+#                    périmètre a changé : entreprises communes, partenariats), aucune (pas d'équivalent dans Horizon Europe).
+#   famille        : famille du dispositif H2020 distinct (celle de la cible quand elle existe).
+# Aucune ligne n'est approuvée : vérifier surtout le point commun à toutes, la rupture de 2021 (fin des signatures H2020,
+# démarrage d'Horizon Europe : 20 projets signés en 2021), qui interdit de lire 2021 comme une année de croissance.
+- {h2020: RIA, cible: horizon_ria, statut: proposee, correspondance: claire, famille: recherche,
+   justification: "Actions de recherche et d'innovation : même instrument et mêmes règles de participation dans Horizon Europe (RIA)."}
+- {h2020: IA, cible: horizon_ia, statut: proposee, correspondance: claire, famille: innovation,
+   justification: "Actions d'innovation (70 % des coûts pour les entreprises) : instrument repris à l'identique (IA)."}
+- {h2020: IA-LS, cible: horizon_ia, statut: proposee, correspondance: claire, famille: innovation,
+   justification: "Variante à somme forfaitaire (lump sum) de l'action d'innovation."}
+- {h2020: CSA, cible: horizon_csa, statut: proposee, correspondance: claire, famille: recherche,
+   justification: "Actions de coordination et de soutien : même instrument (CSA)."}
+- {h2020: CSA-LSP, cible: horizon_csa, statut: proposee, correspondance: claire, famille: recherche,
+   justification: "Variante à somme forfaitaire (projet pilote) de l'action de coordination et de soutien."}
+- {h2020: SME-2, cible: horizon_eic_accelerator, statut: proposee, correspondance: claire, famille: innovation,
+   justification: "Instrument PME phase 2 (subvention de développement et de démonstration) : le Conseil européen de l'innovation (EIC Accelerator) le remplace en 2021, avec en plus un financement mixte (capital)."}
+- {h2020: SME-2b, cible: horizon_eic_accelerator, statut: proposee, correspondance: claire, famille: innovation,
+   justification: "Instrument PME phase 2, sous-forme du dernier appel : même filiation vers l'EIC Accelerator."}
+- {h2020: SME, cible: horizon_eic_accelerator, statut: proposee, correspondance: partielle, famille: innovation,
+   justification: "Forme générique de l'instrument PME (phase non précisée dans le fichier) : filiation probable vers l'EIC Accelerator, mêlée de phase 1."}
+- {h2020: SME-1, cible: null, statut: proposee, correspondance: aucune, famille: innovation,
+   justification: "Instrument PME phase 1 (étude de faisabilité, forfait d'environ 50 000 EUR) : sans équivalent dans Horizon Europe (l'EIC Accelerator n'a pas de phase 1) ; reste distinct."}
+- {h2020: MSCA-ITN, cible: horizon_msca, statut: proposee, correspondance: claire, famille: recherche,
+   justification: "Réseaux de formation innovants Marie Sklodowska-Curie : repris par les réseaux doctoraux (MSCA-DN)."}
+- {h2020: MSCA-ITN-ETN, cible: horizon_msca, statut: proposee, correspondance: claire, famille: recherche,
+   justification: "Réseaux de formation européens : repris par les réseaux doctoraux (MSCA-DN)."}
+- {h2020: MSCA-ITN-EID, cible: horizon_msca, statut: proposee, correspondance: claire, famille: recherche,
+   justification: "Doctorats industriels européens : repris par les réseaux doctoraux (MSCA-DN)."}
+- {h2020: MSCA-IF, cible: horizon_msca, statut: proposee, correspondance: claire, famille: recherche,
+   justification: "Bourses individuelles : reprises par les bourses postdoctorales (MSCA-PF)."}
+- {h2020: MSCA-IF-EF-SE, cible: horizon_msca, statut: proposee, correspondance: claire, famille: recherche,
+   justification: "Bourses individuelles européennes (volet société) : reprises par les bourses postdoctorales (MSCA-PF)."}
+- {h2020: MSCA-RISE, cible: horizon_msca, statut: proposee, correspondance: claire, famille: recherche,
+   justification: "Échanges de personnel de recherche et d'innovation : repris par les échanges de personnel (MSCA-SE)."}
+- {h2020: ERC-ADG, cible: horizon_erc, statut: proposee, correspondance: claire, famille: recherche,
+   justification: "Bourses avancées du Conseil européen de la recherche : même dispositif dans Horizon Europe (ERC)."}
+- {h2020: ERC-SyG, cible: horizon_erc, statut: proposee, correspondance: claire, famille: recherche,
+   justification: "Bourses de synergie du Conseil européen de la recherche : même dispositif (ERC)."}
+- {h2020: ERC-POC, cible: horizon_erc, statut: proposee, correspondance: claire, famille: recherche,
+   justification: "Preuve de concept du Conseil européen de la recherche : même dispositif (ERC-POC)."}
+- {h2020: ERC-POC-LS, cible: horizon_erc, statut: proposee, correspondance: claire, famille: recherche,
+   justification: "Preuve de concept (somme forfaitaire) du Conseil européen de la recherche."}
+- {h2020: PCP, cible: horizon_pcp, statut: proposee, correspondance: claire, famille: innovation,
+   justification: "Marchés publics précommerciaux : même instrument (PCP)."}
+- {h2020: COFUND-EJP, cible: horizon_cofund, statut: proposee, correspondance: partielle, famille: recherche,
+   justification: "Cofinancement de programmes communs européens : repris par les partenariats cofinancés (COFUND), périmètre différent."}
+- {h2020: ECSEL-RIA, cible: horizon_ju_ria, statut: proposee, correspondance: partielle, famille: recherche,
+   justification: "Entreprise commune ECSEL, reprise par l'entreprise commune des technologies numériques clés : périmètre et règles modifiés."}
+- {h2020: ECSEL-IA, cible: horizon_ju_ia, statut: proposee, correspondance: partielle, famille: innovation,
+   justification: "Entreprise commune ECSEL (innovation), reprise par les technologies numériques clés : périmètre modifié."}
+- {h2020: CS2-RIA, cible: horizon_ju_ria, statut: proposee, correspondance: partielle, famille: recherche,
+   justification: "Entreprise commune Clean Sky 2, reprise par Clean Aviation : budget et règles modifiés."}
+- {h2020: CS2-IA, cible: horizon_ju_ia, statut: proposee, correspondance: partielle, famille: innovation,
+   justification: "Entreprise commune Clean Sky 2 (innovation), reprise par Clean Aviation : budget et règles modifiés."}
+- {h2020: FCH2-RIA, cible: horizon_ju_ria, statut: proposee, correspondance: partielle, famille: recherche,
+   justification: "Piles à combustible et hydrogène 2, repris par l'entreprise commune Hydrogène propre : périmètre élargi."}
+- {h2020: FCH2-IA, cible: horizon_ju_ia, statut: proposee, correspondance: partielle, famille: innovation,
+   justification: "Piles à combustible et hydrogène 2 (innovation), repris par l'entreprise commune Hydrogène propre."}
+- {h2020: FCH2-CSA, cible: horizon_ju_csa, statut: proposee, correspondance: partielle, famille: recherche,
+   justification: "Coordination et soutien de l'entreprise commune hydrogène : repris par l'entreprise commune Hydrogène propre."}
+- {h2020: IMI2-RIA, cible: horizon_ju_ria, statut: proposee, correspondance: partielle, famille: recherche,
+   justification: "Initiative médicaments innovants 2, reprise par l'initiative Santé innovante : périmètre modifié."}
+- {h2020: BBI-RIA, cible: horizon_ju_ria, statut: proposee, correspondance: partielle, famille: recherche,
+   justification: "Entreprise commune bio-industries, reprise par l'entreprise commune Bio-industries circulaires : périmètre modifié."}
+- {h2020: BBI-IA-DEMO, cible: horizon_ju_ia, statut: proposee, correspondance: partielle, famille: innovation,
+   justification: "Bio-industries (démonstration) : reprise par l'entreprise commune Bio-industries circulaires."}
+- {h2020: BBI-IA-FLAG, cible: horizon_ju_ia, statut: proposee, correspondance: partielle, famille: innovation,
+   justification: "Bio-industries (projet phare) : reprise par l'entreprise commune Bio-industries circulaires."}
+- {h2020: Shift2Rail-RIA, cible: horizon_ju_ria, statut: proposee, correspondance: partielle, famille: recherche,
+   justification: "Entreprise commune Shift2Rail, reprise par Europe's Rail : périmètre modifié."}
+- {h2020: Shift2Rail-RIA-LS, cible: horizon_ju_ria, statut: proposee, correspondance: partielle, famille: recherche,
+   justification: "Shift2Rail (somme forfaitaire), repris par Europe's Rail."}
+- {h2020: Shift2Rail-IA, cible: horizon_ju_ia, statut: proposee, correspondance: partielle, famille: innovation,
+   justification: "Shift2Rail (innovation), repris par Europe's Rail."}
+- {h2020: SESAR-RIA, cible: horizon_ju_ria, statut: proposee, correspondance: partielle, famille: recherche,
+   justification: "Entreprise commune SESAR (gestion du trafic aérien), reprise par SESAR 3 : périmètre modifié."}
+- {h2020: SESAR-IA, cible: horizon_ju_ia, statut: proposee, correspondance: partielle, famille: innovation,
+   justification: "SESAR (innovation), repris par SESAR 3."}
+- {h2020: SESAR-CSA, cible: horizon_ju_csa, statut: proposee, correspondance: partielle, famille: recherche,
+   justification: "SESAR (coordination et soutien), repris par SESAR 3."}

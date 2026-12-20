@@ -379,7 +379,7 @@ a:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
 {
 const DONNEES = /*DONNEES*/null;
 
-const NOMS = Object.assign({ademe:'ADEME',fonds_vert:'Fonds Vert',minimis:'de minimis',cordis_fr:'CORDIS FR',eurostat:'Eurostat',
+const NOMS = Object.assign({ademe:'ADEME',fonds_vert:'Fonds Vert',minimis:'de minimis',cordis_fr:'CORDIS FR',cordis_h2020:'CORDIS Horizon 2020',eurostat:'Eurostat',
   insee_climat:'INSEE climat',budget_plf:'Budget PLF',sirene:'Sirene'}, DONNEES.noms || {});
 const STATUTS = {ok:'à jour',reprise:'reprise de la semaine précédente',echec:'en échec',non_demandee:'non demandée'};
 const NAF = {A:'A Agriculture, sylviculture et pêche',B:'B Industries extractives',C:'C Industrie manufacturière',
@@ -493,7 +493,7 @@ function afficherDetail(x) {
 }
 /* noms courts, pour l'orbite seulement : le nom complet reste dans aria-label et dans le détail */
 const ORBITE_NOMS = {scdl_subventions: 'Collectivités', subv_regions: 'Régions', fts_fr: 'UE directes', insee_creations: 'Créations',
-  insee_defaillances: 'Défaillances', insee_climat: 'Climat INSEE', budget_plf: 'Budget PLF', cordis_fr: 'CORDIS',
+  insee_defaillances: 'Défaillances', insee_climat: 'Climat INSEE', budget_plf: 'Budget PLF', cordis_fr: 'CORDIS', cordis_h2020: 'CORDIS H2020',
   minimis: 'De minimis', bodacc: 'BODACC', cdc_laureats: 'Caisse des Dépôts',
   aap_eu: 'Appels UE', aap_idf: 'Appels IdF', aap_occitanie: 'Appels Occitanie', aap_anr_dgpie: 'Appels ANR',
   aap_tee: 'Appels transition'};

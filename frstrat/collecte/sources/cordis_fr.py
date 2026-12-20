@@ -43,7 +43,9 @@ def siren_from_vat(vat) -> object:
     return m.group(1) if m else pd.NA
 
 
-def parse(raw: bytes, source_url: str, sha256: str) -> pd.DataFrame:
+def parse(raw: bytes, source_url: str, sha256: str, name: str = NAME, annee_min: int | None = None) -> pd.DataFrame:
+    """Archive CORDIS -> aides de la source `name` (Horizon Europe par défaut ; `cordis_h2020` réutilise ce parseur).
+    `annee_min` : une signature antérieure est écartée et comptée dans `attrs['hors_fenetre']`."""
     try:
         z = zipfile.ZipFile(io.BytesIO(raw))
         org, bad_o = read_cordis_csv(z.read("organization.csv").decode("utf-8-sig"))
@@ -55,8 +57,8 @@ def parse(raw: bytes, source_url: str, sha256: str) -> pd.DataFrame:
                   how="left")
     date = pd.to_datetime(fr["ecSignatureDate"], errors="coerce")
     out = pd.DataFrame({
-        "aide_id": c.stable_ids(NAME, fr[["projectID", "organisationID", "role", "order", "ecContribution"]]),
-        "source": NAME,
+        "aide_id": c.stable_ids(name, fr[["projectID", "organisationID", "role", "order", "ecContribution"]]),
+        "source": name,
         "dispositif_source": fr["fundingScheme"],
         "annee": date.dt.year,
         "date_octroi": date,
@@ -73,7 +75,10 @@ def parse(raw: bytes, source_url: str, sha256: str) -> pd.DataFrame:
     out, dropped = c.keep_valid_amounts(out, strictly_positive=True)
     bad_date = out["annee"].isna()
     dropped += int(bad_date.sum())
-    res = c.finish(out[~bad_date], dropped)
+    out = out[~bad_date]
+    avant = out["annee"] < annee_min if annee_min is not None else pd.Series(False, index=out.index)
+    res = c.finish(out[~avant], dropped)
+    res.attrs["hors_fenetre"] = int(avant.sum())
     res.attrs["lignes_illisibles"] = bad_o + bad_p
     return res
 

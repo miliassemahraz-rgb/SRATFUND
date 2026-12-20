@@ -346,3 +346,27 @@ def test_fts_fr_colonnes_changees():
     pd.DataFrame({"Year": ["2024"], "Autre": ["x"]}).to_excel(b, index=False)
     with pytest.raises(SchemaError):
         fts_fr.parse(b.getvalue(), URL, SHA)
+
+
+# --- Historique allongé (lot 1, HF-91) : CORDIS Horizon 2020 et FTS 2016-2020 -----------------------------------
+def test_cordis_h2020_source_distincte_et_fenetre():
+    from frstrat.collecte.sources import cordis_h2020
+    df = cordis_h2020.parse(raw("cordis_fr.zip"), URL, SHA, annee_min=2016)
+    assert list(df.columns) == list(AIDES_COLUMNS) and len(df) == 3
+    assert df["source"].eq("cordis_h2020").all() and df["aide_id"].str.startswith("cordis_h2020:").all()
+    assert df["aide_id"].is_unique
+    # une signature antérieure à la fenêtre est écartée et comptée, jamais lue comme une aide
+    plus_tard = cordis_h2020.parse(raw("cordis_fr.zip"), URL, SHA, annee_min=2023)
+    assert len(plus_tard) == 0 and plus_tard.attrs["hors_fenetre"] == 3
+
+
+def test_cordis_h2020_aucun_nom_ni_coordonnee():
+    from frstrat.collecte.sources import cordis_h2020
+    df = cordis_h2020.parse(raw("cordis_fr.zip"), URL, SHA, annee_min=2016)
+    assert not {"name", "street", "geolocation"} & set(df.columns)
+
+
+def test_fts_fr_exclut_horizon_2020_deja_dans_cordis_h2020():
+    from frstrat.collecte.sources import fts_fr
+    assert fts_fr.EXCLUS_PROGRAMMES.search("Horizon 2020") and fts_fr.EXCLUS_PROGRAMMES.search("Horizon Europe")
+    assert not fts_fr.EXCLUS_PROGRAMMES.search("Erasmus+")

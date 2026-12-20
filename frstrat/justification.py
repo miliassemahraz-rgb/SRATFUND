@@ -23,7 +23,7 @@ except Exception:                      # pragma: no cover
 AVERTISSEMENT = ("Prévision indicative ; fiabilité mesurée : {fiabilite} ; un score n'établit pas de lien de cause à "
                  "effet ; non contrôlée par des experts humains.")
 
-SOURCES_AIDES = ("ademe", "fonds_vert", "minimis", "cordis_fr", "scdl_subventions", "subv_regions", "fts_fr")
+SOURCES_AIDES = ("ademe", "fonds_vert", "minimis", "cordis_fr", "cordis_h2020", "scdl_subventions", "subv_regions", "fts_fr")
 SOURCES_CONTEXTE = ("eurostat", "insee_climat", "insee_creations", "insee_defaillances", "bodacc", "cdc_laureats",
                     "budget_plf")
 SOURCES_AAP = ("aap_eu", "aap_idf", "aap_occitanie", "aap_anr_dgpie", "aap_tee")

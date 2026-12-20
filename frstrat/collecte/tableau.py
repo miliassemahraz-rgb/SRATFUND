@@ -17,10 +17,11 @@ GABARIT = Path(__file__).with_name("tableau_gabarit.html")
 MARQUEUR = "/*DONNEES*/null"
 ANNEE_MIN = 2021
 JOURNAUX_PRECEDENTS = 8
-SOURCES_AIDES = ("ademe", "fonds_vert", "minimis", "cordis_fr", "scdl_subventions", "subv_regions", "fts_fr")
+SOURCES_AIDES = ("ademe", "fonds_vert", "minimis", "cordis_fr", "cordis_h2020", "scdl_subventions", "subv_regions", "fts_fr")
 LICENCES = {"ademe": "Licence Ouverte 2.0 (data.gouv.fr)", "fonds_vert": "Licence Ouverte 2.0 (data.gouv.fr)",
             "minimis": "Licence Ouverte 2.0 (data.gouv.fr)",
             "cordis_fr": "Réutilisation autorisée par la Commission européenne",
+            "cordis_h2020": "Réutilisation autorisée par la Commission européenne",
             "eurostat": "Réutilisation autorisée par la Commission européenne",
             "insee_climat": "Données publiques de l'INSEE", "insee_creations": "Licence Ouverte 2.0 (INSEE)",
             "insee_defaillances": "Données publiques de l'INSEE", "budget_plf": "Licence Ouverte 2.0 (data.gouv.fr)",
