@@ -40,3 +40,17 @@ def detecter(aides: pd.DataFrame, seuil_ratio: float, montant_min: float, dernie
     dis = a.groupby(["dispositif_id", "annee"])["montant_eur"].sum()
     return {"sources": _sauts(src, seuil_ratio, montant_min, derniere_annee),
             "dispositifs": _sauts(dis, seuil_ratio, montant_min, derniere_annee)}
+
+
+def bilan_origines(panel_builder, cibles: list[int]) -> dict[int, dict]:
+    """Par origine (année cible T, panel à `as_of` = 1er janvier T) : nombre de dispositifs à l'apprentissage (dernière année
+    complète = T - 1) et nombre de dispositifs testés (au moins `min_annees_completes` années depuis le premier montant)."""
+    from datetime import date
+
+    from frstrat.forecast import baselines
+    out = {}
+    for T in cibles:
+        p = panel_builder(date(T, 1, 1))
+        h = baselines.historique(p[p["complete"].astype(bool) & (p["annee"] <= T - 1)], T - 1)
+        out[int(T)] = {"dispositifs_apprentissage": int(len(h)), "testes": int(h["teste"].sum())}
+    return out

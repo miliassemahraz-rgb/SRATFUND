@@ -28,3 +28,14 @@ def test_baisse_brutale_et_petits_montants_ignores():
 def test_annee_apres_la_derniere_complete_non_jugee():
     rows = [("s", "d", 2024, 100e6), ("s", "d", 2025, 100e6), ("s", "d", 2026, 5e6)]
     assert ruptures.detecter(_a(rows), 3.0, 1e6, derniere_annee=2025)["sources"] == []
+
+
+def test_bilan_historique_origines_et_exclusions():
+    import numpy as np
+    from frstrat import ruptures
+    annees = list(range(2018, 2027))
+    rows = [{"dispositif_id": f"d{i}", "annee": a, "source_principale": "s", "montant": 100.0 + a - 2018,
+             "complete": a <= 2025} for i in range(3) for a in annees]
+    p = pd.DataFrame(rows)
+    b = ruptures.bilan_origines(lambda as_of: p.assign(complete=p["annee"] <= as_of.year - 1), [2021, 2022])
+    assert b == {2021: {"dispositifs_apprentissage": 3, "testes": 3}, 2022: {"dispositifs_apprentissage": 3, "testes": 3}}
