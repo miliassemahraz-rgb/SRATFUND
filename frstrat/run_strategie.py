@@ -308,6 +308,7 @@ def _etape_mcda(ctx: Contexte) -> None:
     ids_cibles = sorted(options["dispositif"]["option_id"].astype(str).unique())
     tables_cp = ciblage_profil.calculer(aides, ids_cibles, fenetre_p, regles_cp)
     ecartes = ciblage_profil.profils_ecartes(profils, *tables_cp, regles_cp)
+    act = ciblage_profil.retirer_activites(act, regles_cp)     # « Activités à prospecter » : même liste d'exclusion (21/12/2026)
     options, profils_ecartes = strategie.ecarter_profils(options, ecartes)
     res = strategie.mcda_complet(options, criteres, w, crit_p, w_p, cfg, sc)
     m = res["mcda"]
@@ -335,7 +336,7 @@ def _etape_mcda(ctx: Contexte) -> None:
     for t in TABLES_COPIEES + ("forecast_aap",):
         src = P / f"{t}.parquet"
         if src.is_file() and (t != "forecast_aap" or faap is not None):
-            d = pd.read_parquet(src)
+            d = act.copy() if t == "activites" else pd.read_parquet(src)
             d["mention"] = mention_par_table[t]
             d.to_parquet(sortie / f"{t}.parquet", index=False)
     acc.reset_index().to_parquet(sortie / "accessibilite.parquet", index=False)
@@ -346,6 +347,7 @@ def _etape_mcda(ctx: Contexte) -> None:
     hors_cible.to_parquet(sortie / "hors_cible.parquet", index=False)
     meta_ciblage = ciblage_profil.ecrire(aides, ids_cibles, fenetre_p, sortie, regles_cp, tables=tables_cp)   # HF-89
     profils_ecartes.to_parquet(sortie / "profils_ecartes.parquet", index=False)
+    meta_ciblage["activites_retirees"] = ciblage_profil.sections_retirees_activites(regles_cp)
     meta_ciblage["profils_ecartes"] = {k: int((profils_ecartes["motif_code"] == k).sum()) for k in ciblage_profil.MOTIFS}
     res["robustesse"].to_parquet(sortie / "mcda_robustesse.parquet", index=False)
     feuille.to_parquet(sortie / "feuille_de_route.parquet", index=False)

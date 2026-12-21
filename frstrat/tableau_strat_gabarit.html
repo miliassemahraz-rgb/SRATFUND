@@ -1240,6 +1240,10 @@ function rendreListeOpp() {
 }
 
 /* ---------- feuille de route ---------- */
+function noteActivitesRetirees() {   /* sections NAF retirées de la liste des activités (décision utilisateur du 21/12/2026) */
+  const r = D.activites_retirees || [];
+  return r.length ? h('p', {c: 'petit note-retrait', style: 'margin:6px 0 10px'}, r.map(x => x.n).join(' ; ') + '.') : null;
+}
 function rendreFeuille() {
   const z = vider($('feu-corps'));
   if (!D.present || !A_FEUILLE.length) { z.appendChild(attente('feuille-de-route')); return; }
@@ -1264,7 +1268,7 @@ function rendreFeuille() {
     const l = A_FEUILLE.filter(x => x.r === r && filtre(x)).sort((a, b) => a.g - b.g);
     if (!l.length) return;
     total += l.length;
-    z.appendChild(h('section', {c: 'rubrique', 'aria-label': NOMS_RUB[r]}, h('h3', null, NOMS_RUB[r], h('span', {c: 'petit'}, AIDE_RUB[r])), h('ol', {c: 'liste-r'}, l.map(x => itemFeuille(x, false)))));
+    z.appendChild(h('section', {c: 'rubrique', 'aria-label': NOMS_RUB[r]}, h('h3', null, NOMS_RUB[r], h('span', {c: 'petit'}, AIDE_RUB[r])), r === 'activite' ? noteActivitesRetirees() : null, h('ol', {c: 'liste-r'}, l.map(x => itemFeuille(x, false)))));
   });
   if (!total) z.appendChild(h('div', {c: 'attente'}, h('p', null, 'Aucune ligne ne correspond à ces filtres.')));
 }
@@ -1378,7 +1382,7 @@ function rendreActivites() {
   const an = /^\d+$/.test(E.hz) ? Number(E.hz) : ANNEES[0];
   const sec = D.activites.filter(x => x.h === E.hz && x.n === 'section'), div = D.activites.filter(x => x.h === E.hz && x.n === 'division');
   const rec = sec.filter(x => x.rc).sort((a, b) => (a.rg || 99) - (b.rg || 99)), non = sec.filter(x => !x.rc);
-  const b1 = h('div', {c: 'bloc'}, h('h3', {style: 'margin-bottom:12px'}, 'Activités NAF financées'), h('p', {c: 'petit', style: 'margin-bottom:12px'}, 'Classées par rang recommandé. Chaque probabilité est donnée avec son intervalle.'));
+  const b1 = h('div', {c: 'bloc'}, h('h3', {style: 'margin-bottom:12px'}, 'Activités NAF financées'), h('p', {c: 'petit', style: 'margin-bottom:12px'}, 'Classées par rang recommandé. Chaque probabilité est donnée avec son intervalle.'), noteActivitesRetirees());
   const l1 = h('div', {c: 'cartes-act'}, rec.map(ligneActivite)); b1.appendChild(l1);
   if (non.length) { const dn = h('details', {style: 'margin-top:16px'}, h('summary', {style: 'cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600'}, 'Activités non recommandables (' + non.length + ')'), h('div', {c: 'cartes-act'}, non.map(ligneActivite))); b1.appendChild(dn); }
   if (div.length) { const dd = h('details', {style: 'margin-top:16px'}, h('summary', {style: 'cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600'}, 'Divisions NAF (' + div.length + ')'), h('div', {c: 'cartes-act'}, div.sort((a, b) => (a.rg || 999) - (b.rg || 999) || String(a.c).localeCompare(String(b.c))).map(ligneActivite))); b1.appendChild(dd); }
@@ -2088,17 +2092,17 @@ function rendreMethode() {
     const d = M.dispositifs, ch = d.choix, b = h('div', {c: 'bloc'}, h('h3', {style: 'margin-bottom:8px'}, 'Montants par dispositif'));
     b.appendChild(h('p', {c: 'intro', style: 'max-width:80ch'}, 'Test glissant dans le temps : pour chaque année testée' + (d.cibles ? ' (' + d.cibles.join(', ') + ')' : '') + ', le modèle n\'utilise que l\'information datée d\'avant cette année. Un modèle n\'est publié que s\'il bat la référence naïve.'));
     if (d.ignorees && d.ignorees.length) b.appendChild(h('p', {c: 'petit', style: 'margin-bottom:12px'}, 'Années écartées : ' + d.ignorees.map(x => x.cible + ' (' + x.raison + ')').join(' ; ') + '.'));
-    b.appendChild(tableMetriques([['Modèle'], ['mase', 'mase'], ['mdape', 'mdape', v => pc(v)], ['exactitude', 'exactitude', v => pc(v)], ['couverture', 'couverture', v => pc(v)], ['spearman', 'spearman']].map(c => c[0] === 'Modèle' ? ['Modèle', 'nom'] : [({mase: 'MASE', mdape: 'Erreur relative médiane', exactitude: 'Tendance exacte', couverture: 'Couverture 80 %', spearman: 'Spearman'})[c[0]], c[1], c[2]]), d.candidats.slice().sort((a, c) => (a.mase == null ? 9 : a.mase) - (c.mase == null ? 9 : c.mase)), ch.retenu));
+    b.appendChild(tableMetriques([['Modèle'], ['mase', 'mase'], ['mdape', 'mdape', v => pc(v)], ['exactitude', 'exactitude', v => pc(v)], ['couverture', 'couverture', v => pc(v)], ['mase_choix', 'mase_choix'], ['spearman', 'spearman']].map(c => c[0] === 'Modèle' ? ['Modèle', 'nom'] : [({mase: 'MASE', mase_choix: 'MASE sur les origines du choix', mdape: 'Erreur relative médiane', exactitude: 'Tendance exacte', couverture: 'Couverture 80 %', spearman: 'Spearman'})[c[0]], c[1], c[2]]), d.candidats.slice().sort((a, c) => (a.mase == null ? 9 : a.mase) - (c.mase == null ? 9 : c.mase)), ch.retenu));
     b.appendChild(h('p', {style: 'margin-top:12px;max-width:80ch'}, h('b', null, 'Pourquoi ' + nomModele(ch.retenu) + ' ? '), ch.raison));
-    b.appendChild(h('p', {c: 'petit', style: 'margin-top:6px'}, 'MASE : erreur rapportée à celle de la persistance, en dessous de 1 on fait mieux que répéter l\'année précédente. Plus bas est meilleur.'));
+    b.appendChild(h('p', {c: 'petit', style: 'margin-top:6px'}, 'MASE : erreur rapportée à celle de la persistance, en dessous de 1 on fait mieux que répéter l\'année précédente. Plus bas est meilleur.' + ((d.origines_exclues_choix || []).length ? ' Le choix du modèle (règle D3) se fait sur les origines ' + (d.origines_choix || []).join(', ') + ' (colonne « MASE sur les origines du choix ») ; la colonne « MASE » moyenne toutes les origines testées, y compris ' + d.origines_exclues_choix.join(', ') + ' (exclue du choix, HF-93, proposée).' : '')));
     z.appendChild(b);
   }
   if (D.present && M.dispositifs && M.dispositifs.historique) {
     const H = M.dispositifs.historique, b = h('div', {c: 'bloc', id: 'meth-historique'}, h('h3', {style: 'margin-bottom:8px'}, 'Historique et origines de test'));
     b.appendChild(h('p', {c: 'intro', style: 'max-width:80ch'}, 'Le panel démarre en ' + H.annee_debut + ' (statut : proposé, HF-91). Chaque origine est une année cible testée avec la seule information antérieure ; plus il y a d\'origines, plus la fiabilité mesurée est solide. Les années les plus anciennes reposent sur moins de dispositifs et sur des sources dont le périmètre a pu changer.'));
     const tb = h('tbody');
-    Object.keys(H.origines || {}).sort().forEach(T => { const o = H.origines[T], e = ((M.dispositifs.effectifs || {})[T] || {}); tb.appendChild(h('tr', null, h('th', {scope: 'row'}, T), h('td', {c: 'n'}, nb(o.dispositifs_apprentissage)), h('td', {c: 'n'}, nb(o.testes)), h('td', {c: 'n'}, e.evalues != null ? nb(e.evalues) : 'n/d'))); });
-    b.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('caption', {c: 'sec', style: 'text-align:left;margin:8px 0'}, 'Dispositifs par origine de test'), h('thead', null, h('tr', null, ['Origine', 'À l\'apprentissage', 'Éligibles au test', 'Évalués'].map(t => h('th', {scope: 'col'}, t)))), tb)));
+    Object.keys(H.origines || {}).sort().forEach(T => { const o = H.origines[T], e = ((M.dispositifs.effectifs || {})[T] || {}); tb.appendChild(h('tr', null, h('th', {scope: 'row'}, T), h('td', {c: 'n'}, nb(o.dispositifs_apprentissage)), h('td', {c: 'n'}, nb(o.testes)), h('td', {c: 'n'}, e.evalues != null ? nb(e.evalues) : 'n/d'), h('td', {id: 'orig-role-' + T}, (M.dispositifs.origines_exclues_choix || []).map(Number).includes(Number(T)) ? 'exclue du choix du modèle' + (M.dispositifs.motif_origines_exclues ? ' (' + M.dispositifs.motif_origines_exclues + ')' : '') : ((M.dispositifs.origines_choix || []).map(Number).includes(Number(T)) ? 'retenue pour le choix du modèle' : 'non comparée (modèles non entraînés)')))); });
+    b.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('caption', {c: 'sec', style: 'text-align:left;margin:8px 0'}, 'Dispositifs par origine de test'), h('thead', null, h('tr', null, ['Origine', 'À l\'apprentissage', 'Éligibles au test', 'Évalués', 'Choix du modèle (règle D3)'].map(t => h('th', {scope: 'col'}, t)))), tb)));
     const ex = Object.keys(H.annees_exclues || {});
     b.appendChild(h('p', {c: 'petit', style: 'margin-top:10px;max-width:80ch'}, ex.length ? 'Années exclues de l\'apprentissage (rupture manifeste) : ' + ex.map(k => k + ' ' + H.annees_exclues[k].join(', ')).join(' ; ') + '.' : 'Aucune année exclue de l\'apprentissage.'));
     b.appendChild(h('p', {c: 'petit', style: 'max-width:80ch'}, 'Sauts de volume repérés (au moins ×' + H.seuils_ruptures.seuil_ratio + ' d\'une année à l\'autre, au-delà de ' + nb(H.seuils_ruptures.montant_min_meur) + ' M€) : ' + nb((H.ruptures_sources || []).length) + ' par source et ' + nb(H.n_ruptures_dispositifs) + ' par dispositif.' + ((H.ruptures_sources || []).length ? ' Par source : ' + H.ruptures_sources.map(r => r.cle + ' ' + r.annee + ' (' + nb(r.avant_meur) + ' → ' + nb(r.apres_meur) + ' M€)').join(' ; ') + '.' : '')));

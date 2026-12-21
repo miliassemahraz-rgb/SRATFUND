@@ -156,4 +156,8 @@ ciblage_profil:
   sections_exclues:
     - section: O
       approbation: "approuvé par l'utilisateur le 20/12/2026"
+      # Décision utilisateur du 21/12/2026 : la section est aussi retirée de la liste « Activités à prospecter » (même raison :
+      # pas un client entreprise). Les sections P, Q, R, S ne sont pas tranchées : elles restent signalées, non exclues.
+      retirer_des_activites: true
+      note_activites: "Administration publique retirée (décision utilisateur du 21/12/2026)"
       justification: "Section O (administration publique) : 11,8 % des montants à section connue des dispositifs cibles sur 2021-2025 (1,58 G€ sur 13,38 G€). Type de bénéficiaire connu pour 100 % de ces montants : 49,9 % vont à des collectivités, 48 % à des établissements publics, 1,8 % à des bénéficiaires de type « autre », 0,2 % à des associations, 0 % à des entreprises. Structures publiques ou parapubliques, pas des clients entreprises d'un cabinet de conseil."

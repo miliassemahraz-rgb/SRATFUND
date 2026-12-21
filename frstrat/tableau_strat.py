@@ -699,11 +699,13 @@ def _methode(res: dict) -> dict:
             cands.append(_c({"nom": nom, "famille": c.get("famille"), "mase": _f(m.get("mase")), "mdape": _f(m.get("mdape")),
                              "spearman": _f(m.get("spearman")), "exactitude": _f(m.get("exactitude_tendance")),
                              "couverture": _f(m.get("couverture")), "biais": _f(m.get("biais")), "n": m.get("n"),
-                             "bat": c.get("bat_reference"),
+                             "mase_choix": _f((c.get("moyenne_communes") or {}).get("mase")), "bat": c.get("bat_reference"),
                              "coherent": (c.get("coherence") or {}).get("coherent")}))
         out["dispositifs"] = _c({"choix": {k: ch.get(k) for k in ("retenu", "metrique", "valeur", "reference",
                                                                  "valeur_reference", "bat_reference", "raison")},
                                  "candidats": cands, "cibles": (bd or {}).get("cibles"),
+                                 "origines_choix": d.get("origines_communes"), "origines_exclues_choix": d.get("origines_exclues_choix") or [],
+                                 "motif_origines_exclues": d.get("motif_origines_exclues_choix") or "",
                                  "ignorees": (bd or {}).get("ignorees"), "effectifs": (bd or {}).get("effectifs"),
                                  "historique": (bd or {}).get("historique"),
                                  "notes": d.get("notes")})
@@ -812,6 +814,7 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
         "nouveautes": _nouveautes(dossier, meta),
         "aap": aap,
         "activites": _activites(res, fiches),
+        "activites_retirees": [{"s": k, "n": v} for k, v in sorted(((meta.get("ciblage_profil") or {}).get("activites_retirees") or {}).items())],
         "feuille": feuille,
         "scenarios": _scenarios(res),
         "methode": _methode(res),

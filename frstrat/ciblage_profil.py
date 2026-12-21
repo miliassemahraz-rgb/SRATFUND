@@ -21,6 +21,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
+import numpy as np
 import pandas as pd
 
 from frstrat import mcda, targeting
@@ -58,6 +59,37 @@ def sections_exclues(regles: dict) -> dict[str, str]:
             raise ValueError(f"ciblage_profil.sections_exclues : la section {sec} n'a pas de justification factuelle.")
         out[sec] = just
     return out
+
+
+def sections_retirees_activites(regles: dict) -> dict[str, str]:
+    """Sections NAF aussi retirées de la liste « Activités à prospecter » (décision utilisateur du 21/12/2026) : par défaut
+    toute section de `sections_exclues` (même raison : pas un client entreprise), sauf `retirer_des_activites: false`.
+    Renvoie `{lettre: note visible}` (`note_activites` de l'entrée, sinon une note générique). P, Q, R, S, non exclues,
+    n'y figurent pas."""
+    out = {}
+    for e in regles.get("sections_exclues") or []:
+        sec = str(e.get("section") or "").strip().upper()
+        if sec and e.get("retirer_des_activites", True) is not False:
+            out[sec] = str(e.get("note_activites") or f"Section {sec} retirée de la liste (section NAF exclue, HF-90)").strip()
+    return out
+
+
+def retirer_activites(act: pd.DataFrame | None, regles: dict) -> pd.DataFrame | None:
+    """Table `activites` sans les sections retirées : la section (et ses divisions) devient non recommandable, avec la note
+    comme raison, puis les rangs recommandés sont renumérotés sans trou par niveau et horizon (l'ordre est conservé)."""
+    retirees = sections_retirees_activites(regles)
+    if act is None or not len(act) or not retirees:
+        return act
+    from frstrat.forecast import cells as C
+    a = act.copy()
+    sec = a["code"].astype(str).where(a["niveau"] == "section", a["code"].astype(str).map(C.section_naf))
+    masque = sec.isin(list(retirees)) & a["niveau"].isin(["section", "division"])
+    a["recommandable"] = a["recommandable"].astype(bool) & ~masque
+    a.loc[masque, "raison_non_recommandable"] = sec[masque].map(retirees)
+    a.loc[masque, "rang_recommande"] = np.nan
+    for _, g in a[a["recommandable"] & a["rang_recommande"].notna()].groupby(["niveau", "horizon"]):
+        a.loc[g.sort_values("rang_recommande", kind="stable").index, "rang_recommande"] = np.arange(1, len(g) + 1, dtype=float)
+    return a
 
 
 def _preparer(aides: pd.DataFrame, ids, annees) -> pd.DataFrame:

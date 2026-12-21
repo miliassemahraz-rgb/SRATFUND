@@ -82,6 +82,7 @@ modeles_dispositifs:
   # proposée (HF-93), décision utilisateur du 21/12/2026 : tester sans l'origine 2021 (rupture de périmètre FTS 2020 -> 2021,
   # MASE 2,2-2,3). Ces origines restent calculées et affichées (Méthode), mais sont retirées de la moyenne de la règle D3.
   origines_exclues_choix: [2021]
+  motif_origines_exclues_choix: "rupture FTS"     # affiché dans la table des origines de la Méthode
   min_paires: 20            # un candidat n'est classé que sur les origines où il a au moins 20 paires d'apprentissage (HF-58)
   plancher:                 # contrôle par le montant partiel observé de l'année en cours (HF-59)
     marge_violation: 0.10   # exclu si sa part de violations dépasse celle de moyenne_propre de plus de 10 points

@@ -94,3 +94,77 @@ def test_ecarter_profils_sans_profils_ou_sans_ecart():
     opt = {"profil": pd.DataFrame({"option_id": ["C|PME"], "libelle": ["C × PME"]})}
     out, liste = strategie.ecarter_profils(opt, pd.DataFrame(columns=cp.COLONNES_ECARTES))
     assert len(out["profil"]) == 1 and liste.empty
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# « Activités à prospecter » : même liste d'exclusion (décision utilisateur du 21/12/2026) ; P, Q, R, S restent signalées
+
+NOTE_O = "Administration publique retirée (décision utilisateur du 21/12/2026)"
+REGLES_ACT = {**REGLES, "sections_exclues": [{"section": "O", "justification": "x", "note_activites": NOTE_O}]}
+
+
+def _act(secs=("C", "M", "O", "J", "inconnue"), horizons=("2027", "2028")):
+    lignes = []
+    for h in horizons:
+        for i, s in enumerate(secs):
+            lignes.append({"niveau": "section", "code": s, "libelle": f"Section {s}", "horizon": h, "p_hausse": 0.9 - 0.1 * i,
+                           "recommandable": s != "inconnue", "raison_non_recommandable": "section NAF inconnue" if s == "inconnue" else "",
+                           "rang_recommande": float(i + 1) if s != "inconnue" else float("nan")})
+        lignes.append({"niveau": "division", "code": "84", "libelle": "Division 84 (section O)", "horizon": h, "p_hausse": 0.5,
+                       "recommandable": True, "raison_non_recommandable": "", "rang_recommande": 1.0})
+        lignes.append({"niveau": "division", "code": "62", "libelle": "Division 62 (section J)", "horizon": h, "p_hausse": 0.4,
+                       "recommandable": True, "raison_non_recommandable": "", "rang_recommande": 2.0})
+    return pd.DataFrame(lignes)
+
+
+def test_sections_retirees_des_activites_note_visible():
+    assert cp.sections_retirees_activites(REGLES_ACT) == {"O": NOTE_O}
+    assert cp.sections_retirees_activites({"sections_exclues": []}) == {}
+    # sans note dédiée : note générique mentionnant la section ; opt-out explicite possible
+    g = cp.sections_retirees_activites(REGLES)
+    assert set(g) == {"O"} and "O" in g["O"]
+    sans = {"sections_exclues": [{"section": "O", "justification": "x", "retirer_des_activites": False}]}
+    assert cp.sections_retirees_activites(sans) == {}
+
+
+def test_retirer_activites_section_exclue_non_recommandable_et_rangs_renumerotes():
+    a = _act()
+    out = cp.retirer_activites(a, REGLES_ACT)
+    s = out[(out["niveau"] == "section") & (out["horizon"] == "2027")].set_index("code")
+    assert not s.loc["O", "recommandable"] and s.loc["O", "raison_non_recommandable"] == NOTE_O
+    assert pd.isna(s.loc["O", "rang_recommande"])
+    assert [s.loc[c, "rang_recommande"] for c in ("C", "M", "J")] == [1.0, 2.0, 3.0]       # rangs sans trou
+    assert s.loc["inconnue", "raison_non_recommandable"] == "section NAF inconnue"           # autres raisons inchangées
+    d = out[(out["niveau"] == "division") & (out["horizon"] == "2027")].set_index("code")
+    assert not d.loc["84", "recommandable"] and d.loc["62", "recommandable"] and d.loc["62", "rang_recommande"] == 1.0
+    assert a["recommandable"].sum() > out["recommandable"].sum() and a.loc[a["code"] == "O", "recommandable"].all()  # entrée intacte
+
+
+def test_retirer_activites_sans_section_exclue_ou_vide():
+    a = _act()
+    pd.testing.assert_frame_equal(cp.retirer_activites(a, {"sections_exclues": []}), a)
+    assert cp.retirer_activites(None, REGLES_ACT) is None
+
+
+def test_retirer_activites_ne_touche_pas_p_q_r_s():
+    a = _act(secs=("P", "Q", "R", "S", "O"))
+    out = cp.retirer_activites(a, REGLES_ACT)
+    s = out[(out["niveau"] == "section") & (out["horizon"] == "2027")].set_index("code")
+    assert all(s.loc[c, "recommandable"] for c in "PQRS") and not s.loc["O", "recommandable"]
+
+
+def test_config_retire_o_des_activites_avec_la_note_de_la_decision():
+    r = cp.charger_reglages()
+    assert cp.sections_retirees_activites(r) == {"O": NOTE_O}
+    assert not any(e["section"] in ("P", "Q", "R", "S") for e in r["sections_exclues"])
+
+
+def test_feuille_de_route_ne_liste_plus_l_administration_publique():
+    a = _act(secs=("C", "M", "O", "J"), horizons=("2027", "2028", "2029")).assign(
+        p_hausse_bas=0.3, p_hausse_haut=0.9, suggestion="Probable", montant_derniere_annee_eur=1e6)
+    out = cp.retirer_activites(a, REGLES_ACT)
+    from frstrat import strategie as st
+    m = pd.DataFrame({c: pd.Series(dtype=object) for c in ("type", "horizon", "rang", "option_id")})
+    f = st.feuille_de_route(m, pd.DataFrame(), out, True, {"activite": "mention"}, 2025, {}, horizons=(2027,))
+    ids = list(f[f["rubrique"] == "activite"]["element_id"])
+    assert "O" not in ids and ids == ["C", "M", "J"]

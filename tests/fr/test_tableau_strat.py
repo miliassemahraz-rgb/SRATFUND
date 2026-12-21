@@ -294,3 +294,30 @@ def test_profils_ecartes_dans_la_page(resultats, tmp_path):
     html = page(tmp_path, resultats=resultats)
     assert "blocProfilsEcartes" in html and "Profils écartés" in html
     assert not re.search(r"(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)", html)
+
+
+def test_administration_publique_retiree_des_activites_a_prospecter(resultats, tmp_path):
+    """Décision utilisateur du 21/12/2026 : la section O ne figure plus dans « Activités à prospecter » ; P, Q, R, S restent."""
+    note = "Administration publique retirée (décision utilisateur du 21/12/2026)"
+    d = ts.donnees(resultats=resultats)
+    assert d["activites_retirees"] == [{"s": "O", "n": note}]
+    liste = [x for x in d["feuille"] if x["r"] == "activite"]
+    assert liste and all(x["e"] != "O" for x in liste)
+    for an in sorted({x["a"] for x in liste}):
+        rangs = [x["g"] for x in sorted((x for x in liste if x["a"] == an), key=lambda x: x["g"])]
+        assert rangs == list(range(1, len(rangs) + 1))                          # rangs sans trou
+    o = [x for x in d["activites"] if x["n"] == "section" and x["c"] == "O"]
+    assert o and all(not x["rc"] and note in x["rr"] and x["rg"] is None for x in o)    # reste consultable, non recommandable
+    div_o = [x for x in d["activites"] if x["n"] == "division" and "section O" in (x["l"] or "")]
+    assert all(not x["rc"] for x in div_o)
+    assert any(x["rc"] for x in d["activites"] if x["n"] == "section")          # P, Q, R, S non exclues : toujours recommandables
+    assert note in page(tmp_path, resultats=resultats)
+
+
+def test_methode_origine_exclue_du_choix_marquee(resultats, tmp_path):
+    m = ts.donnees(resultats=resultats)["methode"]["dispositifs"]
+    assert m["origines_exclues_choix"] == [2021] and 2021 not in m["origines_choix"] and 2021 in m["cibles"]
+    assert m["motif_origines_exclues"] == "rupture FTS"
+    assert all(c["mase_choix"] is not None for c in m["candidats"] if c["nom"] == "persistance")
+    h = page(tmp_path, resultats=resultats)
+    assert "exclue du choix du modèle" in h and "Choix du modèle (règle D3)" in h

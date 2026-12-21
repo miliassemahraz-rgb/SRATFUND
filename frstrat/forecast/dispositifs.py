@@ -381,6 +381,7 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
     txt_exclues = (f" ; origine(s) {', '.join(str(c) for c in exclues_choix)} exclue(s) du choix (HF-93)" if exclues_choix else "")
     return {**sortie_nowcast, "schema": 1, "cibles": [o.cible for o in origs], "ignorees": ignorees, "candidats": candidats,
             "choix": choix, "origines_communes": communes, "origines_exclues_choix": exclues_choix,
+            "motif_origines_exclues_choix": str(md.get("motif_origines_exclues_choix") or "") if exclues_choix else "",
             "horizon_teste": f"{HORIZON_TESTE} an",
             "metrique_decision": f"{metrique.upper()} sur les origines communes (candidats entraînés sur >= "
                                  f"{md['min_paires']} paires){txt_exclues}", "poids_empilement_par_origine": poids_par_origine,
