@@ -89,7 +89,7 @@ def test_config_constants_and_settings():
 
 def test_collecte_section():
     c = config.settings()["collecte"]["sources"]
-    assert set(c) == {"ademe", "fonds_vert", "minimis", "cordis_fr", "tam", "eurostat",
+    assert set(c) == {"ademe", "fonds_vert", "minimis", "cordis_fr", "cordis_h2020", "tam", "eurostat",
                       "insee_climat", "insee_creations", "insee_defaillances", "bodacc", "cdc_laureats",
                       "scdl_subventions", "subv_regions", "fts_fr", "aap_eu", "aap_idf", "aap_occitanie", "aap_anr_dgpie", "aap_tee",
                       "budget_plf", "budget_etat", "sirene"}
