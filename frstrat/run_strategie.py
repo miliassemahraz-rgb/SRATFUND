@@ -82,7 +82,7 @@ def editions_aap(ctx: Contexte) -> pd.DataFrame | None:
     parts = [cat]
     if not ctx.sans_deduites:
         refs = dispositifs.load()
-        aides = dispositifs.assign(lecture.load("aides", ctx.version, ctx.collecte_base), refs)
+        aides = dispositifs.assign(lecture.load_aides_series(ctx.version, ctx.collecte_base), refs)
         refs = dispositifs.etendre(refs, aides)
         ded = aap_deduites.vagues(aides, refs, ecart_jours=aap.charger_reglages()["ecart_vague_jours"])
         deja = set(cat["dispositif_id"].dropna()) if "dispositif_id" in cat.columns else set()
@@ -278,7 +278,7 @@ def _etape_mcda(ctx: Contexte) -> None:
     base_annee = int(scmeta.get("annee_base") or (min(strategie.HORIZONS) - 2))
     annees = range(2022, base_annee + 1)
     refs = dispositifs.load()
-    aides = dispositifs.assign(lecture.load("aides", ctx.version, ctx.collecte_base), refs)
+    aides = dispositifs.assign(lecture.load_aides_series(ctx.version, ctx.collecte_base), refs)
     refs = dispositifs.etendre(refs, aides)
     cfg = mcda.charger_config()
     criteres = cfg["criteres"]

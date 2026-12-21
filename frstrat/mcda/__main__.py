@@ -51,7 +51,7 @@ def demo(version: str | None = None, profil: dict | None = None) -> pd.DataFrame
     for c, w in zip(cfg["criteres"], r.poids):
         print(f"  {c['id']} {c['libelle']:<42} {w:6.1%}")
 
-    aides = lecture.load("aides", version)
+    aides = lecture.load_aides_series(version)
     profil = profil or {"section_naf": "*", "categorie": "*", "region_code": "*"}
     opt = table_options(aides, profil)
     print(f"\nProfil : {profil} ; {len(opt)} dispositifs avec ≥ {targeting.min_beneficiaires_defaut()} bénéficiaires "

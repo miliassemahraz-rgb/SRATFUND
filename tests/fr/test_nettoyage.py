@@ -218,3 +218,15 @@ def test_bilan_complet_et_sortie_valide():
     v = validate(out, AIDES_COLUMNS, "aides")
     assert {"nature_montant", "seuil_publication_eur", "drapeau_montant", "drapeau_doublon"} <= set(v.columns)
     assert not {"nom", "siren"} & set(q.columns)
+
+
+def test_series_sans_avance_ni_cout_total(tmp_path):
+    from frstrat.collecte import lecture
+    d = frame(aide(1, nature_montant="attribue"), aide(2, nature_montant="avance_remboursable", objectif="B"),
+              aide(3, nature_montant="cout_total", objectif="C"), aide(4, nature_montant="contribution_ue", objectif="D"))
+    v = tmp_path / "2026-S51"
+    v.mkdir()
+    validate(d, AIDES_COLUMNS, "aides").to_parquet(v / "aides.parquet", index=False)
+    (tmp_path / "LATEST").write_text("2026-S51")
+    assert len(lecture.load("aides", base=tmp_path)) == 4
+    assert sorted(lecture.load_aides_series(base=tmp_path)["aide_id"]) == ["s:1", "s:4"]

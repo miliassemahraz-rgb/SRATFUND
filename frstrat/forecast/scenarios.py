@@ -108,7 +108,7 @@ def charger_entrees(as_of: date | None = None) -> dict:
     from frstrat import dispositifs
     from frstrat.collecte import lecture
     refs = dispositifs.load()
-    aides = dispositifs.assign(lecture.load("aides"), refs)
+    aides = dispositifs.assign(lecture.load_aides_series(), refs)
     refs = dispositifs.etendre(refs, aides)
     return {"aides": aides, "contexte": lecture.load("contexte"), "budget": lecture.load("budget"),
             "regl": panel_mod.load_reglementation(), "refs": refs, "as_of": as_of or date.today(),

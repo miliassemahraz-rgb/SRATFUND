@@ -49,6 +49,19 @@ def load(table: str, version: str | None = None, base: Path | None = None) -> pd
     return pd.read_parquet(p)
 
 
+def load_aides_series(version: str | None = None, base: Path | None = None) -> pd.DataFrame:
+    """Aides qui entrent dans les séries de prévision : la table `aides` SANS les lignes dont la nature de montant est exclue des
+    séries (avance remboursable, coût total d'opération ; `natures_exclues_series` de `config/fr/nettoyage.yaml`, HF-94). Ces lignes
+    restent dans `aides` et sont comptées à part au bilan de nettoyage : on n'additionne jamais une avance ou un coût total avec des
+    subventions. Une version publiée avant le nettoyage (sans `nature_montant`) est rendue telle quelle."""
+    from frstrat.collecte import nettoyage
+    a = load("aides", version, base)
+    if "nature_montant" not in a.columns:
+        return a
+    exclues = set(nettoyage.charger()["natures_exclues_series"])
+    return a[~a["nature_montant"].astype("string").isin(exclues).fillna(False).astype(bool)].reset_index(drop=True)
+
+
 def manifest(version: str | None = None, base: Path | None = None) -> dict:
     b = _base(base)
     p = b / _resolve(version, b) / "manifest.json"
@@ -86,4 +99,10 @@ def sync(base: Path | None = None, repo: Path | None = None, cache_dir: Path | N
                 dest.unlink()
             shutil.move(str(item), dest)
         sirene.parquet_to_cache(out / "cache_sirene.parquet", cache_dir)
+        stock = out / "sirene_stock"                       # extrait mensuel du fichier Sirene en masse (HF-94)
+        if stock.is_dir():
+            dest = cache_dir.parent / "sirene_stock"
+            dest.mkdir(parents=True, exist_ok=True)
+            for f in stock.iterdir():
+                shutil.copy2(f, dest / f.name)
     return b

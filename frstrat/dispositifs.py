@@ -304,7 +304,7 @@ def _aides_publiees(version: str | None) -> tuple[pd.DataFrame, str]:
     """Table des aides publiée ; si `dispositif_source` y est surtout vide (collecte antérieure à la conservation
     du dispositif sur les lignes masquées), relit les fichiers par source (colonnes utiles seulement)."""
     from frstrat.collecte import lecture
-    a = lecture.load("aides", version)
+    a = lecture.load_aides_series(version)
     v = version or lecture._resolve(None, lecture.BASE)
     if a["dispositif_source"].notna().mean() >= 0.5:
         return a, v

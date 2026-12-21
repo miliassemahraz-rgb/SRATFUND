@@ -305,7 +305,7 @@ def main(argv: list[str] | None = None) -> Path:
     out.mkdir(parents=True, exist_ok=True)
 
     refs = dispositifs.load()
-    aides = dispositifs.assign(lecture.load("aides"), refs)
+    aides = dispositifs.assign(lecture.load_aides_series(), refs)
     refs = dispositifs.etendre(refs, aides)
     ctx, bud, regl = lecture.load("contexte"), lecture.load("budget"), panel.load_reglementation()
     cache = {}
