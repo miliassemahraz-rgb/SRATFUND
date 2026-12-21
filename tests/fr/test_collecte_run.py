@@ -465,3 +465,27 @@ def test_nettoyage_applique_quarantaine_bilan_et_reprise(tmp_path):
     m2, _ = go(tmp_path, W51, f)
     assert m2["sources"]["ademe"]["statut"] == "reprise" and m2["sources"]["ademe"]["nettoyage"]["quarantaine"] == 2
     assert len(lecture.load("quarantaine", base=base)) == 2
+
+
+def test_sirene_en_masse_verifie_les_personnes_morales(tmp_path):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    noms = ["siren", "statutDiffusionUniteLegale", "trancheEffectifsUniteLegale", "categorieEntreprise", "etatAdministratifUniteLegale",
+            "categorieJuridiqueUniteLegale", "activitePrincipaleUniteLegale", "nomenclatureActivitePrincipaleUniteLegale"]
+    lignes = [("732829320", "O", None, "PME", "A", "5499", "62.01Z", "NAFRev2"),       # personne morale, absente de l'API
+              ("552100554", "O", None, "PME", "A", "1000", "01.11Z", "NAFRev2")]       # entrepreneur individuel
+    pq_f = tmp_path / "stock.parquet"
+    pq.write_table(pa.table({n: [l[i] for l in lignes] for i, n in enumerate(noms)}), pq_f)
+
+    f = Fake()
+    f.ademe_rows = [("1", "383474814", 2025, 1_000), ("2", "732829320", 2025, 2_000), ("3", "552100554", 2025, 3_000)]
+    base = tmp_path / "data" / "collecte"
+    m = crun.hebdo(W50, base=base, sources=["ademe", "sirene"], collectors=f.collectors(), journal_dir=tmp_path / "journal",
+                   sirene_fetch=lambda s: {"results": [FIRM] if s == "383474814" else []}, alert=lambda t, b: None,
+                   stock_fns=(lambda url, dest: dest.write_bytes(pq_f.read_bytes()) or 1, lambda: "https://x.test/s.parquet"))
+    a = lecture.load("aides", base=base).set_index("aide_id")
+    assert a.at["ademe:1", "siren_statut"] == "verifie" and a.at["ademe:2", "siren_statut"] == "verifie"
+    assert a.at["ademe:2", "naf"] == "62.01Z" and a.at["ademe:2", "siren"] == "732829320"
+    assert a.at["ademe:3", "siren_statut"] == "masque_personne_physique" and a.at["ademe:3", "siren"] == "masque"
+    assert m["sources"]["sirene"]["stock"]["rafraichi"] is True
+    assert "552100554" not in set(lecture.load("entreprises", base=base)["siren"])

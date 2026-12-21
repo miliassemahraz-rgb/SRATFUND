@@ -9,6 +9,7 @@ PY=.venv/bin/python
 BRANCHE_DONNEES=donnees-fr
 COLLECTE=data/fr/collecte
 CACHE=data/fr/cache/sirene
+STOCK=data/fr/cache/sirene_stock      # extrait mensuel du fichier Sirene en masse (HF-94), publié avec le cache
 JOURNAL=results/fr/collecte/journal
 TABLEAU=results/fr/collecte/tableau.html
 WORK=$(git rev-parse --abbrev-ref HEAD)
@@ -91,6 +92,9 @@ cp "$COLLECTE/LATEST" "$STAGE/collecte/LATEST"
 cp "$COLLECTE/LATEST" "$STAGE/LATEST"
 "$PY" -c "from frstrat.collecte.sources import sirene; print(sirene.cache_to_parquet('$CACHE', '$STAGE/cache_sirene.parquet'), 'SIREN en cache')" \
   || { alert "écriture du cache Sirene"; exit 3; }
+if [ -f "$STOCK/extrait.parquet" ]; then
+  mkdir -p "$STAGE/sirene_stock" && cp "$STOCK/extrait.parquet" "$STOCK/meta.json" "$STAGE/sirene_stock/" 2>/dev/null
+fi
 GITDIR=$(git rev-parse --absolute-git-dir)
 export GIT_INDEX_FILE="$TMP/index"
 (cd "$STAGE" && GIT_DIR="$GITDIR" GIT_WORK_TREE="$STAGE" git add -A -f .) \

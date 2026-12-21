@@ -22,20 +22,20 @@ import pandas as pd
 
 from eustrat import runlog
 from frstrat.collecte import actualites, controles, dedup, journal, lecture, masque, nettoyage, qualite
-from frstrat.collecte.sources import sirene
+from frstrat.collecte.sources import sirene, sirene_stock
 from frstrat.config import DATA, RESULTS, settings
 from frstrat.schema import (AAP_COLUMNS, AIDES_COLUMNS, BUDGET_COLUMNS, BUDGET_ETAT_COLUMNS, CONTEXTE_COLUMNS, ENTREPRISES_COLUMNS,
                             QUARANTAINE_COLUMNS, validate)
 
 TABLE_OF = {"ademe": "aides", "fonds_vert": "aides", "minimis": "aides", "cordis_fr": "aides", "cordis_h2020": "aides", "tam": "aides",
-            "scdl_subventions": "aides", "subv_regions": "aides", "fts_fr": "aides",
+            "scdl_subventions": "aides", "subv_regions": "aides", "fts_fr": "aides", "annexe_jaune": "aides",
             "eurostat": "contexte", "insee_climat": "contexte", "insee_creations": "contexte",
             "insee_defaillances": "contexte", "bodacc": "contexte", "cdc_laureats": "contexte",
             "budget_plf": "budget", "budget_etat": "budget_etat",
             "aap_eu": "aap", "aap_idf": "aap", "aap_occitanie": "aap", "aap_anr_dgpie": "aap", "aap_tee": "aap"}
 COLUMNS = {"quarantaine": QUARANTAINE_COLUMNS, "aides": AIDES_COLUMNS, "contexte": CONTEXTE_COLUMNS, "budget": BUDGET_COLUMNS, "aap": AAP_COLUMNS,
            "budget_etat": BUDGET_ETAT_COLUMNS}
-ORDRE = ("ademe", "fonds_vert", "minimis", "cordis_fr", "cordis_h2020", "tam", "scdl_subventions", "subv_regions", "fts_fr", "aap_eu", "aap_idf",
+ORDRE = ("ademe", "fonds_vert", "minimis", "cordis_fr", "cordis_h2020", "tam", "scdl_subventions", "subv_regions", "fts_fr", "annexe_jaune", "aap_eu", "aap_idf",
          "aap_occitanie", "aap_anr_dgpie", "aap_tee", "eurostat",
          "insee_climat", "insee_creations", "insee_defaillances", "bodacc", "cdc_laureats", "budget_plf", "budget_etat", "sirene")
 
@@ -46,12 +46,16 @@ def version_of(today: date) -> str:
 
 
 def default_collectors() -> dict[str, Callable]:
-    from frstrat.collecte.sources import (aap_anr_dgpie, aap_eu, aap_idf, aap_occitanie, aap_tee, ademe, bodacc,
-                                          budget_etat, budget_plf, cdc_laureats, cordis_fr, cordis_h2020, eurostat, fonds_vert, fts_fr, insee,
-                                          insee_creations, insee_defaillances, minimis, scdl_subventions, subv_regions, tam)
-    return {m.NAME: m.collect for m in (ademe, fonds_vert, minimis, cordis_fr, cordis_h2020, tam, scdl_subventions, subv_regions, fts_fr,
-                                        aap_eu, aap_idf, aap_occitanie, aap_anr_dgpie, aap_tee, eurostat,
-                                        insee, insee_creations, insee_defaillances, bodacc, cdc_laureats, budget_plf, budget_etat)}
+    """Un collecteur par module de `frstrat.collecte.sources` (NAME et collect), dans l'ordre de `ORDRE`."""
+    import importlib
+    modules = {"insee_climat": "insee"}              # le module `insee` porte la source `insee_climat`
+    out = {}
+    for n in ORDRE:
+        if n == "sirene" or n not in TABLE_OF:
+            continue
+        m = importlib.import_module(f"frstrat.collecte.sources.{modules.get(n, n)}")
+        out[m.NAME] = m.collect
+    return out
 
 
 def _alert_default(title: str, body: str):
@@ -110,12 +114,13 @@ def _priorite_sirene(aides: pd.DataFrame, today: date) -> dict | None:
 def hebdo(today: date, base: Path | None = None, sources: list[str] | None = None, *,
           collectors: dict[str, Callable] | None = None, sirene_fetch: Callable | None = None,
           sirene_max: int | None = None, journal_dir: Path | None = None, alert: Callable | None = None,
-          raw_dir: Path | None = None, cache_dir: Path | None = None) -> dict:
+          raw_dir: Path | None = None, cache_dir: Path | None = None, stock_fns: tuple | None = None) -> dict:
     base = Path(base) if base is not None else lecture.BASE
     raw_dir = Path(raw_dir) if raw_dir is not None else base.parent / "raw"
     cache_dir = Path(cache_dir) if cache_dir is not None else base.parent / "cache" / "sirene"
     journal_dir = Path(journal_dir) if journal_dir is not None else RESULTS / "collecte" / "journal"
     alert = alert or _alert_default
+    stock_reel = collectors is None and stock_fns is None      # production : le stock Sirene est téléchargé (une fois par mois)
     collectors = collectors if collectors is not None else default_collectors()
     cfg = copy.deepcopy(settings()["collecte"])        # `settings()` est partagé (lru_cache) : jamais modifié
     enabled = [n for n in ORDRE if cfg["sources"].get(n, {}).get("enabled")]
@@ -265,6 +270,17 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
             ent = sirene.update(r, sirens, cache_dir, 0, today, fetch=sirene_fetch)
         manifest_src["sirene"] = {"statut": "echec", "lignes": int(len(ent)), "colonnes_sha": None,
                                   "sha256_brut": None, "reprise_de": None, "erreur": cause}
+    stock_info = None
+    if sirene_actif and len(aides) and cfg["sources"].get("sirene_stock", {}).get("enabled") and (stock_reel or stock_fns):
+        # Sirene en masse (HF-94) : activité, nature juridique, catégorie et personne physique pour tous les SIREN des aides
+        with runlog.run("collecte.sirene_stock") as rs:
+            tel, url = (stock_fns if stock_fns else (None, None))
+            extrait, stock_info = sirene_stock.update(rs, sirens, cache_dir.parent / "sirene_stock", today, tel, url)
+        ent = validate(sirene_stock.fusionner(ent, extrait), ENTREPRISES_COLUMNS, "entreprises")
+        if stock_info.get("statut") == "echec":
+            alertes.append(f"sirene_stock : {stock_info.get('erreur')} (extrait précédent conservé).")
+        if "sirene" in manifest_src:
+            manifest_src["sirene"]["stock"] = stock_info
     if len(aides):
         aides_pub, ent_pub = masque.apply(aides, ent)
     else:
