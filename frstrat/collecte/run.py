@@ -29,7 +29,7 @@ from frstrat.schema import (AAP_COLUMNS, AIDES_COLUMNS, BUDGET_COLUMNS, BUDGET_E
 
 TABLE_OF = {"ademe": "aides", "fonds_vert": "aides", "minimis": "aides", "cordis_fr": "aides", "cordis_h2020": "aides", "tam": "aides",
             "scdl_subventions": "aides", "subv_regions": "aides", "fts_fr": "aides", "annexe_jaune": "aides", "occitanie_subventions": "aides", "idf_associations": "aides",
-            "idf_entreprises": "aides", "cdc_subventions": "aides",
+            "idf_entreprises": "aides", "cdc_subventions": "aides", "ademe_programmes_etat": "aides",
             "eurostat": "contexte", "insee_climat": "contexte", "insee_creations": "contexte",
             "insee_defaillances": "contexte", "bodacc": "contexte", "cdc_laureats": "contexte",
             "budget_plf": "budget", "budget_etat": "budget_etat",
@@ -37,7 +37,7 @@ TABLE_OF = {"ademe": "aides", "fonds_vert": "aides", "minimis": "aides", "cordis
 COLUMNS = {"quarantaine": QUARANTAINE_COLUMNS, "aides": AIDES_COLUMNS, "contexte": CONTEXTE_COLUMNS, "budget": BUDGET_COLUMNS, "aap": AAP_COLUMNS,
            "budget_etat": BUDGET_ETAT_COLUMNS}
 ORDRE = ("ademe", "fonds_vert", "minimis", "cordis_fr", "cordis_h2020", "tam", "scdl_subventions", "subv_regions", "fts_fr", "annexe_jaune", "occitanie_subventions", "idf_associations",
-         "idf_entreprises", "cdc_subventions", "aap_eu", "aap_idf",
+         "idf_entreprises", "cdc_subventions", "ademe_programmes_etat", "aap_eu", "aap_idf",
          "aap_occitanie", "aap_anr_dgpie", "aap_tee", "eurostat",
          "insee_climat", "insee_creations", "insee_defaillances", "bodacc", "cdc_laureats", "budget_plf", "budget_etat", "sirene")
 

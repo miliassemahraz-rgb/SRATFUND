@@ -146,6 +146,10 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
       enabled: true
       # Caisse des Dépôts, subventions attribuées depuis le 01/01/2018 (seuil 23 000 €), Licence Ouverte 2.0 ; un export par semaine.
       url: "https://opendata.caissedesdepots.fr/api/explore/v2.1/catalog/datasets/subventions-attribuees-par-la-caisse-des-depots-depuis-01012018/exports/csv"
+    ademe_programmes_etat:
+      enabled: true
+      # ADEME, programmes d'État (PIA, France 2030) : une requête de lignes (colonnes choisies) par semaine ; Licence Ouverte 2.0 ; robots.txt Disallow : / (même décision que `ademe`).
+      url: "https://data.ademe.fr/data-fair/api/v1/datasets/meiumzclegltc9gw3srk8dz5/lines"
     aap_eu:
       enabled: true
       url: "results/q1/{version}/links.parquet"         # lecture LOCALE d'eu-strat (version de results/CURRENT) : aucune requête réseau
