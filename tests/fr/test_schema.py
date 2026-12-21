@@ -92,12 +92,13 @@ def test_collecte_section():
     assert set(c) == {"ademe", "fonds_vert", "minimis", "cordis_fr", "cordis_h2020", "tam", "eurostat",
                       "insee_climat", "insee_creations", "insee_defaillances", "bodacc", "cdc_laureats",
                       "scdl_subventions", "subv_regions", "fts_fr", "aap_eu", "aap_idf", "aap_occitanie", "aap_anr_dgpie", "aap_tee",
-                      "budget_plf", "budget_etat", "sirene"}
+                      "budget_plf", "budget_etat", "sirene", "sirene_stock", "annexe_jaune", "occitanie_subventions",
+                      "idf_associations", "idf_entreprises", "cdc_subventions", "ademe_programmes_etat"}
     assert c["tam"]["enabled"] is False and c["tam"]["depot"] == "data/fr/depot/tam"
     assert all(c[k]["enabled"] for k in c if k != "tam")
     assert c["sirene"]["max_par_semaine"] == 20000
     for k, v in c.items():
-        assert v.get("url") or v.get("urls") or k in ("tam",), k
+        assert v.get("url") or v.get("urls") or v.get("jeux") or k in ("tam",), k
 
 
 def test_validate_rejects_empty_required_string():

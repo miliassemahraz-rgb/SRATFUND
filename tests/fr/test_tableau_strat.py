@@ -283,7 +283,7 @@ def test_profils_ecartes_exportes_et_absents_du_classement(resultats):
     assert ec and {x["mc"] for x in ec} <= {"section_exclue", "aucun_dispositif", "observations_insuffisantes"}
     assert all(x["m"] and x["i"] == x["sn"] + "|" + x["ca"] for x in ec)
     assert {x["i"] for x in ec if x["mc"] == "section_exclue"} == {"O|PME", "O|ETI", "O|GE"}
-    assert "F|GE" in {x["i"] for x in ec if x["mc"] == "aucun_dispositif"}
+    assert {x["i"] for x in ec if x["mc"] == "aucun_dispositif"}   # F|GE y figurait avant HF-95 : les nouvelles sources lui ouvrent des dispositifs
     assert "O" in d["ciblage"]["ex"] and "collectivit" in d["ciblage"]["ex"]["O"]
     classes = {x["sn"] + "|" + x["ca"] for h in ("2027", "2028", "2029") for x in d["classements"]["profil|" + h]["lignes"]}
     assert not classes & {x["i"] for x in ec}                       # écartés AVANT le classement

@@ -166,7 +166,11 @@ def _collecte(meta: dict | None, collecte_base: Path | None) -> dict | None:
         out["qualite"] = man.get("qualite")
         nt = {k: s["nettoyage"] for k, s in (man.get("sources") or {}).items() if s.get("nettoyage")}
         if nt:      # bilan de nettoyage avant insertion (HF-94) : agrégats par source, jamais de ligne ni d'identifiant
-            out["nettoyage"] = {"total": (man.get("nettoyage") or {}).get("total"),
+            tot = dict((man.get("nettoyage") or {}).get("total") or {})
+            for k in ("montant_avant_eur", "montant_apres_eur"):    # millions d'euros affichés, pas de grand entier brut
+                if k in tot:
+                    tot[k.replace("_eur", "_meur")] = round(float(tot.pop(k)) / 1e6, 1)
+            out["nettoyage"] = {"total": tot,
                                 "natures_exclues_series": (man.get("nettoyage") or {}).get("natures_exclues_series"),
                                 "sources": [{"nom": k, "lues": int(b["lignes_lues"]), "corrigees": int(b["corrigees"]), "nettees": int(b["nettees"]),
                                              "quarantaine": int(b["quarantaine"]), "doublons_retires": int(b["doublons_retires"]),
