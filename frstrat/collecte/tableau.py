@@ -92,7 +92,16 @@ def _qualite(man: dict) -> dict:
         if not q:
             continue
         ab = q.get("aberrants") or {}
-        out.append({"nom": nom, "sante": q["sante"], "motifs": list(q.get("motifs") or []), "statut": q.get("statut_collecte"),
+        nt = s.get("nettoyage")
+        out.append({"nettoyage": ({"lues": int(nt["lignes_lues"]), "corrigees": int(nt["corrigees"]), "nettees": int(nt["nettees"]),
+                                   "quarantaine": int(nt["quarantaine"]), "motifs": nt.get("quarantaine_par_motif") or {},
+                                   "doublons_retires": int(nt["doublons_retires"]), "doublons_probables": int(nt["doublons_probables"]),
+                                   "ajustements_negatifs": int(nt.get("ajustements_negatifs", 0)),
+                                   "identifiants_invalides": int(nt.get("identifiants_invalides", 0)),
+                                   "avant_meur": round(float(nt["montant_avant_eur"]) / 1e6, 1),
+                                   "apres_meur": round(float(nt["montant_apres_eur"]) / 1e6, 1),
+                                   "drapeaux": nt.get("drapeaux") or {}, "hors_series": nt.get("hors_series"),
+                                   "unite_suspecte": nt.get("unite_suspecte")} if nt else None), "nom": nom, "sante": q["sante"], "motifs": list(q.get("motifs") or []), "statut": q.get("statut_collecte"),
                     "lignes": int(q.get("lignes") or 0), "lignes_precedentes": q.get("lignes_precedentes"),
                     "ecart_lignes": q.get("ecart_lignes"), "fraicheur": q.get("fraicheur"),
                     "colonnes_ajoutees": list(q.get("colonnes_ajoutees") or []),
@@ -102,7 +111,7 @@ def _qualite(man: dict) -> dict:
                                    "maximum_meur": round(float(ab["maximum_eur"]) / 1e6, 1) if ab.get("maximum_eur") is not None else None}
                                   if ab else None)})
     seuils = qualite_mod.charger_seuils()
-    return {"sources": out, "synthese": man.get("qualite") or qualite_mod.synthese({x["nom"]: x for x in out}),
+    return {"nettoyage": man.get("nettoyage"), "sources": out, "synthese": man.get("qualite") or qualite_mod.synthese({x["nom"]: x for x in out}),
             "transitions": [{k: t.get(k) for k in ("source", "avant", "apres", "motifs")} for t in man.get("transitions_qualite") or []],
             "seuils": {**{k: seuils[k] for k in ("statut", "ecart_lignes", "montants_nuls_ou_negatifs", "doublons", "fraicheur")},
                        "aberrants_meur": round(float(seuils["aberrants"]["montant_eur"]) / 1e6)}}

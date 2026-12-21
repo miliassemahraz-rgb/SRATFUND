@@ -164,6 +164,17 @@ def _collecte(meta: dict | None, collecte_base: Path | None) -> dict | None:
                               "motifs": (s.get("qualite") or {}).get("motifs")})
                           for k, s in (man.get("sources") or {}).items()]
         out["qualite"] = man.get("qualite")
+        nt = {k: s["nettoyage"] for k, s in (man.get("sources") or {}).items() if s.get("nettoyage")}
+        if nt:      # bilan de nettoyage avant insertion (HF-94) : agrégats par source, jamais de ligne ni d'identifiant
+            out["nettoyage"] = {"total": (man.get("nettoyage") or {}).get("total"),
+                                "natures_exclues_series": (man.get("nettoyage") or {}).get("natures_exclues_series"),
+                                "sources": [{"nom": k, "lues": int(b["lignes_lues"]), "corrigees": int(b["corrigees"]), "nettees": int(b["nettees"]),
+                                             "quarantaine": int(b["quarantaine"]), "doublons_retires": int(b["doublons_retires"]),
+                                             "doublons_probables": int(b["doublons_probables"]),
+                                             "avant_meur": round(float(b["montant_avant_eur"]) / 1e6, 1),
+                                             "apres_meur": round(float(b["montant_apres_eur"]) / 1e6, 1),
+                                             "hors_series_meur": round(float((b.get("hors_series") or {}).get("montant_eur", 0)) / 1e6, 1)}
+                                            for k, b in sorted(nt.items())]}
     if recentes and out["version"] and recentes[-1] > out["version"]:
         out["plus_recente"] = recentes[-1]
     return _c(out)

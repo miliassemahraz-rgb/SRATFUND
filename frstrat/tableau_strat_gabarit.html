@@ -2115,6 +2115,14 @@ function rendreMethode() {
     if (surv.length) b.appendChild(h('ul', {c: 'liste-s'}, surv.map(s => h('li', null, h('b', null, s.nom), ' : ' + s.sante + (s.motifs && s.motifs.length ? ' (' + s.motifs.join(' ; ') + ')' : '')))));
     z.appendChild(b);
   }
+  if (D.present && D.collecte && D.collecte.nettoyage) {
+    const N = D.collecte.nettoyage, T = N.total || {}, b = h('div', {c: 'bloc', id: 'meth-nettoyage'}, h('h3', {style: 'margin-bottom:8px'}, 'Nettoyage des données avant insertion'));
+    b.appendChild(h('p', {c: 'intro', style: 'max-width:80ch'}, 'Avant d\'entrer dans la plateforme de collecte, chaque source est nettoyée (hypothèse HF-94, proposée) : identifiants vérifiés, années hors plage et montants nuls mis en quarantaine (jamais supprimés en silence), montants négatifs nettés contre l\'octroi correspondant, doublons exacts d\'une même source retirés, nature du montant fixée. Les natures « ' + (N.natures_exclues_series || []).join(' », « ') + ' » ne sont JAMAIS additionnées aux subventions dans les séries de prévision. Total : ' + nb(T.lignes_lues || 0) + ' lignes lues, ' + nb(T.corrigees || 0) + ' corrigées, ' + nb(T.nettees || 0) + ' annulations nettées, ' + nb(T.quarantaine || 0) + ' en quarantaine, ' + nb(T.doublons_retires || 0) + ' doublons retirés ; montant ' + nb((T.montant_avant_eur || 0) / 1e6, 1) + ' M€ avant, ' + nb((T.montant_apres_eur || 0) / 1e6, 1) + ' M€ après.'));
+    const tb = h('tbody');
+    (N.sources || []).forEach(x => tb.appendChild(h('tr', {'data-source': x.nom}, h('th', {scope: 'row'}, x.nom), [x.lues, x.corrigees, x.nettees, x.quarantaine, x.doublons_retires, x.doublons_probables].map(v => h('td', {c: 'n'}, nb(v))), h('td', {c: 'n'}, nb(x.avant_meur, 1)), h('td', {c: 'n'}, nb(x.apres_meur, 1)), h('td', {c: 'n'}, nb(x.hors_series_meur, 1)))));
+    b.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('caption', {c: 'sec', style: 'text-align:left;margin:8px 0'}, 'Bilan de nettoyage par source'), h('thead', null, h('tr', null, ['Source', 'Lignes lues', 'Corrigées', 'Nettées', 'Quarantaine', 'Doublons retirés', 'Doublons probables', 'Montant avant (M€)', 'Montant après (M€)', 'Hors séries (M€)'].map(t => h('th', {scope: 'col'}, t)))), tb)));
+    z.appendChild(b);
+  }
   if (D.present && D.nowcast) {
     const e = D.nowcast, b = h('div', {c: 'bloc', id: 'meth-nowcast'}, h('h3', {style: 'margin-bottom:8px'}, 'Expérience : prise en compte de l\'année en cours (nowcast)'));
     b.appendChild(h('p', {c: 'intro', style: 'max-width:80ch'}, 'Variante du modèle publié qui lit le montant déjà attribué dans l\'année en cours, ramené à l\'année pleine par la saisonnalité des dates d\'attribution de sa source. Statut : ' + (e.statut || 'proposé') + '. Règle D3 inchangée : la variante ne remplace le modèle publié que si elle le bat, bat les références naïves sur le MASE et ne dégrade pas nettement la couverture.'));
