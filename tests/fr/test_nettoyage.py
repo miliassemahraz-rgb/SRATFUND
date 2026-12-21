@@ -180,10 +180,16 @@ def test_seuil_de_publication():
 # --- 5. doublons de la même source -------------------------------------------------------------------------------
 
 def test_doublon_exact_supprime():
-    d = frame(aide(1), aide(2), aide(3, objectif="obj B"))
+    d = frame(aide(1), aide("1-2"), aide(3, objectif="obj B"))
     out, q, b = n.appliquer(d, "s", TODAY)
     assert sorted(out["aide_id"]) == ["s:1", "s:3"] and b["doublons_retires"] == 1 and len(q) == 0
     assert b["montant_avant_eur"] - b["montant_apres_eur"] == b["doublons_retires_eur"] == 1000.0
+
+
+def test_references_differentes_ne_sont_pas_des_copies():
+    d = frame(aide("a"), aide("b"))               # mêmes champs descriptifs, clés brutes différentes (autre référence de décision)
+    out, _, b = n.appliquer(d, "s", TODAY)
+    assert len(out) == 2 and b["doublons_retires"] == 0 and b["doublons_probables"] == 2
 
 
 def test_meme_cle_sans_objet_est_signale_et_garde():

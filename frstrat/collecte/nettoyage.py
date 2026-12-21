@@ -12,7 +12,8 @@ Règles (config/fr/nettoyage.yaml) :
 3. montants : nul -> quarantaine ; négatif -> nettée contre l'octroi correspondant (même source, bénéficiaire, dispositif, objet),
    sinon gardée comme ajustement négatif signalé ; extrême ou rond au million -> signalé (`drapeau_montant`) ;
 4. `nature_montant` et `seuil_publication_eur` fixés par source (et par ligne quand la source le dit) ;
-5. doublons de la même source : exacts supprimés (tous les champs descriptifs identiques et un objet distinctif), probables signalés.
+5. doublons de la même source : exacts supprimés (tous les champs descriptifs identiques, même clé brute et un objet distinctif), probables
+   signalés (même clé sans objet distinctif, ou références de décision différentes) mais gardés.
 """
 from __future__ import annotations
 
@@ -292,7 +293,10 @@ def appliquer(df: pd.DataFrame, source: str, today: date, cfg: dict | None = Non
     dc = cfg["doublons"]
     champs = [c for c in dc["champs_exacts"] if c in d.columns]
     obj = d["objectif"].map(_norm) if "objectif" in d.columns else pd.Series("", index=d.index)
-    exact = d["siren"].notna() & (obj != "") & d.duplicated(subset=champs, keep="first")
+    # copie exacte : tous les champs descriptifs identiques ET même clé brute dans la source (l'identifiant stable porte un rang « -2 » quand
+    # la référence de décision, le SIRET, la date, le montant et l'objet du fichier sont strictement identiques)
+    rang = d["aide_id"].astype("string").str.contains(r"-\d+$", regex=True).fillna(False).astype(bool)
+    exact = d["siren"].notna() & (obj != "") & rang & d.duplicated(subset=champs, keep="first")
     bilan["doublons_retires"] = int(exact.sum())
     bilan["doublons_retires_eur"] = float(d.loc[exact, "montant_eur"].sum())
     corrigees = corrigees[~exact].reset_index(drop=True)

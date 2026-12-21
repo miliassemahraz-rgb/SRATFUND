@@ -127,6 +127,25 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
         - {exercice: 2020, format: csv, url: "https://data.economie.gouv.fr/api/v2/catalog/datasets/projet-de-loi-de-finances-pour-2022-plf-2022-donnees-de-lannexe-jaune-effort-fin/attachments/plf_2022_jaune_associations_csv"}
         - {exercice: 2021, format: xlsx, url: "https://data.economie.gouv.fr/api/v2/catalog/datasets/plf-2023-effort-financier-de-l-etat-en-faveur-des-associations-liste-des-credits/attachments/plf_2023_effort_financier_de_l_etat_en_faveur_des_associations_liste_des_credits_attribues_xlsx"}
         - {exercice: 2023, format: csv, url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf25-donnees-de-l-annexe-jaune-effort-financier-de-l-etat-en-faveur-des-associations/exports/csv?use_labels=false"}
+    occitanie_subventions:
+      enabled: true
+      # Région Occitanie, subventions votées (seuil de publication 23 000 €), Licence Ouverte 2.0 ; un export par semaine.
+      url: "https://data.laregion.fr/api/explore/v2.1/catalog/datasets/subventions-du-conseil-regional/exports/csv"
+    idf_associations:
+      enabled: true
+      # Région Île-de-France, subventions versées aux associations, Licence Ouverte 2.0 ; trois jeux successifs (2018 absent), un export chacun.
+      jeux:
+        - {id: "2016_2017", url: "https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/subventions-versees-aux-associations-par-la-region-ile-de-france/exports/csv"}
+        - {id: "2019_2023", url: "https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/subventions-versees-chaque-annee-par-la-region-aux-associations/exports/csv"}
+        - {id: "2024", url: "https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/subventions-versees-par-la-region-ile-de-france-aux-associations/exports/csv"}
+    idf_entreprises:
+      enabled: true
+      # Région Île-de-France, aides aux entreprises 2016-2017 (jeu bêta figé), Licence Ouverte 2.0 ; un export.
+      url: "https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/aides-financieres-attribuees-par-la-region-aux-entreprises/exports/csv"
+    cdc_subventions:
+      enabled: true
+      # Caisse des Dépôts, subventions attribuées depuis le 01/01/2018 (seuil 23 000 €), Licence Ouverte 2.0 ; un export par semaine.
+      url: "https://opendata.caissedesdepots.fr/api/explore/v2.1/catalog/datasets/subventions-attribuees-par-la-caisse-des-depots-depuis-01012018/exports/csv"
     aap_eu:
       enabled: true
       url: "results/q1/{version}/links.parquet"         # lecture LOCALE d'eu-strat (version de results/CURRENT) : aucune requête réseau
