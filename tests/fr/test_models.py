@@ -411,6 +411,47 @@ def test_comparaison_origines_communes():
     assert "origines communes" in res["metrique_decision"].lower()
 
 
+def test_origine_exclue_du_choix_reste_calculee_mais_hors_moyenne_d3():
+    """HF-93 (proposée) : une origine listée dans `origines_exclues_choix` reste calculée et affichée, mais n'entre pas dans
+    la moyenne qui sert à la règle D3."""
+    import copy
+
+    from frstrat.forecast import load_reglages
+    base = load_reglages()
+    base["modeles_dispositifs"]["min_paires"] = 0          # toutes les origines sont communes
+    base["modeles_dispositifs"]["origines_exclues_choix"] = []
+    sans = dispositifs.evaluer(_builder(), [2024, 2025], REF, reglages=base)
+    assert sans["origines_communes"] == [2024, 2025] and sans["choix"]["origines_exclues_choix"] == []
+    par = copy.deepcopy(base)
+    par["modeles_dispositifs"]["origines_exclues_choix"] = [2024]
+    res = dispositifs.evaluer(_builder(), [2024, 2025], REF, reglages=par)
+    assert res["origines_communes"] == [2025] and res["choix"]["origines_communes"] == [2025]
+    assert res["choix"]["origines_exclues_choix"] == [2024] and res["origines_exclues_choix"] == [2024]
+    for n in dispositifs.CANDIDATS:
+        c = res["candidats"][n]
+        assert set(c["par_origine"]) == {2024, 2025}                       # l'origine exclue reste calculée et affichée
+        assert c["moyenne_communes"]["mase"] == pytest.approx(c["par_origine"][2025]["mase"])   # hors de la moyenne D3
+        assert c["par_origine"][2024]["mase"] == pytest.approx(sans["candidats"][n]["par_origine"][2024]["mase"])
+        assert c["moyenne"]["mase"] == pytest.approx(sans["candidats"][n]["moyenne"]["mase"])      # moyenne brute inchangée
+    assert res["choix"]["valeur"] == pytest.approx(res["candidats"][res["choix"]["retenu"]]["moyenne_communes"]["mase"])
+    assert "2024" in res["metrique_decision"] and "exclue" in res["metrique_decision"].lower()
+
+
+def test_origine_exclue_ignoree_si_elle_viderait_la_moyenne():
+    from frstrat.forecast import load_reglages
+    par = load_reglages()
+    par["modeles_dispositifs"]["min_paires"] = 0
+    par["modeles_dispositifs"]["origines_exclues_choix"] = [2024, 2025, 2031]
+    res = dispositifs.evaluer(_builder(), [2024, 2025], REF, reglages=par)
+    assert res["origines_communes"] == [2024, 2025] and res["choix"]["origines_exclues_choix"] == []
+
+
+def test_config_origines_exclues_choix_proposee():
+    from frstrat.forecast import load_reglages
+    md = load_reglages()["modeles_dispositifs"]
+    assert md["origines_exclues_choix"] == [2021]
+
+
 def test_plancher_2026_exclut():
     plancher = {"persistance": {"violation": 0.50}, "moyenne_propre": {"violation": 0.30},
                 "ridge_contraint": {"violation": 0.38}, "gbm": {"violation": 0.45},

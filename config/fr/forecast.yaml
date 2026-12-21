@@ -79,6 +79,9 @@ modeles_dispositifs:
     random_state: 0
   top_variables: 3
   non_publiables: [gbm, ridge_contraint, gbm_pool, ridge_contraint_pool]        # candidats mesurés mais jamais publiés (ex. les modèles dont la prévision garde la dérive commune, HF-60)
+  # proposée (HF-93), décision utilisateur du 21/12/2026 : tester sans l'origine 2021 (rupture de périmètre FTS 2020 -> 2021,
+  # MASE 2,2-2,3). Ces origines restent calculées et affichées (Méthode), mais sont retirées de la moyenne de la règle D3.
+  origines_exclues_choix: [2021]
   min_paires: 20            # un candidat n'est classé que sur les origines où il a au moins 20 paires d'apprentissage (HF-58)
   plancher:                 # contrôle par le montant partiel observé de l'année en cours (HF-59)
     marge_violation: 0.10   # exclu si sa part de violations dépasse celle de moyenne_propre de plus de 10 points

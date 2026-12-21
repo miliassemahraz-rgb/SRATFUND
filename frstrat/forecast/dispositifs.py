@@ -296,6 +296,13 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
                 for n in CANDIDATS}
     entraine["empilement"] = {c: all(entraine[n][c] for n in ML) for c in cibles}
     communes = [c for c in cibles if all(entraine[n][c] for n in CANDIDATS)] or cibles
+    # HF-93 (proposée) : origines calculées et affichées mais retirées de la moyenne de la règle D3 (réglage de configuration)
+    demandees = {int(c) for c in md.get("origines_exclues_choix") or []}
+    exclues_choix = [c for c in communes if c in demandees]
+    if exclues_choix and len(exclues_choix) < len(communes):
+        communes = [c for c in communes if c not in demandees]
+    else:
+        exclues_choix = []
     candidats = {}
     for n in CANDIDATS:
         moy = backtest._moyennes(par_origine[n])
@@ -352,6 +359,10 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
                  "valeur_reference": None, "bat_reference": False, "classement": [],
                  "raison": "aucune origine de test exploitable : la référence naïve (persistance) est publiée"}
     choix["origines_communes"] = communes
+    choix["origines_exclues_choix"] = exclues_choix
+    if exclues_choix:
+        choix["raison"] += (" ; origine(s) " + ", ".join(str(c) for c in exclues_choix) +
+                            " exclue(s) du choix du modèle (rupture de série, HF-93), calculée(s) et affichée(s) par ailleurs")
     choix["exclus"] = exclus
     if experience is not None:
         choix = _decider_nowcast(choix, experience, candidats, metrique, nowcast.VARIANTE in exclus)
@@ -367,10 +378,12 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
     sortie_nowcast = {"experience_nowcast": experience} if experience is not None else {}
     if experience_cr is not None:
         sortie_nowcast["experience_credits"] = experience_cr
+    txt_exclues = (f" ; origine(s) {', '.join(str(c) for c in exclues_choix)} exclue(s) du choix (HF-93)" if exclues_choix else "")
     return {**sortie_nowcast, "schema": 1, "cibles": [o.cible for o in origs], "ignorees": ignorees, "candidats": candidats,
-            "choix": choix, "origines_communes": communes, "horizon_teste": f"{HORIZON_TESTE} an",
+            "choix": choix, "origines_communes": communes, "origines_exclues_choix": exclues_choix,
+            "horizon_teste": f"{HORIZON_TESTE} an",
             "metrique_decision": f"{metrique.upper()} sur les origines communes (candidats entraînés sur >= "
-                                 f"{md['min_paires']} paires)", "poids_empilement_par_origine": poids_par_origine,
+                                 f"{md['min_paires']} paires){txt_exclues}", "poids_empilement_par_origine": poids_par_origine,
             "reglage_grille_par_origine": reglage_par_origine,
             "importances": _importances(origs, par) if origs else {},
             "effectifs": {o.cible: {"paires_apprentissage": int(len(features.paires(o.apprentissage, o.cible - 1, None, "propre")[0])),
