@@ -21,11 +21,11 @@ from typing import Callable
 import pandas as pd
 
 from eustrat import runlog
-from frstrat.collecte import actualites, controles, dedup, journal, lecture, masque, qualite
+from frstrat.collecte import actualites, controles, dedup, journal, lecture, masque, nettoyage, qualite
 from frstrat.collecte.sources import sirene
 from frstrat.config import DATA, RESULTS, settings
 from frstrat.schema import (AAP_COLUMNS, AIDES_COLUMNS, BUDGET_COLUMNS, BUDGET_ETAT_COLUMNS, CONTEXTE_COLUMNS, ENTREPRISES_COLUMNS,
-                            validate)
+                            QUARANTAINE_COLUMNS, validate)
 
 TABLE_OF = {"ademe": "aides", "fonds_vert": "aides", "minimis": "aides", "cordis_fr": "aides", "cordis_h2020": "aides", "tam": "aides",
             "scdl_subventions": "aides", "subv_regions": "aides", "fts_fr": "aides",
@@ -33,7 +33,7 @@ TABLE_OF = {"ademe": "aides", "fonds_vert": "aides", "minimis": "aides", "cordis
             "insee_defaillances": "contexte", "bodacc": "contexte", "cdc_laureats": "contexte",
             "budget_plf": "budget", "budget_etat": "budget_etat",
             "aap_eu": "aap", "aap_idf": "aap", "aap_occitanie": "aap", "aap_anr_dgpie": "aap", "aap_tee": "aap"}
-COLUMNS = {"aides": AIDES_COLUMNS, "contexte": CONTEXTE_COLUMNS, "budget": BUDGET_COLUMNS, "aap": AAP_COLUMNS,
+COLUMNS = {"quarantaine": QUARANTAINE_COLUMNS, "aides": AIDES_COLUMNS, "contexte": CONTEXTE_COLUMNS, "budget": BUDGET_COLUMNS, "aap": AAP_COLUMNS,
            "budget_etat": BUDGET_ETAT_COLUMNS}
 ORDRE = ("ademe", "fonds_vert", "minimis", "cordis_fr", "cordis_h2020", "tam", "scdl_subventions", "subv_regions", "fts_fr", "aap_eu", "aap_idf",
          "aap_occitanie", "aap_anr_dgpie", "aap_tee", "eurostat",
@@ -155,6 +155,10 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
             if prev and prev.get("statut") in ("ok", "reprise", "non_demandee") and src_file.is_file():
                 (tmp / table).mkdir(exist_ok=True)
                 shutil.copy2(src_file, tmp / table / f"{name}.parquet")
+                qf = vdir / "quarantaine" / f"{name}.parquet"
+                if qf.is_file():
+                    (tmp / "quarantaine").mkdir(exist_ok=True)
+                    shutil.copy2(qf, tmp / "quarantaine" / f"{name}.parquet")
                 if vlabel == version:
                     # même semaine : la donnée est celle de cette semaine, elle garde son statut d'origine
                     # (ok reste ok, avec durée, colonnes, sha) ; seul `reprise_de` d'origine est conservé
@@ -165,7 +169,7 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
                         keep["erreur"] = cause
                     manifest_src[name] = keep
                     return
-                manifest_src[name] = {**{k: prev.get(k) for k in ("lignes", "colonnes_sha", "colonnes", "sha256_brut", "ecartees")},
+                manifest_src[name] = {**{k: prev.get(k) for k in ("lignes", "colonnes_sha", "colonnes", "sha256_brut", "ecartees", "nettoyage")},
                                       "statut": statut, "reprise_de": prev.get("reprise_de") or vlabel,
                                       "erreur": cause}
                 return
@@ -183,19 +187,28 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
             with runlog.run(f"collecte.{name}") as r:
                 df = collectors[name](r, raw_dir)
             cols, sha = _raw_info(r.record, df)
+            table = TABLE_OF[name]
+            quar, bilan = None, None
+            if table == "aides" and len(df):          # nettoyage (HF-94) : après la lecture brute, avant validation et dédoublonnage
+                df, quar, bilan = nettoyage.appliquer(df, name, today)
             ctl = controles.compare(prev_m, name, df, cols)
             alertes += ctl
             if any(controles.COLONNES in a for a in ctl):
                 reprise(name, "colonnes changées : source arrêtée, aucune ligne lue")
                 continue
-            table = TABLE_OF[name]
             ecartees = int(df.attrs.get("dropped", 0))
             df = validate(df, COLUMNS[table], table) if len(df) else df
             (tmp / table).mkdir(exist_ok=True)
             df.to_parquet(tmp / table / f"{name}.parquet", index=False)
+            if quar is not None:
+                (tmp / "quarantaine").mkdir(exist_ok=True)
+                quar = quar.assign(version=version)
+                validate(quar, QUARANTAINE_COLUMNS, "quarantaine").to_parquet(tmp / "quarantaine" / f"{name}.parquet", index=False)
             manifest_src[name] = {"statut": "ok", "lignes": int(len(df)), "colonnes_sha": controles.colonnes_sha(cols),
                                   "colonnes": cols, "sha256_brut": sha, "reprise_de": None,
                                   "ecartees": ecartees, "duree_s": round(time.monotonic() - t0, 1)}
+            if bilan is not None:
+                manifest_src[name]["nettoyage"] = bilan
         except Exception as e:      # une source en échec n'arrête pas les autres
             cause = f"{type(e).__name__}: {e}"
             alertes.append(f"{name} : échec ({cause}).")
@@ -263,7 +276,7 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
     ent_pub = validate(ent_pub, ENTREPRISES_COLUMNS, "entreprises")
 
     publies = {"aides": aides_pub, "entreprises": ent_pub}
-    for table in ("contexte", "budget", "budget_etat", "aap"):
+    for table in ("contexte", "budget", "budget_etat", "aap", "quarantaine"):
         frames = [pd.read_parquet(p) for p in sorted((tmp / table).glob("*.parquet"))] if (tmp / table).is_dir() else []
         publies[table] = validate(_concat(frames, table), COLUMNS[table], table).reset_index(drop=True)
     for table, df in publies.items():
@@ -285,6 +298,12 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
         trans, resume_q = [], None
     manifest = {"version": version, "date": today.isoformat(), "statut": statut, "sources": manifest_src,
                 "alertes": alertes, "lignes": {t: int(len(d)) for t, d in publies.items()}}
+    bilans = {k: v["nettoyage"] for k, v in manifest_src.items() if v.get("nettoyage")}
+    if bilans:
+        manifest["nettoyage"] = {"statut": "proposee (HF-94)", "total": {
+            k: round(sum(b.get(k, 0) for b in bilans.values()), 2) for k in
+            ("lignes_lues", "corrigees", "nettees", "quarantaine", "doublons_retires", "doublons_probables", "ajustements_negatifs",
+             "montant_avant_eur", "montant_apres_eur")}, "natures_exclues_series": nettoyage.charger()["natures_exclues_series"]}
     if resume_q is not None:
         manifest["qualite"] = resume_q
         manifest["transitions_qualite"] = trans

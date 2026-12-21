@@ -23,7 +23,7 @@ def check_common(df, source, n):
     assert list(df.columns) == list(AIDES_COLUMNS)
     assert len(df) == n and df["source"].eq(source).all()
     assert df["aide_id"].is_unique and df["aide_id"].str.startswith(source + ":").all()
-    assert (df["montant_eur"] > 0).all()
+    assert (df["montant_eur"] >= 0).all()          # nul ou négatif : traités par `nettoyage`, pas par le collecteur
     assert df["annee"].between(2021, 2026).all()
     assert df["siren"].dropna().str.fullmatch(r"\d{9}|masque").all()
     assert (df["source_url"] == URL).all() and (df["source_sha256"] == SHA).all()
@@ -88,8 +88,8 @@ def test_minimis_drops_missing_amount():
 
 def test_parse_cordis_fr_fixture():
     df = cordis_fr.parse(raw("cordis_fr.zip"), URL, SHA)
-    check_common(df, "cordis_fr", 3)            # FR + PRC + contribution UE > 0 seulement
-    assert df.attrs["dropped"] == 2             # contribution nulle et contribution absente
+    check_common(df, "cordis_fr", 4)            # FR + PRC ; la contribution nulle passe (le nettoyage la met en quarantaine)
+    assert df.attrs["dropped"] == 1             # contribution absente
     assert (df["montant_type"] == "subvention").all() and (df["beneficiaire_type"] == "entreprise").all()
     assert (df["annee"] == 2022).all() and df["dispositif_source"].str.startswith("HORIZON").all()
     assert "PME" in set(df["categorie"].dropna())
@@ -259,7 +259,7 @@ def test_user_agent_fr_strat():
 def test_scdl_savoie_cp1252_virgule_decimale_exercice():
     from frstrat.collecte.sources import scdl_subventions as scdl
     df = scdl.parse(raw("scdl_savoie.csv"), URL, SHA, "ds1")
-    assert len(df) == 6 and df.attrs["dropped"] == 2            # montant négatif et montant vide écartés
+    assert len(df) == 7 and df.attrs["dropped"] == 1            # montant vide écarté ; le négatif passe (nettoyage : netté ou signalé)
     assert df["annee"].eq(2021).all()
     assert df["montant_eur"].iloc[0] == 60782.25                 # « 60 782,25 »
     assert df["siren"].iloc[0] == "383482296"                    # 9 premiers chiffres du SIRET
@@ -282,10 +282,10 @@ def test_scdl_assemble_ids_stables_et_doublons_entre_ressources():
     b = scdl.parse(raw("scdl_savoie.csv"), URL + "2", SHA, "ds1")          # même jeu, cumul republié
     c = scdl.parse(raw("scdl_savoie.csv"), URL, SHA, "ds9")                # autre jeu : lignes distinctes
     out = scdl.assemble([a, b, c])
-    assert len(out) == 12 and out.attrs["doublons_entre_ressources"] == 6
+    assert len(out) == 14 and out.attrs["doublons_entre_ressources"] == 7
     assert out["aide_id"].is_unique and out["aide_id"].str.startswith("scdl_subventions:").all()
     assert scdl.assemble([a, b, c])["aide_id"].tolist() == out["aide_id"].tolist()      # stable
-    assert out.attrs["dropped"] == 6
+    assert out.attrs["dropped"] == 3
     assert list(out.columns) == list(AIDES_COLUMNS)
 
 
@@ -326,11 +326,11 @@ def test_fts_fr_filtres_et_correspondances():
     from frstrat.collecte.sources import fts_fr
     df = fts_fr.assemble([fts_fr.parse(raw("fts_fr.xlsx"), URL, SHA)])
     assert list(df.columns) == list(AIDES_COLUMNS) and df["source"].eq("fts_fr").all()
-    assert len(df) == 8 and df.attrs["dropped"] == 1                  # montant négatif écarté et compté
+    assert len(df) == 9 and df.attrs["dropped"] == 0                  # montant négatif conservé, signalé (nettoyage : netté)
     assert df["aide_id"].is_unique and df["aide_id"].str.startswith("fts_fr:").all()
     assert not df["dispositif_source"].str.contains("Horizon", na=False).any()      # Horizon : déjà dans cordis_fr
     assert df["instrument"].eq("Action Grant").all()                  # le contrat informatique et la Belgique sont écartés
-    assert (df["montant_eur"] > 0).all() and df["annee"].eq(2024).all()
+    assert df["annee"].eq(2024).all()
     assert {"Erasmus+", "Connecting Europe Facility (CEF) - Transport"} <= set(df["dispositif_source"])
     cef = df[df["dispositif_source"].str.startswith("Connecting")].iloc[0]
     assert cef["siren"] == "439556952"                                 # TVA FR03439556952
@@ -352,12 +352,12 @@ def test_fts_fr_colonnes_changees():
 def test_cordis_h2020_source_distincte_et_fenetre():
     from frstrat.collecte.sources import cordis_h2020
     df = cordis_h2020.parse(raw("cordis_fr.zip"), URL, SHA, annee_min=2016)
-    assert list(df.columns) == list(AIDES_COLUMNS) and len(df) == 3
+    assert list(df.columns) == list(AIDES_COLUMNS) and len(df) == 4
     assert df["source"].eq("cordis_h2020").all() and df["aide_id"].str.startswith("cordis_h2020:").all()
     assert df["aide_id"].is_unique
     # une signature antérieure à la fenêtre est écartée et comptée, jamais lue comme une aide
     plus_tard = cordis_h2020.parse(raw("cordis_fr.zip"), URL, SHA, annee_min=2023)
-    assert len(plus_tard) == 0 and plus_tard.attrs["hors_fenetre"] == 3
+    assert len(plus_tard) == 0 and plus_tard.attrs["hors_fenetre"] == 4
 
 
 def test_cordis_h2020_aucun_nom_ni_coordonnee():

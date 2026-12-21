@@ -48,6 +48,9 @@ BUDGET_ETAT_COLUMNS: dict[str, str] = {
     "jeu": "string", "source_url": "string", "licence": "string",
     "publie_le": "datetime64[ns]",         # date de mise en ligne du jeu (métadonnées data.gouv.fr), NA si inconnue
 }
+QUARANTAINE_COLUMNS: dict[str, str] = {      # lignes écartées par le nettoyage (HF-94) : jamais de nom ni d'identifiant de bénéficiaire
+    "version": "string", "source": "string", "aide_id": "string", "motif": "string", "annee": "Int64", "montant_eur": "float64",
+}
 AAP_COLUMNS: dict[str, str] = {
     "aap_id": "string", "titre": "string", "financeur": "string", "programme": "string",
     "famille": "string",                    # famille de config/fr/dispositifs.yaml (`autre` si le rattachement n'est pas net)
@@ -65,6 +68,7 @@ REQUIRED: dict[str, tuple[str, ...]] = {
     "contexte": ("indicateur_id", "annee", "valeur"),
     "budget": ("programme", "annee", "etape"),
     "budget_etat": ("annee", "etape", "perimetre", "programme_code", "jeu", "source_url"),
+    "quarantaine": ("version", "source", "aide_id", "motif"),
     "aap": ("aap_id", "titre", "financeur", "famille", "origine", "source", "source_url", "source_sha256"),
 }
 # valeurs autorisées (NA toujours admis pour une colonne facultative)

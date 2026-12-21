@@ -10,18 +10,24 @@ import pandas as pd
 
 from eustrat.http import fetch
 from eustrat.runlog import Run
+from frstrat.collecte import nettoyage
 from frstrat.schema import AIDES_COLUMNS, validate
 
 _SIREN = re.compile(r"^\d{9}$")
 
 
 def siren_from(value) -> str | None:
-    """SIREN (9 chiffres) depuis un SIREN ou un SIRET (14 chiffres) ; sinon None."""
+    """SIREN (9 chiffres) depuis un SIREN ou un SIRET (14 chiffres) ; sinon None. Un identifiant lu en nombre dont le zéro de tête
+    a été perdu (8 ou 13 chiffres) est restauré SEULEMENT si la clé de Luhn du SIREN est alors correcte (HF-94) ; la vérification
+    complète (Luhn, valeurs `NR` et `CHORUS`) est refaite par `nettoyage`."""
     if value is None or pd.isna(value):
         return None
     s = re.sub(r"\s", "", str(value))
     if s.endswith(".0"):
         s = s[:-2]
+    if re.fullmatch(r"\d{8}|\d{13}", s):
+        t = ("0" + s)[:9]
+        return t if nettoyage.luhn_ok(t) else None
     if re.fullmatch(r"\d{14}", s):
         s = s[:9]
     return s if _SIREN.match(s) else None
@@ -38,14 +44,21 @@ def stable_ids(source: str, parts: pd.DataFrame) -> pd.Series:
 
 def finish(df: pd.DataFrame, dropped: int = 0) -> pd.DataFrame:
     """Valide au schéma `aides` ; `attrs['dropped']` = lignes écartées (montant absent ou négatif)."""
+    df = df.copy()
+    neg = pd.to_numeric(df["montant_eur"], errors="coerce") < 0         # montant négatif : traité par `nettoyage` (netté ou signalé)
+    if neg.any():
+        df["drapeau_montant"] = pd.Series(df.get("drapeau_montant"), index=df.index, dtype="string").mask(neg, "ajustement_negatif")
     out = validate(df, AIDES_COLUMNS, "aides").reset_index(drop=True)
     out.attrs["dropped"] = dropped
     return out
 
 
 def keep_valid_amounts(df: pd.DataFrame, strictly_positive: bool = False) -> tuple[pd.DataFrame, int]:
+    """Écarte seulement les montants ABSENTS ou infinis (comptés dans `dropped`). Les montants nuls et négatifs sont conservés ici :
+    `nettoyage.appliquer` met les nuls en quarantaine et nette les négatifs contre l'octroi correspondant (HF-94).
+    `strictly_positive` n'est plus utilisé (conservé pour les appelants existants)."""
     m = pd.to_numeric(df["montant_eur"], errors="coerce")
-    ok = m.notna() & ((m > 0) if strictly_positive else (m >= 0)) & (m != float("inf"))
+    ok = m.notna() & (m.abs() != float("inf"))
     return df[ok].copy(), int((~ok).sum())
 
 
@@ -81,7 +94,7 @@ def report_dropped(run: Run, name: str, df: pd.DataFrame) -> None:
     n = df.attrs.get("dropped", 0)
     run.count(f"{name}.lignes", len(df))
     if n:
-        run.warn(f"{name} : {n} ligne(s) écartée(s) (montant absent ou négatif).")
+        run.warn(f"{name} : {n} ligne(s) écartée(s) à la lecture (montant absent ou illisible).")
 
 
 # --- lecture de fichiers SCDL (partagée par scdl_subventions et subv_regions) ---

@@ -205,6 +205,7 @@ def _netter(d: pd.DataFrame) -> tuple[pd.DataFrame, list[int], list[int], int]:
 
 def _ajout(flag: pd.Series, mask: pd.Series, nom: str) -> pd.Series:
     cur = flag.fillna("")
+    mask = mask & ~cur.str.contains(nom, regex=False)
     new = cur.where(~mask, cur.where(cur == "", cur + ";") + nom)
     return new.replace("", pd.NA)
 

@@ -29,6 +29,7 @@ def aides(source, rows):
     return validate(pd.DataFrame([{
         "aide_id": f"{source}:{i}", "source": source, "annee": a, "montant_eur": m, "siren": s,
         "dispositif_source": "Dispositif confidentiel", "objectif": "texte libre",
+        "drapeau_montant": "ajustement_negatif" if m < 0 else None,
         "source_url": "https://x.test", "source_sha256": "ab" * 32} for i, s, a, m in rows]), AIDES_COLUMNS, "aides")
 
 
@@ -441,3 +442,26 @@ def test_qualite_ecart_de_lignes_avec_la_version_precedente(tmp_path):
     m2, _ = go(tmp_path, W51, f)
     q = m2["sources"]["ademe"]["qualite"]
     assert q["lignes_precedentes"] == 4 and q["lignes"] == 14 and q["sante"] == "orange"
+
+
+def test_nettoyage_applique_quarantaine_bilan_et_reprise(tmp_path):
+    f = Fake()
+    f.ademe_rows = [("1", "383474814", 2025, 1_000_000), ("2", "383474814", 2025, 0), ("3", "383474814", 2030, 5),
+                    ("4", "123456789", 2025, 70), ("5", "383474814", 2024, -50_000), ("6", "383474814", 2024, 200_000)]
+    m, _ = go(tmp_path, W50, f)
+    b = m["sources"]["ademe"]["nettoyage"]
+    assert b["lignes_lues"] == 6 and b["quarantaine"] == 2 and b["nettees"] == 1 and b["identifiants_invalides"] == 1
+    assert b["montant_avant_eur"] == 1_150_075 and b["montant_apres_eur"] == 1_150_070
+    assert m["nettoyage"]["total"]["quarantaine"] == 2
+    base = tmp_path / "data/collecte"
+    q = lecture.load("quarantaine", base=base)
+    assert sorted(q["motif"]) == ["année hors plage", "montant nul"] and (q["version"] == "2026-S50").all()
+    assert not {"siren", "nom"} & set(q.columns)
+    a = lecture.load("aides", base=base)
+    assert "ademe:5" not in set(a["aide_id"]) and (a["montant_eur"] >= 0).all()
+    assert a.set_index("aide_id").at["ademe:6", "montant_eur"] == 150_000.0
+    assert a.set_index("aide_id").at["ademe:6", "nature_montant"] == "attribue"
+    f.fail.add("ademe")                                   # reprise : la quarantaine et le bilan suivent la donnée reprise
+    m2, _ = go(tmp_path, W51, f)
+    assert m2["sources"]["ademe"]["statut"] == "reprise" and m2["sources"]["ademe"]["nettoyage"]["quarantaine"] == 2
+    assert len(lecture.load("quarantaine", base=base)) == 2
