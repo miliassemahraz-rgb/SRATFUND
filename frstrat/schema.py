@@ -21,6 +21,10 @@ AIDES_COLUMNS: dict[str, str] = {
     "montant_type": "string", "siren": "string", "naf": "string", "region_code": "string",
     "categorie": "string", "beneficiaire_type": "string", "instrument": "string",
     "objectif": "string", "siren_statut": "string", "source_url": "string", "source_sha256": "string",
+    "nature_montant": "string",             # attribue | vote | verse | contribution_ue | equivalent_subvention | avance_remboursable | cout_total | inconnu (HF-94)
+    "seuil_publication_eur": "float64",     # seuil sous lequel la source ne publie pas (23 000 € pour certaines), NA si aucun
+    "drapeau_montant": "string",            # extreme, rond_million, ajustement_negatif, net_apres_annulation (séparés par « ; »)
+    "drapeau_doublon": "string",            # doublon_probable : même clé dans la source sans objet distinctif, gardé
 }
 ENTREPRISES_COLUMNS: dict[str, str] = {
     "siren": "string", "naf": "string", "section_naf": "string", "tranche_effectif": "string",
@@ -69,6 +73,8 @@ ALLOWED: dict[str, dict[str, tuple[str, ...]]] = {
         "montant_type": ("subvention", "avance", "pret", "credit_impot", "esb", "garantie", "autre"),
         "categorie": ("PME", "ETI", "GE"),
         "siren_statut": ("verifie", "masque_personne_physique", "masque_non_verifie"),
+        "nature_montant": ("attribue", "vote", "verse", "contribution_ue", "equivalent_subvention", "avance_remboursable",
+                           "cout_total", "inconnu"),
         "beneficiaire_type": ("entreprise", "collectivite", "association", "public",
                               "personne_physique", "autre"),
     },
@@ -79,7 +85,8 @@ ALLOWED: dict[str, dict[str, tuple[str, ...]]] = {
                         "territoires", "export", "emploi_formation", "autre")},
 }
 UNIQUE: dict[str, str] = {"aides": "aide_id", "aap": "aap_id"}
-NON_NEGATIVE: dict[str, tuple[str, ...]] = {"aides": ("montant_eur",), "aap": ("budget_eur",)}
+# `aides.montant_eur` peut être négatif UNIQUEMENT pour un ajustement négatif signalé (nettoyage, HF-94) : voir `validate`.
+NON_NEGATIVE: dict[str, tuple[str, ...]] = {"aap": ("budget_eur",)}
 
 _SIREN = re.compile(r"^(\d{9}|masque)$")
 
@@ -130,6 +137,10 @@ def validate(df: pd.DataFrame, columns: dict[str, str], name: str) -> pd.DataFra
     for col in NON_NEGATIVE.get(name, ()):
         if (out[col] < 0).any():
             raise SchemaError(f"Table « {name} » : « {col} » doit être positif ou nul.")
+    if name == "aides":
+        neg = out["montant_eur"] < 0
+        if neg.any() and not (out.loc[neg, "drapeau_montant"].fillna("").str.contains("ajustement_negatif")).all():
+            raise SchemaError("Table « aides » : « montant_eur » négatif sans le drapeau « ajustement_negatif » (nettoyage, HF-94).")
     for col, allowed in ALLOWED.get(name, {}).items():
         bad = out[col].dropna()[~out[col].dropna().isin(allowed)]
         if len(bad):

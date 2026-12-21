@@ -1,0 +1,59 @@
+# Nettoyage des aides avant insertion dans la plateforme de collecte (HF-94, statut PROPOSÉ : règles non approuvées).
+# Appliqué à chaque source APRÈS la lecture brute et AVANT la validation, le dédoublonnage entre sources et l'écriture.
+# Aucune ligne n'est supprimée en silence : les lignes écartées vont dans la table `quarantaine` avec leur motif.
+statut: propose
+
+# Années admises : toute année postérieure à l'année de la collecte ou antérieure à `annee_min` va en quarantaine.
+annee_min: 2010
+
+montants:
+  # Une aide unitaire au-delà de ce montant est SIGNALÉE (`drapeau_montant` = extreme), jamais supprimée. Surcharge par source possible.
+  extreme_eur_defaut: 100000000
+  extreme_eur: {}
+  # Un montant rond au million (>= 1 M€, multiple exact d'un million) est signalé (rond_million) : enveloppe ou plafond probable.
+  rond_million_min_eur: 1000000
+  # Médiane en dessous de ce montant, sur un jeu d'au moins `unite_min_lignes` lignes : unité suspecte (k€ pris pour des €), signalée au bilan.
+  unite_mediane_min_eur: 100
+  unite_min_lignes: 50
+
+# Nature du montant, par source (valeur par défaut) puis par ligne quand la source le dit (`par_ligne`).
+#   attribue | vote | verse | contribution_ue | equivalent_subvention | avance_remboursable | cout_total | inconnu
+nature_montant:
+  defaut: inconnu
+  par_source:
+    ademe: attribue
+    fonds_vert: attribue
+    minimis: equivalent_subvention
+    cordis_fr: contribution_ue
+    cordis_h2020: contribution_ue
+    fts_fr: attribue
+    scdl_subventions: attribue
+    scdl_hors_schema: attribue
+    subv_regions: attribue
+    tam: attribue
+    annexe_jaune: attribue
+    occitanie_subventions: vote
+    idf_associations: verse
+    idf_entreprises: attribue
+    cdc_subventions: attribue
+    ademe_programmes_etat: attribue
+  # Le texte `instrument` (ou `montant_type`) d'une ligne l'emporte sur la valeur de la source.
+  par_ligne:
+    instrument_avance_remboursable: ["avance", "prêt", "pret", "récupérable", "recuperable", "remboursable"]
+    montant_type: {avance: avance_remboursable, pret: avance_remboursable, esb: equivalent_subvention}
+
+# Natures qui n'entrent JAMAIS dans les séries de prévision (comptées à part dans le bilan) : on n'additionne pas une avance
+# remboursable ni un coût total d'opération avec des subventions.
+natures_exclues_series: [avance_remboursable, cout_total]
+
+# Seuil de publication (euros) : en dessous, la source ne publie pas la ligne. Les séries ne sont donc pas comparables à celles sans seuil.
+seuil_publication_eur:
+  occitanie_subventions: 23000
+  cdc_subventions: 23000
+  agriculture_subventions: 23000
+
+# Doublons dans une même source. `exact` : supprimés seulement si TOUS ces champs sont identiques ET si un objet distinctif existe.
+# `probable` : même clé sans objet distinctif ou autre champ différent : signalés (drapeau_doublon), jamais supprimés.
+doublons:
+  champs_exacts: [siren, annee, date_octroi, montant_eur, montant_type, dispositif_source, dispositif_libelle, instrument, objectif]
+  cle_probable: [siren, annee, montant_eur, dispositif_source, dispositif_libelle]
