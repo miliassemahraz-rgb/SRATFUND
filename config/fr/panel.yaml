@@ -20,6 +20,14 @@ complete:
   fts_fr: 2025
   scdl_subventions: 2023      # très peu de lignes après 2023 (398 en 2024, 289 en 2025)
   cdc_laureats: 2025
+  # Sources ajoutées par HF-95 : dernière année couverte par le jeu publié (SOURCES.md § 8.14). Sans cette borne, une
+  # source qui s'arrête (annexe jaune en 2023, entreprises d'Île-de-France en 2017) ressemblerait à un effondrement.
+  annexe_jaune: 2023          # exercices 2016 à 2023 ; 2022 absent du jeu (voir annees_exclues)
+  idf_entreprises: 2017       # jeu figé : 2016 et 2017 seulement
+  idf_associations: 2025
+  occitanie_subventions: 2025
+  cdc_subventions: 2025
+  ademe_programmes_etat: 2025
 
 # Années en rupture manifeste, exclues de l'APPRENTISSAGE (le montant reste affiché, `complete` passe à faux) (HF-91, PROPOSÉ).
 # Seule rupture manifeste de début de série : la montée en charge de CORDIS Horizon Europe en 2021 (2 projets, 9,4 M€ contre
@@ -28,6 +36,8 @@ complete:
 # la différence du MASE).
 annees_exclues:
   cordis_fr: [2021]
+  annexe_jaune: [2022]        # exercice 2022 non publié : le zéro n'est pas un montant (HF-95)
+  idf_associations: [2018]    # aucun jeu publié pour 2018 (HF-95)
 
 # Détection des ruptures (ruptures.py) : une année dont le montant est à plus de `seuil_ratio` fois (ou moins de 1/ratio)
 # celui de l'année précédente, au-dessus de `montant_min_eur`, est signalée par source et par dispositif (HF-91, PROPOSÉ).

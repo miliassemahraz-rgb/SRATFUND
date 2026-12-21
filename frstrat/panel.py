@@ -179,6 +179,9 @@ def build(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame, reg
     g = a.groupby(["dispositif_id", "annee"]).agg(montant=("montant_eur", "sum"), n_aides=("montant_eur", "size"),
                                                    n_beneficiaires=("_siren", "nunique"))
     p = g.reindex(grille).fillna(0).reset_index()
+    # Un net négatif (ajustements négatifs sans aide à compenser, HF-94) n'est pas un financement négatif :
+    # le montant annuel d'un dispositif est borné à 0, ce qui évite aussi les log1p invalides.
+    p["montant"] = p["montant"].clip(lower=0.0)
     p["n_aides"] = p["n_aides"].astype(int)
     p["n_beneficiaires"] = p["n_beneficiaires"].astype(int)
     p["famille"] = p["dispositif_id"].map(famille).fillna("autre")

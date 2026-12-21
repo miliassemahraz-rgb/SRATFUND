@@ -19,6 +19,22 @@ Actives : `ademe`, `fonds_vert`, `minimis` (contexte et ciblage seulement), `cor
 rafraîchis après 90 jours). `tam` est désactivée tant qu'aucun export n'est fourni. Configuration :
 `config/fr/settings.yaml` (section `collecte`). Seules des API ouvertes et des fichiers publiés sont utilisés ; les portails Opendatasoft (`Disallow: /api/`) ne sont lus que par téléchargement ciblé de l'accès officiel du jeu (`frstrat/docs/SOURCES.md`, « Décision robots.txt »).
 
+### Nettoyage avant insertion (HF-94) et nouvelles sources (HF-95)
+
+Avant la validation, la déduplication entre sources et l'écriture, chaque source d'aides passe par `nettoyage.py`
+(règles dans `config/fr/nettoyage.yaml`, statut proposé) : identifiants corrigés (Luhn, zéros restaurés, « NR » vers
+absent), dates et années hors plage mises en quarantaine, montants nuls en quarantaine, négatifs compensés avec
+l'aide correspondante ou gardés comme ajustements signalés, montants extrêmes ou ronds signalés (jamais supprimés),
+doublons intra-source retirés si exacts, signalés si probables, nature du montant (attribué, voté, versé,
+équivalent-subvention, contribution UE) et seuil de publication. Les lignes écartées vont dans la table
+`quarantaine` (version, source, identifiant d'aide, motif, année, montant : aucun nom ni identifiant de personne).
+Le bilan par source est dans le manifeste (`nettoyage`) et affiché dans « Qualité des données ». Les séries de
+prévision n'additionnent jamais les avances remboursables ni les coûts totaux (`lecture.load_aides_series`).
+
+Sources ajoutées : `annexe_jaune`, `occitanie_subventions`, `idf_associations`, `idf_entreprises`,
+`cdc_subventions`, `ademe_programmes_etat`. Sirene en masse : extrait mensuel du fichier StockUniteLegale
+(`sirene_stock.py`, cache `data/fr/cache/sirene_stock/`), qui réduit les SIREN « masque non vérifié ».
+
 ## Calendrier et publication
 
 Tâche planifiée Claude Code chaque lundi : `bash scripts/hebdo_fr.sh` (identité git, venv, restauration depuis

@@ -1206,6 +1206,16 @@ faq:
       un point est grave (collecte en échec, baisse de plus de la moitié des lignes, montants aberrants nombreux). Les motifs sont
       écrits sur la carte de la source, dans « Qualité des données » ; les seuils sont proposés (HF-92) et restent à valider.
     sec: "collecte:qualite"
+  - q: Les données sont-elles nettoyées avant d'être utilisées ?
+    mots: [nettoyage, quarantaine, doublons, montants nuls, négatifs, identifiants, avances remboursables, HF-94, qualité]
+    r: >-
+      Oui. Avant d'entrer dans la plateforme, chaque source d'aides passe par un nettoyage (hypothèse HF-94, proposée) :
+      identifiants corrigés ou retirés, années hors plage et montants nuls mis en quarantaine, montants négatifs compensés avec
+      l'aide correspondante ou gardés comme ajustements signalés, montants extrêmes ou ronds signalés sans être supprimés, doublons
+      exacts retirés et doublons probables signalés. Les avances remboursables et les coûts totaux ne sont jamais additionnés
+      dans les prévisions. Le bilan par source (lignes lues, corrigées, mises en quarantaine, montant avant et après) est dans
+      « Qualité des données » de la collecte et dans la Méthode ; la quarantaine ne contient ni nom ni identifiant de personne.
+    sec: "collecte:qualite"
   - q: Pourquoi la fiabilité est-elle mesurée sur plus d'années qu'avant ?
     mots: [années testées, origines, historique, 2016, 2019, fiabilité, backtest, allongé]
     r: >-

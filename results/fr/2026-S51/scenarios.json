@@ -456,7 +456,7 @@
   },
   "rigueur_budgetaire": {
    "ecart_moyen": -0.004907975460122698,
-   "ecart_pondere": -0.016165700697349017,
+   "ecart_pondere": -0.01406930314859367,
    "par_horizon": {
     "2027": -0.004907975460122698,
     "2028": -0.004907975460122698,
@@ -543,15 +543,15 @@
    "ecart_moyen_structurel": 0.0
   },
   "ralentissement": {
-   "ecart_moyen": -0.020000000000000018,
-   "ecart_pondere": -0.022463988457629536,
+   "ecart_moyen": -0.019938650306748486,
+   "ecart_pondere": -0.022143736770433575,
    "par_horizon": {
-    "2027": -0.020000000000000018,
-    "2028": -0.020000000000000018,
-    "2029": -0.020000000000000018
+    "2027": -0.019938650306748486,
+    "2028": -0.019938650306748486,
+    "2029": -0.019938650306748486
    },
    "par_famille": {
-    "autre": -0.019305019305019322,
+    "autre": -0.01922779922779925,
     "emploi_formation": -0.01999999999999998,
     "energie": -0.01857142857142858,
     "export": -0.020000000000000018,
@@ -588,11 +588,11 @@
   },
   "acceleration_transition": {
    "ecart_moyen": 0.015337423312883432,
-   "ecart_pondere": 0.05059073786791446,
+   "ecart_pondere": 0.044022886578493736,
    "par_horizon": {
-    "2027": 0.01533742331288343,
-    "2028": 0.01533742331288343,
-    "2029": 0.01533742331288343
+    "2027": 0.015337423312883432,
+    "2028": 0.015337423312883432,
+    "2029": 0.015337423312883432
    },
    "par_famille": {
     "autre": 0.0,
@@ -628,11 +628,11 @@
     "territoires": 0.0
    },
    "ecart_moyen_ml": 0.0,
-   "ecart_moyen_structurel": 0.01595092024539877
+   "ecart_moyen_structurel": 0.015950920245398775
   },
   "plf_2027": {
    "ecart_moyen": 0.0018360609105676276,
-   "ecart_pondere": 0.007365234865281289,
+   "ecart_pondere": 0.006409282435252406,
    "par_horizon": {
     "2027": 0.0018360609105676276,
     "2028": 0.0018360609105676276,
@@ -679,133 +679,84 @@
  "classement_plf_2027": {
   "2027": {
    "top_k": 10,
-   "n_options": 105,
-   "n_rangs_changes": 17,
+   "n_options": 110,
+   "n_rangs_changes": 8,
    "changements": [
+    {
+     "id": "ademe_economie_circulaire_entreprises",
+     "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
+     "rang_central": 8,
+     "rang_plf": 9,
+     "ecart": -1
+    },
     {
      "id": "ademe_fonds_chaleur_biomasse",
      "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
-     "rang_central": 24,
-     "rang_plf": 20,
-     "ecart": 4
+     "rang_central": 9,
+     "rang_plf": 8,
+     "ecart": 1
     },
     {
-     "id": "ademe_eau",
-     "libelle": "Innov'Eau (ADEME)",
-     "rang_central": 22,
-     "rang_plf": 23,
-     "ecart": -1
+     "id": "ademe_fonds_chaleur_chaleur_fatale",
+     "libelle": "Fonds Chaleur - récupération de chaleur fatale (ADEME)",
+     "rang_central": 31,
+     "rang_plf": 30,
+     "ecart": 1
     },
     {
      "id": "ademe_fonds_chaleur_geothermie",
      "libelle": "Fonds Chaleur - géothermie et aérothermie (ADEME)",
-     "rang_central": 81,
-     "rang_plf": 80,
+     "rang_central": 26,
+     "rang_plf": 25,
      "ecart": 1
     },
     {
-     "id": "ademe_fonds_tourisme_durable",
-     "libelle": "Fonds Tourisme Durable (ADEME)",
-     "rang_central": 7,
-     "rang_plf": 6,
-     "ecart": 1
-    },
-    {
-     "id": "ademe_industrie_velo_vehicules",
-     "libelle": "Industries du vélo et véhicules intermédiaires (ADEME)",
-     "rang_central": 30,
-     "rang_plf": 31,
-     "ecart": -1
-    },
-    {
-     "id": "ademe_renouvellement_forestier",
-     "libelle": "Renouvellement forestier (ADEME)",
-     "rang_central": 45,
-     "rang_plf": 46,
-     "ecart": -1
-    },
-    {
-     "id": "fts_defence_industrie",
-     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
-     "rang_central": 6,
-     "rang_plf": 7,
+     "id": "horizon_cofund",
+     "libelle": "Horizon Europe - cofinancement de programmes (COFUND)",
+     "rang_central": 25,
+     "rang_plf": 26,
      "ecart": -1
     },
     {
      "id": "horizon_ju_ia",
      "libelle": "Horizon Europe - actions d'innovation des entreprises communes (JU-IA)",
-     "rang_central": 66,
-     "rang_plf": 67,
-     "ecart": -1
-    },
-    {
-     "id": "reg28:impulsion-developpement",
-     "libelle": "Impulsion développement",
-     "rang_central": 65,
-     "rang_plf": 64,
-     "ecart": 1
-    },
-    {
-     "id": "reg28:impulsion-export-global",
-     "libelle": "Impulsion export global",
-     "rang_central": 20,
-     "rang_plf": 21,
-     "ecart": -1
-    },
-    {
-     "id": "reg28:impulsion-export-mission-collective",
-     "libelle": "Impulsion export mission collective",
-     "rang_central": 21,
-     "rang_plf": 22,
-     "ecart": -1
-    },
-    {
-     "id": "reg28:impulsion-transition",
-     "libelle": "Impulsion transition",
-     "rang_central": 23,
-     "rang_plf": 24,
+     "rang_central": 30,
+     "rang_plf": 31,
      "ecart": -1
     },
     {
      "id": "reg28:projet-d-innovation-en-collaboration-feder-21-27",
      "libelle": "Projet d'innovation en collaboration (FEDER 21-27)",
-     "rang_central": 67,
-     "rang_plf": 66,
-     "ecart": 1
-    },
-    {
-     "id": "reg52:fonds-d-aide-a-la-creation-cinematographique",
-     "libelle": "fonds d'aide à la création cinématographique",
-     "rang_central": 46,
-     "rang_plf": 45,
-     "ecart": 1
-    },
-    {
-     "id": "reg52:operations-de-recherches-et-developpement",
-     "libelle": "opérations de recherches et développement",
-     "rang_central": 80,
-     "rang_plf": 81,
+     "rang_central": 74,
+     "rang_plf": 75,
      "ecart": -1
+    },
+    {
+     "id": "reg28:soutien-au-developpement-local-mene-par-les-acteurs-locaux-d",
+     "libelle": "Soutien au Développement Local mené par les Acteurs Locaux-DLAL (FEAMPA)",
+     "rang_central": 75,
+     "rang_plf": 74,
+     "ecart": 1
     }
    ],
    "entrees_top": [],
    "sorties_top": [],
    "top_central": [
     {
-     "id": "fts_cef_transport",
-     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
+     "id": "ademe_decarbonation_industrie",
+     "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
      "rang_central": 1,
      "rang_plf": 1
     },
     {
-     "id": "fv_recyclage_foncier",
-     "libelle": "Fonds vert - recyclage foncier et friches",
+     "id": "fts_cef_transport",
+     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
      "rang_central": 2,
      "rang_plf": 2
     },
     {
-     "id": "ademe_decarbonation_industrie",
-     "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
+     "id": "fv_recyclage_foncier",
+     "libelle": "Fonds vert - recyclage foncier et friches",
      "rang_central": 3,
      "rang_plf": 3
     },
@@ -816,26 +767,158 @@
      "rang_plf": 4
     },
     {
-     "id": "ademe_filiere_bois_biosource",
-     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
+     "id": "fts_defence_industrie",
+     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
      "rang_central": 5,
      "rang_plf": 5
     },
     {
-     "id": "ademe_fonds_tourisme_durable",
-     "libelle": "Fonds Tourisme Durable (ADEME)",
-     "rang_central": 7,
+     "id": "ademe_filiere_bois_biosource",
+     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
+     "rang_central": 6,
      "rang_plf": 6
+    },
+    {
+     "id": "ademe_fonds_chaleur_reseaux",
+     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+     "rang_central": 7,
+     "rang_plf": 7
+    },
+    {
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+     "rang_central": 9,
+     "rang_plf": 8
+    },
+    {
+     "id": "ademe_economie_circulaire_entreprises",
+     "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
+     "rang_central": 8,
+     "rang_plf": 9
+    },
+    {
+     "id": "ademe_mobilite_decarbonee",
+     "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
+     "rang_central": 10,
+     "rang_plf": 10
+    }
+   ],
+   "noyau_stable": {
+    "rang_max": 20,
+    "n": 14,
+    "sortent": [],
+    "rang_change": [
+     {
+      "id": "ademe_economie_circulaire_entreprises",
+      "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
+      "rang_central": 8,
+      "rang_plf": 9
+     },
+     {
+      "id": "ademe_fonds_chaleur_biomasse",
+      "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+      "rang_central": 9,
+      "rang_plf": 8
+     }
+    ]
+   }
+  },
+  "2028": {
+   "top_k": 10,
+   "n_options": 110,
+   "n_rangs_changes": 6,
+   "changements": [
+    {
+     "id": "reg28:projet-d-innovation-en-collaboration-feder-21-27",
+     "libelle": "Projet d'innovation en collaboration (FEDER 21-27)",
+     "rang_central": 74,
+     "rang_plf": 75,
+     "ecart": -1
+    },
+    {
+     "id": "reg28:soutien-au-developpement-local-mene-par-les-acteurs-locaux-d",
+     "libelle": "Soutien au Développement Local mené par les Acteurs Locaux-DLAL (FEAMPA)",
+     "rang_central": 75,
+     "rang_plf": 74,
+     "ecart": 1
+    },
+    {
+     "id": "reg52:equipement-des-gares-et-haltes",
+     "libelle": "Equipement des gares et haltes",
+     "rang_central": 94,
+     "rang_plf": 93,
+     "ecart": 1
+    },
+    {
+     "id": "reg52:liaison-helicoptere-ile-d-yeu",
+     "libelle": "Liaison hélicoptère Ile d'Yeu",
+     "rang_central": 71,
+     "rang_plf": 72,
+     "ecart": -1
+    },
+    {
+     "id": "reg52:soutien-aux-investissements-touristiques",
+     "libelle": "Soutien aux investissements touristiques",
+     "rang_central": 72,
+     "rang_plf": 71,
+     "ecart": 1
+    },
+    {
+     "id": "reg53:agriculture-filiere-bois-et-alimentation",
+     "libelle": "Agriculture, filière bois et alimentation",
+     "rang_central": 93,
+     "rang_plf": 94,
+     "ecart": -1
+    }
+   ],
+   "entrees_top": [],
+   "sorties_top": [],
+   "top_central": [
+    {
+     "id": "ademe_decarbonation_industrie",
+     "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
+     "rang_central": 1,
+     "rang_plf": 1
+    },
+    {
+     "id": "fts_cef_transport",
+     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
+     "rang_central": 2,
+     "rang_plf": 2
+    },
+    {
+     "id": "fv_recyclage_foncier",
+     "libelle": "Fonds vert - recyclage foncier et friches",
+     "rang_central": 3,
+     "rang_plf": 3
+    },
+    {
+     "id": "fts_innovation_fund",
+     "libelle": "Fonds pour l'innovation (Innovation Fund)",
+     "rang_central": 4,
+     "rang_plf": 4
     },
     {
      "id": "fts_defence_industrie",
      "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
+     "rang_central": 5,
+     "rang_plf": 5
+    },
+    {
+     "id": "ademe_filiere_bois_biosource",
+     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
      "rang_central": 6,
+     "rang_plf": 6
+    },
+    {
+     "id": "ademe_fonds_chaleur_reseaux",
+     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+     "rang_central": 7,
      "rang_plf": 7
     },
     {
-     "id": "fts_esf_emploi",
-     "libelle": "FSE+ et emploi et innovation sociale",
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
      "rang_central": 8,
      "rang_plf": 8
     },
@@ -854,322 +937,63 @@
    ],
    "noyau_stable": {
     "rang_max": 20,
-    "n": 4,
-    "sortent": [],
-    "rang_change": []
-   }
-  },
-  "2028": {
-   "top_k": 10,
-   "n_options": 105,
-   "n_rangs_changes": 23,
-   "changements": [
-    {
-     "id": "ademe_fonds_chaleur_geothermie",
-     "libelle": "Fonds Chaleur - géothermie et aérothermie (ADEME)",
-     "rang_central": 51,
-     "rang_plf": 41,
-     "ecart": 10
-    },
-    {
-     "id": "ademe_fonds_chaleur_chaleur_fatale",
-     "libelle": "Fonds Chaleur - récupération de chaleur fatale (ADEME)",
-     "rang_central": 64,
-     "rang_plf": 59,
-     "ecart": 5
-    },
-    {
-     "id": "ademe_renouvellement_forestier",
-     "libelle": "Renouvellement forestier (ADEME)",
-     "rang_central": 46,
-     "rang_plf": 48,
-     "ecart": -2
-    },
-    {
-     "id": "reg52:autres-operations-ferroviaires",
-     "libelle": "Autres opérations ferroviaires",
-     "rang_central": 45,
-     "rang_plf": 47,
-     "ecart": -2
-    },
-    {
-     "id": "ademe_economie_circulaire_entreprises",
-     "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
-     "rang_central": 9,
-     "rang_plf": 10,
-     "ecart": -1
-    },
-    {
-     "id": "ademe_fonds_chaleur_reseaux",
-     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
-     "rang_central": 10,
-     "rang_plf": 9,
-     "ecart": 1
-    },
-    {
-     "id": "ademe_innovation_energie",
-     "libelle": "Innovation énergie : briques technologiques, systèmes énergétiques, carburants, éolien (ADEME)",
-     "rang_central": 67,
-     "rang_plf": 68,
-     "ecart": -1
-    },
-    {
-     "id": "ademe_pacte_industrie",
-     "libelle": "PACTE Industrie et opérations collectives de décarbonation (ADEME)",
-     "rang_central": 59,
-     "rang_plf": 60,
-     "ecart": -1
-    },
-    {
-     "id": "fts_agriculture_peche",
-     "libelle": "Agriculture et pêche (FEAGA, FEAMPA)",
-     "rang_central": 61,
-     "rang_plf": 62,
-     "ecart": -1
-    },
-    {
-     "id": "horizon_ju_ia",
-     "libelle": "Horizon Europe - actions d'innovation des entreprises communes (JU-IA)",
-     "rang_central": 50,
-     "rang_plf": 51,
-     "ecart": -1
-    },
-    {
-     "id": "reg28:impulsion-developpement",
-     "libelle": "Impulsion développement",
-     "rang_central": 70,
-     "rang_plf": 69,
-     "ecart": 1
-    },
-    {
-     "id": "reg28:trans-sport-en-normandie",
-     "libelle": "Trans'sport en Normandie",
-     "rang_central": 44,
-     "rang_plf": 45,
-     "ecart": -1
-    },
-    {
-     "id": "reg52:abbaye-royale-de-fontevraud",
-     "libelle": "abbaye royale de Fontevraud",
-     "rang_central": 43,
-     "rang_plf": 44,
-     "ecart": -1
-    },
-    {
-     "id": "reg52:actions-collectives-en-faveur-des-filieres-mise-en-marche-pr",
-     "libelle": "Actions collectives en faveur des filières-Mise en marché - promotion",
-     "rang_central": 63,
-     "rang_plf": 64,
-     "ecart": -1
-    },
-    {
-     "id": "reg52:actions-fonctionnement-recherche",
-     "libelle": "Actions Fonctionnement Recherche",
-     "rang_central": 68,
-     "rang_plf": 67,
-     "ecart": 1
-    }
-   ],
-   "entrees_top": [],
-   "sorties_top": [],
-   "top_central": [
-    {
-     "id": "fts_cef_transport",
-     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
-     "rang_central": 1,
-     "rang_plf": 1
-    },
-    {
-     "id": "fv_recyclage_foncier",
-     "libelle": "Fonds vert - recyclage foncier et friches",
-     "rang_central": 2,
-     "rang_plf": 2
-    },
-    {
-     "id": "ademe_decarbonation_industrie",
-     "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
-     "rang_central": 3,
-     "rang_plf": 3
-    },
-    {
-     "id": "fts_innovation_fund",
-     "libelle": "Fonds pour l'innovation (Innovation Fund)",
-     "rang_central": 4,
-     "rang_plf": 4
-    },
-    {
-     "id": "ademe_fonds_tourisme_durable",
-     "libelle": "Fonds Tourisme Durable (ADEME)",
-     "rang_central": 5,
-     "rang_plf": 5
-    },
-    {
-     "id": "ademe_filiere_bois_biosource",
-     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
-     "rang_central": 6,
-     "rang_plf": 6
-    },
-    {
-     "id": "fts_esf_emploi",
-     "libelle": "FSE+ et emploi et innovation sociale",
-     "rang_central": 7,
-     "rang_plf": 7
-    },
-    {
-     "id": "fts_defence_industrie",
-     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
-     "rang_central": 8,
-     "rang_plf": 8
-    },
-    {
-     "id": "ademe_fonds_chaleur_reseaux",
-     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
-     "rang_central": 10,
-     "rang_plf": 9
-    },
-    {
-     "id": "ademe_economie_circulaire_entreprises",
-     "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
-     "rang_central": 9,
-     "rang_plf": 10
-    }
-   ],
-   "noyau_stable": {
-    "rang_max": 20,
-    "n": 3,
+    "n": 13,
     "sortent": [],
     "rang_change": []
    }
   },
   "2029": {
    "top_k": 10,
-   "n_options": 105,
-   "n_rangs_changes": 18,
+   "n_options": 110,
+   "n_rangs_changes": 4,
    "changements": [
     {
-     "id": "ademe_fonds_chaleur_geothermie",
-     "libelle": "Fonds Chaleur - géothermie et aérothermie (ADEME)",
-     "rang_central": 45,
-     "rang_plf": 38,
-     "ecart": 7
-    },
-    {
-     "id": "ademe_fonds_chaleur_chaleur_fatale",
-     "libelle": "Fonds Chaleur - récupération de chaleur fatale (ADEME)",
-     "rang_central": 58,
-     "rang_plf": 54,
-     "ecart": 4
-    },
-    {
-     "id": "horizon_ju_ia",
-     "libelle": "Horizon Europe - actions d'innovation des entreprises communes (JU-IA)",
-     "rang_central": 46,
-     "rang_plf": 49,
-     "ecart": -3
-    },
-    {
-     "id": "reg52:fonds-d-aide-a-la-creation-cinematographique",
-     "libelle": "fonds d'aide à la création cinématographique",
-     "rang_central": 49,
-     "rang_plf": 47,
-     "ecart": 2
-    },
-    {
-     "id": "ademe_industrie_velo_vehicules",
-     "libelle": "Industries du vélo et véhicules intermédiaires (ADEME)",
+     "id": "ademe_fonds_chaleur_solaire_thermique",
+     "libelle": "Fonds Chaleur - solaire thermique (ADEME)",
      "rang_central": 38,
-     "rang_plf": 39,
-     "ecart": -1
-    },
-    {
-     "id": "reg28:impulsion-developpement",
-     "libelle": "Impulsion développement",
-     "rang_central": 70,
-     "rang_plf": 69,
+     "rang_plf": 37,
      "ecart": 1
     },
     {
-     "id": "reg28:missions-locales-actions-de-raccrochage-elargissement-des-ch",
-     "libelle": "Missions Locales-Actions de raccrochage, élargissement des choix professionnels (FSE+21-27/Région)",
-     "rang_central": 39,
-     "rang_plf": 40,
+     "id": "fts_creative_europe",
+     "libelle": "Europe créative",
+     "rang_central": 37,
+     "rang_plf": 38,
      "ecart": -1
     },
     {
-     "id": "reg28:renforcement-de-l-offre-locative-dans-les-centres-villes-et",
-     "libelle": "Renforcement de l'offre locative dans les centres-villes et les centres-bourgs ruraux",
-     "rang_central": 54,
-     "rang_plf": 55,
+     "id": "reg28:projet-d-innovation-en-collaboration-feder-21-27",
+     "libelle": "Projet d'innovation en collaboration (FEDER 21-27)",
+     "rang_central": 74,
+     "rang_plf": 75,
      "ecart": -1
     },
     {
-     "id": "reg28:soutien-aux-initiatives-territoriales-pour-ameliorer-l-offre",
-     "libelle": "Soutien aux initiatives territoriales pour améliorer l'offre de soins en Normandie",
-     "rang_central": 56,
-     "rang_plf": 57,
-     "ecart": -1
-    },
-    {
-     "id": "reg28:trans-sport-en-normandie",
-     "libelle": "Trans'sport en Normandie",
-     "rang_central": 44,
-     "rang_plf": 45,
-     "ecart": -1
-    },
-    {
-     "id": "reg52:abbaye-royale-de-fontevraud",
-     "libelle": "abbaye royale de Fontevraud",
-     "rang_central": 43,
-     "rang_plf": 44,
-     "ecart": -1
-    },
-    {
-     "id": "reg52:aide-aux-manifestations-culturelles",
-     "libelle": "Aide aux manifestations culturelles",
-     "rang_central": 57,
-     "rang_plf": 58,
-     "ecart": -1
-    },
-    {
-     "id": "reg52:autres-operations-ferroviaires",
-     "libelle": "Autres opérations ferroviaires",
-     "rang_central": 47,
-     "rang_plf": 46,
+     "id": "reg28:soutien-au-developpement-local-mene-par-les-acteurs-locaux-d",
+     "libelle": "Soutien au Développement Local mené par les Acteurs Locaux-DLAL (FEAMPA)",
+     "rang_central": 75,
+     "rang_plf": 74,
      "ecart": 1
-    },
-    {
-     "id": "reg52:investissement-agriculture-durable-projets-precompetitifs-ag",
-     "libelle": "Investissement agriculture durable projets précompétitifs agricoles innovation",
-     "rang_central": 42,
-     "rang_plf": 43,
-     "ecart": -1
-    },
-    {
-     "id": "reg52:liaison-helicoptere-ile-d-yeu",
-     "libelle": "Liaison hélicoptère Ile d'Yeu",
-     "rang_central": 40,
-     "rang_plf": 41,
-     "ecart": -1
     }
    ],
    "entrees_top": [],
    "sorties_top": [],
    "top_central": [
     {
-     "id": "fts_cef_transport",
-     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
+     "id": "ademe_decarbonation_industrie",
+     "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
      "rang_central": 1,
      "rang_plf": 1
     },
     {
-     "id": "fv_recyclage_foncier",
-     "libelle": "Fonds vert - recyclage foncier et friches",
+     "id": "fts_cef_transport",
+     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
      "rang_central": 2,
      "rang_plf": 2
     },
     {
-     "id": "ademe_decarbonation_industrie",
-     "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
+     "id": "fv_recyclage_foncier",
+     "libelle": "Fonds vert - recyclage foncier et friches",
      "rang_central": 3,
      "rang_plf": 3
     },
@@ -1180,8 +1004,8 @@
      "rang_plf": 4
     },
     {
-     "id": "ademe_fonds_tourisme_durable",
-     "libelle": "Fonds Tourisme Durable (ADEME)",
+     "id": "fts_defence_industrie",
+     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
      "rang_central": 5,
      "rang_plf": 5
     },
@@ -1192,33 +1016,33 @@
      "rang_plf": 6
     },
     {
-     "id": "fts_esf_emploi",
-     "libelle": "FSE+ et emploi et innovation sociale",
+     "id": "ademe_fonds_chaleur_reseaux",
+     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
      "rang_central": 7,
      "rang_plf": 7
     },
     {
-     "id": "fts_defence_industrie",
-     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
      "rang_central": 8,
      "rang_plf": 8
     },
     {
-     "id": "ademe_fonds_chaleur_reseaux",
-     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+     "id": "ademe_economie_circulaire_entreprises",
+     "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
      "rang_central": 9,
      "rang_plf": 9
     },
     {
-     "id": "ademe_economie_circulaire_entreprises",
-     "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
+     "id": "ademe_mobilite_decarbonee",
+     "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
      "rang_central": 10,
      "rang_plf": 10
     }
    ],
    "noyau_stable": {
     "rang_max": 20,
-    "n": 3,
+    "n": 13,
     "sortent": [],
     "rang_change": []
    }

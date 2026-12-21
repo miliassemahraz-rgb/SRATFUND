@@ -79,7 +79,7 @@ def vagues(aides: pd.DataFrame, refs: list[dict] | None = None, ecart_jours: int
         rang = vus[(disp, an)]
         r = meta[disp]
         montants = v["montant_eur"]
-        budget = float(montants.sum()) if montants.notna().any() else float("nan")
+        budget = max(float(montants.sum()), 0.0) if montants.notna().any() else float("nan")  # net négatif (HF-94) : 0
         sources = sorted(set(g["source"].astype(str)))
         shas = sorted(set(g["source_sha256"].dropna().astype(str))) if "source_sha256" in g.columns else []
         rows.append({
