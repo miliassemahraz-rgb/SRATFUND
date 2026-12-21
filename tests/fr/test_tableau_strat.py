@@ -307,7 +307,7 @@ def test_administration_publique_retiree_des_activites_a_prospecter(resultats, t
         rangs = [x["g"] for x in sorted((x for x in liste if x["a"] == an), key=lambda x: x["g"])]
         assert rangs == list(range(1, len(rangs) + 1))                          # rangs sans trou
     o = [x for x in d["activites"] if x["n"] == "section" and x["c"] == "O"]
-    assert o and all(not x["rc"] and note in x["rr"] and x["rg"] is None for x in o)    # reste consultable, non recommandable
+    assert o and all(not x["rc"] and note in x["rr"] and x.get("rg") is None for x in o)    # reste consultable, non recommandable
     div_o = [x for x in d["activites"] if x["n"] == "division" and "section O" in (x["l"] or "")]
     assert all(not x["rc"] for x in div_o)
     assert any(x["rc"] for x in d["activites"] if x["n"] == "section")          # P, Q, R, S non exclues : toujours recommandables

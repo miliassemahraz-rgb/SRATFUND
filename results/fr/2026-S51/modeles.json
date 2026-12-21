@@ -5,17 +5,16 @@
    "variante": "ridge_contraint_relatif_nowcast",
    "base": "ridge_contraint_relatif",
    "retard_publication_jours": 90,
-   "jour_coupe": "09-21",
+   "jour_coupe": "09-22",
    "origines": [
     2019,
     2020,
-    2021,
     2022,
     2023,
     2024,
     2025
    ],
-   "n_origines": 7,
+   "n_origines": 6,
    "origines_testees": [
     2019,
     2020,
@@ -28,7 +27,6 @@
    "n_evalues": {
     "2019": 71,
     "2020": 68,
-    "2021": 56,
     "2022": 57,
     "2023": 86,
     "2024": 225,
@@ -44,43 +42,43 @@
     "2025": 564
    },
    "mase_par_origine": {
-    "2019": 1.5773307747042216,
-    "2020": 0.5345944738594042,
-    "2021": 2.2941944290586327,
-    "2022": 1.19162783543827,
-    "2023": 0.9572326041079773,
-    "2024": 0.826626218329443,
-    "2025": 0.9695173819118813
+    "2019": 1.577327729357596,
+    "2020": 0.5342271988281354,
+    "2021": 2.2946032432754673,
+    "2022": 1.1895888838541158,
+    "2023": 0.9555738561804615,
+    "2024": 0.8265849273768128,
+    "2025": 0.9676207533172085
    },
-   "mase_variante": 1.1930176739156901,
-   "couverture_variante": 0.8652209289692866,
-   "mase_publie": 1.0773166450867728,
-   "mase_reference": 1.0773166450867728,
+   "mase_variante": 1.008487224819055,
+   "couverture_variante": 0.8606148933213107,
+   "mase_publie": 0.8823444526784492,
+   "mase_reference": 0.8823444526784492,
    "reference": "persistance",
-   "couverture_publie": 0.7932512586605746,
+   "couverture_publie": 0.7945074208182894,
    "plancher_2026": {
     "violation": 0.2513089005235602,
-    "ecart_median": 0.5694094285936668,
+    "ecart_median": 0.5671232859523392,
     "n": 191
    },
    "sensibilite_retard": [
     {
      "retard_jours": 0,
-     "jour_coupe": "12-20",
-     "mase": 1.2348811337615848,
-     "couverture": 0.8787128595174372
+     "jour_coupe": "12-21",
+     "mase": 1.0354584685254888,
+     "couverture": 0.8733792884846293
     },
     {
      "retard_jours": 180,
-     "jour_coupe": "06-23",
-     "mase": 1.206521622802574,
-     "couverture": 0.8626456605885245
+     "jour_coupe": "06-24",
+     "mase": 1.0255772853275154,
+     "couverture": 0.8576923927561686
     }
    ],
    "publiee": false,
-   "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : MASE 1.193 non inférieur à celui du modèle publié persistance (1.077) ; MASE 1.193 non inférieur à celui de la référence naïve persistance (1.077). Le modèle publié (persistance) est conservé (MASE 1.193 pour la variante contre 1.077, sur 7 origine(s) comparable(s)).",
+   "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : MASE 1.008 non inférieur à celui du modèle publié persistance (0.882) ; MASE 1.008 non inférieur à celui de la référence naïve persistance (0.882). Le modèle publié (persistance) est conservé (MASE 1.008 pour la variante contre 0.882, sur 6 origine(s) comparable(s)).",
    "notes": [
-    "Le test SIMULE l'année partielle : pour chaque origine T, montants de l'année T attribués jusqu'à la date de coupe (09-21) ; la saisonnalité de chaque source n'utilise que les années complètes antérieures à T.",
+    "Le test SIMULE l'année partielle : pour chaque origine T, montants de l'année T attribués jusqu'à la date de coupe (09-22) ; la saisonnalité de chaque source n'utilise que les années complètes antérieures à T.",
     "BIAIS : la date d'attribution n'est pas la date de publication. Les données réelles arrivent avec retard : le test est optimiste. Retard de publication prudent retenu : 90 jours (réglage, non mesuré : une seule collecte datée, le retard réel de chaque source n'est pas estimable) ; sensibilité aux autres retards donnée.",
     "Ce que la mesure valide : l'estimation de l'année EN COURS à partir de son montant partiel (horizon 1). Les années suivantes (2027-2029) reprennent ce niveau sans croissance additionnelle : non mesurées.",
     "Une seule origine entraînée (2025) sert à la décision : l'origine 2024 n'a aucune paire d'apprentissage (la variante y vaut le modèle de base). Peu de recul : conclusion fragile."
@@ -94,13 +92,12 @@
    "origines": [
     2019,
     2020,
-    2021,
     2022,
     2023,
     2024,
     2025
    ],
-   "n_origines": 7,
+   "n_origines": 6,
    "origines_testees": [
     2019,
     2020,
@@ -113,7 +110,6 @@
    "n_evalues": {
     "2019": 71,
     "2020": 68,
-    "2021": 56,
     "2022": 57,
     "2023": 86,
     "2024": 225,
@@ -146,19 +142,19 @@
     "2024": 0.9171648624914581,
     "2025": 1.1050979101115652
    },
-   "mase_variante": 1.2606579552101833,
-   "couverture_variante": 0.86371728968276,
-   "mase_publie": 1.0773166450867728,
-   "mase_reference": 1.0773166450867728,
+   "mase_variante": 1.0821329698472468,
+   "couverture_variante": 0.8588606474870296,
+   "mase_publie": 0.8823444526784492,
+   "mase_reference": 0.8823444526784492,
    "reference": "persistance",
-   "couverture_publie": 0.7932512586605746,
+   "couverture_publie": 0.7945074208182894,
    "plancher_2026": {
     "violation": 0.15706806282722513,
     "ecart_median": 0.6503128158547329,
     "n": 191
    },
    "publiee": false,
-   "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 1.261 non inférieur à celui du modèle publié persistance (1.077) ; MASE 1.261 non inférieur à celui de la référence naïve persistance (1.077). Le modèle publié (persistance) est conservé (MASE 1.261 pour la variante contre 1.077, sur 7 origine(s) comparable(s)).",
+   "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 1.082 non inférieur à celui du modèle publié persistance (0.882) ; MASE 1.082 non inférieur à celui de la référence naïve persistance (0.882). Le modèle publié (persistance) est conservé (MASE 1.082 pour la variante contre 0.882, sur 6 origine(s) comparable(s)).",
    "notes": [
     "Variable : variation des crédits de paiement du programme rattaché (LFI de l'année précédente -> PLF de l'année cible), connue à l'origine (PLF déposé en octobre de l'année précédente, HF-14), bornée à [-0.5, 1.0]. Seuls les dispositifs rattachés dans config/fr/budget_programmes.yaml (statut proposé) en bénéficient ; les autres gardent le ridge relatif de base.",
     "L'historique des variations mêle trois périmètres (crédits par programme, budget vert, subventions aux opérateurs) : on ne compare jamais deux périmètres dans une même variation, mais le coefficient appris les mélange.",
@@ -171,49 +167,51 @@
   "choix": {
    "retenu": "persistance",
    "metrique": "mase",
-   "valeur": 1.0773166450867728,
+   "valeur": 0.8823444526784492,
    "reference": "persistance",
-   "valeur_reference": 1.0773166450867728,
+   "valeur_reference": 0.8823444526784492,
    "bat_reference": false,
-   "raison": "le meilleur modèle (grille_A_causale : 1.218) ne bat pas la référence naïve persistance (1.077) sur mase : la référence est publiée (règle D3) ; exclus au contrôle du plancher 2026 : ridge_contraint (violation du plancher 2026 33 % contre 19 % pour moyenne_propre (écart > 10 points)) ; gbm (violation du plancher 2026 30 % contre 19 % pour moyenne_propre (écart > 10 points)) ; ridge_contraint_pool (violation du plancher 2026 33 % contre 19 % pour moyenne_propre (écart > 10 points)) ; gbm_pool (violation du plancher 2026 35 % contre 19 % pour moyenne_propre (écart > 10 points))",
+   "raison": "le meilleur modèle (grille_A_causale : 1.080) ne bat pas la référence naïve persistance (0.882) sur mase : la référence est publiée (règle D3) ; exclus au contrôle du plancher 2026 : ridge_contraint (violation du plancher 2026 33 % contre 19 % pour moyenne_propre (écart > 10 points)) ; gbm (violation du plancher 2026 30 % contre 19 % pour moyenne_propre (écart > 10 points)) ; ridge_contraint_pool (violation du plancher 2026 33 % contre 19 % pour moyenne_propre (écart > 10 points)) ; gbm_pool (violation du plancher 2026 35 % contre 19 % pour moyenne_propre (écart > 10 points)) ; origine(s) 2021 exclue(s) du choix du modèle (rupture de série, HF-93), calculée(s) et affichée(s) par ailleurs",
    "classement": [
     [
      "persistance",
-     1.0773166450867728
+     0.8823444526784492
     ],
     [
      "empilement",
-     1.1215249668068892
+     0.9826601373481569
     ],
     [
      "grille_A_causale",
-     1.218322373983213
+     1.0800569777908307
     ],
     [
      "ridge_contraint_relatif",
-     1.2606579552101833
-    ],
-    [
-     "moyenne_propre",
-     1.3482130098674054
+     1.0821329698472468
     ],
     [
      "gbm_relatif",
-     1.3710198113841643
+     1.157923391916087
+    ],
+    [
+     "moyenne_propre",
+     1.2247258581506808
     ],
     [
      "croissance_moyenne",
-     2.619471689857832
+     2.6431753876092934
     ]
    ],
    "origines_communes": [
     2019,
     2020,
-    2021,
     2022,
     2023,
     2024,
     2025
+   ],
+   "origines_exclues_choix": [
+    2021
    ],
    "exclus": {
     "ridge_contraint": "violation du plancher 2026 33 % contre 19 % pour moyenne_propre (écart > 10 points)",
@@ -249,14 +247,17 @@
   "origines_communes": [
    2019,
    2020,
-   2021,
    2022,
    2023,
    2024,
    2025
   ],
+  "origines_exclues_choix": [
+   2021
+  ],
+  "motif_origines_exclues_choix": "rupture FTS",
   "horizon_teste": "1 an",
-  "metrique_decision": "MASE sur les origines communes (candidats entraînés sur >= 20 paires)",
+  "metrique_decision": "MASE sur les origines communes (candidats entraînés sur >= 20 paires) ; origine(s) 2021 exclue(s) du choix (HF-93)",
   "poids_empilement_par_origine": {
    "2019": {
     "persistance": 0.1,
@@ -825,9 +826,9 @@
   }
  },
  "cellules": {
-  "as_of": "2026-12-20",
+  "as_of": "2026-12-21",
   "version_collecte": "2026-S51",
-  "duree_s": 562.9,
+  "duree_s": 100.7,
   "periodes": {
    "derniere_complete": "2025-S2",
    "premiere": "2022-S1",

@@ -471,6 +471,15 @@ async function verifierQualite(navigateur) {
   verifie(/Historique et origines de test/.test(m) && /Qualité des données/.test(m), 'strat : Méthode avec historique/origines et qualité des données');
   verifie(await o.page.evaluate(() => document.querySelectorAll('#meth-historique tbody tr').length >= 5), 'strat : tableau des origines (au moins 5 lignes)');
   verifie(await o.page.evaluate(() => !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(document.body.innerText)), 'strat : aucun identifiant à 9 chiffres affiché');
+  /* HF-93 : origine 2021 marquée « exclue du choix du modèle (rupture FTS) », toujours affichée dans la table des origines */
+  verifie(await o.page.evaluate(() => { const c = document.getElementById('orig-role-2021'); return !!c && /exclue du choix du modèle \(rupture FTS\)/.test(c.innerText) && c.parentElement.querySelector('th').innerText.trim() === '2021'; }), 'strat : origine 2021 affichée et marquée « exclue du choix du modèle (rupture FTS) »');
+  verifie(await o.page.evaluate(() => { const c = document.getElementById('orig-role-2022'); return !!c && /retenue pour le choix du modèle/.test(c.innerText); }), 'strat : origine 2022 retenue pour le choix du modèle');
+  /* Administration publique retirée de « Activités à prospecter » (décision utilisateur du 21/12/2026) */
+  await o.page.evaluate(() => aller('feuille-de-route')); await attends(400);
+  verifie(await o.page.evaluate(() => { const s = document.querySelector('#feu-corps section[aria-label="Activités à prospecter"]'); return !!s && /Administration publique retirée \(décision utilisateur du 21\/12\/2026\)/.test(s.innerText) && !/Administration publique(?! retirée)/.test(s.innerText) && s.querySelectorAll('li').length >= 5; }), 'strat : « Activités à prospecter » sans administration publique, avec la note de retrait');
+  verifie(await o.page.evaluate(() => { const s = document.querySelector('#feu-corps section[aria-label="Activités à prospecter"]'); return /Enseignement|Santé humaine|Autres activités de services/.test(s.innerText); }), 'strat : sections P, Q, S toujours listées (non exclues)');
+  await o.page.evaluate(() => aller('activites-clients')); await attends(400);
+  verifie(await o.page.evaluate(() => /Administration publique retirée/.test(document.getElementById('act-corps').innerText)), 'strat : note de retrait aussi dans Activités et clients');
   await o.page.screenshot({ path: path.join(CAPTURES, 'methode-historique-qualite-1280x800.png'), fullPage: true });
   verifie(o.erreurs.length === 0, 'strat qualité : aucune erreur console (' + o.erreurs.join(' | ') + ')');
   await o.ctx.close();

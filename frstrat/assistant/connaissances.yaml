@@ -187,7 +187,9 @@ glossaire:
       Un modèle n'est publié que s'il bat strictement la meilleure référence naïve (persistance, croissance moyenne,
       moyenne_propre) sur la métrique principale (MASE pour les montants, Brier pour les probabilités). Sinon la
       meilleure référence est publiée et la raison est écrite sur la page Méthode. Les égalités vont au modèle le plus
-      simple.
+      simple. Depuis le 21/12/2026 (HF-93, proposée), la moyenne qui sert à cette règle laisse de côté l'origine de test 2021
+      (rupture de périmètre des subventions européennes FTS) : elle reste calculée et affichée, marquée « exclue du choix
+      du modèle ». Le modèle publié reste la persistance avec ou sans cette origine.
     sec: "strat:methode"
     voir: [mase, brier]
   - id: plancher_2026
@@ -1210,6 +1212,7 @@ faq:
       Les sources dont le jeu le permet (subventions des Régions, subventions européennes, Horizon 2020) ont été collectées
       depuis 2016, ce qui permet de tester les prévisions sur plus d'années que 2024 et 2025. Les années en rupture manifeste
       sont écartées de l'apprentissage. La page Méthode donne les années testées et le nombre de dispositifs par année.
+      L'origine 2021 est calculée et affichée mais exclue du choix du modèle (rupture de périmètre FTS, HF-93, proposée).
     sec: "strat:methode"
   - q: Comment imprimer ou enregistrer la note en PDF ?
     mots: [imprimer, PDF, impression, note, synthèse, comité, papier, A4]
@@ -1238,7 +1241,7 @@ faq:
       l'éligibilité d'un client précis (HF-89, proposée).
     sec: "strat:profil"
   - q: Pourquoi certains profils sont-ils écartés ?
-    mots: [profil, écarté, écartés, exclu, exclue, administration publique, section O, non actionnable, aucun dispositif, priorité]
+    mots: [profil, écarté, écartés, exclu, exclue, administration publique, section O, activités à prospecter, non actionnable, aucun dispositif, priorité]
     r: >-
       Deux cas, appliqués avant le classement multicritère et le calcul de robustesse (HF-90). 1) Une section NAF qui n'est
       pas un client entreprise : l'administration publique (section O) est exclue, approuvé par l'utilisateur le 20/12/2026,
@@ -1246,7 +1249,9 @@ faq:
       2) Un profil section × catégorie sans aucun dispositif accessible (règle HF-89), ou observé sur moins de 30 entreprises
       donc sans chiffre : il ne peut pas être une priorité. Ces profils sont listés avec leur motif dans « Activités et
       clients » et « Clients cibles », qui permet de les consulter ; ils n'ont ni rang ni robustesse. Seuils d'accessibilité
-      proposés, à valider au jalon J3.
+      proposés, à valider au jalon J3. La section O est aussi retirée de la liste « Activités à prospecter » (décision de
+      l'utilisateur du 21/12/2026) : elle reste consultable dans « Activités et clients », non recommandable. Les sections
+      P (enseignement), Q (santé), R (arts) et S (autres services) restent signalées, non exclues : l'utilisateur n'a pas tranché.
     sec: "strat:profil"
   - q: Comment est calculé le volume attendu d'un profil ?
     mots: [volume, attendu, profil, part, fourchette, accessible]

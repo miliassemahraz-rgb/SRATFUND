@@ -3,7 +3,7 @@
  "version_collecte": "2026-S51",
  "date_collecte": "2026-12-20",
  "statut_collecte": "complete",
- "genere_le": "2026-12-21T00:01:39+00:00",
+ "genere_le": "2026-12-21T10:58:44+00:00",
  "annee_base": 2025,
  "horizons": [
   2027,
@@ -19,19 +19,19 @@
   "forecast_dispositifs.parquet": "a5234a73ea21d7c994aedf79ef1a0ab0b8604498ff1fc9d16e935a091b5a60b4",
   "forecast_cellules.parquet": "28bdf1923a167a78b3be7579dc63c1eb5717511f7b76d188d9f5763840dd0b8e",
   "activites.parquet": "164c4c2a2987fc0efc764cd0831fbd32a2f52f1ab02e9604a980c28f792ba60e",
-  "scenarios.parquet": "9a7412a427c7f856280b78d471861f026a397fab05b15f47a37cb3cc9d9f8e03",
+  "scenarios.parquet": "1fbc777950e9bcf7d32e86f60784c56ce5d9096feda879f403490b860a89999b",
   "forecast_aap.parquet": "c7e494f2f682c2e2831cdea72c48734600e7bd2cc08d0c7a44ac420ee8e0c369",
-  "modeles_dispositifs.json": "319be1daf6282286105704160f03c908ad47155618a568cda9eec1671491ebe8",
-  "modeles_cellules.json": "877a43d69b072d05c02bf8f97cf79f570ae823047daab6c8d1cc8cd586b4d198",
+  "modeles_dispositifs.json": "28e10202fa67a1abd3e0a41386ffe2c1473463014d16756ff5d0916f33473426",
+  "modeles_cellules.json": "d55aa15741e64fec7c5a5e04d0816c47110870dc470a5e59072b65a3ac15a834",
   "modeles_aap.json": "34ef7d06d216a31398053906980db3ffa707fc0be4fd7ef71f7c34bc6303a110",
-  "scenarios.json": "f6b2b213065d1da5cdf72a41d4072b0c4834a423157469573f26e5d49d79d8e2"
+  "scenarios.json": "9ac96f95406356c2996cd1d0f0827c460b3249aaed2636b09fe341adb1e8d2e4"
  },
  "sha256_manifeste": "30ec775483536416639a0b5eabc5e3ef0925895c0cb55267e709c5e06b519393",
  "modeles_retenus": {
   "dispositifs": {
    "modele": "persistance",
    "metrique": "MASE",
-   "valeur": 1.0773166450867728,
+   "valeur": 0.8823444526784492,
    "bat_reference": false
   },
   "cellules": {
@@ -99,7 +99,7 @@
   }
  },
  "mentions": {
-  "dispositif": "Prévision indicative ; fiabilité mesurée : MASE = 1.077 (référence persistance : 1.077) ; MdAPE 0.27 ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "dispositif": "Prévision indicative ; fiabilité mesurée : MASE = 0.882 (référence persistance : 0.882) ; MdAPE 0.27 ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
   "profil": "Prévision indicative ; fiabilité mesurée : Brier = 0.203 (référence frequence : 0.304) ; AUC 0.71 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
   "activite": "Prévision indicative ; fiabilité mesurée : Brier = 0.203 (référence frequence : 0.304) ; AUC 0.71 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
   "aap": "Prévision indicative ; fiabilité mesurée : Brier = 0.168 (référence frequence : 0.433) ; origine catalogue ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains."
@@ -205,41 +205,39 @@
   "statut": "propose",
   "variante": "ridge_contraint_relatif_credits",
   "publiee": false,
-  "mase_variante": 1.2606579552101833,
-  "mase_publie": 1.0773166450867728,
-  "mase_reference": 1.0773166450867728,
+  "mase_variante": 1.0821329698472468,
+  "mase_publie": 0.8823444526784492,
+  "mase_reference": 0.8823444526784492,
   "reference": "persistance",
   "origines": [
    2019,
    2020,
-   2021,
    2022,
    2023,
    2024,
    2025
   ],
-  "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 1.261 non inférieur à celui du modèle publié persistance (1.077) ; MASE 1.261 non inférieur à celui de la référence naïve persistance (1.077). Le modèle publié (persistance) est conservé (MASE 1.261 pour la variante contre 1.077, sur 7 origine(s) comparable(s))."
+  "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 1.082 non inférieur à celui du modèle publié persistance (0.882) ; MASE 1.082 non inférieur à celui de la référence naïve persistance (0.882). Le modèle publié (persistance) est conservé (MASE 1.082 pour la variante contre 0.882, sur 6 origine(s) comparable(s))."
  },
  "nowcast": {
   "statut": "propose",
   "variante": "ridge_contraint_relatif_nowcast",
   "publiee": false,
-  "mase_variante": 1.1930176739156901,
-  "mase_publie": 1.0773166450867728,
-  "mase_reference": 1.0773166450867728,
+  "mase_variante": 1.008487224819055,
+  "mase_publie": 0.8823444526784492,
+  "mase_reference": 0.8823444526784492,
   "reference": "persistance",
   "origines": [
    2019,
    2020,
-   2021,
    2022,
    2023,
    2024,
    2025
   ],
-  "jour_coupe": "09-21",
+  "jour_coupe": "09-22",
   "retard_publication_jours": 90,
-  "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : MASE 1.193 non inférieur à celui du modèle publié persistance (1.077) ; MASE 1.193 non inférieur à celui de la référence naïve persistance (1.077). Le modèle publié (persistance) est conservé (MASE 1.193 pour la variante contre 1.077, sur 7 origine(s) comparable(s))."
+  "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : MASE 1.008 non inférieur à celui du modèle publié persistance (0.882) ; MASE 1.008 non inférieur à celui de la référence naïve persistance (0.882). Le modèle publié (persistance) est conservé (MASE 1.008 pour la variante contre 0.882, sur 6 origine(s) comparable(s))."
  },
  "ciblage_profil": {
   "statut": "proposé, à valider au jalon J3",
@@ -259,6 +257,9 @@
   "liste_courte": 8,
   "sections_exclues": {
    "O": "Section O (administration publique) : 11,8 % des montants à section connue des dispositifs cibles sur 2021-2025 (1,58 G€ sur 13,38 G€). Type de bénéficiaire connu pour 100 % de ces montants : 49,9 % vont à des collectivités, 48 % à des établissements publics, 1,8 % à des bénéficiaires de type « autre », 0,2 % à des associations, 0 % à des entreprises. Structures publiques ou parapubliques, pas des clients entreprises d'un cabinet de conseil."
+  },
+  "activites_retirees": {
+   "O": "Administration publique retirée (décision utilisateur du 21/12/2026)"
   },
   "profils_ecartes": {
    "section_exclue": 3,
