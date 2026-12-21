@@ -519,7 +519,7 @@ def executer(entrees: dict, choix: dict, cfg: dict | None = None, ids: list[str]
                 g_c = m.predict(X_c)
         else:       # modèle sans variables d'apprentissage ré-ajustables ici : appliqué tel quel au panel choqué
             from frstrat.forecast import dispositifs
-            prev = dispositifs.prevoir(p_s, choix, version, reglages=par)
+            prev = dispositifs.prevoir(p_s, choix, version, reglages=par)[COLONNES_PREVISION]   # mêmes colonnes que le chemin ML
             g = None
             notes.append(f"Le modèle retenu « {nom} » est recalculé sur le panel du scénario (pas d'ajustement unique).")
         signaux = _signaux_modifies(p_c, p_s, base)

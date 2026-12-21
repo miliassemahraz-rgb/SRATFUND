@@ -446,6 +446,36 @@ async function verifierBudget(navigateur, enIframe) {
   await ctx.close();
 }
 
+/* Qualité des données (HF-92) : section de la collecte et bloc de la Méthode de la stratégie. */
+async function verifierQualite(navigateur) {
+  const norm = t => t.replace(/\u202f|\u00a0/g, ' ');
+  console.log('--- collecte et strat : Qualité des données');
+  fs.mkdirSync(CAPTURES, { recursive: true });
+  let o = await nouvellePage(navigateur, { viewport: { width: 1280, height: 800 } });
+  await ouvrirDirect(o.page, PAGES.collecte.fichier);
+  verifie(await o.page.evaluate(() => !!document.querySelector('#nav a[data-route="qualite"]')), 'collecte : route Qualité dans la navigation');
+  await o.page.evaluate(() => aller('qualite')); await attends(400);
+  verifie(await o.page.evaluate(() => !document.getElementById('v-qualite').hidden), 'collecte : section Qualité ouverte par aller()');
+  const t = norm(await o.page.innerText('#v-qualite'));
+  verifie(/vert|orange|rouge/.test(t) && /seuil/i.test(t), 'collecte : santé des sources et seuils affichés');
+  verifie(await o.page.evaluate(() => document.querySelectorAll('#qualite-liste .sante').length > 5), 'collecte : un badge de santé par source');
+  verifie(await o.page.evaluate(() => [...document.querySelectorAll('#qualite-liste .sante')].every(b => b.textContent.trim().length > 0)), 'collecte : badge lisible sans la couleur (texte présent)');
+  verifie(await o.page.evaluate(() => !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(document.getElementById('v-qualite').innerText)), 'collecte : aucun identifiant à 9 chiffres dans Qualité');
+  await o.page.screenshot({ path: path.join(CAPTURES, 'qualite-collecte-1280x800.png'), fullPage: true });
+  verifie(o.erreurs.length === 0, 'collecte qualité : aucune erreur console (' + o.erreurs.join(' | ') + ')');
+  await o.ctx.close();
+  o = await nouvellePage(navigateur, { viewport: { width: 1280, height: 800 } });
+  await ouvrirDirect(o.page, PAGES.strat.fichier);
+  await o.page.evaluate(() => aller('methode')); await attends(400);
+  const m = norm(await o.page.innerText('#meth-corps'));
+  verifie(/Historique et origines de test/.test(m) && /Qualité des données/.test(m), 'strat : Méthode avec historique/origines et qualité des données');
+  verifie(await o.page.evaluate(() => document.querySelectorAll('#meth-historique tbody tr').length >= 5), 'strat : tableau des origines (au moins 5 lignes)');
+  verifie(await o.page.evaluate(() => !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(document.body.innerText)), 'strat : aucun identifiant à 9 chiffres affiché');
+  await o.page.screenshot({ path: path.join(CAPTURES, 'methode-historique-qualite-1280x800.png'), fullPage: true });
+  verifie(o.erreurs.length === 0, 'strat qualité : aucune erreur console (' + o.erreurs.join(' | ') + ')');
+  await o.ctx.close();
+}
+
 (async () => {
   const navigateur = await chromium.launch();
   await verifierDepassement(navigateur, false);
@@ -453,6 +483,7 @@ async function verifierBudget(navigateur, enIframe) {
   await verifierBudget(navigateur, false);
   await verifierBudget(navigateur, true);
   await verifierOpportunites(navigateur);
+  await verifierQualite(navigateur);
   await verifierProfil(navigateur, false);
   await verifierProfil(navigateur, true);
   await verifierSynthese(navigateur);
