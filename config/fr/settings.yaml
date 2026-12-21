@@ -208,5 +208,5 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
     sirene:
       enabled: true
       url: "https://recherche-entreprises.api.gouv.fr/search"
-      max_par_semaine: 20000                            # nouveaux SIREN par semaine
+      max_par_semaine: 3000                             # nouveaux SIREN par semaine (≈ 1 s par SIREN ; le NAF vient du stock Sirene en masse, HF-94)
       cache_jours: 90

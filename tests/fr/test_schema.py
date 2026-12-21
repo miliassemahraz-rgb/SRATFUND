@@ -96,7 +96,7 @@ def test_collecte_section():
                       "idf_associations", "idf_entreprises", "cdc_subventions", "ademe_programmes_etat"}
     assert c["tam"]["enabled"] is False and c["tam"]["depot"] == "data/fr/depot/tam"
     assert all(c[k]["enabled"] for k in c if k != "tam")
-    assert c["sirene"]["max_par_semaine"] == 20000
+    assert c["sirene"]["max_par_semaine"] == 3000
     for k, v in c.items():
         assert v.get("url") or v.get("urls") or v.get("jeux") or k in ("tam",), k
 
