@@ -113,6 +113,20 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
       enabled: true
       url: "https://ec.europa.eu/budget/financial-transparency-system/download/{year}_FTS_dataset_en.xlsx"
       annees: [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]       # un classeur par exercice (2016 à 2020 : historique allongé, HF-91) ; un exercice absent est sauté
+    annexe_jaune:
+      enabled: true
+      # Annexe jaune « Effort financier de l'État en faveur des associations » (Ministères économiques et financiers, Licence Ouverte 2.0) :
+      # un jeu par PLF = crédits attribués de l'exercice N-2. Exercice 2022 absent (jeu du PLF 2024 agrégé, sans détail). Un export par jeu et par semaine.
+      url: "https://data.economie.gouv.fr/api"
+      licence: "Licence Ouverte 2.0 (PLF 2024 : non spécifiée)"
+      jeux:
+        - {exercice: 2016, format: csv, url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/projet-de-loi-de-finances-pour-2018-plf-2018-donnees-de-lannexe-jaune-effort-fin/exports/csv?use_labels=false"}
+        - {exercice: 2017, format: xlsx, url: "https://data.economie.gouv.fr/api/v2/catalog/datasets/projet-de-loi-de-finances-pour-2019-plf-2019-donnees-de-lannexe-jaune-effort-fin/attachments/plf2019_jaune_asso_liste_associations2017_xlsx"}
+        - {exercice: 2018, format: csv, url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/projet-de-loi-de-finances-pour-2020-plf-2020-donnees-de-lannexe-jaune-effort-fin/exports/csv?use_labels=false"}
+        - {exercice: 2019, format: xlsx, url: "https://data.economie.gouv.fr/api/v2/catalog/datasets/projet-de-loi-de-finances-pour-2021-plf-2021-donnees-de-lannexe-jaune-effort-fin/attachments/plf_2021_credits_attribues_au_monde_associatif_2019_xlsx"}
+        - {exercice: 2020, format: csv, url: "https://data.economie.gouv.fr/api/v2/catalog/datasets/projet-de-loi-de-finances-pour-2022-plf-2022-donnees-de-lannexe-jaune-effort-fin/attachments/plf_2022_jaune_associations_csv"}
+        - {exercice: 2021, format: xlsx, url: "https://data.economie.gouv.fr/api/v2/catalog/datasets/plf-2023-effort-financier-de-l-etat-en-faveur-des-associations-liste-des-credits/attachments/plf_2023_effort_financier_de_l_etat_en_faveur_des_associations_liste_des_credits_attribues_xlsx"}
+        - {exercice: 2023, format: csv, url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf25-donnees-de-l-annexe-jaune-effort-financier-de-l-etat-en-faveur-des-associations/exports/csv?use_labels=false"}
     aap_eu:
       enabled: true
       url: "results/q1/{version}/links.parquet"         # lecture LOCALE d'eu-strat (version de results/CURRENT) : aucune requête réseau
@@ -164,6 +178,10 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
            url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf-2026-budget-vert/exports/json"}
         - {id: operateurs2027, format: ods_operateurs, annee: 2027, datagouv: 6aff9028691a726ea34282d4,
            url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf-2027-pap-operateurs-subventions-lfi-n-1-et-plf-n/exports/json"}
+    sirene_stock:
+      enabled: true                                     # Sirene en masse (HF-94) : un téléchargement par mois, extrait réduit aux SIREN des aides
+      url: "https://www.data.gouv.fr/api/1/datasets/5b7ffc618b4c4169d30727e0/"   # INSEE, Licence Ouverte 2.0
+      resource_id: "350182c9-148a-46e0-8389-76c2ec1374a3"   # StockUniteLegale (Parquet, static.data.gouv.fr)
     sirene:
       enabled: true
       url: "https://recherche-entreprises.api.gouv.fr/search"
