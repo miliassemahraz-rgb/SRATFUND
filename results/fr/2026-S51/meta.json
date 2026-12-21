@@ -1,9 +1,9 @@
 {
  "version": "2026-S51",
  "version_collecte": "2026-S51",
- "date_collecte": "2026-12-18",
+ "date_collecte": "2026-12-20",
  "statut_collecte": "complete",
- "genere_le": "2026-12-20T14:29:27+00:00",
+ "genere_le": "2026-12-21T00:01:39+00:00",
  "annee_base": 2025,
  "horizons": [
   2027,
@@ -16,32 +16,32 @@
   "region_code": "*"
  },
  "sha256_entrees": {
-  "forecast_dispositifs.parquet": "f04c19ecff891f40e1ed7550732c5c3c9bedb675ea274220f583733477463302",
-  "forecast_cellules.parquet": "e9aef92699cc524c1907b2362bc0467eebab7ccb8f4e189627fae7ae3abbcf35",
-  "activites.parquet": "4f2f7b17c56e79cce6e12b31415801b2fb8ff56f6143de8744e12c0f7e283987",
-  "scenarios.parquet": "c9cd43704443a5f3b223baf896a923193039f730d2b061405d42e84d0d0b2e97",
-  "forecast_aap.parquet": "621cb434db8df9ea73991f753056d689adfb1099abcaa8e9d0bc7474a1fb2157",
-  "modeles_dispositifs.json": "0ee1b0e0ad753f6acad71cb79ed2986e3a79510d52313f76d4ff40d3d438c80e",
-  "modeles_cellules.json": "de2efd41f66427b84814d48cb91444562d88c19461fb3b048b9cb127f26fe2c7",
-  "modeles_aap.json": "244545e2771c464afc3c52fa2b283ee2b8c60051b632a10afe93a4801cba402c",
-  "scenarios.json": "a8875aff2a2c739c283614eb9bc1d2e143fc1a744821face995a4c35c9aa7688"
+  "forecast_dispositifs.parquet": "a5234a73ea21d7c994aedf79ef1a0ab0b8604498ff1fc9d16e935a091b5a60b4",
+  "forecast_cellules.parquet": "28bdf1923a167a78b3be7579dc63c1eb5717511f7b76d188d9f5763840dd0b8e",
+  "activites.parquet": "164c4c2a2987fc0efc764cd0831fbd32a2f52f1ab02e9604a980c28f792ba60e",
+  "scenarios.parquet": "9a7412a427c7f856280b78d471861f026a397fab05b15f47a37cb3cc9d9f8e03",
+  "forecast_aap.parquet": "c7e494f2f682c2e2831cdea72c48734600e7bd2cc08d0c7a44ac420ee8e0c369",
+  "modeles_dispositifs.json": "319be1daf6282286105704160f03c908ad47155618a568cda9eec1671491ebe8",
+  "modeles_cellules.json": "877a43d69b072d05c02bf8f97cf79f570ae823047daab6c8d1cc8cd586b4d198",
+  "modeles_aap.json": "34ef7d06d216a31398053906980db3ffa707fc0be4fd7ef71f7c34bc6303a110",
+  "scenarios.json": "f6b2b213065d1da5cdf72a41d4072b0c4834a423157469573f26e5d49d79d8e2"
  },
- "sha256_manifeste": "86eae36b4e5b53aaeba0cdf71f4b154b7c428b1013bece8cfe85a52c79cdc114",
+ "sha256_manifeste": "30ec775483536416639a0b5eabc5e3ef0925895c0cb55267e709c5e06b519393",
  "modeles_retenus": {
   "dispositifs": {
-   "modele": "ridge_contraint_relatif",
+   "modele": "persistance",
    "metrique": "MASE",
-   "valeur": 0.951366500318731,
-   "bat_reference": true
+   "valeur": 1.0773166450867728,
+   "bat_reference": false
   },
   "cellules": {
    "y_finance": {
     "modele": "gbm_clf",
-    "brier": 0.10860138312116864
+    "brier": 0.10867017025559629
    },
    "y_hausse": {
     "modele": "gbm_clf",
-    "brier": 0.2038279134627182
+    "brier": 0.2025855738621729
    }
   },
   "aap": {
@@ -49,100 +49,113 @@
    "deduite": "frequence"
   }
  },
- "aap": "1361 séries prévues",
+ "aap": "5977 éditions, 1399 séries",
  "aap_publiee_par_la_collecte": true,
  "classements": {
   "dispositif|2027": {
    "n_options": 105,
-   "tau_promethee_topsis": 0.6245421245421244,
-   "tau_ahp_entropie": 0.5362637362637362
+   "tau_promethee_topsis": 0.3076923076923076,
+   "tau_ahp_entropie": 0.31611721611721605
   },
   "dispositif|2028": {
    "n_options": 105,
-   "tau_promethee_topsis": 0.6769230769230768,
-   "tau_ahp_entropie": 0.7128205128205127
+   "tau_promethee_topsis": 0.367032967032967,
+   "tau_ahp_entropie": 0.39523809523809517
   },
   "dispositif|2029": {
    "n_options": 105,
-   "tau_promethee_topsis": 0.6663003663003662,
-   "tau_ahp_entropie": 0.7282051282051282
+   "tau_promethee_topsis": 0.3732600732600732,
+   "tau_ahp_entropie": 0.40073260073260064
   },
   "aap|2027": {
-   "n_options": 329,
-   "tau_promethee_topsis": 0.783262419270376,
-   "tau_ahp_entropie": 0.7536801512848085
+   "n_options": 352,
+   "tau_promethee_topsis": 0.7547240078369145,
+   "tau_ahp_entropie": 0.7348300234216716
   },
   "aap|2028": {
-   "n_options": 329,
-   "tau_promethee_topsis": 0.7877192331936669,
-   "tau_ahp_entropie": 0.7427787459675924
+   "n_options": 352,
+   "tau_promethee_topsis": 0.7738529919212139,
+   "tau_ahp_entropie": 0.7409890216652093
   },
   "aap|2029": {
-   "n_options": 329,
-   "tau_promethee_topsis": 0.7771515443657533,
-   "tau_ahp_entropie": 0.7424079498683674
+   "n_options": 352,
+   "tau_promethee_topsis": 0.7677647611511609,
+   "tau_ahp_entropie": 0.743255934453836
   },
   "profil|2027": {
    "n_options": 39,
-   "tau_promethee_topsis": 0.3792172739541161,
-   "tau_ahp_entropie": 0.29824561403508776
+   "tau_promethee_topsis": 0.398110661268556,
+   "tau_ahp_entropie": 0.35222672064777333
   },
   "profil|2028": {
    "n_options": 39,
-   "tau_promethee_topsis": 0.4197031039136302,
-   "tau_ahp_entropie": 0.3252361673414305
+   "tau_promethee_topsis": 0.398110661268556,
+   "tau_ahp_entropie": 0.31174089068825916
   },
   "profil|2029": {
    "n_options": 39,
-   "tau_promethee_topsis": 0.4143049932523617,
-   "tau_ahp_entropie": 0.34143049932523617
+   "tau_promethee_topsis": 0.3792172739541161,
+   "tau_ahp_entropie": 0.2901484480431849
   }
  },
  "mentions": {
-  "dispositif": "Prévision indicative ; fiabilité mesurée : MASE = 0.951 (référence moyenne_propre : 1.078) ; MdAPE 0.40 ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
-  "profil": "Prévision indicative ; fiabilité mesurée : Brier = 0.204 (référence frequence : 0.303) ; AUC 0.72 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
-  "activite": "Prévision indicative ; fiabilité mesurée : Brier = 0.204 (référence frequence : 0.303) ; AUC 0.72 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
-  "aap": "Prévision indicative ; fiabilité mesurée : Brier = 0.179 (référence frequence : 0.433) ; origine catalogue ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains."
+  "dispositif": "Prévision indicative ; fiabilité mesurée : MASE = 1.077 (référence persistance : 1.077) ; MdAPE 0.27 ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "profil": "Prévision indicative ; fiabilité mesurée : Brier = 0.203 (référence frequence : 0.304) ; AUC 0.71 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "activite": "Prévision indicative ; fiabilité mesurée : Brier = 0.203 (référence frequence : 0.304) ; AUC 0.71 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "aap": "Prévision indicative ; fiabilité mesurée : Brier = 0.168 (référence frequence : 0.433) ; origine catalogue ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains."
  },
  "annee_en_cours": {
   "statut": "propose",
   "annee": 2026,
-  "n": 34,
-  "n_forts": 31,
+  "n": 47,
+  "n_forts": 47,
   "ids": [
    "ademe_audit_efficacite_industrie",
    "ademe_decarbonation_industrie",
+   "ademe_dechets_biodechets_collectivites",
    "ademe_fonds_chaleur_geothermie",
    "ademe_innovation_energie",
    "ademe_methanisation",
    "ademe_pacte_industrie",
-   "autre:ademe",
    "horizon_csa",
    "horizon_eic_accelerator",
    "horizon_ia",
-   "horizon_ju_csa",
    "horizon_ju_ria",
    "horizon_msca",
    "horizon_ria",
+   "reg52:430-batiments-publics",
+   "reg52:aap-recherche",
+   "reg52:acquisition-de-materiel-roulant",
+   "reg52:agriculture-biologique-structuration-animation-filiere-agrob",
+   "reg52:amelioration-de-l-acces-au-reseau-et-rehabilitation-de-batim",
    "reg52:autres-operations-sur-le-materiel-roulant",
+   "reg52:contrat-pays-de-la-loire-2026",
    "reg52:contrat-regional-de-bassin-versant",
    "reg52:ct-eau",
+   "reg52:dechets",
+   "reg52:deconcentration-credit-equipement-professionnelle-et-gratuit",
    "reg52:equipement-des-eple",
-   "reg52:equipements-culturels",
+   "reg52:equipements-de-laboratoires",
+   "reg52:equipements-pedagogiques",
    "reg52:fonctionnement-des-lycees-prives-forfait-d-externat-bis",
-   "reg52:fonctionnement-des-lycees-prives-sous-contrat-d-association",
+   "reg52:innovation-poles-de-competitivite",
    "reg52:investissement-agriculture-durable-projets-precompetitifs-ag",
+   "reg52:partenariat-regional",
    "reg52:peel-aap-renovation-exemplaire",
+   "reg52:politique-routiere",
+   "reg52:reinventons-le-commerce",
    "reg52:soutien-aux-investissements-touristiques",
    "reg52:trajectoire-europe",
    "reg52:trajectoire-nationale-an",
+   "reg53:aeroports",
+   "reg53:biodiversite",
    "reg53:creation-developpement-et-transmission-d-entreprises",
    "reg53:developpement-des-secteurs-cles-de-l-economie-bretonne",
    "reg53:eau",
-   "reg53:formations-sanitaires-et-sociales-et-sante",
-   "reg53:offre-de-formation",
+   "reg53:fonctionnement-des-lycees-publics",
+   "reg53:information-et-promotion",
+   "reg53:jeunesse-egalite-des-droits-et-vie-associative",
    "reg53:participation-au-fonctionnement-des-etablissements-prives",
-   "reg53:recherche",
    "reg53:spectacle-vivant-arts-plastiques-et-pratiques-culturelles"
   ],
   "seuils": {
@@ -160,6 +173,11 @@
     "source": "cordis_fr",
     "derniere_date": "2026-11-18",
     "couverture": 0.8822
+   },
+   {
+    "source": "cordis_h2020",
+    "derniere_date": null,
+    "couverture": null
    },
    {
     "source": "fonds_vert",
@@ -187,29 +205,41 @@
   "statut": "propose",
   "variante": "ridge_contraint_relatif_credits",
   "publiee": false,
-  "mase_variante": 0.951366500318731,
-  "mase_publie": 0.951366500318731,
-  "mase_reference": 1.0775790918963408,
-  "reference": "moyenne_propre",
+  "mase_variante": 1.2606579552101833,
+  "mase_publie": 1.0773166450867728,
+  "mase_reference": 1.0773166450867728,
+  "reference": "persistance",
   "origines": [
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024,
    2025
   ],
-  "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 0.951 non inférieur à celui du modèle publié ridge_contraint_relatif (0.951). Le modèle publié (ridge_contraint_relatif) est conservé (MASE 0.951 pour la variante contre 0.951, sur 1 origine(s) comparable(s))."
+  "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 1.261 non inférieur à celui du modèle publié persistance (1.077) ; MASE 1.261 non inférieur à celui de la référence naïve persistance (1.077). Le modèle publié (persistance) est conservé (MASE 1.261 pour la variante contre 1.077, sur 7 origine(s) comparable(s))."
  },
  "nowcast": {
   "statut": "propose",
   "variante": "ridge_contraint_relatif_nowcast",
   "publiee": false,
-  "mase_variante": 0.975502596458483,
-  "mase_publie": 0.951366500318731,
-  "mase_reference": 1.0775790918963408,
-  "reference": "moyenne_propre",
+  "mase_variante": 1.1930176739156901,
+  "mase_publie": 1.0773166450867728,
+  "mase_reference": 1.0773166450867728,
+  "reference": "persistance",
   "origines": [
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024,
    2025
   ],
-  "jour_coupe": "09-19",
+  "jour_coupe": "09-21",
   "retard_publication_jours": 90,
-  "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : exclue au contrôle du plancher de l'année en cours ; MASE 0.976 non inférieur à celui du modèle publié ridge_contraint_relatif (0.951). Le modèle publié (ridge_contraint_relatif) est conservé (MASE 0.976 pour la variante contre 0.951, sur 1 origine(s) comparable(s))."
+  "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : MASE 1.193 non inférieur à celui du modèle publié persistance (1.077) ; MASE 1.193 non inférieur à celui de la référence naïve persistance (1.077). Le modèle publié (persistance) est conservé (MASE 1.193 pour la variante contre 1.077, sur 7 origine(s) comparable(s))."
  },
  "ciblage_profil": {
   "statut": "proposé, à valider au jalon J3",
@@ -245,14 +275,14 @@
   "seuil_part_entreprises": 0.2,
   "couverture_min": 0.3,
   "dispositifs": {
-   "cible": 108,
-   "hors cible": 200,
+   "cible": 114,
+   "hors cible": 203,
    "inconnue": 22
   },
   "aap": {
-   "cible": 237,
-   "hors cible": 317,
-   "inconnue": 807
+   "cible": 243,
+   "hors cible": 320,
+   "inconnue": 836
   },
   "exclusions": [
    "fts_aide_humanitaire_securite_civile",
