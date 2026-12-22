@@ -9,698 +9,658 @@
  "rappel": "Les paliers complètent la règle « robuste » (probabilité d'être dans le top 10 ≥ 0,7), qui reste inchangée : le noyau stable (palier A) n'est pas la liste des priorités robustes.",
  "par_horizon": {
   "2027": {
-   "n_options": 102,
-   "C": 74,
+   "n_options": 104,
+   "C": 76,
    "A": [
     {
-     "id": "fts_cef_transport",
-     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
+     "id": "france_2030_ademe",
+     "libelle": "France 2030 - volet opéré par l'ADEME (hors lignes déjà visibles dans les données ADEME)",
      "rang": 1,
-     "p_top_k": 0.955,
-     "p_top_20": 0.993,
-     "p_top_40": 1.0
+     "p_top_k": 0.7765,
+     "p_top_20": 0.923,
+     "p_top_40": 0.994
     },
     {
      "id": "ademe_decarbonation_industrie",
      "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
      "rang": 2,
-     "p_top_k": 0.942,
-     "p_top_20": 0.9965,
-     "p_top_40": 0.9995
-    },
-    {
-     "id": "fv_recyclage_foncier",
-     "libelle": "Fonds vert - recyclage foncier et friches",
-     "rang": 3,
-     "p_top_k": 0.9475,
-     "p_top_20": 0.9965,
-     "p_top_40": 1.0
+     "p_top_k": 0.7325,
+     "p_top_20": 0.9005,
+     "p_top_40": 0.991
     },
     {
      "id": "fts_innovation_fund",
      "libelle": "Fonds pour l'innovation (Innovation Fund)",
+     "rang": 3,
+     "p_top_k": 0.597,
+     "p_top_20": 0.8105,
+     "p_top_40": 0.9605
+    },
+    {
+     "id": "fts_cef_transport",
+     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
      "rang": 4,
-     "p_top_k": 0.85,
-     "p_top_20": 0.976,
-     "p_top_40": 0.9975
+     "p_top_k": 0.7275,
+     "p_top_20": 0.899,
+     "p_top_40": 0.988
     },
     {
      "id": "fts_defence_industrie",
      "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
      "rang": 5,
-     "p_top_k": 0.782,
-     "p_top_20": 0.958,
-     "p_top_40": 0.998
+     "p_top_k": 0.4715,
+     "p_top_20": 0.725,
+     "p_top_40": 0.933
     },
     {
-     "id": "ademe_filiere_bois_biosource",
-     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
+     "id": "fv_recyclage_foncier",
+     "libelle": "Fonds vert - recyclage foncier et friches",
      "rang": 6,
-     "p_top_k": 0.675,
-     "p_top_20": 0.9345,
-     "p_top_40": 0.998
-    },
-    {
-     "id": "ademe_economie_circulaire_entreprises",
-     "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
-     "rang": 7,
-     "p_top_k": 0.622,
-     "p_top_20": 0.933,
-     "p_top_40": 0.997
-    },
-    {
-     "id": "ademe_mobilite_decarbonee",
-     "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
-     "rang": 8,
-     "p_top_k": 0.5115,
-     "p_top_20": 0.9025,
-     "p_top_40": 0.9955
-    },
-    {
-     "id": "ademe_fonds_tourisme_durable",
-     "libelle": "Fonds Tourisme Durable (ADEME)",
-     "rang": 9,
-     "p_top_k": 0.553,
-     "p_top_20": 0.9255,
-     "p_top_40": 0.996
-    },
-    {
-     "id": "ademe_fonds_chaleur_biomasse",
-     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
-     "rang": 10,
-     "p_top_k": 0.4185,
-     "p_top_20": 0.7705,
-     "p_top_40": 0.9775
+     "p_top_k": 0.6495,
+     "p_top_20": 0.862,
+     "p_top_40": 0.9875
     },
     {
      "id": "ademe_fonds_chaleur_reseaux",
      "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+     "rang": 8,
+     "p_top_k": 0.605,
+     "p_top_20": 0.833,
+     "p_top_40": 0.9725
+    },
+    {
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+     "rang": 9,
+     "p_top_k": 0.554,
+     "p_top_20": 0.805,
+     "p_top_40": 0.9615
+    },
+    {
+     "id": "horizon_eic_accelerator",
+     "libelle": "Horizon Europe - EIC Accelerator",
      "rang": 11,
-     "p_top_k": 0.4475,
-     "p_top_20": 0.782,
-     "p_top_40": 0.981
-    },
-    {
-     "id": "ademe_territoires_industrie",
-     "libelle": "Fonds vert - Territoires d'industrie en transition écologique (ADEME)",
-     "rang": 12,
-     "p_top_k": 0.373,
-     "p_top_20": 0.842,
-     "p_top_40": 0.9915
-    },
-    {
-     "id": "fts_esf_emploi",
-     "libelle": "FSE+ et emploi et innovation sociale",
-     "rang": 13,
-     "p_top_k": 0.43,
-     "p_top_20": 0.8745,
-     "p_top_40": 0.987
-    },
-    {
-     "id": "ademe_tremplin_pme",
-     "libelle": "Tremplin pour la transition écologique des PME (ADEME)",
-     "rang": 14,
-     "p_top_k": 0.283,
-     "p_top_20": 0.779,
-     "p_top_40": 0.984
+     "p_top_k": 0.609,
+     "p_top_20": 0.812,
+     "p_top_40": 0.967
     }
    ],
    "B": [
     {
-     "id": "fv_territoires_industrie",
-     "libelle": "Fonds vert - Territoires d'industrie en transition écologique",
+     "id": "ademe_filiere_bois_biosource",
+     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
+     "rang": 7,
+     "p_top_k": 0.3995,
+     "p_top_20": 0.6715,
+     "p_top_40": 0.917
+    },
+    {
+     "id": "ademe_economie_circulaire_entreprises",
+     "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
+     "rang": 10,
+     "p_top_k": 0.3325,
+     "p_top_20": 0.655,
+     "p_top_40": 0.896
+    },
+    {
+     "id": "ademe_mobilite_decarbonee",
+     "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
+     "rang": 12,
+     "p_top_k": 0.229,
+     "p_top_20": 0.5515,
+     "p_top_40": 0.8765
+    },
+    {
+     "id": "horizon_ria",
+     "libelle": "Horizon Europe - actions de recherche et d'innovation (RIA)",
+     "rang": 13,
+     "p_top_k": 0.358,
+     "p_top_20": 0.6645,
+     "p_top_40": 0.922
+    },
+    {
+     "id": "ademe_territoires_industrie",
+     "libelle": "Fonds vert - Territoires d'industrie en transition écologique (ADEME)",
+     "rang": 14,
+     "p_top_k": 0.168,
+     "p_top_20": 0.466,
+     "p_top_40": 0.82
+    },
+    {
+     "id": "horizon_cofund",
+     "libelle": "Horizon Europe - cofinancement de programmes (COFUND)",
      "rang": 15,
-     "p_top_k": 0.1265,
-     "p_top_20": 0.6335,
-     "p_top_40": 0.973
+     "p_top_k": 0.3425,
+     "p_top_20": 0.593,
+     "p_top_40": 0.862
+    },
+    {
+     "id": "ademe_tremplin_pme",
+     "libelle": "Tremplin pour la transition écologique des PME (ADEME)",
+     "rang": 16,
+     "p_top_k": 0.117,
+     "p_top_20": 0.381,
+     "p_top_40": 0.7585
+    },
+    {
+     "id": "ademe_fonds_tourisme_durable",
+     "libelle": "Fonds Tourisme Durable (ADEME)",
+     "rang": 17,
+     "p_top_k": 0.2285,
+     "p_top_20": 0.5595,
+     "p_top_40": 0.8865
     },
     {
      "id": "fts_cef_energie",
      "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - énergie",
-     "rang": 16,
-     "p_top_k": 0.227,
-     "p_top_20": 0.57,
-     "p_top_40": 0.91
-    },
-    {
-     "id": "fts_digital_europe",
-     "libelle": "Programme pour une Europe numérique",
-     "rang": 17,
-     "p_top_k": 0.0825,
-     "p_top_20": 0.59,
-     "p_top_40": 0.9735
-    },
-    {
-     "id": "fts_cef_numerique",
-     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - numérique",
      "rang": 18,
-     "p_top_k": 0.1135,
-     "p_top_20": 0.5835,
-     "p_top_40": 0.9605
+     "p_top_k": 0.3455,
+     "p_top_20": 0.6115,
+     "p_top_40": 0.8885
     },
     {
-     "id": "ademe_industrie_velo_vehicules",
-     "libelle": "Industries du vélo et véhicules intermédiaires (ADEME)",
+     "id": "fv_territoires_industrie",
+     "libelle": "Fonds vert - Territoires d'industrie en transition écologique",
      "rang": 19,
-     "p_top_k": 0.0635,
-     "p_top_20": 0.495,
-     "p_top_40": 0.9415
+     "p_top_k": 0.054,
+     "p_top_20": 0.285,
+     "p_top_40": 0.7115
     },
     {
-     "id": "ademe_pacte_industrie",
-     "libelle": "PACTE Industrie et opérations collectives de décarbonation (ADEME)",
-     "rang": 20,
-     "p_top_k": 0.04,
-     "p_top_20": 0.3705,
-     "p_top_40": 0.917
-    },
-    {
-     "id": "ademe_numerique_responsable",
-     "libelle": "Numérique responsable et circulaire (ADEME)",
+     "id": "horizon_ju_ia",
+     "libelle": "Horizon Europe - actions d'innovation des entreprises communes (JU-IA)",
      "rang": 21,
-     "p_top_k": 0.026,
-     "p_top_20": 0.3465,
-     "p_top_40": 0.894
+     "p_top_k": 0.2335,
+     "p_top_20": 0.4945,
+     "p_top_40": 0.801
     },
     {
      "id": "ademe_hydrogene",
      "libelle": "Hydrogène : briques technologiques et écosystèmes territoriaux (ADEME)",
      "rang": 22,
-     "p_top_k": 0.061,
-     "p_top_20": 0.4065,
-     "p_top_40": 0.8845
+     "p_top_k": 0.1915,
+     "p_top_20": 0.5325,
+     "p_top_40": 0.8815
     },
     {
-     "id": "horizon_cofund",
-     "libelle": "Horizon Europe - cofinancement de programmes (COFUND)",
+     "id": "horizon_ju_ria",
+     "libelle": "Horizon Europe - actions de recherche et d'innovation des entreprises communes (JU-RIA)",
      "rang": 23,
-     "p_top_k": 0.1315,
-     "p_top_20": 0.402,
-     "p_top_40": 0.807
+     "p_top_k": 0.082,
+     "p_top_20": 0.3505,
+     "p_top_40": 0.7395
     },
     {
      "id": "ademe_innovation_energie",
      "libelle": "Innovation énergie : briques technologiques, systèmes énergétiques, carburants, éolien (ADEME)",
-     "rang": 24,
-     "p_top_k": 0.0515,
-     "p_top_20": 0.3065,
-     "p_top_40": 0.786
+     "rang": 25,
+     "p_top_k": 0.1405,
+     "p_top_20": 0.4265,
+     "p_top_40": 0.795
+    },
+    {
+     "id": "horizon_ia",
+     "libelle": "Horizon Europe - actions d'innovation (IA)",
+     "rang": 26,
+     "p_top_k": 0.147,
+     "p_top_20": 0.4185,
+     "p_top_40": 0.7465
     },
     {
      "id": "fts_life",
      "libelle": "LIFE - programme pour l'environnement et l'action pour le climat",
-     "rang": 25,
-     "p_top_k": 0.033,
-     "p_top_20": 0.2815,
-     "p_top_40": 0.805
+     "rang": 28,
+     "p_top_k": 0.1165,
+     "p_top_20": 0.3945,
+     "p_top_40": 0.775
     },
     {
-     "id": "horizon_eic_accelerator",
-     "libelle": "Horizon Europe - EIC Accelerator",
-     "rang": 26,
-     "p_top_k": 0.1025,
-     "p_top_20": 0.38,
-     "p_top_40": 0.796
+     "id": "fts_esf_emploi",
+     "libelle": "FSE+ et emploi et innovation sociale",
+     "rang": 30,
+     "p_top_k": 0.137,
+     "p_top_20": 0.3905,
+     "p_top_40": 0.8125
     },
     {
      "id": "ademe_batiment_construction",
      "libelle": "Bâtiment : rénovation, construction bas carbone, ORENO, CRHOS (ADEME)",
-     "rang": 29,
-     "p_top_k": 0.0105,
-     "p_top_20": 0.1805,
-     "p_top_40": 0.7245
+     "rang": 33,
+     "p_top_k": 0.069,
+     "p_top_20": 0.3255,
+     "p_top_40": 0.727
     },
     {
-     "id": "horizon_ria",
-     "libelle": "Horizon Europe - actions de recherche et d'innovation (RIA)",
-     "rang": 30,
-     "p_top_k": 0.014,
-     "p_top_20": 0.197,
-     "p_top_40": 0.728
+     "id": "ademe_fonds_chaleur_geothermie",
+     "libelle": "Fonds Chaleur - géothermie et aérothermie (ADEME)",
+     "rang": 34,
+     "p_top_k": 0.0855,
+     "p_top_20": 0.309,
+     "p_top_40": 0.702
     }
    ]
   },
   "2028": {
-   "n_options": 102,
-   "C": 74,
+   "n_options": 104,
+   "C": 78,
    "A": [
+    {
+     "id": "france_2030_ademe",
+     "libelle": "France 2030 - volet opéré par l'ADEME (hors lignes déjà visibles dans les données ADEME)",
+     "rang": 1,
+     "p_top_k": 0.718,
+     "p_top_20": 0.886,
+     "p_top_40": 0.986
+    },
     {
      "id": "ademe_decarbonation_industrie",
      "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
-     "rang": 1,
-     "p_top_k": 0.9235,
-     "p_top_20": 0.9945,
-     "p_top_40": 0.9995
-    },
-    {
-     "id": "fts_cef_transport",
-     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
      "rang": 2,
-     "p_top_k": 0.944,
-     "p_top_20": 0.991,
-     "p_top_40": 1.0
-    },
-    {
-     "id": "fv_recyclage_foncier",
-     "libelle": "Fonds vert - recyclage foncier et friches",
-     "rang": 3,
-     "p_top_k": 0.9325,
-     "p_top_20": 0.9945,
-     "p_top_40": 1.0
+     "p_top_k": 0.6685,
+     "p_top_20": 0.848,
+     "p_top_40": 0.9745
     },
     {
      "id": "fts_innovation_fund",
      "libelle": "Fonds pour l'innovation (Innovation Fund)",
+     "rang": 3,
+     "p_top_k": 0.548,
+     "p_top_20": 0.757,
+     "p_top_40": 0.9345
+    },
+    {
+     "id": "fts_cef_transport",
+     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
      "rang": 4,
-     "p_top_k": 0.838,
-     "p_top_20": 0.9685,
-     "p_top_40": 0.9975
+     "p_top_k": 0.6965,
+     "p_top_20": 0.8695,
+     "p_top_40": 0.972
     },
     {
-     "id": "fts_defence_industrie",
-     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
+     "id": "fv_recyclage_foncier",
+     "libelle": "Fonds vert - recyclage foncier et friches",
      "rang": 5,
-     "p_top_k": 0.769,
-     "p_top_20": 0.949,
-     "p_top_40": 0.9975
+     "p_top_k": 0.617,
+     "p_top_20": 0.8355,
+     "p_top_40": 0.971
     },
     {
-     "id": "ademe_filiere_bois_biosource",
-     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
+     "id": "horizon_eic_accelerator",
+     "libelle": "Horizon Europe - EIC Accelerator",
      "rang": 6,
-     "p_top_k": 0.654,
-     "p_top_20": 0.9225,
-     "p_top_40": 0.9965
-    },
-    {
-     "id": "ademe_economie_circulaire_entreprises",
-     "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
-     "rang": 7,
-     "p_top_k": 0.609,
-     "p_top_20": 0.924,
-     "p_top_40": 0.996
-    },
-    {
-     "id": "ademe_mobilite_decarbonee",
-     "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
-     "rang": 8,
-     "p_top_k": 0.508,
-     "p_top_20": 0.8925,
-     "p_top_40": 0.9945
-    },
-    {
-     "id": "ademe_fonds_chaleur_biomasse",
-     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
-     "rang": 9,
-     "p_top_k": 0.427,
-     "p_top_20": 0.7625,
-     "p_top_40": 0.9735
+     "p_top_k": 0.6745,
+     "p_top_20": 0.852,
+     "p_top_40": 0.978
     },
     {
      "id": "ademe_fonds_chaleur_reseaux",
      "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+     "rang": 8,
+     "p_top_k": 0.582,
+     "p_top_20": 0.8105,
+     "p_top_40": 0.963
+    },
+    {
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
      "rang": 10,
-     "p_top_k": 0.451,
-     "p_top_20": 0.771,
-     "p_top_40": 0.9775
-    },
-    {
-     "id": "ademe_fonds_tourisme_durable",
-     "libelle": "Fonds Tourisme Durable (ADEME)",
-     "rang": 11,
-     "p_top_k": 0.5505,
-     "p_top_20": 0.918,
-     "p_top_40": 0.996
-    },
-    {
-     "id": "ademe_territoires_industrie",
-     "libelle": "Fonds vert - Territoires d'industrie en transition écologique (ADEME)",
-     "rang": 12,
-     "p_top_k": 0.37,
-     "p_top_20": 0.8295,
-     "p_top_40": 0.991
-    },
-    {
-     "id": "fts_esf_emploi",
-     "libelle": "FSE+ et emploi et innovation sociale",
-     "rang": 13,
-     "p_top_k": 0.4395,
-     "p_top_20": 0.8755,
-     "p_top_40": 0.987
-    },
-    {
-     "id": "ademe_tremplin_pme",
-     "libelle": "Tremplin pour la transition écologique des PME (ADEME)",
-     "rang": 14,
-     "p_top_k": 0.2835,
-     "p_top_20": 0.7725,
-     "p_top_40": 0.983
+     "p_top_k": 0.5475,
+     "p_top_20": 0.7795,
+     "p_top_40": 0.9485
     }
    ],
    "B": [
     {
-     "id": "fv_territoires_industrie",
-     "libelle": "Fonds vert - Territoires d'industrie en transition écologique",
+     "id": "fts_defence_industrie",
+     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
+     "rang": 7,
+     "p_top_k": 0.4265,
+     "p_top_20": 0.6725,
+     "p_top_40": 0.8985
+    },
+    {
+     "id": "ademe_filiere_bois_biosource",
+     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
+     "rang": 9,
+     "p_top_k": 0.3635,
+     "p_top_20": 0.617,
+     "p_top_40": 0.87
+    },
+    {
+     "id": "ademe_economie_circulaire_entreprises",
+     "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
+     "rang": 11,
+     "p_top_k": 0.301,
+     "p_top_20": 0.603,
+     "p_top_40": 0.856
+    },
+    {
+     "id": "horizon_ria",
+     "libelle": "Horizon Europe - actions de recherche et d'innovation (RIA)",
+     "rang": 12,
+     "p_top_k": 0.386,
+     "p_top_20": 0.675,
+     "p_top_40": 0.921
+    },
+    {
+     "id": "horizon_cofund",
+     "libelle": "Horizon Europe - cofinancement de programmes (COFUND)",
+     "rang": 13,
+     "p_top_k": 0.362,
+     "p_top_20": 0.613,
+     "p_top_40": 0.86
+    },
+    {
+     "id": "ademe_mobilite_decarbonee",
+     "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
+     "rang": 14,
+     "p_top_k": 0.213,
+     "p_top_20": 0.5005,
+     "p_top_40": 0.8205
+    },
+    {
+     "id": "horizon_ju_ia",
+     "libelle": "Horizon Europe - actions d'innovation des entreprises communes (JU-IA)",
      "rang": 15,
-     "p_top_k": 0.1345,
-     "p_top_20": 0.6175,
-     "p_top_40": 0.971
+     "p_top_k": 0.287,
+     "p_top_20": 0.5525,
+     "p_top_40": 0.8355
+    },
+    {
+     "id": "ademe_territoires_industrie",
+     "libelle": "Fonds vert - Territoires d'industrie en transition écologique (ADEME)",
+     "rang": 16,
+     "p_top_k": 0.151,
+     "p_top_20": 0.421,
+     "p_top_40": 0.761
     },
     {
      "id": "fts_cef_energie",
      "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - énergie",
-     "rang": 16,
-     "p_top_k": 0.238,
-     "p_top_20": 0.5735,
-     "p_top_40": 0.9075
-    },
-    {
-     "id": "fts_digital_europe",
-     "libelle": "Programme pour une Europe numérique",
      "rang": 17,
-     "p_top_k": 0.089,
-     "p_top_20": 0.5865,
-     "p_top_40": 0.972
+     "p_top_k": 0.3485,
+     "p_top_20": 0.607,
+     "p_top_40": 0.8715
     },
     {
-     "id": "fts_cef_numerique",
-     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - numérique",
+     "id": "ademe_fonds_tourisme_durable",
+     "libelle": "Fonds Tourisme Durable (ADEME)",
      "rang": 18,
-     "p_top_k": 0.1165,
-     "p_top_20": 0.5745,
-     "p_top_40": 0.9585
+     "p_top_k": 0.2265,
+     "p_top_20": 0.536,
+     "p_top_40": 0.856
     },
     {
-     "id": "ademe_industrie_velo_vehicules",
-     "libelle": "Industries du vélo et véhicules intermédiaires (ADEME)",
+     "id": "ademe_tremplin_pme",
+     "libelle": "Tremplin pour la transition écologique des PME (ADEME)",
      "rang": 19,
-     "p_top_k": 0.064,
-     "p_top_20": 0.4855,
-     "p_top_40": 0.9345
+     "p_top_k": 0.105,
+     "p_top_20": 0.3495,
+     "p_top_40": 0.7055
     },
     {
-     "id": "ademe_pacte_industrie",
-     "libelle": "PACTE Industrie et opérations collectives de décarbonation (ADEME)",
+     "id": "horizon_ia",
+     "libelle": "Horizon Europe - actions d'innovation (IA)",
      "rang": 20,
-     "p_top_k": 0.041,
-     "p_top_20": 0.3635,
-     "p_top_40": 0.91
+     "p_top_k": 0.201,
+     "p_top_20": 0.4715,
+     "p_top_40": 0.793
     },
     {
      "id": "ademe_hydrogene",
      "libelle": "Hydrogène : briques technologiques et écosystèmes territoriaux (ADEME)",
      "rang": 21,
-     "p_top_k": 0.068,
-     "p_top_20": 0.4165,
-     "p_top_40": 0.883
+     "p_top_k": 0.207,
+     "p_top_20": 0.526,
+     "p_top_40": 0.854
     },
     {
-     "id": "ademe_numerique_responsable",
-     "libelle": "Numérique responsable et circulaire (ADEME)",
-     "rang": 22,
-     "p_top_k": 0.0275,
-     "p_top_20": 0.3425,
-     "p_top_40": 0.889
-    },
-    {
-     "id": "horizon_cofund",
-     "libelle": "Horizon Europe - cofinancement de programmes (COFUND)",
+     "id": "horizon_ju_ria",
+     "libelle": "Horizon Europe - actions de recherche et d'innovation des entreprises communes (JU-RIA)",
      "rang": 23,
-     "p_top_k": 0.1355,
-     "p_top_20": 0.4,
-     "p_top_40": 0.803
+     "p_top_k": 0.0985,
+     "p_top_20": 0.379,
+     "p_top_40": 0.7395
     },
     {
      "id": "ademe_innovation_energie",
      "libelle": "Innovation énergie : briques technologiques, systèmes énergétiques, carburants, éolien (ADEME)",
      "rang": 24,
-     "p_top_k": 0.067,
-     "p_top_20": 0.3185,
-     "p_top_40": 0.7835
+     "p_top_k": 0.1565,
+     "p_top_20": 0.4225,
+     "p_top_40": 0.7745
     },
     {
      "id": "fts_life",
      "libelle": "LIFE - programme pour l'environnement et l'action pour le climat",
-     "rang": 25,
-     "p_top_k": 0.039,
-     "p_top_20": 0.298,
-     "p_top_40": 0.8065
+     "rang": 27,
+     "p_top_k": 0.1285,
+     "p_top_20": 0.3945,
+     "p_top_40": 0.746
     },
     {
-     "id": "horizon_eic_accelerator",
-     "libelle": "Horizon Europe - EIC Accelerator",
-     "rang": 26,
-     "p_top_k": 0.1105,
-     "p_top_20": 0.3895,
-     "p_top_40": 0.7945
+     "id": "fts_esf_emploi",
+     "libelle": "FSE+ et emploi et innovation sociale",
+     "rang": 31,
+     "p_top_k": 0.1475,
+     "p_top_20": 0.393,
+     "p_top_40": 0.7915
     },
     {
      "id": "ademe_batiment_construction",
      "libelle": "Bâtiment : rénovation, construction bas carbone, ORENO, CRHOS (ADEME)",
-     "rang": 29,
-     "p_top_k": 0.012,
-     "p_top_20": 0.1945,
-     "p_top_40": 0.7265
-    },
-    {
-     "id": "horizon_ria",
-     "libelle": "Horizon Europe - actions de recherche et d'innovation (RIA)",
-     "rang": 31,
-     "p_top_k": 0.0145,
-     "p_top_20": 0.205,
-     "p_top_40": 0.721
+     "rang": 33,
+     "p_top_k": 0.0765,
+     "p_top_20": 0.3285,
+     "p_top_40": 0.705
     }
    ]
   },
   "2029": {
-   "n_options": 102,
-   "C": 74,
+   "n_options": 104,
+   "C": 79,
    "A": [
+    {
+     "id": "france_2030_ademe",
+     "libelle": "France 2030 - volet opéré par l'ADEME (hors lignes déjà visibles dans les données ADEME)",
+     "rang": 1,
+     "p_top_k": 0.705,
+     "p_top_20": 0.877,
+     "p_top_40": 0.981
+    },
     {
      "id": "ademe_decarbonation_industrie",
      "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
-     "rang": 1,
-     "p_top_k": 0.9165,
-     "p_top_20": 0.9925,
-     "p_top_40": 0.9995
+     "rang": 2,
+     "p_top_k": 0.6605,
+     "p_top_20": 0.8405,
+     "p_top_40": 0.9715
     },
     {
      "id": "fts_cef_transport",
      "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
-     "rang": 2,
-     "p_top_k": 0.9325,
-     "p_top_20": 0.988,
-     "p_top_40": 0.9995
+     "rang": 3,
+     "p_top_k": 0.6965,
+     "p_top_20": 0.87,
+     "p_top_40": 0.971
     },
     {
      "id": "fv_recyclage_foncier",
      "libelle": "Fonds vert - recyclage foncier et friches",
-     "rang": 3,
-     "p_top_k": 0.9235,
-     "p_top_20": 0.9925,
-     "p_top_40": 1.0
+     "rang": 4,
+     "p_top_k": 0.6145,
+     "p_top_20": 0.838,
+     "p_top_40": 0.9705
     },
     {
      "id": "fts_innovation_fund",
      "libelle": "Fonds pour l'innovation (Innovation Fund)",
-     "rang": 4,
-     "p_top_k": 0.832,
-     "p_top_20": 0.965,
-     "p_top_40": 0.9975
-    },
-    {
-     "id": "fts_defence_industrie",
-     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
      "rang": 5,
-     "p_top_k": 0.7655,
-     "p_top_20": 0.946,
-     "p_top_40": 0.9975
+     "p_top_k": 0.536,
+     "p_top_20": 0.7505,
+     "p_top_40": 0.93
     },
     {
-     "id": "ademe_filiere_bois_biosource",
-     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
+     "id": "horizon_eic_accelerator",
+     "libelle": "Horizon Europe - EIC Accelerator",
      "rang": 6,
-     "p_top_k": 0.6515,
-     "p_top_20": 0.917,
-     "p_top_40": 0.9945
-    },
-    {
-     "id": "ademe_economie_circulaire_entreprises",
-     "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
-     "rang": 7,
-     "p_top_k": 0.611,
-     "p_top_20": 0.922,
-     "p_top_40": 0.996
-    },
-    {
-     "id": "ademe_mobilite_decarbonee",
-     "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
-     "rang": 8,
-     "p_top_k": 0.5145,
-     "p_top_20": 0.893,
-     "p_top_40": 0.994
-    },
-    {
-     "id": "ademe_fonds_chaleur_biomasse",
-     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
-     "rang": 9,
-     "p_top_k": 0.427,
-     "p_top_20": 0.758,
-     "p_top_40": 0.97
+     "p_top_k": 0.6785,
+     "p_top_20": 0.859,
+     "p_top_40": 0.979
     },
     {
      "id": "ademe_fonds_chaleur_reseaux",
      "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
-     "rang": 10,
-     "p_top_k": 0.447,
-     "p_top_20": 0.762,
-     "p_top_40": 0.976
+     "rang": 7,
+     "p_top_k": 0.578,
+     "p_top_20": 0.806,
+     "p_top_40": 0.958
     },
     {
-     "id": "ademe_fonds_tourisme_durable",
-     "libelle": "Fonds Tourisme Durable (ADEME)",
-     "rang": 11,
-     "p_top_k": 0.545,
-     "p_top_20": 0.9145,
-     "p_top_40": 0.996
-    },
-    {
-     "id": "ademe_territoires_industrie",
-     "libelle": "Fonds vert - Territoires d'industrie en transition écologique (ADEME)",
-     "rang": 12,
-     "p_top_k": 0.375,
-     "p_top_20": 0.8295,
-     "p_top_40": 0.9915
-    },
-    {
-     "id": "fts_esf_emploi",
-     "libelle": "FSE+ et emploi et innovation sociale",
-     "rang": 13,
-     "p_top_k": 0.442,
-     "p_top_20": 0.8755,
-     "p_top_40": 0.987
-    },
-    {
-     "id": "ademe_tremplin_pme",
-     "libelle": "Tremplin pour la transition écologique des PME (ADEME)",
-     "rang": 14,
-     "p_top_k": 0.2855,
-     "p_top_20": 0.7725,
-     "p_top_40": 0.983
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+     "rang": 8,
+     "p_top_k": 0.54,
+     "p_top_20": 0.7745,
+     "p_top_40": 0.946
     }
    ],
    "B": [
     {
-     "id": "fv_territoires_industrie",
-     "libelle": "Fonds vert - Territoires d'industrie en transition écologique",
+     "id": "fts_defence_industrie",
+     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
+     "rang": 9,
+     "p_top_k": 0.4235,
+     "p_top_20": 0.664,
+     "p_top_40": 0.8945
+    },
+    {
+     "id": "ademe_filiere_bois_biosource",
+     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
+     "rang": 10,
+     "p_top_k": 0.3515,
+     "p_top_20": 0.607,
+     "p_top_40": 0.8635
+    },
+    {
+     "id": "horizon_ria",
+     "libelle": "Horizon Europe - actions de recherche et d'innovation (RIA)",
+     "rang": 11,
+     "p_top_k": 0.3915,
+     "p_top_20": 0.6815,
+     "p_top_40": 0.923
+    },
+    {
+     "id": "horizon_cofund",
+     "libelle": "Horizon Europe - cofinancement de programmes (COFUND)",
+     "rang": 12,
+     "p_top_k": 0.371,
+     "p_top_20": 0.6195,
+     "p_top_40": 0.8685
+    },
+    {
+     "id": "ademe_economie_circulaire_entreprises",
+     "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
+     "rang": 13,
+     "p_top_k": 0.299,
+     "p_top_20": 0.593,
+     "p_top_40": 0.8525
+    },
+    {
+     "id": "ademe_mobilite_decarbonee",
+     "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
+     "rang": 14,
+     "p_top_k": 0.21,
+     "p_top_20": 0.4955,
+     "p_top_40": 0.8155
+    },
+    {
+     "id": "horizon_ju_ia",
+     "libelle": "Horizon Europe - actions d'innovation des entreprises communes (JU-IA)",
      "rang": 15,
-     "p_top_k": 0.1365,
-     "p_top_20": 0.6155,
-     "p_top_40": 0.971
+     "p_top_k": 0.2955,
+     "p_top_20": 0.5575,
+     "p_top_40": 0.84
     },
     {
      "id": "fts_cef_energie",
      "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - énergie",
      "rang": 16,
-     "p_top_k": 0.2405,
-     "p_top_20": 0.575,
-     "p_top_40": 0.9055
+     "p_top_k": 0.3495,
+     "p_top_20": 0.605,
+     "p_top_40": 0.87
     },
     {
-     "id": "fts_digital_europe",
-     "libelle": "Programme pour une Europe numérique",
+     "id": "ademe_fonds_tourisme_durable",
+     "libelle": "Fonds Tourisme Durable (ADEME)",
      "rang": 17,
-     "p_top_k": 0.0895,
-     "p_top_20": 0.5845,
-     "p_top_40": 0.9715
+     "p_top_k": 0.2305,
+     "p_top_20": 0.5405,
+     "p_top_40": 0.8585
     },
     {
-     "id": "fts_cef_numerique",
-     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - numérique",
+     "id": "ademe_territoires_industrie",
+     "libelle": "Fonds vert - Territoires d'industrie en transition écologique (ADEME)",
      "rang": 18,
-     "p_top_k": 0.1155,
-     "p_top_20": 0.5735,
-     "p_top_40": 0.957
+     "p_top_k": 0.1505,
+     "p_top_20": 0.4175,
+     "p_top_40": 0.757
     },
     {
-     "id": "ademe_industrie_velo_vehicules",
-     "libelle": "Industries du vélo et véhicules intermédiaires (ADEME)",
+     "id": "horizon_ia",
+     "libelle": "Horizon Europe - actions d'innovation (IA)",
      "rang": 19,
-     "p_top_k": 0.0665,
-     "p_top_20": 0.4835,
-     "p_top_40": 0.9355
-    },
-    {
-     "id": "ademe_pacte_industrie",
-     "libelle": "PACTE Industrie et opérations collectives de décarbonation (ADEME)",
-     "rang": 20,
-     "p_top_k": 0.0415,
-     "p_top_20": 0.364,
-     "p_top_40": 0.91
+     "p_top_k": 0.2085,
+     "p_top_20": 0.475,
+     "p_top_40": 0.7985
     },
     {
      "id": "ademe_hydrogene",
      "libelle": "Hydrogène : briques technologiques et écosystèmes territoriaux (ADEME)",
+     "rang": 20,
+     "p_top_k": 0.2085,
+     "p_top_20": 0.526,
+     "p_top_40": 0.8515
+    },
+    {
+     "id": "horizon_ju_ria",
+     "libelle": "Horizon Europe - actions de recherche et d'innovation des entreprises communes (JU-RIA)",
      "rang": 21,
-     "p_top_k": 0.073,
-     "p_top_20": 0.417,
-     "p_top_40": 0.8825
-    },
-    {
-     "id": "ademe_numerique_responsable",
-     "libelle": "Numérique responsable et circulaire (ADEME)",
-     "rang": 22,
-     "p_top_k": 0.0295,
-     "p_top_20": 0.34,
-     "p_top_40": 0.888
-    },
-    {
-     "id": "horizon_cofund",
-     "libelle": "Horizon Europe - cofinancement de programmes (COFUND)",
-     "rang": 23,
-     "p_top_k": 0.1365,
-     "p_top_20": 0.4045,
-     "p_top_40": 0.8035
+     "p_top_k": 0.1025,
+     "p_top_20": 0.388,
+     "p_top_40": 0.749
     },
     {
      "id": "ademe_innovation_energie",
      "libelle": "Innovation énergie : briques technologiques, systèmes énergétiques, carburants, éolien (ADEME)",
-     "rang": 24,
-     "p_top_k": 0.071,
-     "p_top_20": 0.3205,
-     "p_top_40": 0.779
+     "rang": 23,
+     "p_top_k": 0.1575,
+     "p_top_20": 0.421,
+     "p_top_40": 0.772
     },
     {
      "id": "fts_life",
      "libelle": "LIFE - programme pour l'environnement et l'action pour le climat",
-     "rang": 25,
-     "p_top_k": 0.0405,
-     "p_top_20": 0.3005,
-     "p_top_40": 0.8055
-    },
-    {
-     "id": "horizon_eic_accelerator",
-     "libelle": "Horizon Europe - EIC Accelerator",
      "rang": 26,
-     "p_top_k": 0.1155,
-     "p_top_20": 0.392,
-     "p_top_40": 0.7945
+     "p_top_k": 0.129,
+     "p_top_20": 0.3925,
+     "p_top_40": 0.743
     },
     {
      "id": "ademe_batiment_construction",
      "libelle": "Bâtiment : rénovation, construction bas carbone, ORENO, CRHOS (ADEME)",
-     "rang": 29,
-     "p_top_k": 0.012,
-     "p_top_20": 0.196,
-     "p_top_40": 0.7255
+     "rang": 32,
+     "p_top_k": 0.0765,
+     "p_top_20": 0.3235,
+     "p_top_40": 0.7025
     },
     {
-     "id": "horizon_ria",
-     "libelle": "Horizon Europe - actions de recherche et d'innovation (RIA)",
-     "rang": 31,
-     "p_top_k": 0.0145,
-     "p_top_20": 0.209,
-     "p_top_40": 0.7215
+     "id": "fts_esf_emploi",
+     "libelle": "FSE+ et emploi et innovation sociale",
+     "rang": 36,
+     "p_top_k": 0.149,
+     "p_top_20": 0.403,
+     "p_top_40": 0.807
     }
    ]
   }

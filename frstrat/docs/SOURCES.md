@@ -431,6 +431,38 @@ Le modèle publié ne change pas : la persistance reste publiée (règle D3 et H
 
 **Subventions hors schéma SCDL (`scdl_hors_schema`, HF-98).** Découverte par l'API documentée de data.gouv.fr sur 30 éditeurs d'une liste blanche (métropoles, villes, départements, Région Auvergne-Rhône-Alpes, ANCT, ministères), lecture par tabular-api.data.gouv.fr. Version 2026-S52 : 205 jeux trouvés, 60 retenus, 145 écartés. Motifs d'écart : colonnes essentielles non reconnues (45, dont des budgets exécutés par fonction sans bénéficiaire), aucune ligne exploitable (42, années antérieures à 2016 ou montants absents), aucune ressource CSV principale (20), licence non retenue (23 : non précisée 12, « autre - attribution » 9, « autre - domaine public » 2), déjà collectés par `scdl_subventions` (9), non lisible par tabular-api (6). Retenus : 26 jeux sous Licence Ouverte 2.0, 12 sous Licence Ouverte 1.0, 22 sous ODbL. Après nettoyage HF-94 : 330 865 lignes, 16 548 M EUR, 2016 à 2026 (2025 et 2026 partielles), nature « attribué » ; quarantaine : 4 643 montants nuls et 1 année hors plage ; 78 doublons exacts retirés ; 75 montants ronds au million et 9 montants extrêmes signalés, jamais supprimés ; 34 342 doublons probables signalés (santé de la source : rouge, 19,9 % de lignes en doublon probable, 7 % de montants nuls ou absents). Éditeurs : ANCT (politique de la ville, 212 267 lignes, 2 695 M EUR), Ville de Paris (61 441 lignes, 11 190 M EUR, annexe du compte administratif 2018 à 2024), Rennes Métropole (20 154 lignes, 403 M EUR), Ville de Marseille (12 761 lignes, 885 M EUR), Métropole d'Aix-Marseille-Provence (7 163 lignes, 531 M EUR), Ville de Nantes, Nantes Métropole, Département d'Ille-et-Vilaine, Toulouse Métropole, Bordeaux Métropole, Département de la Savoie, Clermont Auvergne Métropole, Département de la Haute-Garonne. 86 % des lignes n'ont pas de SIREN (association identifiée par son nom seulement) : le SIREN est alors masqué, la ligne est conservée dans les montants. La liste complète des jeux retenus et écartés, avec le motif, est dans `results/fr/collecte/decouverte_scdl_hors_schema.json` (identifiant de jeu, titre, éditeur, licence ; aucun nom de bénéficiaire).
 
+## 8.16 Nettoyage renforcé et France 2030 (22 décembre 2026 ; HF-99 à HF-102, proposées)
+
+Collecte 2026-S52 refaite en entier (toutes les sources ont répondu ; 1 446 083 lignes lues, 9 194 en quarantaine,
+4 351 doublons retirés, 58 846 doublons probables signalés et conservés, 58 532 SIREN typés par Sirene).
+
+- **HF-99, étalement** : les montants des projets CORDIS (Horizon Europe et H2020) sont répartis sur leur période au
+  prorata des jours, jamais avant l'année de signature ; les comptes d'aides et de bénéficiaires restent à la signature.
+- **HF-100, republications** : une même aide (champs identiques, SIREN vérifié, objet renseigné) publiée dans
+  plusieurs ressources d'un même jeu n'est gardée qu'une fois.
+- **HF-101, première année publiée** : les années antérieures à la première publication d'une source ne sont plus
+  lues comme des années sans aides.
+- **HF-102, France 2030** : lignes France 2030 et PIA du jeu ADEME « Programmes d'État » rattachées à
+  `france_2030_ademe` et `pia_ademe` ; crédits du programme 424 (PLF, LFI) et vue dédiée dans Strat-Fr. Couverture
+  partielle : Bpifrance, ANR et Banque des Territoires ne publient pas leurs aides France 2030 ligne à ligne ; la
+  liste des lauréats « Démonstrateurs ville durable » n'est pas collectée.
+
+Mesure au test glissant (MASE moyen sur les 6 origines du choix, 2021 exclue, HF-93 ; modèle publié : persistance) :
+
+| Variante | MASE persistance (6 origines) | MASE persistance (7 origines) | Empilement | Variante crédits |
+|---|---|---|---|---|
+| Version précédente (2026-S52 partielle) | 1,019 | n/d | n/d | n/d |
+| Tout appliqué | 0,968 | 1,052 | 1,132 | 1,349 |
+| Sans étalement (HF-99) | 0,969 | 1,053 | 1,095 | 1,144 |
+| Sans HF-101 | 0,968 | 1,052 | 1,132 | 1,349 |
+| Sans les deux | 0,969 | 1,053 | 1,095 | 1,144 |
+
+Lecture : le gain sur le modèle publié (1,019 vers 0,968) vient de la collecte refaite (republications retirées,
+typage, sources complètes), pas de l'étalement ni de HF-101, sans effet mesurable sur la persistance. L'étalement
+dégrade les modèles d'apprentissage (empilement 1,095 vers 1,132 ; variante crédits 1,144 vers 1,349) ; la cause
+n'est pas établie. Les règles sont décidées sur le principe (représenter le
+montant de chaque année), pas sur ce score ; elles restent proposées et soumises à validation.
+
 ## 9. Budget de l'État (PLF 2027 et LFI 2021 à 2026) : source `budget_etat`
 
 Ajoutée le 17 décembre 2026. Collecteur `frstrat/collecte/sources/budget_etat.py`, table `budget_etat` (colonnes : annee, etape `plf`/`lfi`, perimetre, mission, programme_code, programme_libelle, action, operateur, ae, cp, jeu, source_url, licence, publie_le). Hôte unique : `data.economie.gouv.fr` (jeux et pièces jointes), métadonnées de licence et de date sur `www.data.gouv.fr/api/1/`. Un jeu par ligne ci-dessous ; 1 requête par seconde et par hôte, User-Agent `fr-strat`, reprises avec attente sur erreur réseau, aucun contournement de 401/403/429.
