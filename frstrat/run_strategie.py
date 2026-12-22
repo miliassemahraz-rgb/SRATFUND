@@ -412,6 +412,9 @@ def _etape_mcda(ctx: Contexte) -> None:
             "credits": ({k: md["experience_credits"].get(k) for k in ("statut", "variante", "publiee", "mase_variante", "mase_publie",
                                                                       "mase_reference", "reference", "origines", "raison")}
                         if md.get("experience_credits") else None),
+            "contexte": ({k: md["experience_contexte"].get(k) for k in ("statut", "variante", "publiee", "mase_variante", "mase_publie",
+                                                                        "mase_reference", "reference", "origines", "raison")}
+                         if md.get("experience_contexte") else None),
             "nowcast": ({k: md["experience_nowcast"].get(k) for k in ("statut", "variante", "publiee", "mase_variante", "mase_publie",
                                                                        "mase_reference", "reference", "origines", "jour_coupe",
                                                                        "retard_publication_jours", "raison")}

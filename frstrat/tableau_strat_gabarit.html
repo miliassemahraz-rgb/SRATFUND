@@ -617,7 +617,7 @@ const FAMILLES = {autre:'Autres', emploi_formation:'Emploi et formation', energi
 const MODELES = {persistance:'Persistance (référence)', croissance_moyenne:'Croissance moyenne (référence)',
   grille_A_causale:'Grille A causale', ridge:'Ridge', ridge_contraint:'Ridge à signes cohérents', gbm:'Gradient boosting peu profond',
   moyenne_propre:'Moyenne propre (référence)', ridge_contraint_relatif:'Ridge à signes cohérents, relatif au niveau propre', gbm_relatif:'Gradient boosting, relatif au niveau propre',
-  ridge_contraint_relatif_credits:'Ridge relatif avec les crédits budgétaires', ridge_contraint_relatif_nowcast:'Ridge relatif avec l\'année en cours (nowcast)', ridge_contraint_pool:'Ridge à signes cohérents (niveau absolu)', gbm_pool:'Gradient boosting (niveau absolu)',
+  ridge_contraint_relatif_credits:'Ridge relatif avec les crédits budgétaires', ridge_contraint_relatif_contexte:'Ridge relatif avec le contexte économique long (expérience)', ridge_contraint_relatif_nowcast:'Ridge relatif avec l\'année en cours (nowcast)', ridge_contraint_pool:'Ridge à signes cohérents (niveau absolu)', gbm_pool:'Gradient boosting (niveau absolu)',
   empilement:'Empilement', frequence:'Fréquence historique (référence)', logit:'Régression logistique', gbm_clf:'Gradient boosting (classification)'};
 const ACTIONS = {prioriser:'c', 'préparer':'d', niche:'q', 'éviter':'t', surveiller:'c v', prospecter:'c v', 'à qualifier':'c v'};
 const CRITERES_FMT = {C1:'pcs', C2:'pc', C3:'eur', C4:'n2', C5:'n2', C6:'n2', C7:'eur', C8:'n2', C9:'pc'};
@@ -2148,6 +2148,21 @@ function rendreMethode() {
       ['MASE de la meilleure référence' + (e.reference ? ' (' + nomModele(e.reference) + ')' : ''), e.mase_reference != null ? nb(e.mase_reference, 3) : 'n/d'],
       ['Couverture de la fourchette à 80 % : variante / modèle publié', pc(e.couverture_variante) + ' / ' + pc(e.couverture_publie)],
       ['Paires d\'apprentissage avec variation connue, par origine', e.paires_credits ? Object.keys(e.paires_credits).map(k => k + ' : ' + nb(e.paires_credits[k])).join(' ; ') : 'n/d']]
+      .forEach(r => tb.appendChild(h('tr', null, h('th', {scope: 'row'}, r[0]), h('td', {c: 'n'}, r[1]))));
+    b.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('caption', {c: 'sec', style: 'text-align:left;margin:8px 0'}, 'Résultat de l\'expérience'), tb)));
+    b.appendChild(h('ul', {c: 'liste-s', style: 'margin-top:10px'}, (e.notes || []).map(t => h('li', null, t))));
+    z.appendChild(b);
+  }
+  if (D.present && D.contexte) {
+    const e = D.contexte, b = h('div', {c: 'bloc', id: 'meth-contexte'}, h('h3', {style: 'margin-bottom:8px'}, 'Expérience : contexte économique long'));
+    b.appendChild(h('p', {c: 'intro', style: 'max-width:80ch'}, 'Variante du modèle publié qui lit des séries économiques longues de l\'INSEE et d\'Eurostat (subventions reçues par les sociétés non financières, subventions des administrations publiques, investissement, production industrielle, climat des affaires, défaillances, crédits publics de R&D), uniquement avec les valeurs déjà publiées à la date de chaque origine de test (un an de décalage au moins pour les séries annuelles, hypothèse HF-97). Statut : ' + (e.statut || 'expérience') + '. La règle de choix du modèle n\'est pas modifiée.'));
+    b.appendChild(h('p', {style: 'max-width:80ch'}, h('b', null, e.publiee ? 'Variante publiée. ' : 'Variante non publiée. '), e.raison || ''));
+    const tb = h('tbody');
+    [['MASE de la variante (origines comparées)', e.mase_variante != null ? nb(e.mase_variante, 3) : 'n/d'], ['MASE du modèle publié' + (e.modele_publie_avant ? ' (' + nomModele(e.modele_publie_avant) + ')' : ''), e.mase_publie != null ? nb(e.mase_publie, 3) : 'n/d'],
+      ['MASE de la meilleure référence' + (e.reference ? ' (' + nomModele(e.reference) + ')' : ''), e.mase_reference != null ? nb(e.mase_reference, 3) : 'n/d'],
+      ['Couverture de la fourchette à 80 % : variante / modèle publié', pc(e.couverture_variante) + ' / ' + pc(e.couverture_publie)],
+      ['MASE de la variante par origine', e.mase_par_origine ? Object.keys(e.mase_par_origine).map(k => k + ' : ' + (e.mase_par_origine[k] != null ? nb(e.mase_par_origine[k], 3) : 'n/d')).join(' ; ') : 'n/d'],
+      ['Paires d\'apprentissage, par origine', e.paires_contexte ? Object.keys(e.paires_contexte).map(k => k + ' : ' + nb(e.paires_contexte[k])).join(' ; ') : 'n/d']]
       .forEach(r => tb.appendChild(h('tr', null, h('th', {scope: 'row'}, r[0]), h('td', {c: 'n'}, r[1]))));
     b.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('caption', {c: 'sec', style: 'text-align:left;margin:8px 0'}, 'Résultat de l\'expérience'), tb)));
     b.appendChild(h('ul', {c: 'liste-s', style: 'margin-top:10px'}, (e.notes || []).map(t => h('li', null, t))));

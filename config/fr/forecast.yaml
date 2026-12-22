@@ -132,3 +132,25 @@ aap:
   calibration: {annees: 2}           # sigmoïde apprise sur les 2 dernières années, modèle ajusté sur les précédentes
   conforme: {alpha: 0.2, min_residus: 5}
   ecart_vague_jours: 60              # éditions déduites : écart d'octroi qui ouvre une nouvelle vague
+
+# Expérience « contexte long » (HF-97, statut EXPÉRIENCE) : variante du ridge relatif qui lit des séries économiques longues (INSEE BDM,
+# Eurostat ; table `contexte_long`). Aucune valeur n'est lue avant sa publication : à la date d'origine `as_of` (1er janvier de l'année
+# cible), seules les périodes dont `fin_periode + delai_publication_jours <= as_of` sont connues (décalage d'au moins un an pour une série
+# annuelle). Variable = variation en log de la dernière fenêtre de 12 mois (4 trimestres, 1 an) connue sur la précédente, ou, pour un
+# indicateur d'opinion, son écart à la moyenne de l'historique connu, en écarts-types. Une variable commune à tous les dispositifs est annulée
+# par le recentrage du modèle relatif : chaque variable entre aussi croisée avec la pente et l'écart au niveau propre du dispositif.
+# Publiée SEULEMENT si elle bat le modèle publié et les références naïves sur le MASE du test glissant (règle D3, inchangée).
+contexte_long:
+  statut: experience
+  variante: ridge_contraint_relatif_contexte
+  tolerance_couverture: 0.05
+  croisements: [pente, ecart_dernier]
+  variables:
+    ctx_subv_snf: {serie: "insee.bdm.011794570", transformation: variation_log}     # subventions sur la production reçues par les sociétés non financières
+    ctx_subv_apu: {serie: "insee.bdm.011794800", transformation: variation_log}     # subventions versées par les administrations publiques
+    ctx_fbcf_snf: {serie: "insee.bdm.011793779", transformation: variation_log}     # formation brute de capital fixe des sociétés non financières
+    ctx_ipi: {serie: "insee.bdm.010768265", transformation: variation_log}          # production industrielle manufacturière
+    ctx_climat: {serie: "insee.bdm.001565530", transformation: niveau_centre}       # climat des affaires
+    ctx_defaillances: {serie: "insee.bdm.001656164", transformation: variation_log} # défaillances d'entreprises
+    ctx_subv_ue: {serie: "eurostat.gov_10a_exp.D3_TOTAL", transformation: variation_log}  # subventions des administrations publiques (Eurostat)
+    ctx_gbard: {serie: "eurostat.gba_nabsfin07.TOTAL", transformation: variation_log}     # crédits budgétaires publics de R&D

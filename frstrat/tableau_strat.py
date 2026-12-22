@@ -470,6 +470,16 @@ def _credits(res: dict) -> dict | None:
                                      "dispositifs_rattaches_par_origine")})
 
 
+def _contexte(res: dict) -> dict | None:
+    """Expérience « contexte long » (HF-97) telle que consignée dans modeles.json (aucun identifiant de série : libellés seulement)."""
+    e = ((res.get("modeles") or {}).get("dispositifs") or {}).get("experience_contexte")
+    if not e:
+        return None
+    return _c({k: e.get(k) for k in ("statut", "variante", "publiee", "raison", "reference", "modele_publie_avant", "origines",
+                                     "n_origines", "origines_testees", "n_evalues", "mase_variante", "mase_publie", "mase_reference",
+                                     "couverture_variante", "couverture_publie", "mase_par_origine", "notes", "paires_contexte")})
+
+
 def _m(v) -> float | None:
     """Euros -> millions d'euros (une décimale) : jamais d'entier brut de plus de huit chiffres dans la page."""
     return None if v is None or _nan(v) else round(float(v) / 1e6, 1)
@@ -816,6 +826,7 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
         "annee_en_cours": _annee_en_cours(meta),
         "nowcast": _nowcast(res),
         "credits": _credits(res),
+        "contexte": _contexte(res),
         "budget": _budget(res),
         "pertinence": _c({"statut": pm.get("statut"), "fenetre": fen, "seuil": pm.get("seuil_part_entreprises"),
                           "couverture_min": pm.get("couverture_min"), "dispositifs": pm.get("dispositifs"),

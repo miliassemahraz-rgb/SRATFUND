@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from frstrat.forecast import annee_en_cours, backtest, credits, nowcast, baselines, conformal, explain_reg, features, grid, load_reglages, models, selection
+from frstrat.forecast import annee_en_cours, backtest, contexte_long, credits, nowcast, baselines, conformal, explain_reg, features, grid, load_reglages, models, selection
 from frstrat.panel import SIGNAUX
 
 REFERENCES = ("persistance", "croissance_moyenne", "moyenne_propre")
@@ -169,6 +169,28 @@ def _prevoir_credits(par: dict, var: pd.Series, production: bool = False):
     return prevoir
 
 
+def _prevoir_contexte(par: dict, table: pd.DataFrame, production: bool = False):
+    """Variante contexte long (HF-97, expérience) : croissance prévue par le ridge à signes cohérents qui lit les séries économiques
+    longues connues à l'origine (et leurs croisements avec la pente et l'écart au niveau propre) ; recentrée ensuite sur sa médiane
+    (modèle relatif, HF-60) et ancrée sur le niveau propre comme le modèle de base. Sans séries (table absente) ou sans paires
+    d'apprentissage, elle vaut le ridge relatif de base."""
+    borne = par["modeles_dispositifs"]["borne_croissance_log"]
+
+    def prevoir(panel: pd.DataFrame, base_year: int) -> pd.DataFrame:
+        d = baselines.historique(panel, base_year)
+        X, y = features.paires(panel, base_year, borne, "propre")
+        base = models.creer(contexte_long.BASE, par).fit(X, y)
+        modele, xp, _ = contexte_long.ajuster(panel, base_year, table, par)
+        xpi = xp.reindex(d["dispositif_id"])
+        g = np.asarray(base.predict(xpi), float)
+        if modele is not None:
+            ok = xpi["moy_propre"].notna().to_numpy()
+            if ok.any():
+                g[ok] = np.clip(modele.predict(xpi[ok]), -borne, borne)
+        return ancrer(d, xpi, g, contexte_long.BASE, par["amortissement"], partiel_en_cours(panel, base_year) if production else None)
+    return prevoir
+
+
 def _prevoir_grille(poids: dict, a: float):
     return lambda panel, by: avec_moy(grid.prevoir_h1(panel, by, poids, a))
 
@@ -258,7 +280,7 @@ def _residus(d: pd.DataFrame) -> np.ndarray:
 
 def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = None, reglages: dict | None = None,
             aides: pd.DataFrame | None = None, nowcast_coupe: tuple[int, int] | None = None,
-            credits_var: pd.Series | None = None) -> dict:
+            credits_var: pd.Series | None = None, contexte_table: pd.DataFrame | None = None) -> dict:
     """Tableau causal des candidats par origine et en moyenne, choix du modèle publié, paramètres pour `prevoir`.
 
     `aides` (table des aides avec `dispositif_id`, `date_octroi`, `annee`, `source`, `montant_eur`) active l'expérience
@@ -347,10 +369,16 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
             origs, par, credits_var, communes, p_today, candidats, metrique)
         if candidats[credits.VARIANTE].get("exclu"):
             exclus[credits.VARIANTE] = candidats[credits.VARIANTE]["exclu"]
+    experience_cx = None
+    if contexte_table is not None and len(contexte_table) and par.get("contexte_long") and origs:
+        experience_cx, candidats[contexte_long.VARIANTE], residus[contexte_long.VARIANTE] = _experience_contexte(
+            origs, par, contexte_table, communes, p_today, candidats, metrique)
+        if candidats[contexte_long.VARIANTE].get("exclu"):
+            exclus[contexte_long.VARIANTE] = candidats[contexte_long.VARIANTE]["exclu"]
     # C. choix parmi les candidats restants
     if origs:
         restants = {n: {"famille": c["famille"], "metriques": {metrique: c["moyenne_communes"][metrique]}}
-                    for n, c in candidats.items() if n not in exclus and n not in (nowcast.VARIANTE, credits.VARIANTE)}
+                    for n, c in candidats.items() if n not in exclus and n not in (nowcast.VARIANTE, credits.VARIANTE, contexte_long.VARIANTE)}
         choix = selection.choisir(restants, metrique, list(md["simplicite"]), coherents=coherents)
         if exclus:
             choix["raison"] += " ; exclus au contrôle du plancher 2026 : " + " ; ".join(f"{n} ({r})" for n, r in exclus.items())
@@ -370,6 +398,10 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
         choix = _decider_variante(choix, experience_cr, candidats, metrique, credits.VARIANTE in exclus, credits.VARIANTE,
                                   par["credits"]["tolerance_couverture"],
                                   "Modèle à crédits : il lit la variation des crédits du programme budgétaire rattaché.")
+    if experience_cx is not None:
+        choix = _decider_variante(choix, experience_cx, candidats, metrique, contexte_long.VARIANTE in exclus, contexte_long.VARIANTE,
+                                  par["contexte_long"]["tolerance_couverture"],
+                                  "Modèle à contexte long : il lit des séries économiques longues connues à l'origine (expérience).")
     retenu = choix["retenu"]
     choix["residus"] = [float(x) for x in residus[retenu] if math.isfinite(x)]
     choix["reglage_grille"] = reglage_final
@@ -378,6 +410,8 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
     sortie_nowcast = {"experience_nowcast": experience} if experience is not None else {}
     if experience_cr is not None:
         sortie_nowcast["experience_credits"] = experience_cr
+    if experience_cx is not None:
+        sortie_nowcast["experience_contexte"] = experience_cx
     txt_exclues = (f" ; origine(s) {', '.join(str(c) for c in exclues_choix)} exclue(s) du choix (HF-93)" if exclues_choix else "")
     return {**sortie_nowcast, "schema": 1, "cibles": [o.cible for o in origs], "ignorees": ignorees, "candidats": candidats,
             "choix": choix, "origines_communes": communes, "origines_exclues_choix": exclues_choix,
@@ -588,6 +622,69 @@ def _experience_credits(origs, par: dict, var: pd.Series, communes: list, p_toda
     return exp, entree, res
 
 
+def _libelle_serie(series: pd.DataFrame, serie_id: str) -> str:
+    if "libelle" in series.columns and (series["serie_id"] == serie_id).any():
+        return str(series.loc[series["serie_id"] == serie_id, "libelle"].iloc[0])
+    return serie_id
+
+
+def _experience_contexte(origs, par: dict, table: pd.DataFrame, communes: list, p_today: pd.DataFrame, candidats: dict, metrique: str):
+    """Mesure de la variante contexte long au test glissant : (bilan de l'expérience, entrée de candidat, résidus). À l'origine T,
+    seules les périodes publiées avant le 01/01/T sont lues (`contexte_long.disponible_a`)."""
+    cx, md = par["contexte_long"], par["modeles_dispositifs"]
+    prevoir_v = _prevoir_contexte(par, table)
+    par_origine, res, n_paires, n_vars = {}, [], {}, {}
+    for o in origs:
+        m, d = _mesurer(o, prevoir_v, par)
+        par_origine[o.cible] = m
+        res.extend(_residus(d))
+        _, xp, n = contexte_long.ajuster(o.apprentissage, o.cible - 1, table, par)
+        n_paires[o.cible] = n
+        n_vars[o.cible] = {k: (None if pd.isna(xp[k].iloc[0]) else round(float(xp[k].iloc[0]), 4)) for k in cx["variables"]} if len(xp) else {}
+    bs = [m["biais"] for m in par_origine.values() if m.get("biais") is not None and not math.isnan(m["biais"])]
+    moy = backtest._moyennes(par_origine)
+    moy["biais"] = float(np.mean(bs)) if bs else None
+    sous = {c: par_origine[c] for c in communes}
+    moy_c = backtest._moyennes(sous)
+    bc = [m["biais"] for m in sous.values() if m.get("biais") is not None and not math.isnan(m["biais"])]
+    moy_c["biais"] = float(np.mean(bc)) if bc else None
+    entree = {"famille": "modele", "par_origine": par_origine, "moyenne": moy, "moyenne_communes": moy_c,
+              "entraine_par_origine": {c: n_paires[c] >= md["min_paires"] for c in par_origine},
+              "paires_contexte_par_origine": n_paires,
+              "coherence": {"coherent": True, "raison": "signaux bornés >= 0 (ridge contraint) ; les variables de contexte sont libres"}}
+    entree["bat_reference"], entree["bat_reference_detail"] = backtest._bat(
+        moy_c, {k: candidats[k]["moyenne_communes"] for k in REFERENCES})
+    by = int(p_today.loc[p_today["complete"].astype(bool), "annee"].max())
+    d_now = _prevoir_contexte(par, table, production=True)(p_today, by)
+    partiel = partiel_en_cours(p_today, by)
+    entree["plancher_2026"] = _entree_plancher(d_now, partiel)
+    exclus = exclusions_plancher({**{n: candidats[n].get("plancher_2026") or {} for n in REFERENCES},
+                                  contexte_long.VARIANTE: entree["plancher_2026"]},
+                                 {**FAMILLE, contexte_long.VARIANTE: "modele"}, md["plancher"]["marge_violation"])
+    entree["exclu"] = exclus.get(contexte_long.VARIANTE)
+    series = table[table["usage_modele"].astype(bool)].drop_duplicates("serie_id")
+    exp = {"statut": cx.get("statut", "experience"), "variante": contexte_long.VARIANTE, "base": contexte_long.BASE,
+           "origines": list(communes), "n_origines": len(communes), "origines_testees": [o.cible for o in origs],
+           "n_evalues": {str(c): par_origine[c]["n"] for c in communes},
+           "paires_contexte": {str(c): n for c, n in n_paires.items()},
+           "variables": {k: _libelle_serie(series, v["serie"]) for k, v in cx["variables"].items()},
+           "valeurs_par_origine": {str(c): v for c, v in n_vars.items()},
+           "mase_par_origine": {str(c): par_origine[c]["mase"] for c in par_origine},
+           "mase_variante": moy_c["mase"], "couverture_variante": moy_c["couverture"],
+           "mase_publie": None, "mase_reference": None, "reference": None, "couverture_publie": None,
+           "plancher_2026": entree["plancher_2026"], "publiee": False, "raison": "",
+           "notes": [
+               "Variables : séries économiques longues (subventions sur la production reçues par les sociétés non financières, subventions "
+               "des administrations publiques, formation brute de capital fixe, production industrielle, climat des affaires, défaillances, "
+               "subventions et crédits de R&D publics d'Eurostat), calculées à l'origine sur les seules périodes déjà publiées (délai prudent "
+               "par série, un an au moins pour les séries annuelles).",
+               "Une variable commune à tous les dispositifs est annulée par le recentrage du modèle relatif : elles entrent croisées avec la "
+               "pente et l'écart au niveau propre du dispositif.",
+               "Peu d'années distinctes de contexte (une valeur par origine d'apprentissage) pour un grand nombre de variables : conclusion fragile, "
+               "expérience seulement."]}
+    return exp, entree, res
+
+
 def _f3(v) -> str:
     return "n/d" if v is None or (isinstance(v, float) and math.isnan(v)) else f"{v:.3f}"
 
@@ -688,7 +785,7 @@ def _importances(origs: list[backtest.Origine], par: dict) -> dict:
 # ---------------------------------------------------------------------------------------------------------------
 # Prévision 2027-2029
 
-def _prevoir_choisi(nom: str, panel: pd.DataFrame, base_year: int, choix: dict, par: dict, nw=None, cr=None) -> pd.DataFrame:
+def _prevoir_choisi(nom: str, panel: pd.DataFrame, base_year: int, choix: dict, par: dict, nw=None, cr=None, cx=None) -> pd.DataFrame:
     pv = prevoirs_base(par, choix.get("reglage_grille") or {"poids": par["poids_depart"], "a": par["a_depart"]},
                        production=True)
     if nom == nowcast.VARIANTE:
@@ -700,6 +797,10 @@ def _prevoir_choisi(nom: str, panel: pd.DataFrame, base_year: int, choix: dict, 
         if cr is None:
             raise ValueError("la variante crédits exige les variations de crédits (paramètre `credits_var` de `prevoir`)")
         return _prevoir_credits(par, cr, production=True)(panel, base_year)
+    if nom == contexte_long.VARIANTE:
+        if cx is None:
+            raise ValueError("la variante contexte long exige la table des séries longues (paramètre `contexte_table` de `prevoir`)")
+        return _prevoir_contexte(par, cx, production=True)(panel, base_year)
     if nom == "empilement":
         return _prevoir_empilement(pv, choix["poids_empilement"], None)(panel, base_year)
     if nom in pv:
@@ -707,7 +808,7 @@ def _prevoir_choisi(nom: str, panel: pd.DataFrame, base_year: int, choix: dict, 
     raise ValueError(f"modèle inconnu : {nom}")
 
 
-def _variables_principales(nom: str, panel: pd.DataFrame, base_year: int, choix: dict, par: dict, ids, nw=None, cr=None) -> dict:
+def _variables_principales(nom: str, panel: pd.DataFrame, base_year: int, choix: dict, par: dict, ids, nw=None, cr=None, cx=None) -> dict:
     """Trois variables principales par dispositif (modèles à variables ; dans l'empilement, le modèle à variables de
     plus fort poids ; variante nowcast : ses propres variables, `ecart_nowcast` comprise, là où elle prévoit, le ridge
     relatif de base ailleurs)."""
@@ -727,6 +828,15 @@ def _variables_principales(nom: str, panel: pd.DataFrame, base_year: int, choix:
         if modele is not None:
             xpi = xp.reindex(ids)
             ok = xpi[credits.COLONNE].notna().to_numpy() & xpi["moy_propre"].notna().to_numpy()
+            if ok.any():
+                out.update(dict(zip(np.asarray(ids)[ok], explain_reg.top_variables(modele, xpi[ok]))))
+        return out
+    if nom == contexte_long.VARIANTE:
+        out = _variables_principales(contexte_long.BASE, panel, base_year, choix, par, ids)
+        modele, xp, _ = contexte_long.ajuster(panel, base_year, cx, par)
+        if modele is not None:
+            xpi = xp.reindex(ids)
+            ok = xpi["moy_propre"].notna().to_numpy()
             if ok.any():
                 out.update(dict(zip(np.asarray(ids)[ok], explain_reg.top_variables(modele, xpi[ok]))))
         return out
@@ -761,7 +871,8 @@ def texte_alerte(annee_en_cours: int, horizon: int, central: float, partiel: flo
 
 def prevoir(panel: pd.DataFrame, choix: dict, version_collecte: str | None = None, horizons=None,
             reglages: dict | None = None, couverture: dict | None = None, aides: pd.DataFrame | None = None,
-            nowcast_coupe: tuple[int, int] | None = None, credits_var: pd.Series | None = None) -> pd.DataFrame:
+            nowcast_coupe: tuple[int, int] | None = None, credits_var: pd.Series | None = None,
+            contexte_table: pd.DataFrame | None = None) -> pd.DataFrame:
     """Prévision par dispositif × horizon du modèle retenu (`choix` : clé « choix » du résultat d'`evaluer`).
 
     Colonnes : dispositif_id, horizon, modele, montant_central, montant_bas, montant_haut, croissance (montant central /
@@ -789,8 +900,8 @@ def prevoir(panel: pd.DataFrame, choix: dict, version_collecte: str | None = Non
         mj = nowcast_coupe or nowcast.coupe(date.today(), nwp["retard_publication_jours"])
         coupes = {s: v.get("derniere_date") for s, v in (couverture or {}).items()}
         nw = (nowcast.preparer(aides, pn.load_reglages()["exclure_sources"]), mj, coupes)
-    d = _prevoir_choisi(nom, panel, by, choix, par, nw, credits_var)
-    top = _variables_principales(nom, panel, by, choix, par, list(d["dispositif_id"]), nw, credits_var)
+    d = _prevoir_choisi(nom, panel, by, choix, par, nw, credits_var, contexte_table)
+    top = _variables_principales(nom, panel, by, choix, par, list(d["dispositif_id"]), nw, credits_var, contexte_table)
     res = np.asarray(choix.get("residus", []), float)
     partiel = partiel_en_cours(panel, by)
     seuil = par["modeles_dispositifs"]["seuil_alerte_annee_en_cours"]
@@ -880,6 +991,15 @@ def variations_credits(version: str | None = None, base: Path | None = None) -> 
     return budget_etat.variation_par_annee(budget_etat.variations_dispositifs(budget_etat.variations_programmes(b), corr))
 
 
+def table_contexte_long(version: str | None = None, base: Path | None = None) -> pd.DataFrame | None:
+    """Table `contexte_long` de la collecte ; None si la version publiée n'en a pas (l'expérience contexte long est alors sautée)."""
+    from frstrat.collecte import lecture
+    try:
+        return lecture.load("contexte_long", version, base)
+    except FileNotFoundError:
+        return None
+
+
 def _historique(aides, builder, res: dict) -> dict:
     """HF-91 (proposée) : début du panel, années exclues, ruptures détectées et effectifs par origine (lisibles dans la Méthode)."""
     from frstrat import panel, ruptures
@@ -923,7 +1043,8 @@ def main(argv: list[str] | None = None) -> Path:
         return cache[as_of]
 
     cvar = variations_credits()
-    res = evaluer(builder, aides=aides, credits_var=cvar)
+    ctable = table_contexte_long()
+    res = evaluer(builder, aides=aides, credits_var=cvar, contexte_table=ctable)
     version = lecture.manifest().get("version") if hasattr(lecture, "manifest") else None
     res["version_collecte"] = version
     res["historique"] = _historique(aides, builder, res)
@@ -932,7 +1053,7 @@ def main(argv: list[str] | None = None) -> Path:
     by = int(p_today.loc[p_today["complete"].astype(bool), "annee"].max())
     exclues = panel.load_reglages()["exclure_sources"]
     couv = annee_en_cours.couverture_sources(aides[~aides["source"].astype("string").isin(exclues)], by + 1, date.today())
-    prev = prevoir(p_today, res["choix"], version, couverture=couv, aides=aides, credits_var=cvar)
+    prev = prevoir(p_today, res["choix"], version, couverture=couv, aides=aides, credits_var=cvar, contexte_table=ctable)
     res["annee_en_cours"] = annee_en_cours.synthese(prev, couv, by + 1, par["annee_en_cours"])
     sortie.mkdir(parents=True, exist_ok=True)
     out_pq = sortie / "forecast_dispositifs.parquet"
