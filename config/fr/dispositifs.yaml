@@ -1337,7 +1337,12 @@
   operateur: ADEME
   programmes_lfi:
   - '424'
-  regles: []
+  # Jeu ADEME « Programmes d'État » (HF-95) : lignes France 2030. Les avances remboursables restent hors des séries
+  # (nature avance_remboursable, HF-94) ; les lignes déjà présentes dans `ademe` sont retirées par le dédoublonnage.
+  regles:
+  - source: ademe_programmes_etat
+    champ: dispositif_source
+    motif: France ?2030
   debut: null
   fin: null
 - id: france_2030_anr
@@ -1358,3 +1363,16 @@
   regles: []
   debut: null
   fin: null
+- id: pia_ademe
+  nom: Programme d'investissements d'avenir (PIA 1 à 3) - volet opéré par l'ADEME
+  famille: innovation
+  operateur: ADEME
+  programmes_lfi: []
+  # Jeu ADEME « Programmes d'État » (HF-95) : lignes PIA. Programme en extinction, remplacé par France 2030 (PIA 4 intégré) :
+  # sert d'historique et de comparaison, pas de cible nouvelle.
+  regles:
+  - source: ademe_programmes_etat
+    champ: dispositif_source
+    motif: \bPIA\b
+  debut: 2010
+  fin: 2022
