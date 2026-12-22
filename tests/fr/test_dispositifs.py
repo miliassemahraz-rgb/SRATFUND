@@ -157,3 +157,31 @@ def test_table_correspondance_h2020_valide_et_toute_proposee():
         else:
             assert e["correspondance"] == "aucune"
     assert any(e["h2020"] == "SME-2" and e["cible"] == "horizon_eic_accelerator" for e in tab)
+
+
+# --- Annexe jaune : un dispositif par programme budgétaire (LOLF), HF-96 ----------------------------------------
+def _annexe(progs):
+    return _aides({"source": ["annexe_jaune"] * len(progs), "dispositif_source": ["Annexe jaune associations"] * len(progs),
+                   "dispositif_libelle": progs})
+
+
+def test_annexe_jaune_decoupee_par_programme_a_partir_du_minimum(monkeypatch):
+    monkeypatch.setattr(dispositifs, "_min_annexe", lambda: 2)
+    out = dispositifs.assign(_annexe(["Programme 163", "Programme 163", "Programme 177", "Programme 163", "Programme inconnu",
+                                      "Programme 177", "Programme inconnu"]), REFS)
+    assert out["dispositif_id"].tolist() == ["annexe:programme-163", "annexe:programme-163", "annexe:programme-177",
+                                             "annexe:programme-163", "annexe:programme-inconnu", "annexe:programme-177",
+                                             "annexe:programme-inconnu"]
+
+
+def test_annexe_jaune_programme_rare_reste_dans_le_reste(monkeypatch):
+    monkeypatch.setattr(dispositifs, "_min_annexe", lambda: 3)
+    out = dispositifs.assign(_annexe(["Programme 163"] * 3 + ["Programme 110"]), REFS)
+    assert out["dispositif_id"].tolist() == ["annexe:programme-163"] * 3 + ["autre:annexe_jaune"]
+
+
+def test_annexe_jaune_entree_du_referentiel(monkeypatch):
+    monkeypatch.setattr(dispositifs, "_min_annexe", lambda: 1)
+    out = dispositifs.assign(_annexe(["Programme 163"]), REFS)
+    r = {x["id"]: x for x in dispositifs.etendre(REFS, out)}["annexe:programme-163"]
+    assert r["nom"].startswith("Annexe jaune") and "163" in r["nom"] and r["famille"] == "autre" and r["operateur"].startswith("État")

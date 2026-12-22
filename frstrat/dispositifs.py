@@ -63,6 +63,7 @@ def load(chemin: Path | None = None) -> list[dict]:
 
 SOURCE_REGIONALE = "subv_regions"
 SOURCE_H2020 = "cordis_h2020"
+SOURCE_ANNEXE = "annexe_jaune"
 CORRESPONDANCE_H2020 = CONFIG / "h2020_correspondance.yaml"
 _SLUG_MAX = 60
 
@@ -114,6 +115,24 @@ def _ids_regionaux(out: pd.DataFrame) -> pd.Series:
     return ident.where(ok & (n >= minimum))
 
 
+def _min_annexe() -> int:
+    cfg = (settings().get("collecte", {}).get("sources", {}) or {}).get(SOURCE_ANNEXE) or {}
+    return int(cfg.get("min_aides_dispositif", 20))
+
+
+def _ids_annexe(out: pd.DataFrame) -> pd.Series:
+    """`annexe:programme-<NNN>` : un dispositif par programme budgétaire (LOLF) de l'annexe jaune, quand le programme porte au
+    moins `min_aides_dispositif` aides ; NA ailleurs (le reste va dans `autre:annexe_jaune`, HF-96)."""
+    res = pd.Series(pd.NA, index=out.index, dtype="string")
+    if "dispositif_libelle" not in out.columns:
+        return res
+    est = (out["source"].astype("string") == SOURCE_ANNEXE) & out["dispositif_libelle"].notna()
+    slug = out["dispositif_libelle"].map(lambda x: _slug(x) if pd.notna(x) else "")
+    ident = ("annexe:" + slug).where(est & (slug != ""))
+    n = ident.groupby(ident).transform("size")
+    return ident.where(n >= _min_annexe())
+
+
 def _ids_h2020(out: pd.DataFrame, correspondance: list[dict] | None) -> pd.Series:
     """`h2020:<slug de la forme de financement>` pour les aides CORDIS Horizon 2020 ; la `cible` d'Horizon Europe quand la
     correspondance de la forme est APPROUVÉE (une correspondance « proposée » ne change rien). NA ailleurs."""
@@ -137,6 +156,7 @@ def etendre(refs: list[dict], aides: pd.DataFrame, correspondance_h2020: list[di
     if "dispositif_id" not in aides.columns or "dispositif_libelle" not in aides.columns:
         return refs
     refs = _etendre_h2020(refs, aides, correspondance_h2020)
+    refs = _etendre_annexe(refs, aides)
     a = aides[aides["dispositif_id"].astype("string").str.match(r"^reg\d+:", na=False)]
     connus = {r["id"] for r in refs}
     nouveaux = []
@@ -149,6 +169,20 @@ def etendre(refs: list[dict], aides: pd.DataFrame, correspondance_h2020: list[di
         code = str(did)[3:].split(":", 1)[0]
         nouveaux.append({"id": str(did), "nom": nom, "famille": "autre", "operateur": codes.get(code, "Région"),
                          "region_code": code, "programmes_lfi": [], "regles": [], "debut": None, "fin": None})
+    return refs + nouveaux
+
+
+def _etendre_annexe(refs: list[dict], aides: pd.DataFrame) -> list[dict]:
+    a = aides[aides["dispositif_id"].astype("string").str.match(r"^annexe:", na=False)]
+    connus = {r["id"] for r in refs}
+    nouveaux = []
+    for did, g in a.groupby("dispositif_id", sort=True):
+        if did in connus:
+            continue
+        lib = g["dispositif_libelle"].dropna().astype(str)
+        prog = (lib.value_counts().index[0] if len(lib) else str(did)[8:]).replace("Programme ", "programme ")
+        nouveaux.append({"id": str(did), "nom": f"Annexe jaune - {prog}", "famille": "autre", "operateur": "État (annexe jaune associations)",
+                         "programmes_lfi": [], "regles": [], "debut": None, "fin": None})
     return refs + nouveaux
 
 
@@ -196,6 +230,8 @@ def assign(aides: pd.DataFrame, refs: list[dict], correspondance_h2020: list[dic
             ident[ok] = r["id"]
             libre &= ~ok
     ident = ident.where(ident.notna(), _ids_regionaux(out))
+    if (src == SOURCE_ANNEXE).any():
+        ident = ident.where(ident.notna(), _ids_annexe(out))
     if (src == SOURCE_H2020).any():
         corr = correspondance_h2020 if correspondance_h2020 is not None else _corr_defaut()
         ident = ident.where(ident.notna(), _ids_h2020(out, corr))
