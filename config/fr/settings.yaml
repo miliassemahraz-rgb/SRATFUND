@@ -99,7 +99,7 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
       url: "https://www.data.gouv.fr/api/1/datasets/"
       tabular: "https://tabular-api.data.gouv.fr/api/resources/{rid}/"
       mots_cles: ["subventions", "subventions versées", "aides attribuées"]
-      plafond_jeux: 120                 # nombre maximal de jeux lus par collecte (les suivants sont écartés et listés)
+      plafond_jeux: 200                 # nombre maximal de jeux lus par collecte (les suivants sont écartés et listés)
       annee_min: 2016                   # comme subv_regions (HF-91) ; plus ancien écarté et compté
       page_size: 200
       pages_max: 300

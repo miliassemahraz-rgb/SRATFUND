@@ -19,6 +19,7 @@ complete:
   cordis_h2020: 2020          # Horizon 2020 : dernières conventions signées en 2021-2022, 2021 n'est pas une année pleine (HF-91)
   fts_fr: 2025
   scdl_subventions: 2023      # très peu de lignes après 2023 (398 en 2024, 289 en 2025)
+  scdl_hors_schema: 2025      # jeux hors schéma SCDL (HF-98) : 2026 partielle
   cdc_laureats: 2025
   # Sources ajoutées par HF-95 : dernière année couverte par le jeu publié (SOURCES.md § 8.14). Sans cette borne, une
   # source qui s'arrête (annexe jaune en 2023, entreprises d'Île-de-France en 2017) ressemblerait à un effondrement.

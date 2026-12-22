@@ -3,6 +3,31 @@
   {
    "chiffres": [
     {
+     "libelle": "Nouvelles aides",
+     "valeur": "39 650"
+    },
+    {
+     "libelle": "Montant",
+     "valeur": "1,6 Md€"
+    }
+   ],
+   "date": "2026-12-22",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:nouvelles:scdl_hors_schema:2026-S52",
+   "importance": 10.112,
+   "resume": "39 650 aides absentes de la version précédente, pour 1,6 Md€.",
+   "rubrique": "Sources",
+   "titre": "Subventions hors schéma SCDL : 39 650 nouvelles aides depuis la semaine précédente",
+   "version": "2026-S52"
+  },
+  {
+   "chiffres": [
+    {
      "libelle": "Source",
      "valeur": "Subventions hors schéma SCDL"
     },
@@ -20,34 +45,9 @@
    },
    "id": "sources:qualite:scdl_hors_schema:2026-S52",
    "importance": 9.9,
-   "resume": "Subventions hors schéma SCDL : indicateur de santé rouge (34 % de montants nuls, négatifs ou absents; 53.2 % de lignes en doublon (12852)). Premier relevé de qualité : l'état précédent n'est pas connu.",
+   "resume": "Subventions hors schéma SCDL : indicateur de santé rouge (34 % de montants nuls, négatifs ou absents; 38.2 % de lignes en doublon (15169)). Premier relevé de qualité : l'état précédent n'est pas connu.",
    "rubrique": "Sources",
    "titre": "Qualité des données : Subventions hors schéma SCDL passe à rouge",
-   "version": "2026-S52"
-  },
-  {
-   "chiffres": [
-    {
-     "libelle": "Nouvelles aides",
-     "valeur": "24 163"
-    },
-    {
-     "libelle": "Montant",
-     "valeur": "610 M€"
-    }
-   ],
-   "date": "2026-12-22",
-   "detail": {
-    "regions": [],
-    "secteurs": [],
-    "serie": [],
-    "source_url": ""
-   },
-   "id": "sources:nouvelles:scdl_hors_schema:2026-S52",
-   "importance": 9.663,
-   "resume": "24 163 aides absentes de la version précédente, pour 610 M€.",
-   "rubrique": "Sources",
-   "titre": "Subventions hors schéma SCDL : 24 163 nouvelles aides depuis la semaine précédente",
    "version": "2026-S52"
   },
   {
@@ -1173,92 +1173,296 @@
   }
  ],
  "alertes": [],
- "montant_eur": 609534404.38,
- "non_listees_siren_non_verifie": 24159,
- "nouvelles": 24163,
+ "montant_eur": 1559647619.49,
+ "non_listees_siren_non_verifie": 38609,
+ "nouvelles": 39650,
  "par_categorie": {
+  "ETI": {
+   "montant_eur": 16093787.04,
+   "n": 147
+  },
   "GE": {
-   "montant_eur": 550.0,
-   "n": 1
+   "montant_eur": 5999615.02,
+   "n": 47
   },
   "PME": {
-   "montant_eur": 3055.0,
-   "n": 3
+   "montant_eur": 136230865.73,
+   "n": 821
   },
   "inconnu": {
-   "montant_eur": 609530799.38,
-   "n": 24159
+   "montant_eur": 1401323351.7,
+   "n": 38635
   }
  },
  "par_region_code": {
   "11": {
-   "montant_eur": 700.0,
+   "montant_eur": 8995433.26,
+   "n": 199
+  },
+  "32": {
+   "montant_eur": 10000.0,
    "n": 2
+  },
+  "44": {
+   "montant_eur": 54310.0,
+   "n": 3
   },
   "52": {
-   "montant_eur": 2905.0,
-   "n": 2
+   "montant_eur": 162496369.86,
+   "n": 678
+  },
+  "53": {
+   "montant_eur": 1934126.0,
+   "n": 88
+  },
+  "75": {
+   "montant_eur": 26400.0,
+   "n": 4
+  },
+  "76": {
+   "montant_eur": 3805655.82,
+   "n": 55
+  },
+  "84": {
+   "montant_eur": 17600.0,
+   "n": 10
   },
   "inconnu": {
-   "montant_eur": 609530799.38,
-   "n": 24159
+   "montant_eur": 1382307724.55,
+   "n": 38611
   }
  },
  "par_section_naf": {
-  "J": {
-   "montant_eur": 2805.0,
-   "n": 1
-  },
-  "Q": {
-   "montant_eur": 650.0,
+  "C": {
+   "montant_eur": 100000.0,
    "n": 2
   },
+  "E": {
+   "montant_eur": 143407.0,
+   "n": 9
+  },
+  "G": {
+   "montant_eur": 932610.0,
+   "n": 7
+  },
+  "H": {
+   "montant_eur": 5185.0,
+   "n": 2
+  },
+  "I": {
+   "montant_eur": 14901207.21,
+   "n": 22
+  },
+  "J": {
+   "montant_eur": 635550.0,
+   "n": 32
+  },
+  "K": {
+   "montant_eur": 951148.18,
+   "n": 5
+  },
+  "L": {
+   "montant_eur": 493426.45999999996,
+   "n": 4
+  },
+  "M": {
+   "montant_eur": 3883246.34,
+   "n": 66
+  },
+  "N": {
+   "montant_eur": 2562450.0,
+   "n": 14
+  },
+  "O": {
+   "montant_eur": 19668517.48,
+   "n": 37
+  },
+  "P": {
+   "montant_eur": 31695142.41,
+   "n": 154
+  },
+  "Q": {
+   "montant_eur": 6343467.52,
+   "n": 104
+  },
+  "R": {
+   "montant_eur": 72931229.0,
+   "n": 214
+  },
   "S": {
-   "montant_eur": 150.0,
-   "n": 1
+   "montant_eur": 22118308.34,
+   "n": 369
   },
   "inconnu": {
-   "montant_eur": 609530799.38,
-   "n": 24159
+   "montant_eur": 1382282724.55,
+   "n": 38609
   }
  },
  "par_source": {
   "scdl_hors_schema": {
-   "montant_eur": 609534404.3799999,
-   "n": 24163
+   "montant_eur": 1559647619.49,
+   "n": 39650
   }
  },
  "plus_grosses": [
   {
-   "aide_id": "scdl_hors_schema:9618ffddc35207",
-   "annee": 2023,
+   "aide_id": "scdl_hors_schema:939a73531d2883",
+   "annee": 2017,
    "dispositif": "Nantes Métropole",
-   "montant_eur": 2805.0,
-   "siren": "884692062",
+   "montant_eur": 5884982.44,
+   "siren": "194409843",
    "source": "scdl_hors_schema"
   },
   {
-   "aide_id": "scdl_hors_schema:0eda640dd48ade",
-   "annee": 2023,
+   "aide_id": "scdl_hors_schema:6e3bed18eec44c",
+   "annee": 2018,
    "dispositif": "Nantes Métropole",
-   "montant_eur": 550.0,
-   "siren": "775688732",
+   "montant_eur": 4145451.76,
+   "siren": "194409843",
    "source": "scdl_hors_schema"
   },
   {
-   "aide_id": "scdl_hors_schema:2a6015cc9f769c",
-   "annee": 2023,
-   "dispositif": "Nantes Métropole",
-   "montant_eur": 150.0,
-   "siren": "784578726",
+   "aide_id": "scdl_hors_schema:e026efade65afb",
+   "annee": 2020,
+   "dispositif": "Ville de Nantes",
+   "montant_eur": 3179500.0,
+   "siren": "325192870",
    "source": "scdl_hors_schema"
   },
   {
-   "aide_id": "scdl_hors_schema:3d1f9896493c5a",
+   "aide_id": "scdl_hors_schema:7d05711cd282e8",
    "annee": 2023,
    "dispositif": "Nantes Métropole",
-   "montant_eur": 100.0,
-   "siren": "318964103",
+   "montant_eur": 3150000.0,
+   "siren": "418167557",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:610e460ab1e5de",
+   "annee": 2019,
+   "dispositif": "Nantes Métropole",
+   "montant_eur": 3120000.0,
+   "siren": "418167557",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:e76605e42d9d8f",
+   "annee": 2021,
+   "dispositif": "Ville de Nantes",
+   "montant_eur": 3119500.0,
+   "siren": "325192870",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:bb1c8762d84254",
+   "annee": 2019,
+   "dispositif": "Ville de Nantes",
+   "montant_eur": 3089500.0,
+   "siren": "325192870",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:c333e6946238d6",
+   "annee": 2020,
+   "dispositif": "Nantes Métropole",
+   "montant_eur": 3050000.0,
+   "siren": "418167557",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:014003bef91d9d",
+   "annee": 2018,
+   "dispositif": "Ville de Nantes",
+   "montant_eur": 3032500.0,
+   "siren": "325192870",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:5c6422c106bb33",
+   "annee": 2017,
+   "dispositif": "Ville de Nantes",
+   "montant_eur": 2964500.0,
+   "siren": "325192870",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:7dbc8bb84089b3",
+   "annee": 2018,
+   "dispositif": "Nantes Métropole",
+   "montant_eur": 2930000.0,
+   "siren": "418167557",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:bdf33e7d2f38f9",
+   "annee": 2021,
+   "dispositif": "Nantes Métropole",
+   "montant_eur": 2900000.0,
+   "siren": "418167557",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:e2557d16da1e7a",
+   "annee": 2017,
+   "dispositif": "Nantes Métropole",
+   "montant_eur": 2721000.0,
+   "siren": "418167557",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:46839573c56c73",
+   "annee": 2018,
+   "dispositif": "Nantes Métropole",
+   "montant_eur": 2102433.31,
+   "siren": "194409843",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:8ac1f280c77496",
+   "annee": 2018,
+   "dispositif": "Nantes Métropole",
+   "montant_eur": 2000000.0,
+   "siren": "439202474",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:c5e8f17f023f92",
+   "annee": 2018,
+   "dispositif": "Nantes Métropole",
+   "montant_eur": 1985399.29,
+   "siren": "302855937",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:b1b6546d8aa891",
+   "annee": 2020,
+   "dispositif": "Nantes Métropole",
+   "montant_eur": 1981037.66,
+   "siren": "302855937",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:679a548db4c261",
+   "annee": 2021,
+   "dispositif": "Nantes Métropole",
+   "montant_eur": 1925830.0,
+   "siren": "302855937",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:f19be16f7ae462",
+   "annee": 2017,
+   "dispositif": "Nantes Métropole",
+   "montant_eur": 1868265.25,
+   "siren": "302855937",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:cf698d1b044ff8",
+   "annee": 2023,
+   "dispositif": "Nantes Métropole",
+   "montant_eur": 1796509.0,
+   "siren": "130029747",
    "source": "scdl_hors_schema"
   }
  ],
@@ -1400,7 +1604,7 @@
    "statut": "non_demandee"
   },
   "scdl_hors_schema": {
-   "lignes": 24163,
+   "lignes": 39707,
    "reprise_de": null,
    "statut": "ok"
   },
