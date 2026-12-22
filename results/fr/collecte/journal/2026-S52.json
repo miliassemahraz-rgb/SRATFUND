@@ -4,11 +4,11 @@
    "chiffres": [
     {
      "libelle": "Nouvelles aides",
-     "valeur": "328 953"
+     "valeur": "326 746"
     },
     {
      "libelle": "Montant",
-     "valeur": "16,5 Md€"
+     "valeur": "16,3 Md€"
     }
    ],
    "date": "2026-12-22",
@@ -19,10 +19,10 @@
     "source_url": ""
    },
    "id": "sources:nouvelles:scdl_hors_schema:2026-S52",
-   "importance": 11.241,
-   "resume": "328 953 aides absentes de la version précédente, pour 16,5 Md€.",
+   "importance": 11.235,
+   "resume": "326 746 aides absentes de la version précédente, pour 16,3 Md€.",
    "rubrique": "Sources",
-   "titre": "Subventions hors schéma SCDL : 328 953 nouvelles aides depuis la semaine précédente",
+   "titre": "Subventions hors schéma SCDL : 326 746 nouvelles aides depuis la semaine précédente",
    "version": "2026-S52"
   },
   {
@@ -45,7 +45,7 @@
    },
    "id": "sources:qualite:scdl_hors_schema:2026-S52",
    "importance": 9.9,
-   "resume": "Subventions hors schéma SCDL : indicateur de santé rouge (7 % de montants nuls, négatifs ou absents; 19.9 % de lignes en doublon (65914)). Premier relevé de qualité : l'état précédent n'est pas connu.",
+   "resume": "Subventions hors schéma SCDL : indicateur de santé rouge (7 % de montants nuls, négatifs ou absents; 19.4 % de lignes en doublon (63709)). Premier relevé de qualité : l'état précédent n'est pas connu.",
    "rubrique": "Sources",
    "titre": "Qualité des données : Subventions hors schéma SCDL passe à rouge",
    "version": "2026-S52"
@@ -189,6 +189,31 @@
   {
    "chiffres": [
     {
+     "libelle": "Nouvelles aides",
+     "valeur": "440"
+    },
+    {
+     "libelle": "Montant",
+     "valeur": "5 M€"
+    }
+   ],
+   "date": "2026-12-22",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:nouvelles:minimis:2026-S52",
+   "importance": 7.346,
+   "resume": "440 aides absentes de la version précédente, pour 5 M€.",
+   "rubrique": "Sources",
+   "titre": "de minimis : 440 nouvelles aides depuis la semaine précédente",
+   "version": "2026-S52"
+  },
+  {
+   "chiffres": [
+    {
      "libelle": "Source",
      "valeur": "Subventions hors schéma SCDL"
     },
@@ -220,11 +245,11 @@
     ],
     "regions": [
      {
-      "nombre": 309,
+      "nombre": 589,
       "region_code": "75"
      },
      {
-      "nombre": 73,
+      "nombre": 74,
       "region_code": "11"
      },
      {
@@ -238,40 +263,52 @@
     ],
     "secteurs": [
      {
-      "nombre": 146,
+      "nombre": 424,
       "section": "S"
      },
      {
-      "nombre": 76,
-      "section": "Q"
-     },
-     {
-      "nombre": 53,
+      "nombre": 202,
       "section": "R"
      },
      {
-      "nombre": 45,
-      "section": "M"
+      "nombre": 185,
+      "section": "Q"
      },
      {
-      "nombre": 33,
-      "section": "N"
-     },
-     {
-      "nombre": 19,
+      "nombre": 72,
       "section": "P"
      },
      {
-      "nombre": 14,
+      "nombre": 71,
+      "section": "M"
+     },
+     {
+      "nombre": 64,
+      "section": "N"
+     },
+     {
+      "nombre": 22,
       "section": "O"
      },
      {
-      "nombre": 9,
+      "nombre": 14,
+      "section": "J"
+     },
+     {
+      "nombre": 13,
       "section": "L"
      },
      {
-      "nombre": 8,
-      "section": "J"
+      "nombre": 11,
+      "section": "A"
+     },
+     {
+      "nombre": 5,
+      "section": "I"
+     },
+     {
+      "nombre": 3,
+      "section": "F"
      }
     ],
     "serie": [
@@ -322,7 +359,7 @@
     },
     {
      "libelle": "Appels catalogués",
-     "valeur": "3 121"
+     "valeur": "3 122"
     },
     {
      "libelle": "Région Île-de-France",
@@ -405,7 +442,7 @@
    },
    "id": "aap:etat",
    "importance": 7.0,
-   "resume": "186 appels ouverts et 19 à venir sur 3 121 appels catalogués (22 financeurs).",
+   "resume": "186 appels ouverts et 19 à venir sur 3 122 appels catalogués (22 financeurs).",
    "rubrique": "Appels à projets",
    "titre": "Appels à projets : 186 ouverts, 19 à venir",
    "version": "2026-S52"
@@ -413,8 +450,37 @@
   {
    "chiffres": [
     {
+     "libelle": "Nouveaux appels",
+     "valeur": "1"
+    },
+    {
+     "libelle": "dont ouverts",
+     "valeur": "0"
+    },
+    {
+     "libelle": "dont à venir",
+     "valeur": "0"
+    }
+   ],
+   "date": "2026-12-22",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": "https://data.laregion.fr/api/explore/v2.1/catalog/datasets/aides-et-appels-a-projets-de-la-region-occitanie/exports/csv"
+   },
+   "id": "aap-nouveau:region-occitanie:bdd6d8a3",
+   "importance": 6.0,
+   "resume": "1 nouvel appel au catalogue de Région Occitanie (0 ouvert(s), 0 à venir) : Rencontres ID.METIERS - Campagne 2027-2028.",
+   "rubrique": "Appels à projets",
+   "titre": "Nouveaux appels : Région Occitanie, 1 édition",
+   "version": "2026-S52"
+  },
+  {
+   "chiffres": [
+    {
      "libelle": "Aides en novembre 2026",
-     "valeur": "3 437"
+     "valeur": "3 446"
     },
     {
      "libelle": "Aides en octobre 2026",
@@ -430,7 +496,7 @@
     },
     {
      "libelle": "Variation du nombre",
-     "valeur": "+8,9 %"
+     "valeur": "+9,2 %"
     }
    ],
    "date": "2026-12-22",
@@ -445,38 +511,38 @@
      },
      {
       "annee": "2026-01",
-      "montant_eur": 22071978.98,
-      "nombre": 3154
+      "montant_eur": 22086076.98,
+      "nombre": 3160
      },
      {
       "annee": "2026-02",
-      "montant_eur": 29961524.88,
-      "nombre": 1861
+      "montant_eur": 29969063.88,
+      "nombre": 1867
      },
      {
       "annee": "2026-03",
-      "montant_eur": 19112677.64,
-      "nombre": 1362
+      "montant_eur": 19275430.04,
+      "nombre": 1442
      },
      {
       "annee": "2026-04",
-      "montant_eur": 52846359.05,
-      "nombre": 6210
+      "montant_eur": 52871098.85,
+      "nombre": 6217
      },
      {
       "annee": "2026-05",
-      "montant_eur": 19516805.89,
-      "nombre": 1101
+      "montant_eur": 19522536.29,
+      "nombre": 1105
      },
      {
       "annee": "2026-06",
-      "montant_eur": 37782098.98,
-      "nombre": 2321
+      "montant_eur": 37782466.97,
+      "nombre": 2322
      },
      {
       "annee": "2026-07",
-      "montant_eur": 32315651.09,
-      "nombre": 3127
+      "montant_eur": 32329393.09,
+      "nombre": 3130
      },
      {
       "annee": "2026-08",
@@ -485,8 +551,8 @@
      },
      {
       "annee": "2026-09",
-      "montant_eur": 24982634.35,
-      "nombre": 2064
+      "montant_eur": 24992634.35,
+      "nombre": 2065
      },
      {
       "annee": "2026-10",
@@ -495,24 +561,24 @@
      },
      {
       "annee": "2026-11",
-      "montant_eur": 34047585.4,
-      "nombre": 3437
+      "montant_eur": 34240055.63,
+      "nombre": 3446
      }
     ],
     "source_url": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/aides_minimis/exports/csv"
    },
    "id": "minimis:2026-11",
-   "importance": 5.272,
-   "resume": "3 437 aides de minimis (34 M€) à la date d'octroi en novembre 2026, contre 3 157 (29 M€) en octobre 2026. Variation du nombre : +8,9 %.",
+   "importance": 5.274,
+   "resume": "3 446 aides de minimis (34 M€) à la date d'octroi en novembre 2026, contre 3 157 (29 M€) en octobre 2026. Variation du nombre : +9,2 %.",
    "rubrique": "De minimis",
-   "titre": "De minimis : 3 437 aides en novembre 2026",
+   "titre": "De minimis : 3 446 aides en novembre 2026",
    "version": "2026-S52"
   },
   {
    "chiffres": [
     {
      "libelle": "Valeur 2026",
-     "valeur": "73 536"
+     "valeur": "74 039"
     }
    ],
    "date": "2026-12-22",
@@ -572,17 +638,17 @@
       "annee": 2026,
       "montant_eur": null,
       "nombre": null,
-      "valeur": 73536.0
+      "valeur": 74039.0
      }
     ],
     "source_url": "https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/annonces-commerciales/records",
-    "unite": "ouvertures de procédures collectives (annonces au BODACC) ; année en cours, incomplète au 20/12/2026"
+    "unite": "ouvertures de procédures collectives (annonces au BODACC) ; année en cours, incomplète au 22/12/2026"
    },
    "id": "contexte:bodacc.procedures_collectives:2026",
    "importance": 4.8,
-   "resume": "Valeur de l'année en cours, incomplète : 73 536 en 2026.",
+   "resume": "Valeur de l'année en cours, incomplète : 74 039 en 2026.",
    "rubrique": "Contexte",
-   "titre": "Ouvertures de procédures collectives (BODACC) : 73 536 en 2026",
+   "titre": "Ouvertures de procédures collectives (BODACC) : 74 039 en 2026",
    "version": "2026-S52"
   },
   {
@@ -1359,192 +1425,204 @@
   }
  ],
  "alertes": [],
- "montant_eur": 16547006749.16,
- "non_listees_siren_non_verifie": 283891,
- "nouvelles": 328953,
+ "montant_eur": 16351440629.210001,
+ "non_listees_siren_non_verifie": 144912,
+ "nouvelles": 327186,
  "par_categorie": {
   "ETI": {
-   "montant_eur": 433720823.66,
-   "n": 24753
+   "montant_eur": 565154445.46,
+   "n": 29663
   },
   "GE": {
-   "montant_eur": 79261430.12,
-   "n": 1090
+   "montant_eur": 73556963.12,
+   "n": 1074
   },
   "PME": {
-   "montant_eur": 465806252.76,
-   "n": 18929
+   "montant_eur": 2279394902.05,
+   "n": 136659
   },
   "inconnu": {
-   "montant_eur": 15568218242.62,
-   "n": 284181
+   "montant_eur": 13433334318.58,
+   "n": 159790
   }
  },
  "par_region_code": {
   "01": {
-   "montant_eur": 2617655.48,
-   "n": 182
+   "montant_eur": 6324531.48,
+   "n": 262
   },
   "02": {
-   "montant_eur": 3333264.0,
-   "n": 101
+   "montant_eur": 15027666.72,
+   "n": 169
   },
   "03": {
-   "montant_eur": 6391077.0,
-   "n": 382
+   "montant_eur": 14706513.0,
+   "n": 503
   },
   "04": {
-   "montant_eur": 8000040.75,
-   "n": 588
+   "montant_eur": 26630688.27,
+   "n": 920
   },
   "06": {
-   "montant_eur": 5839382.0,
-   "n": 417
+   "montant_eur": 11225127.0,
+   "n": 688
   },
   "11": {
-   "montant_eur": 256307133.48,
-   "n": 14875
+   "montant_eur": 525837545.37,
+   "n": 22885
   },
   "24": {
-   "montant_eur": 15389409.37,
-   "n": 1254
+   "montant_eur": 33414811.17,
+   "n": 1502
   },
   "27": {
-   "montant_eur": 17999696.04,
-   "n": 2107
+   "montant_eur": 32352138.65,
+   "n": 2536
   },
   "28": {
-   "montant_eur": 19031120.1,
-   "n": 1498
+   "montant_eur": 50510279.49,
+   "n": 1971
   },
   "32": {
-   "montant_eur": 66474651.5,
-   "n": 3576
+   "montant_eur": 179700169.72,
+   "n": 7474
   },
   "44": {
-   "montant_eur": 41853240.19,
-   "n": 3152
+   "montant_eur": 91333030.48,
+   "n": 5628
   },
   "52": {
-   "montant_eur": 178513411.28,
-   "n": 1825
+   "montant_eur": 326215776.82,
+   "n": 2806
   },
   "53": {
-   "montant_eur": 31683417.44,
-   "n": 1816
+   "montant_eur": 47734501.32,
+   "n": 2006
   },
   "75": {
-   "montant_eur": 77605132.12,
-   "n": 2539
+   "montant_eur": 176885167.24,
+   "n": 3535
   },
   "76": {
-   "montant_eur": 39530342.9,
-   "n": 2831
+   "montant_eur": 90113244.13,
+   "n": 3975
   },
   "84": {
-   "montant_eur": 77250800.18,
-   "n": 5176
+   "montant_eur": 133240449.05,
+   "n": 6015
   },
   "93": {
-   "montant_eur": 148872997.04,
-   "n": 2441
+   "montant_eur": 418038887.35,
+   "n": 6100
   },
   "94": {
-   "montant_eur": 2849025.8,
-   "n": 292
+   "montant_eur": 3775223.62,
+   "n": 379
   },
   "inconnu": {
-   "montant_eur": 15547464952.49,
-   "n": 283901
+   "montant_eur": 14168374878.33,
+   "n": 257832
   }
  },
  "par_section_naf": {
   "A": {
-   "montant_eur": 75020.0,
-   "n": 6
+   "montant_eur": 1315206.85,
+   "n": 99
   },
   "C": {
-   "montant_eur": 550607.0,
-   "n": 16
+   "montant_eur": 1908978.18,
+   "n": 84
   },
   "E": {
-   "montant_eur": 543017.0,
-   "n": 28
+   "montant_eur": 988244.0,
+   "n": 58
   },
   "F": {
-   "montant_eur": 412017.0,
-   "n": 8
+   "montant_eur": 3336266.38,
+   "n": 131
   },
   "G": {
-   "montant_eur": 1219880.0,
-   "n": 27
+   "montant_eur": 3747537.98,
+   "n": 251
   },
   "H": {
-   "montant_eur": 58310.0,
-   "n": 10
+   "montant_eur": 313469.54,
+   "n": 28
   },
   "I": {
-   "montant_eur": 17300169.36,
-   "n": 236
+   "montant_eur": 28023606.73,
+   "n": 1006
   },
   "J": {
-   "montant_eur": 5018145.0,
-   "n": 307
+   "montant_eur": 37297467.18,
+   "n": 2846
   },
   "K": {
-   "montant_eur": 1224148.1800000002,
-   "n": 31
+   "montant_eur": 3384487.16,
+   "n": 82
   },
   "L": {
-   "montant_eur": 4914945.26,
-   "n": 122
+   "montant_eur": 6350803.62,
+   "n": 174
   },
   "M": {
-   "montant_eur": 38986430.34,
-   "n": 814
+   "montant_eur": 115965947.09,
+   "n": 1873
   },
   "N": {
-   "montant_eur": 30105393.68,
-   "n": 267
+   "montant_eur": 65460555.62,
+   "n": 1723
   },
   "O": {
-   "montant_eur": 433193480.22,
-   "n": 25107
+   "montant_eur": 609576955.43,
+   "n": 29976
   },
   "P": {
-   "montant_eur": 122190685.82,
-   "n": 3466
+   "montant_eur": 230527097.54,
+   "n": 13026
   },
   "Q": {
-   "montant_eur": 103958584.51,
-   "n": 5502
+   "montant_eur": 870850728.76,
+   "n": 39225
   },
   "R": {
-   "montant_eur": 129675800.23,
-   "n": 3440
+   "montant_eur": 458861399.71,
+   "n": 35460
   },
   "S": {
-   "montant_eur": 110299963.07,
-   "n": 5676
+   "montant_eur": 659164242.47,
+   "n": 56202
   },
   "inconnu": {
-   "montant_eur": 15547280152.49,
-   "n": 283890
+   "montant_eur": 13254367634.97,
+   "n": 144942
   }
  },
  "par_source": {
+  "minimis": {
+   "montant_eur": 4762709.05,
+   "n": 440
+  },
   "scdl_hors_schema": {
-   "montant_eur": 16547006749.16,
-   "n": 328953
+   "montant_eur": 16346677920.159998,
+   "n": 326746
   }
  },
  "plus_grosses": [
   {
-   "aide_id": "scdl_hors_schema:37095d24b318da",
-   "annee": 2023,
+   "aide_id": "scdl_hors_schema:252a33bab554dd",
+   "annee": 2024,
    "dispositif": "Métropole d'Aix-Marseille-Provence",
-   "montant_eur": 7000000.0,
-   "siren": "130015332",
+   "montant_eur": 17000000.0,
+   "siren": "261300081",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:9ab761079117d1",
+   "annee": 2025,
+   "dispositif": "Métropole d'Aix-Marseille-Provence",
+   "montant_eur": 10000000.0,
+   "siren": "261300206",
    "source": "scdl_hors_schema"
   },
   {
@@ -1556,19 +1634,35 @@
    "source": "scdl_hors_schema"
   },
   {
+   "aide_id": "scdl_hors_schema:10638afa81fb32",
+   "annee": 2022,
+   "dispositif": "Métropole d'Aix-Marseille-Provence",
+   "montant_eur": 6022962.0,
+   "siren": "782897607",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:80d181816d3aa1",
+   "annee": 2026,
+   "dispositif": "Métropole d'Aix-Marseille-Provence",
+   "montant_eur": 6022962.0,
+   "siren": "782897607",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:9f446753b12c92",
+   "annee": 2026,
+   "dispositif": "Métropole d'Aix-Marseille-Provence",
+   "montant_eur": 6022962.0,
+   "siren": "782897607",
+   "source": "scdl_hors_schema"
+  },
+  {
    "aide_id": "scdl_hors_schema:939a73531d2883",
    "annee": 2017,
    "dispositif": "Nantes Métropole",
    "montant_eur": 5884982.44,
    "siren": "194409843",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:f9f63988bc1be2",
-   "annee": 2024,
-   "dispositif": "Métropole d'Aix-Marseille-Provence",
-   "montant_eur": 5000000.0,
-   "siren": "130015332",
    "source": "scdl_hors_schema"
   },
   {
@@ -1580,6 +1674,70 @@
    "source": "scdl_hors_schema"
   },
   {
+   "aide_id": "scdl_hors_schema:4d5bddbca1e914",
+   "annee": 2020,
+   "dispositif": "Bordeaux Métropole",
+   "montant_eur": 4372000.0,
+   "siren": "781814488",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:282873a922a5d8",
+   "annee": 2023,
+   "dispositif": "Bordeaux Métropole",
+   "montant_eur": 4372000.0,
+   "siren": "781814488",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:4c23b32daa8644",
+   "annee": 2022,
+   "dispositif": "Bordeaux Métropole",
+   "montant_eur": 4372000.0,
+   "siren": "781814488",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:c648f4f1e374ca",
+   "annee": 2019,
+   "dispositif": "Bordeaux Métropole",
+   "montant_eur": 4372000.0,
+   "siren": "781814488",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:a11a2d4214520c",
+   "annee": 2019,
+   "dispositif": "Nantes Métropole",
+   "montant_eur": 4350100.0,
+   "siren": "839782455",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:2cd760e6f7fc55",
+   "annee": 2021,
+   "dispositif": "Nantes Métropole",
+   "montant_eur": 4163732.0,
+   "siren": "839782455",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:3156a54ccd096f",
+   "annee": 2026,
+   "dispositif": "Bordeaux Métropole",
+   "montant_eur": 4152000.0,
+   "siren": "781814488",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:17f088ea34a988",
+   "annee": 2025,
+   "dispositif": "Bordeaux Métropole",
+   "montant_eur": 4152000.0,
+   "siren": "781814488",
+   "source": "scdl_hors_schema"
+  },
+  {
    "aide_id": "scdl_hors_schema:6e3bed18eec44c",
    "annee": 2018,
    "dispositif": "Nantes Métropole",
@@ -1588,115 +1746,27 @@
    "source": "scdl_hors_schema"
   },
   {
-   "aide_id": "scdl_hors_schema:48de1094d22acf",
-   "annee": 2023,
-   "dispositif": "Bordeaux Métropole",
-   "montant_eur": 3780000.0,
-   "siren": "781804554",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:ed03cef3a00492",
-   "annee": 2024,
-   "dispositif": "Bordeaux Métropole",
-   "montant_eur": 3740000.0,
-   "siren": "781804554",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:4f3c65c01b83b5",
-   "annee": 2026,
-   "dispositif": "Bordeaux Métropole",
-   "montant_eur": 3717000.0,
-   "siren": "781804554",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:a85f58c3ebb472",
-   "annee": 2021,
-   "dispositif": "Bordeaux Métropole",
-   "montant_eur": 3500000.0,
-   "siren": "781804554",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:5c2af0eb5cc4bc",
-   "annee": 2022,
-   "dispositif": "Bordeaux Métropole",
-   "montant_eur": 3213000.0,
-   "siren": "781804554",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:e026efade65afb",
-   "annee": 2020,
-   "dispositif": "Ville de Nantes",
-   "montant_eur": 3179500.0,
-   "siren": "325192870",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:7d05711cd282e8",
-   "annee": 2023,
-   "dispositif": "Nantes Métropole",
-   "montant_eur": 3150000.0,
-   "siren": "418167557",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:610e460ab1e5de",
-   "annee": 2019,
-   "dispositif": "Nantes Métropole",
-   "montant_eur": 3120000.0,
-   "siren": "418167557",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:e76605e42d9d8f",
-   "annee": 2021,
-   "dispositif": "Ville de Nantes",
-   "montant_eur": 3119500.0,
-   "siren": "325192870",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:bb1c8762d84254",
-   "annee": 2019,
-   "dispositif": "Ville de Nantes",
-   "montant_eur": 3089500.0,
-   "siren": "325192870",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:c333e6946238d6",
+   "aide_id": "scdl_hors_schema:2d66c6a385c3f0",
    "annee": 2020,
    "dispositif": "Nantes Métropole",
-   "montant_eur": 3050000.0,
-   "siren": "418167557",
+   "montant_eur": 4072870.0,
+   "siren": "839782455",
    "source": "scdl_hors_schema"
   },
   {
-   "aide_id": "scdl_hors_schema:014003bef91d9d",
+   "aide_id": "scdl_hors_schema:0a527f4d217bb7",
+   "annee": 2023,
+   "dispositif": "Nantes Métropole",
+   "montant_eur": 3934692.0,
+   "siren": "839782455",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:839ffd74cc95bc",
    "annee": 2018,
-   "dispositif": "Ville de Nantes",
-   "montant_eur": 3032500.0,
-   "siren": "325192870",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:699c43411ad1ba",
-   "annee": 2019,
-   "dispositif": "Bordeaux Métropole",
-   "montant_eur": 3000000.0,
-   "siren": "781804554",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:d25e07b6c4fc07",
-   "annee": 2020,
-   "dispositif": "Bordeaux Métropole",
-   "montant_eur": 3000000.0,
-   "siren": "781804554",
+   "dispositif": "Agence nationale de la cohésion des territoires",
+   "montant_eur": 3902048.0,
+   "siren": "784362493",
    "source": "scdl_hors_schema"
   }
  ],
@@ -1704,83 +1774,83 @@
  "sources": {
   "aap_anr_dgpie": {
    "lignes": 295,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "aap_eu": {
    "lignes": 2375,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "aap_idf": {
    "lignes": 279,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "aap_occitanie": {
-   "lignes": 47,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "lignes": 48,
+   "reprise_de": null,
+   "statut": "ok"
   },
   "aap_tee": {
    "lignes": 125,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "ademe": {
    "lignes": 41476,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "ademe_programmes_etat": {
    "lignes": 6359,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "annexe_jaune": {
    "lignes": 624908,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "bodacc": {
    "lignes": 9,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "budget_etat": {
    "lignes": 11542,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "budget_plf": {
    "lignes": 506,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "cdc_laureats": {
    "lignes": 4,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "cdc_subventions": {
    "lignes": 2866,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "cordis_fr": {
    "lignes": 3554,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "cordis_h2020": {
    "lignes": 4252,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "eurostat": {
    "lignes": 40,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "eurostat_long": {
    "lignes": 113,
@@ -1789,23 +1859,23 @@
   },
   "fonds_vert": {
    "lignes": 25240,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "fts_fr": {
    "lignes": 16228,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "idf_associations": {
    "lignes": 37985,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "idf_entreprises": {
    "lignes": 3701,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "insee_bdm": {
    "lignes": 1393,
@@ -1814,50 +1884,50 @@
   },
   "insee_climat": {
    "lignes": 9,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "insee_creations": {
    "lignes": 88,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "insee_defaillances": {
    "lignes": 8,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "minimis": {
-   "lignes": 29900,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "lignes": 30048,
+   "reprise_de": null,
+   "statut": "ok"
   },
   "occitanie_subventions": {
    "lignes": 64541,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   },
   "scdl_hors_schema": {
-   "lignes": 330865,
+   "lignes": 328660,
    "reprise_de": null,
    "statut": "ok"
   },
   "scdl_subventions": {
-   "lignes": 21221,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "lignes": 21220,
+   "reprise_de": null,
+   "statut": "ok"
   },
   "sirene": {
-   "lignes": 57532,
+   "lignes": 58532,
    "reprise_de": null,
    "statut": "ok"
   },
   "subv_regions": {
    "lignes": 194508,
-   "reprise_de": "2026-S51",
-   "statut": "non_demandee"
+   "reprise_de": null,
+   "statut": "ok"
   }
  },
- "statut": "partielle",
+ "statut": "complete",
  "version": "2026-S52"
 }
