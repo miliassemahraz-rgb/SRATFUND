@@ -30,6 +30,7 @@ LICENCES = {"ademe": "Licence Ouverte 2.0 (data.gouv.fr)", "fonds_vert": "Licenc
             "bodacc": "Licence Ouverte (DILA, data.gouv.fr)", "cdc_laureats": "Licence Ouverte 2.0 (Caisse des Dépôts)",
             "sirene": "Licence Ouverte 2.0 (INSEE)",
             "scdl_subventions": "Variable selon le jeu : Licence Ouverte 2.0 le plus souvent, parfois non précisée",
+            "scdl_hors_schema": "Licence Ouverte (1.0 ou 2.0) ou ODbL, notée par jeu (data.gouv.fr, éditeurs de la liste blanche)",
             "subv_regions": "Licence Ouverte 2.0 (Bretagne, Centre-Val de Loire, Normandie, Pays de la Loire, Grand Est) ; "
                             "non spécifiée sur data.gouv.fr (Bourgogne-Franche-Comté, Hauts-de-France)",
             "fts_fr": "Réutilisation autorisée par la Commission européenne",

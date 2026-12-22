@@ -92,6 +92,51 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
     scdl_subventions:
       enabled: true
       url: "https://www.data.gouv.fr/api/1/datasets/"       # ?schema=scdl/subventions : un jeu par collectivité, licences variées
+    scdl_hors_schema:
+      enabled: true
+      # Subventions publiées par des collectivités et opérateurs publics SANS déclarer le schéma SCDL (HF-98, PROPOSÉE). Découverte par l'API
+      # documentée de data.gouv.fr, limitée à la LISTE BLANCHE d'éditeurs ci-dessous ; lecture par tabular-api.data.gouv.fr.
+      url: "https://www.data.gouv.fr/api/1/datasets/"
+      tabular: "https://tabular-api.data.gouv.fr/api/resources/{rid}/"
+      mots_cles: ["subventions", "subventions versées", "aides attribuées"]
+      plafond_jeux: 120                 # nombre maximal de jeux lus par collecte (les suivants sont écartés et listés)
+      annee_min: 2016                   # comme subv_regions (HF-91) ; plus ancien écarté et compté
+      page_size: 200
+      pages_max: 300
+      # Licences acceptées (code data.gouv -> libellé noté dans le rapport) ; toute autre, y compris « non précisée », écarte le jeu.
+      licences_acceptees: {fr-lo: "Licence Ouverte 1.0", lov2: "Licence Ouverte 2.0", odc-odbl: "ODbL"}
+      # Exclusions (jamais relus ici) : jeux du schéma SCDL, jeux et ressources de `subv_regions`, Région Île-de-France (`idf_*`, absente de la liste).
+      editeurs:
+        - {id: 534fffb3a3a7292c64a78129, nom: "Toulouse Métropole", type: metropole}
+        - {id: 580735be88ee3814295ff490, nom: "Rennes Métropole", type: metropole}
+        - {id: 534fff98a3a7292c64a78012, nom: "Nantes Métropole", type: metropole}
+        - {id: 534fffb9a3a7292c64a78159, nom: "Ville de Nantes", type: commune}
+        - {id: 534fffb9a3a7292c64a7815d, nom: "Ville de Rennes", type: commune}
+        - {id: 534fffb8a3a7292c64a7814c, nom: "Ville de Marseille", type: commune}
+        - {id: 534fff89a3a7292c64a77eb7, nom: "Ville de Paris", type: commune}
+        - {id: 58b69c62c751df4b175dd7a4, nom: "Métropole Européenne de Lille", type: metropole}
+        - {id: 5b0d11f688ee382af4b18c95, nom: "Bordeaux Métropole", type: metropole}
+        - {id: 59afbe7cc751df1980d8d1b5, nom: "Métropole d'Aix-Marseille-Provence", type: metropole}
+        - {id: 59d2b2dc88ee3826a73899be, nom: "Eurométropole de Strasbourg", type: metropole}
+        - {id: 5f60b2cb86bb3584d0f09f08, nom: "Clermont Auvergne Métropole", type: metropole}
+        - {id: 61f011fd7cc2c207dae1086a, nom: "Agglopolys (Blois)", type: epci}
+        - {id: 5b6067099ce2e73938a40d99, nom: "Département de Loire-Atlantique", type: departement}
+        - {id: 534fff6fa3a7292c64a77dc1, nom: "Département de Loire-Atlantique (organisation)", type: departement}
+        - {id: 59087a45c751df5a2a2c425f, nom: "Département de l'Hérault", type: departement}
+        - {id: 534fff67a3a7292c64a77d83, nom: "Conseil départemental de la Gironde", type: departement}
+        - {id: 6499aea63e483bc353e7777b, nom: "Conseil départemental des Bouches-du-Rhône", type: departement}
+        - {id: 582a045088ee3875cec65bb4, nom: "Conseil départemental de la Haute-Garonne", type: departement}
+        - {id: 5d15cbed8b4c411740bae4bc, nom: "Département d'Ille-et-Vilaine", type: departement}
+        - {id: 59f843bcc751df5a1b4776b6, nom: "Département de la Savoie", type: departement}
+        - {id: 5e281d5b634f417c0c54ae2f, nom: "Département de la Seine-Maritime", type: departement}
+        - {id: 5a86d9f2c751df10d5c3616c, nom: "Conseil départemental de Vaucluse", type: departement}
+        - {id: 56b35aff88ee38313e1690e2, nom: "Conseil départemental de la Dordogne", type: departement}
+        - {id: 60784425bed18cfaefe5e653, nom: "Région Auvergne-Rhône-Alpes", type: region}
+        - {id: 5901f4dfc751df412e7bb92d, nom: "Agence nationale de la cohésion des territoires", type: operateur_etat}
+        - {id: 534fff91a3a7292c64a77f73, nom: "Ministère de la Culture", type: etat}
+        - {id: 534fff95a3a7292c64a77fd8, nom: "Ministère chargé des Sports", type: etat}
+        - {id: 534fff91a3a7292c64a77f53, nom: "Ministère de l'intérieur", type: etat}
+        - {id: 534fffa5a3a7292c64a7809e, nom: "Premier ministre", type: etat}
     subv_regions:
       enabled: true
       # Subventions attribuées (SCDL) par sept Régions, jeux data.gouv. Accès : téléchargement direct quand la ressource est

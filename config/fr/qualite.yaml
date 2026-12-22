@@ -32,6 +32,7 @@ sources:
   cordis_fr: continue
   cordis_h2020: figee
   scdl_subventions: annuelle
+  scdl_hors_schema: annuelle
   subv_regions: continue
   fts_fr: annuelle
   eurostat: annuelle
