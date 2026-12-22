@@ -461,6 +461,7 @@ async function verifierQualite(navigateur) {
   verifie(await o.page.evaluate(() => document.querySelectorAll('#qualite-liste .sante').length > 5), 'collecte : un badge de santé par source');
   verifie(await o.page.evaluate(() => { const t = document.getElementById('qualite-nettoyage'); return !!t && t.querySelectorAll('table tr').length > 5; }), 'collecte : bilan du nettoyage par source (HF-94)');
   verifie(await o.page.evaluate(() => [...document.querySelectorAll('#qualite-liste .sante')].every(b => b.textContent.trim().length > 0)), 'collecte : badge lisible sans la couleur (texte présent)');
+  verifie(/Subventions hors schéma SCDL/.test(t) && /Séries longues|INSEE séries longues/.test(t), 'collecte : sources scdl_hors_schema et séries longues présentes dans Qualité (HF-97, HF-98)');
   verifie(await o.page.evaluate(() => !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(document.getElementById('v-qualite').innerText)), 'collecte : aucun identifiant à 9 chiffres dans Qualité');
   await o.page.screenshot({ path: path.join(CAPTURES, 'qualite-collecte-1280x800.png'), fullPage: true });
   verifie(o.erreurs.length === 0, 'collecte qualité : aucune erreur console (' + o.erreurs.join(' | ') + ')');
@@ -473,6 +474,9 @@ async function verifierQualite(navigateur) {
   verifie(await o.page.evaluate(() => document.querySelectorAll('#meth-historique tbody tr').length >= 5), 'strat : tableau des origines (au moins 5 lignes)');
   verifie(await o.page.evaluate(() => { const e = document.getElementById('meth-nettoyage'); return !!e && /nettoyage/i.test(e.innerText) && !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(e.innerText); }), 'strat : bilan du nettoyage dans la Méthode (HF-94)');
   verifie(await o.page.evaluate(() => !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(document.body.innerText)), 'strat : aucun identifiant à 9 chiffres affiché');
+  /* HF-97 : expérience « contexte économique long », variante non publiée, séries sans identifiant */
+  verifie(await o.page.evaluate(() => { const e = document.getElementById('meth-contexte'); return !!e && /Expérience : contexte économique long/.test(e.innerText) && /ridge_contraint_relatif_contexte|contexte/i.test(e.innerText) && /MASE/.test(e.innerText); }), 'strat : bloc de l\'expérience contexte long dans la Méthode (HF-97)');
+  verifie(await o.page.evaluate(() => { const e = document.getElementById('meth-contexte'); return !!e && /non publiée|publiée/i.test(e.innerText) && !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(e.innerText); }), 'strat : variante contexte non publiée, aucun identifiant de série affiché');
   /* HF-93 : origine 2021 marquée « exclue du choix du modèle (rupture FTS) », toujours affichée dans la table des origines */
   verifie(await o.page.evaluate(() => { const c = document.getElementById('orig-role-2021'); return !!c && /exclue du choix du modèle \(rupture FTS\)/.test(c.innerText) && c.parentElement.querySelector('th').innerText.trim() === '2021'; }), 'strat : origine 2021 affichée et marquée « exclue du choix du modèle (rupture FTS) »');
   verifie(await o.page.evaluate(() => { const c = document.getElementById('orig-role-2022'); return !!c && /retenue pour le choix du modèle/.test(c.innerText); }), 'strat : origine 2022 retenue pour le choix du modèle');

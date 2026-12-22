@@ -1216,6 +1216,33 @@ faq:
       dans les prévisions. Le bilan par source (lignes lues, corrigées, mises en quarantaine, montant avant et après) est dans
       « Qualité des données » de la collecte et dans la Méthode ; la quarantaine ne contient ni nom ni identifiant de personne.
     sec: "collecte:qualite"
+  - q: Les séries économiques longues améliorent-elles les prévisions ?
+    mots: [séries longues, INSEE, Eurostat, contexte économique, climat des affaires, variante, expérience, HF-97, MASE]
+    r: >-
+      Elles ont été testées, sans gain. La plateforme collecte maintenant des séries économiques longues (subventions et
+      investissement des entreprises, production industrielle, climat des affaires depuis 1990, défaillances, dépenses publiques
+      européennes) et une variante nommée « contexte » les utilise comme variables, calculées avec les seules valeurs déjà
+      publiées à la date de chaque test (hypothèse HF-97, proposée, statut expérience). Sur les années testées sans 2021, son
+      erreur (MASE 1,31) reste plus grande que celle de la persistance (1,02) : elle n'est pas publiée et le modèle publié ne
+      change pas. La page Méthode donne le détail.
+    sec: "strat:methode"
+  - q: D'où viennent les subventions des collectivités hors schéma national ?
+    mots: [hors schéma, SCDL, data.gouv, liste blanche, découverte, jeux écartés, licence, HF-98, subventions des collectivités]
+    r: >-
+      D'une découverte limitée à une liste d'éditeurs publics (métropoles, villes, départements, ANCT, ministères) sur le
+      catalogue data.gouv.fr (hypothèse HF-98, proposée). Un jeu est retenu s'il n'est pas déjà collecté, sous Licence
+      Ouverte ou ODbL, avec un montant et une année reconnus ; sinon il est écarté et listé avec son motif. Les lignes passent par le
+      même nettoyage que les autres sources et les personnes physiques sont masquées. Ces aides figurent dans la collecte mais
+      pas dans le classement des dispositifs.
+    sec: "collecte:qualite"
+  - q: Pourquoi un dispositif régional pour des communes peut-il être « hors cible » ?
+    mots: [commune, collectivité, entreprises, part des bénéficiaires, hors cible, pertinence, HF-96, annexe jaune]
+    r: >-
+      Un dispositif dont les montants vont surtout à quelques entreprises mais dont les bénéficiaires sont en majorité des
+      collectivités ou des associations n'est plus « cible » : il faut aussi que les entreprises représentent au moins 20 % des
+      bénéficiaires identifiés (hypothèse HF-96, proposée ; le seuil de 20 % est inchangé). L'annexe jaune est découpée par programme
+      budgétaire ; tous ses programmes sont hors cible (associations).
+    sec: "strat:methode"
   - q: Pourquoi la fiabilité est-elle mesurée sur plus d'années qu'avant ?
     mots: [années testées, origines, historique, 2016, 2019, fiabilité, backtest, allongé]
     r: >-
