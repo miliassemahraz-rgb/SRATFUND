@@ -297,6 +297,22 @@ def appliquer(df: pd.DataFrame, source: str, today: date, cfg: dict | None = Non
     # la référence de décision, le SIRET, la date, le montant et l'objet du fichier sont strictement identiques)
     rang = d["aide_id"].astype("string").str.contains(r"-\d+$", regex=True).fillna(False).astype(bool)
     exact = d["siren"].notna() & (obj != "") & rang & d.duplicated(subset=champs, keep="first")
+    # republication (HF-100) : même ligne, à l'identique sur tous les champs descriptifs, publiée dans PLUSIEURS ressources
+    # du même jeu (ex. millésimes successifs d'un compte administratif). Bénéficiaire identifié (SIREN vérifié, jamais
+    # « masque ») et objet renseigné exigés ; on garde la première ressource. Des lignes identiques dans une même ressource
+    # (plusieurs versements de même montant et même objet) ne sont PAS concernées.
+    republie = pd.Series(False, index=d.index)
+    if dc.get("republications", True) and "source_url" in d.columns and len(d):
+        ident = d["siren"].notna() & (d["siren"].astype("string") != "masque") & (obj != "")
+        sous = d[ident]
+        if len(sous):
+            n_url = sous.groupby(champs, dropna=False)["source_url"].transform("nunique")
+            rep = sous[n_url > 1]
+            republie.loc[rep.index[rep.duplicated(subset=champs, keep="first")]] = True
+    republie &= ~exact
+    bilan["republications_retirees"] = int(republie.sum())
+    bilan["republications_retirees_eur"] = float(d.loc[republie, "montant_eur"].sum())
+    exact = exact | republie
     bilan["doublons_retires"] = int(exact.sum())
     bilan["doublons_retires_eur"] = float(d.loc[exact, "montant_eur"].sum())
     corrigees = corrigees[~exact].reset_index(drop=True)

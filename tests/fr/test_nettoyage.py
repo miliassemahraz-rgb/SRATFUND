@@ -200,6 +200,22 @@ def test_meme_cle_sans_objet_est_signale_et_garde():
     assert out["drapeau_doublon"].eq("doublon_probable").all()
 
 
+def test_republication_dans_une_autre_ressource_retiree():
+    # même ligne publiée dans deux ressources du même jeu (HF-100) : une seule est gardée
+    d = frame(aide("a", source_url="https://x.test/r1"), aide("b", source_url="https://x.test/r2"),
+              aide("c", source_url="https://x.test/r2", objectif="obj B"))
+    out, q, b = n.appliquer(d, "s", TODAY)
+    assert sorted(out["aide_id"]) == ["s:a", "s:c"] and b["republications_retirees"] == 1
+    assert b["republications_retirees_eur"] == 1000.0 and len(q) == 0
+
+
+def test_republication_exige_siren_verifie_et_objet():
+    d = frame(aide("a", siren="masque", source_url="https://x.test/r1"), aide("b", siren="masque", source_url="https://x.test/r2"),
+              aide("c", objectif=None, source_url="https://x.test/r1"), aide("d", objectif=None, source_url="https://x.test/r2"))
+    out, _, b = n.appliquer(d, "s", TODAY)
+    assert len(out) == 4 and b["republications_retirees"] == 0
+
+
 def test_sans_siren_jamais_supprime():
     d = frame(aide(1, siren=None), aide(2, siren=None))
     out, _, b = n.appliquer(d, "s", TODAY)

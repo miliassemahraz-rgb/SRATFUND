@@ -57,3 +57,6 @@ seuil_publication_eur:
 doublons:
   champs_exacts: [siren, annee, date_octroi, montant_eur, montant_type, dispositif_source, dispositif_libelle, instrument, objectif]
   cle_probable: [siren, annee, montant_eur, dispositif_source, dispositif_libelle]
+  # HF-100 (proposée) : une ligne identique sur tous les champs exacts, bénéficiaire identifié et objet renseigné, publiée dans
+  # plusieurs ressources du même jeu (millésimes successifs) est une republication : une seule est gardée.
+  republications: true
