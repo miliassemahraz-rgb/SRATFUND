@@ -17,6 +17,9 @@ est « hors cible » (une enveloppe versée à un ou deux opérateurs, pas un gu
 distincts = SIREN vérifiés distincts + lignes masquées (SIREN = « masque ») ou sans identifiant, comptées une par une : borne
 haute prudente, qui ne crée jamais un faux « opérateur ». `inclusions_forcees` garde la priorité.
 
+Contrôle des bénéficiaires (HF-96, même seuil) : une part des montants ≥ seuil ne suffit plus quand les entreprises sont moins
+de `seuil` des bénéficiaires identifiés (une entreprise isolée parmi des communes) ; réglage `controle_part_beneficiaires`.
+
 Statut (HF-73) : « cible » (part ≥ seuil et couverture ≥ minimum), « hors cible » (part < seuil et couverture ≥ minimum),
 « inconnue » (couverture < minimum ou non mesurable). Les inconnues restent classées avec un avertissement. Les listes
 `exclusions` et `inclusions_forcees` de `config/fr/mcda.yaml` (section `pertinence`, HF-74) forcent le statut d'un dispositif ;
@@ -37,7 +40,7 @@ STATUTS = ("cible", "hors cible", "inconnue")
 LIBELLES_TYPES = {"entreprise": "entreprise", "collectivite": "collectivité", "association": "association",
                   "public": "établissement public", "personne_physique": "particulier", "autre": "autre"}
 COLONNES = ["dispositif_id", "part_entreprises", "couverture_type", "n_beneficiaires_connus", "montant_total",
-            "montant_connu", "types_dominants", "n_beneficiaires_distincts"]
+            "montant_connu", "types_dominants", "n_beneficiaires_distincts", "part_beneficiaires_entreprises"]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -97,12 +100,17 @@ def mesurer(aides: pd.DataFrame, annees) -> pd.DataFrame:
         c = g[g["_connu"]]
         connu = float(c["montant_eur"].sum())
         ent = float(c.loc[c["_ent"], "montant_eur"].sum())
+        # HF-96 : part des bénéficiaires (SIREN vérifiés distincts, lignes masquées de type connu une par une) qui sont des entreprises
+        cle = sir.loc[c.index].where(~(sir.loc[c.index].isna() | (sir.loc[c.index] == "masque")), "ligne" + c.index.astype(str))
+        nb_c = cle.nunique()
+        part_b = float(c["_ent"].groupby(cle).max().sum()) / nb_c if nb_c else np.nan
         lignes.append({"dispositif_id": did,
                        "part_entreprises": ent / connu if connu > 0 else np.nan,
                        "couverture_type": connu / total if total > 0 else np.nan,
                        "n_beneficiaires_connus": int(c.loc[reel.loc[c.index], "siren"].nunique()),
                        "montant_total": total, "montant_connu": connu,
-                       "types_dominants": _types_dominants(c, connu), "n_beneficiaires_distincts": distincts})
+                       "types_dominants": _types_dominants(c, connu), "n_beneficiaires_distincts": distincts,
+                       "part_beneficiaires_entreprises": part_b})
     return pd.DataFrame(lignes, columns=COLONNES)
 
 
@@ -120,6 +128,7 @@ def statuts(mesures: pd.DataFrame, reg: dict | None = None) -> pd.DataFrame:
     excl = {e["dispositif_id"]: e["justification"].strip() for e in reg.get("exclusions") or []}
     incl = {e["dispositif_id"]: e["justification"].strip() for e in reg.get("inclusions_forcees") or []}
     min_b = int(reg.get("min_beneficiaires") or 0)         # 0 ou absent : règle du contrat d'opérateur inactive
+    ctrl_b = bool(reg.get("controle_part_beneficiaires"))  # HF-96 : même seuil, appliqué aussi au nombre de bénéficiaires
     out = mesures.copy()
     st, mo = [], []
     for _, x in out.iterrows():
@@ -137,6 +146,11 @@ def statuts(mesures: pd.DataFrame, reg: dict | None = None) -> pd.DataFrame:
             st.append("inconnue")
             mo.append("type de bénéficiaire connu pour " + ("aucun montant" if _nan(couv) else f"{100 * couv:.0f} % des montants")
                       + f" (minimum {100 * couv_min:.0f} %) : pertinence pour les entreprises non établie")
+        elif ctrl_b and part >= seuil and not _nan(x.get("part_beneficiaires_entreprises")) and x["part_beneficiaires_entreprises"] < seuil:
+            pb = x["part_beneficiaires_entreprises"]
+            st.append("hors cible")
+            mo.append(f"{100 * part:.0f} % des montants vont à des entreprises, mais elles ne sont que {100 * pb:.0f} % des bénéficiaires "
+                      f"identifiés (seuil {100 * seuil:.0f} %) : une ou deux entreprises isolées dans un guichet de collectivités ou d'associations")
         elif part >= seuil:
             st.append("cible"), mo.append(f"{100 * part:.0f} % des montants vont à des entreprises (seuil {100 * seuil:.0f} %)")
         else:

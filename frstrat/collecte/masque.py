@@ -15,7 +15,7 @@ def type_from_nature(nj) -> object:
         return "personne_physique"
     if n[0] == "9":
         return "association"
-    if n[0] == "7":
+    if n[0] in "47":     # 7xxx : droit public administratif ; 4xxx : droit public soumis au droit commercial (office public de l'habitat…)
         return "collectivite" if n[:2] in ("72", "73") else "public"
     if n[0] in "56":
         return "entreprise"
@@ -28,6 +28,8 @@ def apply(aides: pd.DataFrame, entreprises: pd.DataFrame) -> tuple[pd.DataFrame,
     Masquage fail-safe : une aide garde son SIREN seulement si ce SIREN est dans `entreprises` avec
     `personne_physique` explicitement False et si la source ne l'a pas marquée personne_physique. Tout le reste
     (Sirene dit oui, non encore interrogé, introuvable, nature juridique inconnue, SIREN absent) est masqué.
+    Type de bénéficiaire (HF-96) : celui de la catégorie juridique Sirene remplace le type déclaré pour les formes de droit public et les
+    associations (4xxx, 7xxx, 9xxx) ; il complète le type déclaré absent pour toutes les autres formes.
     Sur une ligne masquée, `objectif` (texte libre) et toute colonne dont le nom contient « nom » sont vidés ;
     `dispositif_source` est CONSERVÉ (nom de programme, de régime ou d'attribuant), sans lui la plupart des aides
     n'auraient plus de dispositif.
@@ -44,7 +46,13 @@ def apply(aides: pd.DataFrame, entreprises: pd.DataFrame) -> tuple[pd.DataFrame,
 
     for col in ("naf", "categorie", "region_code"):
         fill(col, sir.map(ent[col]))
-    fill("beneficiaire_type", sir.map(ent["nature_juridique"]).map(type_from_nature))
+    nj = sir.map(ent["nature_juridique"]).astype("string")
+    t_nj = nj.map(type_from_nature).astype("string")
+    fill("beneficiaire_type", t_nj)
+    # HF-96 : la catégorie juridique Sirene fait foi pour une forme sans ambiguïté (droit public 4xxx/7xxx, association 9xxx) : un type
+    # déclaré par la source (par exemple « entreprise » pour un établissement public) est corrigé ; les autres formes gardent le type déclaré.
+    ferme = nj.str[:1].isin(["4", "7", "9"]).fillna(False).astype(bool) & t_nj.notna()
+    out.loc[ferme, "beneficiaire_type"] = t_nj[ferme]
 
     verifie = sir.map(ent["personne_physique"]).eq(False).fillna(False).astype(bool)
     src_pp = (out["beneficiaire_type"].astype("string") == "personne_physique").fillna(False).astype(bool)
