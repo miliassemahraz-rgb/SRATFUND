@@ -326,3 +326,19 @@ def test_methode_origine_exclue_du_choix_marquee(resultats, tmp_path):
     assert all(c["mase_choix"] is not None for c in m["candidats"] if c["nom"] == "persistance")
     h = page(tmp_path, resultats=resultats)
     assert "exclue du choix du modèle" in h and "Choix du modèle (règle D3)" in h
+
+
+def test_scripts_du_gabarit_syntaxe_valide(tmp_path):
+    """Une erreur de syntaxe JavaScript bloque toute la page : chaque script du gabarit doit passer `node --check`."""
+    import subprocess
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node absent")
+    gabarit = (config.ROOT / "frstrat" / "tableau_strat_gabarit.html").read_text(encoding="utf-8")
+    scripts = [s for s in re.findall(r"<script(?![^>]*application/json)[^>]*>(.*?)</script>", gabarit, re.S) if s.strip()]
+    assert scripts
+    for i, s in enumerate(scripts):
+        f = tmp_path / f"s{i}.js"
+        f.write_text(re.sub(r"/\*__[A-Z_]+__\*/|__[A-Z_]+__", "null", s), encoding="utf-8")
+        r = subprocess.run([node, "--check", str(f)], capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr[:500]
