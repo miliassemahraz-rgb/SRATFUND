@@ -122,6 +122,11 @@ def test_previsions_publiees_coherentes():
 
 def test_etat_collecte_lu_par_lecture(tmp_path, resultats):
     go(tmp_path, W51, Fake())
+    # la collecte simulée est la 2026-S51 : on pointe la copie des résultats vers elle, quelle que soit la version publiée
+    meta = resultats / COURANT.name / "meta.json"
+    m = json.loads(meta.read_text(encoding="utf-8"))
+    m["version_collecte"] = "2026-S51"
+    meta.write_text(json.dumps(m), encoding="utf-8")
     base = tmp_path / "data" / "collecte"
     d = ts.donnees(resultats=resultats, collecte_base=base)
     assert d["collecte"]["origine"] == "manifeste" and d["collecte"]["version"] == "2026-S51"
