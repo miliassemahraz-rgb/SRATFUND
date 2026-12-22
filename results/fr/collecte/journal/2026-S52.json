@@ -4,11 +4,11 @@
    "chiffres": [
     {
      "libelle": "Nouvelles aides",
-     "valeur": "310 443"
+     "valeur": "328 953"
     },
     {
      "libelle": "Montant",
-     "valeur": "14,1 Md€"
+     "valeur": "16,5 Md€"
     }
    ],
    "date": "2026-12-22",
@@ -19,10 +19,10 @@
     "source_url": ""
    },
    "id": "sources:nouvelles:scdl_hors_schema:2026-S52",
-   "importance": 11.165,
-   "resume": "310 443 aides absentes de la version précédente, pour 14,1 Md€.",
+   "importance": 11.241,
+   "resume": "328 953 aides absentes de la version précédente, pour 16,5 Md€.",
    "rubrique": "Sources",
-   "titre": "Subventions hors schéma SCDL : 310 443 nouvelles aides depuis la semaine précédente",
+   "titre": "Subventions hors schéma SCDL : 328 953 nouvelles aides depuis la semaine précédente",
    "version": "2026-S52"
   },
   {
@@ -45,7 +45,7 @@
    },
    "id": "sources:qualite:scdl_hors_schema:2026-S52",
    "importance": 9.9,
-   "resume": "Subventions hors schéma SCDL : indicateur de santé rouge (7 % de montants nuls, négatifs ou absents; 17.5 % de lignes en doublon (54738)). Premier relevé de qualité : l'état précédent n'est pas connu.",
+   "resume": "Subventions hors schéma SCDL : indicateur de santé rouge (7 % de montants nuls, négatifs ou absents; 19.9 % de lignes en doublon (65914)). Premier relevé de qualité : l'état précédent n'est pas connu.",
    "rubrique": "Sources",
    "titre": "Qualité des données : Subventions hors schéma SCDL passe à rouge",
    "version": "2026-S52"
@@ -93,6 +93,68 @@
    "resume": "Crédits de paiement de 823,0 Md€ pour l'exercice 2025 (PLF). Variation de +1,3 % par rapport à l'exercice 2024 (812,1 Md€).",
    "rubrique": "Budget",
    "titre": "Budget : 823,0 Md€ de crédits de paiement pour 2025",
+   "version": "2026-S52"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Subventions hors schéma SCDL"
+    },
+    {
+     "libelle": "Aides 2024",
+     "valeur": "5 977"
+    },
+    {
+     "libelle": "Aides 2025",
+     "valeur": "0"
+    },
+    {
+     "libelle": "Montant 2024",
+     "valeur": "1,4 Md€"
+    }
+   ],
+   "date": "2026-12-22",
+   "detail": {
+    "a_savoir": [
+     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
+    ],
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2022,
+      "montant_eur": 1167565895.0,
+      "nombre": 5336
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 1201008578.0,
+      "nombre": 5167
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 1353488225.0,
+      "nombre": 5977
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 0.0,
+      "nombre": 0
+     }
+    ],
+    "source_url": "https://tabular-api.data.gouv.fr/api/resources/5af2e011-6ff3-41ee-b726-aa21e09ea509/data/"
+   },
+   "id": "dispositif-arrete:scdl_hors_schema:4163087b:2026",
+   "importance": 9.131,
+   "resume": "5 977 aides en 2024, aucune depuis.",
+   "rubrique": "Dispositifs",
+   "titre": "Subventions hors schéma SCDL : « Ville de Paris », aucune aide en 2025 ni en 2026",
    "version": "2026-S52"
   },
   {
@@ -1297,9 +1359,9 @@
   }
  ],
  "alertes": [],
- "montant_eur": 14135931103.740002,
- "non_listees_siren_non_verifie": 265381,
- "nouvelles": 310443,
+ "montant_eur": 16547006749.16,
+ "non_listees_siren_non_verifie": 283891,
+ "nouvelles": 328953,
  "par_categorie": {
   "ETI": {
    "montant_eur": 433720823.66,
@@ -1314,8 +1376,8 @@
    "n": 18929
   },
   "inconnu": {
-   "montant_eur": 13157142597.2,
-   "n": 265671
+   "montant_eur": 15568218242.62,
+   "n": 284181
   }
  },
  "par_region_code": {
@@ -1392,8 +1454,8 @@
    "n": 292
   },
   "inconnu": {
-   "montant_eur": 13136389307.07,
-   "n": 265391
+   "montant_eur": 15547464952.49,
+   "n": 283901
   }
  },
  "par_section_naf": {
@@ -1466,14 +1528,14 @@
    "n": 5676
   },
   "inconnu": {
-   "montant_eur": 13136204507.07,
-   "n": 265380
+   "montant_eur": 15547280152.49,
+   "n": 283890
   }
  },
  "par_source": {
   "scdl_hors_schema": {
-   "montant_eur": 14135931103.740002,
-   "n": 310443
+   "montant_eur": 16547006749.16,
+   "n": 328953
   }
  },
  "plus_grosses": [
@@ -1776,7 +1838,7 @@
    "statut": "non_demandee"
   },
   "scdl_hors_schema": {
-   "lignes": 312355,
+   "lignes": 330865,
    "reprise_de": null,
    "statut": "ok"
   },

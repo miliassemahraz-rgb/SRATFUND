@@ -1,0 +1,1354 @@
+{
+ "present": true,
+ "annee": 2027,
+ "etape": "plf",
+ "etape_libelle": "PLF 2027 déposé (LFI 2027 non publiée dans les jeux ouverts)",
+ "indicateur": "approché : variation des subventions de l'État aux opérateurs (PAP Opérateurs), non des crédits du programme entier",
+ "dispositifs": {
+  "fv_territoires_industrie": {
+   "programmes": [
+    "380"
+   ],
+   "statut": "proposé",
+   "justification": "Libellé du programme 380 dans les jeux collectés : « Fonds d'accélération de la transition écologique dans les territoires » (mission Écologie, développement et mobilité durables) = Fonds vert. Aucune subvention d'opérateur sur ce programme : pas de variation PLF 2027 disponible.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2024": 1.25,
+    "2025": 0.01682992170818509,
+    "2026": -0.03395483451957293
+   }
+  },
+  "fv_zfe_mobilites": {
+   "programmes": [
+    "380"
+   ],
+   "statut": "proposé",
+   "justification": "Libellé du programme 380 dans les jeux collectés : « Fonds d'accélération de la transition écologique dans les territoires » (mission Écologie, développement et mobilité durables) = Fonds vert. Aucune subvention d'opérateur sur ce programme : pas de variation PLF 2027 disponible.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2024": 1.25,
+    "2025": 0.01682992170818509,
+    "2026": -0.03395483451957293
+   }
+  },
+  "fv_eclairage_public": {
+   "programmes": [
+    "380"
+   ],
+   "statut": "proposé",
+   "justification": "Libellé du programme 380 dans les jeux collectés : « Fonds d'accélération de la transition écologique dans les territoires » (mission Écologie, développement et mobilité durables) = Fonds vert. Aucune subvention d'opérateur sur ce programme : pas de variation PLF 2027 disponible.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2024": 1.25,
+    "2025": 0.01682992170818509,
+    "2026": -0.03395483451957293
+   }
+  },
+  "fv_renovation_energetique": {
+   "programmes": [
+    "380"
+   ],
+   "statut": "proposé",
+   "justification": "Libellé du programme 380 dans les jeux collectés : « Fonds d'accélération de la transition écologique dans les territoires » (mission Écologie, développement et mobilité durables) = Fonds vert. Aucune subvention d'opérateur sur ce programme : pas de variation PLF 2027 disponible.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2024": 1.25,
+    "2025": 0.01682992170818509,
+    "2026": -0.03395483451957293
+   }
+  },
+  "fv_recyclage_foncier": {
+   "programmes": [
+    "380"
+   ],
+   "statut": "proposé",
+   "justification": "Libellé du programme 380 dans les jeux collectés : « Fonds d'accélération de la transition écologique dans les territoires » (mission Écologie, développement et mobilité durables) = Fonds vert. Aucune subvention d'opérateur sur ce programme : pas de variation PLF 2027 disponible.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2024": 1.25,
+    "2025": 0.01682992170818509,
+    "2026": -0.03395483451957293
+   }
+  },
+  "fv_renaturation": {
+   "programmes": [
+    "380"
+   ],
+   "statut": "proposé",
+   "justification": "Libellé du programme 380 dans les jeux collectés : « Fonds d'accélération de la transition écologique dans les territoires » (mission Écologie, développement et mobilité durables) = Fonds vert. Aucune subvention d'opérateur sur ce programme : pas de variation PLF 2027 disponible.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2024": 1.25,
+    "2025": 0.01682992170818509,
+    "2026": -0.03395483451957293
+   }
+  },
+  "fv_biodiversite": {
+   "programmes": [
+    "380"
+   ],
+   "statut": "proposé",
+   "justification": "Libellé du programme 380 dans les jeux collectés : « Fonds d'accélération de la transition écologique dans les territoires » (mission Écologie, développement et mobilité durables) = Fonds vert. Aucune subvention d'opérateur sur ce programme : pas de variation PLF 2027 disponible.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2024": 1.25,
+    "2025": 0.01682992170818509,
+    "2026": -0.03395483451957293
+   }
+  },
+  "fv_biodechets": {
+   "programmes": [
+    "380"
+   ],
+   "statut": "proposé",
+   "justification": "Libellé du programme 380 dans les jeux collectés : « Fonds d'accélération de la transition écologique dans les territoires » (mission Écologie, développement et mobilité durables) = Fonds vert. Aucune subvention d'opérateur sur ce programme : pas de variation PLF 2027 disponible.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2024": 1.25,
+    "2025": 0.01682992170818509,
+    "2026": -0.03395483451957293
+   }
+  },
+  "fv_adaptation_risques": {
+   "programmes": [
+    "380"
+   ],
+   "statut": "proposé",
+   "justification": "Libellé du programme 380 dans les jeux collectés : « Fonds d'accélération de la transition écologique dans les territoires » (mission Écologie, développement et mobilité durables) = Fonds vert. Aucune subvention d'opérateur sur ce programme : pas de variation PLF 2027 disponible.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2024": 1.25,
+    "2025": 0.01682992170818509,
+    "2026": -0.03395483451957293
+   }
+  },
+  "fv_ingenierie_pcaet": {
+   "programmes": [
+    "380"
+   ],
+   "statut": "proposé",
+   "justification": "Libellé du programme 380 dans les jeux collectés : « Fonds d'accélération de la transition écologique dans les territoires » (mission Écologie, développement et mobilité durables) = Fonds vert. Aucune subvention d'opérateur sur ce programme : pas de variation PLF 2027 disponible.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2024": 1.25,
+    "2025": 0.01682992170818509,
+    "2026": -0.03395483451957293
+   }
+  },
+  "fv_maires_batisseurs": {
+   "programmes": [
+    "380"
+   ],
+   "statut": "proposé",
+   "justification": "Libellé du programme 380 dans les jeux collectés : « Fonds d'accélération de la transition écologique dans les territoires » (mission Écologie, développement et mobilité durables) = Fonds vert. Aucune subvention d'opérateur sur ce programme : pas de variation PLF 2027 disponible.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2024": 1.25,
+    "2025": 0.01682992170818509,
+    "2026": -0.03395483451957293
+   }
+  },
+  "ademe_fonds_chaleur_reseaux": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Le programme 181 « Prévention des risques » porte l'action 181-12 « Agence de l'environnement et de la maîtrise de l'énergie (ADEME) » (908 M€ de CP au PLF 2025), opérateur du Fonds chaleur ; l'ADEME reçoit 1 033,4 M€ de subvention du programme 181 en LFI 2026 (jeu PAP Opérateurs). Le programme finance l'ADEME dans son ensemble, pas le seul Fonds chaleur.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_fonds_chaleur_biomasse": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Le programme 181 « Prévention des risques » porte l'action 181-12 « Agence de l'environnement et de la maîtrise de l'énergie (ADEME) » (908 M€ de CP au PLF 2025), opérateur du Fonds chaleur ; l'ADEME reçoit 1 033,4 M€ de subvention du programme 181 en LFI 2026 (jeu PAP Opérateurs). Le programme finance l'ADEME dans son ensemble, pas le seul Fonds chaleur.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_fonds_chaleur_geothermie": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Le programme 181 « Prévention des risques » porte l'action 181-12 « Agence de l'environnement et de la maîtrise de l'énergie (ADEME) » (908 M€ de CP au PLF 2025), opérateur du Fonds chaleur ; l'ADEME reçoit 1 033,4 M€ de subvention du programme 181 en LFI 2026 (jeu PAP Opérateurs). Le programme finance l'ADEME dans son ensemble, pas le seul Fonds chaleur.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_fonds_chaleur_solaire_thermique": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Le programme 181 « Prévention des risques » porte l'action 181-12 « Agence de l'environnement et de la maîtrise de l'énergie (ADEME) » (908 M€ de CP au PLF 2025), opérateur du Fonds chaleur ; l'ADEME reçoit 1 033,4 M€ de subvention du programme 181 en LFI 2026 (jeu PAP Opérateurs). Le programme finance l'ADEME dans son ensemble, pas le seul Fonds chaleur.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_fonds_chaleur_chaleur_fatale": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Le programme 181 « Prévention des risques » porte l'action 181-12 « Agence de l'environnement et de la maîtrise de l'énergie (ADEME) » (908 M€ de CP au PLF 2025), opérateur du Fonds chaleur ; l'ADEME reçoit 1 033,4 M€ de subvention du programme 181 en LFI 2026 (jeu PAP Opérateurs). Le programme finance l'ADEME dans son ensemble, pas le seul Fonds chaleur.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_contrat_chaleur_renouvelable": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Le programme 181 « Prévention des risques » porte l'action 181-12 « Agence de l'environnement et de la maîtrise de l'énergie (ADEME) » (908 M€ de CP au PLF 2025), opérateur du Fonds chaleur ; l'ADEME reçoit 1 033,4 M€ de subvention du programme 181 en LFI 2026 (jeu PAP Opérateurs). Le programme finance l'ADEME dans son ensemble, pas le seul Fonds chaleur.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "i_nov": {
+   "programmes": [
+    "424"
+   ],
+   "statut": "proposé",
+   "justification": "Libellé du programme 424 dans les jeux collectés : « Financement des investissements stratégiques » (mission Investir pour la France de 2030) ; les opérateurs ADEME et ANR y reçoivent des subventions (PAP Opérateurs 2027). Le programme couvre toute la mission France 2030, pas ce volet seul.",
+   "var_cp": 1.2009561142689944,
+   "var_ae": null,
+   "cp_base": 464798000.0,
+   "cp_cible": 1023000000.0,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.0,
+    "2023": -0.14547728220091705,
+    "2024": 0.6332137733142038,
+    "2025": -0.23162471998945844,
+    "2026": -0.051446289917470245
+   }
+  },
+  "france_2030_bpifrance": {
+   "programmes": [
+    "424"
+   ],
+   "statut": "proposé",
+   "justification": "Libellé du programme 424 dans les jeux collectés : « Financement des investissements stratégiques » (mission Investir pour la France de 2030) ; les opérateurs ADEME et ANR y reçoivent des subventions (PAP Opérateurs 2027). Le programme couvre toute la mission France 2030, pas ce volet seul.",
+   "var_cp": 1.2009561142689944,
+   "var_ae": null,
+   "cp_base": 464798000.0,
+   "cp_cible": 1023000000.0,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.0,
+    "2023": -0.14547728220091705,
+    "2024": 0.6332137733142038,
+    "2025": -0.23162471998945844,
+    "2026": -0.051446289917470245
+   }
+  },
+  "france_2030_ademe": {
+   "programmes": [
+    "424"
+   ],
+   "statut": "proposé",
+   "justification": "Libellé du programme 424 dans les jeux collectés : « Financement des investissements stratégiques » (mission Investir pour la France de 2030) ; les opérateurs ADEME et ANR y reçoivent des subventions (PAP Opérateurs 2027). Le programme couvre toute la mission France 2030, pas ce volet seul.",
+   "var_cp": 1.2009561142689944,
+   "var_ae": null,
+   "cp_base": 464798000.0,
+   "cp_cible": 1023000000.0,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.0,
+    "2023": -0.14547728220091705,
+    "2024": 0.6332137733142038,
+    "2025": -0.23162471998945844,
+    "2026": -0.051446289917470245
+   }
+  },
+  "france_2030_anr": {
+   "programmes": [
+    "424"
+   ],
+   "statut": "proposé",
+   "justification": "Libellé du programme 424 dans les jeux collectés : « Financement des investissements stratégiques » (mission Investir pour la France de 2030) ; les opérateurs ADEME et ANR y reçoivent des subventions (PAP Opérateurs 2027). Le programme couvre toute la mission France 2030, pas ce volet seul.",
+   "var_cp": 1.2009561142689944,
+   "var_ae": null,
+   "cp_base": 464798000.0,
+   "cp_cible": 1023000000.0,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.0,
+    "2023": -0.14547728220091705,
+    "2024": 0.6332137733142038,
+    "2025": -0.23162471998945844,
+    "2026": -0.051446289917470245
+   }
+  },
+  "france_2030_cdc": {
+   "programmes": [
+    "424"
+   ],
+   "statut": "proposé",
+   "justification": "Libellé du programme 424 dans les jeux collectés : « Financement des investissements stratégiques » (mission Investir pour la France de 2030) ; les opérateurs ADEME et ANR y reçoivent des subventions (PAP Opérateurs 2027). Le programme couvre toute la mission France 2030, pas ce volet seul.",
+   "var_cp": 1.2009561142689944,
+   "var_ae": null,
+   "cp_base": 464798000.0,
+   "cp_cible": 1023000000.0,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.0,
+    "2023": -0.14547728220091705,
+    "2024": 0.6332137733142038,
+    "2025": -0.23162471998945844,
+    "2026": -0.051446289917470245
+   }
+  }
+ },
+ "programmes": [
+  {
+   "code": "102",
+   "libelle": "Accès et retour à l'emploi",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 5815441959.0,
+   "cp_cible": 5687777186.0,
+   "var_cp": -0.021952720687449356,
+   "ae_base": 5789907770.0,
+   "ae_cible": 5668032810.0,
+   "var_ae": -0.021049551191728244,
+   "remarque": ""
+  },
+  {
+   "code": "103",
+   "libelle": "Accompagnement des mutations économiques et développement de l'emploi",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 3307940126.0,
+   "cp_cible": 2446150177.0,
+   "var_cp": -0.2605216286191028,
+   "ae_base": 3075971137.0,
+   "ae_cible": 2821754277.0,
+   "var_ae": -0.08264604857376467,
+   "remarque": ""
+  },
+  {
+   "code": "104",
+   "libelle": "Intégration et accès à la nationalité française",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 271697875.0,
+   "cp_cible": 255523052.0,
+   "var_cp": -0.05953238684697115,
+   "ae_base": 271697875.0,
+   "ae_cible": 255523052.0,
+   "var_ae": -0.05953238684697115,
+   "remarque": ""
+  },
+  {
+   "code": "107",
+   "libelle": "Administration pénitentiaire",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 36198783.0,
+   "cp_cible": 34500000.0,
+   "var_cp": -0.04692928488783721,
+   "ae_base": 36198783.0,
+   "ae_cible": 34500000.0,
+   "var_ae": -0.04692928488783721,
+   "remarque": ""
+  },
+  {
+   "code": "111",
+   "libelle": "Amélioration de la qualité de l'emploi et des relations du travail",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 21040000.0,
+   "cp_cible": 22040000.0,
+   "var_cp": 0.04752851711026618,
+   "ae_base": 21040000.0,
+   "ae_cible": 22040000.0,
+   "var_ae": 0.04752851711026618,
+   "remarque": ""
+  },
+  {
+   "code": "112",
+   "libelle": "Impulsion et coordination de la politique d'aménagement du territoire",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 67646442.0,
+   "cp_cible": 57846442.0,
+   "var_cp": -0.144870886187924,
+   "ae_base": 67646442.0,
+   "ae_cible": 57846442.0,
+   "var_ae": -0.144870886187924,
+   "remarque": ""
+  },
+  {
+   "code": "113",
+   "libelle": "Paysages, eau et biodiversité",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 181865505.0,
+   "cp_cible": 177113787.0,
+   "var_cp": -0.026127648560951622,
+   "ae_base": 178555564.0,
+   "ae_cible": 177227807.0,
+   "var_ae": -0.007436099835007148,
+   "remarque": ""
+  },
+  {
+   "code": "123",
+   "libelle": "Conditions de vie outre-mer",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 70999000.0,
+   "cp_cible": 66501602.0,
+   "var_cp": -0.06334452597923912,
+   "ae_base": 70999000.0,
+   "ae_cible": 66501602.0,
+   "var_ae": -0.06334452597923912,
+   "remarque": ""
+  },
+  {
+   "code": "129",
+   "libelle": "Coordination du travail gouvernemental",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 80086925.0,
+   "cp_cible": 79915542.0,
+   "var_cp": -0.002139962297216469,
+   "ae_base": 80086798.0,
+   "ae_cible": 79915542.0,
+   "var_ae": -0.002138379911255761,
+   "remarque": ""
+  },
+  {
+   "code": "131",
+   "libelle": "Création",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 364504225.0,
+   "cp_cible": 364480862.0,
+   "var_cp": -6.40952790053051e-05,
+   "ae_base": 364504225.0,
+   "ae_cible": 364480862.0,
+   "var_ae": -6.40952790053051e-05,
+   "remarque": ""
+  },
+  {
+   "code": "134",
+   "libelle": "Développement des entreprises et régulations",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 145793606.0,
+   "cp_cible": 147373011.0,
+   "var_cp": 0.010833156839539226,
+   "ae_base": 145793606.0,
+   "ae_cible": 147373011.0,
+   "var_ae": 0.010833156839539226,
+   "remarque": ""
+  },
+  {
+   "code": "135",
+   "libelle": "Urbanisme, territoires et amélioration de l'habitat",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 1535325022.0,
+   "cp_cible": 1232923834.0,
+   "var_cp": -0.19696232632623634,
+   "ae_base": 1506381782.0,
+   "ae_cible": 5405760404.0,
+   "var_ae": 2.5885726106052975,
+   "remarque": ""
+  },
+  {
+   "code": "138",
+   "libelle": "Emploi outre-mer",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 14261346.0,
+   "cp_cible": 18288922.0,
+   "var_cp": 0.28241205283147885,
+   "ae_base": 17050237.0,
+   "ae_cible": 19415492.0,
+   "var_ae": 0.13872270514480234,
+   "remarque": ""
+  },
+  {
+   "code": "142",
+   "libelle": "Enseignement supérieur et recherche agricoles",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 129590637.0,
+   "cp_cible": 129264764.0,
+   "var_cp": -0.0025146338311462513,
+   "ae_base": 132063575.0,
+   "ae_cible": 128168536.0,
+   "var_ae": -0.02949366621341276,
+   "remarque": ""
+  },
+  {
+   "code": "144",
+   "libelle": "Environnement et prospective de la politique de défense",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 426960164.0,
+   "cp_cible": 410386051.0,
+   "var_cp": -0.03881887444656307,
+   "ae_base": 426960164.0,
+   "ae_cible": 410386051.0,
+   "var_ae": -0.03881887444656307,
+   "remarque": ""
+  },
+  {
+   "code": "148",
+   "libelle": "Fonction publique",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 50315304.0,
+   "cp_cible": 55165804.0,
+   "var_cp": 0.0964020807665198,
+   "ae_base": 50315304.0,
+   "ae_cible": 55165804.0,
+   "var_ae": 0.0964020807665198,
+   "remarque": ""
+  },
+  {
+   "code": "149",
+   "libelle": "Compétitivité et durabilité de l'agriculture, de l'agroalimentaire, de la forêt, de la pêche et de l'aquaculture",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 1147451678.0,
+   "cp_cible": 1128188453.0,
+   "var_cp": -0.016787831129913555,
+   "ae_base": 1044531080.0,
+   "ae_cible": 1065856090.0,
+   "var_ae": 0.020415869291318778,
+   "remarque": ""
+  },
+  {
+   "code": "150",
+   "libelle": "Formations supérieures et recherche universitaire",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 15072150867.0,
+   "cp_cible": 15115973160.0,
+   "var_cp": 0.0029075009523655826,
+   "ae_base": 15102242914.0,
+   "ae_cible": 14965160692.0,
+   "var_ae": -0.009076944582378732,
+   "remarque": ""
+  },
+  {
+   "code": "151",
+   "libelle": "Français à l'étranger et affaires consulaires",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 107024743.0,
+   "cp_cible": 106144620.0,
+   "var_cp": -0.008223546960537953,
+   "ae_base": 107024743.0,
+   "ae_cible": 106144620.0,
+   "var_ae": -0.008223546960537953,
+   "remarque": ""
+  },
+  {
+   "code": "155",
+   "libelle": "Conception, gestion et évaluation des politiques de l'emploi et du travail",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 640270876.0,
+   "cp_cible": 644798044.0,
+   "var_cp": 0.007070707367298645,
+   "ae_base": 640270876.0,
+   "ae_cible": 644798044.0,
+   "var_ae": 0.007070707367298645,
+   "remarque": ""
+  },
+  {
+   "code": "159",
+   "libelle": "Expertise, information géographique et météorologie",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 649895787.0,
+   "cp_cible": 610073280.0,
+   "var_cp": -0.06127521949915338,
+   "ae_base": 649895787.0,
+   "ae_cible": 610073280.0,
+   "var_ae": -0.06127521949915338,
+   "remarque": ""
+  },
+  {
+   "code": "161",
+   "libelle": "Sécurité civile",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 11072500.0,
+   "cp_cible": 17072500.0,
+   "var_cp": 0.5418830435764281,
+   "ae_base": 11072500.0,
+   "ae_cible": 17072500.0,
+   "var_ae": 0.5418830435764281,
+   "remarque": ""
+  },
+  {
+   "code": "163",
+   "libelle": "Jeunesse et vie associative",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 494264517.0,
+   "cp_cible": 484737958.0,
+   "var_cp": -0.01927421182856226,
+   "ae_base": 494264517.0,
+   "ae_cible": 484737958.0,
+   "var_ae": -0.01927421182856226,
+   "remarque": ""
+  },
+  {
+   "code": "166",
+   "libelle": "Justice judiciaire",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 48913866.0,
+   "cp_cible": 47000000.0,
+   "var_cp": -0.03912726914695308,
+   "ae_base": 48913866.0,
+   "ae_cible": 47000000.0,
+   "var_ae": -0.03912726914695308,
+   "remarque": ""
+  },
+  {
+   "code": "169",
+   "libelle": "Reconnaissance et réparation en faveur du monde combattant",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 236364394.0,
+   "cp_cible": 191724408.0,
+   "var_cp": -0.18886087385902972,
+   "ae_base": 228983894.0,
+   "ae_cible": 191724408.0,
+   "var_ae": -0.16271662320494906,
+   "remarque": ""
+  },
+  {
+   "code": "172",
+   "libelle": "Recherches scientifiques et technologiques pluridisciplinaires",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 7410383014.0,
+   "cp_cible": 7607463300.0,
+   "var_cp": 0.026595155152934424,
+   "ae_base": 7704303014.0,
+   "ae_cible": 7811383300.0,
+   "var_ae": 0.013898763561793537,
+   "remarque": ""
+  },
+  {
+   "code": "174",
+   "libelle": "Énergie, climat et après-mines",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 907497052.0,
+   "cp_cible": 946538229.0,
+   "var_cp": 0.0430207204684121,
+   "ae_base": 927097052.0,
+   "ae_cible": 1002938229.0,
+   "var_ae": 0.08180500287040071,
+   "remarque": ""
+  },
+  {
+   "code": "175",
+   "libelle": "Patrimoines",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 615177950.0,
+   "cp_cible": 611741524.0,
+   "var_cp": -0.005586068226275054,
+   "ae_base": 575160514.0,
+   "ae_cible": 593971887.0,
+   "var_ae": 0.03270630118395079,
+   "remarque": ""
+  },
+  {
+   "code": "176",
+   "libelle": "Police nationale",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 35400000.0,
+   "cp_cible": 35400000.0,
+   "var_cp": 0.0,
+   "ae_base": 35400000.0,
+   "ae_cible": 35400000.0,
+   "var_ae": 0.0,
+   "remarque": ""
+  },
+  {
+   "code": "178",
+   "libelle": "Préparation et emploi des forces",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 70042291.0,
+   "cp_cible": 70994426.0,
+   "var_cp": 0.013593715830911401,
+   "ae_base": 70042291.0,
+   "ae_cible": 70994426.0,
+   "var_ae": 0.013593715830911401,
+   "remarque": ""
+  },
+  {
+   "code": "181",
+   "libelle": "Prévention des risques",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "var_cp": 0.09975930947417444,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "var_ae": -0.149845176461881,
+   "remarque": ""
+  },
+  {
+   "code": "185",
+   "libelle": "Diplomatie culturelle et d'influence",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 487092722.0,
+   "cp_cible": 484815379.0,
+   "var_cp": -0.004675378828591925,
+   "ae_base": 487092722.0,
+   "ae_cible": 484815379.0,
+   "var_ae": -0.004675378828591925,
+   "remarque": ""
+  },
+  {
+   "code": "190",
+   "libelle": "Recherche dans les domaines de l'énergie, du développement et de la mobilité durables",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 1424226157.0,
+   "cp_cible": 1490796157.0,
+   "var_cp": 0.046741172160623456,
+   "ae_base": 1424226157.0,
+   "ae_cible": 1490796157.0,
+   "var_ae": 0.046741172160623456,
+   "remarque": ""
+  },
+  {
+   "code": "192",
+   "libelle": "Recherche et enseignement supérieur en matière économique et industrielle",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 351037695.0,
+   "cp_cible": 362169462.0,
+   "var_cp": 0.031711030349603986,
+   "ae_base": 347037695.0,
+   "ae_cible": 362169462.0,
+   "var_ae": 0.04360266108844457,
+   "remarque": ""
+  },
+  {
+   "code": "193",
+   "libelle": "Recherche spatiale",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 1830751132.0,
+   "cp_cible": 1963820579.0,
+   "var_cp": 0.07268571062120754,
+   "ae_base": 1830751132.0,
+   "ae_cible": 1963820579.0,
+   "var_ae": 0.07268571062120754,
+   "remarque": ""
+  },
+  {
+   "code": "197",
+   "libelle": "Régimes de retraite et de sécurité sociale des marins",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 811267991.0,
+   "cp_cible": 786911970.0,
+   "var_cp": -0.030022164402145113,
+   "ae_base": 811267991.0,
+   "ae_cible": 786911970.0,
+   "var_ae": -0.030022164402145113,
+   "remarque": ""
+  },
+  {
+   "code": "203",
+   "libelle": "Infrastructures et services de transports",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 263403559.0,
+   "cp_cible": 264112361.0,
+   "var_cp": 0.0026909355465467577,
+   "ae_base": 263403559.0,
+   "ae_cible": 264112361.0,
+   "var_ae": 0.0026909355465467577,
+   "remarque": ""
+  },
+  {
+   "code": "204",
+   "libelle": "Prévention, sécurité sanitaire et offre de soins",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 65079529.0,
+   "cp_cible": 63109529.0,
+   "var_cp": -0.030270655462180773,
+   "ae_base": 65079529.0,
+   "ae_cible": 63109529.0,
+   "var_ae": -0.030270655462180773,
+   "remarque": ""
+  },
+  {
+   "code": "205",
+   "libelle": "Affaires maritimes",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 66966112.0,
+   "cp_cible": 80120177.0,
+   "var_cp": 0.19642868022560434,
+   "ae_base": 76655012.0,
+   "ae_cible": 85884987.0,
+   "var_ae": 0.120409282565894,
+   "remarque": ""
+  },
+  {
+   "code": "206",
+   "libelle": "Sécurité et qualité sanitaires de l'alimentation",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 127776480.0,
+   "cp_cible": 88924908.0,
+   "var_cp": -0.30405886905007873,
+   "ae_base": 125762535.0,
+   "ae_cible": 98423999.0,
+   "var_ae": -0.21738219573897744,
+   "remarque": ""
+  },
+  {
+   "code": "207",
+   "libelle": "Sécurité et éducation routières",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 1800000.0,
+   "cp_cible": 1572500.0,
+   "var_cp": -0.12638888888888888,
+   "ae_base": 1800000.0,
+   "ae_cible": 1572500.0,
+   "var_ae": -0.12638888888888888,
+   "remarque": ""
+  },
+  {
+   "code": "212",
+   "libelle": "Soutien de la politique de la défense",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 152393697.0,
+   "cp_cible": 159764875.0,
+   "var_cp": 0.04836931018216584,
+   "ae_base": 163181055.0,
+   "ae_cible": 172046456.0,
+   "var_ae": 0.05432861676252787,
+   "remarque": ""
+  },
+  {
+   "code": "214",
+   "libelle": "Soutien de la politique de l'éducation nationale",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 140584142.0,
+   "cp_cible": 131181984.0,
+   "var_cp": -0.06687922169770755,
+   "ae_base": 140584142.0,
+   "ae_cible": 131181984.0,
+   "var_ae": -0.06687922169770755,
+   "remarque": ""
+  },
+  {
+   "code": "215",
+   "libelle": "Conduite et pilotage des politiques de l'agriculture",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 975069.0,
+   "cp_cible": 975069.0,
+   "var_cp": 0.0,
+   "ae_base": 975069.0,
+   "ae_cible": 975069.0,
+   "var_ae": 0.0,
+   "remarque": ""
+  },
+  {
+   "code": "216",
+   "libelle": "Conduite et pilotage des politiques de l'intérieur",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 89371285.0,
+   "cp_cible": 91371285.0,
+   "var_cp": 0.02237855257424126,
+   "ae_base": 89371285.0,
+   "ae_cible": 91371285.0,
+   "var_ae": 0.02237855257424126,
+   "remarque": ""
+  },
+  {
+   "code": "217",
+   "libelle": "Conduite et pilotage des politiques de l'écologie, du développement et de la mobilité durables",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 58161071.0,
+   "cp_cible": 58161071.0,
+   "var_cp": 0.0,
+   "ae_base": 55361071.0,
+   "ae_cible": 56761071.0,
+   "var_ae": 0.0252885281066908,
+   "remarque": ""
+  },
+  {
+   "code": "219",
+   "libelle": "Sport",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 208495984.0,
+   "cp_cible": 214771873.0,
+   "var_cp": 0.030100766832995784,
+   "ae_base": 222495984.0,
+   "ae_cible": 200771873.0,
+   "var_ae": -0.09763821624753466,
+   "remarque": ""
+  },
+  {
+   "code": "224",
+   "libelle": "Soutien aux politiques du ministère de la culture",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 12536629.0,
+   "cp_cible": 12536629.0,
+   "var_cp": 0.0,
+   "ae_base": 12536629.0,
+   "ae_cible": 12536629.0,
+   "var_ae": 0.0,
+   "remarque": ""
+  },
+  {
+   "code": "230",
+   "libelle": "Vie de l'élève",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 61797025.0,
+   "cp_cible": 55266057.0,
+   "var_cp": -0.10568418139870006,
+   "ae_base": 61797025.0,
+   "ae_cible": 55266057.0,
+   "var_ae": -0.10568418139870006,
+   "remarque": ""
+  },
+  {
+   "code": "231",
+   "libelle": "Vie étudiante",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 824638473.0,
+   "cp_cible": 918491124.0,
+   "var_cp": 0.11381066257867878,
+   "ae_base": 855138306.0,
+   "ae_cible": 948990957.0,
+   "var_ae": 0.10975142891096268,
+   "remarque": ""
+  },
+  {
+   "code": "303",
+   "libelle": "Immigration et asile",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 412075568.0,
+   "cp_cible": 375515459.0,
+   "var_cp": -0.08872185550199863,
+   "ae_base": 412075568.0,
+   "ae_cible": 375515459.0,
+   "var_ae": -0.08872185550199863,
+   "remarque": ""
+  },
+  {
+   "code": "304",
+   "libelle": "Inclusion sociale et protection des personnes",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 3515958.0,
+   "cp_cible": 3509052.0,
+   "var_cp": -0.001964187285513619,
+   "ae_base": 3515958.0,
+   "ae_cible": 3509052.0,
+   "var_ae": -0.001964187285513619,
+   "remarque": ""
+  },
+  {
+   "code": "310",
+   "libelle": "Conduite et pilotage de la politique de la justice",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 32439198.0,
+   "cp_cible": 31462198.0,
+   "var_cp": -0.03011788392549042,
+   "ae_base": 32439198.0,
+   "ae_cible": 31462198.0,
+   "var_ae": -0.03011788392549042,
+   "remarque": ""
+  },
+  {
+   "code": "334",
+   "libelle": "Livre et industries culturelles",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 300881787.0,
+   "cp_cible": 308617427.0,
+   "var_cp": 0.025709897821100114,
+   "ae_base": 322567867.0,
+   "ae_cible": 303452294.0,
+   "var_ae": -0.05926062374960617,
+   "remarque": ""
+  },
+  {
+   "code": "348",
+   "libelle": "Rénovation des cités administratives et autres sites domaniaux multi-occupants",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 0.0,
+   "cp_cible": 16245297.0,
+   "var_cp": null,
+   "ae_base": 0.0,
+   "ae_cible": 969382.0,
+   "var_ae": null,
+   "remarque": "nouveau programme : absent de la base de comparaison (ou crédits nuls), variation non définie"
+  },
+  {
+   "code": "354",
+   "libelle": "Administration territoriale de l'État",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 29500000.0,
+   "cp_cible": 29500000.0,
+   "var_cp": 0.0,
+   "ae_base": 29500000.0,
+   "ae_cible": 29500000.0,
+   "var_ae": 0.0,
+   "remarque": ""
+  },
+  {
+   "code": "361",
+   "libelle": "Transmission des savoirs et démocratisation de la culture",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 438259269.0,
+   "cp_cible": 423405554.0,
+   "var_cp": -0.03389252903627693,
+   "ae_base": 438259269.0,
+   "ae_cible": 425724336.0,
+   "var_ae": -0.028601638086518166,
+   "remarque": ""
+  },
+  {
+   "code": "385",
+   "libelle": "Jeux olympiques et paralympiques d'hiver 2030",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 29319971.0,
+   "cp_cible": 61600000.0,
+   "var_cp": 1.1009570575632561,
+   "ae_base": 66779615.0,
+   "ae_cible": 61600000.0,
+   "var_ae": -0.0775628161378289,
+   "remarque": ""
+  },
+  {
+   "code": "386",
+   "libelle": "Forêt",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 0.0,
+   "cp_cible": 340415066.0,
+   "var_cp": null,
+   "ae_base": 0.0,
+   "ae_cible": 355560902.0,
+   "var_ae": null,
+   "remarque": "nouveau programme : absent de la base de comparaison (ou crédits nuls), variation non définie"
+  },
+  {
+   "code": "421",
+   "libelle": "Soutien des progrès de l'enseignement et de la recherche",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 177993126.0,
+   "cp_cible": 81000000.0,
+   "var_cp": -0.544926246196721,
+   "ae_base": 0.0,
+   "ae_cible": 0.0,
+   "var_ae": null,
+   "remarque": ""
+  },
+  {
+   "code": "422",
+   "libelle": "Valorisation de la recherche",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 32161600.0,
+   "cp_cible": 25200000.0,
+   "var_cp": -0.21645689269190582,
+   "ae_base": 0.0,
+   "ae_cible": 0.0,
+   "var_ae": null,
+   "remarque": ""
+  },
+  {
+   "code": "424",
+   "libelle": "Financement des investissements stratégiques",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 464798000.0,
+   "cp_cible": 1023000000.0,
+   "var_cp": 1.2009561142689944,
+   "ae_base": 0.0,
+   "ae_cible": 0.0,
+   "var_ae": null,
+   "remarque": ""
+  },
+  {
+   "code": "425",
+   "libelle": "Financement structurel des écosystèmes d'innovation",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 611300000.0,
+   "cp_cible": 355000000.0,
+   "var_cp": -0.41927040732864385,
+   "ae_base": 0.0,
+   "ae_cible": 0.0,
+   "var_ae": null,
+   "remarque": ""
+  },
+  {
+   "code": "613",
+   "libelle": "Soutien aux prestations de l'aviation civile",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 117544761.0,
+   "cp_cible": 126647777.0,
+   "var_cp": 0.0774429751063086,
+   "ae_base": 108483465.0,
+   "ae_cible": 119113465.0,
+   "var_ae": 0.0979872831311206,
+   "remarque": ""
+  },
+  {
+   "code": "751",
+   "libelle": "Structures et dispositifs de sécurité routière",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 98301893.0,
+   "cp_cible": 57501893.0,
+   "var_cp": -0.4150479584355512,
+   "ae_base": 98301893.0,
+   "ae_cible": 57501893.0,
+   "var_ae": -0.4150479584355512,
+   "remarque": ""
+  },
+  {
+   "code": "753",
+   "libelle": "Contrôle et modernisation de la politique de la circulation et du stationnement routiers",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 26180665.0,
+   "cp_cible": 26180665.0,
+   "var_cp": 0.0,
+   "ae_base": 26180665.0,
+   "ae_cible": 26180665.0,
+   "var_ae": 0.0,
+   "remarque": ""
+  },
+  {
+   "code": "775",
+   "libelle": "Développement et transfert en agriculture",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 59761975.0,
+   "cp_cible": 53006890.0,
+   "var_cp": -0.11303316197297697,
+   "ae_base": 59761975.0,
+   "ae_cible": 53006890.0,
+   "var_ae": -0.11303316197297697,
+   "remarque": ""
+  },
+  {
+   "code": "776",
+   "libelle": "Recherche appliquée et innovation en agriculture",
+   "perimetre": "subventions_operateurs",
+   "cp_base": 44333461.0,
+   "cp_cible": 25503461.0,
+   "var_cp": -0.42473561899442047,
+   "ae_base": 51218461.0,
+   "ae_cible": 28938461.0,
+   "var_ae": -0.43499940382824076,
+   "remarque": ""
+  }
+ ],
+ "jeux": [
+  {
+   "jeu": "bv2024",
+   "source_url": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/budgetvert_plf2024_opendata_vf/exports/json",
+   "licence": "Licence Ouverte 2.0",
+   "publie_le": "2023-10-25",
+   "annees": "2023-2024"
+  },
+  {
+   "jeu": "bv2025",
+   "source_url": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf25-budget-vert/exports/json",
+   "licence": "Licence Ouverte 2.0",
+   "publie_le": "2025-01-29",
+   "annees": "2024-2025"
+  },
+  {
+   "jeu": "bv2026",
+   "source_url": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf-2026-budget-vert/exports/json",
+   "licence": "Licence Ouverte 2.0",
+   "publie_le": "2025-11-13",
+   "annees": "2025-2026"
+  },
+  {
+   "jeu": "lfi2021",
+   "source_url": "https://data.economie.gouv.fr/api/v2/catalog/datasets/projet-de-loi-de-finances-initiale-pour-2021-lfi-2021/attachments/lfi2021_credits_ae_cp_csv",
+   "licence": "Licence Ouverte 2.0",
+   "publie_le": "2021-02-11",
+   "annees": "2021-2021"
+  },
+  {
+   "jeu": "lfi2022",
+   "source_url": "https://data.economie.gouv.fr/api/v2/catalog/datasets/projet-de-loi-de-finances-initiale-pour-2022-lfi-2022/attachments/lfi2022_detaillee_csv",
+   "licence": "Licence Ouverte 2.0",
+   "publie_le": "2022-01-17",
+   "annees": "2022-2022"
+  },
+  {
+   "jeu": "lfi2023",
+   "source_url": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/credits-ae-et-cp-votes-nomenclature-par-destination-et-nature-lfi-2023/exports/json",
+   "licence": "Licence Ouverte 2.0",
+   "publie_le": "2023-03-10",
+   "annees": "2023-2023"
+  },
+  {
+   "jeu": "operateurs2027",
+   "source_url": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf-2027-pap-operateurs-subventions-lfi-n-1-et-plf-n/exports/json",
+   "licence": "Licence Ouverte 2.0",
+   "publie_le": "2026-11-09",
+   "annees": "2026-2027"
+  },
+  {
+   "jeu": "plf2024",
+   "source_url": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf-2024-depenses-2024-selon-nomenclatures-destination-et-nature/exports/json",
+   "licence": "Non spécifiée par le producteur (data.gouv.fr et data.economie.gouv.fr)",
+   "publie_le": "2023-10-03",
+   "annees": "2024-2024"
+  },
+  {
+   "jeu": "plf2025",
+   "source_url": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf25-depenses-2025-selon-destination/exports/json",
+   "licence": "Licence Ouverte 2.0",
+   "publie_le": "2024-10-17",
+   "annees": "2025-2025"
+  }
+ ]
+}

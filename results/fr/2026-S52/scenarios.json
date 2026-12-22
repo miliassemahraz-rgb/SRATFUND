@@ -1,0 +1,1184 @@
+{
+ "modele": "persistance",
+ "annee_base": 2025,
+ "scenarios": {
+  "central": {
+   "nom": "Central",
+   "description": "Aucun choc ; reproduit la prévision publiée (forecast_dispositifs.parquet).",
+   "notes": [
+    "Le modèle retenu « persistance » est recalculé sur le panel du scénario (pas d'ajustement unique)."
+   ],
+   "signaux_modifies": {}
+  },
+  "rigueur_budgetaire": {
+   "nom": "Rigueur budgétaire",
+   "description": "Crédits de paiement des programmes suivis (programmes_lfi) en baisse de 10 % dans le dernier PLF connu.",
+   "notes": [
+    "Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; `effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1.",
+    "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
+    "Le modèle retenu « persistance » est recalculé sur le panel du scénario (pas d'ajustement unique)."
+   ],
+   "signaux_modifies": {
+    "s_budget": {
+     "n_dispositifs": 17,
+     "valeur_moyenne_scenario": 0.25,
+     "ecart_moyen": -0.25
+    }
+   }
+  },
+  "reforme_cir": {
+   "nom": "Réforme du CIR et du CII",
+   "description": "Événement fictif de type réduction, effet -1, sur le crédit d'impôt recherche (cir) et le crédit d'impôt innovation (cii).",
+   "notes": [
+    "Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; `effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1.",
+    "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
+    "effet_structurel nul : aucun dispositif du panel n'est visé par une élasticité déclarée (cir n'est pas dans les données ouvertes par bénéficiaire ; cii n'est pas dans les données ouvertes par bénéficiaire).",
+    "CIR/CII absents des données ouvertes par bénéficiaire : le scénario ne peut pas les chiffrer.",
+    "Le modèle retenu « persistance » est recalculé sur le panel du scénario (pas d'ajustement unique).",
+    "L'événement de scénario ne touche aucune ligne du panel : cir, cii n'a pas de montants dans les données ouvertes collectées."
+   ],
+   "signaux_modifies": {}
+  },
+  "ralentissement": {
+   "nom": "Ralentissement économique",
+   "description": "PIB en baisse d'un point de croissance ; défaillances en hausse de 15 % (annonces de procédures collectives BODACC, à défaut défaillances INSEE).",
+   "notes": [
+    "Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; `effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1.",
+    "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
+    "Le modèle retenu « persistance » est recalculé sur le panel du scénario (pas d'ajustement unique).",
+    "Le choc sur « eurostat.nama_10_gdp » ne change aucun signal : cet indicateur n'est relié à aucune famille de dispositifs dans config/fr/indicateurs.yaml (il n'entre pas dans s_contexte)."
+   ],
+   "signaux_modifies": {
+    "s_contexte": {
+     "n_dispositifs": 31,
+     "valeur_moyenne_scenario": 0.24705490867514981,
+     "ecart_moyen": -0.026529996985227598
+    }
+   }
+  },
+  "acceleration_transition": {
+   "nom": "Accélération de la transition",
+   "description": "Prix de l'électricité en hausse de 20 % ; événement fictif de type renforcement, effet +1, sur les dispositifs des familles energie et industrie_decarbonation.",
+   "notes": [
+    "Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; `effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1.",
+    "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
+    "Le modèle retenu « persistance » est recalculé sur le panel du scénario (pas d'ajustement unique).",
+    "Dispositifs ciblés absents du panel (aucun montant collecté) : france_2030_ademe."
+   ],
+   "signaux_modifies": {
+    "s_reglementation": {
+     "n_dispositifs": 26,
+     "valeur_moyenne_scenario": 0.625,
+     "ecart_moyen": null
+    },
+    "s_contexte": {
+     "n_dispositifs": 26,
+     "valeur_moyenne_scenario": 0.46216128842649734,
+     "ecart_moyen": 0.3442367601246106
+    }
+   }
+  },
+  "plf_2027": {
+   "nom": "PLF 2027",
+   "description": "Variation PLAFONNÉE (±30 %) des crédits de l'État du programme rattaché à chaque dispositif national, PLF 2027 contre LFI 2026, appliquée aux prévisions 2027 (propagée à 2028-2029 comme les autres scénarios). Indicateur approché : subventions de l'État aux opérateurs (PAP Opérateurs), non crédits du programme entier ; élasticité 1 proposée, à valider au jalon J3.",
+   "notes": [
+    "Deux origines distinguées : `effet_ml` = écart dû au modèle retenu appliqué aux signaux choqués ; `effet_structurel` = élasticités déclarées de scenarios.yaml (hypothèse de scénario, élasticité déclarée, non estimée) ; `ecart_vs_central` = effet total (1 + ml) × (1 + structurel) − 1.",
+    "effet_ml nul : le modèle retenu ne réagit pas à ce choc (voir les raisons ci-dessous).",
+    "Le modèle retenu « persistance » est recalculé sur le panel du scénario (pas d'ajustement unique).",
+    "Aucun signal du panel n'est modifié par ce scénario."
+   ],
+   "signaux_modifies": {},
+   "plf_2027": {
+    "annee": 2027,
+    "plafond": 0.3,
+    "elasticite": 1.0,
+    "statut": "proposé, à valider au jalon J3",
+    "indicateur": "approché : variation des subventions de l'État aux opérateurs (PAP Opérateurs), non des crédits du programme entier",
+    "dispositifs": {
+     "fv_territoires_industrie": {
+      "programmes": [
+       "380"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "fv_zfe_mobilites": {
+      "programmes": [
+       "380"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "fv_eclairage_public": {
+      "programmes": [
+       "380"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "fv_renovation_energetique": {
+      "programmes": [
+       "380"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "fv_recyclage_foncier": {
+      "programmes": [
+       "380"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "fv_renaturation": {
+      "programmes": [
+       "380"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "fv_biodiversite": {
+      "programmes": [
+       "380"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "fv_biodechets": {
+      "programmes": [
+       "380"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "fv_adaptation_risques": {
+      "programmes": [
+       "380"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "fv_ingenierie_pcaet": {
+      "programmes": [
+       "380"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "fv_maires_batisseurs": {
+      "programmes": [
+       "380"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "ademe_fonds_chaleur_reseaux": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_fonds_chaleur_biomasse": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_fonds_chaleur_geothermie": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_fonds_chaleur_solaire_thermique": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_fonds_chaleur_chaleur_fatale": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_contrat_chaleur_renouvelable": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "i_nov": {
+      "programmes": [
+       "424"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 1.2009561142689944,
+      "var_plafonnee": 0.3,
+      "plafonnee": true,
+      "cp_base": 464798000.0,
+      "cp_cible": 1023000000.0,
+      "elasticite": 1.0,
+      "effet": 0.3,
+      "raison": ""
+     },
+     "france_2030_bpifrance": {
+      "programmes": [
+       "424"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 1.2009561142689944,
+      "var_plafonnee": 0.3,
+      "plafonnee": true,
+      "cp_base": 464798000.0,
+      "cp_cible": 1023000000.0,
+      "elasticite": 1.0,
+      "effet": 0.3,
+      "raison": ""
+     },
+     "france_2030_ademe": {
+      "programmes": [
+       "424"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 1.2009561142689944,
+      "var_plafonnee": 0.3,
+      "plafonnee": true,
+      "cp_base": 464798000.0,
+      "cp_cible": 1023000000.0,
+      "elasticite": 1.0,
+      "effet": 0.3,
+      "raison": ""
+     },
+     "france_2030_anr": {
+      "programmes": [
+       "424"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 1.2009561142689944,
+      "var_plafonnee": 0.3,
+      "plafonnee": true,
+      "cp_base": 464798000.0,
+      "cp_cible": 1023000000.0,
+      "elasticite": 1.0,
+      "effet": 0.3,
+      "raison": ""
+     },
+     "france_2030_cdc": {
+      "programmes": [
+       "424"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 1.2009561142689944,
+      "var_plafonnee": 0.3,
+      "plafonnee": true,
+      "cp_base": 464798000.0,
+      "cp_cible": 1023000000.0,
+      "elasticite": 1.0,
+      "effet": 0.3,
+      "raison": ""
+     }
+    }
+   }
+  }
+ },
+ "version_collecte": "2026-S52",
+ "as_of": "2026-12-22",
+ "sensibilite": {
+  "central": {
+   "ecart_moyen": 0.0,
+   "ecart_pondere": 0.0,
+   "par_horizon": {
+    "2027": 0.0,
+    "2028": 0.0,
+    "2029": 0.0
+   },
+   "par_famille": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_ml": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_structurel": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "ecart_moyen_ml": 0.0,
+   "ecart_moyen_structurel": 0.0
+  },
+  "rigueur_budgetaire": {
+   "ecart_moyen": -0.004892966360856268,
+   "ecart_pondere": -0.013804049752222491,
+   "par_horizon": {
+    "2027": -0.004892966360856268,
+    "2028": -0.004892966360856268,
+    "2029": -0.004892966360856268
+   },
+   "par_famille": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": -0.04999999999999999,
+    "export": 0.0,
+    "industrie_decarbonation": -0.008333333333333331,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": -0.04999999999999999
+   },
+   "par_famille_ml": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_structurel": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": -0.05714285714285715,
+    "export": 0.0,
+    "industrie_decarbonation": -0.008333333333333335,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": -0.05000000000000001
+   },
+   "ecart_moyen_ml": 0.0,
+   "ecart_moyen_structurel": -0.005198776758409787
+  },
+  "reforme_cir": {
+   "ecart_moyen": 0.0,
+   "ecart_pondere": 0.0,
+   "par_horizon": {
+    "2027": 0.0,
+    "2028": 0.0,
+    "2029": 0.0
+   },
+   "par_famille": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_ml": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_structurel": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "ecart_moyen_ml": 0.0,
+   "ecart_moyen_structurel": 0.0
+  },
+  "ralentissement": {
+   "ecart_moyen": -0.019938837920489318,
+   "ecart_pondere": -0.022103320166051765,
+   "par_horizon": {
+    "2027": -0.019938837920489318,
+    "2028": -0.019938837920489318,
+    "2029": -0.019938837920489318
+   },
+   "par_famille": {
+    "autre": -0.01923076923076925,
+    "emploi_formation": -0.01999999999999998,
+    "energie": -0.01857142857142858,
+    "export": -0.020000000000000018,
+    "industrie_decarbonation": -0.050000000000000065,
+    "innovation": -0.050000000000000024,
+    "numerique": -0.020000000000000018,
+    "recherche": -0.018333333333333358,
+    "territoires": 0.0
+   },
+   "par_famille_ml": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_structurel": {
+    "autre": -0.019999999999999997,
+    "emploi_formation": -0.02,
+    "energie": -0.02,
+    "export": -0.02,
+    "industrie_decarbonation": -0.05,
+    "innovation": -0.05,
+    "numerique": -0.02,
+    "recherche": -0.020000000000000004,
+    "territoires": 0.0
+   },
+   "ecart_moyen_ml": 0.0,
+   "ecart_moyen_structurel": -0.020672782874617737
+  },
+  "acceleration_transition": {
+   "ecart_moyen": 0.015290519877675837,
+   "ecart_pondere": 0.04319290800317388,
+   "par_horizon": {
+    "2027": 0.015290519877675835,
+    "2028": 0.015290519877675835,
+    "2029": 0.015290519877675835
+   },
+   "par_famille": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.1857142857142857,
+    "export": 0.0,
+    "industrie_decarbonation": 0.19999999999999998,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_ml": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_structurel": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.19999999999999996,
+    "export": 0.0,
+    "industrie_decarbonation": 0.20000000000000004,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "ecart_moyen_ml": 0.0,
+   "ecart_moyen_structurel": 0.015902140672782877
+  },
+  "plf_2027": {
+   "ecart_moyen": 0.0018304460453976961,
+   "ecart_pondere": 0.006288446035872974,
+   "par_horizon": {
+    "2027": 0.0018304460453976961,
+    "2028": 0.0018304460453976961,
+    "2029": 0.0018304460453976961
+   },
+   "par_famille": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.04275398977464619,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_ml": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.0,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "par_famille_structurel": {
+    "autre": 0.0,
+    "emploi_formation": 0.0,
+    "energie": 0.04275398977464619,
+    "export": 0.0,
+    "industrie_decarbonation": 0.0,
+    "innovation": 0.0,
+    "numerique": 0.0,
+    "recherche": 0.0,
+    "territoires": 0.0
+   },
+   "ecart_moyen_ml": 0.0,
+   "ecart_moyen_structurel": 0.0018304460453976961
+  }
+ },
+ "schema": 1,
+ "classement_plf_2027": {
+  "2027": {
+   "top_k": 10,
+   "n_options": 102,
+   "n_rangs_changes": 11,
+   "changements": [
+    {
+     "id": "ademe_fonds_chaleur_chaleur_fatale",
+     "libelle": "Fonds Chaleur - récupération de chaleur fatale (ADEME)",
+     "rang_central": 34,
+     "rang_plf": 32,
+     "ecart": 2
+    },
+    {
+     "id": "ademe_fonds_chaleur_geothermie",
+     "libelle": "Fonds Chaleur - géothermie et aérothermie (ADEME)",
+     "rang_central": 31,
+     "rang_plf": 29,
+     "ecart": 2
+    },
+    {
+     "id": "ademe_fonds_tourisme_durable",
+     "libelle": "Fonds Tourisme Durable (ADEME)",
+     "rang_central": 9,
+     "rang_plf": 11,
+     "ecart": -2
+    },
+    {
+     "id": "ademe_batiment_construction",
+     "libelle": "Bâtiment : rénovation, construction bas carbone, ORENO, CRHOS (ADEME)",
+     "rang_central": 29,
+     "rang_plf": 30,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+     "rang_central": 10,
+     "rang_plf": 9,
+     "ecart": 1
+    },
+    {
+     "id": "ademe_fonds_chaleur_reseaux",
+     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+     "rang_central": 11,
+     "rang_plf": 10,
+     "ecart": 1
+    },
+    {
+     "id": "ademe_fonds_chaleur_solaire_thermique",
+     "libelle": "Fonds Chaleur - solaire thermique (ADEME)",
+     "rang_central": 48,
+     "rang_plf": 47,
+     "ecart": 1
+    },
+    {
+     "id": "ademe_methanisation",
+     "libelle": "Méthanisation (ADEME)",
+     "rang_central": 33,
+     "rang_plf": 34,
+     "ecart": -1
+    },
+    {
+     "id": "fts_defence_research",
+     "libelle": "Fonds européen de la défense - recherche",
+     "rang_central": 32,
+     "rang_plf": 33,
+     "ecart": -1
+    },
+    {
+     "id": "horizon_ria",
+     "libelle": "Horizon Europe - actions de recherche et d'innovation (RIA)",
+     "rang_central": 30,
+     "rang_plf": 31,
+     "ecart": -1
+    },
+    {
+     "id": "reg28:impulsion-transition",
+     "libelle": "Impulsion transition",
+     "rang_central": 47,
+     "rang_plf": 48,
+     "ecart": -1
+    }
+   ],
+   "entrees_top": [
+    "ademe_fonds_chaleur_reseaux"
+   ],
+   "sorties_top": [
+    "ademe_fonds_tourisme_durable"
+   ],
+   "top_central": [
+    {
+     "id": "fts_cef_transport",
+     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
+     "rang_central": 1,
+     "rang_plf": 1
+    },
+    {
+     "id": "ademe_decarbonation_industrie",
+     "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
+     "rang_central": 2,
+     "rang_plf": 2
+    },
+    {
+     "id": "fv_recyclage_foncier",
+     "libelle": "Fonds vert - recyclage foncier et friches",
+     "rang_central": 3,
+     "rang_plf": 3
+    },
+    {
+     "id": "fts_innovation_fund",
+     "libelle": "Fonds pour l'innovation (Innovation Fund)",
+     "rang_central": 4,
+     "rang_plf": 4
+    },
+    {
+     "id": "fts_defence_industrie",
+     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
+     "rang_central": 5,
+     "rang_plf": 5
+    },
+    {
+     "id": "ademe_filiere_bois_biosource",
+     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
+     "rang_central": 6,
+     "rang_plf": 6
+    },
+    {
+     "id": "ademe_economie_circulaire_entreprises",
+     "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
+     "rang_central": 7,
+     "rang_plf": 7
+    },
+    {
+     "id": "ademe_mobilite_decarbonee",
+     "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
+     "rang_central": 8,
+     "rang_plf": 8
+    },
+    {
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+     "rang_central": 10,
+     "rang_plf": 9
+    },
+    {
+     "id": "ademe_fonds_chaleur_reseaux",
+     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+     "rang_central": 11,
+     "rang_plf": 10
+    },
+    {
+     "id": "ademe_fonds_tourisme_durable",
+     "libelle": "Fonds Tourisme Durable (ADEME)",
+     "rang_central": 9,
+     "rang_plf": 11
+    }
+   ],
+   "noyau_stable": {
+    "rang_max": 20,
+    "n": 14,
+    "sortent": [],
+    "rang_change": [
+     {
+      "id": "ademe_fonds_chaleur_biomasse",
+      "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+      "rang_central": 10,
+      "rang_plf": 9
+     },
+     {
+      "id": "ademe_fonds_chaleur_reseaux",
+      "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+      "rang_central": 11,
+      "rang_plf": 10
+     },
+     {
+      "id": "ademe_fonds_tourisme_durable",
+      "libelle": "Fonds Tourisme Durable (ADEME)",
+      "rang_central": 9,
+      "rang_plf": 11
+     }
+    ]
+   }
+  },
+  "2028": {
+   "top_k": 10,
+   "n_options": 102,
+   "n_rangs_changes": 9,
+   "changements": [
+    {
+     "id": "ademe_fonds_chaleur_geothermie",
+     "libelle": "Fonds Chaleur - géothermie et aérothermie (ADEME)",
+     "rang_central": 30,
+     "rang_plf": 28,
+     "ecart": 2
+    },
+    {
+     "id": "ademe_audit_efficacite_industrie",
+     "libelle": "Audits et études d'efficacité énergétique des entreprises (ADEME)",
+     "rang_central": 28,
+     "rang_plf": 29,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_batiment_construction",
+     "libelle": "Bâtiment : rénovation, construction bas carbone, ORENO, CRHOS (ADEME)",
+     "rang_central": 29,
+     "rang_plf": 30,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+     "rang_central": 9,
+     "rang_plf": 8,
+     "ecart": 1
+    },
+    {
+     "id": "ademe_fonds_chaleur_chaleur_fatale",
+     "libelle": "Fonds Chaleur - récupération de chaleur fatale (ADEME)",
+     "rang_central": 33,
+     "rang_plf": 32,
+     "ecart": 1
+    },
+    {
+     "id": "ademe_methanisation",
+     "libelle": "Méthanisation (ADEME)",
+     "rang_central": 32,
+     "rang_plf": 33,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_mobilite_decarbonee",
+     "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
+     "rang_central": 8,
+     "rang_plf": 9,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_renouvellement_forestier",
+     "libelle": "Renouvellement forestier (ADEME)",
+     "rang_central": 63,
+     "rang_plf": 64,
+     "ecart": -1
+    },
+    {
+     "id": "reg52:atelier-de-maintenance",
+     "libelle": "Atelier de Maintenance",
+     "rang_central": 64,
+     "rang_plf": 63,
+     "ecart": 1
+    }
+   ],
+   "entrees_top": [],
+   "sorties_top": [],
+   "top_central": [
+    {
+     "id": "ademe_decarbonation_industrie",
+     "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
+     "rang_central": 1,
+     "rang_plf": 1
+    },
+    {
+     "id": "fts_cef_transport",
+     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
+     "rang_central": 2,
+     "rang_plf": 2
+    },
+    {
+     "id": "fv_recyclage_foncier",
+     "libelle": "Fonds vert - recyclage foncier et friches",
+     "rang_central": 3,
+     "rang_plf": 3
+    },
+    {
+     "id": "fts_innovation_fund",
+     "libelle": "Fonds pour l'innovation (Innovation Fund)",
+     "rang_central": 4,
+     "rang_plf": 4
+    },
+    {
+     "id": "fts_defence_industrie",
+     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
+     "rang_central": 5,
+     "rang_plf": 5
+    },
+    {
+     "id": "ademe_filiere_bois_biosource",
+     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
+     "rang_central": 6,
+     "rang_plf": 6
+    },
+    {
+     "id": "ademe_economie_circulaire_entreprises",
+     "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
+     "rang_central": 7,
+     "rang_plf": 7
+    },
+    {
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+     "rang_central": 9,
+     "rang_plf": 8
+    },
+    {
+     "id": "ademe_mobilite_decarbonee",
+     "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
+     "rang_central": 8,
+     "rang_plf": 9
+    },
+    {
+     "id": "ademe_fonds_chaleur_reseaux",
+     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+     "rang_central": 10,
+     "rang_plf": 10
+    }
+   ],
+   "noyau_stable": {
+    "rang_max": 20,
+    "n": 14,
+    "sortent": [],
+    "rang_change": [
+     {
+      "id": "ademe_fonds_chaleur_biomasse",
+      "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+      "rang_central": 9,
+      "rang_plf": 8
+     },
+     {
+      "id": "ademe_mobilite_decarbonee",
+      "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
+      "rang_central": 8,
+      "rang_plf": 9
+     }
+    ]
+   }
+  },
+  "2029": {
+   "top_k": 10,
+   "n_options": 102,
+   "n_rangs_changes": 11,
+   "changements": [
+    {
+     "id": "ademe_fonds_chaleur_geothermie",
+     "libelle": "Fonds Chaleur - géothermie et aérothermie (ADEME)",
+     "rang_central": 30,
+     "rang_plf": 28,
+     "ecart": 2
+    },
+    {
+     "id": "ademe_audit_efficacite_industrie",
+     "libelle": "Audits et études d'efficacité énergétique des entreprises (ADEME)",
+     "rang_central": 28,
+     "rang_plf": 29,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_batiment_construction",
+     "libelle": "Bâtiment : rénovation, construction bas carbone, ORENO, CRHOS (ADEME)",
+     "rang_central": 29,
+     "rang_plf": 30,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+     "rang_central": 9,
+     "rang_plf": 8,
+     "ecart": 1
+    },
+    {
+     "id": "ademe_fonds_chaleur_chaleur_fatale",
+     "libelle": "Fonds Chaleur - récupération de chaleur fatale (ADEME)",
+     "rang_central": 33,
+     "rang_plf": 32,
+     "ecart": 1
+    },
+    {
+     "id": "ademe_methanisation",
+     "libelle": "Méthanisation (ADEME)",
+     "rang_central": 32,
+     "rang_plf": 33,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_mobilite_decarbonee",
+     "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
+     "rang_central": 8,
+     "rang_plf": 9,
+     "ecart": -1
+    },
+    {
+     "id": "reg28:renforcement-de-l-offre-locative-dans-les-centres-villes-et",
+     "libelle": "Renforcement de l'offre locative dans les centres-villes et les centres-bourgs ruraux",
+     "rang_central": 81,
+     "rang_plf": 80,
+     "ecart": 1
+    },
+    {
+     "id": "reg28:soutien-au-developpement-local-mene-par-les-acteurs-locaux-d",
+     "libelle": "Soutien au Développement Local mené par les Acteurs Locaux-DLAL (FEAMPA)",
+     "rang_central": 85,
+     "rang_plf": 84,
+     "ecart": 1
+    },
+    {
+     "id": "reg52:aide-aux-manifestations-culturelles",
+     "libelle": "Aide aux manifestations culturelles",
+     "rang_central": 84,
+     "rang_plf": 85,
+     "ecart": -1
+    },
+    {
+     "id": "reg53:cinema-livre-radio-et-pratiques-culturelles",
+     "libelle": "Cinéma, livre, radio et pratiques culturelles",
+     "rang_central": 80,
+     "rang_plf": 81,
+     "ecart": -1
+    }
+   ],
+   "entrees_top": [],
+   "sorties_top": [],
+   "top_central": [
+    {
+     "id": "ademe_decarbonation_industrie",
+     "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
+     "rang_central": 1,
+     "rang_plf": 1
+    },
+    {
+     "id": "fts_cef_transport",
+     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
+     "rang_central": 2,
+     "rang_plf": 2
+    },
+    {
+     "id": "fv_recyclage_foncier",
+     "libelle": "Fonds vert - recyclage foncier et friches",
+     "rang_central": 3,
+     "rang_plf": 3
+    },
+    {
+     "id": "fts_innovation_fund",
+     "libelle": "Fonds pour l'innovation (Innovation Fund)",
+     "rang_central": 4,
+     "rang_plf": 4
+    },
+    {
+     "id": "fts_defence_industrie",
+     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
+     "rang_central": 5,
+     "rang_plf": 5
+    },
+    {
+     "id": "ademe_filiere_bois_biosource",
+     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
+     "rang_central": 6,
+     "rang_plf": 6
+    },
+    {
+     "id": "ademe_economie_circulaire_entreprises",
+     "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
+     "rang_central": 7,
+     "rang_plf": 7
+    },
+    {
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+     "rang_central": 9,
+     "rang_plf": 8
+    },
+    {
+     "id": "ademe_mobilite_decarbonee",
+     "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
+     "rang_central": 8,
+     "rang_plf": 9
+    },
+    {
+     "id": "ademe_fonds_chaleur_reseaux",
+     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+     "rang_central": 10,
+     "rang_plf": 10
+    }
+   ],
+   "noyau_stable": {
+    "rang_max": 20,
+    "n": 14,
+    "sortent": [],
+    "rang_change": [
+     {
+      "id": "ademe_fonds_chaleur_biomasse",
+      "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+      "rang_central": 9,
+      "rang_plf": 8
+     },
+     {
+      "id": "ademe_mobilite_decarbonee",
+      "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
+      "rang_central": 8,
+      "rang_plf": 9
+     }
+    ]
+   }
+  }
+ }
+}

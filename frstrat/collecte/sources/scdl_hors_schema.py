@@ -290,6 +290,7 @@ def collect(run: Run, raw_dir: Path) -> pd.DataFrame:
     cfg = settings()["collecte"]["sources"][NAME]
     exclus, res_exclues = _exclusions_scdl(cfg)
     retenus, ecartes = decouvrir(cfg, _get_api, exclus, res_exclues)
+    trouves = len(retenus) + len(ecartes)
     frames, lus, arret = [], [], False
     for d in retenus:
         ed = d["_editeur"]
@@ -331,7 +332,7 @@ def collect(run: Run, raw_dir: Path) -> pd.DataFrame:
             ecartes.append({"jeu": d["id"], "titre": str(d.get("title") or "")[:90], "editeur": ed["nom"], "licence": d.get("license"),
                             "motif": "; ".join(motifs) or "aucune ligne exploitable (années hors fenêtre ou montants absents)"})
     df = assemble(frames)
-    rapport = {"jeux_trouves": len(retenus) + len(ecartes), "jeux_retenus": len(lus), "jeux_ecartes": len(ecartes), "lus": lus,
+    rapport = {"jeux_trouves": trouves, "jeux_retenus": len(lus), "jeux_ecartes": len(ecartes), "lus": lus,
                "ecartes": ecartes, "lignes": int(len(df)),
                "montant_total_eur": float(df["montant_eur"].sum()) if len(df) else 0.0,
                "annees": sorted(int(a) for a in df["annee"].dropna().unique()) if len(df) else [],

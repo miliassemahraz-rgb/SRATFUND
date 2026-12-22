@@ -1,0 +1,1595 @@
+{
+ "jeux_trouves": 205,
+ "jeux_retenus": 60,
+ "jeux_ecartes": 145,
+ "lus": [
+  {
+   "jeu": "5a349edfa3a72944e8c50965",
+   "titre": "Subventions versées à des organismes 2016 - Ville de Toulouse",
+   "editeur": "Toulouse Métropole",
+   "type": "metropole",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 1131
+  },
+  {
+   "jeu": "5cb16afd9ce2e7700abc8899",
+   "titre": "Subventions Versées 2016 - Blagnac",
+   "editeur": "Toulouse Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 120
+  },
+  {
+   "jeu": "5cb16b099ce2e7700abc889d",
+   "titre": "Subventions Versées 2017 - Aéroscopia Blagnac",
+   "editeur": "Toulouse Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 9
+  },
+  {
+   "jeu": "5cb16b3f9ce2e77017bc889c",
+   "titre": "Subventions Versées 2017 - Blagnac",
+   "editeur": "Toulouse Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 110
+  },
+  {
+   "jeu": "6333c79afd6ed59296eacfa5",
+   "titre": "Subventions Versées 2018 - Aéroscopia Blagnac",
+   "editeur": "Toulouse Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 9
+  },
+  {
+   "jeu": "6812f291330a2f68cc622e15",
+   "titre": "Subventions Versées 2016 - Aéroscopia Blagnac",
+   "editeur": "Toulouse Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 9
+  },
+  {
+   "jeu": "688d9da17793abec7abc20cf",
+   "titre": "Subventions versées 2021-Blagnac",
+   "editeur": "Toulouse Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 100
+  },
+  {
+   "jeu": "688d9e247793abec7abc20da",
+   "titre": "Subventions versées 2024-Blagnac",
+   "editeur": "Toulouse Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 102
+  },
+  {
+   "jeu": "688d9e2f7793abec7abc20dd",
+   "titre": "Subventions versées 2019 - Blagnac",
+   "editeur": "Toulouse Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 105
+  },
+  {
+   "jeu": "688d9e397793abec7abc20df",
+   "titre": "Subventions versées 2022 Blagnac",
+   "editeur": "Toulouse Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 99
+  },
+  {
+   "jeu": "688da0ed7793abec7abc20eb",
+   "titre": "Subventions versées 2020 - Blagnac",
+   "editeur": "Toulouse Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 108
+  },
+  {
+   "jeu": "688da2a17793abec7abc20f5",
+   "titre": "Subventions versées 2023 Blagnac",
+   "editeur": "Toulouse Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 105
+  },
+  {
+   "jeu": "580a5749a3a7292dcfa9d1d9",
+   "titre": "BP 2016 - Ville de Rennes - Subventions aux associations",
+   "editeur": "Rennes Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 401
+  },
+  {
+   "jeu": "5a5ebdefb595087862ecba32",
+   "titre": "Subventions versées en 2018 aux associations Noyal-Châtillon-sur-Seiche",
+   "editeur": "Rennes Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 55
+  },
+  {
+   "jeu": "5bd929ad06e3e7669d8c0eb9",
+   "titre": "Subventions versées en 2017 aux associations Noyal-Châtillon-sur-Seiche",
+   "editeur": "Rennes Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 55
+  },
+  {
+   "jeu": "650e54d1e57b703d5074a47e",
+   "titre": "Subventions aux associations 2021 - Ville de Rennes",
+   "editeur": "Rennes Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 3444
+  },
+  {
+   "jeu": "650e54d286bac978716e33b0",
+   "titre": "Subventions aux associations 2022 - Ville de Rennes",
+   "editeur": "Rennes Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 3380
+  },
+  {
+   "jeu": "650e54e97c1311912074a47d",
+   "titre": "Subventions aux associations 2020 - Ville de Rennes",
+   "editeur": "Rennes Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 3236
+  },
+  {
+   "jeu": "678876e40980ddefd5e5362e",
+   "titre": "Subventions aux associations 2023 - Ville de Rennes",
+   "editeur": "Rennes Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 3338
+  },
+  {
+   "jeu": "6a0d23d4bd20de890687da77",
+   "titre": "Subventions aux associations 2024 - Ville de Rennes",
+   "editeur": "Rennes Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 3177
+  },
+  {
+   "jeu": "6a4dbdaeab87ed65b5c27613",
+   "titre": "Subventions aux associations 2025 - Ville de Rennes",
+   "editeur": "Rennes Métropole",
+   "type": "metropole",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 3110
+  },
+  {
+   "jeu": "5caaf49c06e3e720cb4eac13",
+   "titre": "Subventions versées aux associations en 2017 par Nantes Métropole",
+   "editeur": "Nantes Métropole",
+   "type": "metropole",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 354
+  },
+  {
+   "jeu": "5caaf4b306e3e720cb4eac14",
+   "titre": "Subventions versées aux associations en 2018 par Nantes Métropole",
+   "editeur": "Nantes Métropole",
+   "type": "metropole",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 342
+  },
+  {
+   "jeu": "5eb9e84824def6ad10fe1b9e",
+   "titre": "Subventions versées aux associations en 2019 par Nantes Métropole",
+   "editeur": "Nantes Métropole",
+   "type": "metropole",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 340
+  },
+  {
+   "jeu": "606661373472e9bc1f1b86bd",
+   "titre": "Subventions versées aux associations en 2020 par Nantes Métropole",
+   "editeur": "Nantes Métropole",
+   "type": "metropole",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 311
+  },
+  {
+   "jeu": "6344b38af6c229403beacfa4",
+   "titre": "Subventions versées aux associations en 2021 par Nantes Métropole",
+   "editeur": "Nantes Métropole",
+   "type": "metropole",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 337
+  },
+  {
+   "jeu": "665e5bb57bf604244844a447",
+   "titre": "Subventions versées aux associations en 2023 par Nantes Métropole",
+   "editeur": "Nantes Métropole",
+   "type": "metropole",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 384
+  },
+  {
+   "jeu": "67f70affc7f49c50e69ac769",
+   "titre": "Subventions attribuées par la commune de Saint-Aignan de Grand Lieu",
+   "editeur": "Nantes Métropole",
+   "type": "metropole",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 68
+  },
+  {
+   "jeu": "67f70b0ec7f49c50e69ac77f",
+   "titre": "Subventions attribuées par la Ville d'Orvault",
+   "editeur": "Nantes Métropole",
+   "type": "metropole",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 47
+  },
+  {
+   "jeu": "5d6d11ac06e3e754a7d78b51",
+   "titre": "Subventions versées aux associations en 2018 par la Ville de Nantes",
+   "editeur": "Ville de Nantes",
+   "type": "commune",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 1223
+  },
+  {
+   "jeu": "5d6d11bd9ce2e73eefd005ac",
+   "titre": "Subventions versées aux associations en 2017 par la Ville de Nantes",
+   "editeur": "Ville de Nantes",
+   "type": "commune",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 1193
+  },
+  {
+   "jeu": "5eb9e8bbf79f159747fe1b9e",
+   "titre": "Subventions versées aux associations en 2019 par la Ville de Nantes",
+   "editeur": "Ville de Nantes",
+   "type": "commune",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 1271
+  },
+  {
+   "jeu": "606661513472e9bc1f1b86be",
+   "titre": "Subventions versées aux associations en 2020 par la Ville de Nantes",
+   "editeur": "Ville de Nantes",
+   "type": "commune",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 1254
+  },
+  {
+   "jeu": "6344b269d31b67abf7eacfa4",
+   "titre": "Subventions versées aux associations en 2021 par la Ville de Nantes",
+   "editeur": "Ville de Nantes",
+   "type": "commune",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 1222
+  },
+  {
+   "jeu": "66dada183b30732f47709391",
+   "titre": "Marseille - Subventions 2021",
+   "editeur": "Ville de Marseille",
+   "type": "commune",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 2817
+  },
+  {
+   "jeu": "66dada293b30732f477093ac",
+   "titre": "Marseille - Subventions 2022",
+   "editeur": "Ville de Marseille",
+   "type": "commune",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 3132
+  },
+  {
+   "jeu": "66dada2a3b30732f477093ad",
+   "titre": "Marseille - Subventions 2019",
+   "editeur": "Ville de Marseille",
+   "type": "commune",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 1582
+  },
+  {
+   "jeu": "66dada473b30732f477093d8",
+   "titre": "Marseille - Subventions 2017",
+   "editeur": "Ville de Marseille",
+   "type": "commune",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 1719
+  },
+  {
+   "jeu": "66dada573b30732f477093f0",
+   "titre": "Marseille - Subventions 2020",
+   "editeur": "Ville de Marseille",
+   "type": "commune",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 2091
+  },
+  {
+   "jeu": "66dada583b30732f477093f1",
+   "titre": "Marseille - Subventions 2018",
+   "editeur": "Ville de Marseille",
+   "type": "commune",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 1475
+  },
+  {
+   "jeu": "59590d55a3a7291dd09c8026",
+   "titre": "Subventions versées - Annexe Compte administratif 2013-2017",
+   "editeur": "Ville de Paris",
+   "type": "commune",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 18583
+  },
+  {
+   "jeu": "5dfc478d06e3e75fc2fac9cf",
+   "titre": "Subventions versées - Annexe Compte administratif à partir de 2018",
+   "editeur": "Ville de Paris",
+   "type": "commune",
+   "licence": "ODbL",
+   "ressources_lues": 1,
+   "lignes": 47381
+  },
+  {
+   "jeu": "67f5bafc03325228295b7e72",
+   "titre": "Subventions de Bordeaux Métropole",
+   "editeur": "Bordeaux Métropole",
+   "type": "metropole",
+   "licence": "Licence Ouverte 1.0",
+   "ressources_lues": 1,
+   "lignes": 1314
+  },
+  {
+   "jeu": "63db7fbf54d78e7b9940440d",
+   "titre": "Subventions attribuées en 2018 par la métropole",
+   "editeur": "Métropole d'Aix-Marseille-Provence",
+   "type": "metropole",
+   "licence": "Licence Ouverte 1.0",
+   "ressources_lues": 1,
+   "lignes": 618
+  },
+  {
+   "jeu": "63db7fc0dd3e9a8dfd40440f",
+   "titre": "Subventions attribuées en 2022 par la métropole",
+   "editeur": "Métropole d'Aix-Marseille-Provence",
+   "type": "metropole",
+   "licence": "Licence Ouverte 1.0",
+   "ressources_lues": 2,
+   "lignes": 2398
+  },
+  {
+   "jeu": "63db7fc13f47e8b2e5404410",
+   "titre": "Subventions attribuées en 2019 par la métropole",
+   "editeur": "Métropole d'Aix-Marseille-Provence",
+   "type": "metropole",
+   "licence": "Licence Ouverte 1.0",
+   "ressources_lues": 1,
+   "lignes": 716
+  },
+  {
+   "jeu": "63db7fc1abac8f9a7b404410",
+   "titre": "Subventions attribuées en 2020 par la métropole",
+   "editeur": "Métropole d'Aix-Marseille-Provence",
+   "type": "metropole",
+   "licence": "Licence Ouverte 1.0",
+   "ressources_lues": 1,
+   "lignes": 595
+  },
+  {
+   "jeu": "63db7fc1dd3e9a8dfd404410",
+   "titre": "Subventions attribuées en 2021 par la métropole",
+   "editeur": "Métropole d'Aix-Marseille-Provence",
+   "type": "metropole",
+   "licence": "Licence Ouverte 1.0",
+   "ressources_lues": 1,
+   "lignes": 522
+  },
+  {
+   "jeu": "65e7b805909d8e9acf924b51",
+   "titre": "Subventions attribuées depuis 2022 par la métropole",
+   "editeur": "Métropole d'Aix-Marseille-Provence",
+   "type": "metropole",
+   "licence": "Licence Ouverte 1.0",
+   "ressources_lues": 1,
+   "lignes": 2393
+  },
+  {
+   "jeu": "6397c0f91ab5b84650a18347",
+   "titre": "Liste des subventions versées de plus de 23 000 euros en 2020 par Clermont Auvergne Métrop",
+   "editeur": "Clermont Auvergne Métropole",
+   "type": "metropole",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 2,
+   "lignes": 150
+  },
+  {
+   "jeu": "6a9221346184df1d19b34957",
+   "titre": "Liste des subventions versées de plus de 23 000 euros en 2025 par Clermont Auvergne Métrop",
+   "editeur": "Clermont Auvergne Métropole",
+   "type": "metropole",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 76
+  },
+  {
+   "jeu": "69f4254e57a19a11f6eff738",
+   "titre": "Subventions accordées par la Direction de la prévention et de la lutte contre les précarit",
+   "editeur": "Conseil départemental de la Haute-Garonne",
+   "type": "departement",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 25
+  },
+  {
+   "jeu": "69f4255457a19a11f6eff739",
+   "titre": "Subventions accordées par la Direction de l'éducation du Département de la Haute-Garonne",
+   "editeur": "Conseil départemental de la Haute-Garonne",
+   "type": "departement",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 70
+  },
+  {
+   "jeu": "69f4259557a19a11f6eff73c",
+   "titre": "Subventions accordées par la Direction de la transformation, de l’innovation et du pilotag",
+   "editeur": "Conseil départemental de la Haute-Garonne",
+   "type": "departement",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 1,
+   "lignes": 3
+  },
+  {
+   "jeu": "650c03009500e73c95199911",
+   "titre": "Subventions versées aux associations par le Département d'Ille-et-Vilaine",
+   "editeur": "Département d'Ille-et-Vilaine",
+   "type": "departement",
+   "licence": "Licence Ouverte 2.0",
+   "ressources_lues": 3,
+   "lignes": 2855
+  },
+  {
+   "jeu": "5af957e388ee3865f36d26a1",
+   "titre": "Subventions versées par le Département de la Savoie (CD73) en 2017",
+   "editeur": "Département de la Savoie",
+   "type": "departement",
+   "licence": "Licence Ouverte 1.0",
+   "ressources_lues": 1,
+   "lignes": 111
+  },
+  {
+   "jeu": "5c87ad45634f41797dd5f614",
+   "titre": "Subventions versées par le Département de la Savoie (CD73) en 2018",
+   "editeur": "Département de la Savoie",
+   "type": "departement",
+   "licence": "Licence Ouverte 1.0",
+   "ressources_lues": 1,
+   "lignes": 108
+  },
+  {
+   "jeu": "5ed0d636ce8ff98dbaa5dec1",
+   "titre": "Subventions versées par le Département de la Savoie (CD73) en 2019",
+   "editeur": "Département de la Savoie",
+   "type": "departement",
+   "licence": "Licence Ouverte 1.0",
+   "ressources_lues": 1,
+   "lignes": 111
+  },
+  {
+   "jeu": "604f694e231d929b85d14f24",
+   "titre": "Subventions versées par le Département de la Savoie (CD73) en 2020",
+   "editeur": "Département de la Savoie",
+   "type": "departement",
+   "licence": "Licence Ouverte 1.0",
+   "ressources_lues": 1,
+   "lignes": 173
+  },
+  {
+   "jeu": "5a69f47e88ee385c0c053a21",
+   "titre": "Subventions politique de la ville",
+   "editeur": "Agence nationale de la cohésion des territoires",
+   "type": "operateur_etat",
+   "licence": "Licence Ouverte 1.0",
+   "ressources_lues": 8,
+   "lignes": 214095
+  }
+ ],
+ "ecartes": [
+  {
+   "jeu": "5369a117a3a729239d206508",
+   "titre": "Subventions versées à des tiers par Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "odc-odbl",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "53698fb1a3a729239d2037f1",
+   "titre": "BP 2010 - SUBVENTIONS AUX ASSOCIATIONS",
+   "editeur": "Ville de Rennes",
+   "licence": "other-at",
+   "motif": "licence non retenue (other-at) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "53698fb2a3a729239d2037f4",
+   "titre": "BP 2011 - SUBVENTIONS AUX ASSOCIATIONS",
+   "editeur": "Ville de Rennes",
+   "licence": "other-at",
+   "motif": "licence non retenue (other-at) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "53698fb4a3a729239d2037f7",
+   "titre": "BP 2012 - SUBVENTIONS AUX ASSOCIATIONS",
+   "editeur": "Ville de Rennes",
+   "licence": "other-at",
+   "motif": "licence non retenue (other-at) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "53698fb5a3a729239d2037fa",
+   "titre": "BP 2013 - SUBVENTIONS AUX ASSOCIATIONS",
+   "editeur": "Ville de Rennes",
+   "licence": "other-at",
+   "motif": "licence non retenue (other-at) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "53698fe2a3a729239d20386e",
+   "titre": "CA 2008 - SUBVENTIONS AUX ASSOCIATIONS",
+   "editeur": "Ville de Rennes",
+   "licence": "other-at",
+   "motif": "licence non retenue (other-at) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "53698fe3a3a729239d203871",
+   "titre": "CA 2009 - SUBVENTIONS AUX ASSOCIATIONS",
+   "editeur": "Ville de Rennes",
+   "licence": "other-at",
+   "motif": "licence non retenue (other-at) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "53698fe4a3a729239d203874",
+   "titre": "CA 2010 - SUBVENTIONS AUX ASSOCIATIONS",
+   "editeur": "Ville de Rennes",
+   "licence": "other-at",
+   "motif": "licence non retenue (other-at) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "53698fe5a3a729239d203877",
+   "titre": "CA 2011 - Subventions aux associations",
+   "editeur": "Ville de Rennes",
+   "licence": "other-at",
+   "motif": "licence non retenue (other-at) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "53698fe6a3a729239d20387a",
+   "titre": "CA 2012 - Subventions aux associations",
+   "editeur": "Ville de Rennes",
+   "licence": "other-at",
+   "motif": "licence non retenue (other-at) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "67590e536b52aff7c9b02f2e",
+   "titre": "Subventions attribuées par la MEL à destination des associations",
+   "editeur": "Métropole Européenne de Lille",
+   "licence": "lov2",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "61f2b8fe1ecaf302171031a7",
+   "titre": "Blois - subventions 2021 votées au Budget Primitif",
+   "editeur": "Agglopolys (Blois)",
+   "licence": "fr-lo",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "61f2b9ffb98077d6f86f1ab7",
+   "titre": "Agglopolys - subventions 2021 votées au Budget Primitif",
+   "editeur": "Agglopolys (Blois)",
+   "licence": "fr-lo",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "61f91007317b88a6e9b94e13",
+   "titre": "Agglopolys - subventions 2020 votées au Budget Primitif ",
+   "editeur": "Agglopolys (Blois)",
+   "licence": "fr-lo",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "61f913119146aaad87e9b5da",
+   "titre": "Blois - subventions 2020 votées au Budget Primitif",
+   "editeur": "Agglopolys (Blois)",
+   "licence": "fr-lo",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "61f9142bbb4589dbda8a838f",
+   "titre": "Agglopolys - subventions 2019 votées au Budget Primitif",
+   "editeur": "Agglopolys (Blois)",
+   "licence": "fr-lo",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "61f914e62ed4fa3710b5fb13",
+   "titre": "Blois - subventions 2019 votées au Budget Primitif",
+   "editeur": "Agglopolys (Blois)",
+   "licence": "fr-lo",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "61f915c31ce0e9d63c6b362a",
+   "titre": "Agglopolys - Subventions 2018 votées au Budget Primitif",
+   "editeur": "Agglopolys (Blois)",
+   "licence": "fr-lo",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "61f916af4c7b839611162dd7",
+   "titre": "Blois - subventions 2018 votées au Budget Primitif",
+   "editeur": "Agglopolys (Blois)",
+   "licence": "fr-lo",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "620bcb775b34881fbea4dd63",
+   "titre": "Vineuil (41350) - Subventions aux associations en 2021",
+   "editeur": "Agglopolys (Blois)",
+   "licence": "fr-lo",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "6214df33dbfcadb4d0c783e2",
+   "titre": "Blois - subventions 2022 votées au Budget Primitif",
+   "editeur": "Agglopolys (Blois)",
+   "licence": "fr-lo",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "63bd67494c9143ecc1a432ca",
+   "titre": "Blois - subventions 2023 votées au budget primitif",
+   "editeur": "Agglopolys (Blois)",
+   "licence": "lov2",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "65d764971d68b1ba4ec0a2dd",
+   "titre": "Agglopolys - subventions 2023 votées au budget primitif",
+   "editeur": "Agglopolys (Blois)",
+   "licence": "lov2",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "65c5f1ca323243fc0263f7f4",
+   "titre": "Subventions versées par le Département de la Savoie (CD73) en 2021",
+   "editeur": "Département de la Savoie",
+   "licence": "notspecified",
+   "motif": "déjà collecté par scdl_subventions (même jeu ou même ressource)"
+  },
+  {
+   "jeu": "65c5f27947b0b5778f4ef4e6",
+   "titre": "Subventions versées par le Département de la Savoie (CD73) en 2022",
+   "editeur": "Département de la Savoie",
+   "licence": "notspecified",
+   "motif": "licence non retenue (notspecified) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "65c5f2f1625b4f877606d98c",
+   "titre": "Subventions versées par le Département de la Savoie (CD73) en 2023",
+   "editeur": "Département de la Savoie",
+   "licence": "notspecified",
+   "motif": "licence non retenue (notspecified) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "63cf2227a4369257077304bb",
+   "titre": "Tableau de bord interactif des subventions accordees par le CD76  2019 20220110",
+   "editeur": "Département de la Seine-Maritime",
+   "licence": "notspecified",
+   "motif": "licence non retenue (notspecified) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "653074bc6eef841db56e33b0",
+   "titre": "Subventions CD76 2008a2022",
+   "editeur": "Département de la Seine-Maritime",
+   "licence": "notspecified",
+   "motif": "licence non retenue (notspecified) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "65fb78f6faceb2cbb6924b5a",
+   "titre": "Subventions CD76 2022",
+   "editeur": "Département de la Seine-Maritime",
+   "licence": "notspecified",
+   "motif": "licence non retenue (notspecified) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "6632d8d4651249fc290c0653",
+   "titre": "Subventions CD76 2008-2023",
+   "editeur": "Département de la Seine-Maritime",
+   "licence": "notspecified",
+   "motif": "licence non retenue (notspecified) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "5a86dbe2c751df19f9ec8396",
+   "titre": "Publication des subventions aux associations supérieures à 23000€",
+   "editeur": "Conseil départemental de Vaucluse",
+   "licence": "notspecified",
+   "motif": "licence non retenue (notspecified) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "5a86dfa4c751df28a89e8bdb",
+   "titre": "publication des subventions aux associations",
+   "editeur": "Conseil départemental de Vaucluse",
+   "licence": "other-pd",
+   "motif": "licence non retenue (other-pd) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "5a86e047c751df29a787d03e",
+   "titre": "Publication des subventions aux associations",
+   "editeur": "Conseil départemental de Vaucluse",
+   "licence": "other-pd",
+   "motif": "licence non retenue (other-pd) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "60a4ce953b59a8be1c2bc5d8",
+   "titre": "Subventions 2019 du Département de la Dordogne",
+   "editeur": "Conseil départemental de la Dordogne",
+   "licence": "odc-odbl",
+   "motif": "déjà collecté par scdl_subventions (même jeu ou même ressource)"
+  },
+  {
+   "jeu": "60a4cf597671a6cae09e4855",
+   "titre": "Subventions 2018 du Département de la Dordogne",
+   "editeur": "Conseil départemental de la Dordogne",
+   "licence": "odc-odbl",
+   "motif": "déjà collecté par scdl_subventions (même jeu ou même ressource)"
+  },
+  {
+   "jeu": "60a4d04249cee321deb999f5",
+   "titre": "Subventions 2017 du Département de la Dordogne",
+   "editeur": "Conseil départemental de la Dordogne",
+   "licence": "odc-odbl",
+   "motif": "déjà collecté par scdl_subventions (même jeu ou même ressource)"
+  },
+  {
+   "jeu": "57d579a4c751df4d2a97bae5",
+   "titre": "Subventions allouées en 2015 par le Centre National pour le Développement du Sport (CNDS)",
+   "editeur": "Ministère chargé des Sports",
+   "licence": "fr-lo",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "57d580c4c751df5b9397bae5",
+   "titre": "Subventions « Equipements sportifs » allouées en 2015 dans le cadre de la Dotation d’Equip",
+   "editeur": "Ministère chargé des Sports",
+   "licence": "fr-lo",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "53698e3ca3a729239d2033f0",
+   "titre": "2013-93 - Montant moyen des aides attribuées par pays",
+   "editeur": "Ministère de l'intérieur",
+   "licence": "fr-lo",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "5369a10fa3a729239d2064ee",
+   "titre": "Subventions allouées au titre de la \"réserve parlementaire\"",
+   "editeur": "Ministère de l'intérieur",
+   "licence": "fr-lo",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "5369a10fa3a729239d2064f3",
+   "titre": "Subventions attribuées au titre de la réserve ministérielle",
+   "editeur": "Ministère de l'intérieur",
+   "licence": "fr-lo",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "61dc18fb495bffd63916a0f4",
+   "titre": "Subventions (organisation Premier ministre)",
+   "editeur": "Premier ministre",
+   "licence": "notspecified",
+   "motif": "déjà collecté par scdl_subventions (même jeu ou même ressource)"
+  },
+  {
+   "jeu": "62e0070c1fc795f067e92b47",
+   "titre": "Subventions versées par la DILCRAH en 2017",
+   "editeur": "Premier ministre",
+   "licence": "notspecified",
+   "motif": "licence non retenue (notspecified) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "62ea965013719afd38a39c55",
+   "titre": "Subventions versées par la DILCRAH en 2018",
+   "editeur": "Premier ministre",
+   "licence": "notspecified",
+   "motif": "déjà collecté par scdl_subventions (même jeu ou même ressource)"
+  },
+  {
+   "jeu": "62ebdcf3ddf2cc4b91e23880",
+   "titre": "Subventions versées par la DILCRAH en 2019",
+   "editeur": "Premier ministre",
+   "licence": "notspecified",
+   "motif": "déjà collecté par scdl_subventions (même jeu ou même ressource)"
+  },
+  {
+   "jeu": "62ecc86fe13d25897bc8efc0",
+   "titre": "Subventions versées par la DILCRAH en 2020",
+   "editeur": "Premier ministre",
+   "licence": "notspecified",
+   "motif": "déjà collecté par scdl_subventions (même jeu ou même ressource)"
+  },
+  {
+   "jeu": "62ece632b5df31a58168ebe9",
+   "titre": "Subventions versées par la DILCRAH en 2021",
+   "editeur": "Premier ministre",
+   "licence": "notspecified",
+   "motif": "déjà collecté par scdl_subventions (même jeu ou même ressource)"
+  },
+  {
+   "jeu": "63b2e8b7ecd855e4326ca3cc",
+   "titre": "Subventions versées par le Cabinet PM en 2022",
+   "editeur": "Premier ministre",
+   "licence": "notspecified",
+   "motif": "licence non retenue (notspecified) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "63b4351adc3ef4ce41d7977d",
+   "titre": "Subventions versées par la DILCRAH en 2022",
+   "editeur": "Premier ministre",
+   "licence": "notspecified",
+   "motif": "licence non retenue (notspecified) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "671648263b0f53aa0989aabf",
+   "titre": "Subventions versées par le cabinet du Premier ministre en 2023",
+   "editeur": "Premier ministre",
+   "licence": "notspecified",
+   "motif": "licence non retenue (notspecified) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "67877d6ff4aae25dcf0dc4b1",
+   "titre": "Subventions versées par la DICLRAH en 2023",
+   "editeur": "Premier ministre",
+   "licence": "notspecified",
+   "motif": "licence non retenue (notspecified) : Licence Ouverte, ODbL ou CC BY attendues"
+  },
+  {
+   "jeu": "686531103e0cbae6af5f20f0",
+   "titre": "Subventions versées par le cabinet du PM en 2024",
+   "editeur": "Premier ministre",
+   "licence": "lov2",
+   "motif": "aucune ressource CSV principale"
+  },
+  {
+   "jeu": "56b0c2bfa3a7294d38b88a59",
+   "titre": "Subventions versées à des tiers - 2013 - Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "56b0c2dca3a7294d38b88a70",
+   "titre": "Subventions versées à des tiers - 2011 - Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "ressource 805c5409 : non lisible par tabular-api (.gouv.fr/api/resources/805c5409-9a2b-49e8-9bff-06e7787b0ed8/profile/ -> HTTP 404)"
+  },
+  {
+   "jeu": "56b0c2e0a3a7294d38b88a73",
+   "titre": "Subventions versées à des tiers - 2012 - Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "56b0c2e9a3a7294d39b88a7a",
+   "titre": "Subventions versées à des tiers - 2014 - Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5959321ba3a7291dd09c8219",
+   "titre": "Subventions versées à des tiers - 2014 - Ville de Toulouse",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5959321ca3a7291dcf9c825b",
+   "titre": "Subventions versées à des organismes 2015 - Ville de Toulouse",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "59593292a3a7291dcf9c8266",
+   "titre": "Subventions versées à des organismes - Toulouse Métropole 2015",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "59593292a3a7291dd09c8226",
+   "titre": "Subventions versées à des tiers - 2013 - Ville de Toulouse",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5c1debe706e3e72b3704ccef",
+   "titre": "Subventions versées à des tiers - 2012 - Ville de Toulouse",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5c36b42706e3e74091e1b0ef",
+   "titre": "Subventions versées à des organismes 2012 -Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5c36b42e9ce2e77ba83938aa",
+   "titre": "Subventions versées à des organismes 2017 - Ville de Toulouse",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5c36b43306e3e741ad81f595",
+   "titre": "Subventions versées à des organismes 2017 -Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5c36b48406e3e74091e1b0f0",
+   "titre": "Subventions versées à des organismes 2014 -Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5c36b48706e3e741ad81f596",
+   "titre": "Subventions versées à des organismes 2015 -Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5c36b4cc9ce2e77c0f439fee",
+   "titre": "Subventions versées à des organismes 2016 -Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5c36b4cd06e3e7422a5ad6e0",
+   "titre": "Subventions versées à des organismes 2013 -Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5cb16a8006e3e7436e62e173",
+   "titre": "Subventions Versées 2014 - Blagnac",
+   "editeur": "Toulouse Métropole",
+   "licence": "odc-odbl",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5cb16afe06e3e746fe62e16a",
+   "titre": "Subventions Versées 2015 - Blagnac",
+   "editeur": "Toulouse Métropole",
+   "licence": "odc-odbl",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5d12f0d406e3e76a95c89a4d",
+   "titre": "Subventions versées à des organismes 2015 -Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5d8d8c139ce2e73ae9fe15f4",
+   "titre": "Subventions versées à des organismes 2018 -Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5d8d8c5906e3e737f80e40e2",
+   "titre": "Subventions versées à des organismes 2018 -Ville de Toulouse",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5f530df99eb90030b6ae6c0a",
+   "titre": "Subventions versées à des organismes 2019 -Ville de Toulouse",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5f530e0b5d0a61477eae6c0a",
+   "titre": "Subventions versées à des organismes 2019 -Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "60d6a73f53872596d0f9ae1b",
+   "titre": "Subventions versées à des organismes 2020 -ville de Toulouse",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "60d6a74004972338a45a2e3f",
+   "titre": "Subventions versées à des organismes 2020 -Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "630451b4cae6aac87a9c0161",
+   "titre": "Subventions versées à des organismes 2021 -Ville de Toulouse",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "630451b7f0949e490549e2d7",
+   "titre": "Subventions versées à des organismes 2021 -Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "64ba03f91d73c25fdb2acfea",
+   "titre": "Subventions versées à des organismes 2022 -Toulouse Métropole",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "64ba042b560d41fbb79f7201",
+   "titre": "Subventions versées à des organismes 2022 -Ville de Toulouse",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "6715d1f0877096e6adb28174",
+   "titre": "SUBVENTIONS VERSEES A DES ORGANISMES TM 2023",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "6715d205877096e6adb28175",
+   "titre": "SUBVENTIONS VERSEES A DES ORGANISMES VILLE DE TOULOUSE 2023",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "685e6d30a7a3297debcfee6c",
+   "titre": "Subventions versées à des tiers - 2014 - Ville de Toulouse",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "68888185648f8086fa226517",
+   "titre": "SUBVENTIONS VERSEES A DES ORGANISMES VILLE DE TOULOUSE 2024",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "68888218648f8086fa226519",
+   "titre": "SUBVENTIONS VERSEES A DES ORGANISMES Toulouse Métropole 2024",
+   "editeur": "Toulouse Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "580a5723a3a7292dcea9d1c4",
+   "titre": "BP 2015 - Ville de Rennes - Subventions ordinaires aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource cae9a9a7 : colonnes essentielles non reconnues : montant (en-tête : Sous-fonction, Libellé, Somme)"
+  },
+  {
+   "jeu": "580a5726a3a7292dcfa9d1bd",
+   "titre": "BP 2014 - Ville de Rennes - Subventions exceptionnelles aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 339cf677 : colonnes essentielles non reconnues : montant (en-tête : Sous-fonction, Libellé, Somme)"
+  },
+  {
+   "jeu": "580a5727a3a7292dcea9d1c7",
+   "titre": "BP 2014 - Ville de Rennes - Subventions d'équipement aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource fffdf181 : colonnes essentielles non reconnues : montant (en-tête : Sous-fonction, Libellé, Somme)"
+  },
+  {
+   "jeu": "580a5728a3a7292dcfa9d1bf",
+   "titre": "CA 2012 - Ville de Rennes - Subventions ordinaires aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 085ee0b9 : colonnes essentielles non reconnues : montant (en-tête : Sous fonction, Libellé, Bénéficiaire, Somme)"
+  },
+  {
+   "jeu": "580a5729a3a7292dcea9d1c9",
+   "titre": "CA 2012 - Ville de Rennes - Subventions d'équipement aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 0c64a4c2 : colonnes essentielles non reconnues : montant (en-tête : Sous fonction, Libellé, Bénéficiare, Somme)"
+  },
+  {
+   "jeu": "580a5729a3a7292dcfa9d1c0",
+   "titre": "BP 2013 - Ville de Rennes - Subventions d'équipement aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource e3dd4af9 : colonnes essentielles non reconnues : montant (en-tête : Sous-fonction, Libellé, Somme)"
+  },
+  {
+   "jeu": "580a572aa3a7292dcea9d1ca",
+   "titre": "CA 2011 - Ville de Rennes - Subventions exceptionnelles aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 6874eb67 : colonnes essentielles non reconnues : montant (en-tête : Sous fonction, Libellé, Bénéficiaire, CA 2011)"
+  },
+  {
+   "jeu": "580a572ca3a7292dcea9d1cc",
+   "titre": "CA 2010 - Ville de Rennes - Subventions d'équipement aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 37deca64 : colonnes essentielles non reconnues : montant (en-tête : Sous fonction, Compte nature, Bénéficiaire ou objet, Somme, Total)"
+  },
+  {
+   "jeu": "580a572ca3a7292dcfa9d1c3",
+   "titre": "CA 2010 - Ville de Rennes - Subventions ordinaires aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 58a41bbe : colonnes essentielles non reconnues : montant (en-tête : S/fonction, Compte, Bénéficiaire ou objet, Détail provision, Total des mandats émis)"
+  },
+  {
+   "jeu": "580a572ea3a7292dcea9d1cd",
+   "titre": "BP 2012 - Ville de Rennes - Subventions d'équipement aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 95e4f04b : colonnes essentielles non reconnues : montant (en-tête : Sous-fonction, Bénéficiaires, Somme)"
+  },
+  {
+   "jeu": "580a572ea3a7292dcfa9d1c4",
+   "titre": "BP 2012 - Ville de Rennes - Subventions exceptionnelles aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource e106b8ec : colonnes essentielles non reconnues : montant (en-tête : Sous Fonction, Bénéficiaires, Somme)"
+  },
+  {
+   "jeu": "580a572fa3a7292dcea9d1ce",
+   "titre": "CA 2009 - Ville de Rennes - Subventions exceptionnelles aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 3859076e : colonnes essentielles non reconnues : montant (en-tête : Sous fonction, Compte, Bénéficiaire ou objet, Provisions par tiers, Total des mandats émis)"
+  },
+  {
+   "jeu": "580a572fa3a7292dcfa9d1c5",
+   "titre": "CA 2008 - Ville de Rennes - Subventions d'équipement aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource d8a4ef8e : colonnes essentielles non reconnues : montant (en-tête : Compte NFA, Compte détaillé, Sous-fonction  NFA, sous-fonction détaillée, sous fonction, Compte, Bénéfi"
+  },
+  {
+   "jeu": "580a5731a3a7292dcfa9d1c6",
+   "titre": "CA 2009 - Ville de Rennes - Subventions ordinaires aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource f8f3a2f4 : colonnes essentielles non reconnues : montant (en-tête : Sous fonction, Compte, Bénéficiaire ou objet, Provisions par tiers, Somme)"
+  },
+  {
+   "jeu": "580a5739a3a7292dcfa9d1cc",
+   "titre": "CA 2015 - Ville de Rennes - Subventions aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 2f2b6fcc : colonnes essentielles non reconnues : montant (en-tête : Exercice, Collectivité, Nom Collectivité, Code INSEE, Entité financière programme, Nom du budget, Secti"
+  },
+  {
+   "jeu": "580a573ba3a7292dcea9d1d8",
+   "titre": "CA 2014 - Ville de Rennes - Subventions ordinaires aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 7cff56c9 : colonnes essentielles non reconnues : montant (en-tête : Sous-fonction, Libellé sous fonction, Libellé complet tiers, CA 2014)"
+  },
+  {
+   "jeu": "580a574ba3a7292dcea9d1e5",
+   "titre": "CA 2014 - Ville de Rennes - Subventions exceptionnelles aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 0356a47b : colonnes essentielles non reconnues : montant (en-tête : Sous-fonction, Libellé sous fonction, Libellé complet tiers, Somme)"
+  },
+  {
+   "jeu": "580a574ba3a7292dcfa9d1db",
+   "titre": "CA 2013 - Ville de Rennes - Subventions exceptionnelles aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 786b3eb0 : colonnes essentielles non reconnues : montant (en-tête : Code sous fonction, Libellé sous fonction, Libellé complet tiers, Somme)"
+  },
+  {
+   "jeu": "580a5759a3a7292dcfa9d1e5",
+   "titre": "BP 2015 - Ville de Rennes - Subventions exceptionnelles aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 72f9b812 : colonnes essentielles non reconnues : montant (en-tête : Sous-fonction, Libellé, Somme)"
+  },
+  {
+   "jeu": "580a575aa3a7292dcea9d1f0",
+   "titre": "BP 2015 - Ville de Rennes - Subventions d'équipement aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource f2cc1af1 : colonnes essentielles non reconnues : montant (en-tête : Sous-fonction, Libellé, Somme)"
+  },
+  {
+   "jeu": "580a575ca3a7292dcfa9d1e7",
+   "titre": "CA 2014 - Ville de Rennes - Subventions d'équipement aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 58c58627 : colonnes essentielles non reconnues : montant (en-tête : Sous-fonction, Libellé sous fonction, Libellé complet tiers, CA 2014)"
+  },
+  {
+   "jeu": "580a575da3a7292dcea9d1f3",
+   "titre": "CA 2013 - Subventions d'équipement aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 1f9c9d2c : colonnes essentielles non reconnues : montant (en-tête : Sous fonction, Libellé sous fonction, Libellé complet tiers, Somme)"
+  },
+  {
+   "jeu": "580a575da3a7292dcfa9d1e8",
+   "titre": "CA 2013 - Ville de Rennes - Subventions ordinaires aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource d43f0845 : colonnes essentielles non reconnues : montant (en-tête : Sous fonction, Libellé sous fonction, Libellé complet tiers, Somme)"
+  },
+  {
+   "jeu": "580a575ea3a7292dcfa9d1e9",
+   "titre": "BP 2014 - Ville de Rennes - Subventions ordinaires aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource f653d5c4 : colonnes essentielles non reconnues : montant (en-tête : Sous-fonction, Libellé, Somme)"
+  },
+  {
+   "jeu": "580a5760a3a7292dcfa9d1ea",
+   "titre": "CA 2012 - Ville de Rennes - Subventions exceptionnelles aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 8181ca0b : colonnes essentielles non reconnues : montant (en-tête : Sous fonction, Libellé, Bénéficiaire, Somme)"
+  },
+  {
+   "jeu": "580a5762a3a7292dcea9d1f6",
+   "titre": "CA 2011- Ville de Rennes - Subventions d'équipement aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 18b198d8 : colonnes essentielles non reconnues : montant (en-tête : Sous fonction, Libellé, Bénéficiare, CA 2011)"
+  },
+  {
+   "jeu": "580a5763a3a7292dcfa9d1ec",
+   "titre": "BP 2013 - Ville de Rennes - Subventions ordinaires aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource f932b866 : colonnes essentielles non reconnues : montant (en-tête : Sous-fonction, Libellé, Somme)"
+  },
+  {
+   "jeu": "580a5764a3a7292dcfa9d1ed",
+   "titre": "CA 2011 - Ville de Rennes - Subventions ordinaires aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 7dca93ab : colonnes essentielles non reconnues : montant (en-tête : Sous fonction, Libellé, Bénéficiaire, CA 2011)"
+  },
+  {
+   "jeu": "580a5765a3a7292dcea9d1f8",
+   "titre": "CA 2010 - Ville de Rennes - Subventions exceptionnelles aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 7e723547 : colonnes essentielles non reconnues : montant (en-tête : Sousfonction, Compte, Bénéficiaire ou objet, Somme)"
+  },
+  {
+   "jeu": "580a5766a3a7292dcfa9d1ee",
+   "titre": "BP 2012 - Ville de Rennes - Subventions ordinaires aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 844b6082 : colonnes essentielles non reconnues : montant (en-tête : Sous Fonction, Bénéficiaires, Somme)"
+  },
+  {
+   "jeu": "580a5767a3a7292dcea9d1fa",
+   "titre": "CA 2009 - Ville de Rennes - Subventions d'équipement aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource b6d1c3aa : colonnes essentielles non reconnues : montant (en-tête : Sous fonction, Compte, Bénéficiaire ou objet, Somme, Total)"
+  },
+  {
+   "jeu": "580a5768a3a7292dcea9d1fb",
+   "titre": "CA 2008 - Ville de Rennes - Subventions exceptionnelles aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 34c9a048 : colonnes essentielles non reconnues : montant (en-tête : Compte NFA, Compte détaillé, Sous-fonction  NFA, Sous-fonction détaillée, Sous fonction, Compte, Bénéfi"
+  },
+  {
+   "jeu": "580a576aa3a7292dcea9d1fc",
+   "titre": "CA 2008 - Ville de Rennes - Subventions ordinaires aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource aba9ea49 : colonnes essentielles non reconnues : montant (en-tête : Compte NFA, sous fonction  NFA, sous fonction détaillée, Tiers, S/fonction, Compte, Bénéficiaire ou obj"
+  },
+  {
+   "jeu": "580a578ba3a7292dcea9d20e",
+   "titre": "BP 2013 - Ville de Rennes - Subventions exceptionnelles aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 4539e42c : colonnes essentielles non reconnues : montant (en-tête : Sous-fonction, Libellé, Somme)"
+  },
+  {
+   "jeu": "58be229aa3a7293affefbd26",
+   "titre": "BP 2017 - Ville de Rennes - Subventions aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource e0448548 : colonnes essentielles non reconnues : montant (en-tête : Exercice, Collectivité, Nom Collectivité, Code INSEE, Entité financière programme, Type nomenclature, B"
+  },
+  {
+   "jeu": "596ff0e6b595082d10c4967e",
+   "titre": "CA 2016 - Ville de Rennes - Subventions aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource d2a7cbb5 : colonnes essentielles non reconnues : montant (en-tête : Exercice, Collectivité, Nom Collectivité, Code INSEE, Etape, Budget, Section, Sens, Chapitre, Libellé c"
+  },
+  {
+   "jeu": "5a8d617ca3a7294bb9b44b86",
+   "titre": "BP 2018 - Ville de Rennes - Subventions aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource f3dad851 : colonnes essentielles non reconnues : montant (en-tête : Exercice, Collectivité, Nom Collectivité, Code INSEE, Entité financière programme, Type nomenclature, B"
+  },
+  {
+   "jeu": "5b4422e8a3a7295bfdb11d6f",
+   "titre": "CA 2017 - Ville de Rennes - Subventions aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 48cb6ec8 : colonnes essentielles non reconnues : montant (en-tête : Exercice, Collectivité, Nom collectivité, Code INSEE, Etape, Budget, Section, Sens, Chapitre, Libellé d"
+  },
+  {
+   "jeu": "5c7fdf9c06e3e75b47d3c69b",
+   "titre": "BP 2019 - Ville de Rennes - Subventions aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource b932fc49 : colonnes essentielles non reconnues : montant (en-tête : Exercice, Collectivité, Nom Collectivité, Code INSEE, Entité financière programme, Type nomenclature, B"
+  },
+  {
+   "jeu": "5d2e8f829ce2e7589590b662",
+   "titre": "CA 2018 - Ville de Rennes - Subventions aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 03b83016 : colonnes essentielles non reconnues : montant (en-tête : Exercice, Collectivité, Nom collectivité, Code INSEE, Etape, Budget, Section, Sens, Chapitre, Libellé d"
+  },
+  {
+   "jeu": "5f4db95987bf52190bb722a7",
+   "titre": "CA 2019 - Ville de Rennes - Subventions aux associations",
+   "editeur": "Rennes Métropole",
+   "licence": "odc-odbl",
+   "motif": "ressource 5896eb29 : colonnes essentielles non reconnues : montant (en-tête : Exercice, Collectivité, Nom collectivité, Code INSEE, Etape, Budget, Section, Sens, Chapitre, Libellé d"
+  },
+  {
+   "jeu": "6577a6f417c4e1de26d630ac",
+   "titre": "Subventions versées aux associations en 2022 par Nantes Métropole",
+   "editeur": "Nantes Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "682bc6e44b28e06d276c103d",
+   "titre": "Subventions versées aux associations en 2024 par Nantes Métropole",
+   "editeur": "Nantes Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "6a39cee0a6233b7912e12411",
+   "titre": "Subventions versées aux associations en 2025 par Nantes Métropole",
+   "editeur": "Nantes Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "65cd548fa2636d9ae1e5f9fe",
+   "titre": "Subventions versées aux associations en 2022 par la Ville de Nantes",
+   "editeur": "Ville de Nantes",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "665e5c81d8329e1e73a6b731",
+   "titre": "Subventions versées aux associations en 2023 par la Ville de Nantes",
+   "editeur": "Ville de Nantes",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "682bc6cdb8d645d44f777eaa",
+   "titre": "Subventions versées aux associations en 2024 par la Ville de Nantes",
+   "editeur": "Ville de Nantes",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "6a39cea3a6233b7912e1240d",
+   "titre": "Subventions versées aux associations en 2025 par la Ville de Nantes",
+   "editeur": "Ville de Nantes",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "65ea8f569833f63a9d7ba548",
+   "titre": "Subventions aux associations votées",
+   "editeur": "Ville de Paris",
+   "licence": "odc-odbl",
+   "motif": "ressource e87042eb : non lisible par tabular-api (plafond de 300 pages dépassé (e87042eb-d665-4952-87a6-41d6fc4c55d8))"
+  },
+  {
+   "jeu": "681aa385a4f993e4bceb238d",
+   "titre": "Liste des subventions versées de plus de 23 000 euros en 2021 par Clermont Auvergne Métrop",
+   "editeur": "Clermont Auvergne Métropole",
+   "licence": "lov2",
+   "motif": "ressource da4cd1a5 : colonnes essentielles non reconnues : montant (en-tête : nomAttribuant, idAttribuant, dateConvention, referenceDecision, nomBeneficiaire, idBeneficiaire, objet,"
+  },
+  {
+   "jeu": "681aa388a4f993e4bceb238e",
+   "titre": "Liste des subventions versées de plus de 23 000 euros en 2023 par Clermont Auvergne Métrop",
+   "editeur": "Clermont Auvergne Métropole",
+   "licence": "lov2",
+   "motif": "ressource a7095c0f : non lisible par tabular-api (.gouv.fr/api/resources/a7095c0f-9d23-4f08-bba1-4ca37a5f226b/profile/ -> HTTP 404)"
+  },
+  {
+   "jeu": "681aa38fa4f993e4bceb238f",
+   "titre": "Liste des subventions versées de plus de 23 000 euros en 2022 par Clermont Auvergne Métrop",
+   "editeur": "Clermont Auvergne Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "696983505dc590afc0476455",
+   "titre": "Liste des subventions versées de plus de 23 000 euros en 2024 par Clermont Auvergne Métrop",
+   "editeur": "Clermont Auvergne Métropole",
+   "licence": "lov2",
+   "motif": "aucune ligne exploitable (années hors fenêtre ou montants absents)"
+  },
+  {
+   "jeu": "5b6067099ce2e73938a40d99",
+   "titre": "Subventions versées par le Département de Loire-Atlantique",
+   "editeur": "Département de Loire-Atlantique (organisation)",
+   "licence": "lov2",
+   "motif": "ressource 74a4e5e4 : non lisible par tabular-api (.gouv.fr/api/resources/74a4e5e4-4073-4cef-9c0c-aff07be4aab3/profile/ -> HTTP 404)"
+  },
+  {
+   "jeu": "646c3b2ae773d081f58cdb6a",
+   "titre": "Subventions Commune de Labarthe-sur-Lèze",
+   "editeur": "Conseil départemental de la Haute-Garonne",
+   "licence": "lov2",
+   "motif": "ressource d994577e : non lisible par tabular-api (.gouv.fr/api/resources/d994577e-6cd8-4076-803e-95dffc1fa2cb/profile/ -> HTTP 404)"
+  },
+  {
+   "jeu": "64702fca8d85dc5feb613674",
+   "titre": "Subventions Commune de Fronton",
+   "editeur": "Conseil départemental de la Haute-Garonne",
+   "licence": "lov2",
+   "motif": "ressource f6dc40e9 : non lisible par tabular-api (ata.gouv.fr/api/resources/f6dc40e9-4d2e-43f1-bd7a-dba03cd03783/data/ -> HTTP 400)"
+  },
+  {
+   "jeu": "6300255954b59661fb9c0163",
+   "titre": "Subventions CD76 20191231",
+   "editeur": "Département de la Seine-Maritime",
+   "licence": "lov2",
+   "motif": "ressource 535cdfd9 : colonnes essentielles non reconnues : année ou date (en-tête : DESCRIPTION_CDR_INSTRUCTEUR, NOM_ATTRIBUANT, SIRET_ATTRIBUANT, DATE_SESSION, LIBELLE_BENEFICIAIRE; ressource 9475b505 : colonnes essentielles non reconnues : année ou date (en-tête : DESCRIPTION_CDR_INSTRUCTEUR, NOM_ATTRIBUANT, SIRET_ATTRIBUANT, DATE_SESSION, LIBELLE_BENEFICIAIRE; ressource d601d7af : colonnes essentielles non reconnues : année ou date (en-tête : DESCRIPTION_CDR_INSTRUCTEUR, NOM_ATTRIBUANT, SIRET_ATTRIBUANT, DATE_SESSION, LIBELLE_BENEFICIAIRE"
+  },
+  {
+   "jeu": "69303e4e931cc9ac11d6af92",
+   "titre": "Subventions Nationales versées par la DILCRAH aux Associations en 2024",
+   "editeur": "Premier ministre",
+   "licence": "lov2",
+   "motif": "ressource fec4fde8 : colonnes essentielles non reconnues : montant (en-tête : Nom, Payé 2024, Colonne1, ETAT 2024)"
+  },
+  {
+   "jeu": "69304069a13ef30c845f829b",
+   "titre": "Subventions nationales versées par la DILCRAH aux Associations en 2025",
+   "editeur": "Premier ministre",
+   "licence": "lov2",
+   "motif": "ressource f87f219e : colonnes essentielles non reconnues : montant (en-tête : Nom, Payé 2024, Arbitrage AB, Colonne1, ETAT 2024, ETAT 2025)"
+  }
+ ],
+ "lignes": 335587,
+ "montant_total_eur": 16568383101.44,
+ "annees": [
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026,
+  2027
+ ],
+ "editeurs": [
+  "Agence nationale de la cohésion des territoires",
+  "Bordeaux Métropole",
+  "Clermont Auvergne Métropole",
+  "Conseil départemental de la Haute-Garonne",
+  "Département d'Ille-et-Vilaine",
+  "Département de la Savoie",
+  "Métropole d'Aix-Marseille-Provence",
+  "Nantes Métropole",
+  "Rennes Métropole",
+  "Toulouse Métropole",
+  "Ville de Marseille",
+  "Ville de Nantes",
+  "Ville de Paris"
+ ]
+}

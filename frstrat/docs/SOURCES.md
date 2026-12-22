@@ -400,7 +400,36 @@ Les lignes de l'ADEME programmes d'État déjà présentes dans `ademe` sont ret
 
 **Hôtes indisponibles ou refusés (notés, collecte poursuivie)** : Kohesio, API de la Banque de France, data.europa.eu, aides-territoires, Bpifrance, files.data.gouv.fr, ainsi que plusieurs portails de collectivités du schéma SCDL (datarmor.cotesdarmor.fr, data.centrevaldeloire.fr, data.eurelien.fr, asnieres-sur-seine.fr : refus de l'accès réseau, ressource sautée et comptée). Annexe jaune 2022 : absente des jeux publiés ; Île-de-France 2018 : aucun jeu publié.
 
-**Non réalisé dans cette passe (écart assumé).** Lot « subventions non déclarées au schéma SCDL » (découverte par mots-clés limitée à une liste blanche de producteurs publics, via tabular-api.data.gouv.fr) et lot « séries de contexte longues » (INSEE BDM sans jeton, Eurostat gov_10a_exp, gov_10a_main, gba_nabsfin07, prc_hicp_aind) : non implémentés faute de temps ; aucune donnée correspondante n'est collectée. La clé `scdl_hors_schema` de `config/fr/nettoyage.yaml` est prévue pour le premier.
+**Lots reportés en § 8.14, réalisés en § 8.15.** Les lots « subventions non déclarées au schéma SCDL » (source `scdl_hors_schema`, HF-98) et « séries de contexte longues » (sources `insee_bdm` et `eurostat_long`, HF-97) sont réalisés le 22 décembre 2026.
+
+## 8.15 Séries économiques longues et subventions hors schéma SCDL (22 décembre 2026 ; HF-97 et HF-98, proposées)
+
+Collecte réelle de la version 2026-S52. Mêmes règles que le reste de la plateforme : 1 requête par seconde et par hôte, User-Agent `fr-strat`, téléchargement ciblé, aucun contournement d'un refus (401, 403, 429, captcha, authentification, défi JavaScript, API interne non documentée).
+
+**Séries longues (table `contexte_long`).** Une ligne par série et par période, avec l'unité normalisée (euros courants, indice ou nombre ; le multiplicateur d'unité de la source est appliqué et conservé), la fréquence, la base et la rupture de base (comptes nationaux base 2014 puis 2020, signalée sur la série), l'état de l'observation, la date de publication estimée (période + délai prudent) et l'usage dans le modèle. INSEE BDM (API sans jeton) : 7 séries, 1 393 lignes (subventions des sociétés non financières et des administrations publiques depuis 1990, formation brute de capital fixe, production industrielle, climat des affaires mensuel depuis janvier 1990, défaillances par date de jugement, enquête d'investissement dans l'industrie arrêtée en 2020, collectée mais non utilisée). Eurostat : 4 séries, 113 lignes (`gov_10a_exp` D3 total, `gov_10a_main` D3PAY, `gba_nabsfin07` total, `prc_hicp_aind` CP00 en indice 2015 = 100). Licences : INSEE, Licence Ouverte 2.0 ou données publiques de l'INSEE ; Eurostat, réutilisation autorisée par la Commission européenne. Aucun identifiant de série n'est affiché dans les tableaux.
+
+**Variante « contexte ».** `ridge_contraint_relatif_contexte` (statut expérience, HF-97) : voir `config/fr/forecast.yaml`, section `contexte_long`. Aucune valeur publiée après l'origine n'entre dans une variable (à l'origine T : information jusqu'au 31 décembre de T-1, délai de publication prudent par série, décalage d'au moins un an pour les séries annuelles ; test automatique de non-fuite dans `tests/fr/test_contexte_long_features.py`). MASE par candidat, 6 origines communes sans 2021 puis toutes origines (2019 à 2025), panel de la version 2026-S52 :
+
+| Candidat | MASE 6 origines | MASE toutes origines |
+|---|---|---|
+| persistance (publiée, règle D3) | 1,019 | 1,095 |
+| croissance_moyenne | 3,556 | 3,642 |
+| moyenne_propre | 1,326 | 1,395 |
+| grille_A_causale | 1,230 | 1,282 |
+| ridge_contraint | 1,162 | 1,229 |
+| gbm | 1,193 | 1,252 |
+| ridge_contraint_pool | 1,145 | 1,216 |
+| gbm_pool | 1,051 | 1,114 |
+| ridge_contraint_relatif | 1,198 | 1,269 |
+| gbm_relatif | 1,232 | 1,286 |
+| empilement | 1,138 | 1,184 |
+| ridge_contraint_relatif_nowcast | 1,186 | 1,252 |
+| ridge_contraint_relatif_credits | 1,198 | 1,269 |
+| ridge_contraint_relatif_contexte (nouveau) | 1,307 | 1,406 |
+
+Le modèle publié ne change pas : la persistance reste publiée (règle D3 et HF-93 inchangées ; aucun réglage ajusté). La variante ne bat ni le modèle publié ni la référence naïve. Les chiffres de la version précédente (2026-S51, avant ces ajouts) étaient 0,924 pour la persistance et 1,166 pour `ridge_contraint_relatif` ; à panel de l'ancienne version la variante donne 1,208 contre 1,168 et 0,923 (essai de contrôle sans les deux ajouts de données ci-dessous, mêmes règles). La hausse de la MASE de la persistance entre S51 et S52 (0,924 à 1,019) vient de données ajoutées, pas d'un changement de règle : 0,923 à 0,988 par l'ajout de la série agrégée `autre:scdl_hors_schema`, puis 0,988 à 1,019 par la scission de l'annexe jaune en 106 programmes (HF-96), dont 123 évaluations supplémentaires. Ce sont des séries hors cible ou hors classement qui rendent la prévision moins précise en moyenne ; le choix du modèle n'en est pas modifié.
+
+**Subventions hors schéma SCDL (`scdl_hors_schema`, HF-98).** Découverte par l'API documentée de data.gouv.fr sur 30 éditeurs d'une liste blanche (métropoles, villes, départements, Région Auvergne-Rhône-Alpes, ANCT, ministères), lecture par tabular-api.data.gouv.fr. Version 2026-S52 : 205 jeux trouvés, 60 retenus, 145 écartés. Motifs d'écart : colonnes essentielles non reconnues (45, dont des budgets exécutés par fonction sans bénéficiaire), aucune ligne exploitable (42, années antérieures à 2016 ou montants absents), aucune ressource CSV principale (20), licence non retenue (23 : non précisée 12, « autre - attribution » 9, « autre - domaine public » 2), déjà collectés par `scdl_subventions` (9), non lisible par tabular-api (6). Retenus : 26 jeux sous Licence Ouverte 2.0, 12 sous Licence Ouverte 1.0, 22 sous ODbL. Après nettoyage HF-94 : 330 865 lignes, 16 548 M EUR, 2016 à 2026 (2025 et 2026 partielles), nature « attribué » ; quarantaine : 4 643 montants nuls et 1 année hors plage ; 78 doublons exacts retirés ; 75 montants ronds au million et 9 montants extrêmes signalés, jamais supprimés ; 34 342 doublons probables signalés (santé de la source : rouge, 19,9 % de lignes en doublon probable, 7 % de montants nuls ou absents). Éditeurs : ANCT (politique de la ville, 212 267 lignes, 2 695 M EUR), Ville de Paris (61 441 lignes, 11 190 M EUR, annexe du compte administratif 2018 à 2024), Rennes Métropole (20 154 lignes, 403 M EUR), Ville de Marseille (12 761 lignes, 885 M EUR), Métropole d'Aix-Marseille-Provence (7 163 lignes, 531 M EUR), Ville de Nantes, Nantes Métropole, Département d'Ille-et-Vilaine, Toulouse Métropole, Bordeaux Métropole, Département de la Savoie, Clermont Auvergne Métropole, Département de la Haute-Garonne. 86 % des lignes n'ont pas de SIREN (association identifiée par son nom seulement) : le SIREN est alors masqué, la ligne est conservée dans les montants. La liste complète des jeux retenus et écartés, avec le motif, est dans `results/fr/collecte/decouverte_scdl_hors_schema.json` (identifiant de jeu, titre, éditeur, licence ; aucun nom de bénéficiaire).
 
 ## 9. Budget de l'État (PLF 2027 et LFI 2021 à 2026) : source `budget_etat`
 

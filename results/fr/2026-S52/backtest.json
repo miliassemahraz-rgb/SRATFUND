@@ -1,0 +1,3043 @@
+{
+ "dispositifs": {
+  "cibles": [
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "ignorees": [
+   {
+    "cible": 2026,
+    "raison": "année 2026 incomplète (0 % des dispositifs complets)"
+   }
+  ],
+  "effectifs": {
+   "2019": {
+    "paires_apprentissage": 156,
+    "paires_pool": 334,
+    "evalues": 162
+   },
+   "2020": {
+    "paires_apprentissage": 318,
+    "paires_pool": 511,
+    "evalues": 171
+   },
+   "2021": {
+    "paires_apprentissage": 489,
+    "paires_pool": 686,
+    "evalues": 158
+   },
+   "2022": {
+    "paires_apprentissage": 647,
+    "paires_pool": 848,
+    "evalues": 62
+   },
+   "2023": {
+    "paires_apprentissage": 709,
+    "paires_pool": 939,
+    "evalues": 91
+   },
+   "2024": {
+    "paires_apprentissage": 800,
+    "paires_pool": 1174,
+    "evalues": 230
+   },
+   "2025": {
+    "paires_apprentissage": 1030,
+    "paires_pool": 1433,
+    "evalues": 258
+   }
+  },
+  "candidats": {
+   "persistance": {
+    "famille": "reference",
+    "par_origine": {
+     "2019": {
+      "n": 162,
+      "mdape": 0.11430620831792776,
+      "mase": 0.645125814631073,
+      "spearman": null,
+      "precision_top": null,
+      "exactitude_tendance": 0.29012345679012347,
+      "couverture": 0.8641975308641975,
+      "biais": -0.10923093209775392
+     },
+     "2020": {
+      "n": 171,
+      "mdape": 0.16343125576736822,
+      "mase": 1.2037629631693312,
+      "spearman": null,
+      "precision_top": null,
+      "exactitude_tendance": 0.1871345029239766,
+      "couverture": 0.7777777777777778,
+      "biais": -0.10485293999587864
+     },
+     "2021": {
+      "n": 158,
+      "mdape": 0.13903335816458334,
+      "mase": 1.5516340552479053,
+      "spearman": null,
+      "precision_top": null,
+      "exactitude_tendance": 0.21518987341772153,
+      "couverture": 0.8481012658227848,
+      "biais": -0.04468525169565152
+     },
+     "2022": {
+      "n": 62,
+      "mdape": 0.18862327211843888,
+      "mase": 0.8927635082504376,
+      "spearman": null,
+      "precision_top": null,
+      "exactitude_tendance": 0.12903225806451613,
+      "couverture": 0.7580645161290323,
+      "biais": -0.054386834478463375
+     },
+     "2023": {
+      "n": 91,
+      "mdape": 0.31316314363024605,
+      "mase": 1.0314344886294688,
+      "spearman": null,
+      "precision_top": null,
+      "exactitude_tendance": 0.17582417582417584,
+      "couverture": 0.6373626373626373,
+      "biais": -0.14322362333974448
+     },
+     "2024": {
+      "n": 230,
+      "mdape": 0.31188688951350835,
+      "mase": 0.9774011053977205,
+      "spearman": null,
+      "precision_top": null,
+      "exactitude_tendance": 0.12173913043478261,
+      "couverture": 0.7739130434782608,
+      "biais": 0.11023638113117484
+     },
+     "2025": {
+      "n": 258,
+      "mdape": 0.43390239716901546,
+      "mase": 1.3652808781541008,
+      "spearman": null,
+      "precision_top": null,
+      "exactitude_tendance": 0.12015503875968993,
+      "couverture": 0.6317829457364341,
+      "biais": 0.3319558582958986
+     }
+    },
+    "moyenne": {
+     "mdape": 0.23776378924015543,
+     "mase": 1.0953432590685768,
+     "spearman": null,
+     "precision_top": null,
+     "exactitude_tendance": 0.1770283480307123,
+     "couverture": 0.7558856738815892,
+     "n": 1132,
+     "biais": -0.002026763168631215
+    },
+    "moyenne_communes": {
+     "mdape": 0.2542188610860841,
+     "mase": 1.0192947930386886,
+     "spearman": null,
+     "precision_top": null,
+     "exactitude_tendance": 0.1706680937995441,
+     "couverture": 0.7405164085580567,
+     "n": 974,
+     "biais": 0.005082984919205502
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "par construction (référence ou poids positifs)"
+    },
+    "plancher_2026": {
+     "violation": 0.2552083333333333,
+     "ecart_median": 0.37533285133006145,
+     "n": 192
+    },
+    "exclu": null
+   },
+   "croissance_moyenne": {
+    "famille": "reference",
+    "par_origine": {
+     "2019": {
+      "n": 162,
+      "mdape": 0.2768288518674725,
+      "mase": 6.542287334330769,
+      "spearman": -0.01836302217714011,
+      "precision_top": 0.0,
+      "exactitude_tendance": 0.30864197530864196,
+      "couverture": 0.8395061728395061,
+      "biais": 1.3898689474202266
+     },
+     "2020": {
+      "n": 171,
+      "mdape": 0.31041595898096486,
+      "mase": 3.6729899226286586,
+      "spearman": -0.03469768828040663,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.26900584795321636,
+      "couverture": 0.8713450292397661,
+      "biais": 0.43958589571997253
+     },
+     "2021": {
+      "n": 158,
+      "mdape": 0.22352450098333757,
+      "mase": 4.157087372187477,
+      "spearman": -0.045961187113890585,
+      "precision_top": 0.1,
+      "exactitude_tendance": 0.2848101265822785,
+      "couverture": 0.8924050632911392,
+      "biais": 0.562784707946332
+     },
+     "2022": {
+      "n": 62,
+      "mdape": 0.3042608684253755,
+      "mase": 1.3565136356537888,
+      "spearman": -0.16758580745889048,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.20967741935483872,
+      "couverture": 0.8709677419354839,
+      "biais": 0.21694487349640879
+     },
+     "2023": {
+      "n": 90,
+      "mdape": 0.4936090604345121,
+      "mase": 4.235692413807588,
+      "spearman": -0.0831711041333304,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.3,
+      "couverture": 0.7666666666666667,
+      "biais": 0.9825408779842502
+     },
+     "2024": {
+      "n": 229,
+      "mdape": 0.4652821055284232,
+      "mase": 2.649863139089139,
+      "spearman": -0.11047557378250714,
+      "precision_top": 0.0,
+      "exactitude_tendance": 0.31004366812227074,
+      "couverture": 0.7903930131004366,
+      "biais": 0.8205791193896346
+     },
+     "2025": {
+      "n": 257,
+      "mdape": 0.6163519224376689,
+      "mase": 2.8788665410985894,
+      "spearman": -0.016518712536498222,
+      "precision_top": 0.0,
+      "exactitude_tendance": 0.2801556420233463,
+      "couverture": 0.7276264591439688,
+      "biais": 1.0250701541772895
+     }
+    },
+    "moyenne": {
+     "mdape": 0.3843247526653935,
+     "mase": 3.641900051256573,
+     "spearman": -0.06811044221180909,
+     "precision_top": 0.09999999999999999,
+     "exactitude_tendance": 0.28033352562065605,
+     "couverture": 0.8227014494595669,
+     "n": 1129,
+     "biais": 0.7767677965905878
+    },
+    "moyenne_communes": {
+     "mdape": 0.4111247946124028,
+     "mase": 3.556035497768089,
+     "spearman": -0.07180198472812883,
+     "precision_top": 0.10000000000000002,
+     "exactitude_tendance": 0.2795874254603857,
+     "couverture": 0.8110841804876382,
+     "n": 971,
+     "biais": 0.8124316446979636
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "par construction (référence ou poids positifs)"
+    },
+    "plancher_2026": {
+     "violation": 0.2552083333333333,
+     "ecart_median": 0.493693093914796,
+     "n": 192
+    },
+    "exclu": null
+   },
+   "moyenne_propre": {
+    "famille": "reference",
+    "par_origine": {
+     "2019": {
+      "n": 162,
+      "mdape": 0.22595954531944637,
+      "mase": 1.2730763676917187,
+      "spearman": 0.025661092093210477,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.2777777777777778,
+      "couverture": 0.8827160493827161,
+      "biais": -0.22801641552022733
+     },
+     "2020": {
+      "n": 171,
+      "mdape": 0.23052785312753157,
+      "mase": 1.5362956867724566,
+      "spearman": 0.048020429350098634,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.3157894736842105,
+      "couverture": 0.8654970760233918,
+      "biais": -0.1886342127210785
+     },
+     "2021": {
+      "n": 158,
+      "mdape": 0.14979253773246332,
+      "mase": 1.809817183431025,
+      "spearman": 0.17831808798540827,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.3670886075949367,
+      "couverture": 0.9240506329113924,
+      "biais": -0.14055532438987606
+     },
+     "2022": {
+      "n": 62,
+      "mdape": 0.2464279055436125,
+      "mase": 1.6263898899827283,
+      "spearman": 0.22323789378257916,
+      "precision_top": 0.6,
+      "exactitude_tendance": 0.3548387096774194,
+      "couverture": 0.8870967741935484,
+      "biais": -0.04592030598958918
+     },
+     "2023": {
+      "n": 91,
+      "mdape": 0.3216123521228785,
+      "mase": 1.37972798883529,
+      "spearman": 0.14805760494465559,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.3626373626373626,
+      "couverture": 0.7802197802197802,
+      "biais": -0.17681618653113884
+     },
+     "2024": {
+      "n": 230,
+      "mdape": 0.3554572851434935,
+      "mase": 0.8111433907420809,
+      "spearman": 0.149285108771362,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.3695652173913043,
+      "couverture": 0.8826086956521739,
+      "biais": -0.005036518253878186
+     },
+     "2025": {
+      "n": 258,
+      "mdape": 0.4254198380095253,
+      "mase": 1.3315747236689286,
+      "spearman": 0.09534728814864396,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.3643410852713178,
+      "couverture": 0.751937984496124,
+      "biais": 0.3808832813281595
+     }
+    },
+    "moyenne": {
+     "mdape": 0.2793139024284216,
+     "mase": 1.3954321758748895,
+     "spearman": 0.12398964358227972,
+     "precision_top": 0.37142857142857144,
+     "exactitude_tendance": 0.3445768905763327,
+     "couverture": 0.8534467132684467,
+     "n": 1132,
+     "biais": -0.05772795458251837
+    },
+    "moyenne_communes": {
+     "mdape": 0.30090079654441465,
+     "mase": 1.3263680079488671,
+     "spearman": 0.11493490284842496,
+     "precision_top": 0.3833333333333333,
+     "exactitude_tendance": 0.3408249377398988,
+     "couverture": 0.8416793933279557,
+     "n": 974,
+     "biais": -0.04392339294795875
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "par construction (référence ou poids positifs)"
+    },
+    "plancher_2026": {
+     "violation": 0.19270833333333334,
+     "ecart_median": 0.5967274746325021,
+     "n": 192
+    },
+    "exclu": null
+   },
+   "grille_A_causale": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 162,
+      "mdape": 0.16765581362350784,
+      "mase": 0.8300634762055575,
+      "spearman": 0.060431010958480164,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.29012345679012347,
+      "couverture": 0.8888888888888888,
+      "biais": -0.1419072862027866
+     },
+     "2020": {
+      "n": 171,
+      "mdape": 0.2405688939432997,
+      "mase": 1.475994837503589,
+      "spearman": 0.0672977228596944,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.25146198830409355,
+      "couverture": 0.8596491228070176,
+      "biais": -0.08539630397717413
+     },
+     "2021": {
+      "n": 158,
+      "mdape": 0.16844114440122002,
+      "mase": 1.5957716302548677,
+      "spearman": 0.19280332360247598,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.36075949367088606,
+      "couverture": 0.8924050632911392,
+      "biais": -0.06133149096627055
+     },
+     "2022": {
+      "n": 62,
+      "mdape": 0.26276470261972984,
+      "mase": 1.4208887563365533,
+      "spearman": 0.028782956863337615,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.25806451612903225,
+      "couverture": 0.8064516129032258,
+      "biais": -0.006861734053330126
+     },
+     "2023": {
+      "n": 91,
+      "mdape": 0.32936752686038806,
+      "mase": 1.0352552576843068,
+      "spearman": 0.10711143140486001,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.3076923076923077,
+      "couverture": 0.7252747252747253,
+      "biais": -0.17787889868797468
+     },
+     "2024": {
+      "n": 230,
+      "mdape": 0.3591239283831701,
+      "mase": 1.039057092879992,
+      "spearman": 0.1406412199287574,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.24347826086956523,
+      "couverture": 0.8434782608695652,
+      "biais": 0.07600679045866943
+     },
+     "2025": {
+      "n": 258,
+      "mdape": 0.4325880451175468,
+      "mase": 1.5790953134199754,
+      "spearman": 0.08244848719930194,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.3062015503875969,
+      "couverture": 0.7286821705426356,
+      "biais": 0.4316524164723641
+     }
+    },
+    "moyenne": {
+     "mdape": 0.2800728649926946,
+     "mase": 1.2823037663264059,
+     "spearman": 0.09707373611670107,
+     "precision_top": 0.32857142857142857,
+     "exactitude_tendance": 0.2882545105490864,
+     "couverture": 0.8206899777967424,
+     "n": 1132,
+     "biais": 0.004897641863356775
+    },
+    "moyenne_communes": {
+     "mdape": 0.2986781517579404,
+     "mase": 1.2300591223383293,
+     "spearman": 0.08111880486907191,
+     "precision_top": 0.31666666666666665,
+     "exactitude_tendance": 0.2761703466954532,
+     "couverture": 0.8087374635476765,
+     "n": 974,
+     "biais": 0.015935830668294664
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "par construction (référence ou poids positifs)"
+    },
+    "plancher_2026": {
+     "violation": 0.22916666666666666,
+     "ecart_median": 0.5701220985886608,
+     "n": 192
+    },
+    "exclu": null
+   },
+   "ridge_contraint": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 162,
+      "mdape": 0.20347817580279443,
+      "mase": 1.3184211532456436,
+      "spearman": -0.002893259200917472,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.2037037037037037,
+      "couverture": 0.9135802469135802,
+      "biais": -0.2804779632113257
+     },
+     "2020": {
+      "n": 171,
+      "mdape": 0.18440365088957203,
+      "mase": 1.2133844995213965,
+      "spearman": 0.21313745643919976,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.23976608187134502,
+      "couverture": 0.8830409356725146,
+      "biais": -0.07825282117908461
+     },
+     "2021": {
+      "n": 158,
+      "mdape": 0.15991104241916482,
+      "mase": 1.6279522937601314,
+      "spearman": 0.20720945480323538,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.31645569620253167,
+      "couverture": 0.9113924050632911,
+      "biais": -0.07990312154384427
+     },
+     "2022": {
+      "n": 62,
+      "mdape": 0.2572501544195337,
+      "mase": 1.2794678505161678,
+      "spearman": 0.14502278965525925,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.27419354838709675,
+      "couverture": 0.8870967741935484,
+      "biais": -0.0740566305772219
+     },
+     "2023": {
+      "n": 91,
+      "mdape": 0.27874848751069375,
+      "mase": 1.1347881446819847,
+      "spearman": 0.15164099236062367,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.37362637362637363,
+      "couverture": 0.7912087912087912,
+      "biais": -0.19805383015568068
+     },
+     "2024": {
+      "n": 230,
+      "mdape": 0.3483822136643948,
+      "mase": 0.8241860247474199,
+      "spearman": 0.14490990442337087,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.26521739130434785,
+      "couverture": 0.8913043478260869,
+      "biais": 0.026559366346588398
+     },
+     "2025": {
+      "n": 258,
+      "mdape": 0.4626851045859009,
+      "mase": 1.2020047467649493,
+      "spearman": 0.12632774971693467,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.2751937984496124,
+      "couverture": 0.7325581395348837,
+      "biais": 0.27929663523779036
+     }
+    },
+    "moyenne": {
+     "mdape": 0.27069411847029345,
+     "mase": 1.2286006733196706,
+     "spearman": 0.14076501259967228,
+     "precision_top": 0.3285714285714286,
+     "exactitude_tendance": 0.2783080847921444,
+     "couverture": 0.8585973772018137,
+     "n": 1132,
+     "biais": -0.05784119501182548
+    },
+    "moyenne_communes": {
+     "mdape": 0.2891579644788149,
+     "mase": 1.162042069912927,
+     "spearman": 0.12969093889907846,
+     "precision_top": 0.35000000000000003,
+     "exactitude_tendance": 0.2719501495570799,
+     "couverture": 0.8497982058915676,
+     "n": 974,
+     "biais": -0.054164207256489016
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "coefficients_signaux": {
+      "s_tendance": 0.05020890645269661,
+      "s_budget": 0.0,
+      "s_reglementation": 0.0,
+      "s_contexte": 0.0003648592938448286,
+      "s_programmation": 0.0,
+      "s_europe": 0.0
+     },
+     "raison": "aucun coefficient de signal négatif"
+    },
+    "plancher_2026": {
+     "violation": 0.2760416666666667,
+     "ecart_median": 0.4557903087259674,
+     "n": 192
+    },
+    "exclu": "non publiable (réglage `non_publiables` de forecast.yaml)"
+   },
+   "gbm": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 162,
+      "mdape": 0.1913590526491073,
+      "mase": 1.2412425610010231,
+      "spearman": -0.11750160720604104,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.24074074074074073,
+      "couverture": 0.8703703703703703,
+      "biais": -0.2050458338651895
+     },
+     "2020": {
+      "n": 171,
+      "mdape": 0.21398736144616748,
+      "mase": 1.4600991199306157,
+      "spearman": -0.07607714761792415,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.19298245614035087,
+      "couverture": 0.8830409356725146,
+      "biais": -0.1046119967416973
+     },
+     "2021": {
+      "n": 158,
+      "mdape": 0.170908812047221,
+      "mase": 1.6070912773083406,
+      "spearman": 0.1082680848668688,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.2848101265822785,
+      "couverture": 0.9430379746835443,
+      "biais": 0.02711758998939784
+     },
+     "2022": {
+      "n": 62,
+      "mdape": 0.23568045449570832,
+      "mase": 1.086327996717904,
+      "spearman": 0.3171161642869734,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.27419354838709675,
+      "couverture": 0.8870967741935484,
+      "biais": -0.045650585374078734
+     },
+     "2023": {
+      "n": 91,
+      "mdape": 0.2761305008741124,
+      "mase": 1.1456056832953005,
+      "spearman": 0.08890782333174203,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.23076923076923078,
+      "couverture": 0.7912087912087912,
+      "biais": -0.13308956406938766
+     },
+     "2024": {
+      "n": 230,
+      "mdape": 0.36927449329489104,
+      "mase": 0.975488133163263,
+      "spearman": 0.0727249504511495,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.20869565217391303,
+      "couverture": 0.8869565217391304,
+      "biais": 0.05818295723801281
+     },
+     "2025": {
+      "n": 258,
+      "mdape": 0.44692345706737,
+      "mase": 1.2495566769018855,
+      "spearman": 0.10409253403850881,
+      "precision_top": 0.1,
+      "exactitude_tendance": 0.2441860465116279,
+      "couverture": 0.748062015503876,
+      "biais": 0.287598420858141
+     }
+    },
+    "moyenne": {
+     "mdape": 0.2720377331249396,
+     "mase": 1.2522016354740475,
+     "spearman": 0.07107582887875391,
+     "precision_top": 0.3,
+     "exactitude_tendance": 0.23948254304360553,
+     "couverture": 0.8585390547673966,
+     "n": 1132,
+     "biais": -0.0164998588521145
+    },
+    "moyenne_communes": {
+     "mdape": 0.28889255330455943,
+     "mase": 1.1930533618349988,
+     "spearman": 0.06487711954740143,
+     "precision_top": 0.3,
+     "exactitude_tendance": 0.23192794578716,
+     "couverture": 0.8444559014480385,
+     "n": 974,
+     "biais": -0.023769433659033223
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "contrainte monotone croissante imposée sur s_budget et s_tendance"
+    },
+    "plancher_2026": {
+     "violation": 0.28125,
+     "ecart_median": 0.36279604034375534,
+     "n": 192
+    },
+    "exclu": "non publiable (réglage `non_publiables` de forecast.yaml)"
+   },
+   "ridge_contraint_pool": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 162,
+      "mdape": 0.19223665115239819,
+      "mase": 1.3492004000828193,
+      "spearman": -0.042573250632036846,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.14814814814814814,
+      "couverture": 0.845679012345679,
+      "biais": -0.30465708608408926
+     },
+     "2020": {
+      "n": 171,
+      "mdape": 0.3087761801836648,
+      "mase": 1.3044938498433347,
+      "spearman": 0.09252956880919394,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.25146198830409355,
+      "couverture": 0.8011695906432749,
+      "biais": 0.032583912828893835
+     },
+     "2021": {
+      "n": 158,
+      "mdape": 0.1560713686513033,
+      "mase": 1.6405896082193714,
+      "spearman": 0.06992982525530189,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.27848101265822783,
+      "couverture": 0.8354430379746836,
+      "biais": -0.0952995099734607
+     },
+     "2022": {
+      "n": 62,
+      "mdape": 0.25342898410914927,
+      "mase": 1.0088784636114656,
+      "spearman": -0.04313666238573695,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.22580645161290322,
+      "couverture": 0.8064516129032258,
+      "biais": -0.10465841109652974
+     },
+     "2023": {
+      "n": 91,
+      "mdape": 0.39055418728617497,
+      "mase": 1.1694522094783713,
+      "spearman": 0.06358521892556741,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.2087912087912088,
+      "couverture": 0.7142857142857143,
+      "biais": -0.17856497277375893
+     },
+     "2024": {
+      "n": 230,
+      "mdape": 0.3251479981871572,
+      "mase": 0.87213967502686,
+      "spearman": 0.21390813944871237,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.16521739130434782,
+      "couverture": 0.8,
+      "biais": 0.05478910882804189
+     },
+     "2025": {
+      "n": 258,
+      "mdape": 0.4402054059152294,
+      "mase": 1.164273404617303,
+      "spearman": 0.012922908898459099,
+      "precision_top": 0.0,
+      "exactitude_tendance": 0.16279069767441862,
+      "couverture": 0.6472868217054264,
+      "biais": 0.14378055835670134
+     }
+    },
+    "moyenne": {
+     "mdape": 0.2952029679264396,
+     "mase": 1.2155753729827894,
+     "spearman": 0.052452249759922985,
+     "precision_top": 0.19999999999999998,
+     "exactitude_tendance": 0.20581384264190686,
+     "couverture": 0.7786165414082863,
+     "n": 1132,
+     "biais": -0.06457519998774308
+    },
+    "moyenne_communes": {
+     "mdape": 0.318391567805629,
+     "mase": 1.1447396671100256,
+     "spearman": 0.04953932051069317,
+     "precision_top": 0.19999999999999998,
+     "exactitude_tendance": 0.19370264763918668,
+     "couverture": 0.7691454586472201,
+     "n": 974,
+     "biais": -0.05945448165679015
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "coefficients_signaux": {
+      "s_tendance": 0.0,
+      "s_budget": 0.0,
+      "s_reglementation": 0.0,
+      "s_contexte": 0.023098981505867672,
+      "s_programmation": 0.0,
+      "s_europe": 0.0
+     },
+     "raison": "aucun coefficient de signal négatif"
+    },
+    "plancher_2026": {
+     "violation": 0.3125,
+     "ecart_median": 0.3421839517184446,
+     "n": 192
+    },
+    "exclu": "violation du plancher 2026 31 % contre 19 % pour moyenne_propre (écart > 10 points)"
+   },
+   "gbm_pool": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 162,
+      "mdape": 0.15245611459011046,
+      "mase": 0.9095304114902582,
+      "spearman": 0.0823661497392896,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.25925925925925924,
+      "couverture": 0.8518518518518519,
+      "biais": -0.1307955344390982
+     },
+     "2020": {
+      "n": 171,
+      "mdape": 0.211213807638999,
+      "mase": 1.1123863690407358,
+      "spearman": -0.039279405574955725,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.16374269005847952,
+      "couverture": 0.8304093567251462,
+      "biais": -0.062472796759618254
+     },
+     "2021": {
+      "n": 158,
+      "mdape": 0.1679855979517564,
+      "mase": 1.498122540996914,
+      "spearman": -0.07120462334888546,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.25316455696202533,
+      "couverture": 0.8481012658227848,
+      "biais": 0.0013034341516651171
+     },
+     "2022": {
+      "n": 62,
+      "mdape": 0.1946142841667759,
+      "mase": 0.8905413188388078,
+      "spearman": 0.12039485281156355,
+      "precision_top": 0.6,
+      "exactitude_tendance": 0.25806451612903225,
+      "couverture": 0.8548387096774194,
+      "biais": -0.03728076544731851
+     },
+     "2023": {
+      "n": 91,
+      "mdape": 0.2818613634671355,
+      "mase": 1.1059984068498525,
+      "spearman": -0.20156952368977932,
+      "precision_top": 0.0,
+      "exactitude_tendance": 0.16483516483516483,
+      "couverture": 0.7252747252747253,
+      "biais": -0.15164841454111055
+     },
+     "2024": {
+      "n": 230,
+      "mdape": 0.3533437423085466,
+      "mase": 1.0813023496250995,
+      "spearman": 0.036259653978217204,
+      "precision_top": 0.1,
+      "exactitude_tendance": 0.2,
+      "couverture": 0.8304347826086956,
+      "biais": 0.10239173499613008
+     },
+     "2025": {
+      "n": 258,
+      "mdape": 0.4255683631346692,
+      "mase": 1.203556247714386,
+      "spearman": 0.012233910700504105,
+      "precision_top": 0.0,
+      "exactitude_tendance": 0.17054263565891473,
+      "couverture": 0.686046511627907,
+      "biais": 0.1669120062973859
+     }
+    },
+    "moyenne": {
+     "mdape": 0.25529189617971326,
+     "mase": 1.1144910920794362,
+     "spearman": -0.008685569340578006,
+     "precision_top": 0.19999999999999998,
+     "exactitude_tendance": 0.20994411755755374,
+     "couverture": 0.8038510290840757,
+     "n": 1132,
+     "biais": -0.015941476534566346
+    },
+    "moyenne_communes": {
+     "mdape": 0.26984294588437274,
+     "mase": 1.0505525172598567,
+     "spearman": 0.0017342729941399028,
+     "precision_top": 0.20000000000000004,
+     "exactitude_tendance": 0.2027407109901418,
+     "couverture": 0.7964759896276243,
+     "n": 974,
+     "biais": -0.01881562831560492
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "contrainte monotone croissante imposée sur s_budget et s_tendance"
+    },
+    "plancher_2026": {
+     "violation": 0.3177083333333333,
+     "ecart_median": 0.33455660109057983,
+     "n": 192
+    },
+    "exclu": "violation du plancher 2026 32 % contre 19 % pour moyenne_propre (écart > 10 points)"
+   },
+   "ridge_contraint_relatif": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 162,
+      "mdape": 0.20604839016441823,
+      "mase": 1.3272829204509244,
+      "spearman": -0.002893259200917472,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.2037037037037037,
+      "couverture": 0.9135802469135802,
+      "biais": -0.2827997148748981
+     },
+     "2020": {
+      "n": 171,
+      "mdape": 0.1919849705815312,
+      "mase": 1.2941190122224755,
+      "spearman": 0.21313745643919976,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.28654970760233917,
+      "couverture": 0.8830409356725146,
+      "biais": -0.1394158527555519
+     },
+     "2021": {
+      "n": 158,
+      "mdape": 0.16612671500394485,
+      "mase": 1.6984127134807916,
+      "spearman": 0.20720945480323538,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.3291139240506329,
+      "couverture": 0.9113924050632911,
+      "biais": -0.10539549148778105
+     },
+     "2022": {
+      "n": 62,
+      "mdape": 0.2773839757161827,
+      "mase": 1.354414618382618,
+      "spearman": 0.14502278965525925,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.3225806451612903,
+      "couverture": 0.8870967741935484,
+      "biais": -0.11914223341900554
+     },
+     "2023": {
+      "n": 91,
+      "mdape": 0.26536092279124585,
+      "mase": 1.1892421040257444,
+      "spearman": 0.15164099236062367,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.3076923076923077,
+      "couverture": 0.7912087912087912,
+      "biais": -0.23885676604429806
+     },
+     "2024": {
+      "n": 230,
+      "mdape": 0.33579330470454266,
+      "mase": 0.8089669020222658,
+      "spearman": 0.14490990442337087,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.2217391304347826,
+      "couverture": 0.9,
+      "biais": -0.006084329358277518
+     },
+     "2025": {
+      "n": 258,
+      "mdape": 0.46480244839393575,
+      "mase": 1.2123667657470911,
+      "spearman": 0.12632774971693467,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.26744186046511625,
+      "couverture": 0.7364341085271318,
+      "biais": 0.28553286455209625
+     }
+    },
+    "moyenne": {
+     "mdape": 0.2725001039079716,
+     "mase": 1.2692578623331303,
+     "spearman": 0.14076501259967228,
+     "precision_top": 0.3285714285714286,
+     "exactitude_tendance": 0.2769744684443104,
+     "couverture": 0.860393323082694,
+     "n": 1132,
+     "biais": -0.08659450334110227
+    },
+    "moyenne_communes": {
+     "mdape": 0.2902290020586427,
+     "mase": 1.1977320538085199,
+     "spearman": 0.12969093889907846,
+     "precision_top": 0.35000000000000003,
+     "exactitude_tendance": 0.26828455917658994,
+     "couverture": 0.8518934760859276,
+     "n": 974,
+     "biais": -0.0834610053166558
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "coefficients_signaux": {
+      "s_tendance": 0.05020890645269661,
+      "s_budget": 0.0,
+      "s_reglementation": 0.0,
+      "s_contexte": 0.0003648592938448286,
+      "s_programmation": 0.0,
+      "s_europe": 0.0
+     },
+     "raison": "aucun coefficient de signal négatif"
+    },
+    "plancher_2026": {
+     "violation": 0.19270833333333334,
+     "ecart_median": 0.5659158494523714,
+     "n": 192
+    },
+    "exclu": null
+   },
+   "gbm_relatif": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 162,
+      "mdape": 0.19875863114296982,
+      "mase": 1.2418971973920587,
+      "spearman": -0.11750160720604104,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.20987654320987653,
+      "couverture": 0.8703703703703703,
+      "biais": -0.22077460519505454
+     },
+     "2020": {
+      "n": 171,
+      "mdape": 0.25094659383138507,
+      "mase": 1.6606922320015456,
+      "spearman": -0.07607714761792415,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.23391812865497075,
+      "couverture": 0.8830409356725146,
+      "biais": -0.20245850574133872
+     },
+     "2021": {
+      "n": 158,
+      "mdape": 0.16907220772529477,
+      "mase": 1.6093616120309102,
+      "spearman": 0.1082680848668688,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.27848101265822783,
+      "couverture": 0.9430379746835443,
+      "biais": 0.03254894754047788
+     },
+     "2022": {
+      "n": 62,
+      "mdape": 0.24813599508747547,
+      "mase": 1.1208489234023744,
+      "spearman": 0.3171161642869734,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.24193548387096775,
+      "couverture": 0.8870967741935484,
+      "biais": -0.07136142535667367
+     },
+     "2023": {
+      "n": 91,
+      "mdape": 0.2790951545428741,
+      "mase": 1.1533160935064886,
+      "spearman": 0.08890782333174203,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.24175824175824176,
+      "couverture": 0.7912087912087912,
+      "biais": -0.16547444148008883
+     },
+     "2024": {
+      "n": 230,
+      "mdape": 0.3650604473128631,
+      "mase": 0.9580329887430461,
+      "spearman": 0.0727249504511495,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.2217391304347826,
+      "couverture": 0.8869565217391304,
+      "biais": 0.02759159947770584
+     },
+     "2025": {
+      "n": 258,
+      "mdape": 0.4445790228105676,
+      "mase": 1.25865873096562,
+      "spearman": 0.10409253403850881,
+      "precision_top": 0.1,
+      "exactitude_tendance": 0.24806201550387597,
+      "couverture": 0.7558139534883721,
+      "biais": 0.29305641387990167
+     }
+    },
+    "moyenne": {
+     "mdape": 0.27937829320763286,
+     "mase": 1.2861153968631491,
+     "spearman": 0.07107582887875391,
+     "precision_top": 0.3,
+     "exactitude_tendance": 0.23939579372727762,
+     "couverture": 0.8596464744794675,
+     "n": 1132,
+     "biais": -0.04383885955358148
+    },
+    "moyenne_communes": {
+     "mdape": 0.2977626407880225,
+     "mase": 1.2322410276685223,
+     "spearman": 0.06487711954740143,
+     "precision_top": 0.3,
+     "exactitude_tendance": 0.23288159057211924,
+     "couverture": 0.8457478911121212,
+     "n": 974,
+     "biais": -0.05657016073592471
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "contrainte monotone croissante imposée sur s_budget et s_tendance"
+    },
+    "plancher_2026": {
+     "violation": 0.203125,
+     "ecart_median": 0.5396569182739024,
+     "n": 192
+    },
+    "exclu": null
+   },
+   "empilement": {
+    "famille": "empilement",
+    "par_origine": {
+     "2019": {
+      "n": 162,
+      "mdape": 0.1825191579420411,
+      "mase": 1.1855961531982644,
+      "spearman": 0.010112293743694482,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.3148148148148148,
+      "couverture": 0.8765432098765432,
+      "biais": -0.051383642407019536
+     },
+     "2020": {
+      "n": 171,
+      "mdape": 0.17435439998997154,
+      "mase": 1.1734877012097171,
+      "spearman": 0.1634633847549239,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.23976608187134502,
+      "couverture": 0.8713450292397661,
+      "biais": -0.0927182480932286
+     },
+     "2021": {
+      "n": 158,
+      "mdape": 0.1523317432042945,
+      "mase": 1.462708061704446,
+      "spearman": 0.16494639915175727,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.27848101265822783,
+      "couverture": 0.9050632911392406,
+      "biais": -0.03468379300825508
+     },
+     "2022": {
+      "n": 62,
+      "mdape": 0.2286965250280838,
+      "mase": 1.1048894417531312,
+      "spearman": 0.20787691067966058,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.20967741935483872,
+      "couverture": 0.8870967741935484,
+      "biais": -0.05237215368849968
+     },
+     "2023": {
+      "n": 91,
+      "mdape": 0.24515353514774646,
+      "mase": 1.1341190349057362,
+      "spearman": 0.13706058711920677,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.26373626373626374,
+      "couverture": 0.7692307692307693,
+      "biais": -0.13082485986428394
+     },
+     "2024": {
+      "n": 230,
+      "mdape": 0.34275789850431193,
+      "mase": 0.9509073130102977,
+      "spearman": 0.09751744632478629,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.2,
+      "couverture": 0.8826086956521739,
+      "biais": 0.07902199002819454
+     },
+     "2025": {
+      "n": 258,
+      "mdape": 0.4487559637971247,
+      "mase": 1.276445117308878,
+      "spearman": 0.15315116232007905,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.23255813953488372,
+      "couverture": 0.7364341085271318,
+      "biais": 0.31249216955414627
+     }
+    },
+    "moyenne": {
+     "mdape": 0.25350988908765343,
+     "mase": 1.1840218318700673,
+     "spearman": 0.13344688344201547,
+     "precision_top": 0.27142857142857146,
+     "exactitude_tendance": 0.24843339028148195,
+     "couverture": 0.8469031254084533,
+     "n": 1132,
+     "biais": 0.004218780360150569
+    },
+    "moyenne_communes": {
+     "mdape": 0.2703729134015466,
+     "mase": 1.1375741268976707,
+     "spearman": 0.12819696415705853,
+     "precision_top": 0.2833333333333333,
+     "exactitude_tendance": 0.243425453218691,
+     "couverture": 0.837209764453322,
+     "n": 974,
+     "biais": 0.010702542588218178
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "tous les composants sont cohérents"
+    },
+    "plancher_2026": {
+     "violation": 0.25,
+     "ecart_median": 0.45788504516680273,
+     "n": 192
+    },
+    "exclu": null
+   },
+   "ridge_contraint_relatif_nowcast": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 162,
+      "mdape": 0.22044870417622991,
+      "mase": 1.4561853422145514,
+      "spearman": 0.17916048914247154,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.2345679012345679,
+      "couverture": 0.9135802469135802,
+      "biais": -0.31470743357330466
+     },
+     "2020": {
+      "n": 171,
+      "mdape": 0.18457688628270502,
+      "mase": 1.3548115984009244,
+      "spearman": 0.3599516149645338,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.30409356725146197,
+      "couverture": 0.8947368421052632,
+      "biais": -0.17473180088479645
+     },
+     "2021": {
+      "n": 158,
+      "mdape": 0.16612671500394485,
+      "mase": 1.6513373322761344,
+      "spearman": 0.25777238921198314,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.33544303797468356,
+      "couverture": 0.9177215189873418,
+      "biais": -0.10330574925065505
+     },
+     "2022": {
+      "n": 62,
+      "mdape": 0.2115803411090661,
+      "mase": 1.2178792392316253,
+      "spearman": 0.40464858603409637,
+      "precision_top": 0.6,
+      "exactitude_tendance": 0.3225806451612903,
+      "couverture": 0.9032258064516129,
+      "biais": -0.11032291645540782
+     },
+     "2023": {
+      "n": 91,
+      "mdape": 0.2605489546364692,
+      "mase": 1.1944530568838603,
+      "spearman": 0.4214780278661687,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.43956043956043955,
+      "couverture": 0.8021978021978022,
+      "biais": -0.2443083458152091
+     },
+     "2024": {
+      "n": 230,
+      "mdape": 0.3154845040543162,
+      "mase": 0.816730474438927,
+      "spearman": 0.40572573800830586,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.3652173913043478,
+      "couverture": 0.8782608695652174,
+      "biais": 0.005140356634267151
+     },
+     "2025": {
+      "n": 258,
+      "mdape": 0.41837256152521296,
+      "mase": 1.074318626779093,
+      "spearman": 0.42022950435617057,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.4108527131782946,
+      "couverture": 0.751937984496124,
+      "biais": 0.2058518706605834
+     }
+    },
+    "moyenne": {
+     "mdape": 0.25387695239827773,
+     "mase": 1.2522450957464453,
+     "spearman": 0.34985233565481855,
+     "precision_top": 0.4142857142857142,
+     "exactitude_tendance": 0.3446165279521551,
+     "couverture": 0.8659515815309915,
+     "n": 1132,
+     "biais": -0.10519771695493178
+    },
+    "moyenne_communes": {
+     "mdape": 0.2685019919639999,
+     "mase": 1.185729722991497,
+     "spearman": 0.3651989933952911,
+     "precision_top": 0.43333333333333335,
+     "exactitude_tendance": 0.34614544294840033,
+     "couverture": 0.8573232586216001,
+     "n": 974,
+     "biais": -0.10551304490564457
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "paires_nowcast_par_origine": {
+     "2019": 67,
+     "2020": 133,
+     "2021": 198,
+     "2022": 251,
+     "2023": 305,
+     "2024": 375,
+     "2025": 581
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "signaux bornés >= 0 (ridge contraint) ; la variable `ecart_nowcast` est libre"
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "plancher_2026": {
+     "violation": 0.234375,
+     "ecart_median": 0.5300128717152697,
+     "n": 192
+    },
+    "exclu": null
+   },
+   "ridge_contraint_relatif_credits": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 162,
+      "mdape": 0.20604839016441823,
+      "mase": 1.3272829204509244,
+      "spearman": -0.002893259200917472,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.2037037037037037,
+      "couverture": 0.9135802469135802,
+      "biais": -0.2827997148748981
+     },
+     "2020": {
+      "n": 171,
+      "mdape": 0.1919849705815312,
+      "mase": 1.2941190122224755,
+      "spearman": 0.21313745643919976,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.28654970760233917,
+      "couverture": 0.8830409356725146,
+      "biais": -0.1394158527555519
+     },
+     "2021": {
+      "n": 158,
+      "mdape": 0.16612671500394485,
+      "mase": 1.6984127134807916,
+      "spearman": 0.20720945480323538,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.3291139240506329,
+      "couverture": 0.9113924050632911,
+      "biais": -0.10539549148778105
+     },
+     "2022": {
+      "n": 62,
+      "mdape": 0.2773839757161827,
+      "mase": 1.354414618382618,
+      "spearman": 0.14502278965525925,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.3225806451612903,
+      "couverture": 0.8870967741935484,
+      "biais": -0.11914223341900554
+     },
+     "2023": {
+      "n": 91,
+      "mdape": 0.26536092279124585,
+      "mase": 1.1892421040257444,
+      "spearman": 0.15164099236062367,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.3076923076923077,
+      "couverture": 0.7912087912087912,
+      "biais": -0.23885676604429806
+     },
+     "2024": {
+      "n": 230,
+      "mdape": 0.33579330470454266,
+      "mase": 0.8089669020222658,
+      "spearman": 0.14490990442337087,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.2217391304347826,
+      "couverture": 0.9,
+      "biais": -0.006084329358277518
+     },
+     "2025": {
+      "n": 258,
+      "mdape": 0.46480244839393575,
+      "mase": 1.2123667657470911,
+      "spearman": 0.12632774971693467,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.26744186046511625,
+      "couverture": 0.7364341085271318,
+      "biais": 0.28553286455209625
+     }
+    },
+    "moyenne": {
+     "mdape": 0.2725001039079716,
+     "mase": 1.2692578623331303,
+     "spearman": 0.14076501259967228,
+     "precision_top": 0.3285714285714286,
+     "exactitude_tendance": 0.2769744684443104,
+     "couverture": 0.860393323082694,
+     "n": 1132,
+     "biais": -0.08659450334110227
+    },
+    "moyenne_communes": {
+     "mdape": 0.2902290020586427,
+     "mase": 1.1977320538085199,
+     "spearman": 0.12969093889907846,
+     "precision_top": 0.35000000000000003,
+     "exactitude_tendance": 0.26828455917658994,
+     "couverture": 0.8518934760859276,
+     "n": 974,
+     "biais": -0.0834610053166558
+    },
+    "entraine_par_origine": {
+     "2019": false,
+     "2020": false,
+     "2021": false,
+     "2022": false,
+     "2023": false,
+     "2024": false,
+     "2025": false
+    },
+    "paires_credits_par_origine": {
+     "2019": 0,
+     "2020": 0,
+     "2021": 0,
+     "2022": 0,
+     "2023": 0,
+     "2024": 1,
+     "2025": 7
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "signaux bornés >= 0 (ridge contraint) ; la variable `var_credits` est libre"
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "plancher_2026": {
+     "violation": 0.15104166666666666,
+     "ecart_median": 0.6058673154650862,
+     "n": 192
+    },
+    "exclu": null
+   },
+   "ridge_contraint_relatif_contexte": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 162,
+      "mdape": 0.27839414085861647,
+      "mase": 1.6027709517867461,
+      "spearman": 0.022142606635704498,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.24691358024691357,
+      "couverture": 0.8518518518518519,
+      "biais": -0.297007134519815
+     },
+     "2020": {
+      "n": 171,
+      "mdape": 0.20433922270513047,
+      "mase": 1.4973510322803303,
+      "spearman": 0.07782439234837556,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.2982456140350877,
+      "couverture": 0.8771929824561403,
+      "biais": -0.17951628819314103
+     },
+     "2021": {
+      "n": 158,
+      "mdape": 0.18583728963974092,
+      "mase": 2.001405280051327,
+      "spearman": 0.1676602891266416,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.3227848101265823,
+      "couverture": 0.8987341772151899,
+      "biais": -0.1753284415086782
+     },
+     "2022": {
+      "n": 62,
+      "mdape": 0.2934943729999501,
+      "mase": 1.556976048584356,
+      "spearman": 0.15298028254136134,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.3225806451612903,
+      "couverture": 0.9032258064516129,
+      "biais": -0.08414641353978525
+     },
+     "2023": {
+      "n": 91,
+      "mdape": 0.25665328042625773,
+      "mase": 1.170858566043744,
+      "spearman": 0.18401888843468217,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.25274725274725274,
+      "couverture": 0.8241758241758241,
+      "biais": -0.20842783873242032
+     },
+     "2024": {
+      "n": 230,
+      "mdape": 0.35010332776140923,
+      "mase": 0.8264491158004432,
+      "spearman": 0.15476101827092167,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.30434782608695654,
+      "couverture": 0.9,
+      "biais": -0.03300350936268215
+     },
+     "2025": {
+      "n": 258,
+      "mdape": 0.43637524672985295,
+      "mase": 1.185741107625783,
+      "spearman": 0.09706209705105932,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.3178294573643411,
+      "couverture": 0.7868217054263565,
+      "biais": 0.2848045619408526
+     }
+    },
+    "moyenne": {
+     "mdape": 0.286456697302994,
+     "mase": 1.4059360145961044,
+     "spearman": 0.12234993920124945,
+     "precision_top": 0.3428571428571429,
+     "exactitude_tendance": 0.2950641693954892,
+     "couverture": 0.8631431925109965,
+     "n": 1132,
+     "biais": -0.09894643770223847
+    },
+    "moyenne_communes": {
+     "mdape": 0.30322659858020284,
+     "mase": 1.3066911370202339,
+     "spearman": 0.11479821421368408,
+     "precision_top": 0.35000000000000003,
+     "exactitude_tendance": 0.2904440626069737,
+     "couverture": 0.8572113617269643,
+     "n": 974,
+     "biais": -0.08621610373449852
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "paires_contexte_par_origine": {
+     "2019": 156,
+     "2020": 318,
+     "2021": 489,
+     "2022": 647,
+     "2023": 709,
+     "2024": 800,
+     "2025": 1030
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "signaux bornés >= 0 (ridge contraint) ; les variables de contexte sont libres"
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "plancher_2026": {
+     "violation": 0.16666666666666666,
+     "ecart_median": 0.6301608644534319,
+     "n": 192
+    },
+    "exclu": null
+   }
+  },
+  "historique": {
+   "statut": "proposee",
+   "annee_debut": 2016,
+   "annee_fin": 2026,
+   "premiere_origine": 2019,
+   "annees_exclues": {
+    "cordis_fr": [
+     2021
+    ],
+    "annexe_jaune": [
+     2022
+    ],
+    "idf_associations": [
+     2018
+    ]
+   },
+   "seuils_ruptures": {
+    "seuil_ratio": 3.0,
+    "montant_min_meur": 5.0
+   },
+   "ruptures_sources": [
+    {
+     "cle": "ademe_programmes_etat",
+     "annee": 2012,
+     "avant_meur": 39.3,
+     "apres_meur": 189.4,
+     "sens": "hausse"
+    },
+    {
+     "cle": "ademe_programmes_etat",
+     "annee": 2015,
+     "avant_meur": 80.9,
+     "apres_meur": 277.9,
+     "sens": "hausse"
+    },
+    {
+     "cle": "ademe_programmes_etat",
+     "annee": 2018,
+     "avant_meur": 457.0,
+     "apres_meur": 43.5,
+     "sens": "baisse"
+    },
+    {
+     "cle": "ademe_programmes_etat",
+     "annee": 2023,
+     "avant_meur": 262.3,
+     "apres_meur": 1361.0,
+     "sens": "hausse"
+    },
+    {
+     "cle": "cordis_fr",
+     "annee": 2022,
+     "avant_meur": 9.4,
+     "apres_meur": 799.8,
+     "sens": "hausse"
+    },
+    {
+     "cle": "cordis_h2020",
+     "annee": 2022,
+     "avant_meur": 166.4,
+     "apres_meur": 0.0,
+     "sens": "baisse"
+    },
+    {
+     "cle": "scdl_hors_schema",
+     "annee": 2025,
+     "avant_meur": 1913.1,
+     "apres_meur": 208.4,
+     "sens": "baisse"
+    },
+    {
+     "cle": "scdl_subventions",
+     "annee": 2017,
+     "avant_meur": 0.9,
+     "apres_meur": 32.1,
+     "sens": "hausse"
+    },
+    {
+     "cle": "scdl_subventions",
+     "annee": 2020,
+     "avant_meur": 44.1,
+     "apres_meur": 134.6,
+     "sens": "hausse"
+    },
+    {
+     "cle": "scdl_subventions",
+     "annee": 2024,
+     "avant_meur": 113.7,
+     "apres_meur": 36.7,
+     "sens": "baisse"
+    }
+   ],
+   "n_ruptures_dispositifs": 142,
+   "ruptures_dispositifs": [
+    {
+     "cle": "autre:scdl_hors_schema",
+     "annee": 2025,
+     "avant_meur": 1913.1,
+     "apres_meur": 208.4,
+     "sens": "baisse"
+    },
+    {
+     "cle": "autre:fts_fr",
+     "annee": 2021,
+     "avant_meur": 1256.9,
+     "apres_meur": 20.8,
+     "sens": "baisse"
+    },
+    {
+     "cle": "autre:ademe_programmes_etat",
+     "annee": 2023,
+     "avant_meur": 262.3,
+     "apres_meur": 1361.0,
+     "sens": "hausse"
+    },
+    {
+     "cle": "autre:subv_regions",
+     "annee": 2017,
+     "avant_meur": 213.8,
+     "apres_meur": 894.7,
+     "sens": "hausse"
+    },
+    {
+     "cle": "fv_renovation_energetique",
+     "annee": 2025,
+     "avant_meur": 714.0,
+     "apres_meur": 207.8,
+     "sens": "baisse"
+    },
+    {
+     "cle": "autre:ademe_programmes_etat",
+     "annee": 2018,
+     "avant_meur": 457.0,
+     "apres_meur": 43.5,
+     "sens": "baisse"
+    },
+    {
+     "cle": "autre:annexe_jaune",
+     "annee": 2020,
+     "avant_meur": 128.4,
+     "apres_meur": 532.4,
+     "sens": "hausse"
+    },
+    {
+     "cle": "annexe:programme-101",
+     "annee": 2018,
+     "avant_meur": 29.4,
+     "apres_meur": 394.2,
+     "sens": "hausse"
+    },
+    {
+     "cle": "ademe_decarbonation_industrie",
+     "annee": 2025,
+     "avant_meur": 40.9,
+     "apres_meur": 397.9,
+     "sens": "hausse"
+    },
+    {
+     "cle": "fts_innovation_fund",
+     "annee": 2022,
+     "avant_meur": 23.7,
+     "apres_meur": 346.1,
+     "sens": "hausse"
+    },
+    {
+     "cle": "annexe:programme-103",
+     "annee": 2020,
+     "avant_meur": 94.1,
+     "apres_meur": 367.2,
+     "sens": "hausse"
+    },
+    {
+     "cle": "ademe_mobilite_decarbonee",
+     "annee": 2023,
+     "avant_meur": 29.5,
+     "apres_meur": 296.7,
+     "sens": "hausse"
+    },
+    {
+     "cle": "ademe_mobilite_decarbonee",
+     "annee": 2024,
+     "avant_meur": 296.7,
+     "apres_meur": 68.3,
+     "sens": "baisse"
+    },
+    {
+     "cle": "annexe:programme-182",
+     "annee": 2018,
+     "avant_meur": 1.2,
+     "apres_meur": 214.8,
+     "sens": "hausse"
+    },
+    {
+     "cle": "autre:ademe_programmes_etat",
+     "annee": 2015,
+     "avant_meur": 80.9,
+     "apres_meur": 277.9,
+     "sens": "hausse"
+    }
+   ],
+   "origines": {
+    "2019": {
+     "dispositifs_apprentissage": 191,
+     "testes": 176
+    },
+    "2020": {
+     "dispositifs_apprentissage": 196,
+     "testes": 192
+    },
+    "2021": {
+     "dispositifs_apprentissage": 203,
+     "testes": 196
+    },
+    "2022": {
+     "dispositifs_apprentissage": 199,
+     "testes": 166
+    },
+    "2023": {
+     "dispositifs_apprentissage": 237,
+     "testes": 93
+    },
+    "2024": {
+     "dispositifs_apprentissage": 374,
+     "testes": 343
+    },
+    "2025": {
+     "dispositifs_apprentissage": 295,
+     "testes": 262
+    }
+   }
+  }
+ },
+ "cellules": {
+  "y_finance": {
+   "candidats": {
+    "frequence": {
+     "famille": "reference",
+     "metriques": {
+      "auc": 0.8331148532822427,
+      "brier": 0.15782786885245903,
+      "ece": 0.08114754098360655,
+      "calibration": [
+       {
+        "classe": 0,
+        "n": 30,
+        "p_moyenne": 0.0,
+        "frequence": 0.43333333333333335
+       },
+       {
+        "classe": 2,
+        "n": 62,
+        "p_moyenne": 0.20806451612903218,
+        "frequence": 0.27419354838709675
+       },
+       {
+        "classe": 4,
+        "n": 42,
+        "p_moyenne": 0.3999999999999999,
+        "frequence": 0.40476190476190477
+       },
+       {
+        "classe": 5,
+        "n": 30,
+        "p_moyenne": 0.5,
+        "frequence": 0.4666666666666667
+       },
+       {
+        "classe": 6,
+        "n": 98,
+        "p_moyenne": 0.5999999999999999,
+        "frequence": 0.47959183673469385
+       },
+       {
+        "classe": 7,
+        "n": 4,
+        "p_moyenne": 0.75,
+        "frequence": 0.5
+       },
+       {
+        "classe": 8,
+        "n": 68,
+        "p_moyenne": 0.7999999999999998,
+        "frequence": 0.6764705882352942
+       },
+       {
+        "classe": 9,
+        "n": 276,
+        "p_moyenne": 1.0,
+        "frequence": 0.9637681159420289
+       }
+      ],
+      "n": 610,
+      "taux_positifs": 0.6918032786885245,
+      "precision_top20": 1.0
+     },
+     "calibration_methode": "aucune",
+     "version": null
+    },
+    "logit": {
+     "famille": "modele",
+     "metriques": {
+      "auc": 0.9102866290208732,
+      "brier": 0.11356645887202181,
+      "ece": 0.03929034369535928,
+      "calibration": [
+       {
+        "classe": 1,
+        "n": 27,
+        "p_moyenne": 0.1666666666666667,
+        "frequence": 0.18518518518518517
+       },
+       {
+        "classe": 2,
+        "n": 24,
+        "p_moyenne": 0.25069174646489584,
+        "frequence": 0.125
+       },
+       {
+        "classe": 3,
+        "n": 106,
+        "p_moyenne": 0.36664031097320177,
+        "frequence": 0.2830188679245283
+       },
+       {
+        "classe": 4,
+        "n": 29,
+        "p_moyenne": 0.4496819953575274,
+        "frequence": 0.3448275862068966
+       },
+       {
+        "classe": 5,
+        "n": 34,
+        "p_moyenne": 0.5500158072815783,
+        "frequence": 0.5588235294117647
+       },
+       {
+        "classe": 6,
+        "n": 25,
+        "p_moyenne": 0.654985773709627,
+        "frequence": 0.6
+       },
+       {
+        "classe": 7,
+        "n": 37,
+        "p_moyenne": 0.7567026258489615,
+        "frequence": 0.7837837837837838
+       },
+       {
+        "classe": 8,
+        "n": 32,
+        "p_moyenne": 0.8278883391825129,
+        "frequence": 0.65625
+       },
+       {
+        "classe": 9,
+        "n": 296,
+        "p_moyenne": 0.9810044605334058,
+        "frequence": 0.9797297297297297
+       }
+      ],
+      "n": 610,
+      "taux_positifs": 0.6918032786885245,
+      "precision_top20": 1.0
+     },
+     "calibration_methode": "isotonic",
+     "version": "calibre"
+    },
+    "gbm_clf": {
+     "famille": "modele",
+     "metriques": {
+      "auc": 0.919992185136634,
+      "brier": 0.10841781880700901,
+      "ece": 0.038548469041634364,
+      "calibration": [
+       {
+        "classe": 0,
+        "n": 30,
+        "p_moyenne": 0.05069331586273147,
+        "frequence": 0.16666666666666666
+       },
+       {
+        "classe": 1,
+        "n": 52,
+        "p_moyenne": 0.15322735314714236,
+        "frequence": 0.15384615384615385
+       },
+       {
+        "classe": 2,
+        "n": 34,
+        "p_moyenne": 0.2509703588236536,
+        "frequence": 0.17647058823529413
+       },
+       {
+        "classe": 3,
+        "n": 17,
+        "p_moyenne": 0.34578727526122693,
+        "frequence": 0.29411764705882354
+       },
+       {
+        "classe": 4,
+        "n": 28,
+        "p_moyenne": 0.44653791589464975,
+        "frequence": 0.5
+       },
+       {
+        "classe": 5,
+        "n": 41,
+        "p_moyenne": 0.5574207253511181,
+        "frequence": 0.36585365853658536
+       },
+       {
+        "classe": 6,
+        "n": 35,
+        "p_moyenne": 0.6483954842308473,
+        "frequence": 0.5714285714285714
+       },
+       {
+        "classe": 7,
+        "n": 34,
+        "p_moyenne": 0.7529561341414153,
+        "frequence": 0.7352941176470589
+       },
+       {
+        "classe": 8,
+        "n": 41,
+        "p_moyenne": 0.8615874237062962,
+        "frequence": 0.7804878048780488
+       },
+       {
+        "classe": 9,
+        "n": 298,
+        "p_moyenne": 0.9819502989942741,
+        "frequence": 0.9798657718120806
+       }
+      ],
+      "n": 610,
+      "taux_positifs": 0.6918032786885245,
+      "precision_top20": 1.0
+     },
+     "calibration_methode": "aucune",
+     "version": "brut"
+    },
+    "logit_brut": {
+     "famille": "diagnostic",
+     "metriques": {
+      "auc": 0.9128138549964707,
+      "brier": 0.13675520513582398,
+      "ece": 0.13687109339470638,
+      "calibration": [
+       {
+        "classe": 1,
+        "n": 29,
+        "p_moyenne": 0.1633545753892616,
+        "frequence": 0.1724137931034483
+       },
+       {
+        "classe": 2,
+        "n": 79,
+        "p_moyenne": 0.249998726306308,
+        "frequence": 0.22784810126582278
+       },
+       {
+        "classe": 3,
+        "n": 67,
+        "p_moyenne": 0.3478829941256965,
+        "frequence": 0.26865671641791045
+       },
+       {
+        "classe": 4,
+        "n": 76,
+        "p_moyenne": 0.4473885449101445,
+        "frequence": 0.5526315789473685
+       },
+       {
+        "classe": 5,
+        "n": 79,
+        "p_moyenne": 0.5521978934053183,
+        "frequence": 0.7974683544303798
+       },
+       {
+        "classe": 6,
+        "n": 59,
+        "p_moyenne": 0.6496865030985817,
+        "frequence": 0.9322033898305084
+       },
+       {
+        "classe": 7,
+        "n": 68,
+        "p_moyenne": 0.7512635583399537,
+        "frequence": 1.0
+       },
+       {
+        "classe": 8,
+        "n": 77,
+        "p_moyenne": 0.8500097448660928,
+        "frequence": 1.0
+       },
+       {
+        "classe": 9,
+        "n": 76,
+        "p_moyenne": 0.951790412246672,
+        "frequence": 1.0
+       }
+      ],
+      "n": 610,
+      "taux_positifs": 0.6918032786885245,
+      "precision_top20": 1.0
+     },
+     "calibration_methode": "aucune",
+     "version": "brut"
+    },
+    "gbm_clf_brut": {
+     "famille": "diagnostic",
+     "metriques": {
+      "auc": 0.919992185136634,
+      "brier": 0.10841781880700901,
+      "ece": 0.038548469041634364,
+      "calibration": [
+       {
+        "classe": 0,
+        "n": 30,
+        "p_moyenne": 0.05069331586273147,
+        "frequence": 0.16666666666666666
+       },
+       {
+        "classe": 1,
+        "n": 52,
+        "p_moyenne": 0.15322735314714236,
+        "frequence": 0.15384615384615385
+       },
+       {
+        "classe": 2,
+        "n": 34,
+        "p_moyenne": 0.2509703588236536,
+        "frequence": 0.17647058823529413
+       },
+       {
+        "classe": 3,
+        "n": 17,
+        "p_moyenne": 0.34578727526122693,
+        "frequence": 0.29411764705882354
+       },
+       {
+        "classe": 4,
+        "n": 28,
+        "p_moyenne": 0.44653791589464975,
+        "frequence": 0.5
+       },
+       {
+        "classe": 5,
+        "n": 41,
+        "p_moyenne": 0.5574207253511181,
+        "frequence": 0.36585365853658536
+       },
+       {
+        "classe": 6,
+        "n": 35,
+        "p_moyenne": 0.6483954842308473,
+        "frequence": 0.5714285714285714
+       },
+       {
+        "classe": 7,
+        "n": 34,
+        "p_moyenne": 0.7529561341414153,
+        "frequence": 0.7352941176470589
+       },
+       {
+        "classe": 8,
+        "n": 41,
+        "p_moyenne": 0.8615874237062962,
+        "frequence": 0.7804878048780488
+       },
+       {
+        "classe": 9,
+        "n": 298,
+        "p_moyenne": 0.9819502989942741,
+        "frequence": 0.9798657718120806
+       }
+      ],
+      "n": 610,
+      "taux_positifs": 0.6918032786885245,
+      "precision_top20": 1.0
+     },
+     "calibration_methode": "aucune",
+     "version": "brut"
+    },
+    "logit_calibre": {
+     "famille": "diagnostic",
+     "metriques": {
+      "auc": 0.9102866290208732,
+      "brier": 0.11356645887202181,
+      "ece": 0.03929034369535928,
+      "calibration": [
+       {
+        "classe": 1,
+        "n": 27,
+        "p_moyenne": 0.1666666666666667,
+        "frequence": 0.18518518518518517
+       },
+       {
+        "classe": 2,
+        "n": 24,
+        "p_moyenne": 0.25069174646489584,
+        "frequence": 0.125
+       },
+       {
+        "classe": 3,
+        "n": 106,
+        "p_moyenne": 0.36664031097320177,
+        "frequence": 0.2830188679245283
+       },
+       {
+        "classe": 4,
+        "n": 29,
+        "p_moyenne": 0.4496819953575274,
+        "frequence": 0.3448275862068966
+       },
+       {
+        "classe": 5,
+        "n": 34,
+        "p_moyenne": 0.5500158072815783,
+        "frequence": 0.5588235294117647
+       },
+       {
+        "classe": 6,
+        "n": 25,
+        "p_moyenne": 0.654985773709627,
+        "frequence": 0.6
+       },
+       {
+        "classe": 7,
+        "n": 37,
+        "p_moyenne": 0.7567026258489615,
+        "frequence": 0.7837837837837838
+       },
+       {
+        "classe": 8,
+        "n": 32,
+        "p_moyenne": 0.8278883391825129,
+        "frequence": 0.65625
+       },
+       {
+        "classe": 9,
+        "n": 296,
+        "p_moyenne": 0.9810044605334058,
+        "frequence": 0.9797297297297297
+       }
+      ],
+      "n": 610,
+      "taux_positifs": 0.6918032786885245,
+      "precision_top20": 1.0
+     },
+     "calibration_methode": "isotonic",
+     "version": "calibre"
+    },
+    "gbm_clf_calibre": {
+     "famille": "diagnostic",
+     "metriques": {
+      "auc": 0.9167843097711001,
+      "brier": 0.11050498030970972,
+      "ece": 0.03980797228608852,
+      "calibration": [
+       {
+        "classe": 2,
+        "n": 83,
+        "p_moyenne": 0.24372252074683887,
+        "frequence": 0.13253012048192772
+       },
+       {
+        "classe": 3,
+        "n": 32,
+        "p_moyenne": 0.3465324564654922,
+        "frequence": 0.25
+       },
+       {
+        "classe": 4,
+        "n": 66,
+        "p_moyenne": 0.46591238294919346,
+        "frequence": 0.4393939393939394
+       },
+       {
+        "classe": 5,
+        "n": 32,
+        "p_moyenne": 0.5439746402251776,
+        "frequence": 0.46875
+       },
+       {
+        "classe": 6,
+        "n": 33,
+        "p_moyenne": 0.6440132089060892,
+        "frequence": 0.48484848484848486
+       },
+       {
+        "classe": 7,
+        "n": 24,
+        "p_moyenne": 0.7565068954069671,
+        "frequence": 0.7083333333333334
+       },
+       {
+        "classe": 8,
+        "n": 60,
+        "p_moyenne": 0.8374225140368676,
+        "frequence": 0.85
+       },
+       {
+        "classe": 9,
+        "n": 280,
+        "p_moyenne": 0.9798421465631354,
+        "frequence": 0.9821428571428571
+       }
+      ],
+      "n": 610,
+      "taux_positifs": 0.6918032786885245,
+      "precision_top20": 1.0
+     },
+     "calibration_methode": "isotonic",
+     "version": "calibre"
+    }
+   },
+   "par_periode": {
+    "2025-S1": {
+     "frequence": 0.8878963040812752,
+     "logit": 0.9046899632159747,
+     "gbm_clf": 0.9203888596952181
+    },
+    "2025-S2": {
+     "frequence": 0.8123924268502581,
+     "logit": 0.8850760183591508,
+     "gbm_clf": 0.8819922547332186
+    }
+   },
+   "periodes_test": [
+    "2025-S1",
+    "2025-S2"
+   ]
+  },
+  "y_hausse": {
+   "candidats": {
+    "frequence": {
+     "famille": "reference",
+     "metriques": {
+      "auc": 0.4381404925031116,
+      "brier": 0.2898606557377049,
+      "ece": 0.20344262295081966,
+      "calibration": [
+       {
+        "classe": 0,
+        "n": 24,
+        "p_moyenne": 0.0,
+        "frequence": 0.5833333333333334
+       },
+       {
+        "classe": 2,
+        "n": 138,
+        "p_moyenne": 0.2072463768115942,
+        "frequence": 0.42028985507246375
+       },
+       {
+        "classe": 4,
+        "n": 222,
+        "p_moyenne": 0.39999999999999997,
+        "frequence": 0.35585585585585583
+       },
+       {
+        "classe": 5,
+        "n": 22,
+        "p_moyenne": 0.5,
+        "frequence": 0.2727272727272727
+       },
+       {
+        "classe": 6,
+        "n": 166,
+        "p_moyenne": 0.6,
+        "frequence": 0.3072289156626506
+       },
+       {
+        "classe": 7,
+        "n": 2,
+        "p_moyenne": 0.75,
+        "frequence": 0.5
+       },
+       {
+        "classe": 8,
+        "n": 36,
+        "p_moyenne": 0.8000000000000002,
+        "frequence": 0.3333333333333333
+       }
+      ],
+      "n": 610,
+      "taux_positifs": 0.3622950819672131,
+      "precision_top20": 0.15
+     },
+     "calibration_methode": "aucune",
+     "version": null
+    },
+    "logit": {
+     "famille": "modele",
+     "metriques": {
+      "auc": 0.7341774360525306,
+      "brier": 0.1989623307252155,
+      "ece": 0.07848197300012388,
+      "calibration": [
+       {
+        "classe": 2,
+        "n": 267,
+        "p_moyenne": 0.2487772110430871,
+        "frequence": 0.16104868913857678
+       },
+       {
+        "classe": 3,
+        "n": 65,
+        "p_moyenne": 0.36459373142285173,
+        "frequence": 0.4153846153846154
+       },
+       {
+        "classe": 4,
+        "n": 50,
+        "p_moyenne": 0.47933972614190723,
+        "frequence": 0.46
+       },
+       {
+        "classe": 5,
+        "n": 92,
+        "p_moyenne": 0.5448591381409432,
+        "frequence": 0.44565217391304346
+       },
+       {
+        "classe": 6,
+        "n": 23,
+        "p_moyenne": 0.6443371419449015,
+        "frequence": 0.5652173913043478
+       },
+       {
+        "classe": 7,
+        "n": 113,
+        "p_moyenne": 0.7365955702943523,
+        "frequence": 0.6548672566371682
+       }
+      ],
+      "n": 610,
+      "taux_positifs": 0.3622950819672131,
+      "precision_top20": 0.75
+     },
+     "calibration_methode": "isotonic",
+     "version": "calibre"
+    },
+    "gbm_clf": {
+     "famille": "modele",
+     "metriques": {
+      "auc": 0.7004792425176517,
+      "brier": 0.22280272400364856,
+      "ece": 0.11807011490302259,
+      "calibration": [
+       {
+        "classe": 1,
+        "n": 1,
+        "p_moyenne": 0.1937984496124031,
+        "frequence": 0.0
+       },
+       {
+        "classe": 2,
+        "n": 270,
+        "p_moyenne": 0.2578450203980825,
+        "frequence": 0.1962962962962963
+       },
+       {
+        "classe": 3,
+        "n": 20,
+        "p_moyenne": 0.3539686261954709,
+        "frequence": 0.25
+       },
+       {
+        "classe": 4,
+        "n": 96,
+        "p_moyenne": 0.43796895947567055,
+        "frequence": 0.5104166666666666
+       },
+       {
+        "classe": 5,
+        "n": 10,
+        "p_moyenne": 0.5336156220080882,
+        "frequence": 0.3
+       },
+       {
+        "classe": 6,
+        "n": 18,
+        "p_moyenne": 0.6524404853859,
+        "frequence": 0.3888888888888889
+       },
+       {
+        "classe": 7,
+        "n": 179,
+        "p_moyenne": 0.7223817755269759,
+        "frequence": 0.5251396648044693
+       },
+       {
+        "classe": 8,
+        "n": 16,
+        "p_moyenne": 0.8618775589467684,
+        "frequence": 0.625
+       }
+      ],
+      "n": 610,
+      "taux_positifs": 0.3622950819672131,
+      "precision_top20": 0.6
+     },
+     "calibration_methode": "isotonic",
+     "version": "calibre"
+    },
+    "logit_brut": {
+     "famille": "diagnostic",
+     "metriques": {
+      "auc": 0.7220742360618363,
+      "brier": 0.21147238894335796,
+      "ece": 0.10849983867335976,
+      "calibration": [
+       {
+        "classe": 2,
+        "n": 41,
+        "p_moyenne": 0.28562111283638125,
+        "frequence": 0.1951219512195122
+       },
+       {
+        "classe": 3,
+        "n": 193,
+        "p_moyenne": 0.3448950317487024,
+        "frequence": 0.15544041450777202
+       },
+       {
+        "classe": 4,
+        "n": 128,
+        "p_moyenne": 0.4524617627828138,
+        "frequence": 0.34375
+       },
+       {
+        "classe": 5,
+        "n": 148,
+        "p_moyenne": 0.5497268631975931,
+        "frequence": 0.49324324324324326
+       },
+       {
+        "classe": 6,
+        "n": 79,
+        "p_moyenne": 0.6450553453916,
+        "frequence": 0.620253164556962
+       },
+       {
+        "classe": 7,
+        "n": 21,
+        "p_moyenne": 0.7297313732581953,
+        "frequence": 0.8095238095238095
+       }
+      ],
+      "n": 610,
+      "taux_positifs": 0.3622950819672131,
+      "precision_top20": 0.8
+     },
+     "calibration_methode": "aucune",
+     "version": "brut"
+    },
+    "gbm_clf_brut": {
+     "famille": "diagnostic",
+     "metriques": {
+      "auc": 0.7100582768207144,
+      "brier": 0.205552532158946,
+      "ece": 0.061591718413523115,
+      "calibration": [
+       {
+        "classe": 0,
+        "n": 56,
+        "p_moyenne": 0.05984272222423328,
+        "frequence": 0.07142857142857142
+       },
+       {
+        "classe": 1,
+        "n": 104,
+        "p_moyenne": 0.15190017266973746,
+        "frequence": 0.1346153846153846
+       },
+       {
+        "classe": 2,
+        "n": 108,
+        "p_moyenne": 0.24818463333730167,
+        "frequence": 0.28703703703703703
+       },
+       {
+        "classe": 3,
+        "n": 56,
+        "p_moyenne": 0.351263680943059,
+        "frequence": 0.3392857142857143
+       },
+       {
+        "classe": 4,
+        "n": 80,
+        "p_moyenne": 0.44431061586597276,
+        "frequence": 0.5625
+       },
+       {
+        "classe": 5,
+        "n": 97,
+        "p_moyenne": 0.5493483124429348,
+        "frequence": 0.5051546391752577
+       },
+       {
+        "classe": 6,
+        "n": 64,
+        "p_moyenne": 0.6383288844960142,
+        "frequence": 0.546875
+       },
+       {
+        "classe": 7,
+        "n": 33,
+        "p_moyenne": 0.7416154612535946,
+        "frequence": 0.48484848484848486
+       },
+       {
+        "classe": 8,
+        "n": 12,
+        "p_moyenne": 0.8491167599975302,
+        "frequence": 0.6666666666666666
+       }
+      ],
+      "n": 610,
+      "taux_positifs": 0.3622950819672131,
+      "precision_top20": 0.65
+     },
+     "calibration_methode": "aucune",
+     "version": "brut"
+    },
+    "logit_calibre": {
+     "famille": "diagnostic",
+     "metriques": {
+      "auc": 0.7341774360525306,
+      "brier": 0.1989623307252155,
+      "ece": 0.07848197300012388,
+      "calibration": [
+       {
+        "classe": 2,
+        "n": 267,
+        "p_moyenne": 0.2487772110430871,
+        "frequence": 0.16104868913857678
+       },
+       {
+        "classe": 3,
+        "n": 65,
+        "p_moyenne": 0.36459373142285173,
+        "frequence": 0.4153846153846154
+       },
+       {
+        "classe": 4,
+        "n": 50,
+        "p_moyenne": 0.47933972614190723,
+        "frequence": 0.46
+       },
+       {
+        "classe": 5,
+        "n": 92,
+        "p_moyenne": 0.5448591381409432,
+        "frequence": 0.44565217391304346
+       },
+       {
+        "classe": 6,
+        "n": 23,
+        "p_moyenne": 0.6443371419449015,
+        "frequence": 0.5652173913043478
+       },
+       {
+        "classe": 7,
+        "n": 113,
+        "p_moyenne": 0.7365955702943523,
+        "frequence": 0.6548672566371682
+       }
+      ],
+      "n": 610,
+      "taux_positifs": 0.3622950819672131,
+      "precision_top20": 0.75
+     },
+     "calibration_methode": "isotonic",
+     "version": "calibre"
+    },
+    "gbm_clf_calibre": {
+     "famille": "diagnostic",
+     "metriques": {
+      "auc": 0.7004792425176517,
+      "brier": 0.22280272400364856,
+      "ece": 0.11807011490302259,
+      "calibration": [
+       {
+        "classe": 1,
+        "n": 1,
+        "p_moyenne": 0.1937984496124031,
+        "frequence": 0.0
+       },
+       {
+        "classe": 2,
+        "n": 270,
+        "p_moyenne": 0.2578450203980825,
+        "frequence": 0.1962962962962963
+       },
+       {
+        "classe": 3,
+        "n": 20,
+        "p_moyenne": 0.3539686261954709,
+        "frequence": 0.25
+       },
+       {
+        "classe": 4,
+        "n": 96,
+        "p_moyenne": 0.43796895947567055,
+        "frequence": 0.5104166666666666
+       },
+       {
+        "classe": 5,
+        "n": 10,
+        "p_moyenne": 0.5336156220080882,
+        "frequence": 0.3
+       },
+       {
+        "classe": 6,
+        "n": 18,
+        "p_moyenne": 0.6524404853859,
+        "frequence": 0.3888888888888889
+       },
+       {
+        "classe": 7,
+        "n": 179,
+        "p_moyenne": 0.7223817755269759,
+        "frequence": 0.5251396648044693
+       },
+       {
+        "classe": 8,
+        "n": 16,
+        "p_moyenne": 0.8618775589467684,
+        "frequence": 0.625
+       }
+      ],
+      "n": 610,
+      "taux_positifs": 0.3622950819672131,
+      "precision_top20": 0.6
+     },
+     "calibration_methode": "isotonic",
+     "version": "calibre"
+    }
+   },
+   "par_periode": {
+    "2025-S1": {
+     "frequence": 0.33875471171296945,
+     "logit": 0.5832751640374145,
+     "gbm_clf": 0.590080971659919
+    },
+    "2025-S2": {
+     "frequence": 0.484921800743109,
+     "logit": 0.621057634148449,
+     "gbm_clf": 0.5228765229413289
+    }
+   },
+   "periodes_test": [
+    "2025-S1",
+    "2025-S2"
+   ]
+  }
+ },
+ "aap": {
+  "candidats": {
+   "frequence": {
+    "metriques": {
+     "auc": 0.7796715844242214,
+     "brier": 0.34834077559361776,
+     "ece": 0.41077556421658257,
+     "n": 2702
+    },
+    "famille": "reference"
+   },
+   "logit": {
+    "metriques": {
+     "auc": 0.8686655549959168,
+     "brier": 0.13074820167298795,
+     "ece": 0.0682862763531484,
+     "n": 2702
+    },
+    "famille": "modele"
+   }
+  },
+  "par_origine": {
+   "catalogue": {
+    "frequence": {
+     "auc": 0.7078756795419427,
+     "brier": 0.4193194934773311,
+     "ece": 0.4900006101883162,
+     "n": 1852
+    },
+    "logit": {
+     "auc": 0.779916680468322,
+     "brier": 0.13558583100075638,
+     "ece": 0.024761055160634166,
+     "n": 1852
+    }
+   },
+   "deduite": {
+    "frequence": {
+     "auc": 0.9630861783726876,
+     "brier": 0.1936906749811036,
+     "ece": 0.23815816993464067,
+     "n": 850
+    },
+    "logit": {
+     "auc": 0.9347510903895323,
+     "brier": 0.12020786106707365,
+     "ece": 0.17654504338486005,
+     "n": 850
+    }
+   }
+  },
+  "plis": [
+   {
+    "annee": 2024,
+    "n_test": 868,
+    "n_apprentissage": 2064,
+    "logit": true,
+    "taux_positifs_test": 0.41244239631336405
+   },
+   {
+    "annee": 2025,
+    "n_test": 1081,
+    "n_apprentissage": 2932,
+    "logit": true,
+    "taux_positifs_test": 0.3737280296022202
+   },
+   {
+    "annee": 2026,
+    "n_test": 753,
+    "n_apprentissage": 4013,
+    "logit": true,
+    "taux_positifs_test": 0.20451527224435592
+   }
+  ],
+  "effectifs": {
+   "series": 1611,
+   "series_testees": 642,
+   "exemples": 4766,
+   "taux_positifs": 0.4550986151909358,
+   "series_par_origine": {
+    "catalogue": 1153,
+    "deduite": 458
+   },
+   "series_par_financeur": {
+    "Commission européenne": 606,
+    "Région Île-de-France": 256,
+    "ANR": 166,
+    "Région Pays de la Loire": 130,
+    "ADEME": 115,
+    "État (annexe jaune associations)": 106,
+    "Région Normandie": 63,
+    "Région Bretagne": 47,
+    "Commission européenne (CORDIS)": 46,
+    "Commission européenne (Financial Transparency System)": 19,
+    "Direction générale des collectivités locales / préfets (instruction par les services déconcentrés)": 11,
+    "CCI France": 8,
+    "Collectivités et établissements publics (SCDL)": 4,
+    "Agence D’aménagement Durable D’urbanisme et D’energie de la Corse": 3,
+    "Anact": 3,
+    "Direction Departementale Finances Publiques": 3,
+    "Région Bourgogne-Franche-Comte": 3,
+    "Région Provence-Alpes-Cote D'Azur": 3,
+    "Bpifrance": 2,
+    "Ministère de la Transition écologique": 2,
+    "Opco Uniformation": 2,
+    "Région Auvergne-Rhone-Alpes": 2,
+    "Voies Navigables de France": 2,
+    "Région Hauts-de-France": 2,
+    "Agence Developpement Eco de la Corse": 1,
+    "Agence de L'eau Rhone-mediterranee-corse": 1,
+    "CMA France": 1,
+    "Centre National du Livre": 1,
+    "Cnams": 1,
+    "Conseil Regional de la Guadeloupe": 1,
+    "Région Occitanie": 1
+   },
+   "series_testees_par_origine": {
+    "deduite": 410,
+    "catalogue": 232
+   }
+  }
+ }
+}

@@ -1,0 +1,375 @@
+{
+ "version": "2026-S52",
+ "version_collecte": "2026-S52",
+ "date_collecte": "2026-12-22",
+ "statut_collecte": "partielle",
+ "genere_le": "2026-12-22T14:51:09+00:00",
+ "annee_base": 2025,
+ "horizons": [
+  2027,
+  2028,
+  2029
+ ],
+ "profil_accessibilite": {
+  "section_naf": "*",
+  "categorie": "*",
+  "region_code": "*"
+ },
+ "sha256_entrees": {
+  "forecast_dispositifs.parquet": "178c54d2e46c27ad66cd5cf7b97084aa8f1cb26b0382634789987e574666f03d",
+  "forecast_cellules.parquet": "a84fa2a1a4b657006ca1e12035c8e3e53780d088764ad5a0275e337663dabe4f",
+  "activites.parquet": "f9d3943758f1e9cb5b958c3ddb747297c067d3c2762aba61ab51db4685bfacae",
+  "scenarios.parquet": "3bf786293f096a4058d0b22a6f16b92d34fc4039695d5905db86b0e7955aaa18",
+  "forecast_aap.parquet": "4abd1b2f4b24ec882b1669f8754a9b07f9048dcaca95f7e450a71190a3c9685a",
+  "modeles_dispositifs.json": "902cff2747cd44d7de2a9bdaabe26cf7278e7cc8672d601e847a4a7428386da9",
+  "modeles_cellules.json": "304fe5802d13b0aa2322da5c64c92f481532c418b1161b3eddf766afa3c6ce60",
+  "modeles_aap.json": "103c4ba89e0f502960bc72b614c37a2c9b954d7296c3e0be2ccfdca2b9746b2f",
+  "scenarios.json": "5e0d86727be3df46944ccbd33840741f427796ac33d52b41b46338b6a4d9abec"
+ },
+ "sha256_manifeste": "18dcddb37f04b71a77bdaa440aa3adff2b3e3e387a4382d4bd1e5bee206c4ac0",
+ "modeles_retenus": {
+  "dispositifs": {
+   "modele": "persistance",
+   "metrique": "MASE",
+   "valeur": 1.0192947930386886,
+   "bat_reference": false
+  },
+  "cellules": {
+   "y_finance": {
+    "modele": "gbm_clf",
+    "brier": 0.10841781880700901
+   },
+   "y_hausse": {
+    "modele": "logit",
+    "brier": 0.1989623307252155
+   }
+  },
+  "aap": {
+   "catalogue": "logit",
+   "deduite": "logit"
+  }
+ },
+ "aap": "6740 éditions, 1611 séries",
+ "aap_publiee_par_la_collecte": true,
+ "classements": {
+  "dispositif|2027": {
+   "n_options": 102,
+   "tau_promethee_topsis": 0.6680256260920209,
+   "tau_ahp_entropie": 0.7037468452727625
+  },
+  "dispositif|2028": {
+   "n_options": 102,
+   "tau_promethee_topsis": 0.6664725296059016,
+   "tau_ahp_entropie": 0.7029702970297029
+  },
+  "dispositif|2029": {
+   "n_options": 102,
+   "tau_promethee_topsis": 0.6664725296059016,
+   "tau_ahp_entropie": 0.7037468452727625
+  },
+  "aap|2027": {
+   "n_options": 353,
+   "tau_promethee_topsis": 0.5421349219127355,
+   "tau_ahp_entropie": 0.7048140396071486
+  },
+  "aap|2028": {
+   "n_options": 353,
+   "tau_promethee_topsis": 0.5913057478666881,
+   "tau_ahp_entropie": 0.7318950249557238
+  },
+  "aap|2029": {
+   "n_options": 353,
+   "tau_promethee_topsis": 0.6248591209145066,
+   "tau_ahp_entropie": 0.7506681693769119
+  },
+  "profil|2027": {
+   "n_options": 38,
+   "tau_promethee_topsis": 0.2802275960170697,
+   "tau_ahp_entropie": 0.593172119487909
+  },
+  "profil|2028": {
+   "n_options": 38,
+   "tau_promethee_topsis": 0.2802275960170697,
+   "tau_ahp_entropie": 0.5903271692745378
+  },
+  "profil|2029": {
+   "n_options": 38,
+   "tau_promethee_topsis": 0.28591749644381226,
+   "tau_ahp_entropie": 0.593172119487909
+  }
+ },
+ "mentions": {
+  "dispositif": "Prévision indicative ; fiabilité mesurée : MASE = 1.019 (référence persistance : 1.019) ; MdAPE 0.24 ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "profil": "Prévision indicative ; fiabilité mesurée : Brier = 0.199 (référence frequence : 0.290) ; AUC 0.73 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "activite": "Prévision indicative ; fiabilité mesurée : Brier = 0.199 (référence frequence : 0.290) ; AUC 0.73 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "aap": "Prévision indicative ; fiabilité mesurée : Brier = 0.136 (référence frequence : 0.419) ; origine catalogue ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains."
+ },
+ "annee_en_cours": {
+  "statut": "propose",
+  "annee": 2026,
+  "n": 48,
+  "n_forts": 48,
+  "ids": [
+   "ademe_audit_efficacite_industrie",
+   "ademe_decarbonation_industrie",
+   "ademe_dechets_biodechets_collectivites",
+   "ademe_fonds_chaleur_geothermie",
+   "ademe_innovation_energie",
+   "ademe_methanisation",
+   "ademe_mobilite_decarbonee",
+   "ademe_pacte_industrie",
+   "horizon_csa",
+   "horizon_eic_accelerator",
+   "horizon_ia",
+   "horizon_ju_ria",
+   "horizon_msca",
+   "horizon_ria",
+   "reg52:430-batiments-publics",
+   "reg52:aap-recherche",
+   "reg52:acquisition-de-materiel-roulant",
+   "reg52:agriculture-biologique-structuration-animation-filiere-agrob",
+   "reg52:amelioration-de-l-acces-au-reseau-et-rehabilitation-de-batim",
+   "reg52:autres-operations-sur-le-materiel-roulant",
+   "reg52:contrat-pays-de-la-loire-2026",
+   "reg52:contrat-regional-de-bassin-versant",
+   "reg52:ct-eau",
+   "reg52:dechets",
+   "reg52:deconcentration-credit-equipement-professionnelle-et-gratuit",
+   "reg52:equipement-des-eple",
+   "reg52:equipements-de-laboratoires",
+   "reg52:equipements-pedagogiques",
+   "reg52:fonctionnement-des-lycees-prives-forfait-d-externat-bis",
+   "reg52:innovation-poles-de-competitivite",
+   "reg52:investissement-agriculture-durable-projets-precompetitifs-ag",
+   "reg52:partenariat-regional",
+   "reg52:peel-aap-renovation-exemplaire",
+   "reg52:politique-routiere",
+   "reg52:reinventons-le-commerce",
+   "reg52:soutien-aux-investissements-touristiques",
+   "reg52:trajectoire-europe",
+   "reg52:trajectoire-nationale-an",
+   "reg53:aeroports",
+   "reg53:biodiversite",
+   "reg53:creation-developpement-et-transmission-d-entreprises",
+   "reg53:developpement-des-secteurs-cles-de-l-economie-bretonne",
+   "reg53:eau",
+   "reg53:fonctionnement-des-lycees-publics",
+   "reg53:information-et-promotion",
+   "reg53:jeunesse-egalite-des-droits-et-vie-associative",
+   "reg53:participation-au-fonctionnement-des-etablissements-prives",
+   "reg53:spectacle-vivant-arts-plastiques-et-pratiques-culturelles"
+  ],
+  "seuils": {
+   "seuil_depassement": 1.0,
+   "seuil_depassement_fort": 1.0,
+   "couverture_min": 0.5
+  },
+  "sources": [
+   {
+    "source": "ademe",
+    "derniere_date": "2026-12-17",
+    "couverture": 0.9616
+   },
+   {
+    "source": "ademe_programmes_etat",
+    "derniere_date": null,
+    "couverture": null
+   },
+   {
+    "source": "annexe_jaune",
+    "derniere_date": null,
+    "couverture": null
+   },
+   {
+    "source": "cdc_subventions",
+    "derniere_date": null,
+    "couverture": null
+   },
+   {
+    "source": "cordis_fr",
+    "derniere_date": "2026-11-18",
+    "couverture": 0.8822
+   },
+   {
+    "source": "cordis_h2020",
+    "derniere_date": null,
+    "couverture": null
+   },
+   {
+    "source": "fonds_vert",
+    "derniere_date": null,
+    "couverture": null
+   },
+   {
+    "source": "fts_fr",
+    "derniere_date": null,
+    "couverture": null
+   },
+   {
+    "source": "idf_associations",
+    "derniere_date": null,
+    "couverture": null
+   },
+   {
+    "source": "idf_entreprises",
+    "derniere_date": null,
+    "couverture": null
+   },
+   {
+    "source": "occitanie_subventions",
+    "derniere_date": null,
+    "couverture": null
+   },
+   {
+    "source": "scdl_hors_schema",
+    "derniere_date": "2026-11-17",
+    "couverture": 0.8795
+   },
+   {
+    "source": "scdl_subventions",
+    "derniere_date": "2026-05-26",
+    "couverture": 0.4
+   },
+   {
+    "source": "subv_regions",
+    "derniere_date": "2026-11-30",
+    "couverture": 0.9151
+   }
+  ]
+ },
+ "credits": {
+  "statut": "propose",
+  "variante": "ridge_contraint_relatif_credits",
+  "publiee": false,
+  "mase_variante": 1.1977320538085199,
+  "mase_publie": 1.0192947930386886,
+  "mase_reference": 1.0192947930386886,
+  "reference": "persistance",
+  "origines": [
+   2019,
+   2020,
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 1.198 non inférieur à celui du modèle publié persistance (1.019) ; MASE 1.198 non inférieur à celui de la référence naïve persistance (1.019). Le modèle publié (persistance) est conservé (MASE 1.198 pour la variante contre 1.019, sur 6 origine(s) comparable(s))."
+ },
+ "contexte": {
+  "statut": "experience",
+  "variante": "ridge_contraint_relatif_contexte",
+  "publiee": false,
+  "mase_variante": 1.3066911370202339,
+  "mase_publie": 1.0192947930386886,
+  "mase_reference": 1.0192947930386886,
+  "reference": "persistance",
+  "origines": [
+   2019,
+   2020,
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "raison": "ridge_contraint_relatif_contexte n'est pas publiée : MASE 1.307 non inférieur à celui du modèle publié persistance (1.019) ; MASE 1.307 non inférieur à celui de la référence naïve persistance (1.019). Le modèle publié (persistance) est conservé (MASE 1.307 pour la variante contre 1.019, sur 6 origine(s) comparable(s))."
+ },
+ "nowcast": {
+  "statut": "propose",
+  "variante": "ridge_contraint_relatif_nowcast",
+  "publiee": false,
+  "mase_variante": 1.185729722991497,
+  "mase_publie": 1.0192947930386886,
+  "mase_reference": 1.0192947930386886,
+  "reference": "persistance",
+  "origines": [
+   2019,
+   2020,
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "jour_coupe": "09-23",
+  "retard_publication_jours": 90,
+  "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : MASE 1.186 non inférieur à celui du modèle publié persistance (1.019) ; MASE 1.186 non inférieur à celui de la référence naïve persistance (1.019). Le modèle publié (persistance) est conservé (MASE 1.186 pour la variante contre 1.019, sur 6 origine(s) comparable(s))."
+ },
+ "ciblage_profil": {
+  "statut": "proposé, à valider au jalon J3",
+  "fenetre": [
+   2021,
+   2025
+  ],
+  "n_dispositifs": 102,
+  "part_min": {
+   "c": 0.1,
+   "s": 0.05,
+   "r": 0.0,
+   "k": 0.02
+  },
+  "min_observations": 5,
+  "min_observations_profil": 30,
+  "liste_courte": 8,
+  "sections_exclues": {
+   "O": "Section O (administration publique) : 11,8 % des montants à section connue des dispositifs cibles sur 2021-2025 (1,58 G€ sur 13,38 G€). Type de bénéficiaire connu pour 100 % de ces montants : 49,9 % vont à des collectivités, 48 % à des établissements publics, 1,8 % à des bénéficiaires de type « autre », 0,2 % à des associations, 0 % à des entreprises. Structures publiques ou parapubliques, pas des clients entreprises d'un cabinet de conseil."
+  },
+  "activites_retirees": {
+   "O": "Administration publique retirée (décision utilisateur du 21/12/2026)"
+  },
+  "profils_ecartes": {
+   "section_exclue": 3,
+   "observations_insuffisantes": 10,
+   "aucun_dispositif": 3
+  }
+ },
+ "pertinence": {
+  "statut": "proposé, à valider au jalon J3",
+  "fenetre": [
+   2021,
+   2025
+  ],
+  "seuil_part_entreprises": 0.2,
+  "couverture_min": 0.3,
+  "dispositifs": {
+   "cible": 118,
+   "hors cible": 308,
+   "inconnue": 15
+  },
+  "aap": {
+   "cible": 355,
+   "hors cible": 424,
+   "inconnue": 832
+  },
+  "exclusions": [
+   "fts_aide_humanitaire_securite_civile",
+   "fts_solidarity_corps"
+  ],
+  "inclusions_forcees": []
+ },
+ "tables": [
+  "accessibilite.parquet",
+  "activites.parquet",
+  "backtest.json",
+  "budget_etat.json",
+  "ciblage_observations.parquet",
+  "ciblage_profils.parquet",
+  "correlations.parquet",
+  "feuille_de_route.parquet",
+  "forecast_aap.parquet",
+  "forecast_cellules.parquet",
+  "forecast_dispositifs.parquet",
+  "historique_dispositifs.parquet",
+  "hors_cible.parquet",
+  "justifications.json",
+  "mcda.parquet",
+  "mcda_robustesse.parquet",
+  "modeles.json",
+  "paliers.json",
+  "pertinence.parquet",
+  "pertinence_aap.parquet",
+  "poids.json",
+  "profils_ecartes.parquet",
+  "scenarios.json",
+  "scenarios.parquet",
+  "meta.json"
+ ]
+}
