@@ -302,6 +302,32 @@ async function verifierProfil(navigateur, enIframe) {
   await ctx.close();
 }
 
+/* Vue France 2030 (HF-102) : crédits du programme 424, aides observées, prévisions et rang, mention, CSV, synthèse ; direct et iframe. */
+async function verifierFrance2030(navigateur, enIframe) {
+  const nom = 'France 2030' + (enIframe ? ' (iframe)' : '');
+  console.log('--- strat : ' + nom);
+  fs.mkdirSync(CAPTURES, { recursive: true });
+  const { ctx, page, erreurs } = await nouvellePage(navigateur, { viewport: { width: 1280, height: 900 } });
+  let cible = page;
+  if (enIframe) cible = await ouvrirIframe(page, PAGES.strat.fichier); else await ouvrirDirect(page, PAGES.strat.fichier);
+  await aller(cible, 'france-2030'); await attends(300);
+  const norm = t => t.replace(/\u202f|\u00a0/g, ' ');
+  const txt = norm(await cible.innerText('#v-france-2030'));
+  verifie(await cible.evaluate(() => !document.getElementById('v-france-2030').hidden), nom + ' : vue affichée par aller()');
+  verifie(/Crédits du programme 424/.test(txt) && !!(await cible.$('#tab-f2030-credits')), nom + ' : crédits du programme 424');
+  verifie(/Aides France 2030 opérées par l'ADEME/.test(txt) && /avances remboursables/.test(txt) && !!(await cible.$('#tab-f2030-aides')), nom + ' : aides observées, avances comptées à part');
+  verifie(!!(await cible.$('#tab-f2030-prev')) && /rang|hors classement/i.test(txt), nom + ' : prévisions 2027-2029 et rang général');
+  verifie(/Couverture partielle/.test(txt), nom + ' : couverture partielle signalée');
+  verifie(/Prévision indicative ; fiabilité mesurée : .* un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains\./.test(txt), nom + ' : mention obligatoire');
+  verifie((await cible.$$('#v-france-2030 button[data-csv]')).length >= 2, nom + ' : exports CSV');
+  await aller(cible, 'synthese'); await attends(300);
+  verifie(/France 2030/.test(await cible.innerText('#v-synthese')), nom + ' : encadré France 2030 dans la note de synthèse');
+  verifie(await cible.evaluate(() => !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(document.body.innerText)), nom + ' : aucun identifiant à 9 chiffres');
+  verifie(erreurs.length === 0, nom + ' : aucune erreur console / réseau (' + erreurs.join(' | ') + ')');
+  if (!enIframe) { await aller(cible, 'france-2030'); await attends(200); await page.screenshot({ path: path.join(CAPTURES, 'france-2030.png'), fullPage: true }); }
+  await ctx.close();
+}
+
 /* Note de synthèse, impression (émulation print), exports CSV en direct et repli dans un iframe sandbox. */
 async function verifierSynthese(navigateur) {
   const nom = 'synthèse';
@@ -502,6 +528,8 @@ async function verifierQualite(navigateur) {
   await verifierProfil(navigateur, false);
   await verifierProfil(navigateur, true);
   await verifierSynthese(navigateur);
+  await verifierFrance2030(navigateur, false);
+  await verifierFrance2030(navigateur, true);
   await verifierFiche(navigateur, false);
   await verifierFiche(navigateur, true);
   for (const nom of Object.keys(PAGES)) {

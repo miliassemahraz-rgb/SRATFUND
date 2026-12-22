@@ -1078,6 +1078,25 @@ glossaire:
     voir: [pertinence_entreprises, edition_deduite]
 
 # ---------------------------------------------------------------------------------------------------------------
+  - id: france_2030
+    terme: France 2030
+    synonymes: ["programme 424", "France2030", "PIA 4", "investissements d'avenir", "plan France 2030"]
+    d: >-
+      France 2030 est le plan d'investissement de l'État (programme budgétaire 424). La vue France 2030 réunit ses crédits
+      (PLF et LFI), les aides opérées par l'ADEME publiées en données ouvertes (subventions et, à part, avances remboursables),
+      les prévisions 2027-2029 du dispositif et son rang dans le classement général. Couverture partielle : les volets
+      Bpifrance, ANR et Banque des Territoires ne publient pas leurs aides ligne à ligne (HF-102, proposée).
+    sec: "strat:france-2030"
+    voir: [dispositif]
+  - id: etalement
+    terme: étalement des montants pluriannuels
+    synonymes: ["étalement", "prorata temporis", "projets pluriannuels", "montants étalés"]
+    d: >-
+      Le montant d'un projet européen (CORDIS) est réparti sur les années de sa période au prorata des jours, jamais avant
+      l'année de signature, pour que la série annuelle représente les montants de chaque année plutôt qu'un pic l'année de
+      signature (HF-99, proposée).
+    sec: "strat:methode"
+    voir: [dispositif]
 sections:
   strat:
     vue-ensemble:
@@ -1116,6 +1135,12 @@ sections:
       lecture: "Choisir au moins une dimension et une année. La phrase de synthèse résume le résultat ; les cartes donnent le volume attendu avec sa fourchette, la probabilité de hausse, le rang du profil et le nombre de dispositifs accessibles. Le tableau liste les dispositifs triés par rang multicritère, avec la part de leurs montants versée à ce profil. Un profil observé sur moins de 30 entreprises n'a aucun chiffre. Les profils écartés avant le classement (section publique, aucun dispositif accessible) sont listés en bas de page avec leur motif et restent consultables."
       decisions: "Savoir quels dispositifs proposer à un client donné, vérifier qu'il y a assez d'observations, repérer les appels à déposer et choisir les profils de clients à démarcher en premier."
       questions: ["Comment trouver les dispositifs pour un client donné ?", "Pourquoi données insuffisantes ?", "Comment est calculé le volume attendu d'un profil ?", "Pourquoi certains profils sont-ils écartés ?"]
+    france-2030:
+      titre: France 2030
+      role: "Montrer les résultats observés du programme France 2030 (crédits du programme 424, aides opérées par l'ADEME), ses prévisions 2027-2029 et la place de ses dispositifs dans le classement général."
+      lecture: "Le premier tableau donne les crédits par année et par étape (PLF, LFI), avec le périmètre quand seul le budget vert ou les subventions aux opérateurs sont publiés. Le deuxième donne les aides observées par année, les avances remboursables à part. Le dernier donne la prévision centrale, la fourchette, la tendance et le rang général de chaque dispositif France 2030."
+      decisions: "Juger si France 2030 doit être une priorité pour un client, en tenant compte de la couverture partielle (volets Bpifrance, ANR et Banque des Territoires non publiés ligne à ligne)."
+      questions: ["Pourquoi la couverture est-elle partielle ?", "Pourquoi les avances remboursables sont-elles à part ?", "Que veut dire hors classement ?"]
     synthese:
       titre: Note de synthèse
       role: "Réunir sur deux pages A4 l'essentiel de la stratégie 2027-2029 pour un comité de direction : contexte, priorités robustes et noyau stable, profils à cibler, dispositifs à éviter, signaux, appels qui ferment, limites."
