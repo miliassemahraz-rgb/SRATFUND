@@ -9,6 +9,13 @@ annee_fin: 2026
 # ciblage seulement.
 exclure_sources: [minimis]
 
+# Étalement des engagements pluriannuels (HF-99, statut PROPOSÉ, principe fixé avant mesure) : pour ces sources, le
+# montant d'une aide dont la période (date_debut, date_fin) est connue est réparti entre les années au prorata des jours,
+# jamais avant l'année de signature. Les comptes d'aides et de bénéficiaires restent à l'année de signature.
+# Liste vide = ancien comportement (montant entier à l'année de signature).
+etalement:
+  sources: [cordis_fr, cordis_h2020]
+
 # Dernière année complète PAR SOURCE (SOURCES.md § 4 ; HF-13). Une année postérieure est marquée incomplète.
 # HYPOTHÈSE (HF-13) : ademe 2025 est probablement presque complète (SOURCES.md ne la confirme pas : la dernière année
 # mesurée par inférence est 2024) ; une source absente de cette liste n'est bornée que par la date as_of.

@@ -53,7 +53,10 @@ def parse(raw: bytes, source_url: str, sha256: str, name: str = NAME, annee_min:
     except (zipfile.BadZipFile, KeyError) as e:
         raise SchemaError(f"CORDIS : archive inattendue ({e}).") from e
     fr = org[(org["country"] == "FR") & (org["activityType"] == "PRC")].copy()
-    fr = fr.merge(pr[["id", "ecSignatureDate", "fundingScheme", "title"]], left_on="projectID", right_on="id",
+    for col in ("startDate", "endDate"):          # absentes d'anciens extraits : période inconnue, pas d'étalement
+        if col not in pr.columns:
+            pr[col] = pd.NA
+    fr = fr.merge(pr[["id", "ecSignatureDate", "startDate", "endDate", "fundingScheme", "title"]], left_on="projectID", right_on="id",
                   how="left")
     date = pd.to_datetime(fr["ecSignatureDate"], errors="coerce")
     out = pd.DataFrame({
@@ -71,6 +74,8 @@ def parse(raw: bytes, source_url: str, sha256: str, name: str = NAME, annee_min:
         "objectif": fr["title"],
         "source_url": source_url,
         "source_sha256": sha256,
+        "date_debut": pd.to_datetime(fr["startDate"], errors="coerce"),   # période du projet, pour l'étalement (HF-99)
+        "date_fin": pd.to_datetime(fr["endDate"], errors="coerce"),
     })
     out, dropped = c.keep_valid_amounts(out, strictly_positive=True)
     bad_date = out["annee"].isna()

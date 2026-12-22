@@ -164,6 +164,12 @@ def build(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame, reg
         a = dispositifs.assign(a, refs)
     a = a[~a["source"].astype("string").isin(par["exclure_sources"])].copy()
     a["annee"] = pd.to_numeric(a["annee"], errors="coerce")
+    # Comptes (aides, bénéficiaires) à l'année de signature ; montants étalés sur la période financée (HF-99).
+    signes = a[a["annee"].isin(annees)].copy()
+    sources_etalees = (par.get("etalement") or {}).get("sources") or []
+    if sources_etalees:
+        from frstrat import etalement
+        a = etalement.etaler(a, sources_etalees)
     a = a[a["annee"].isin(annees)].copy()
     a["annee"] = a["annee"].astype(int)
     a["montant_eur"] = pd.to_numeric(a["montant_eur"], errors="coerce").fillna(0.0)
@@ -176,8 +182,13 @@ def build(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame, reg
     grille = pd.MultiIndex.from_product([ids, annees], names=["dispositif_id", "annee"])
     sirens = a["siren"].astype("string") if "siren" in a.columns else pd.Series(pd.NA, index=a.index, dtype="string")
     a["_siren"] = sirens.where(sirens.notna() & (sirens != "masque"))
-    g = a.groupby(["dispositif_id", "annee"]).agg(montant=("montant_eur", "sum"), n_aides=("montant_eur", "size"),
-                                                   n_beneficiaires=("_siren", "nunique"))
+    signes["annee"] = signes["annee"].astype(int)
+    signes["dispositif_id"] = signes["dispositif_id"].astype(str)
+    s_sir = signes["siren"].astype("string") if "siren" in signes.columns else pd.Series(pd.NA, index=signes.index, dtype="string")
+    signes["_siren"] = s_sir.where(s_sir.notna() & (s_sir != "masque"))
+    g = pd.concat([a.groupby(["dispositif_id", "annee"])["montant_eur"].sum().rename("montant"),
+                   signes.groupby(["dispositif_id", "annee"]).agg(n_aides=("montant_eur", "size"),
+                                                                  n_beneficiaires=("_siren", "nunique"))], axis=1)
     p = g.reindex(grille).fillna(0).reset_index()
     # Un net négatif (ajustements négatifs sans aide à compenser, HF-94) n'est pas un financement négatif :
     # le montant annuel d'un dispositif est borné à 0, ce qui évite aussi les log1p invalides.

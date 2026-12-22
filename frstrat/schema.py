@@ -25,6 +25,8 @@ AIDES_COLUMNS: dict[str, str] = {
     "seuil_publication_eur": "float64",     # seuil sous lequel la source ne publie pas (23 000 € pour certaines), NA si aucun
     "drapeau_montant": "string",            # extreme, rond_million, ajustement_negatif, net_apres_annulation (séparés par « ; »)
     "drapeau_doublon": "string",            # doublon_probable : même clé dans la source sans objet distinctif, gardé
+    "date_debut": "datetime64[ns]",         # début de la période financée (engagement pluriannuel), NA si inconnu (HF-99)
+    "date_fin": "datetime64[ns]",           # fin de la période financée, NA si inconnue (HF-99)
 }
 ENTREPRISES_COLUMNS: dict[str, str] = {
     "siren": "string", "naf": "string", "section_naf": "string", "tranche_effectif": "string",
