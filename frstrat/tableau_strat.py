@@ -36,7 +36,7 @@ HORIZONS = (2027, 2028, 2029)
 TAILLE_MAX = 3_000_000                       # octets de JSON embarqué
 COMMANDE = "python -m frstrat strategie"
 SECTIONS = ("vue-ensemble", "opportunites", "feuille-de-route", "appels-a-projets", "activites-clients", "profil", "previsions",
-            "multicritere", "scenarios", "synthese", "methode", "dispositif")
+            "multicritere", "scenarios", "synthese", "methode", "dispositif", "france-2030")
 ATTENTE = {
     "vue-ensemble": "Stratégie 2027-2029 en attente de résultats : lancer `{c}` pour produire les prévisions.",
     "opportunites": "Opportunités ouvertes en attente : elles se lisent dans la table « aap » publiée par la collecte, "
@@ -52,6 +52,7 @@ ATTENTE = {
     "scenarios": "Scénarios en attente de résultats : lancer `{c}`.",
     "methode": "Tableau des modèles candidats en attente de résultats : lancer `{c}`.",
     "dispositif": "Fiche d'un dispositif en attente de résultats : lancer `{c}`.",
+    "france-2030": "France 2030 en attente de résultats : lancer `{c}` après une collecte qui contient le jeu ADEME « Programmes d'État ».",
 }
 
 
@@ -768,6 +769,69 @@ def _methode(res: dict) -> dict:
     return out
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# France 2030 (route #france-2030) : agrégats seulement, aucun bénéficiaire nommé ni identifiant.
+FRANCE_2030_DISPOSITIFS = ("france_2030_ademe", "france_2030_anr", "france_2030_bpifrance", "france_2030_cdc", "pia_ademe")
+
+
+def _france2030(meta: dict | None, collecte_base: Path | None, disp: list[dict], cl: dict) -> dict | None:
+    """Crédits du programme 424, aides France 2030 observées (ADEME « Programmes d'État »), prévisions et rang des dispositifs
+    France 2030. Les avances remboursables sont comptées à part, jamais additionnées aux subventions (HF-94)."""
+    vc = (meta or {}).get("version_collecte")
+    out: dict = {}
+    try:
+        b = lecture.load("budget_etat", vc, collecte_base)
+        b = b[b["programme_code"].astype("string") == "424"]
+        cred = {}
+        # périmètre préféré : crédits du programme ; à défaut le budget vert (même total observé en 2024-2025) ; à défaut les
+        # seules subventions aux opérateurs (partiel, signalé « pe »)
+        ordre = {"credits_programme": 0, "budget_vert": 1, "subventions_operateurs": 2}
+        for (an, et), g in b.groupby([pd.to_numeric(b["annee"]).astype(int), b["etape"].astype(str)]):
+            per = min(g["perimetre"].astype(str).unique(), key=lambda x: ordre.get(x, 9))
+            gg = g[g["perimetre"].astype(str) == per]
+            cred.setdefault(str(an), {})[et] = _c({"ae": _m(gg["ae"].sum(min_count=1)), "cp": _m(gg["cp"].sum(min_count=1)),
+                                                   "pe": per if per != "credits_programme" else None})
+        b = b[b["perimetre"].astype("string") == "credits_programme"]
+        act = (b.dropna(subset=["action"]).groupby(["action", "action_libelle"]).size().reset_index())
+        out["credits"] = cred
+        out["actions"] = [{"c": str(r["action"]), "l": str(r["action_libelle"])} for _, r in act.iterrows()]
+    except (OSError, ValueError, KeyError):
+        pass
+    try:
+        a = lecture.load("aides", vc, collecte_base)
+        a = a[(a["source"].astype("string") == "ademe_programmes_etat")
+              & a["dispositif_source"].astype("string").str.contains("France ?2030", case=False, regex=True).fillna(False)]
+        if len(a):
+            a = a.assign(m=pd.to_numeric(a["montant_eur"], errors="coerce").fillna(0.0),
+                         av=a["nature_montant"].astype("string").eq("avance_remboursable").fillna(False))
+            par_an = {}
+            for (an, av), g in a.groupby([pd.to_numeric(a["annee"]).astype(int), "av"]):
+                par_an.setdefault(str(an), {})["avance" if av else "subvention"] = _m(g["m"].sum())
+                par_an[str(an)]["n" + ("a" if av else "s")] = int(len(g))
+            sub = a[~a["av"]]
+            themes = (sub.groupby(sub["dispositif_libelle"].astype("string").fillna("(non renseigné)"))["m"]
+                      .agg(["sum", "size"]).sort_values("sum", ascending=False).head(12))
+            cat = sub.groupby(sub["categorie"].astype("string").fillna("inconnue"))["m"].sum().sort_values(ascending=False)
+            sec = sub["naf"].astype("string").str[:2] if "naf" in sub.columns else None
+            out["aides"] = {"par_annee": par_an, "total_subventions": _m(sub["m"].sum()), "total_avances": _m(a.loc[a["av"], "m"].sum()),
+                            "n": int(len(a)), "themes": [{"l": str(k), "m": _m(v["sum"]), "n": int(v["size"])} for k, v in themes.iterrows()],
+                            "categories": [{"l": str(k), "m": _m(v)} for k, v in cat.items()],
+                            "naf_renseigne": float(sec.notna().mean()) if sec is not None else None}
+    except (OSError, ValueError, KeyError):
+        pass
+    ids = set(FRANCE_2030_DISPOSITIFS)
+    out["dispositifs"] = [x["i"] for x in disp if x.get("i") in ids]
+    rangs = {}
+    for k, v in (cl or {}).items():
+        if not k.startswith("dispositif|"):
+            continue
+        for x in (v.get("lignes") if isinstance(v, dict) else None) or []:
+            if isinstance(x, dict) and x.get("i") in ids:
+                rangs.setdefault(x["i"], {})[k.split("|", 1)[1]] = x.get("rg")
+    out["rangs"] = rangs
+    return out if (out.get("credits") or out.get("aides") or out["dispositifs"]) else None
+
+
 def _arrondir(o, nd: int = 5):
     """Arrondit tous les flottants (pas de longue suite de chiffres dans la page) et remplace les non finis par None."""
     if isinstance(o, float):
@@ -842,10 +906,14 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
         "activites": _activites(res, fiches),
         "activites_retirees": [{"s": k, "n": v} for k, v in sorted(((meta.get("ciblage_profil") or {}).get("activites_retirees") or {}).items())],
         "feuille": feuille,
+        "france2030": None,
         "scenarios": _scenarios(res),
         "methode": _methode(res),
         "communs": fiches.communs, "fiches": fiches.liste})
+    d["france2030"] = _france2030(meta, collecte_base, d["dispositifs"], cl)
     d["attente"] = {}
+    if not d["france2030"]:
+        d["attente"]["france-2030"] = ATTENTE["france-2030"].format(c=COMMANDE)
     if not aap["series"]:
         d["attente"]["appels-a-projets"] = ATTENTE["appels-a-projets"].format(c=COMMANDE)
     if not d["opportunites"]["publie"]:

@@ -440,6 +440,7 @@ footer .libelle{max-width:90ch}
         <li><a href="#previsions" data-route="previsions">Prévisions</a></li>
         <li><a href="#multicritere" data-route="multicritere">Multicritère</a></li>
         <li><a href="#scenarios" data-route="scenarios">Scénarios</a></li>
+        <li><a href="#france-2030" data-route="france-2030">France 2030</a></li>
         <li><a href="#synthese" data-route="synthese">Note de synthèse</a></li>
         <li><a href="#methode" data-route="methode">Méthode et fiabilité</a></li>
       </ul>
@@ -559,6 +560,14 @@ footer .libelle{max-width:90ch}
     <h2 id="t-scen">Scénarios</h2>
     <p class="intro">Que devient la prévision si le contexte change ? L'écart au scénario central se compose d'un effet du modèle et d'un effet structurel dont l'élasticité est déclarée, pas estimée.</p>
     <div id="scen-corps"></div>
+  </div></div>
+</section>
+
+<section class="vue" id="v-france-2030" aria-labelledby="t-f2030" hidden>
+  <div class="bande"><div class="cadre">
+    <h2 id="t-f2030">France 2030</h2>
+    <p class="intro">Résultats observés du programme (crédits du programme 424 et aides publiées en données ouvertes), prévisions 2027-2029 et place des dispositifs France 2030 dans le classement général.</p>
+    <div id="f2030-corps"></div>
   </div></div>
 </section>
 
@@ -1733,6 +1742,60 @@ function rendreRangProfils() {
     h('thead', null, h('tr', null, ['Rang', 'Profil', 'Robustesse', 'Volume attendu ' + an, 'Variation vs ' + C.annee_base, 'Dispositifs accessibles', 'Probabilité de hausse', ''].map((t, i) => h('th', {c: i === 0 || i >= 3 && i < 7 ? 'n' : ''}, t)))), tb)));
 }
 
+/* ---------- France 2030 (route #france-2030) : agrégats publics seulement ---------- */
+const NOM_ETAPE = {plf: 'PLF', lfi: 'LFI'};
+const NOM_PERIM = {budget_vert: 'périmètre « budget vert »', subventions_operateurs: 'subventions aux opérateurs seulement (partiel)'};
+function rendreFrance2030() {
+  const z = vider($('f2030-corps'));
+  const F = D.france2030;
+  if (!D.present || !F) { z.appendChild(attente('france-2030')); return; }
+  z.appendChild(mentions(['dispositif']));
+  z.appendChild(h('p', {c: 'petit', style: 'max-width:80ch'}, 'Couverture partielle : seules les aides France 2030 opérées par l\'ADEME sont publiées ligne à ligne en données ouvertes (jeu « Programmes d\'État »). Les volets opérés par Bpifrance, l\'ANR et la Banque des Territoires ne le sont pas : ils apparaissent ici par les crédits du programme 424, pas par leurs bénéficiaires.'));
+  // 1. crédits
+  if (F.credits) {
+    const ans = Object.keys(F.credits).sort();
+    const b = h('div', {c: 'bloc'}, h('h3', null, 'Crédits du programme 424 « Financement des investissements stratégiques »'));
+    const L = [];
+    ans.forEach(an => ['plf', 'lfi'].forEach(et => { const x = F.credits[an][et]; if (x) L.push([an, NOM_ETAPE[et], x.ae ? x.ae : null, x.cp, x.pe ? NOM_PERIM[x.pe] || x.pe : 'programme complet']); }));
+    b.appendChild(h('div', {c: 'tab-def'}, h('table', {id: 'tab-f2030-credits'}, h('thead', null, h('tr', null, h('th', null, 'Année'), h('th', null, 'Étape'), h('th', {c: 'n'}, 'Autorisations d\'engagement'), h('th', {c: 'n'}, 'Crédits de paiement'), h('th', null, 'Périmètre'))),
+      h('tbody', null, L.map(r => h('tr', null, h('td', null, r[0]), h('td', null, r[1]), h('td', {c: 'n'}, r[2] != null ? eurM(r[2]) : '–'), h('td', {c: 'n'}, eurM(r[3])), h('td', {c: 'petit'}, r[4])))))));
+    if (F.actions && F.actions.length) b.appendChild(h('p', {c: 'petit', style: 'margin-top:8px'}, 'Actions du programme : ' + F.actions.map(a => a.c + ' ' + a.l).join(' ; ') + '.'));
+    b.appendChild(btnCsv(exportBase('france2030_credits') + '.csv', () => ({entetes: ['Année', 'Étape', 'AE (M€)', 'CP (M€)', 'Périmètre'], lignes: L.concat(lignesMention(['dispositif']))})));
+    z.appendChild(b);
+  }
+  // 2. aides observées
+  if (F.aides) {
+    const A = F.aides, ans = Object.keys(A.par_annee).sort();
+    const b = h('div', {c: 'bloc'}, h('h3', null, 'Aides France 2030 opérées par l\'ADEME (observées)'));
+    b.appendChild(h('p', null, eurM(A.total_subventions) + ' de subventions et ' + eurM(A.total_avances) + ' d\'avances remboursables sur ' + pl(A.n, 'aide', 'aides') + '. Les avances sont remboursables : elles sont comptées à part et n\'entrent pas dans les prévisions.'));
+    const L = ans.map(an => { const x = A.par_annee[an]; return [an, x.subvention || 0, x.ns || 0, x.avance || 0, x.na || 0]; });
+    b.appendChild(h('div', {c: 'tab-def'}, h('table', {id: 'tab-f2030-aides'}, h('thead', null, h('tr', null, h('th', null, 'Année'), h('th', {c: 'n'}, 'Subventions'), h('th', {c: 'n'}, 'Nombre'), h('th', {c: 'n'}, 'Avances remboursables'), h('th', {c: 'n'}, 'Nombre'))),
+      h('tbody', null, L.map(r => h('tr', null, h('td', null, r[0]), h('td', {c: 'n'}, eurM(r[1])), h('td', {c: 'n'}, nb(r[2])), h('td', {c: 'n'}, eurM(r[3])), h('td', {c: 'n'}, nb(r[4]))))))));
+    if (A.categories && A.categories.length) b.appendChild(h('p', {style: 'margin-top:8px'}, 'Subventions par taille d\'entreprise : ' + A.categories.map(c => c.l + ' ' + eurM(c.m)).join(' ; ') + '.'));
+    if (A.themes && A.themes.length) {
+      b.appendChild(h('h4', {style: 'margin-top:12px'}, 'Principaux appels et thèmes (subventions)'));
+      b.appendChild(h('div', {c: 'tab-def'}, h('table', {id: 'tab-f2030-themes'}, h('thead', null, h('tr', null, h('th', null, 'Appel ou thème'), h('th', {c: 'n'}, 'Subventions'), h('th', {c: 'n'}, 'Aides'))),
+        h('tbody', null, A.themes.map(t => h('tr', null, h('td', null, t.l), h('td', {c: 'n'}, eurM(t.m)), h('td', {c: 'n'}, nb(t.n))))))));
+    }
+    b.appendChild(btnCsv(exportBase('france2030_aides') + '.csv', () => ({entetes: ['Année', 'Subventions (M€)', 'Nombre', 'Avances (M€)', 'Nombre'], lignes: L.concat(lignesMention(['dispositif']))})));
+    z.appendChild(b);
+  }
+  // 3. prévisions et rang
+  const ids = (F.dispositifs || []).filter(i => LIB_DISP[i]);
+  const b = h('div', {c: 'bloc'}, h('h3', null, 'Prévisions 2027-2029 et place dans le classement général'));
+  if (!ids.length) b.appendChild(h('p', {c: 'petit'}, 'Aucun dispositif France 2030 n\'a encore de prévision publiée.'));
+  else {
+    const hz = (D.meta && D.meta.horizons) || ['2027', '2028', '2029'];
+    const L = [];
+    ids.forEach(i => { const d = LIB_DISP[i]; hz.forEach(an => { const y = (d.y || {})[String(an)]; if (!y) return; L.push({i: i, l: d.l, an: an, c: y.c, b: y.b, h: y.h, t: y.t, m: y.m, rg: ((F.rangs || {})[i] || {})[String(an)], sp: d.sp}); }); });
+    b.appendChild(h('div', {c: 'tab-def'}, h('table', {id: 'tab-f2030-prev'}, h('thead', null, h('tr', null, h('th', null, 'Dispositif'), h('th', null, 'Année'), h('th', {c: 'n'}, 'Prévision centrale'), h('th', {c: 'n'}, 'Fourchette'), h('th', null, 'Tendance'), h('th', {c: 'n'}, 'Rang général'), h('th', null, 'Pertinence'))),
+      h('tbody', null, L.map(r => h('tr', null, h('td', null, lienDisp(r.i, r.l)), h('td', null, String(r.an)), h('td', {c: 'n'}, r.c != null ? eur(r.c) : 'n/d'), h('td', {c: 'n'}, r.b != null && r.h != null ? eur(r.b) + ' à ' + eur(r.h) : 'n/d'), h('td', null, r.t || 'n/d'), h('td', {c: 'n'}, r.rg != null ? nb(r.rg) : 'hors classement'), h('td', null, r.sp || 'n/d'))))))));
+    b.appendChild(noteHorizon('dispositifs'));
+    b.appendChild(btnCsv(exportBase('france2030_previsions') + '.csv', () => ({entetes: ['Dispositif', 'Année', 'Prévision centrale (k€)', 'Bas (k€)', 'Haut (k€)', 'Tendance', 'Rang général', 'Pertinence'],
+      lignes: L.map(r => [r.l, r.an, r.c, r.b, r.h, r.t, r.rg, r.sp]).concat(lignesMention(['dispositif']))})));
+  }
+  z.appendChild(b);
+}
 /* ---------- note de synthèse (route #synthese, imprimable sur 2 pages A4) ---------- */
 function court(t, n) { t = String(t || ''); return t.length > n ? t.slice(0, n - 1).trim() + '…' : t; }
 function renvoi(route, texte) { return h('span', {c: 'renvoi'}, ' → ', h('a', {href: '#' + route}, texte || 'voir')); }
@@ -1791,6 +1854,20 @@ function rendreSynthese() {
   }
   b5.appendChild(ul5);
   g.appendChild(b5);
+  /* France 2030 */
+  const F = D.france2030;
+  if (F) {
+    const bF = blocSynth('France 2030', 'france-2030', 'France 2030');
+    const uF = h('ul'), cr = F.credits || {}, aCr = Object.keys(cr).sort().filter(a => cr[a].plf || cr[a].lfi);
+    const der = aCr.filter(a => { const x = cr[a].plf || cr[a].lfi; return !x.pe || x.pe === 'budget_vert'; }).pop();
+    if (der) { const x = cr[der].plf || cr[der].lfi; uF.appendChild(h('li', null, 'Programme 424 : ' + eurM(x.cp) + ' de crédits de paiement au ' + (cr[der].plf ? 'PLF' : 'LFI') + ' ' + der + '.')); }
+    if (F.aides) uF.appendChild(h('li', null, 'Aides opérées par l\'ADEME observées : ' + eurM(F.aides.total_subventions) + ' de subventions (et ' + eurM(F.aides.total_avances) + ' d\'avances remboursables, comptées à part).'));
+    (F.dispositifs || []).filter(i => LIB_DISP[i]).forEach(i => { const d = LIB_DISP[i], y = (d.y || {})[an0()], rg = ((F.rangs || {})[i] || {})[an0()];
+      if (y) uF.appendChild(h('li', null, court(d.l, 60) + ' : ' + (y.c != null ? eur(y.c) : 'n/d') + ' prévus en ' + an0() + (rg != null ? ', rang ' + nb(rg) + ' du classement' : ', hors classement') + '.')); });
+    uF.appendChild(h('li', {c: 'petit'}, 'Couverture partielle : les volets Bpifrance, ANR et Banque des Territoires ne publient pas leurs aides ligne à ligne.'));
+    bF.appendChild(uF);
+    g.appendChild(bF);
+  }
   /* opportunités qui ferment */
   const b6 = blocSynth('Opportunités qui ferment sous ' + ((O && O.seuil_jours) || 30) + ' jours', 'opportunites', 'Opportunités');
   if (!O || !O.publie) b6.appendChild(h('p', {c: 'petit'}, 'Opportunités non publiées.'));
@@ -2443,7 +2520,7 @@ window.addEventListener('hashchange', () => { CIBLE = null; });
 /* ---------- routage ---------- */
 const ROUTES = {'vue-ensemble': ['Vue d\'ensemble', null], opportunites: ['Opportunités ouvertes', rendreOpportunites], 'feuille-de-route': ['Feuille de route', rendreFeuille], 'appels-a-projets': ['Appels à projets', rendreAap],
   'activites-clients': ['Activités et clients', rendreActivites], profil: ['Clients cibles', rendreProfil], previsions: ['Prévisions', rendrePrevisions], multicritere: ['Multicritère', rendreMulticritere],
-  scenarios: ['Scénarios', rendreScenarios], synthese: ['Note de synthèse', rendreSynthese], methode: ['Méthode et fiabilité', rendreMethode],
+  scenarios: ['Scénarios', rendreScenarios], 'france-2030': ['France 2030', rendreFrance2030], synthese: ['Note de synthèse', rendreSynthese], methode: ['Méthode et fiabilité', rendreMethode],
   dispositif: ['Fiche d\'un dispositif', rendreFiche]};
 function majBords(nav) { nav.classList.toggle('bg', nav.scrollLeft > 2); nav.classList.toggle('bd', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2); }
 let ROUTE = null, FICHE = null, RETOUR = null;
