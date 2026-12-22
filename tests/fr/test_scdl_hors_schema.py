@@ -108,3 +108,11 @@ def test_parse_avec_annee_deduite_du_titre():
     raw = "Montant versé;Code SIRET\n1000;55210055400013\n".encode()
     d = sh.parse(raw, "u", "s", {"id": "ds1", "nom": "X", "titre": "Subventions versées 2019 - Y"}, 2016)
     assert d["annee"].tolist() == [2019] and d["siren"].iloc[0] == "552100554"
+
+
+def test_annee_lue_dans_un_libelle_et_titre_multi_annees_refuse():
+    raw = "Publication;Montant de la subvention;Nom de l'organisme bénéficiaire\nCA 2018;2000;X\nCA 2021;50;Y\n".encode()
+    d = sh.parse(raw, "u", "s", {"id": "ds1", "nom": "Ville de Paris", "titre": "Subventions versées à partir de 2018"}, 2016)
+    assert sorted(d["annee"].tolist()) == [2018, 2021]
+    with pytest.raises(SchemaError, match="année ou date"):
+        sh.choisir_colonnes(["Bénéficiaire", "Montant"], "Subventions versées - Annexe à partir de 2018")

@@ -105,6 +105,12 @@ def norm_col(nom) -> str:
     return re.sub(r"[^a-z0-9]", "", t.lower())
 
 
+def norm_col_espaces(texte: str) -> str:
+    """Minuscules sans accents, espaces conservés (recherche de mots dans un titre)."""
+    t = unicodedata.normalize("NFKD", str(texte)).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"\s+", " ", t)
+
+
 def decode_bytes(raw: bytes) -> str:
     if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):          # UTF-16 avec marque d'ordre des octets (export Excel)
         return raw.decode("utf-16")

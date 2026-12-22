@@ -4,11 +4,11 @@
    "chiffres": [
     {
      "libelle": "Nouvelles aides",
-     "valeur": "39 650"
+     "valeur": "310 443"
     },
     {
      "libelle": "Montant",
-     "valeur": "1,6 Md€"
+     "valeur": "14,1 Md€"
     }
    ],
    "date": "2026-12-22",
@@ -19,10 +19,10 @@
     "source_url": ""
    },
    "id": "sources:nouvelles:scdl_hors_schema:2026-S52",
-   "importance": 10.112,
-   "resume": "39 650 aides absentes de la version précédente, pour 1,6 Md€.",
+   "importance": 11.165,
+   "resume": "310 443 aides absentes de la version précédente, pour 14,1 Md€.",
    "rubrique": "Sources",
-   "titre": "Subventions hors schéma SCDL : 39 650 nouvelles aides depuis la semaine précédente",
+   "titre": "Subventions hors schéma SCDL : 310 443 nouvelles aides depuis la semaine précédente",
    "version": "2026-S52"
   },
   {
@@ -45,7 +45,7 @@
    },
    "id": "sources:qualite:scdl_hors_schema:2026-S52",
    "importance": 9.9,
-   "resume": "Subventions hors schéma SCDL : indicateur de santé rouge (34 % de montants nuls, négatifs ou absents; 38.2 % de lignes en doublon (15169)). Premier relevé de qualité : l'état précédent n'est pas connu.",
+   "resume": "Subventions hors schéma SCDL : indicateur de santé rouge (7 % de montants nuls, négatifs ou absents; 17.5 % de lignes en doublon (54738)). Premier relevé de qualité : l'état précédent n'est pas connu.",
    "rubrique": "Sources",
    "titre": "Qualité des données : Subventions hors schéma SCDL passe à rouge",
    "version": "2026-S52"
@@ -122,6 +122,130 @@
    "resume": "Le jeu « PAP Opérateurs » du PLF 2027 publié le 09/11/2026 donne 50,6 Md€ de subventions de l'État aux opérateurs, contre 50,9 Md€ en LFI 2026 (−0,6 %) : 24 programme(s) en hausse, 36 en baisse. Étape : PLF 2027 déposé ; aucun jeu LFI 2027 publié. Indicateur approché : subventions aux opérateurs, non crédits des programmes entiers.",
    "rubrique": "Budget",
    "titre": "Budget de l'État : PLF 2027, subventions aux opérateurs publié le 09/11/2026",
+   "version": "2026-S52"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Subventions hors schéma SCDL"
+    },
+    {
+     "libelle": "Aides 2025",
+     "valeur": "245"
+    },
+    {
+     "libelle": "Aides 2024",
+     "valeur": "134"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "+83 %"
+    },
+    {
+     "libelle": "Montant 2025",
+     "valeur": "17 M€"
+    },
+    {
+     "libelle": "Montant 2024",
+     "valeur": "17 M€"
+    }
+   ],
+   "date": "2026-12-22",
+   "detail": {
+    "a_savoir": [
+     "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
+    ],
+    "regions": [
+     {
+      "nombre": 309,
+      "region_code": "75"
+     },
+     {
+      "nombre": 73,
+      "region_code": "11"
+     },
+     {
+      "nombre": 14,
+      "region_code": "76"
+     },
+     {
+      "nombre": 5,
+      "region_code": "52"
+     }
+    ],
+    "secteurs": [
+     {
+      "nombre": 146,
+      "section": "S"
+     },
+     {
+      "nombre": 76,
+      "section": "Q"
+     },
+     {
+      "nombre": 53,
+      "section": "R"
+     },
+     {
+      "nombre": 45,
+      "section": "M"
+     },
+     {
+      "nombre": 33,
+      "section": "N"
+     },
+     {
+      "nombre": 19,
+      "section": "P"
+     },
+     {
+      "nombre": 14,
+      "section": "O"
+     },
+     {
+      "nombre": 9,
+      "section": "L"
+     },
+     {
+      "nombre": 8,
+      "section": "J"
+     }
+    ],
+    "serie": [
+     {
+      "annee": 2022,
+      "montant_eur": 26473212.0,
+      "nombre": 193
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 18517831.0,
+      "nombre": 166
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 16807174.0,
+      "nombre": 134
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 16541592.0,
+      "nombre": 245
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 20860978.0,
+      "nombre": 162
+     }
+    ],
+    "source_url": "https://tabular-api.data.gouv.fr/api/resources/cdad1046-30df-4fc8-9490-d7da4b7a6ebd/data/"
+   },
+   "id": "dispositif-hausse:scdl_hors_schema:236b0c77:2026",
+   "importance": 7.219,
+   "resume": "245 aides en 2025 contre 134 en 2024 (+83 %), pour 17 M€ contre 17 M€.",
+   "rubrique": "Dispositifs",
+   "titre": "Subventions hors schéma SCDL : « Bordeaux Métropole », hausse de 83 % du nombre d'aides en 2025",
    "version": "2026-S52"
   },
   {
@@ -1173,138 +1297,202 @@
   }
  ],
  "alertes": [],
- "montant_eur": 1559647619.49,
- "non_listees_siren_non_verifie": 38609,
- "nouvelles": 39650,
+ "montant_eur": 14135931103.740002,
+ "non_listees_siren_non_verifie": 265381,
+ "nouvelles": 310443,
  "par_categorie": {
   "ETI": {
-   "montant_eur": 16093787.04,
-   "n": 147
+   "montant_eur": 433720823.66,
+   "n": 24753
   },
   "GE": {
-   "montant_eur": 5999615.02,
-   "n": 47
+   "montant_eur": 79261430.12,
+   "n": 1090
   },
   "PME": {
-   "montant_eur": 136230865.73,
-   "n": 821
+   "montant_eur": 465806252.76,
+   "n": 18929
   },
   "inconnu": {
-   "montant_eur": 1401323351.7,
-   "n": 38635
+   "montant_eur": 13157142597.2,
+   "n": 265671
   }
  },
  "par_region_code": {
+  "01": {
+   "montant_eur": 2617655.48,
+   "n": 182
+  },
+  "02": {
+   "montant_eur": 3333264.0,
+   "n": 101
+  },
+  "03": {
+   "montant_eur": 6391077.0,
+   "n": 382
+  },
+  "04": {
+   "montant_eur": 8000040.75,
+   "n": 588
+  },
+  "06": {
+   "montant_eur": 5839382.0,
+   "n": 417
+  },
   "11": {
-   "montant_eur": 8995433.26,
-   "n": 199
+   "montant_eur": 256307133.48,
+   "n": 14875
+  },
+  "24": {
+   "montant_eur": 15389409.37,
+   "n": 1254
+  },
+  "27": {
+   "montant_eur": 17999696.04,
+   "n": 2107
+  },
+  "28": {
+   "montant_eur": 19031120.1,
+   "n": 1498
   },
   "32": {
-   "montant_eur": 10000.0,
-   "n": 2
+   "montant_eur": 66474651.5,
+   "n": 3576
   },
   "44": {
-   "montant_eur": 54310.0,
-   "n": 3
+   "montant_eur": 41853240.19,
+   "n": 3152
   },
   "52": {
-   "montant_eur": 162496369.86,
-   "n": 678
+   "montant_eur": 178513411.28,
+   "n": 1825
   },
   "53": {
-   "montant_eur": 1934126.0,
-   "n": 88
+   "montant_eur": 31683417.44,
+   "n": 1816
   },
   "75": {
-   "montant_eur": 26400.0,
-   "n": 4
+   "montant_eur": 77605132.12,
+   "n": 2539
   },
   "76": {
-   "montant_eur": 3805655.82,
-   "n": 55
+   "montant_eur": 39530342.9,
+   "n": 2831
   },
   "84": {
-   "montant_eur": 17600.0,
-   "n": 10
+   "montant_eur": 77250800.18,
+   "n": 5176
+  },
+  "93": {
+   "montant_eur": 148872997.04,
+   "n": 2441
+  },
+  "94": {
+   "montant_eur": 2849025.8,
+   "n": 292
   },
   "inconnu": {
-   "montant_eur": 1382307724.55,
-   "n": 38611
+   "montant_eur": 13136389307.07,
+   "n": 265391
   }
  },
  "par_section_naf": {
+  "A": {
+   "montant_eur": 75020.0,
+   "n": 6
+  },
   "C": {
-   "montant_eur": 100000.0,
-   "n": 2
+   "montant_eur": 550607.0,
+   "n": 16
   },
   "E": {
-   "montant_eur": 143407.0,
-   "n": 9
+   "montant_eur": 543017.0,
+   "n": 28
+  },
+  "F": {
+   "montant_eur": 412017.0,
+   "n": 8
   },
   "G": {
-   "montant_eur": 932610.0,
-   "n": 7
+   "montant_eur": 1219880.0,
+   "n": 27
   },
   "H": {
-   "montant_eur": 5185.0,
-   "n": 2
+   "montant_eur": 58310.0,
+   "n": 10
   },
   "I": {
-   "montant_eur": 14901207.21,
-   "n": 22
+   "montant_eur": 17300169.36,
+   "n": 236
   },
   "J": {
-   "montant_eur": 635550.0,
-   "n": 32
+   "montant_eur": 5018145.0,
+   "n": 307
   },
   "K": {
-   "montant_eur": 951148.18,
-   "n": 5
+   "montant_eur": 1224148.1800000002,
+   "n": 31
   },
   "L": {
-   "montant_eur": 493426.45999999996,
-   "n": 4
+   "montant_eur": 4914945.26,
+   "n": 122
   },
   "M": {
-   "montant_eur": 3883246.34,
-   "n": 66
+   "montant_eur": 38986430.34,
+   "n": 814
   },
   "N": {
-   "montant_eur": 2562450.0,
-   "n": 14
+   "montant_eur": 30105393.68,
+   "n": 267
   },
   "O": {
-   "montant_eur": 19668517.48,
-   "n": 37
+   "montant_eur": 433193480.22,
+   "n": 25107
   },
   "P": {
-   "montant_eur": 31695142.41,
-   "n": 154
+   "montant_eur": 122190685.82,
+   "n": 3466
   },
   "Q": {
-   "montant_eur": 6343467.52,
-   "n": 104
+   "montant_eur": 103958584.51,
+   "n": 5502
   },
   "R": {
-   "montant_eur": 72931229.0,
-   "n": 214
+   "montant_eur": 129675800.23,
+   "n": 3440
   },
   "S": {
-   "montant_eur": 22118308.34,
-   "n": 369
+   "montant_eur": 110299963.07,
+   "n": 5676
   },
   "inconnu": {
-   "montant_eur": 1382282724.55,
-   "n": 38609
+   "montant_eur": 13136204507.07,
+   "n": 265380
   }
  },
  "par_source": {
   "scdl_hors_schema": {
-   "montant_eur": 1559647619.49,
-   "n": 39650
+   "montant_eur": 14135931103.740002,
+   "n": 310443
   }
  },
  "plus_grosses": [
+  {
+   "aide_id": "scdl_hors_schema:37095d24b318da",
+   "annee": 2023,
+   "dispositif": "Métropole d'Aix-Marseille-Provence",
+   "montant_eur": 7000000.0,
+   "siren": "130015332",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:a636c3f72d2782",
+   "annee": 2023,
+   "dispositif": "Métropole d'Aix-Marseille-Provence",
+   "montant_eur": 7000000.0,
+   "siren": "130015332",
+   "source": "scdl_hors_schema"
+  },
   {
    "aide_id": "scdl_hors_schema:939a73531d2883",
    "annee": 2017,
@@ -1314,11 +1502,67 @@
    "source": "scdl_hors_schema"
   },
   {
+   "aide_id": "scdl_hors_schema:f9f63988bc1be2",
+   "annee": 2024,
+   "dispositif": "Métropole d'Aix-Marseille-Provence",
+   "montant_eur": 5000000.0,
+   "siren": "130015332",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:bc20040ab81dc4",
+   "annee": 2024,
+   "dispositif": "Métropole d'Aix-Marseille-Provence",
+   "montant_eur": 5000000.0,
+   "siren": "130015332",
+   "source": "scdl_hors_schema"
+  },
+  {
    "aide_id": "scdl_hors_schema:6e3bed18eec44c",
    "annee": 2018,
    "dispositif": "Nantes Métropole",
    "montant_eur": 4145451.76,
    "siren": "194409843",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:48de1094d22acf",
+   "annee": 2023,
+   "dispositif": "Bordeaux Métropole",
+   "montant_eur": 3780000.0,
+   "siren": "781804554",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:ed03cef3a00492",
+   "annee": 2024,
+   "dispositif": "Bordeaux Métropole",
+   "montant_eur": 3740000.0,
+   "siren": "781804554",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:4f3c65c01b83b5",
+   "annee": 2026,
+   "dispositif": "Bordeaux Métropole",
+   "montant_eur": 3717000.0,
+   "siren": "781804554",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:a85f58c3ebb472",
+   "annee": 2021,
+   "dispositif": "Bordeaux Métropole",
+   "montant_eur": 3500000.0,
+   "siren": "781804554",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:5c2af0eb5cc4bc",
+   "annee": 2022,
+   "dispositif": "Bordeaux Métropole",
+   "montant_eur": 3213000.0,
+   "siren": "781804554",
    "source": "scdl_hors_schema"
   },
   {
@@ -1378,91 +1622,19 @@
    "source": "scdl_hors_schema"
   },
   {
-   "aide_id": "scdl_hors_schema:5c6422c106bb33",
-   "annee": 2017,
-   "dispositif": "Ville de Nantes",
-   "montant_eur": 2964500.0,
-   "siren": "325192870",
+   "aide_id": "scdl_hors_schema:699c43411ad1ba",
+   "annee": 2019,
+   "dispositif": "Bordeaux Métropole",
+   "montant_eur": 3000000.0,
+   "siren": "781804554",
    "source": "scdl_hors_schema"
   },
   {
-   "aide_id": "scdl_hors_schema:7dbc8bb84089b3",
-   "annee": 2018,
-   "dispositif": "Nantes Métropole",
-   "montant_eur": 2930000.0,
-   "siren": "418167557",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:bdf33e7d2f38f9",
-   "annee": 2021,
-   "dispositif": "Nantes Métropole",
-   "montant_eur": 2900000.0,
-   "siren": "418167557",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:e2557d16da1e7a",
-   "annee": 2017,
-   "dispositif": "Nantes Métropole",
-   "montant_eur": 2721000.0,
-   "siren": "418167557",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:46839573c56c73",
-   "annee": 2018,
-   "dispositif": "Nantes Métropole",
-   "montant_eur": 2102433.31,
-   "siren": "194409843",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:8ac1f280c77496",
-   "annee": 2018,
-   "dispositif": "Nantes Métropole",
-   "montant_eur": 2000000.0,
-   "siren": "439202474",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:c5e8f17f023f92",
-   "annee": 2018,
-   "dispositif": "Nantes Métropole",
-   "montant_eur": 1985399.29,
-   "siren": "302855937",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:b1b6546d8aa891",
+   "aide_id": "scdl_hors_schema:d25e07b6c4fc07",
    "annee": 2020,
-   "dispositif": "Nantes Métropole",
-   "montant_eur": 1981037.66,
-   "siren": "302855937",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:679a548db4c261",
-   "annee": 2021,
-   "dispositif": "Nantes Métropole",
-   "montant_eur": 1925830.0,
-   "siren": "302855937",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:f19be16f7ae462",
-   "annee": 2017,
-   "dispositif": "Nantes Métropole",
-   "montant_eur": 1868265.25,
-   "siren": "302855937",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:cf698d1b044ff8",
-   "annee": 2023,
-   "dispositif": "Nantes Métropole",
-   "montant_eur": 1796509.0,
-   "siren": "130029747",
+   "dispositif": "Bordeaux Métropole",
+   "montant_eur": 3000000.0,
+   "siren": "781804554",
    "source": "scdl_hors_schema"
   }
  ],
@@ -1604,7 +1776,7 @@
    "statut": "non_demandee"
   },
   "scdl_hors_schema": {
-   "lignes": 39707,
+   "lignes": 312355,
    "reprise_de": null,
    "statut": "ok"
   },

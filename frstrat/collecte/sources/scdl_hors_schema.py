@@ -64,7 +64,7 @@ def est_refus(message: str) -> bool:
 # repli par expression régulière sur le nom normalisé quand aucun nom exact ne correspond (« Date de la convention de subvention »)
 REPLI = {"montant": re.compile(r"^montant"), "siret": re.compile(r"siret|siren|^identification.*benefici|^idbenefici"),
          "date": re.compile(r"^date.*(convention|decision|attribut|vote|octroi|delib|commission)"),
-         "annee": re.compile(r"^(exercice|annee)"), "objet": re.compile(r"^objet"),
+         "annee": re.compile(r"^(exercice|annee|publication)"), "objet": re.compile(r"^objet"),
          "attribuant": re.compile(r"^nom.*attribuant")}
 NOM_BENEFICIAIRE = re.compile(r"benefici|tiers|attributaire|association|organisme|raisonsociale|denomination")
 ANNEE_TITRE = re.compile(r"(?<!\d)(20[0-3]\d)(?!\d)")
@@ -72,6 +72,8 @@ ANNEE_TITRE = re.compile(r"(?<!\d)(20[0-3]\d)(?!\d)")
 
 def annee_deduite(en_tete: list[str], titre: str | None, montant: str | None) -> int | None:
     """Année unique d'un jeu sans colonne de date : celle du nom de la colonne de montant (« Montant 2013 »), à défaut celle, seule, du titre."""
+    if re.search(r"a partir de|depuis|jusqu|\bau\b|\bde 20\d\d a\b", c.norm_col_espaces(str(titre or ""))):
+        titre = None                                  # titre couvrant plusieurs années : aucune année unique à en déduire
     for texte in (montant, titre):
         annees = set(ANNEE_TITRE.findall(str(texte or "")))
         if len(annees) == 1:
@@ -187,7 +189,10 @@ def parse(raw: bytes, source_url: str, sha256: str, jeu: dict, annee_min: int = 
     def col(nom):
         return d[nom] if nom in d.columns else pd.Series(pd.NA, index=d.index, dtype="object")
     date = c.parse_dates(_jour(col("date")))
-    annee = date.dt.year.astype("Float64").fillna(pd.to_numeric(col("annee"), errors="coerce").astype("Float64"))
+    texte_annee = col("annee").astype("string")
+    an_col = pd.to_numeric(texte_annee, errors="coerce").astype("Float64")
+    an_col = an_col.fillna(pd.to_numeric(texte_annee.str.extract(r"(?<!\d)(20[0-3]\d)(?!\d)")[0], errors="coerce").astype("Float64"))   # « CA 2018 »
+    annee = date.dt.year.astype("Float64").fillna(an_col)
     cle = (str(jeu["id"]) + "|" + col("siret").fillna("").astype(str) + "|" + date.astype(str).fillna("") + "|" + col("annee").fillna("").astype(str)
            + "|" + col("montant").fillna("").astype(str) + "|" + col("objet").fillna("").astype(str))
     out = pd.DataFrame({
