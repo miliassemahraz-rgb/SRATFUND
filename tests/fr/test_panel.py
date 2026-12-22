@@ -267,3 +267,28 @@ def test_annee_en_rupture_exclue_de_l_apprentissage():
     ligne = p[(p["dispositif_id"] == "d_innov") & (p["annee"] == 2022)].iloc[0]
     assert not ligne["complete"] and ligne["montant"] == 100.0           # le montant reste affiché, mais n'apprend pas
     assert p[(p["dispositif_id"] == "d_innov") & (p["annee"] == 2023)]["complete"].iloc[0]
+
+
+def test_annees_avant_la_premiere_publication_de_la_source_non_observees():
+    # HF-101 : fonds_vert ne publie qu'à partir de 2024 ; 2022-2023 ne sont pas des zéros observés
+    rows = [("d_innov", "ademe", a, 100.0, "111111111") for a in range(2022, 2027)]
+    rows += [("d_ener", "fonds_vert", a, 50.0, "333333333") for a in (2024, 2025)]
+    regl = {**REGL_PARAMS, "debut_par_source": "auto"}
+    c = _build(aides=_aides(rows), reglages=regl).set_index(["dispositif_id", "annee"])["complete"]
+    assert not c[("d_ener", 2022)] and not c[("d_ener", 2023)] and c[("d_ener", 2024)]
+    assert c[("d_innov", 2022)]
+    c0 = _build(aides=_aides(rows)).set_index(["dispositif_id", "annee"])["complete"]   # sans le réglage : ancien comportement
+    assert c0[("d_ener", 2022)]
+
+
+def test_etalement_montants_repartis_comptes_a_la_signature():
+    # HF-99 : montant étalé sur 2023-2024 ; l'aide reste comptée en 2023
+    d = _aides([("d_innov", "cordis_fr", 2023, 730.0, "111111111"), ("d_innov2", "ademe", 2023, 10.0, "222222222")])
+    d["date_octroi"] = pd.to_datetime(["2023-01-01", "2023-01-01"])
+    d["date_debut"] = pd.to_datetime(["2023-01-01", None])
+    d["date_fin"] = pd.to_datetime(["2024-12-31", None])
+    regl = {**REGL_PARAMS, "etalement": {"sources": ["cordis_fr"]}}
+    p = _build(aides=d, reglages=regl).set_index(["dispositif_id", "annee"])
+    assert p.loc[("d_innov", 2023), "montant"] == pytest.approx(730.0 * 365 / 731)      # 2024 bissextile
+    assert p.loc[("d_innov", 2024), "montant"] == pytest.approx(730.0 * 366 / 731)
+    assert p.loc[("d_innov", 2023), "n_aides"] == 1 and p.loc[("d_innov", 2024), "n_aides"] == 0

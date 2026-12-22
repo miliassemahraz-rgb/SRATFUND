@@ -207,9 +207,19 @@ def build(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame, reg
 
     exclues = {str(k): {int(y) for y in v} for k, v in (par.get("annees_exclues") or {}).items()}
 
+    # Première année publiée par source (HF-101, proposée) : avant qu'une source publie, ses dispositifs ne sont pas observés ;
+    # un zéro y serait une absence de données, pas une absence d'aides. Ces années sont marquées incomplètes.
+    premiere: dict[str, int] = {}
+    if (par.get("debut_par_source") or "") == "auto":
+        pos = a[a["montant_eur"] > 0]
+        premiere = {str(k): int(v) for k, v in pos.groupby("source")["annee"].min().items()}
+    premiere.update({str(k): int(v) for k, v in (par.get("premiere_annee") or {}).items()})
+
     def _complete(src: str, an: int) -> bool:
         borne = derniere.get(src)
-        return an <= as_of.year - 1 and (borne is None or an <= borne) and an not in exclues.get(src, set())
+        debut = premiere.get(src)
+        return (an <= as_of.year - 1 and (borne is None or an <= borne) and an not in exclues.get(src, set())
+                and (debut is None or an >= debut))
     p["complete"] = [_complete(s, an) for s, an in zip(p["source_principale"], p["annee"])]
 
     # --- signaux bruts par ligne ---

@@ -16,6 +16,11 @@ exclure_sources: [minimis]
 etalement:
   sources: [cordis_fr, cordis_h2020]
 
+# Première année publiée PAR SOURCE (HF-101, statut PROPOSÉ) : `auto` = première année où la source porte un montant positif ;
+# les années antérieures ne sont pas observées et sont marquées incomplètes (un zéro n'y est pas une absence d'aides).
+# `premiere_annee` (facultatif) fixe la valeur à la main pour une source.
+debut_par_source: auto
+
 # Dernière année complète PAR SOURCE (SOURCES.md § 4 ; HF-13). Une année postérieure est marquée incomplète.
 # HYPOTHÈSE (HF-13) : ademe 2025 est probablement presque complète (SOURCES.md ne la confirme pas : la dernière année
 # mesurée par inférence est 2024) ; une source absente de cette liste n'est bornée que par la date as_of.
