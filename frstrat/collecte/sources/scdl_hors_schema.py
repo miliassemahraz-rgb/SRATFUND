@@ -61,8 +61,28 @@ def est_refus(message: str) -> bool:
     return bool(REFUS.search(str(message)))
 
 
-def choisir_colonnes(en_tete: list[str]) -> dict[str, str]:
-    """Colonne logique -> nom exact de l'en-tête. `SchemaError` (avec le motif) si le montant ou la date/année n'est pas reconnu."""
+# repli par expression régulière sur le nom normalisé quand aucun nom exact ne correspond (« Date de la convention de subvention »)
+REPLI = {"montant": re.compile(r"^montant"), "siret": re.compile(r"siret|siren|^identification.*benefici|^idbenefici"),
+         "date": re.compile(r"^date.*(convention|decision|attribut|vote|octroi|delib|commission)"),
+         "annee": re.compile(r"^(exercice|annee)"), "objet": re.compile(r"^objet"),
+         "attribuant": re.compile(r"^nom.*attribuant")}
+NOM_BENEFICIAIRE = re.compile(r"benefici|tiers|attributaire|association|organisme|raisonsociale|denomination")
+ANNEE_TITRE = re.compile(r"(?<!\d)(20[0-3]\d)(?!\d)")
+
+
+def annee_deduite(en_tete: list[str], titre: str | None, montant: str | None) -> int | None:
+    """Année unique d'un jeu sans colonne de date : celle du nom de la colonne de montant (« Montant 2013 »), à défaut celle, seule, du titre."""
+    for texte in (montant, titre):
+        annees = set(ANNEE_TITRE.findall(str(texte or "")))
+        if len(annees) == 1:
+            return int(annees.pop())
+    return None
+
+
+def choisir_colonnes(en_tete: list[str], titre: str | None = None, verifier_beneficiaire: bool = True) -> dict[str, str]:
+    """Colonne logique -> nom exact de l'en-tête. `SchemaError` (avec le motif) si le montant, l'année ou la date, ou tout repère de
+    bénéficiaire (identifiant, nom ou objet) manque. Sans colonne de date, l'année est déduite du nom de la colonne de montant ou du
+    titre (`choix["annee_fixe"]`, valeur textuelle). Les en-têtes entourés de guillemets sont comparés sans guillemets."""
     par_norm: dict[str, str] = {}
     for nom in en_tete:
         par_norm.setdefault(c.norm_col(nom), nom)
@@ -72,19 +92,29 @@ def choisir_colonnes(en_tete: list[str]) -> dict[str, str]:
             if v in par_norm and not INTERDITES.search(v):
                 choix[logique] = par_norm[v]
                 break
-        else:       # préfixe : « montantvote… », « dateconvention… », « objet… » (jamais une colonne interdite)
+        else:
             for norm, brut in par_norm.items():
-                if norm.startswith(variantes[0]) and not INTERDITES.search(norm):
+                if REPLI[logique].search(norm) and not INTERDITES.search(norm):
                     choix[logique] = brut
                     break
     manque = [] if "montant" in choix else ["montant"]
     if "annee" not in choix and "date" not in choix:
-        manque.append("année ou date")
+        an = annee_deduite(en_tete, titre, choix.get("montant"))
+        if an is None:
+            manque.append("année ou date")
+        else:
+            choix["annee_fixe"] = str(an)
+    if verifier_beneficiaire and not manque and "siret" not in choix and "objet" not in choix and not any(NOM_BENEFICIAIRE.search(n) for n in par_norm):
+        manque.append("bénéficiaire (identifiant, nom ou objet) : agrégat sans bénéficiaire, non rattachable")
     if manque:
         raise SchemaError("colonnes essentielles non reconnues : " + ", ".join(manque) + f" (en-tête : {', '.join(map(str, en_tete))[:140]})")
-    if any(INTERDITES.search(c.norm_col(v)) for v in choix.values()):
+    if any(INTERDITES.search(c.norm_col(v)) for k, v in choix.items() if k != "annee_fixe"):
         raise SchemaError("colonne interdite sélectionnée.")
     return choix
+
+
+def colonnes_lues(choix: dict[str, str]) -> list[str]:
+    return sorted({v for k, v in choix.items() if k != "annee_fixe"})
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -144,13 +174,15 @@ def parse(raw: bytes, source_url: str, sha256: str, jeu: dict, annee_min: int = 
     sep = ";" if premiere.count(b";") > premiere.count(b",") else ","
     try:
         tete = pd.read_csv(io.BytesIO(raw), sep=sep, nrows=0, encoding="utf-8-sig")
-        choix = choisir_colonnes(list(tete.columns))
-        d = pd.read_csv(io.BytesIO(raw), sep=sep, dtype=str, encoding="utf-8-sig", usecols=sorted(set(choix.values())))
+        choix = choisir_colonnes(list(tete.columns), jeu.get("titre"), verifier_beneficiaire=False)   # déjà vérifié sur l'en-tête complet
+        d = pd.read_csv(io.BytesIO(raw), sep=sep, dtype=str, encoding="utf-8-sig", usecols=colonnes_lues(choix))
     except UnicodeDecodeError as e:
         raise SchemaError(f"CSV illisible ({e})") from e
     except (pd.errors.ParserError, pd.errors.EmptyDataError) as e:
         raise SchemaError(f"CSV illisible ({e})") from e
-    d = d.rename(columns={v: k for k, v in choix.items()})
+    d = d.rename(columns={v: k for k, v in choix.items() if k != "annee_fixe"})
+    if "annee_fixe" in choix:
+        d["annee"] = choix["annee_fixe"]
 
     def col(nom):
         return d[nom] if nom in d.columns else pd.Series(pd.NA, index=d.index, dtype="object")
@@ -190,17 +222,21 @@ def assemble(frames: list[pd.DataFrame]) -> pd.DataFrame:
     return out
 
 
-def lire_tabular(rid: str, cfg: dict) -> tuple[bytes, dict]:
+def lire_tabular(rid: str, cfg: dict, titre: str | None = None) -> tuple[bytes, dict]:
     """Toutes les lignes utiles d'une ressource par tabular-api -> (CSV des colonnes utiles, choix). `SourceError` si le profil est absent,
     `SchemaError` si les colonnes essentielles ne sont pas reconnues."""
     base = cfg["tabular"].format(rid=rid)
     prof = _avec_reprises(lambda: fetch_json(base + "profile/"))
-    en_tete = list((prof.get("profile") or {}).get("header") or [])
+    brut = list((prof.get("profile") or {}).get("header") or [])
+    en_tete = [h.strip('"') for h in brut]                        # certains jeux publient des en-têtes entourés de guillemets
     if not en_tete:
         raise SourceError(f"profil vide ({rid})")
-    choix = choisir_colonnes(en_tete)
-    cols = sorted(set(choix.values()))
-    params = {"page_size": int(cfg["page_size"]), "columns": ",".join(cols)}
+    choix = choisir_colonnes(en_tete, titre)
+    cols = colonnes_lues(choix)
+    guillemets = brut != en_tete
+    params = {"page_size": int(cfg["page_size"])}
+    if not guillemets:                                            # demande des seules colonnes utiles (jamais le nom du bénéficiaire)
+        params["columns"] = ",".join(cols)
     url, rows, total, pages = base + "data/", [], None, 0
     while url:
         if urlparse(url).netloc != HOTE_TABULAR:
@@ -214,7 +250,13 @@ def lire_tabular(rid: str, cfg: dict) -> tuple[bytes, dict]:
         url = (page.get("links") or {}).get("next")
     if total is not None and len(rows) != total:
         raise SourceError(f"{len(rows)} lignes reçues sur {total} annoncées ({rid})")
-    return pd.DataFrame(rows, columns=cols, dtype=object).to_csv(index=False).encode("utf-8"), choix
+    if guillemets:                                                # colonnes demandées impossibles : on ne garde que les colonnes utiles
+        rows = [{k.strip('"'): v for k, v in r.items()} for r in rows]
+    d = pd.DataFrame(rows, dtype=object)
+    d = d[[x for x in cols if x in d.columns]]
+    if "annee_fixe" in choix:
+        d["annee_deduite"] = choix["annee_fixe"]
+    return d.to_csv(index=False).encode("utf-8"), choix
 
 
 def _get_api(url: str, params: dict | None = None) -> dict:
@@ -247,7 +289,7 @@ def collect(run: Run, raw_dir: Path) -> pd.DataFrame:
     for d in retenus:
         ed = d["_editeur"]
         lic = cfg["licences_acceptees"][d["license"]]
-        jeu = {"id": d["id"], "nom": ed["nom"], "licence": lic}
+        jeu = {"id": d["id"], "nom": ed["nom"], "licence": lic, "titre": d.get("title")}
         lignes_jeu, motifs, n_res = 0, [], 0
         for r in ressources_csv(d):
             if arret:
@@ -258,7 +300,7 @@ def collect(run: Run, raw_dir: Path) -> pd.DataFrame:
                 motifs.append(f"ressource {rid[:8]} : déjà collectée par scdl_subventions")
                 continue
             try:
-                raw, _ = lire_tabular(rid, cfg)
+                raw, _ = lire_tabular(rid, cfg, d.get("title"))
                 url = cfg["tabular"].format(rid=rid) + "data/"
                 sha = hashlib.sha256(raw).hexdigest()
                 dest = Path(raw_dir) / NAME / f"{d['id'][:12]}_{rid[:8]}.csv"

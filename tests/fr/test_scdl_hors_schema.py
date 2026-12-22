@@ -32,7 +32,7 @@ def test_colonnes_essentielles_absentes_ecartent_le_jeu_avec_motif():
 
 
 def test_annee_seule_suffit():
-    assert sh.choisir_colonnes(["Exercice", "Montant"])["annee"] == "Exercice"
+    assert sh.choisir_colonnes(["Exercice", "Montant", "SIRET"])["annee"] == "Exercice"
 
 
 def test_decouverte_liste_blanche_plafond_exclusions_licences():
@@ -87,3 +87,24 @@ def test_parse_retire_les_annees_hors_fenetre():
 def test_motif_d_arret_sur_refus_ou_limitation():
     assert sh.est_refus("https://x -> HTTP 403") and sh.est_refus("u -> HTTP 429") and sh.est_refus("u -> HTTP 401")
     assert not sh.est_refus("u -> HTTP 404") and not sh.est_refus("u -> HTTP 500")
+
+
+def test_repli_sur_noms_longs_et_annee_deduite():
+    choix = sh.choisir_colonnes(["Date de la convention de subvention", "Identification du bénéficiaire", "Montant total de la subvention", "Nom du bénéficiaire"])
+    assert choix["date"] == "Date de la convention de subvention" and choix["siret"] == "Identification du bénéficiaire"
+    choix = sh.choisir_colonnes(["Bénéficiaire", "Nature subventions", "Montant 2013 "], "Subventions versées à des tiers - 2012 - Ville")
+    assert choix["annee_fixe"] == "2013" and "annee" not in choix
+    assert sh.choisir_colonnes(["Bénéficiaire", "Montant"], "Subventions 2021 Blagnac")["annee_fixe"] == "2021"
+    with pytest.raises(SchemaError, match="année ou date"):
+        sh.choisir_colonnes(["Bénéficiaire", "Montant"], "Subventions 2020 et 2021")
+
+
+def test_agregat_sans_beneficiaire_est_ecarte():
+    with pytest.raises(SchemaError, match="agrégat sans bénéficiaire"):
+        sh.choisir_colonnes(["COLLECTIVITE", "EXERCICE", "MONTANT"])
+
+
+def test_parse_avec_annee_deduite_du_titre():
+    raw = "Montant versé;Code SIRET\n1000;55210055400013\n".encode()
+    d = sh.parse(raw, "u", "s", {"id": "ds1", "nom": "X", "titre": "Subventions versées 2019 - Y"}, 2016)
+    assert d["annee"].tolist() == [2019] and d["siren"].iloc[0] == "552100554"
