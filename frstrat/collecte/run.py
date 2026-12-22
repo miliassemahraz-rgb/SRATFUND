@@ -24,7 +24,7 @@ from eustrat import runlog
 from frstrat.collecte import actualites, controles, dedup, journal, lecture, masque, nettoyage, qualite
 from frstrat.collecte.sources import sirene, sirene_stock
 from frstrat.config import DATA, RESULTS, settings
-from frstrat.schema import (AAP_COLUMNS, AIDES_COLUMNS, BUDGET_COLUMNS, BUDGET_ETAT_COLUMNS, CONTEXTE_COLUMNS, ENTREPRISES_COLUMNS,
+from frstrat.schema import (AAP_COLUMNS, AIDES_COLUMNS, BUDGET_COLUMNS, BUDGET_ETAT_COLUMNS, CONTEXTE_COLUMNS, CONTEXTE_LONG_COLUMNS, ENTREPRISES_COLUMNS,
                             QUARANTAINE_COLUMNS, validate)
 
 TABLE_OF = {"ademe": "aides", "fonds_vert": "aides", "minimis": "aides", "cordis_fr": "aides", "cordis_h2020": "aides", "tam": "aides",
@@ -32,14 +32,15 @@ TABLE_OF = {"ademe": "aides", "fonds_vert": "aides", "minimis": "aides", "cordis
             "idf_entreprises": "aides", "cdc_subventions": "aides", "ademe_programmes_etat": "aides",
             "eurostat": "contexte", "insee_climat": "contexte", "insee_creations": "contexte",
             "insee_defaillances": "contexte", "bodacc": "contexte", "cdc_laureats": "contexte",
+            "insee_bdm": "contexte_long", "eurostat_long": "contexte_long",
             "budget_plf": "budget", "budget_etat": "budget_etat",
             "aap_eu": "aap", "aap_idf": "aap", "aap_occitanie": "aap", "aap_anr_dgpie": "aap", "aap_tee": "aap"}
-COLUMNS = {"quarantaine": QUARANTAINE_COLUMNS, "aides": AIDES_COLUMNS, "contexte": CONTEXTE_COLUMNS, "budget": BUDGET_COLUMNS, "aap": AAP_COLUMNS,
+COLUMNS = {"quarantaine": QUARANTAINE_COLUMNS, "aides": AIDES_COLUMNS, "contexte": CONTEXTE_COLUMNS, "contexte_long": CONTEXTE_LONG_COLUMNS, "budget": BUDGET_COLUMNS, "aap": AAP_COLUMNS,
            "budget_etat": BUDGET_ETAT_COLUMNS}
 ORDRE = ("ademe", "fonds_vert", "minimis", "cordis_fr", "cordis_h2020", "tam", "scdl_subventions", "subv_regions", "fts_fr", "annexe_jaune", "occitanie_subventions", "idf_associations",
          "idf_entreprises", "cdc_subventions", "ademe_programmes_etat", "aap_eu", "aap_idf",
          "aap_occitanie", "aap_anr_dgpie", "aap_tee", "eurostat",
-         "insee_climat", "insee_creations", "insee_defaillances", "bodacc", "cdc_laureats", "budget_plf", "budget_etat", "sirene")
+         "insee_climat", "insee_creations", "insee_defaillances", "bodacc", "cdc_laureats", "insee_bdm", "eurostat_long", "budget_plf", "budget_etat", "sirene")
 
 
 def version_of(today: date) -> str:
@@ -294,7 +295,7 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
     ent_pub = validate(ent_pub, ENTREPRISES_COLUMNS, "entreprises")
 
     publies = {"aides": aides_pub, "entreprises": ent_pub}
-    for table in ("contexte", "budget", "budget_etat", "aap", "quarantaine"):
+    for table in ("contexte", "contexte_long", "budget", "budget_etat", "aap", "quarantaine"):
         frames = [pd.read_parquet(p) for p in sorted((tmp / table).glob("*.parquet"))] if (tmp / table).is_dir() else []
         publies[table] = validate(_concat(frames, table), COLUMNS[table], table).reset_index(drop=True)
     for table, df in publies.items():

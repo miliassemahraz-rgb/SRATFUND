@@ -23,6 +23,7 @@ LICENCES = {"ademe": "Licence Ouverte 2.0 (data.gouv.fr)", "fonds_vert": "Licenc
             "cordis_fr": "Réutilisation autorisée par la Commission européenne",
             "cordis_h2020": "Réutilisation autorisée par la Commission européenne",
             "eurostat": "Réutilisation autorisée par la Commission européenne",
+            "insee_bdm": "Licence Ouverte 2.0 (INSEE)", "eurostat_long": "Réutilisation autorisée par la Commission européenne",
             "insee_climat": "Données publiques de l'INSEE", "insee_creations": "Licence Ouverte 2.0 (INSEE)",
             "insee_defaillances": "Données publiques de l'INSEE", "budget_plf": "Licence Ouverte 2.0 (data.gouv.fr)",
             "budget_etat": "Licence Ouverte 2.0 (ministères économiques et financiers, data.economie.gouv.fr et data.gouv.fr)",

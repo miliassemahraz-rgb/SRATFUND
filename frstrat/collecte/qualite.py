@@ -55,7 +55,7 @@ def derniere_date(df: pd.DataFrame, table: str, today: date) -> tuple[date | Non
     if df is None or not len(df):
         return None, None
     limite = pd.Timestamp(today)
-    candidates = {"aides": ("date_octroi",), "contexte": ("date_publication",), "budget_etat": ("publie_le",),
+    candidates = {"aides": ("date_octroi",), "contexte": ("date_publication",), "contexte_long": ("date_publication",), "budget_etat": ("publie_le",),
                   "aap": ("date_ouverture",)}.get(table, ())
     for col in candidates:
         if col in df.columns:

@@ -15,7 +15,7 @@ from frstrat.config import DATA
 
 BASE = DATA / "collecte"
 _VERSION = re.compile(r"^\d{4}-S\d{2}$")
-TABLES = ("aides", "entreprises", "contexte", "budget", "aap", "budget_etat", "quarantaine")
+TABLES = ("aides", "entreprises", "contexte", "contexte_long", "budget", "aap", "budget_etat", "quarantaine")
 
 
 def _base(base) -> Path:

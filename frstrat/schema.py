@@ -35,6 +35,19 @@ CONTEXTE_COLUMNS: dict[str, str] = {
     "indicateur_id": "string", "annee": "Int64", "valeur": "float64", "unite": "string",
     "date_publication": "datetime64[ns]", "source_url": "string",
 }
+# Séries économiques longues (HF-97) : UNE ligne par série × période, unité explicite et normalisée (UNIT_MULT appliqué).
+CONTEXTE_LONG_COLUMNS: dict[str, str] = {
+    "serie_id": "string", "source": "string", "jeu": "string", "libelle": "string",
+    "periode": "string",                    # « 2024 », « 2024-Q3 » ou « 2024-07 »
+    "annee": "Int64", "frequence": "string", "fin_periode": "datetime64[ns]",
+    "valeur": "float64",                    # dans `unite`, UNIT_MULT de la source déjà appliqué
+    "unite": "string", "unite_source": "string", "multiplicateur_source": "Int64",
+    "base": "string",                       # base de comptabilité ou d'indice (CNA-2020, base 100 en 2021…), NA si sans objet
+    "rupture_base": "string",               # note de rupture de série ou de base, NA si aucune
+    "statut_observation": "string", "serie_arretee": "boolean", "usage_modele": "boolean",
+    "delai_publication_jours": "Int64",     # délai prudent entre la fin de la période et sa disponibilité (anti-fuite)
+    "date_publication": "datetime64[ns]", "source_url": "string",
+}
 BUDGET_COLUMNS: dict[str, str] = {
     "programme": "string", "annee": "Int64", "etape": "string", "ae_eur": "float64",
     "cp_eur": "float64", "source_url": "string",
@@ -66,6 +79,7 @@ REQUIRED: dict[str, tuple[str, ...]] = {
     "aides": ("aide_id", "source", "annee", "montant_eur", "source_url", "source_sha256"),
     "entreprises": ("siren",),
     "contexte": ("indicateur_id", "annee", "valeur"),
+    "contexte_long": ("serie_id", "source", "periode", "annee", "frequence", "valeur", "unite", "source_url"),
     "budget": ("programme", "annee", "etape"),
     "budget_etat": ("annee", "etape", "perimetre", "programme_code", "jeu", "source_url"),
     "quarantaine": ("version", "source", "aide_id", "motif"),

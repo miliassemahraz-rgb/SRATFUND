@@ -50,6 +50,32 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
       enabled: true
       url: "https://api.insee.fr/series/BDM/V1/data/SERIES_BDM/001565530"   # climat des affaires, tous secteurs
       idbank: "001565530"
+    # Séries longues (HF-97, expérience) : table `contexte_long`, une ligne par série x période. Le délai de publication est PRUDENT : une
+    # prévision faite à une date d'origine n'utilise que les périodes dont fin + délai <= origine. Séries annuelles : un an.
+    insee_bdm:
+      enabled: true
+      url: "https://api.insee.fr/series/BDM/V1/data/SERIES_BDM"
+      licence: "Licence Ouverte 2.0 (INSEE)"
+      depuis: 1990
+      series:
+        - {id: "011794570", libelle: "Autres subventions sur la production reçues par les sociétés non financières (CVS, prix courants)", frequence: T, delai_publication_jours: 120, usage_modele: true, base: "CNT-2020", rupture_base: "Comptes trimestriels base 2020 (depuis 2024) : la série est rétropolée par l'INSEE ; le signe négatif est celui de la présentation du compte."}
+        - {id: "011794800", libelle: "Subventions versées par les administrations publiques (CVS-CJO, prix courants)", frequence: T, delai_publication_jours: 120, usage_modele: true, base: "CNT-2020", rupture_base: "Comptes trimestriels base 2020 (depuis 2024) : la série est rétropolée par l'INSEE ; 2019 : effet de la transformation du CICE en baisse de cotisations."}
+        - {id: "011793779", libelle: "Formation brute de capital fixe des sociétés et entrepreneurs individuels non financiers (prix courants)", frequence: A, delai_publication_jours: 366, usage_modele: true, base: "CNA-2020", rupture_base: "Comptes nationaux annuels base 2020 (publiée en 2024) : ne se raccorde pas à la base 2014 ; une seule base par série, jamais concaténées."}
+        - {id: "010768265", libelle: "Production industrielle, industrie manufacturière (indice CVS-CJO, base 100 en 2021)", frequence: M, delai_publication_jours: 60, usage_modele: true, base: "base 100 en 2021", rupture_base: "Changement de base d'indice en 2021 : série reconstruite par l'INSEE, niveaux non comparables à ceux d'une autre base."}
+        - {id: "001565530", libelle: "Indicateur du climat des affaires, tous secteurs (France métropolitaine)", frequence: M, delai_publication_jours: 30, usage_modele: true, base: "moyenne longue = 100"}
+        - {id: "001656164", libelle: "Défaillances d'entreprises par date de jugement (données brutes, France)", frequence: T, delai_publication_jours: 120, usage_modele: true}
+        - {id: "001583887", libelle: "Enquête investissement dans l'industrie : évolution en valeur des investissements (réalisation en avril de l'année suivante)", frequence: A, delai_publication_jours: 500, usage_modele: false, serie_arretee: true, base: "enquête arrêtée en 2020", rupture_base: "Série arrêtée : dernière valeur 2020."}
+    eurostat_long:
+      enabled: true
+      url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data"
+      licence: "Réutilisation autorisée par la Commission européenne (CC BY 4.0)"
+      geo: FR
+      depuis: 1990
+      series:
+        - {jeu: gov_10a_exp, id: D3_TOTAL, libelle: "Subventions (D3) des administrations publiques, toutes fonctions (COFOG)", filtres: {na_item: D3, cofog99: TOTAL, sector: S13, unit: MIO_EUR}, delai_publication_jours: 366, usage_modele: true}
+        - {jeu: gov_10a_main, id: D3PAY, libelle: "Subventions (D3PAY) des administrations publiques, dépenses", filtres: {na_item: D3PAY, sector: S13, unit: MIO_EUR}, delai_publication_jours: 366, usage_modele: false}
+        - {jeu: gba_nabsfin07, id: TOTAL, libelle: "Crédits budgétaires publics de R&D (GBARD), total", filtres: {nabs07: TOTAL, unit: MIO_EUR}, delai_publication_jours: 366, usage_modele: true, rupture_base: "Révisions de la méthode GBARD : des années récentes sont des prévisions budgétaires (statut du jeu)."}
+        - {jeu: prc_hicp_aind, id: CP00, libelle: "Indice des prix à la consommation harmonisé, ensemble (moyenne annuelle)", filtres: {coicop: CP00, unit: INX_A_AVG}, delai_publication_jours: 366, usage_modele: false, base: "2015 = 100", unite: "indice (2015 = 100)", rupture_base: "Eurostat rebase périodiquement l'indice (2015 = 100 jusqu'à la version collectée) : toute comparaison de niveaux entre versions est interdite."}
     insee_creations:
       enabled: true
       url: "https://api.insee.fr/melodi/file/DS_SIDE_CREA_ENT_SERIES/DS_SIDE_CREA_ENT_SERIES_CSV_FR"   # zip de CSV, Licence Ouverte 2.0
