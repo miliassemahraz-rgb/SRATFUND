@@ -3,7 +3,7 @@
  "version_collecte": "2026-S51",
  "date_collecte": "2026-12-20",
  "statut_collecte": "complete",
- "genere_le": "2026-12-21T14:27:36+00:00",
+ "genere_le": "2026-12-22T10:53:18+00:00",
  "annee_base": 2025,
  "horizons": [
   2027,
@@ -49,52 +49,52 @@
    "deduite": "logit"
   }
  },
- "aap": "6076 éditions, 1505 séries",
+ "aap": "1505 séries prévues",
  "aap_publiee_par_la_collecte": true,
  "classements": {
   "dispositif|2027": {
-   "n_options": 110,
-   "tau_promethee_topsis": 0.6753961634695578,
-   "tau_ahp_entropie": 0.6987489574645537
+   "n_options": 102,
+   "tau_promethee_topsis": 0.6722966414288487,
+   "tau_ahp_entropie": 0.6998641040574646
   },
   "dispositif|2028": {
-   "n_options": 110,
-   "tau_promethee_topsis": 0.6747289407839866,
-   "tau_ahp_entropie": 0.7194328607172643
+   "n_options": 102,
+   "tau_promethee_topsis": 0.6734614637934381,
+   "tau_ahp_entropie": 0.7165598912832459
   },
   "dispositif|2029": {
-   "n_options": 110,
-   "tau_promethee_topsis": 0.6777314428690574,
-   "tau_ahp_entropie": 0.7237698081734778
+   "n_options": 102,
+   "tau_promethee_topsis": 0.6750145602795573,
+   "tau_ahp_entropie": 0.7181129877693652
   },
   "aap|2027": {
-   "n_options": 358,
-   "tau_promethee_topsis": 0.6144947953353683,
-   "tau_ahp_entropie": 0.7374031462784693
+   "n_options": 350,
+   "tau_promethee_topsis": 0.6200599439867663,
+   "tau_ahp_entropie": 0.7411598997657926
   },
   "aap|2028": {
-   "n_options": 358,
-   "tau_promethee_topsis": 0.6611411129373093,
-   "tau_ahp_entropie": 0.73915629647022
+   "n_options": 350,
+   "tau_promethee_topsis": 0.6642481615539577,
+   "tau_ahp_entropie": 0.7434855954272237
   },
   "aap|2029": {
-   "n_options": 358,
-   "tau_promethee_topsis": 0.6630821006496048,
-   "tau_ahp_entropie": 0.738686702668858
+   "n_options": 350,
+   "tau_promethee_topsis": 0.667916864569173,
+   "tau_ahp_entropie": 0.7435183517041453
   },
   "profil|2027": {
    "n_options": 39,
-   "tau_promethee_topsis": 0.2253711201079622,
-   "tau_ahp_entropie": 0.5978407557354926
+   "tau_promethee_topsis": 0.22267206477732795,
+   "tau_ahp_entropie": 0.6005398110661269
   },
   "profil|2028": {
    "n_options": 39,
-   "tau_promethee_topsis": 0.24156545209176788,
-   "tau_ahp_entropie": 0.6086369770580298
+   "tau_promethee_topsis": 0.22267206477732795,
+   "tau_ahp_entropie": 0.6059379217273955
   },
   "profil|2029": {
    "n_options": 39,
-   "tau_promethee_topsis": 0.24966261808367074,
+   "tau_promethee_topsis": 0.23346828609986506,
    "tau_ahp_entropie": 0.6113360323886641
   }
  },
@@ -276,7 +276,7 @@
    2021,
    2025
   ],
-  "n_dispositifs": 110,
+  "n_dispositifs": 102,
   "part_min": {
    "c": 0.1,
    "s": 0.05,
@@ -307,13 +307,13 @@
   "seuil_part_entreprises": 0.2,
   "couverture_min": 0.3,
   "dispositifs": {
-   "cible": 128,
-   "hors cible": 198,
+   "cible": 119,
+   "hors cible": 308,
    "inconnue": 13
   },
   "aap": {
-   "cible": 364,
-   "hors cible": 314,
+   "cible": 355,
+   "hors cible": 323,
    "inconnue": 827
   },
   "exclusions": [

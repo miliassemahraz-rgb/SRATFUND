@@ -679,9 +679,23 @@
  "classement_plf_2027": {
   "2027": {
    "top_k": 10,
-   "n_options": 110,
-   "n_rangs_changes": 8,
+   "n_options": 102,
+   "n_rangs_changes": 13,
    "changements": [
+    {
+     "id": "ademe_fonds_chaleur_geothermie",
+     "libelle": "Fonds Chaleur - géothermie et aérothermie (ADEME)",
+     "rang_central": 27,
+     "rang_plf": 25,
+     "ecart": 2
+    },
+    {
+     "id": "ademe_batiment_construction",
+     "libelle": "Bâtiment : rénovation, construction bas carbone, ORENO, CRHOS (ADEME)",
+     "rang_central": 26,
+     "rang_plf": 27,
+     "ecart": -1
+    },
     {
      "id": "ademe_economie_circulaire_entreprises",
      "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
@@ -704,17 +718,17 @@
      "ecart": 1
     },
     {
-     "id": "ademe_fonds_chaleur_geothermie",
-     "libelle": "Fonds Chaleur - géothermie et aérothermie (ADEME)",
-     "rang_central": 26,
-     "rang_plf": 25,
-     "ecart": 1
-    },
-    {
      "id": "horizon_cofund",
      "libelle": "Horizon Europe - cofinancement de programmes (COFUND)",
      "rang_central": 25,
      "rang_plf": 26,
+     "ecart": -1
+    },
+    {
+     "id": "horizon_eic_pathfinder_transition",
+     "libelle": "Horizon Europe - EIC Pathfinder et Transition",
+     "rang_central": 56,
+     "rang_plf": 57,
      "ecart": -1
     },
     {
@@ -725,18 +739,39 @@
      "ecart": -1
     },
     {
-     "id": "reg28:projet-d-innovation-en-collaboration-feder-21-27",
-     "libelle": "Projet d'innovation en collaboration (FEDER 21-27)",
-     "rang_central": 74,
-     "rang_plf": 75,
+     "id": "reg28:impulsion-conseil",
+     "libelle": "Impulsion conseil",
+     "rang_central": 45,
+     "rang_plf": 44,
+     "ecart": 1
+    },
+    {
+     "id": "reg52:dechets",
+     "libelle": "déchets",
+     "rang_central": 57,
+     "rang_plf": 56,
+     "ecart": 1
+    },
+    {
+     "id": "reg52:mise-en-accessiblilite-pmr",
+     "libelle": "Mise en accessiblilité PMR",
+     "rang_central": 92,
+     "rang_plf": 91,
+     "ecart": 1
+    },
+    {
+     "id": "reg52:prets-entreprises",
+     "libelle": "Prêts entreprises",
+     "rang_central": 44,
+     "rang_plf": 45,
      "ecart": -1
     },
     {
-     "id": "reg28:soutien-au-developpement-local-mene-par-les-acteurs-locaux-d",
-     "libelle": "Soutien au Développement Local mené par les Acteurs Locaux-DLAL (FEAMPA)",
-     "rang_central": 75,
-     "rang_plf": 74,
-     "ecart": 1
+     "id": "reg53:agriculture-filiere-bois-et-alimentation",
+     "libelle": "Agriculture, filière bois et alimentation",
+     "rang_central": 91,
+     "rang_plf": 92,
+     "ecart": -1
     }
    ],
    "entrees_top": [],
@@ -825,49 +860,49 @@
   },
   "2028": {
    "top_k": 10,
-   "n_options": 110,
+   "n_options": 102,
    "n_rangs_changes": 6,
    "changements": [
     {
-     "id": "reg28:projet-d-innovation-en-collaboration-feder-21-27",
-     "libelle": "Projet d'innovation en collaboration (FEDER 21-27)",
-     "rang_central": 74,
-     "rang_plf": 75,
+     "id": "ademe_batiment_construction",
+     "libelle": "Bâtiment : rénovation, construction bas carbone, ORENO, CRHOS (ADEME)",
+     "rang_central": 25,
+     "rang_plf": 26,
      "ecart": -1
     },
     {
-     "id": "reg28:soutien-au-developpement-local-mene-par-les-acteurs-locaux-d",
-     "libelle": "Soutien au Développement Local mené par les Acteurs Locaux-DLAL (FEAMPA)",
-     "rang_central": 75,
-     "rang_plf": 74,
+     "id": "ademe_fonds_chaleur_geothermie",
+     "libelle": "Fonds Chaleur - géothermie et aérothermie (ADEME)",
+     "rang_central": 26,
+     "rang_plf": 25,
      "ecart": 1
     },
     {
-     "id": "reg52:equipement-des-gares-et-haltes",
-     "libelle": "Equipement des gares et haltes",
-     "rang_central": 94,
-     "rang_plf": 93,
+     "id": "euratom",
+     "libelle": "Euratom - recherche et innovation nucléaire (RIA, IA, CSA, COFUND)",
+     "rang_central": 82,
+     "rang_plf": 81,
      "ecart": 1
     },
     {
-     "id": "reg52:liaison-helicoptere-ile-d-yeu",
-     "libelle": "Liaison hélicoptère Ile d'Yeu",
-     "rang_central": 71,
-     "rang_plf": 72,
+     "id": "fts_agriculture_peche",
+     "libelle": "Agriculture et pêche (FEAGA, FEAMPA)",
+     "rang_central": 81,
+     "rang_plf": 82,
      "ecart": -1
     },
     {
-     "id": "reg52:soutien-aux-investissements-touristiques",
-     "libelle": "Soutien aux investissements touristiques",
-     "rang_central": 72,
-     "rang_plf": 71,
+     "id": "reg28:impulsion-conseil",
+     "libelle": "Impulsion conseil",
+     "rang_central": 45,
+     "rang_plf": 44,
      "ecart": 1
     },
     {
-     "id": "reg53:agriculture-filiere-bois-et-alimentation",
-     "libelle": "Agriculture, filière bois et alimentation",
-     "rang_central": 93,
-     "rang_plf": 94,
+     "id": "reg52:prets-entreprises",
+     "libelle": "Prêts entreprises",
+     "rang_central": 44,
+     "rang_plf": 45,
      "ecart": -1
     }
    ],
@@ -937,43 +972,57 @@
    ],
    "noyau_stable": {
     "rang_max": 20,
-    "n": 13,
+    "n": 14,
     "sortent": [],
     "rang_change": []
    }
   },
   "2029": {
    "top_k": 10,
-   "n_options": 110,
-   "n_rangs_changes": 4,
+   "n_options": 102,
+   "n_rangs_changes": 6,
    "changements": [
     {
-     "id": "ademe_fonds_chaleur_solaire_thermique",
-     "libelle": "Fonds Chaleur - solaire thermique (ADEME)",
-     "rang_central": 38,
-     "rang_plf": 37,
-     "ecart": 1
-    },
-    {
-     "id": "fts_creative_europe",
-     "libelle": "Europe créative",
-     "rang_central": 37,
-     "rang_plf": 38,
+     "id": "ademe_batiment_construction",
+     "libelle": "Bâtiment : rénovation, construction bas carbone, ORENO, CRHOS (ADEME)",
+     "rang_central": 25,
+     "rang_plf": 26,
      "ecart": -1
     },
     {
-     "id": "reg28:projet-d-innovation-en-collaboration-feder-21-27",
-     "libelle": "Projet d'innovation en collaboration (FEDER 21-27)",
-     "rang_central": 74,
-     "rang_plf": 75,
+     "id": "ademe_fonds_chaleur_geothermie",
+     "libelle": "Fonds Chaleur - géothermie et aérothermie (ADEME)",
+     "rang_central": 26,
+     "rang_plf": 25,
+     "ecart": 1
+    },
+    {
+     "id": "reg28:impulsion-conseil",
+     "libelle": "Impulsion conseil",
+     "rang_central": 44,
+     "rang_plf": 43,
+     "ecart": 1
+    },
+    {
+     "id": "reg52:mise-en-accessiblilite-pmr",
+     "libelle": "Mise en accessiblilité PMR",
+     "rang_central": 92,
+     "rang_plf": 91,
+     "ecart": 1
+    },
+    {
+     "id": "reg52:prets-entreprises",
+     "libelle": "Prêts entreprises",
+     "rang_central": 43,
+     "rang_plf": 44,
      "ecart": -1
     },
     {
-     "id": "reg28:soutien-au-developpement-local-mene-par-les-acteurs-locaux-d",
-     "libelle": "Soutien au Développement Local mené par les Acteurs Locaux-DLAL (FEAMPA)",
-     "rang_central": 75,
-     "rang_plf": 74,
-     "ecart": 1
+     "id": "reg53:agriculture-filiere-bois-et-alimentation",
+     "libelle": "Agriculture, filière bois et alimentation",
+     "rang_central": 91,
+     "rang_plf": 92,
+     "ecart": -1
     }
    ],
    "entrees_top": [],
