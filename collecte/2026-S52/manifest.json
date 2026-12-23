@@ -1,0 +1,2818 @@
+{
+ "version": "2026-S52",
+ "date": "2026-12-23",
+ "statut": "complete",
+ "sources": {
+  "budget_etat": {
+   "statut": "ok",
+   "lignes": 17493,
+   "colonnes_sha": "926e7b55d3677d49",
+   "colonnes": [
+    "2023_si_different_de_100",
+    "2024_si_different_de_100",
+    "2025_si_different_de_100",
+    "2026_si_different_de_100",
+    "AE ( T2 + HT2) LFI",
+    "AE HT2 LFI",
+    "AE HT2 PLF",
+    "AE HT2 amd",
+    "AE T2 AMD",
+    "AE T2 LFI",
+    "AE T2 PLF",
+    "Action",
+    "CP ( T2 + HT2) LFI",
+    "CP HT2 AMD",
+    "CP HT2 LFI",
+    "CP HT2 PLF",
+    "CP T2 AMD",
+    "CP T2 LFI",
+    "CP T2 PLF",
+    "Cat�gorie",
+    "Code Minist�re",
+    "Code Mission",
+    "Code Titre",
+    "Libell� Action",
+    "Libell� Minist�re",
+    "Libell� Programme",
+    "Libell� SousAction",
+    "Mission",
+    "Programme",
+    "Sous Action",
+    "SousAction",
+    "Type Mission",
+    "action",
+    "action_si_credit_budgetaire",
+    "adaptation_climat",
+    "ae_hors_t2_amendements_2023",
+    "ae_hors_t2_lfi_2019",
+    "ae_hors_t2_lfi_2023",
+    "ae_hors_t2_plf_2023",
+    "ae_plf",
+    "ae_prev_fdc_adp",
+    "ae_t2_amendements_2023",
+    "ae_t2_hors_t2_lfi2019",
+    "ae_t2_hors_t2_lfi_2023",
+    "ae_t2_lfi_2023",
+    "ae_t2_plf_2023",
+    "aeamt",
+    "aelf",
+    "aelf2015",
+    "aelf2016",
+    "aelf2017",
+    "aelfi2018",
+    "aelfi2020",
+    "aeplf",
+    "aeplf2019",
+    "aeplfnp1",
+    "affectataire_si_taxe_affectee",
+    "annee_lfi",
+    "anneelfi",
+    "attenuation_climat",
+    "autorisation_engagement",
+    "biodiversite",
+    "categorie",
+    "categorie_generale",
+    "check_ae_cp_en_t2",
+    "check_lfi_positive_pour_le_croisement_action_sous_action_categorie_de_cette_ligne",
+    "code_action",
+    "code_action_si_credit_budgetaire",
+    "code_depense",
+    "code_ministere",
+    "code_mission",
+    "code_programme",
+    "code_titre",
+    "codeaction",
+    "codecategorie",
+    "codeministere",
+    "codemission",
+    "codeprogramme",
+    "codesousaction",
+    "codetitre",
+    "cotation_globale",
+    "cp_hors_t2_amendements_2023",
+    "cp_hors_t2_lfi_2019",
+    "cp_hors_t2_lfi_2023",
+    "cp_hors_t2_plf_2023",
+    "cp_plf",
+    "cp_prev_fdc_adp",
+    "cp_t2_amendements_2023",
+    "cp_t2_hors_t2_lfi_2019",
+    "cp_t2_hors_t2_lfi_2023",
+    "cp_t2_lfi_2023",
+    "cp_t2_plf_2023",
+    "cpamt",
+    "cplf",
+    "cplf2015",
+    "cplf2016",
+    "cplf2017",
+    "cplfi2018",
+    "cplfi2020",
+    "cpplf",
+    "cpplf2019",
+    "cpplfnp1",
+    "credit_de_paiement",
+    "dechets",
+    "depenses_fiscales_e_montant_inferieur_a_0_5_meur_nc_montant_non_calcule_en_prevision_2026",
+    "eau",
+    "etpt_lfi_2019",
+    "execution_2022_cp",
+    "execution_2023_cp",
+    "execution_2024_cp",
+    "exercice",
+    "impot_si_depense_fiscale",
+    "lfi_2023_cp_ou_prevision_2023_si_depense_fiscale",
+    "lfi_2024_cp_ou_prevision_2024_si_depense_fiscale",
+    "lfi_2025_cp_ou_prevision_2025_si_depense_fiscale",
+    "lfi_n_1_ae_dot_fonds_propre_72",
+    "lfi_n_1_ae_scsp_32",
+    "lfi_n_1_ae_subv_inv_53",
+    "lfi_n_1_ae_transferts_t6",
+    "lfi_n_1_cp_dot_fonds_propre_72",
+    "lfi_n_1_cp_scsp_32",
+    "lfi_n_1_cp_subv_inv_53",
+    "lfi_n_1_cp_transferts_t6",
+    "libelle",
+    "libelle_action",
+    "libelle_ministere",
+    "libelle_mission",
+    "libelle_programme",
+    "libelle_sous_action",
+    "libelle_sousaction",
+    "libelleaction",
+    "libellessa",
+    "loi",
+    "ministere",
+    "mission",
+    "numero_programme",
+    "operateur",
+    "phase",
+    "plf_2024_cp_ou_prevision_2024_si_depense_fiscale",
+    "plf_2025_cp_ou_prevision_2025_si_depense_fiscale",
+    "plf_2026_cp_ou_prevision_2026_si_depense_fiscale",
+    "plf_n_ae_dot_fonds_propre_72",
+    "plf_n_ae_scsp_32",
+    "plf_n_ae_subv_inv_53",
+    "plf_n_ae_transferts_t6",
+    "plf_n_cp_dot_fonds_propre_72",
+    "plf_n_cp_scsp_32",
+    "plf_n_cp_subv_inv_53",
+    "plf_n_cp_transferts_t6",
+    "pollution",
+    "pollutions",
+    "programme",
+    "sous_action",
+    "sousaction",
+    "t2_ae_cp_lfi_2019",
+    "titre",
+    "type_de_budget",
+    "type_depense",
+    "type_mission",
+    "typebudget",
+    "typedebudgethorsbudgetsannexes",
+    "typedemission",
+    "unnamed100",
+    "unnamed101",
+    "unnamed102",
+    "unnamed103",
+    "unnamed104",
+    "unnamed105",
+    "unnamed106",
+    "unnamed107",
+    "unnamed108",
+    "unnamed109",
+    "unnamed110",
+    "unnamed111",
+    "unnamed112",
+    "unnamed113",
+    "unnamed114",
+    "unnamed115",
+    "unnamed116",
+    "unnamed117",
+    "unnamed118",
+    "unnamed119",
+    "unnamed12",
+    "unnamed120",
+    "unnamed121",
+    "unnamed122",
+    "unnamed123",
+    "unnamed124",
+    "unnamed125",
+    "unnamed126",
+    "unnamed127",
+    "unnamed128",
+    "unnamed129",
+    "unnamed13",
+    "unnamed130",
+    "unnamed131",
+    "unnamed132",
+    "unnamed133",
+    "unnamed134",
+    "unnamed135",
+    "unnamed136",
+    "unnamed137",
+    "unnamed138",
+    "unnamed139",
+    "unnamed14",
+    "unnamed140",
+    "unnamed141",
+    "unnamed142",
+    "unnamed143",
+    "unnamed144",
+    "unnamed145",
+    "unnamed146",
+    "unnamed147",
+    "unnamed148",
+    "unnamed149",
+    "unnamed15",
+    "unnamed150",
+    "unnamed151",
+    "unnamed152",
+    "unnamed153",
+    "unnamed154",
+    "unnamed155",
+    "unnamed156",
+    "unnamed157",
+    "unnamed158",
+    "unnamed159",
+    "unnamed16",
+    "unnamed160",
+    "unnamed161",
+    "unnamed162",
+    "unnamed163",
+    "unnamed164",
+    "unnamed17",
+    "unnamed18",
+    "unnamed19",
+    "unnamed20",
+    "unnamed21",
+    "unnamed22",
+    "unnamed23",
+    "unnamed24",
+    "unnamed25",
+    "unnamed26",
+    "unnamed27",
+    "unnamed28",
+    "unnamed29",
+    "unnamed30",
+    "unnamed31",
+    "unnamed32",
+    "unnamed33",
+    "unnamed34",
+    "unnamed35",
+    "unnamed36",
+    "unnamed37",
+    "unnamed38",
+    "unnamed39",
+    "unnamed40",
+    "unnamed41",
+    "unnamed42",
+    "unnamed43",
+    "unnamed44",
+    "unnamed45",
+    "unnamed46",
+    "unnamed47",
+    "unnamed48",
+    "unnamed49",
+    "unnamed50",
+    "unnamed51",
+    "unnamed52",
+    "unnamed53",
+    "unnamed54",
+    "unnamed55",
+    "unnamed56",
+    "unnamed57",
+    "unnamed58",
+    "unnamed59",
+    "unnamed60",
+    "unnamed61",
+    "unnamed62",
+    "unnamed63",
+    "unnamed64",
+    "unnamed65",
+    "unnamed66",
+    "unnamed67",
+    "unnamed68",
+    "unnamed69",
+    "unnamed70",
+    "unnamed71",
+    "unnamed72",
+    "unnamed73",
+    "unnamed74",
+    "unnamed75",
+    "unnamed76",
+    "unnamed77",
+    "unnamed78",
+    "unnamed79",
+    "unnamed80",
+    "unnamed81",
+    "unnamed82",
+    "unnamed83",
+    "unnamed84",
+    "unnamed85",
+    "unnamed86",
+    "unnamed87",
+    "unnamed88",
+    "unnamed89",
+    "unnamed90",
+    "unnamed91",
+    "unnamed92",
+    "unnamed93",
+    "unnamed94",
+    "unnamed95",
+    "unnamed96",
+    "unnamed97",
+    "unnamed98",
+    "unnamed99"
+   ],
+   "sha256_brut": "55aca429071f0433615b4e18b2f483651168f211da34e0e4872de12841d67a4f",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 32.6,
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 17493,
+    "lignes_precedentes": 11542,
+    "ecart_lignes": 0.5156,
+    "colonnes_ajoutees": [
+     "ae_hors_t2_lfi_2019",
+     "ae_t2_hors_t2_lfi2019",
+     "aeamt",
+     "aelf",
+     "aelf2015",
+     "aelf2016",
+     "aelf2017",
+     "aelfi2018",
+     "aelfi2020",
+     "aeplf",
+     "aeplf2019",
+     "aeplfnp1",
+     "annee_lfi",
+     "anneelfi",
+     "code_programme",
+     "codeaction",
+     "codecategorie",
+     "codeministere",
+     "codemission",
+     "codeprogramme",
+     "codesousaction",
+     "codetitre",
+     "cp_hors_t2_lfi_2019",
+     "cp_t2_hors_t2_lfi_2019",
+     "cpamt",
+     "cplf",
+     "cplf2015",
+     "cplf2016",
+     "cplf2017",
+     "cplfi2018",
+     "cplfi2020",
+     "cpplf",
+     "cpplf2019",
+     "cpplfnp1",
+     "etpt_lfi_2019",
+     "libelleaction",
+     "libellessa",
+     "phase",
+     "t2_ae_cp_lfi_2019",
+     "type_de_budget",
+     "typedebudgethorsbudgetsannexes",
+     "typedemission",
+     "unnamed100",
+     "unnamed101",
+     "unnamed102",
+     "unnamed103",
+     "unnamed104",
+     "unnamed105",
+     "unnamed106",
+     "unnamed107",
+     "unnamed108",
+     "unnamed109",
+     "unnamed110",
+     "unnamed111",
+     "unnamed112",
+     "unnamed113",
+     "unnamed114",
+     "unnamed115",
+     "unnamed116",
+     "unnamed117",
+     "unnamed118",
+     "unnamed119",
+     "unnamed12",
+     "unnamed120",
+     "unnamed121",
+     "unnamed122",
+     "unnamed123",
+     "unnamed124",
+     "unnamed125",
+     "unnamed126",
+     "unnamed127",
+     "unnamed128",
+     "unnamed129",
+     "unnamed13",
+     "unnamed130",
+     "unnamed131",
+     "unnamed132",
+     "unnamed133",
+     "unnamed134",
+     "unnamed135",
+     "unnamed136",
+     "unnamed137",
+     "unnamed138",
+     "unnamed139",
+     "unnamed14",
+     "unnamed140",
+     "unnamed141",
+     "unnamed142",
+     "unnamed143",
+     "unnamed144",
+     "unnamed145",
+     "unnamed146",
+     "unnamed147",
+     "unnamed148",
+     "unnamed149",
+     "unnamed15",
+     "unnamed150",
+     "unnamed151",
+     "unnamed152",
+     "unnamed153",
+     "unnamed154",
+     "unnamed155",
+     "unnamed156",
+     "unnamed157",
+     "unnamed158",
+     "unnamed159",
+     "unnamed16",
+     "unnamed160",
+     "unnamed161",
+     "unnamed162",
+     "unnamed163",
+     "unnamed164",
+     "unnamed17",
+     "unnamed18",
+     "unnamed19",
+     "unnamed20",
+     "unnamed21",
+     "unnamed22",
+     "unnamed23",
+     "unnamed24",
+     "unnamed25",
+     "unnamed26",
+     "unnamed27",
+     "unnamed28",
+     "unnamed29",
+     "unnamed30",
+     "unnamed31",
+     "unnamed32",
+     "unnamed33",
+     "unnamed34",
+     "unnamed35",
+     "unnamed36",
+     "unnamed37",
+     "unnamed38",
+     "unnamed39",
+     "unnamed40",
+     "unnamed41",
+     "unnamed42",
+     "unnamed43",
+     "unnamed44",
+     "unnamed45",
+     "unnamed46",
+     "unnamed47",
+     "unnamed48",
+     "unnamed49",
+     "unnamed50",
+     "unnamed51",
+     "unnamed52",
+     "unnamed53",
+     "unnamed54",
+     "unnamed55",
+     "unnamed56",
+     "unnamed57",
+     "unnamed58",
+     "unnamed59",
+     "unnamed60",
+     "unnamed61",
+     "unnamed62",
+     "unnamed63",
+     "unnamed64",
+     "unnamed65",
+     "unnamed66",
+     "unnamed67",
+     "unnamed68",
+     "unnamed69",
+     "unnamed70",
+     "unnamed71",
+     "unnamed72",
+     "unnamed73",
+     "unnamed74",
+     "unnamed75",
+     "unnamed76",
+     "unnamed77",
+     "unnamed78",
+     "unnamed79",
+     "unnamed80",
+     "unnamed81",
+     "unnamed82",
+     "unnamed83",
+     "unnamed84",
+     "unnamed85",
+     "unnamed86",
+     "unnamed87",
+     "unnamed88",
+     "unnamed89",
+     "unnamed90",
+     "unnamed91",
+     "unnamed92",
+     "unnamed93",
+     "unnamed94",
+     "unnamed95",
+     "unnamed96",
+     "unnamed97",
+     "unnamed98",
+     "unnamed99"
+    ],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-11-09",
+     "precision": "jour",
+     "retard_jours": 44,
+     "type": "annuelle"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 1560,
+     "part": 0.0892
+    },
+    "doublons": null,
+    "aberrants": null,
+    "sante": "orange",
+    "motifs": [
+     "colonnes brutes changées (0 retirée(s), 195 ajoutée(s))",
+     "9 % de montants nuls, négatifs ou absents"
+    ]
+   }
+  },
+  "ademe": {
+   "statut": "ok",
+   "lignes": 41476,
+   "colonnes_sha": "38a381f9f4712878",
+   "colonnes": [
+    "Nom de l attribuant",
+    "conditionsVersement",
+    "dateConvention",
+    "datesPeriodeVersement",
+    "dispositifAide",
+    "idAttribuant",
+    "idBeneficiaire",
+    "idRAE",
+    "montant",
+    "nature",
+    "nomBeneficiaire",
+    "notificationUE",
+    "objet",
+    "referenceDecision"
+   ],
+   "sha256_brut": "4083f0bfc4decb57dde7a15343a65c017cd97c8deb02bc6c5276ba9b58af1982",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 4.9,
+   "nettoyage": {
+    "lignes_lues": 41477,
+    "ecartees_source": 0,
+    "corrigees": 0,
+    "nettees": 0,
+    "quarantaine": 0,
+    "quarantaine_par_motif": {},
+    "doublons_retires": 1,
+    "doublons_probables": 436,
+    "identifiants_invalides": 0,
+    "drapeaux": {
+     "rond_million": 82,
+     "extreme": 6
+    },
+    "montant_avant_eur": 12400459694.43,
+    "ajustements_negatifs": 0,
+    "republications_retirees": 0,
+    "republications_retirees_eur": 0.0,
+    "doublons_retires_eur": 6546.22,
+    "lignes_apres": 41476,
+    "montant_apres_eur": 12400453148.21,
+    "hors_series": {
+     "lignes": 0,
+     "montant_eur": 0.0
+    },
+    "natures": {
+     "attribue": 41476
+    }
+   },
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 41476,
+    "lignes_precedentes": 41476,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-12-17",
+     "precision": "jour",
+     "retard_jours": 6,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 0,
+     "part": 0.0
+    },
+    "doublons": {
+     "n": 151,
+     "part": 0.0036
+    },
+    "aberrants": {
+     "n": 0,
+     "seuil_eur": 1000000000.0,
+     "maximum_eur": 380582690.75
+    },
+    "sante": "vert",
+    "motifs": []
+   }
+  },
+  "fonds_vert": {
+   "statut": "ok",
+   "lignes": 25240,
+   "colonnes_sha": "0aeffa2e7cf3f632",
+   "colonnes": [
+    "axe",
+    "code_commune",
+    "code_departement",
+    "demarche",
+    "forme juridique_beneficiaire",
+    "forme_juridique_beneficiaire",
+    "montant_engage",
+    "nom_beneficiaire_principal",
+    "nom_commune",
+    "nom_demarche_ds",
+    "nom_departement",
+    "nom_du_projet",
+    "nom_region",
+    "numero_demarche_ds",
+    "numero_dossier_ds",
+    "numero_ej",
+    "numero_operateur",
+    "operateur",
+    "opérateur",
+    "raison_sociale_beneficiaire",
+    "resume_du_projet",
+    "siren",
+    "siret_beneficiaire"
+   ],
+   "sha256_brut": "9162404be45d8b6a15a0d7b61b594b51a8cdadb6f4f8aee029cfde218fce9505",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 5.3,
+   "nettoyage": {
+    "lignes_lues": 25240,
+    "ecartees_source": 0,
+    "corrigees": 2,
+    "nettees": 0,
+    "quarantaine": 0,
+    "quarantaine_par_motif": {},
+    "doublons_retires": 0,
+    "doublons_probables": 278,
+    "identifiants_invalides": 2,
+    "drapeaux": {
+     "rond_million": 131
+    },
+    "montant_avant_eur": 4449329250.16,
+    "ajustements_negatifs": 0,
+    "republications_retirees": 0,
+    "republications_retirees_eur": 0.0,
+    "doublons_retires_eur": 0.0,
+    "lignes_apres": 25240,
+    "montant_apres_eur": 4449329250.16,
+    "hors_series": {
+     "lignes": 0,
+     "montant_eur": 0.0
+    },
+    "natures": {
+     "attribue": 25240
+    }
+   },
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 25240,
+    "lignes_precedentes": 25240,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2025-12-31",
+     "precision": "annee",
+     "retard_jours": 357,
+     "type": "annuelle"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 0,
+     "part": 0.0
+    },
+    "doublons": {
+     "n": 50,
+     "part": 0.002
+    },
+    "aberrants": {
+     "n": 0,
+     "seuil_eur": 1000000000.0,
+     "maximum_eur": 15199865.0
+    },
+    "sante": "vert",
+    "motifs": []
+   }
+  },
+  "minimis": {
+   "statut": "ok",
+   "lignes": 30048,
+   "colonnes_sha": "8a8f750fee827835",
+   "colonnes": [
+    "autorite",
+    "commune_beneficiaire",
+    "date_declaration",
+    "date_octroi",
+    "date_publication",
+    "identifiant_beneficiaire",
+    "index",
+    "instrument_aide",
+    "montant_esb",
+    "nom_beneficiaire",
+    "operateur",
+    "pays_beneficiaire",
+    "regime",
+    "secteur_aide"
+   ],
+   "sha256_brut": "1ddfc96d4f5097f9136347b4a355dbf94d5125540859c7e4fa72f0131edc29bc",
+   "reprise_de": null,
+   "ecartees": 13,
+   "duree_s": 3.0,
+   "nettoyage": {
+    "lignes_lues": 30119,
+    "ecartees_source": 13,
+    "corrigees": 0,
+    "nettees": 0,
+    "quarantaine": 58,
+    "quarantaine_par_motif": {
+     "montant nul": 58
+    },
+    "doublons_retires": 0,
+    "doublons_probables": 1984,
+    "identifiants_invalides": 0,
+    "drapeaux": {},
+    "montant_avant_eur": 339488819.5916,
+    "ajustements_negatifs": 0,
+    "republications_retirees": 0,
+    "republications_retirees_eur": 0.0,
+    "doublons_retires_eur": 0.0,
+    "lignes_apres": 30048,
+    "montant_apres_eur": 339488819.5916,
+    "hors_series": {
+     "lignes": 3816,
+     "montant_eur": 35084319.33
+    },
+    "natures": {
+     "equivalent_subvention": 26232,
+     "avance_remboursable": 3816
+    }
+   },
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 30048,
+    "lignes_precedentes": 29900,
+    "ecart_lignes": 0.0049,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-12-17",
+     "precision": "jour",
+     "retard_jours": 6,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 13,
+     "part": 0.0004
+    },
+    "doublons": {
+     "n": 5026,
+     "part": 0.1673
+    },
+    "aberrants": {
+     "n": 0,
+     "seuil_eur": 1000000000.0,
+     "maximum_eur": 962163.0
+    },
+    "sante": "rouge",
+    "motifs": [
+     "16.7 % de lignes en doublon (5026)"
+    ]
+   }
+  },
+  "cordis_fr": {
+   "statut": "ok",
+   "lignes": 3554,
+   "colonnes_sha": "826470d142c5091d",
+   "colonnes": [
+    "euroSciVoc.csv:euroSciVocCode",
+    "euroSciVoc.csv:euroSciVocDescription",
+    "euroSciVoc.csv:euroSciVocPath",
+    "euroSciVoc.csv:euroSciVocTitle",
+    "euroSciVoc.csv:projectID",
+    "legalBasis.csv:legalBasis",
+    "legalBasis.csv:projectID",
+    "legalBasis.csv:title",
+    "legalBasis.csv:uniqueProgrammePart",
+    "organization.csv:SME",
+    "organization.csv:active",
+    "organization.csv:activityType",
+    "organization.csv:city",
+    "organization.csv:contactForm",
+    "organization.csv:contentUpdateDate",
+    "organization.csv:country",
+    "organization.csv:ecContribution",
+    "organization.csv:endOfParticipation",
+    "organization.csv:geolocation",
+    "organization.csv:name",
+    "organization.csv:netEcContribution",
+    "organization.csv:nutsCode",
+    "organization.csv:order",
+    "organization.csv:organisationID",
+    "organization.csv:organizationURL",
+    "organization.csv:postCode",
+    "organization.csv:projectAcronym",
+    "organization.csv:projectID",
+    "organization.csv:rcn",
+    "organization.csv:role",
+    "organization.csv:shortName",
+    "organization.csv:street",
+    "organization.csv:totalCost",
+    "organization.csv:vatNumber",
+    "policyPriorities.csv:ai",
+    "policyPriorities.csv:biodiversity",
+    "policyPriorities.csv:cleanAir",
+    "policyPriorities.csv:climate",
+    "policyPriorities.csv:digitalAgenda",
+    "policyPriorities.csv:projectID",
+    "project.csv:Human-validated",
+    "project.csv:acronym",
+    "project.csv:contentUpdateDate",
+    "project.csv:ecMaxContribution",
+    "project.csv:ecSignatureDate",
+    "project.csv:endDate",
+    "project.csv:frameworkProgramme",
+    "project.csv:fundingScheme",
+    "project.csv:grantDoi",
+    "project.csv:id",
+    "project.csv:keywords",
+    "project.csv:legalBasis",
+    "project.csv:masterCall",
+    "project.csv:nature",
+    "project.csv:objective",
+    "project.csv:rcn",
+    "project.csv:startDate",
+    "project.csv:status",
+    "project.csv:subCall",
+    "project.csv:terminationDate",
+    "project.csv:title",
+    "project.csv:topics",
+    "project.csv:totalCost",
+    "topics.csv:projectID",
+    "topics.csv:title",
+    "topics.csv:topic",
+    "webItem.csv:availableLanguages",
+    "webItem.csv:language",
+    "webItem.csv:projectID",
+    "webItem.csv:represents",
+    "webItem.csv:source",
+    "webItem.csv:title",
+    "webItem.csv:type",
+    "webItem.csv:uri",
+    "webLink.csv:archivedDate",
+    "webLink.csv:availableLanguages",
+    "webLink.csv:id",
+    "webLink.csv:physUrl",
+    "webLink.csv:projectID",
+    "webLink.csv:represents",
+    "webLink.csv:source",
+    "webLink.csv:status",
+    "webLink.csv:type"
+   ],
+   "sha256_brut": "8dce863d6c3f6b1152d7f72be85eb7161ce9c6e7a3502f8912c99b1a87863f6a",
+   "reprise_de": null,
+   "ecartees": 649,
+   "duree_s": 10.2,
+   "nettoyage": {
+    "lignes_lues": 4725,
+    "ecartees_source": 649,
+    "corrigees": 1,
+    "nettees": 0,
+    "quarantaine": 522,
+    "quarantaine_par_motif": {
+     "montant nul": 522
+    },
+    "doublons_retires": 0,
+    "doublons_probables": 6,
+    "identifiants_invalides": 1,
+    "drapeaux": {
+     "rond_million": 7
+    },
+    "montant_avant_eur": 2312726127.83,
+    "ajustements_negatifs": 0,
+    "republications_retirees": 0,
+    "republications_retirees_eur": 0.0,
+    "doublons_retires_eur": 0.0,
+    "lignes_apres": 3554,
+    "montant_apres_eur": 2312726127.83,
+    "hors_series": {
+     "lignes": 0,
+     "montant_eur": 0.0
+    },
+    "natures": {
+     "contribution_ue": 3554
+    }
+   },
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 3554,
+    "lignes_precedentes": 3554,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-11-18",
+     "precision": "jour",
+     "retard_jours": 35,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 649,
+     "part": 0.1544
+    },
+    "doublons": {
+     "n": 0,
+     "part": 0.0
+    },
+    "aberrants": {
+     "n": 0,
+     "seuil_eur": 1000000000.0,
+     "maximum_eur": 36305269.47
+    },
+    "sante": "orange",
+    "motifs": [
+     "15 % de montants nuls, négatifs ou absents"
+    ]
+   }
+  },
+  "cordis_h2020": {
+   "statut": "ok",
+   "lignes": 4252,
+   "colonnes_sha": "ea2169e14fb137da",
+   "colonnes": [
+    "euroSciVoc.csv:euroSciVocCode",
+    "euroSciVoc.csv:euroSciVocDescription",
+    "euroSciVoc.csv:euroSciVocPath",
+    "euroSciVoc.csv:euroSciVocTitle",
+    "euroSciVoc.csv:projectID",
+    "legalBasis.csv:legalBasis",
+    "legalBasis.csv:projectID",
+    "legalBasis.csv:title",
+    "legalBasis.csv:uniqueProgrammePart",
+    "organization.csv:SME",
+    "organization.csv:active",
+    "organization.csv:activityType",
+    "organization.csv:city",
+    "organization.csv:contactForm",
+    "organization.csv:contentUpdateDate",
+    "organization.csv:country",
+    "organization.csv:ecContribution",
+    "organization.csv:endOfParticipation",
+    "organization.csv:geolocation",
+    "organization.csv:name",
+    "organization.csv:netEcContribution",
+    "organization.csv:nutsCode",
+    "organization.csv:order",
+    "organization.csv:organisationID",
+    "organization.csv:organizationURL",
+    "organization.csv:postCode",
+    "organization.csv:projectAcronym",
+    "organization.csv:projectID",
+    "organization.csv:rcn",
+    "organization.csv:role",
+    "organization.csv:shortName",
+    "organization.csv:street",
+    "organization.csv:totalCost",
+    "organization.csv:vatNumber",
+    "project.csv:Human-validated",
+    "project.csv:acronym",
+    "project.csv:contentUpdateDate",
+    "project.csv:ecMaxContribution",
+    "project.csv:ecSignatureDate",
+    "project.csv:endDate",
+    "project.csv:frameworkProgramme",
+    "project.csv:fundingScheme",
+    "project.csv:grantDoi",
+    "project.csv:id",
+    "project.csv:keywords",
+    "project.csv:legalBasis",
+    "project.csv:masterCall",
+    "project.csv:nature",
+    "project.csv:objective",
+    "project.csv:rcn",
+    "project.csv:startDate",
+    "project.csv:status",
+    "project.csv:subCall",
+    "project.csv:terminationDate",
+    "project.csv:title",
+    "project.csv:topics",
+    "project.csv:totalCost",
+    "topics.csv:projectID",
+    "topics.csv:title",
+    "topics.csv:topic",
+    "webItem.csv:availableLanguages",
+    "webItem.csv:language",
+    "webItem.csv:projectID",
+    "webItem.csv:represents",
+    "webItem.csv:source",
+    "webItem.csv:title",
+    "webItem.csv:type",
+    "webItem.csv:uri",
+    "webLink.csv:archivedDate",
+    "webLink.csv:availableLanguages",
+    "webLink.csv:id",
+    "webLink.csv:physUrl",
+    "webLink.csv:projectID",
+    "webLink.csv:represents",
+    "webLink.csv:source",
+    "webLink.csv:status",
+    "webLink.csv:type"
+   ],
+   "sha256_brut": "1c9938b6d2033e0ba0f2d9d9792950fad1754e3a3c7015abbe650edaebc5ea1b",
+   "reprise_de": null,
+   "ecartees": 175,
+   "duree_s": 18.3,
+   "nettoyage": {
+    "lignes_lues": 5314,
+    "ecartees_source": 175,
+    "corrigees": 0,
+    "nettees": 0,
+    "quarantaine": 887,
+    "quarantaine_par_motif": {
+     "montant nul": 887
+    },
+    "doublons_retires": 0,
+    "doublons_probables": 29,
+    "identifiants_invalides": 0,
+    "drapeaux": {
+     "rond_million": 2
+    },
+    "montant_avant_eur": 2129844932.1100001,
+    "ajustements_negatifs": 0,
+    "republications_retirees": 0,
+    "republications_retirees_eur": 0.0,
+    "doublons_retires_eur": 0.0,
+    "lignes_apres": 4252,
+    "montant_apres_eur": 2129844932.1100001,
+    "hors_series": {
+     "lignes": 0,
+     "montant_eur": 0.0
+    },
+    "natures": {
+     "contribution_ue": 4252
+    }
+   },
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 4252,
+    "lignes_precedentes": 4252,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2022-05-17",
+     "precision": "jour",
+     "retard_jours": 1681,
+     "type": "figee"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 175,
+     "part": 0.0395
+    },
+    "doublons": {
+     "n": 50,
+     "part": 0.0118
+    },
+    "aberrants": {
+     "n": 0,
+     "seuil_eur": 1000000000.0,
+     "maximum_eur": 26028879.0
+    },
+    "sante": "vert",
+    "motifs": []
+   }
+  },
+  "scdl_subventions": {
+   "statut": "ok",
+   "lignes": 21220,
+   "colonnes_sha": "cafc9b0bb4b58df1",
+   "colonnes": [
+    "conditionsVersement",
+    "dateConvention",
+    "datesPeriodeVersement",
+    "idAttribuant",
+    "idBeneficiaire",
+    "idRAE",
+    "montant",
+    "nature",
+    "nomAttribuant",
+    "nomBeneficiaire",
+    "notificationUE",
+    "objet",
+    "referenceDecision"
+   ],
+   "sha256_brut": "acff95c5ad6dcd990ba074311540ab6d326957dbd04ea29339b2b24bb4b4a1c2",
+   "reprise_de": null,
+   "ecartees": 2582,
+   "duree_s": 321.6,
+   "nettoyage": {
+    "lignes_lues": 23956,
+    "ecartees_source": 2582,
+    "corrigees": 30,
+    "nettees": 1,
+    "quarantaine": 128,
+    "quarantaine_par_motif": {
+     "montant nul": 127,
+     "net nul après annulation": 1
+    },
+    "doublons_retires": 25,
+    "doublons_probables": 361,
+    "identifiants_invalides": 30,
+    "drapeaux": {
+     "rond_million": 7
+    },
+    "montant_avant_eur": 732315252.11,
+    "ajustements_negatifs": 0,
+    "republications_retirees": 1,
+    "republications_retirees_eur": 29620.5,
+    "doublons_retires_eur": 525620.5,
+    "lignes_apres": 21220,
+    "montant_apres_eur": 731789631.61,
+    "hors_series": {
+     "lignes": 0,
+     "montant_eur": 0.0
+    },
+    "natures": {
+     "attribue": 21220
+    }
+   },
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 21220,
+    "lignes_precedentes": 21221,
+    "ecart_lignes": -0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-05-26",
+     "precision": "jour",
+     "retard_jours": 211,
+     "type": "annuelle"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 2582,
+     "part": 0.1085
+    },
+    "doublons": {
+     "n": 3574,
+     "part": 0.1684
+    },
+    "aberrants": {
+     "n": 0,
+     "seuil_eur": 1000000000.0,
+     "maximum_eur": 10000000.0
+    },
+    "sante": "rouge",
+    "motifs": [
+     "11 % de montants nuls, négatifs ou absents",
+     "16.8 % de lignes en doublon (3574)"
+    ]
+   }
+  },
+  "scdl_hors_schema": {
+   "statut": "ok",
+   "lignes": 328660,
+   "colonnes_sha": "1a20791001c456b0",
+   "colonnes": [
+    "annee",
+    "attribuant",
+    "date",
+    "montant",
+    "objet",
+    "siret"
+   ],
+   "sha256_brut": "11807a4387130fdadf0e09c53797bfae14f82a3e47db835f0b1cf29287dd10b9",
+   "reprise_de": null,
+   "ecartees": 23361,
+   "duree_s": 2908.8,
+   "nettoyage": {
+    "lignes_lues": 358948,
+    "ecartees_source": 23361,
+    "corrigees": 414,
+    "nettees": 0,
+    "quarantaine": 4644,
+    "quarantaine_par_motif": {
+     "année hors plage": 1,
+     "montant nul": 4643
+    },
+    "doublons_retires": 2283,
+    "doublons_probables": 30371,
+    "identifiants_invalides": 415,
+    "drapeaux": {
+     "rond_million": 65,
+     "extreme": 9,
+     "ajustement_negatif": 1
+    },
+    "montant_avant_eur": 16568383101.44,
+    "ajustements_negatifs": 1,
+    "republications_retirees": 2205,
+    "republications_retirees_eur": 200148829.0,
+    "doublons_retires_eur": 200859709.0,
+    "lignes_apres": 328660,
+    "montant_apres_eur": 16367519892.44,
+    "hors_series": {
+     "lignes": 0,
+     "montant_eur": 0.0
+    },
+    "natures": {
+     "attribue": 328660
+    }
+   },
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 328660,
+    "lignes_precedentes": null,
+    "ecart_lignes": null,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-11-17",
+     "precision": "jour",
+     "retard_jours": 36,
+     "type": "annuelle"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 23362,
+     "part": 0.0664
+    },
+    "doublons": {
+     "n": 154259,
+     "part": 0.4694
+    },
+    "aberrants": {
+     "n": 0,
+     "seuil_eur": 1000000000.0,
+     "maximum_eur": 416574267.0
+    },
+    "sante": "rouge",
+    "motifs": [
+     "7 % de montants nuls, négatifs ou absents",
+     "46.9 % de lignes en doublon (154259)"
+    ]
+   }
+  },
+  "subv_regions": {
+   "statut": "ok",
+   "lignes": 194508,
+   "colonnes_sha": "0bb66bb1b731cd5c",
+   "colonnes": [
+    "annee",
+    "date",
+    "date_decision",
+    "montant",
+    "nature",
+    "objet",
+    "ref",
+    "siret",
+    "versement"
+   ],
+   "sha256_brut": "81d010df6701edc43202c4ead32c8ef490eba45be582e0d38fa09e4368456ba8",
+   "reprise_de": null,
+   "ecartees": 8,
+   "duree_s": 1004.0,
+   "nettoyage": {
+    "lignes_lues": 195496,
+    "ecartees_source": 8,
+    "corrigees": 14,
+    "nettees": 0,
+    "quarantaine": 556,
+    "quarantaine_par_motif": {
+     "année hors plage": 2,
+     "montant nul": 554
+    },
+    "doublons_retires": 424,
+    "doublons_probables": 15199,
+    "identifiants_invalides": 14,
+    "drapeaux": {
+     "rond_million": 413,
+     "ajustement_negatif": 97,
+     "extreme": 16
+    },
+    "montant_avant_eur": 33146932910.44,
+    "ajustements_negatifs": 135,
+    "republications_retirees": 0,
+    "republications_retirees_eur": 0.0,
+    "doublons_retires_eur": 97550996.50999999,
+    "lignes_apres": 194508,
+    "montant_apres_eur": 33049239385.93,
+    "hors_series": {
+     "lignes": 0,
+     "montant_eur": 0.0
+    },
+    "natures": {
+     "attribue": 194508
+    }
+   },
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 194508,
+    "lignes_precedentes": 194508,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-11-30",
+     "precision": "jour",
+     "retard_jours": 23,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 105,
+     "part": 0.0005
+    },
+    "doublons": {
+     "n": 17521,
+     "part": 0.0901
+    },
+    "aberrants": {
+     "n": 0,
+     "seuil_eur": 1000000000.0,
+     "maximum_eur": 412268728.0
+    },
+    "sante": "orange",
+    "motifs": [
+     "9.0 % de lignes en doublon (17521)"
+    ]
+   }
+  },
+  "fts_fr": {
+   "statut": "ok",
+   "lignes": 16228,
+   "colonnes_sha": "57d8871e507afc43",
+   "colonnes": [
+    "Beneficiary country",
+    "Beneficiary type",
+    "Beneficiary’s contracted amount (EUR)",
+    "Name of beneficiary",
+    "Programme name",
+    "Project ID",
+    "Reference (Budget)",
+    "Reference of the Legal Commitment (LC)",
+    "Subject of grant or contract",
+    "Type of contract*",
+    "VAT number of beneficiary",
+    "Year"
+   ],
+   "sha256_brut": "17280d120866025c8c57c7705c6eb70bde87858d3491a79906d49c0d55874a70",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 297.7,
+   "nettoyage": {
+    "lignes_lues": 17952,
+    "ecartees_source": 0,
+    "corrigees": 3,
+    "nettees": 0,
+    "quarantaine": 1724,
+    "quarantaine_par_motif": {
+     "montant nul": 1724
+    },
+    "doublons_retires": 0,
+    "doublons_probables": 230,
+    "identifiants_invalides": 3,
+    "drapeaux": {
+     "rond_million": 447,
+     "extreme": 9
+    },
+    "montant_avant_eur": 14092698763.481401,
+    "ajustements_negatifs": 0,
+    "republications_retirees": 0,
+    "republications_retirees_eur": 0.0,
+    "doublons_retires_eur": 0.0,
+    "lignes_apres": 16228,
+    "montant_apres_eur": 14092698763.4814,
+    "hors_series": {
+     "lignes": 0,
+     "montant_eur": 0.0
+    },
+    "natures": {
+     "attribue": 16228
+    }
+   },
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 16228,
+    "lignes_precedentes": 16228,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2025-12-31",
+     "precision": "annee",
+     "retard_jours": 357,
+     "type": "annuelle"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 0,
+     "part": 0.0
+    },
+    "doublons": {
+     "n": 2340,
+     "part": 0.1442
+    },
+    "aberrants": {
+     "n": 0,
+     "seuil_eur": 1000000000.0,
+     "maximum_eur": 332414056.6
+    },
+    "sante": "rouge",
+    "motifs": [
+     "14.4 % de lignes en doublon (2340)"
+    ]
+   }
+  },
+  "annexe_jaune": {
+   "statut": "ok",
+   "lignes": 624908,
+   "colonnes_sha": "baeaaf0cdfc7789c",
+   "colonnes": [
+    "Activit�",
+    "COG : code",
+    "COG : libell�",
+    "Cat�gorie juridique",
+    "Convention 2020",
+    "Date de cr�ation de l'�tablissement",
+    "D�nomination",
+    "Economie sociale et solidaire",
+    "Etat administratif",
+    "Montant",
+    "NIC",
+    "Nomenclature de l'activit�",
+    "Objet 2020",
+    "Programme",
+    "R�pertoire national des associations",
+    "SIREN",
+    "Si�ge",
+    "categorie_juridique",
+    "code_naf",
+    "cog_code",
+    "cog_code_commune",
+    "cog_code_commune_ou_pays",
+    "cog_code_departement",
+    "cog_code_departement_ou_pays",
+    "cog_libelle",
+    "cog_ville_ou_pays",
+    "convention",
+    "convention_2016",
+    "convention_2022",
+    "date_de_creation_de_l_etablissement",
+    "denomination",
+    "etablissement_existe_au_1er_janvier_2018",
+    "etablissement_existe_au_31_decembre_2018",
+    "etat_administratif",
+    "immatriculation_siren_au_1er_janvier_2018",
+    "immatriculation_siren_au_31_decembre_2018",
+    "montant",
+    "nic",
+    "nomenclature_juridique",
+    "objet",
+    "objet_2023",
+    "parlementaire",
+    "programme",
+    "programme_2016",
+    "reserve_2016",
+    "rna",
+    "siren",
+    "situation_sirene"
+   ],
+   "sha256_brut": "d00f63471dfb71d306f9026bc5f29e32ab7b047f5f517e90e53a2f97b96ec1fa",
+   "reprise_de": null,
+   "ecartees": 5,
+   "duree_s": 119.2,
+   "nettoyage": {
+    "lignes_lues": 626587,
+    "ecartees_source": 5,
+    "corrigees": 157,
+    "nettees": 23,
+    "quarantaine": 38,
+    "quarantaine_par_motif": {
+     "montant nul": 32,
+     "net nul après annulation": 6
+    },
+    "doublons_retires": 1613,
+    "doublons_probables": 5488,
+    "identifiants_invalides": 139,
+    "drapeaux": {
+     "rond_million": 69,
+     "net_apres_annulation": 18,
+     "extreme": 11,
+     "ajustement_negatif": 3
+    },
+    "montant_avant_eur": 56288204808.479996,
+    "ajustements_negatifs": 3,
+    "republications_retirees": 0,
+    "republications_retirees_eur": 0.0,
+    "doublons_retires_eur": 14729392.58,
+    "lignes_apres": 624908,
+    "montant_apres_eur": 56273475415.9,
+    "hors_series": {
+     "lignes": 0,
+     "montant_eur": 0.0
+    },
+    "natures": {
+     "attribue": 624908
+    }
+   },
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 624908,
+    "lignes_precedentes": 624908,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2023-12-31",
+     "precision": "annee",
+     "retard_jours": 1088,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 8,
+     "part": 0.0
+    },
+    "doublons": {
+     "n": 292468,
+     "part": 0.468
+    },
+    "aberrants": {
+     "n": 1,
+     "seuil_eur": 1000000000.0,
+     "maximum_eur": 1004021932.85
+    },
+    "sante": "rouge",
+    "motifs": [
+     "donnée la plus récente du 2023 (1088 jours de retard)",
+     "46.8 % de lignes en doublon (292468)",
+     "1 ligne(s) de plus de 1 milliard(s) d'euros"
+    ]
+   }
+  },
+  "occitanie_subventions": {
+   "statut": "ok",
+   "lignes": 64541,
+   "colonnes_sha": "401711457dcd9282",
+   "colonnes": [
+    "annee_decision",
+    "date_de_decision",
+    "idattribuant",
+    "idbeneficiaire",
+    "montant_vote",
+    "mt_vote_pour_le_tiers_sur_l_annee",
+    "nomattribuant",
+    "nombeneficiaire",
+    "objet",
+    "referencedecision"
+   ],
+   "sha256_brut": "6ba0136d1a3238e3b9ff2954109263bf9b2d99e9958e6e8886505a2ff0dc209e",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 9.9,
+   "nettoyage": {
+    "lignes_lues": 64541,
+    "ecartees_source": 0,
+    "corrigees": 1,
+    "nettees": 0,
+    "quarantaine": 0,
+    "quarantaine_par_motif": {},
+    "doublons_retires": 0,
+    "doublons_probables": 3834,
+    "identifiants_invalides": 1,
+    "drapeaux": {
+     "rond_million": 119,
+     "extreme": 1
+    },
+    "montant_avant_eur": 7107031143.41152,
+    "ajustements_negatifs": 0,
+    "republications_retirees": 0,
+    "republications_retirees_eur": 0.0,
+    "doublons_retires_eur": 0.0,
+    "lignes_apres": 64541,
+    "montant_apres_eur": 7107031143.41152,
+    "hors_series": {
+     "lignes": 0,
+     "montant_eur": 0.0
+    },
+    "natures": {
+     "vote": 64541
+    }
+   },
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 64541,
+    "lignes_precedentes": 64541,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2025-12-16",
+     "precision": "jour",
+     "retard_jours": 372,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 0,
+     "part": 0.0
+    },
+    "doublons": {
+     "n": 8556,
+     "part": 0.1326
+    },
+    "aberrants": {
+     "n": 0,
+     "seuil_eur": 1000000000.0,
+     "maximum_eur": 142621118.0
+    },
+    "sante": "rouge",
+    "motifs": [
+     "donnée la plus récente du 16/12/2025 (372 jours de retard)",
+     "13.3 % de lignes en doublon (8556)"
+    ]
+   }
+  },
+  "idf_associations": {
+   "statut": "ok",
+   "lignes": 37985,
+   "colonnes_sha": "fe52bbd608773573",
+   "colonnes": [
+    "adresse",
+    "adresse_complete",
+    "annee",
+    "anneeexercice",
+    "autre_ndeg_d_identification",
+    "avantages_en_nature",
+    "codarticle",
+    "codinvfonc",
+    "codnatjurbenefca",
+    "concat_localisation",
+    "cp",
+    "dateconvention",
+    "datesperiodeversement",
+    "delegation",
+    "departement",
+    "dispositifaide",
+    "gestionfondseuropeens",
+    "idattribuant",
+    "idbeneficiaire",
+    "iddossier",
+    "latitude",
+    "liborgabenef",
+    "libprestanat",
+    "localisation",
+    "longitude",
+    "montant",
+    "montant_de_la_garantie_d_emprunt",
+    "montant_de_la_subvention",
+    "montant_du_pret",
+    "mtsubv",
+    "ndeg_siren",
+    "nom_de_l_association_ou_de_la_fondation_beneficiaire",
+    "nomattribuant",
+    "nombeneficiaire",
+    "objet",
+    "pourcentagesubvention",
+    "referencedecision",
+    "result_city",
+    "result_citycode",
+    "result_housenumber",
+    "result_id",
+    "result_label",
+    "result_name",
+    "result_postcode",
+    "result_score",
+    "result_street",
+    "result_type",
+    "ville"
+   ],
+   "sha256_brut": "6a7ed3bf1319543a7db8f9c53d463fff54605dcc498874c60786afc6618e72ef",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 8.0,
+   "nettoyage": {
+    "lignes_lues": 38019,
+    "ecartees_source": 0,
+    "corrigees": 0,
+    "nettees": 0,
+    "quarantaine": 34,
+    "quarantaine_par_motif": {
+     "montant nul": 34
+    },
+    "doublons_retires": 0,
+    "doublons_probables": 385,
+    "identifiants_invalides": 0,
+    "drapeaux": {
+     "rond_million": 7
+    },
+    "montant_avant_eur": 3007844207.08,
+    "ajustements_negatifs": 0,
+    "republications_retirees": 0,
+    "republications_retirees_eur": 0.0,
+    "doublons_retires_eur": 0.0,
+    "lignes_apres": 37985,
+    "montant_apres_eur": 3007844207.08,
+    "hors_series": {
+     "lignes": 0,
+     "montant_eur": 0.0
+    },
+    "natures": {
+     "verse": 37985
+    }
+   },
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 37985,
+    "lignes_precedentes": 37985,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2025-12-31",
+     "precision": "annee",
+     "retard_jours": 357,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 0,
+     "part": 0.0
+    },
+    "doublons": {
+     "n": 10776,
+     "part": 0.2837
+    },
+    "aberrants": {
+     "n": 0,
+     "seuil_eur": 1000000000.0,
+     "maximum_eur": 19596635.6
+    },
+    "sante": "rouge",
+    "motifs": [
+     "donnée la plus récente du 2025 (357 jours de retard)",
+     "28.4 % de lignes en doublon (10776)"
+    ]
+   }
+  },
+  "idf_entreprises": {
+   "statut": "ok",
+   "lignes": 3701,
+   "colonnes_sha": "002f7ab81a88683a",
+   "colonnes": [
+    "annee_d_attribution",
+    "benef_beef_nom",
+    "benef_code_insee_commune",
+    "benef_code_insee_departement",
+    "benef_code_nic_etablissement",
+    "benef_code_postal",
+    "benef_code_siren_entreprise",
+    "benef_code_siret_etablissement",
+    "benef_id_iris",
+    "benef_id_si_delegataire",
+    "benef_nature_juridique",
+    "benef_nom_de_la_commune",
+    "benef_raison_sociale",
+    "benef_raison_sociale_iris",
+    "benef_raison_sociale_sirene",
+    "benef_type_d_entreprise",
+    "benef_type_de_tiers",
+    "delegation_de_l_instruction",
+    "delegation_de_la_gestion_administrative_et_financiere",
+    "dossier_chapitre_budgetaire",
+    "dossier_code_fonctionnel",
+    "dossier_code_procedure_iris",
+    "dossier_date_attribution_bpifrance",
+    "dossier_date_de_reference_decision_d_attribution",
+    "dossier_date_deliberation_attribution",
+    "dossier_famille_de_procedure_iris",
+    "dossier_id_iris",
+    "dossier_id_si_delegataire",
+    "dossier_libelle_dossier_consolide",
+    "dossier_libelle_dossier_iris",
+    "dossier_libelle_dossier_si_delegataire",
+    "dossier_montant_attribue_subvention",
+    "dossier_numero_deliberation_d_attribution",
+    "dossier_secteur_budgetaire",
+    "dossier_type_de_decision",
+    "dossier_url_deliberation_d_attribution",
+    "libelle_procedure",
+    "non_publiable",
+    "numero_d_accord",
+    "numero_de_decision_code"
+   ],
+   "sha256_brut": "2d20d5a8eaea4b5790be2e78e81655a49e9ed49d9d683fc8c1a75c1ec41a4fe7",
+   "reprise_de": null,
+   "ecartees": 7,
+   "duree_s": 1.6,
+   "nettoyage": {
+    "lignes_lues": 3731,
+    "ecartees_source": 7,
+    "corrigees": 10,
+    "nettees": 15,
+    "quarantaine": 8,
+    "quarantaine_par_motif": {
+     "montant nul": 3,
+     "net nul après annulation": 5
+    },
+    "doublons_retires": 0,
+    "doublons_probables": 94,
+    "identifiants_invalides": 1,
+    "drapeaux": {
+     "rond_million": 19,
+     "net_apres_annulation": 9,
+     "ajustement_negatif": 5
+    },
+    "montant_avant_eur": 1269205616.13,
+    "ajustements_negatifs": 5,
+    "republications_retirees": 0,
+    "republications_retirees_eur": 0.0,
+    "doublons_retires_eur": 0.0,
+    "lignes_apres": 3701,
+    "montant_apres_eur": 1269205616.13,
+    "hors_series": {
+     "lignes": 0,
+     "montant_eur": 0.0
+    },
+    "natures": {
+     "attribue": 3701
+    }
+   },
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 3701,
+    "lignes_precedentes": 3701,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2017-11-23",
+     "precision": "jour",
+     "retard_jours": 3317,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 12,
+     "part": 0.0032
+    },
+    "doublons": {
+     "n": 823,
+     "part": 0.2224
+    },
+    "aberrants": {
+     "n": 0,
+     "seuil_eur": 1000000000.0,
+     "maximum_eur": 96800000.0
+    },
+    "sante": "rouge",
+    "motifs": [
+     "donnée la plus récente du 23/11/2017 (3317 jours de retard)",
+     "22.2 % de lignes en doublon (823)"
+    ]
+   }
+  },
+  "cdc_subventions": {
+   "statut": "ok",
+   "lignes": 2866,
+   "colonnes_sha": "933104729f224d79",
+   "colonnes": [
+    "conditionsversement",
+    "dateconvention",
+    "datesversement_debut",
+    "datesversement_fin",
+    "idattribuant",
+    "idbeneficiaire",
+    "idrae",
+    "montant",
+    "nature",
+    "nomattribuant",
+    "nombeneficiaire",
+    "notificationue",
+    "objet",
+    "pourcentagesubvention",
+    "referencedecision"
+   ],
+   "sha256_brut": "81180ee7addd5a4baffe751f3a13c719e8c8492d70ce6b392d7c6036b0a2fc53",
+   "reprise_de": null,
+   "ecartees": 151,
+   "duree_s": 2.5,
+   "nettoyage": {
+    "lignes_lues": 3022,
+    "ecartees_source": 151,
+    "corrigees": 505,
+    "nettees": 0,
+    "quarantaine": 0,
+    "quarantaine_par_motif": {},
+    "doublons_retires": 5,
+    "doublons_probables": 75,
+    "identifiants_invalides": 505,
+    "drapeaux": {
+     "rond_million": 4
+    },
+    "montant_avant_eur": 276651336.02,
+    "ajustements_negatifs": 0,
+    "republications_retirees": 0,
+    "republications_retirees_eur": 0.0,
+    "doublons_retires_eur": 213700.0,
+    "lignes_apres": 2866,
+    "montant_apres_eur": 276437636.02000004,
+    "hors_series": {
+     "lignes": 0,
+     "montant_eur": 0.0
+    },
+    "natures": {
+     "attribue": 2866
+    }
+   },
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 2866,
+    "lignes_precedentes": 2866,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2025-12-01",
+     "precision": "jour",
+     "retard_jours": 387,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 151,
+     "part": 0.05
+    },
+    "doublons": {
+     "n": 338,
+     "part": 0.1179
+    },
+    "aberrants": {
+     "n": 0,
+     "seuil_eur": 1000000000.0,
+     "maximum_eur": 20000000.0
+    },
+    "sante": "rouge",
+    "motifs": [
+     "donnée la plus récente du 01/12/2025 (387 jours de retard)",
+     "5 % de montants nuls, négatifs ou absents",
+     "11.8 % de lignes en doublon (338)"
+    ]
+   }
+  },
+  "ademe_programmes_etat": {
+   "statut": "ok",
+   "lignes": 6359,
+   "colonnes_sha": "9971e4682fab084b",
+   "colonnes": [
+    "0 - Code NAF ",
+    "AAP objet Reporting",
+    "Date contractualisation",
+    "Date engagement juridique",
+    "Dossier code",
+    "Dossier statut technique",
+    "Montant Avance remboursable Modalité",
+    "Montant Subvention Modalité",
+    "PIA / France 2030 Reporting",
+    "SIREN",
+    "SIRET",
+    "Tiers région code",
+    "Tiers type détail"
+   ],
+   "sha256_brut": "b48fa670bafc5239ec0177217ac7676ec64efde6a06787632df054a23c2dffc9",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 2.0,
+   "nettoyage": {
+    "lignes_lues": 6956,
+    "ecartees_source": 0,
+    "corrigees": 3,
+    "nettees": 2,
+    "quarantaine": 595,
+    "quarantaine_par_motif": {
+     "montant nul": 595
+    },
+    "doublons_retires": 0,
+    "doublons_probables": 76,
+    "identifiants_invalides": 1,
+    "drapeaux": {
+     "rond_million": 31,
+     "extreme": 4,
+     "net_apres_annulation": 2
+    },
+    "montant_avant_eur": 6665404435.198,
+    "ajustements_negatifs": 0,
+    "republications_retirees": 0,
+    "republications_retirees_eur": 0.0,
+    "doublons_retires_eur": 0.0,
+    "lignes_apres": 6359,
+    "montant_apres_eur": 6665404435.198,
+    "hors_series": {
+     "lignes": 1751,
+     "montant_eur": 1301135494.978
+    },
+    "natures": {
+     "attribue": 4608,
+     "avance_remboursable": 1751
+    }
+   },
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 6359,
+    "lignes_precedentes": 6359,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2025-12-31",
+     "precision": "jour",
+     "retard_jours": 357,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 0,
+     "part": 0.0
+    },
+    "doublons": {
+     "n": 97,
+     "part": 0.0153
+    },
+    "aberrants": {
+     "n": 0,
+     "seuil_eur": 1000000000.0,
+     "maximum_eur": 850000000.0
+    },
+    "sante": "rouge",
+    "motifs": [
+     "donnée la plus récente du 31/12/2025 (357 jours de retard)"
+    ]
+   }
+  },
+  "aap_eu": {
+   "statut": "ok",
+   "lignes": 2375,
+   "colonnes_sha": "e57a934920ca2e7c",
+   "colonnes": [
+    "budget_eur",
+    "opening_date",
+    "opening_year",
+    "programme",
+    "title",
+    "topic_id",
+    "url"
+   ],
+   "sha256_brut": "23c651055f6c6b6a5510ff1d9fb54e7d49f2bf4db0d1c448a3145146e7295d11",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 0.5,
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 2375,
+    "lignes_precedentes": 2375,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-12-15",
+     "precision": "jour",
+     "retard_jours": 8,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 51,
+     "part": 0.0215
+    },
+    "doublons": null,
+    "aberrants": null,
+    "sante": "vert",
+    "motifs": []
+   }
+  },
+  "aap_idf": {
+   "statut": "ok",
+   "lignes": 279,
+   "colonnes_sha": "d331cdf5e1fe33a8",
+   "colonnes": [
+    "A noter (HTML)",
+    "A noter (TXT)",
+    "Chapô HTML",
+    "Chapô txt",
+    "Code SIREN du porteur",
+    "Date",
+    "Date clôture",
+    "Date début future campagne",
+    "Date ouverture",
+    "Délibération cadre",
+    "Démarche en ligne",
+    "Engagements du bénéficiaire",
+    "Infos pratiques - Contact (HTML)",
+    "Lien vers le portail iledefrance.fr",
+    "Mots clés",
+    "Nom de l'aide / de la démarche",
+    "Porteur de l'aide",
+    "Pour quel type de projet ? (HTML)",
+    "Pour quel type de projet ? (format texte)",
+    "Précisions sur le public bénéficiaire",
+    "Quelle est la nature de l'aide ? (HTML)",
+    "Quelle est la nature de l'aide ? (TXT)",
+    "Quelles démarches ? (HTML)",
+    "Quelles démarches ? (TXT)",
+    "Qui peut en bénéficier / publics",
+    "Réf administrative (ID)",
+    "Réf technique",
+    "Thèmes",
+    "Titre alternatif de l'aide",
+    "competences",
+    "id publics",
+    "id_theme",
+    "presence_ref",
+    "qui",
+    "recup_id_thm",
+    "teleservices",
+    "titre_alternatif_de_l_aide"
+   ],
+   "sha256_brut": "fc620685657f6c7826e444bc3626eabf993b0a83dfbcc499fdb39272b8b8f078",
+   "reprise_de": null,
+   "ecartees": 92,
+   "duree_s": 0.9,
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 279,
+    "lignes_precedentes": 279,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-12-17",
+     "precision": "jour",
+     "retard_jours": 6,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 371,
+     "part": 1.0
+    },
+    "doublons": null,
+    "aberrants": null,
+    "sante": "rouge",
+    "motifs": [
+     "100 % de montants nuls, négatifs ou absents"
+    ]
+   }
+  },
+  "aap_occitanie": {
+   "statut": "ok",
+   "lignes": 48,
+   "colonnes_sha": "cf239fc9a38dc998",
+   "colonnes": [
+    "Chapeau",
+    "Extrait du contenu",
+    "Type",
+    "date_modification",
+    "date_publication",
+    "logo",
+    "thematiques",
+    "titre",
+    "url"
+   ],
+   "sha256_brut": "84c2014006149fa9487e7c624a39fa48d6d2a6cc4cc686928a1b428d75f92452",
+   "reprise_de": null,
+   "ecartees": 182,
+   "duree_s": 0.5,
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 48,
+    "lignes_precedentes": 47,
+    "ecart_lignes": 0.0213,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": null,
+     "precision": null,
+     "retard_jours": null,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 230,
+     "part": 1.0
+    },
+    "doublons": null,
+    "aberrants": null,
+    "sante": "rouge",
+    "motifs": [
+     "100 % de montants nuls, négatifs ou absents"
+    ]
+   }
+  },
+  "aap_anr_dgpie": {
+   "statut": "ok",
+   "lignes": 295,
+   "colonnes_sha": "6348c788ab329d29",
+   "colonnes": [
+    "Action.Edition",
+    "Action.Titre.Francais",
+    "Projet.Acronyme",
+    "Projet.Aide_allouee",
+    "Projet.Code_Decision",
+    "Projet.DOI",
+    "Projet.DOI.Actif",
+    "Projet.Date_debut",
+    "Projet.Resume.Francais",
+    "Projet.Titre.Francais"
+   ],
+   "sha256_brut": "68bd65587e94b2f39bda82c2a626c76e30a33b254e571c28e107124288b73c54",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 2.1,
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 295,
+    "lignes_precedentes": 295,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-12-31",
+     "precision": "annee",
+     "retard_jours": 0,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 2,
+     "part": 0.0068
+    },
+    "doublons": null,
+    "aberrants": null,
+    "sante": "vert",
+    "motifs": []
+   }
+  },
+  "aap_tee": {
+   "statut": "ok",
+   "lignes": 125,
+   "colonnes_sha": "9472f8e32444afb5",
+   "colonnes": [
+    "base_juridique",
+    "chainage_paiement",
+    "ciblage_naf",
+    "ciblage_naf_exclusions",
+    "ciblage_secteur_activite",
+    "cibles",
+    "date_cloture",
+    "date_mise_a_jour",
+    "date_ouverture",
+    "description",
+    "eligibilite",
+    "eligibilite_annees_existence_minimal",
+    "eligibilite_categorie_taille_entreprise",
+    "eligibilite_effectif_maximal",
+    "eligibilite_effectif_minimal",
+    "eligibilite_forme_juridique",
+    "eligibilite_forme_juridique_exclusions",
+    "eligibilite_geographique",
+    "eligibilite_geographique_exclusions",
+    "id",
+    "porteurs",
+    "programmes_parents",
+    "promesse",
+    "titre",
+    "types_aides",
+    "url_source"
+   ],
+   "sha256_brut": "40c88adff82fb9aa664963bf7b144e36a28778b6b0c67711c77ac0225c0788fc",
+   "reprise_de": null,
+   "ecartees": 141,
+   "duree_s": 0.8,
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 125,
+    "lignes_precedentes": 125,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-09-30",
+     "precision": "jour",
+     "retard_jours": 84,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 266,
+     "part": 1.0
+    },
+    "doublons": null,
+    "aberrants": null,
+    "sante": "rouge",
+    "motifs": [
+     "100 % de montants nuls, négatifs ou absents"
+    ]
+   }
+  },
+  "eurostat": {
+   "statut": "ok",
+   "lignes": 40,
+   "colonnes_sha": "82f74532c53eda77",
+   "colonnes": [
+    "currency",
+    "freq",
+    "geo",
+    "indic_bt",
+    "int_rt",
+    "na_item",
+    "nace_r2",
+    "nrg_cons",
+    "s_adj",
+    "sectperf",
+    "siec",
+    "tax",
+    "time",
+    "unit"
+   ],
+   "sha256_brut": "668042ab9d596ce3ff2190f848fab2bea605eb6d9a630c1697176c98b51e0115",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 4.2,
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 40,
+    "lignes_precedentes": 40,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-12-22",
+     "precision": "jour",
+     "retard_jours": 1,
+     "type": "annuelle"
+    },
+    "part_montants_nuls_ou_negatifs": null,
+    "doublons": null,
+    "aberrants": null,
+    "sante": "vert",
+    "motifs": []
+   }
+  },
+  "insee_climat": {
+   "statut": "ok",
+   "lignes": 9,
+   "colonnes_sha": "58f454635df508bb",
+   "colonnes": [
+    "OBS_VALUE",
+    "TIME_PERIOD"
+   ],
+   "sha256_brut": "8629e98f10735a9e248199b9cdc6951ccb64ba1abde9cb1ed900ccbf7ad0ac33",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 0.8,
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 9,
+    "lignes_precedentes": 9,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-12-17",
+     "precision": "jour",
+     "retard_jours": 6,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": null,
+    "doublons": null,
+    "aberrants": null,
+    "sante": "vert",
+    "motifs": []
+   }
+  },
+  "insee_creations": {
+   "statut": "ok",
+   "lignes": 88,
+   "colonnes_sha": "4f68057ca625b20b",
+   "colonnes": [
+    "DS_SIDE_CREA_ENT_SERIES_data.csv:ACTIVITY",
+    "DS_SIDE_CREA_ENT_SERIES_data.csv:DECIMALS",
+    "DS_SIDE_CREA_ENT_SERIES_data.csv:FREQ",
+    "DS_SIDE_CREA_ENT_SERIES_data.csv:GEO",
+    "DS_SIDE_CREA_ENT_SERIES_data.csv:GEO_OBJECT",
+    "DS_SIDE_CREA_ENT_SERIES_data.csv:LEGAL_FORM",
+    "DS_SIDE_CREA_ENT_SERIES_data.csv:OBS_STATUS",
+    "DS_SIDE_CREA_ENT_SERIES_data.csv:OBS_VALUE",
+    "DS_SIDE_CREA_ENT_SERIES_data.csv:SEASONAL_ADJUST",
+    "DS_SIDE_CREA_ENT_SERIES_data.csv:SIDE_MEASURE",
+    "DS_SIDE_CREA_ENT_SERIES_data.csv:TIME_PERIOD",
+    "DS_SIDE_CREA_ENT_SERIES_data.csv:UNIT_MEASURE",
+    "DS_SIDE_CREA_ENT_SERIES_data.csv:UNIT_MULT",
+    "DS_SIDE_CREA_ENT_SERIES_metadata.csv:COD_MOD",
+    "DS_SIDE_CREA_ENT_SERIES_metadata.csv:COD_VAR",
+    "DS_SIDE_CREA_ENT_SERIES_metadata.csv:GEO_OBJECT",
+    "DS_SIDE_CREA_ENT_SERIES_metadata.csv:LIB_MOD",
+    "DS_SIDE_CREA_ENT_SERIES_metadata.csv:LIB_VAR"
+   ],
+   "sha256_brut": "5c1081cc60a1f6f6df856a59a96fcb9ec46670ef751b28742005062ce0092c69",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 2.4,
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 88,
+    "lignes_precedentes": 88,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2025-12-31",
+     "precision": "annee",
+     "retard_jours": 357,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": null,
+    "doublons": null,
+    "aberrants": null,
+    "sante": "rouge",
+    "motifs": [
+     "donnée la plus récente du 2025 (357 jours de retard)"
+    ]
+   }
+  },
+  "insee_defaillances": {
+   "statut": "ok",
+   "lignes": 8,
+   "colonnes_sha": "58f454635df508bb",
+   "colonnes": [
+    "OBS_VALUE",
+    "TIME_PERIOD"
+   ],
+   "sha256_brut": "40a9531685c1eefaf4f609c25f2c795f9a716231117f1dfcb497e31f60750233",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 0.2,
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 8,
+    "lignes_precedentes": 8,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-08-26",
+     "precision": "jour",
+     "retard_jours": 119,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": null,
+    "doublons": null,
+    "aberrants": null,
+    "sante": "orange",
+    "motifs": [
+     "donnée la plus récente du 26/08/2026 (119 jours de retard)"
+    ]
+   }
+  },
+  "bodacc": {
+   "statut": "ok",
+   "lignes": 9,
+   "colonnes_sha": "bdf13c108e0e8b26",
+   "colonnes": [
+    "annee",
+    "derniere",
+    "n"
+   ],
+   "sha256_brut": "d759854c8ca92f87499c7f610b0d205859fea8d34bef6685f01c7ef5af786e81",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 1.2,
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 9,
+    "lignes_precedentes": 9,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-12-22",
+     "precision": "jour",
+     "retard_jours": 1,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": null,
+    "doublons": null,
+    "aberrants": null,
+    "sante": "vert",
+    "motifs": []
+   }
+  },
+  "cdc_laureats": {
+   "statut": "ok",
+   "lignes": 4,
+   "colonnes_sha": "af7846908e7724a0",
+   "colonnes": [
+    "annee_1",
+    "montant_meur",
+    "trimestre",
+    "volets"
+   ],
+   "sha256_brut": "7c130182d995fe68a8ce633e63ce97611a84e92d804a4a0d2fa57551d6a5553f",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 1.3,
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 4,
+    "lignes_precedentes": 4,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2023-12-31",
+     "precision": "annee",
+     "retard_jours": 1088,
+     "type": "figee"
+    },
+    "part_montants_nuls_ou_negatifs": null,
+    "doublons": null,
+    "aberrants": null,
+    "sante": "vert",
+    "motifs": []
+   }
+  },
+  "insee_bdm": {
+   "statut": "ok",
+   "lignes": 1393,
+   "colonnes_sha": "58f454635df508bb",
+   "colonnes": [
+    "OBS_VALUE",
+    "TIME_PERIOD"
+   ],
+   "sha256_brut": "fbbbff53eb68d7944402b6de899d93e7d14d09f8c2eb9db04b1d22b8a51294f9",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 6.2,
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 1393,
+    "lignes_precedentes": null,
+    "ecart_lignes": null,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-12-17",
+     "precision": "jour",
+     "retard_jours": 6,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": null,
+    "doublons": null,
+    "aberrants": null,
+    "sante": "vert",
+    "motifs": []
+   }
+  },
+  "eurostat_long": {
+   "statut": "ok",
+   "lignes": 113,
+   "colonnes_sha": "059d840028bc4a7c",
+   "colonnes": [
+    "time",
+    "value"
+   ],
+   "sha256_brut": "6beb46641ce0258da3e398e5c62dafbe43f8ee0775d65911f8ee833da5c7565a",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 3.2,
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 113,
+    "lignes_precedentes": null,
+    "ecart_lignes": null,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2026-10-21",
+     "precision": "jour",
+     "retard_jours": 63,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": null,
+    "doublons": null,
+    "aberrants": null,
+    "sante": "vert",
+    "motifs": []
+   }
+  },
+  "budget_plf": {
+   "statut": "ok",
+   "lignes": 506,
+   "colonnes_sha": "a58fcab09bc47b87",
+   "colonnes": [
+    "action",
+    "ae",
+    "ae_plf",
+    "ae_prev_fdc_adp",
+    "autorisation_engagement",
+    "categorie",
+    "code_mission",
+    "code_titre",
+    "cp",
+    "cp_plf",
+    "cp_prev_fdc_adp",
+    "credit_de_paiement",
+    "exercice",
+    "libelle_action",
+    "libelle_ministere",
+    "libelle_mission",
+    "libelle_programme",
+    "libelle_sous_action",
+    "libelle_sousaction",
+    "loi",
+    "ministere",
+    "mission",
+    "programme",
+    "sous_action",
+    "titre",
+    "type_mission",
+    "typebudget"
+   ],
+   "sha256_brut": "61701eeb0cea115b5f523873ce877b1c88692171eeefd4ad72425e74b9623843",
+   "reprise_de": null,
+   "ecartees": 0,
+   "duree_s": 3.2,
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 506,
+    "lignes_precedentes": 506,
+    "ecart_lignes": 0.0,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": "2025-12-31",
+     "precision": "annee",
+     "retard_jours": 357,
+     "type": "figee"
+    },
+    "part_montants_nuls_ou_negatifs": {
+     "n": 0,
+     "part": 0.0
+    },
+    "doublons": null,
+    "aberrants": null,
+    "sante": "vert",
+    "motifs": []
+   }
+  },
+  "sirene": {
+   "statut": "ok",
+   "lignes": 58532,
+   "restants": 156493,
+   "colonnes_sha": null,
+   "sha256_brut": null,
+   "reprise_de": null,
+   "resolus": 1000,
+   "duree_s": 1346.9,
+   "stock": {
+    "url": "https://static.data.gouv.fr/resources/base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret/20261201-075253/stock-stockunitelegale-parquet.parquet",
+    "telecharge_le": "2026-12-20",
+    "octets": 721795292,
+    "lignes": 207869,
+    "sirens_demandes": 208124,
+    "statut": "ok",
+    "rafraichi": false
+   },
+   "qualite": {
+    "statut_collecte": "ok",
+    "lignes": 58532,
+    "lignes_precedentes": 56532,
+    "ecart_lignes": 0.0354,
+    "colonnes_ajoutees": [],
+    "colonnes_retirees": [],
+    "fraicheur": {
+     "derniere_date": null,
+     "precision": null,
+     "retard_jours": null,
+     "type": "continue"
+    },
+    "part_montants_nuls_ou_negatifs": null,
+    "doublons": null,
+    "aberrants": null,
+    "sante": "vert",
+    "motifs": []
+   }
+  }
+ },
+ "alertes": [
+  "budget_etat : colonnes changées, changement déclaré (disparues : [] ; apparues : ['ae_hors_t2_lfi_2019', 'ae_t2_hors_t2_lfi2019', 'aeamt', 'aelf', 'aelf2015'])."
+ ],
+ "lignes": {
+  "aides": 1395388,
+  "entreprises": 51787,
+  "contexte": 158,
+  "contexte_long": 1506,
+  "budget": 506,
+  "budget_etat": 17493,
+  "aap": 3122,
+  "quarantaine": 9194
+ },
+ "nettoyage": {
+  "statut": "proposee (HF-94)",
+  "total": {
+   "lignes_lues": 1446083,
+   "corrigees": 1140,
+   "nettees": 41,
+   "quarantaine": 9194,
+   "doublons_retires": 4351,
+   "doublons_probables": 58846,
+   "ajustements_negatifs": 144,
+   "montant_avant_eur": 160786520397.91,
+   "montant_apres_eur": 160472488405.1
+  },
+  "natures_exclues_series": [
+   "avance_remboursable",
+   "cout_total"
+  ]
+ },
+ "qualite": {
+  "vert": 13,
+  "orange": 4,
+  "rouge": 14,
+  "sources_a_surveiller": [
+   "aap_idf",
+   "aap_occitanie",
+   "aap_tee",
+   "ademe_programmes_etat",
+   "annexe_jaune",
+   "budget_etat",
+   "cdc_subventions",
+   "cordis_fr",
+   "fts_fr",
+   "idf_associations",
+   "idf_entreprises",
+   "insee_creations",
+   "insee_defaillances",
+   "minimis",
+   "occitanie_subventions",
+   "scdl_hors_schema",
+   "scdl_subventions",
+   "subv_regions"
+  ]
+ },
+ "transitions_qualite": [
+  {
+   "source": "fts_fr",
+   "avant": "orange",
+   "apres": "rouge",
+   "motifs": [
+    "14.4 % de lignes en doublon (2340)"
+   ],
+   "premier_releve": false
+  },
+  {
+   "source": "minimis",
+   "avant": "vert",
+   "apres": "rouge",
+   "motifs": [
+    "16.7 % de lignes en doublon (5026)"
+   ],
+   "premier_releve": false
+  },
+  {
+   "source": "scdl_hors_schema",
+   "avant": null,
+   "apres": "rouge",
+   "motifs": [
+    "7 % de montants nuls, négatifs ou absents",
+    "46.9 % de lignes en doublon (154259)"
+   ],
+   "premier_releve": true
+  },
+  {
+   "source": "subv_regions",
+   "avant": "vert",
+   "apres": "orange",
+   "motifs": [
+    "9.0 % de lignes en doublon (17521)"
+   ],
+   "premier_releve": false
+  }
+ ],
+ "alerte_url": "https://github.com/miliassemahraz-rgb/SRATFUND/issues/10"
+}
