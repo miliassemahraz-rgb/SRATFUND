@@ -11,7 +11,7 @@
      "valeur": "16,3 Md€"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -29,6 +29,77 @@
    "chiffres": [
     {
      "libelle": "Source",
+     "valeur": "Budget de l'État (PLF 2027)"
+    }
+   ],
+   "date": "2026-12-23",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:alerte:06da8d8a:2026-S52",
+   "importance": 9.9,
+   "resume": "budget_etat : colonnes changées (disparues : [] ; apparues : ['ae_hors_t2_lfi_2019', 'ae_t2_hors_t2_lfi2019', 'aeamt', 'aelf', 'aelf2015']).",
+   "rubrique": "Sources",
+   "titre": "Changement de colonnes : Budget de l'État (PLF 2027)",
+   "version": "2026-S52"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Subventions UE (FTS)"
+    },
+    {
+     "libelle": "Santé",
+     "valeur": "rouge"
+    }
+   ],
+   "date": "2026-12-23",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:qualite:fts_fr:2026-S52",
+   "importance": 9.9,
+   "resume": "Subventions UE (FTS) : indicateur de santé rouge (14.4 % de lignes en doublon (2340)).",
+   "rubrique": "Sources",
+   "titre": "Qualité des données : Subventions UE (FTS) passe à rouge",
+   "version": "2026-S52"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "de minimis"
+    },
+    {
+     "libelle": "Santé",
+     "valeur": "rouge"
+    }
+   ],
+   "date": "2026-12-23",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:qualite:minimis:2026-S52",
+   "importance": 9.9,
+   "resume": "de minimis : indicateur de santé rouge (16.7 % de lignes en doublon (5026)).",
+   "rubrique": "Sources",
+   "titre": "Qualité des données : de minimis passe à rouge",
+   "version": "2026-S52"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
      "valeur": "Subventions hors schéma SCDL"
     },
     {
@@ -36,7 +107,7 @@
      "valeur": "rouge"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -45,9 +116,34 @@
    },
    "id": "sources:qualite:scdl_hors_schema:2026-S52",
    "importance": 9.9,
-   "resume": "Subventions hors schéma SCDL : indicateur de santé rouge (7 % de montants nuls, négatifs ou absents; 19.4 % de lignes en doublon (63709)). Premier relevé de qualité : l'état précédent n'est pas connu.",
+   "resume": "Subventions hors schéma SCDL : indicateur de santé rouge (7 % de montants nuls, négatifs ou absents; 46.9 % de lignes en doublon (154259)). Premier relevé de qualité : l'état précédent n'est pas connu.",
    "rubrique": "Sources",
    "titre": "Qualité des données : Subventions hors schéma SCDL passe à rouge",
+   "version": "2026-S52"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Subventions des Régions"
+    },
+    {
+     "libelle": "Santé",
+     "valeur": "orange"
+    }
+   ],
+   "date": "2026-12-23",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:qualite:subv_regions:2026-S52",
+   "importance": 9.9,
+   "resume": "Subventions des Régions : indicateur de santé orange (9.0 % de lignes en doublon (17521)).",
+   "rubrique": "Sources",
+   "titre": "Qualité des données : Subventions des Régions passe à orange",
    "version": "2026-S52"
   },
   {
@@ -65,7 +161,7 @@
      "valeur": "+1,3 %"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -114,7 +210,7 @@
      "valeur": "1,4 Md€"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -172,7 +268,7 @@
      "valeur": "−0,6 %"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -197,7 +293,7 @@
      "valeur": "5 M€"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -238,7 +334,7 @@
      "valeur": "17 M€"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "a_savoir": [
      "Le libellé du dispositif a pu changer d'une année à l'autre dans la source."
@@ -263,52 +359,44 @@
     ],
     "secteurs": [
      {
-      "nombre": 424,
+      "nombre": 264,
       "section": "S"
      },
      {
-      "nombre": 202,
-      "section": "R"
-     },
-     {
-      "nombre": 185,
+      "nombre": 110,
       "section": "Q"
      },
      {
-      "nombre": 72,
-      "section": "P"
+      "nombre": 109,
+      "section": "R"
      },
      {
-      "nombre": 71,
+      "nombre": 68,
       "section": "M"
      },
      {
-      "nombre": 64,
+      "nombre": 59,
       "section": "N"
+     },
+     {
+      "nombre": 39,
+      "section": "P"
      },
      {
       "nombre": 22,
       "section": "O"
      },
      {
-      "nombre": 14,
-      "section": "J"
-     },
-     {
-      "nombre": 13,
+      "nombre": 9,
       "section": "L"
      },
      {
-      "nombre": 11,
+      "nombre": 8,
+      "section": "J"
+     },
+     {
+      "nombre": 6,
       "section": "A"
-     },
-     {
-      "nombre": 5,
-      "section": "I"
-     },
-     {
-      "nombre": 3,
-      "section": "F"
      }
     ],
     "serie": [
@@ -394,7 +482,7 @@
      "valeur": "2 ouverts, 0 à venir"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "a_savoir": [
      "Le statut « ouvert » suppose une date de clôture connue. Financeurs dont certains appels n'en ont pas dans leur source : ANR, Commission européenne, Région Occitanie, Région Île-de-France."
@@ -450,6 +538,31 @@
   {
    "chiffres": [
     {
+     "libelle": "Nouvelles aides",
+     "valeur": "47"
+    },
+    {
+     "libelle": "Montant",
+     "valeur": "1 M€"
+    }
+   ],
+   "date": "2026-12-23",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:nouvelles:ademe_programmes_etat:2026-S52",
+   "importance": 6.65,
+   "resume": "47 aides absentes de la version précédente, pour 1 M€.",
+   "rubrique": "Sources",
+   "titre": "ademe_programmes_etat : 47 nouvelles aides depuis la semaine précédente",
+   "version": "2026-S52"
+  },
+  {
+   "chiffres": [
+    {
      "libelle": "Nouveaux appels",
      "valeur": "1"
     },
@@ -462,7 +575,7 @@
      "valeur": "0"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -479,12 +592,37 @@
   {
    "chiffres": [
     {
+     "libelle": "Nouvelles aides",
+     "valeur": "5"
+    },
+    {
+     "libelle": "Montant",
+     "valeur": "125 k€"
+    }
+   ],
+   "date": "2026-12-23",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:nouvelles:annexe_jaune:2026-S52",
+   "importance": 5.607,
+   "resume": "5 aides absentes de la version précédente, pour 125 k€.",
+   "rubrique": "Sources",
+   "titre": "annexe_jaune : 5 nouvelles aides depuis la semaine précédente",
+   "version": "2026-S52"
+  },
+  {
+   "chiffres": [
+    {
      "libelle": "Aides en novembre 2026",
-     "valeur": "3 446"
+     "valeur": "3 447"
     },
     {
      "libelle": "Aides en octobre 2026",
-     "valeur": "3 157"
+     "valeur": "3 158"
     },
     {
      "libelle": "Montant en novembre 2026",
@@ -499,7 +637,7 @@
      "valeur": "+9,2 %"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -556,22 +694,47 @@
      },
      {
       "annee": "2026-10",
-      "montant_eur": 29139442.78,
-      "nombre": 3157
+      "montant_eur": 29149442.78,
+      "nombre": 3158
      },
      {
       "annee": "2026-11",
-      "montant_eur": 34240055.63,
-      "nombre": 3446
+      "montant_eur": 34248050.13,
+      "nombre": 3447
      }
     ],
     "source_url": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/aides_minimis/exports/csv"
    },
    "id": "minimis:2026-11",
    "importance": 5.274,
-   "resume": "3 446 aides de minimis (34 M€) à la date d'octroi en novembre 2026, contre 3 157 (29 M€) en octobre 2026. Variation du nombre : +9,2 %.",
+   "resume": "3 447 aides de minimis (34 M€) à la date d'octroi en novembre 2026, contre 3 158 (29 M€) en octobre 2026. Variation du nombre : +9,2 %.",
    "rubrique": "De minimis",
-   "titre": "De minimis : 3 446 aides en novembre 2026",
+   "titre": "De minimis : 3 447 aides en novembre 2026",
+   "version": "2026-S52"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Nouvelles aides",
+     "valeur": "1"
+    },
+    {
+     "libelle": "Montant",
+     "valeur": "28 k€"
+    }
+   ],
+   "date": "2026-12-23",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:nouvelles:subv_regions:2026-S52",
+   "importance": 4.889,
+   "resume": "1 aides absentes de la version précédente, pour 28 k€.",
+   "rubrique": "Sources",
+   "titre": "Subventions des Régions : 1 nouvelle aide depuis la semaine précédente",
    "version": "2026-S52"
   },
   {
@@ -581,7 +744,7 @@
      "valeur": "74 039"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -666,7 +829,7 @@
      "valeur": "+23 %"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -721,7 +884,7 @@
      "valeur": "+13 %"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -800,7 +963,7 @@
      "valeur": "+0,8 %"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -879,7 +1042,7 @@
      "valeur": "−7,6 %"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -958,7 +1121,7 @@
      "valeur": "+2,1 %"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -1037,7 +1200,7 @@
      "valeur": "+0,6 %"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -1116,7 +1279,7 @@
      "valeur": "−0,1 %"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -1201,7 +1364,7 @@
      "valeur": "+4,9 %"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -1280,7 +1443,7 @@
      "valeur": "+5,9 %"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -1359,7 +1522,7 @@
      "valeur": "+3,7 %"
     }
    ],
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -1422,12 +1585,39 @@
    "rubrique": "Contexte",
    "titre": "Défaillances d'entreprises (jugements) : 68 540 en 2025",
    "version": "2026-S52"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Nouvelles aides",
+     "valeur": "1"
+    },
+    {
+     "libelle": "Montant",
+     "valeur": "2 k€"
+    }
+   ],
+   "date": "2026-12-23",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:nouvelles:occitanie_subventions:2026-S52",
+   "importance": 3.558,
+   "resume": "1 aides absentes de la version précédente, pour 2 k€.",
+   "rubrique": "Sources",
+   "titre": "occitanie_subventions : 1 nouvelle aide depuis la semaine précédente",
+   "version": "2026-S52"
   }
  ],
- "alertes": [],
- "montant_eur": 16351440629.210001,
- "non_listees_siren_non_verifie": 144912,
- "nouvelles": 327186,
+ "alertes": [
+  "budget_etat : colonnes changées (disparues : [] ; apparues : ['ae_hors_t2_lfi_2019', 'ae_t2_hors_t2_lfi2019', 'aeamt', 'aelf', 'aelf2015'])."
+ ],
+ "montant_eur": 16352704405.750002,
+ "non_listees_siren_non_verifie": 257869,
+ "nouvelles": 327240,
  "par_categorie": {
   "ETI": {
    "montant_eur": 565154445.46,
@@ -1438,12 +1628,12 @@
    "n": 1074
   },
   "PME": {
-   "montant_eur": 2279394902.05,
-   "n": 136659
+   "montant_eur": 2280531963.59,
+   "n": 136707
   },
   "inconnu": {
-   "montant_eur": 13433334318.58,
-   "n": 159790
+   "montant_eur": 13433461033.58,
+   "n": 159796
   }
  },
  "par_region_code": {
@@ -1468,48 +1658,48 @@
    "n": 688
   },
   "11": {
-   "montant_eur": 525837545.37,
-   "n": 22885
+   "montant_eur": 526060437.37,
+   "n": 22887
   },
   "24": {
    "montant_eur": 33414811.17,
    "n": 1502
   },
   "27": {
-   "montant_eur": 32352138.65,
-   "n": 2536
+   "montant_eur": 32473324.88,
+   "n": 2540
   },
   "28": {
-   "montant_eur": 50510279.49,
-   "n": 1971
+   "montant_eur": 50517943.45,
+   "n": 1972
   },
   "32": {
-   "montant_eur": 179700169.72,
-   "n": 7474
+   "montant_eur": 180134426.0,
+   "n": 7491
   },
   "44": {
-   "montant_eur": 91333030.48,
-   "n": 5628
+   "montant_eur": 91342409.39,
+   "n": 5629
   },
   "52": {
-   "montant_eur": 326215776.82,
-   "n": 2806
+   "montant_eur": 326276795.29,
+   "n": 2809
   },
   "53": {
-   "montant_eur": 47734501.32,
-   "n": 2006
+   "montant_eur": 47762320.32,
+   "n": 2007
   },
   "75": {
-   "montant_eur": 176885167.24,
-   "n": 3535
+   "montant_eur": 176910490.83,
+   "n": 3537
   },
   "76": {
-   "montant_eur": 90113244.13,
-   "n": 3975
+   "montant_eur": 90172716.96,
+   "n": 3980
   },
   "84": {
-   "montant_eur": 133240449.05,
-   "n": 6015
+   "montant_eur": 133410214.32,
+   "n": 6028
   },
   "93": {
    "montant_eur": 418038887.35,
@@ -1520,14 +1710,14 @@
    "n": 379
   },
   "inconnu": {
-   "montant_eur": 14168374878.33,
-   "n": 257832
+   "montant_eur": 14168499878.33,
+   "n": 257837
   }
  },
  "par_section_naf": {
   "A": {
-   "montant_eur": 1315206.85,
-   "n": 99
+   "montant_eur": 2147719.79,
+   "n": 141
   },
   "C": {
    "montant_eur": 1908978.18,
@@ -1542,16 +1732,16 @@
    "n": 131
   },
   "G": {
-   "montant_eur": 3747537.98,
-   "n": 251
+   "montant_eur": 3773699.56,
+   "n": 252
   },
   "H": {
    "montant_eur": 313469.54,
    "n": 28
   },
   "I": {
-   "montant_eur": 28023606.73,
-   "n": 1006
+   "montant_eur": 28051425.73,
+   "n": 1007
   },
   "J": {
    "montant_eur": 37297467.18,
@@ -1562,12 +1752,12 @@
    "n": 82
   },
   "L": {
-   "montant_eur": 6350803.62,
-   "n": 174
+   "montant_eur": 6370016.09,
+   "n": 176
   },
   "M": {
-   "montant_eur": 115965947.09,
-   "n": 1873
+   "montant_eur": 116188839.09,
+   "n": 1875
   },
   "N": {
    "montant_eur": 65460555.62,
@@ -1582,8 +1772,8 @@
    "n": 13026
   },
   "Q": {
-   "montant_eur": 870850728.76,
-   "n": 39225
+   "montant_eur": 870860907.31,
+   "n": 39226
   },
   "R": {
    "montant_eur": 458861399.71,
@@ -1594,18 +1784,34 @@
    "n": 56202
   },
   "inconnu": {
-   "montant_eur": 13254367634.97,
-   "n": 144942
+   "montant_eur": 13254492634.97,
+   "n": 144947
   }
  },
  "par_source": {
+  "ademe_programmes_etat": {
+   "montant_eur": 1109242.54,
+   "n": 47
+  },
+  "annexe_jaune": {
+   "montant_eur": 125000.0,
+   "n": 5
+  },
   "minimis": {
    "montant_eur": 4762709.05,
    "n": 440
   },
+  "occitanie_subventions": {
+   "montant_eur": 1715.0,
+   "n": 1
+  },
   "scdl_hors_schema": {
-   "montant_eur": 16346677920.159998,
+   "montant_eur": 16346677920.16,
    "n": 326746
+  },
+  "subv_regions": {
+   "montant_eur": 27819.0,
+   "n": 1
   }
  },
  "plus_grosses": [
@@ -1634,14 +1840,6 @@
    "source": "scdl_hors_schema"
   },
   {
-   "aide_id": "scdl_hors_schema:10638afa81fb32",
-   "annee": 2022,
-   "dispositif": "Métropole d'Aix-Marseille-Provence",
-   "montant_eur": 6022962.0,
-   "siren": "782897607",
-   "source": "scdl_hors_schema"
-  },
-  {
    "aide_id": "scdl_hors_schema:80d181816d3aa1",
    "annee": 2026,
    "dispositif": "Métropole d'Aix-Marseille-Provence",
@@ -1652,6 +1850,14 @@
   {
    "aide_id": "scdl_hors_schema:9f446753b12c92",
    "annee": 2026,
+   "dispositif": "Métropole d'Aix-Marseille-Provence",
+   "montant_eur": 6022962.0,
+   "siren": "782897607",
+   "source": "scdl_hors_schema"
+  },
+  {
+   "aide_id": "scdl_hors_schema:10638afa81fb32",
+   "annee": 2022,
    "dispositif": "Métropole d'Aix-Marseille-Provence",
    "montant_eur": 6022962.0,
    "siren": "782897607",
@@ -1682,6 +1888,14 @@
    "source": "scdl_hors_schema"
   },
   {
+   "aide_id": "scdl_hors_schema:c648f4f1e374ca",
+   "annee": 2019,
+   "dispositif": "Bordeaux Métropole",
+   "montant_eur": 4372000.0,
+   "siren": "781814488",
+   "source": "scdl_hors_schema"
+  },
+  {
    "aide_id": "scdl_hors_schema:282873a922a5d8",
    "annee": 2023,
    "dispositif": "Bordeaux Métropole",
@@ -1692,14 +1906,6 @@
   {
    "aide_id": "scdl_hors_schema:4c23b32daa8644",
    "annee": 2022,
-   "dispositif": "Bordeaux Métropole",
-   "montant_eur": 4372000.0,
-   "siren": "781814488",
-   "source": "scdl_hors_schema"
-  },
-  {
-   "aide_id": "scdl_hors_schema:c648f4f1e374ca",
-   "annee": 2019,
    "dispositif": "Bordeaux Métropole",
    "montant_eur": 4372000.0,
    "siren": "781814488",
@@ -1762,11 +1968,11 @@
    "source": "scdl_hors_schema"
   },
   {
-   "aide_id": "scdl_hors_schema:839ffd74cc95bc",
-   "annee": 2018,
-   "dispositif": "Agence nationale de la cohésion des territoires",
-   "montant_eur": 3902048.0,
-   "siren": "784362493",
+   "aide_id": "scdl_hors_schema:5227411350acd9",
+   "annee": 2021,
+   "dispositif": "Ville de Nantes",
+   "montant_eur": 3848692.0,
+   "siren": "333352524",
    "source": "scdl_hors_schema"
   }
  ],
