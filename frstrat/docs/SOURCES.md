@@ -496,6 +496,13 @@ raccord vérifié avec 2021 (programme 172 : 6,94 Md€ en LFI 2020, 7,16 Md€ 
 Le changement de colonnes de la source, voulu, est déclaré par son empreinte dans `collecte.colonnes_acceptees` ; tout autre
 changement continue d'arrêter la source. Effet mesuré : nul sur le modèle publié et sur la variante crédits (voir HF-103).
 
+Incident du 23/12/2026 : la collecte du seul budget de l'État a reconstruit la table des entreprises depuis le cache de l'API
+Sirene sans l'extrait du stock ; 13 SIREN que l'API dit « société » mais que le stock classe personne physique y sont restés.
+Le contrôle avant publication les a signalés ; une publication faite à la main sans ce contrôle bloquant les a exposés environ deux
+minutes (commit c8f32b8d, remplacé par 2d240980 ; aucune ligne d'aide ne les portait, aucun nom). Correction : l'extrait local
+du stock fait foi à chaque collecte, même sans Sirene ; test de non-régression ajouté. La publication manuelle passe désormais
+toujours par `garde_publication` et s'arrête s'il échoue.
+
 ## 9. Budget de l'État (PLF 2027 et LFI 2021 à 2026) : source `budget_etat`
 
 Ajoutée le 17 décembre 2026. Collecteur `frstrat/collecte/sources/budget_etat.py`, table `budget_etat` (colonnes : annee, etape `plf`/`lfi`, perimetre, mission, programme_code, programme_libelle, action, operateur, ae, cp, jeu, source_url, licence, publie_le). Hôte unique : `data.economie.gouv.fr` (jeux et pièces jointes), métadonnées de licence et de date sur `www.data.gouv.fr/api/1/`. Un jeu par ligne ci-dessous ; 1 requête par seconde et par hôte, User-Agent `fr-strat`, reprises avec attente sur erreur réseau, aucun contournement de 401/403/429.

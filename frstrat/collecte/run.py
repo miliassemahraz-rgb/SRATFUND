@@ -252,6 +252,11 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
             tel, url = (stock_fns if stock_fns else (None, None))
             extrait, stock_info = sirene_stock.update(rs, sirens, cache_dir.parent / "sirene_stock", today, tel, url)
         exclure = sirene_stock.personnes_physiques(extrait)
+    elif len(aides) and (cache_dir.parent / "sirene_stock" / "extrait.parquet").is_file():
+        # Collecte sans Sirene (une seule source demandée, par exemple) : l'extrait déjà présent fait foi quand même, sinon une
+        # personne physique que seul le stock reconnaît resterait « vérifiée » dans la table des entreprises.
+        extrait = pd.read_parquet(cache_dir.parent / "sirene_stock" / "extrait.parquet")
+        exclure = sirene_stock.personnes_physiques(extrait)
     try:
         prio = _priorite_sirene(aides, today) if sirene_actif and len(aides) else None
         with runlog.run("collecte.sirene") as r:
@@ -288,9 +293,9 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
                                   "sha256_brut": None, "reprise_de": None, "erreur": cause}
     if extrait is not None:
         ent = validate(sirene_stock.fusionner(ent, extrait), ENTREPRISES_COLUMNS, "entreprises")
-        if stock_info.get("statut") == "echec":
+        if stock_info and stock_info.get("statut") == "echec":
             alertes.append(f"sirene_stock : {stock_info.get('erreur')} (extrait précédent conservé).")
-        if "sirene" in manifest_src:
+        if stock_info and "sirene" in manifest_src:
             manifest_src["sirene"]["stock"] = stock_info
     if len(aides):
         aides_pub, ent_pub = masque.apply(aides, ent)

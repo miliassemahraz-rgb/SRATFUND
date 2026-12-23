@@ -524,3 +524,24 @@ def test_changement_de_colonnes_declare_ne_stoppe_pas_la_source():
     assert imprevu and "colonnes changées (" in imprevu[0]
     declare = controles.compare(prev, "x", df, ["a", "b"], [controles.colonnes_sha(["a", "b"])])
     assert declare and controles.ACCEPTEES in declare[0] and "colonnes changées (" not in declare[0]
+
+
+def test_collecte_sans_sirene_applique_l_extrait_du_stock_deja_present(tmp_path):
+    """Une source seule (Sirene non demandée) : une personne physique que seul le stock reconnaît reste masquée."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    noms = ["siren", "statutDiffusionUniteLegale", "trancheEffectifsUniteLegale", "categorieEntreprise", "etatAdministratifUniteLegale",
+            "categorieJuridiqueUniteLegale", "activitePrincipaleUniteLegale", "nomenclatureActivitePrincipaleUniteLegale"]
+    pq_f = tmp_path / "stock.parquet"
+    pq.write_table(pa.table({n: [v] for n, v in zip(noms, ("383474814", "O", None, "GE", "A", "1000", "70.10Z", "NAFRev2"))}), pq_f)
+    f = Fake()
+    f.ademe_rows = [("1", "383474814", 2025, 1_000)]
+    base = tmp_path / "data" / "collecte"
+    kw = dict(base=base, collectors=f.collectors(), journal_dir=tmp_path / "journal", alert=lambda t, b: None,
+              sirene_fetch=lambda s: {"results": [FIRM]})
+    crun.hebdo(W50, sources=["ademe", "sirene"], **kw)            # API seule : « société », mise en cache comme vérifiée
+    crun.hebdo(W51, sources=["ademe", "sirene"], stock_fns=(lambda url, dest: dest.write_bytes(pq_f.read_bytes()) or 1, lambda: "u"), **kw)
+    assert "383474814" not in set(lecture.load("entreprises", base=base)["siren"])   # le stock (entrepreneur individuel) fait foi
+    crun.hebdo(W52, sources=["ademe"], **kw)        # source seule : le cache de l'API dit « société », l'extrait doit encore primer
+    assert "383474814" not in set(lecture.load("entreprises", base=base)["siren"])
+    assert lecture.load("aides", base=base).iloc[0]["siren"] == "masque"
