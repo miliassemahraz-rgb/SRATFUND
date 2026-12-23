@@ -21,6 +21,9 @@ from frstrat.collecte.sources import sirene, sirene_stock
 from frstrat.schema import ENTREPRISES_COLUMNS
 
 
+TAILLE_MAX = 95_000_000      # octets : GitHub refuse un fichier de plus de 100 Mo ; au-delà, la publication échouerait au push
+
+
 def entreprises_locales(cache_dir: Path, stock_dir: Path) -> pd.DataFrame:
     """Table `entreprises` complète, locale (jamais publiée telle quelle) : cache de l'API complété par l'extrait du stock."""
     rows = []
@@ -58,6 +61,8 @@ def preparer(stage: Path, cache_dir: Path, stock_dir: Path) -> dict:
             shutil.copy2(Path(stock_dir) / "meta.json", stage / "sirene_stock" / "meta.json")
         bilan["extrait_publie"] = int(len(e))
     bilan["non_publiables"] = masque.sirens_non_publiables(stage, ent)
+    bilan["trop_gros"] = {str(p.relative_to(stage)): round(p.stat().st_size / 1e6, 1) for p in sorted(stage.rglob("*"))
+                          if p.is_file() and p.stat().st_size > TAILLE_MAX}
     return bilan
 
 
@@ -69,9 +74,11 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     b = preparer(Path(a.stage), Path(a.cache), Path(a.stock))
     print(f"{b['cache_publie']} SIREN publiables dans le cache ; {b.get('extrait_publie', 0)} dans l'extrait du stock.")
-    if b["non_publiables"]:
-        for f, n in b["non_publiables"].items():
-            print(f"BLOQUÉ : {f} contient {n} SIREN non vérifié(s) « pas une personne physique ».", file=sys.stderr)
+    for f, mo in b["trop_gros"].items():
+        print(f"BLOQUÉ : {f} pèse {mo} Mo (GitHub refuse plus de 100 Mo) : découper la table avant publication.", file=sys.stderr)
+    for f, n in b["non_publiables"].items():
+        print(f"BLOQUÉ : {f} contient {n} SIREN non vérifié(s) « pas une personne physique ».", file=sys.stderr)
+    if b["non_publiables"] or b["trop_gros"]:
         return 1
     print("Contrôle avant publication : aucun SIREN non vérifié.")
     return 0

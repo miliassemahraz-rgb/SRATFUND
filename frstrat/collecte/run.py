@@ -43,6 +43,10 @@ ORDRE = ("ademe", "fonds_vert", "minimis", "cordis_fr", "cordis_h2020", "tam", "
          "insee_climat", "insee_creations", "insee_defaillances", "bodacc", "cdc_laureats", "insee_bdm", "eurostat_long", "budget_plf", "budget_etat", "sirene")
 
 
+# Compression des fichiers de la version (publiés sur `donnees-fr`) : zstd niveau 9 réduit la table des aides d'environ 40 %
+# par rapport à snappy (54 -> 33 Mo en 2026-S52) ; GitHub refuse tout fichier de plus de 100 Mo. Lecture inchangée.
+PARQUET = {"compression": "zstd", "compression_level": 9}
+
 def version_of(today: date) -> str:
     iso = today.isocalendar()
     return f"{iso.year}-S{iso.week:02d}"
@@ -207,11 +211,11 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
             ecartees = int(df.attrs.get("dropped", 0))
             df = validate(df, COLUMNS[table], table) if len(df) else df
             (tmp / table).mkdir(exist_ok=True)
-            df.to_parquet(tmp / table / f"{name}.parquet", index=False)
+            df.to_parquet(tmp / table / f"{name}.parquet", index=False, **PARQUET)
             if quar is not None:
                 (tmp / "quarantaine").mkdir(exist_ok=True)
                 quar = quar.assign(version=version)
-                validate(quar, QUARANTAINE_COLUMNS, "quarantaine").to_parquet(tmp / "quarantaine" / f"{name}.parquet", index=False)
+                validate(quar, QUARANTAINE_COLUMNS, "quarantaine").to_parquet(tmp / "quarantaine" / f"{name}.parquet", index=False, **PARQUET)
             manifest_src[name] = {"statut": "ok", "lignes": int(len(df)), "colonnes_sha": controles.colonnes_sha(cols),
                                   "colonnes": cols, "sha256_brut": sha, "reprise_de": None,
                                   "ecartees": ecartees, "duree_s": round(time.monotonic() - t0, 1)}
@@ -301,7 +305,7 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
             part = validate(pd.read_parquet(p), AIDES_COLUMNS, "aides")
             if len(part):
                 part = validate(masque.apply(part, ent)[0], AIDES_COLUMNS, "aides")
-            part.reset_index(drop=True).to_parquet(p, index=False)
+            part.reset_index(drop=True).to_parquet(p, index=False, **PARQUET)
     doublons = aides_pub["doublons"] if "doublons" in aides_pub.columns else None
     aides_pub = validate(aides_pub, AIDES_COLUMNS, "aides").reset_index(drop=True)
     if doublons is not None:
@@ -313,7 +317,7 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
         frames = [pd.read_parquet(p) for p in sorted((tmp / table).glob("*.parquet"))] if (tmp / table).is_dir() else []
         publies[table] = validate(_concat(frames, table), COLUMNS[table], table).reset_index(drop=True)
     for table, df in publies.items():
-        df.to_parquet(tmp / f"{table}.parquet", index=False)
+        df.to_parquet(tmp / f"{table}.parquet", index=False, **PARQUET)
 
     ok = all(v["statut"] == "ok" for v in manifest_src.values())
     statut = "complete" if ok else "partielle"

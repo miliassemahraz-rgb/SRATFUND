@@ -54,3 +54,13 @@ def test_preparer_puis_controle_bloquant(tmp_path):
     assert g.main([str(stage), "--cache", str(tmp_path / "c"), "--stock", str(tmp_path / "s")]) == 1
     ent = g.entreprises_locales(tmp_path / "c", tmp_path / "s")
     assert masque.sirens_non_publiables(stage, ent) == {"collecte/v/aides/b.parquet": 1}
+
+
+def test_fichier_trop_gros_bloque(tmp_path, monkeypatch):
+    _cache(tmp_path / "c")
+    _stock(tmp_path / "s")
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    (stage / "gros.bin").write_bytes(b"x" * 2000)
+    monkeypatch.setattr(g, "TAILLE_MAX", 1000)
+    assert g.main([str(stage), "--cache", str(tmp_path / "c"), "--stock", str(tmp_path / "s")]) == 1
