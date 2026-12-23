@@ -248,14 +248,51 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
       datasets: [plf25-depenses-2025-selon-destination, plf-2024-depenses-2024-selon-nomenclatures-destination-et-nature, plf-2023-credits_destination_nature]
     budget_etat:
       enabled: true
-      # Crédits de l'État par mission, programme et action : LFI 2021-2026 et PLF 2027 (décision « téléchargement ciblé » de SOURCES.md :
-      # exports et pièces jointes documentés de data.economie.gouv.fr, ressources listées sur data.gouv.fr). 11 requêtes + 1 par jeu de métadonnées.
+      # Crédits de l'État par mission, programme et action : LFI 2015-2026 et PLF 2016-2027 (décision « téléchargement ciblé » de SOURCES.md :
+      # exports et pièces jointes documentés de data.economie.gouv.fr, ressources listées sur data.gouv.fr). 19 requêtes + 1 par jeu de métadonnées.
       url: "https://data.economie.gouv.fr/api"          # portail Opendatasoft ; les adresses exactes des jeux sont dans `jeux`
       licence: "Licence Ouverte 2.0"
       datagouv: "https://www.data.gouv.fr/api/1/datasets"
       organisation: "534fff8ea3a7292c64a77f02"          # Ministères économiques et financiers (data.gouv.fr)
       annee_plf: 2027                                    # veille : la LFI de cette année est-elle publiée en données ouvertes ?
       jeux:
+        # Historique 2015-2020 (HF-103, proposée) : mêmes producteurs, Licence Ouverte ; formats variés décrits colonne par colonne.
+        - {id: lfi2016, format: csv_hist, annee: 2016, datagouv: 57ce8c3cc751df1a7f97bae5,
+           url: "https://data.economie.gouv.fr/api/v2/catalog/datasets/loi-de-finances-initiale-pour-2016-lfi-2016/attachments/lfi2016_bg_action_titre_csv",
+           colonnes: {mission: mission, programme: programme, action: action, action_libelle: libelleaction},
+           etapes: [{etape: lfi, annee: 2015, ae: aelf2015, cp: cplf2015}, {etape: plf, annee: 2016, ae: aeplf, cp: cpplf},
+                    {etape: lfi, annee: 2016, ae: aelf, cp: cplf}]}
+        - {id: lfi2017, format: csv_hist, annee: 2017, datagouv: 587c93d388ee380e889b81a4,
+           url: "https://data.economie.gouv.fr/api/v2/catalog/datasets/loi-de-finances-initiale-pour-2017-lfi-2017/attachments/lfi2017_bg_action_titre_csv",
+           colonnes: {mission: mission, programme: programme, action: action, action_libelle: libelleaction},
+           etapes: [{etape: plf, annee: 2017, ae: aeplf, cp: cpplf}, {etape: lfi, annee: 2017, ae: aelf, cp: cplf}]}
+        - {id: plf2018, format: csv_hist, annee: 2018, datagouv: 5a0581aec751df1c68fee715,
+           url: "https://data.economie.gouv.fr/api/v2/catalog/datasets/projet-de-loi-de-finances-pour-2018-plf-2018-donnees-du-plf-et-des-annexes-proje/attachments/plf2018_bg_msn_dest_csv",
+           colonnes: {mission: mission, programme: programme, action: action, action_libelle: libelleaction},
+           etapes: [{etape: plf, annee: 2018, ae: aeplf, cp: cpplf}]}
+        - {id: lfi2018, format: csv_hist, annee: 2018, datagouv: 5aba684588ee381996e5a2b6,
+           url: "https://data.economie.gouv.fr/api/v2/catalog/datasets/loi-de-finances-initiale-pour-2018-lfi-2018/attachments/lfi_2018_act_cat_tit_bg_cas_ccf_csv",
+           colonnes: {mission: mission, programme: codeprogramme, programme_libelle: programme, action: codeaction, action_libelle: action,
+                      type_budget: typedebudgethorsbudgetsannexes},
+           type_budget: ["Budget général"],
+           etapes: [{etape: lfi, annee: 2018, ae: aelfi2018, cp: cplfi2018}]}
+        - {id: plf2019, format: csv_hist, annee: 2019, datagouv: 5bbf6ee68b4c416d795e9cab,
+           url: "https://static.data.gouv.fr/resources/projet-de-loi-de-finances-pour-2019-plf-2019-budget-general-budgets-annexes-comptes-speciaux/20181011-174318/plf2019-bg-msn-dest.csv",
+           colonnes: {mission: mission, programme: codeprogramme, programme_libelle: programme, action: codeaction, action_libelle: action},
+           etapes: [{etape: plf, annee: 2019, ae: aeplf2019, cp: cpplf2019}]}
+        - {id: lfi2019, format: json_hist, annee: 2019, datagouv: 5d10943206e3e72c93c89aa9,
+           url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/loi-de-finances-initiale-pour-2019-lfi-2019/exports/json",
+           colonnes: {mission: mission, programme: codeprogramme, programme_libelle: programme, type_budget: typedebudget},
+           type_budget: ["Budget général"],
+           etapes: [{etape: lfi, annee: 2019, ae: aet2horst2lfi2019, cp: cpt2horst2lfi2019}]}
+        - {id: plf2020, format: csv_hist, annee: 2020, datagouv: 5da901289ce2e7311252078d,
+           url: "https://data.economie.gouv.fr/api/v2/catalog/datasets/projet-de-loi-de-finances-pour-2020-plf-2020-donnees-du-plf-et-des-annexes-proje/attachments/plf_2020_credits_csv",
+           colonnes: {programme: programme, action: action, type_budget: typebudget}, type_budget: ["BG"],
+           etapes: [{etape: plf, annee: 2020, ae: aeplfnp1, cp: cpplfnp1}]}
+        - {id: lfi2020, format: csv_hist, annee: 2020, datagouv: 5e585caa06e3e778884a7149,
+           url: "https://data.economie.gouv.fr/api/v2/catalog/datasets/projet-de-loi-de-finances-initiale-pour-2020-lfi-2020/attachments/lfi2020_credits_csv",
+           colonnes: {programme: programme, action: action, type_budget: typebudget}, type_budget: ["BG"],
+           etapes: [{etape: lfi, annee: 2020, ae: aelfi2020, cp: cplfi2020}]}
         - {id: lfi2021, format: csv_lfi, annee: 2021, datagouv: 6025c780ab201817bd7ce5a3,
            url: "https://data.economie.gouv.fr/api/v2/catalog/datasets/projet-de-loi-de-finances-initiale-pour-2021-lfi-2021/attachments/lfi2021_credits_ae_cp_csv"}
         - {id: lfi2022, format: csv_lfi, annee: 2022, datagouv: 61e605515ec6763dd136072d,

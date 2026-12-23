@@ -1787,12 +1787,19 @@ function rendreFrance2030() {
   else {
     const hz = (D.meta && D.meta.horizons) || ['2027', '2028', '2029'];
     const L = [];
-    ids.forEach(i => { const d = LIB_DISP[i]; hz.forEach(an => { const y = (d.y || {})[String(an)]; if (!y) return; L.push({i: i, l: d.l, an: an, c: y.c, b: y.b, h: y.h, t: y.t, m: y.m, rg: ((F.rangs || {})[i] || {})[String(an)], sp: d.sp}); }); });
-    b.appendChild(h('div', {c: 'tab-def'}, h('table', {id: 'tab-f2030-prev'}, h('thead', null, h('tr', null, h('th', null, 'Dispositif'), h('th', null, 'Année'), h('th', {c: 'n'}, 'Prévision centrale'), h('th', {c: 'n'}, 'Fourchette'), h('th', null, 'Tendance'), h('th', {c: 'n'}, 'Rang général'), h('th', null, 'Pertinence'))),
-      h('tbody', null, L.map(r => h('tr', null, h('td', null, lienDisp(r.i, r.l)), h('td', null, String(r.an)), h('td', {c: 'n'}, r.c != null ? eur(r.c) : 'n/d'), h('td', {c: 'n'}, r.b != null && r.h != null ? eur(r.b) + ' à ' + eur(r.h) : 'n/d'), h('td', null, r.t || 'n/d'), h('td', {c: 'n'}, r.rg != null ? nb(r.rg) : 'hors classement'), h('td', null, r.sp || 'n/d')))))));
+    ids.forEach(i => { const d = LIB_DISP[i]; hz.forEach(an => { const y = (d.y || {})[String(an)]; if (!y) return; L.push({i: i, l: d.l, an: an, c: y.c, b: y.b, h: y.h, t: y.t, m: y.m, rg: ((F.rangs || {})[i] || {})[String(an)], sp: d.sp, fr: ((F.roles || {})[i] || {})[String(an)] || []}); }); });
+    const roleTxt = fr => fr.length ? fr.map(x => (x.t === 'aap' ? 'appels déduits : ' : 'dispositif : ') + (x.ac || x.r || 'n/d')).join(' ; ') : 'absent';
+    b.appendChild(h('div', {c: 'tab-def'}, h('table', {id: 'tab-f2030-prev'}, h('thead', null, h('tr', null, h('th', null, 'Dispositif'), h('th', null, 'Année'), h('th', {c: 'n'}, 'Prévision centrale'), h('th', {c: 'n'}, 'Fourchette'), h('th', null, 'Tendance'), h('th', {c: 'n'}, 'Rang général'), h('th', null, 'Feuille de route'), h('th', null, 'Pertinence'))),
+      h('tbody', null, L.map(r => h('tr', null, h('td', null, lienDisp(r.i, r.l)), h('td', null, String(r.an)), h('td', {c: 'n'}, r.c != null ? eur(r.c) : 'n/d'), h('td', {c: 'n'}, r.b != null && r.h != null ? eur(r.b) + ' à ' + eur(r.h) : 'n/d'), h('td', null, r.t || 'n/d'), h('td', {c: 'n'}, r.rg != null ? nb(r.rg) : 'hors classement'), h('td', null, roleTxt(r.fr)), h('td', null, r.sp || 'n/d')))))));
+    // Rang multicritère élevé mais « à éviter » : les deux signaux sont expliqués, aucun n'est masqué.
+    const div = L.filter(r => r.rg != null && r.rg <= 10 && r.fr.some(x => x.t === 'dispositif' && /éviter/.test(x.ac || '')));
+    if (div.length) {
+      const r0 = div[0], ev = r0.fr.find(x => x.t === 'dispositif'), ap = r0.fr.find(x => x.t === 'aap');
+      b.appendChild(h('p', {c: 'note', id: 'f2030-divergence'}, 'Deux signaux à lire ensemble pour ' + r0.l + ' : rang ' + nb(r0.rg) + ' au classement multicritère, qui pondère surtout l\'enveloppe attendue et l\'accessibilité, mais classé « à éviter » dans la feuille de route parce que la prévision est en forte baisse par rapport au niveau de référence du dispositif' + (ev && ev.d ? ' (' + ev.d + ')' : '') + '.' + (ap ? ' Ses appels à projets déduits restent « ' + (ap.ac || 'à préparer') + ' » : l\'enveloppe reste importante même en baisse.' : '') + ' La règle « à éviter » (forte baisse, testée, sans alerte de l\'année en cours) est celle déjà approuvée ; elle n\'est pas modifiée ici.'));
+    }
     b.appendChild(noteHorizon('dispositifs'));
-    b.appendChild(btnCsv(exportBase('france2030_previsions') + '.csv', () => ({entetes: ['Dispositif', 'Année', 'Prévision centrale (k€)', 'Bas (k€)', 'Haut (k€)', 'Tendance', 'Rang général', 'Pertinence'],
-      lignes: L.map(r => [r.l, r.an, r.c, r.b, r.h, r.t, r.rg, r.sp]).concat(lignesMention(['dispositif']))})));
+    b.appendChild(btnCsv(exportBase('france2030_previsions') + '.csv', () => ({entetes: ['Dispositif', 'Année', 'Prévision centrale (k€)', 'Bas (k€)', 'Haut (k€)', 'Tendance', 'Rang général', 'Feuille de route', 'Pertinence'],
+      lignes: L.map(r => [r.l, r.an, r.c, r.b, r.h, r.t, r.rg, roleTxt(r.fr), r.sp]).concat(lignesMention(['dispositif']))})));
   }
   z.appendChild(b);
 }

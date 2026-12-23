@@ -1,8 +1,10 @@
-"""Budget de l'État par mission, programme et action : LFI 2021 à 2026 et PLF 2027 (jeux ouverts, Licence Ouverte 2.0).
+"""Budget de l'État par mission, programme et action : LFI 2015 à 2026 et PLF 2016 à 2027 (jeux ouverts, Licence Ouverte).
 
 Sources (toutes publiées par les ministères économiques et financiers ; accès par les exports et pièces jointes documentés de
 data.economie.gouv.fr, listés comme ressources sur data.gouv.fr ; décision « téléchargement ciblé » de `SOURCES.md`) :
 
+- `csv_hist` et `json_hist` (HF-103, proposée) : LFI 2015 à 2020 et PLF 2016 à 2020, budget général, formats variés décrits colonne
+  par colonne dans `settings.yaml` (voir `parse_hist`) ;
 - `csv_lfi` : LFI 2021 et 2022 (CSV `crédits AE/CP`, une ligne par action × sous-action × catégorie) ; porte aussi le PLF de
   l'année (colonnes `PLF`), d'où deux étapes par jeu ;
 - `ods_lfi_amd` : LFI 2023 (PLF + amendements) ; LFI = PLF + amendements, T2 et hors T2 ;
@@ -213,11 +215,65 @@ def parse_ods_operateurs(rows: list[dict], annee: int) -> pd.DataFrame:
     return _somme(out[[*CLES, "ae", "cp"]])
 
 
+
+def _tableau_hist(raw: bytes, fmt: str) -> pd.DataFrame:
+    """Lignes brutes d'un jeu historique : CSV point-virgule (lignes de titre éventuelles avant l'en-tête, repérée comme la
+    première ligne qui nomme un programme) ou export JSON Opendatasoft. Colonnes renommées par `norm_col`."""
+    if fmt == "json_hist":
+        d = pd.DataFrame(json.loads(raw)).astype("object")
+        d = d.where(d.notna(), None).astype(str).replace("None", "")
+    else:
+        lignes = c.decode_bytes(raw).splitlines()
+        i = next((k for k, l in enumerate(lignes[:15]) if any(c.norm_col(x) in ("programme", "codeprogramme") for x in l.split(";"))), None)
+        if i is None:
+            raise SchemaError("Budget historique : en-tête introuvable (aucune colonne « Programme » dans les 15 premières lignes).")
+        d = pd.read_csv(io.StringIO("\n".join(lignes[i:])), sep=";", dtype=str, keep_default_na=False)
+    d.columns = [c.norm_col(x) for x in d.columns]
+    return d.loc[:, [x for x in d.columns if x]]
+
+
+def parse_hist(raw: bytes, jeu: dict) -> pd.DataFrame:
+    """Jeux historiques (LFI et PLF 2015 à 2020) aux formats variés, décrits dans `settings.yaml` : `colonnes` (programme, action,
+    et facultatifs mission, programme_libelle, action_libelle, type_budget), `etapes` (liste de {etape, annee, ae, cp} : noms de
+    colonnes normalisés, une liste de noms est sommée) et `type_budget` (valeurs gardées, facultatif). Tous les titres (T2 et hors T2)
+    sont comptés, comme dans les jeux 2021 et suivants ; agrégation au niveau action (ou programme si le jeu n'a pas d'action)."""
+    d = _tableau_hist(raw, jeu["format"])
+    col = jeu["colonnes"]
+    besoin = [col["programme"]] + [x for e in jeu["etapes"] for k in ("ae", "cp") for x in ([e[k]] if isinstance(e[k], str) else e[k])]
+    manque = [x for x in besoin if x not in d.columns]
+    if d.empty or manque:
+        raise SchemaError(f"Budget {jeu['id']} : colonnes attendues introuvables ({manque or 'jeu vide'} ; colonnes : {list(d.columns)}).")
+    if jeu.get("type_budget"):
+        tb = d[col["type_budget"]].map(lambda v: c.norm_col(v))
+        d = d[tb.isin([c.norm_col(v) for v in jeu["type_budget"]])]
+    prog = d[col["programme"]].map(_prog)
+    act = d[col["action"]] if col.get("action") in d.columns else pd.Series(None, index=d.index)
+    txt = lambda k: d[col[k]].map(_txt) if col.get(k) in d.columns else pd.Series(None, index=d.index, dtype="object")
+    base = pd.DataFrame({"perimetre": "credits_programme", "mission": txt("mission"), "programme_code": prog,
+                         "programme_libelle": txt("programme_libelle"),
+                         "action": [_action(p, a) if p else None for p, a in zip(prog, act)],
+                         "action_libelle": txt("action_libelle"), "operateur": None})
+    # libellés donnés sur la première ligne d'un groupe seulement (CSV 2016-2018) : reportés sur toutes les lignes du même
+    # programme / de la même action avant l'agrégation, sinon une même action serait coupée en deux lignes
+    for k, cle in (("action_libelle", ["programme_code", "action"]), ("programme_libelle", ["programme_code"]), ("mission", ["programme_code"])):
+        g = base["programme_code"].fillna("").astype(str) + ("|" + base["action"].fillna("").astype(str) if len(cle) > 1 else "")
+        base[k] = base.groupby(g)[k].transform(lambda x: x.dropna().iloc[0] if x.notna().any() else None)
+    somme = lambda noms: sum(d[x].map(_num).fillna(0.0) for x in ([noms] if isinstance(noms, str) else noms))
+    parts = []
+    for e in jeu["etapes"]:
+        ae, cp = somme(e["ae"]), somme(e["cp"])
+        vide = (d[[x for x in ([e["cp"]] if isinstance(e["cp"], str) else e["cp"])]].apply(lambda s: s.map(_num)).isna().all(axis=1))
+        parts.append(base.assign(annee=int(e["annee"]), etape=e["etape"], ae=ae.where(~vide), cp=cp.where(~vide)))
+    out = pd.concat(parts, ignore_index=True).dropna(subset=["programme_code"]).dropna(subset=["ae", "cp"], how="all")
+    return _somme(out[[*CLES, "ae", "cp"]])
+
 def parse(jeu: dict, content: bytes) -> pd.DataFrame:
     """Lignes normalisées d'un jeu de `settings.yaml` (clé `format`)."""
     f, an = jeu["format"], int(jeu["annee"])
     if f == "csv_lfi":
         return parse_csv_lfi(content, an)
+    if f in ("csv_hist", "json_hist"):
+        return parse_hist(content, jeu)
     rows = json.loads(content)
     if f == "ods_lfi_amd":
         return parse_ods_lfi_amd(rows, an)
@@ -231,8 +287,8 @@ def parse(jeu: dict, content: bytes) -> pd.DataFrame:
 
 
 def _colonnes_brutes(jeu: dict, content: bytes) -> list[str]:
-    if jeu["format"] == "csv_lfi":
-        return c.raw_columns(content)
+    if jeu["format"] in ("csv_lfi", "csv_hist"):
+        return list(_tableau_hist(content, "csv_hist").columns) if jeu["format"] == "csv_hist" else c.raw_columns(content)
     return sorted({k for r in json.loads(content) for k in r})
 
 
@@ -269,7 +325,7 @@ def collect(run: Run, raw_dir: Path) -> pd.DataFrame:
     parts = []
     for jeu in cfg["jeux"]:
         url = jeu["url"]
-        f = fetch(url, save_to=Path(raw_dir) / f"budget_etat_{jeu['id']}.{'csv' if jeu['format'] == 'csv_lfi' else 'json'}")
+        f = fetch(url, save_to=Path(raw_dir) / f"budget_etat_{jeu['id']}.{'csv' if jeu['format'] in ('csv_lfi', 'csv_hist') else 'json'}")
         run.input(f"{NAME}:{jeu['id']}", url=url, sha256=f.sha256, fetched_at=f.fetched_at, bytes=len(f.content),
                   colonnes=_colonnes_brutes(jeu, f.content))
         meta = None

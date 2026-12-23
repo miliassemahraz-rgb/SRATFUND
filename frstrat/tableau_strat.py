@@ -774,7 +774,7 @@ def _methode(res: dict) -> dict:
 FRANCE_2030_DISPOSITIFS = ("france_2030_ademe", "france_2030_anr", "france_2030_bpifrance", "france_2030_cdc", "pia_ademe")
 
 
-def _france2030(meta: dict | None, collecte_base: Path | None, disp: list[dict], cl: dict) -> dict | None:
+def _france2030(meta: dict | None, collecte_base: Path | None, disp: list[dict], cl: dict, feuille=None) -> dict | None:
     """Crédits du programme 424, aides France 2030 observées (ADEME « Programmes d'État »), prévisions et rang des dispositifs
     France 2030. Les avances remboursables sont comptées à part, jamais additionnées aux subventions (HF-94)."""
     vc = (meta or {}).get("version_collecte")
@@ -829,6 +829,18 @@ def _france2030(meta: dict | None, collecte_base: Path | None, disp: list[dict],
             if isinstance(x, dict) and x.get("i") in ids:
                 rangs.setdefault(x["i"], {})[k.split("|", 1)[1]] = x.get("rg")
     out["rangs"] = rangs
+    # Place dans la feuille de route (rubrique et action par année) : le rang multicritère et la rubrique peuvent diverger, par
+    # exemple un dispositif en tête du classement mais « à éviter » pour une forte baisse prévue ; les deux sont affichés.
+    roles: dict = {}
+    if feuille is not None and len(feuille):
+        for _, x in feuille.iterrows():
+            eid = str(x["element_id"])
+            cible = eid.split("|", 1)[1] if eid.startswith("deduite|") else eid
+            if cible in ids:
+                roles.setdefault(cible, {}).setdefault(str(int(x["annee"])), []).append(_c({
+                    "t": str(x["element_type"]), "r": _s(x.get("rubrique")), "ac": _s(x.get("action")), "g": int(x["rang"]),
+                    "d": _s(x.get("detail"))}))
+    out["roles"] = roles
     return out if (out.get("credits") or out.get("aides") or out["dispositifs"]) else None
 
 
@@ -910,7 +922,7 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
         "scenarios": _scenarios(res),
         "methode": _methode(res),
         "communs": fiches.communs, "fiches": fiches.liste})
-    d["france2030"] = _france2030(meta, collecte_base, d["dispositifs"], cl)
+    d["france2030"] = _france2030(meta, collecte_base, d["dispositifs"], cl, res.get("feuille_de_route"))
     d["attente"] = {}
     if not d["france2030"]:
         d["attente"]["france-2030"] = ATTENTE["france-2030"].format(c=COMMANDE)
