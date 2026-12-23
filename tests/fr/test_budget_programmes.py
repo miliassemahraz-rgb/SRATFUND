@@ -85,8 +85,11 @@ def test_charger_correspondances_fichier_reel():
     for did, e in c.items():
         assert e["statut"] == "proposé" and e["justification"] and isinstance(e["programmes"], list)
     d = {x["id"]: x for x in yaml.safe_load(open("config/fr/dispositifs.yaml", encoding="utf-8"))}
-    assert set(c) <= set(d)
-    for did in c:                       # jamais de régional ni d'européen
+    annexes = {k for k in c if k.startswith("annexe:programme-")}   # dispositifs créés par la source annexe « jaune » (HF-104)
+    for k in annexes:                   # rattachés à leur propre programme, et à lui seul
+        assert c[k]["programmes"] == [k.rsplit("-", 1)[1]]
+    assert set(c) - annexes <= set(d)
+    for did in set(c) - annexes:        # jamais de régional ni d'européen
         assert d[did]["operateur"] and not did.startswith(("fts_", "horizon_", "scdl_", "reg"))
     assert "cir" not in c and "cii" not in c
 
