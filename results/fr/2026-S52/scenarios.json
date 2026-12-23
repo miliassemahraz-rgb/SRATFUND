@@ -401,6 +401,1742 @@
       "elasticite": 1.0,
       "effet": 0.3,
       "raison": ""
+     },
+     "ademe_accompagnement_collectivites": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_agriculture_climat": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_audit_efficacite_industrie": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_avelo": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_batiment_construction": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_decarbonation_industrie": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_dechets_biodechets_collectivites": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_eau": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_economie_circulaire_entreprises": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_filiere_bois_biosource": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_fonds_tourisme_durable": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_friches_depollution": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_hydrogene": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_industrie_velo_vehicules": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_innovation_energie": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_methanisation": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_mobilite_decarbonee": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_numerique_responsable": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_pacte_industrie": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_qualite_air": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_recherche_innovation": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_renouvellement_forestier": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_territoires_industrie": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "ademe_tremplin_pme": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "annexe:programme-101": {
+      "programmes": [
+       "101"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-102": {
+      "programmes": [
+       "102"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.021952720687449356,
+      "var_plafonnee": -0.021952720687449356,
+      "plafonnee": false,
+      "cp_base": 5815441959.0,
+      "cp_cible": 5687777186.0,
+      "elasticite": 1.0,
+      "effet": -0.021952720687449356,
+      "raison": ""
+     },
+     "annexe:programme-103": {
+      "programmes": [
+       "103"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.2605216286191028,
+      "var_plafonnee": -0.2605216286191028,
+      "plafonnee": false,
+      "cp_base": 3307940126.0,
+      "cp_cible": 2446150177.0,
+      "elasticite": 1.0,
+      "effet": -0.2605216286191028,
+      "raison": ""
+     },
+     "annexe:programme-104": {
+      "programmes": [
+       "104"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.05953238684697115,
+      "var_plafonnee": -0.05953238684697115,
+      "plafonnee": false,
+      "cp_base": 271697875.0,
+      "cp_cible": 255523052.0,
+      "elasticite": 1.0,
+      "effet": -0.05953238684697115,
+      "raison": ""
+     },
+     "annexe:programme-105": {
+      "programmes": [
+       "105"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-107": {
+      "programmes": [
+       "107"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.04692928488783721,
+      "var_plafonnee": -0.04692928488783721,
+      "plafonnee": false,
+      "cp_base": 36198783.0,
+      "cp_cible": 34500000.0,
+      "elasticite": 1.0,
+      "effet": -0.04692928488783721,
+      "raison": ""
+     },
+     "annexe:programme-109": {
+      "programmes": [
+       "109"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-111": {
+      "programmes": [
+       "111"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.04752851711026618,
+      "var_plafonnee": 0.04752851711026618,
+      "plafonnee": false,
+      "cp_base": 21040000.0,
+      "cp_cible": 22040000.0,
+      "elasticite": 1.0,
+      "effet": 0.04752851711026618,
+      "raison": ""
+     },
+     "annexe:programme-112": {
+      "programmes": [
+       "112"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.144870886187924,
+      "var_plafonnee": -0.144870886187924,
+      "plafonnee": false,
+      "cp_base": 67646442.0,
+      "cp_cible": 57846442.0,
+      "elasticite": 1.0,
+      "effet": -0.144870886187924,
+      "raison": ""
+     },
+     "annexe:programme-113": {
+      "programmes": [
+       "113"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.026127648560951622,
+      "var_plafonnee": -0.026127648560951622,
+      "plafonnee": false,
+      "cp_base": 181865505.0,
+      "cp_cible": 177113787.0,
+      "elasticite": 1.0,
+      "effet": -0.026127648560951622,
+      "raison": ""
+     },
+     "annexe:programme-119": {
+      "programmes": [
+       "119"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-122": {
+      "programmes": [
+       "122"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-123": {
+      "programmes": [
+       "123"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.06334452597923912,
+      "var_plafonnee": -0.06334452597923912,
+      "plafonnee": false,
+      "cp_base": 70999000.0,
+      "cp_cible": 66501602.0,
+      "elasticite": 1.0,
+      "effet": -0.06334452597923912,
+      "raison": ""
+     },
+     "annexe:programme-124": {
+      "programmes": [
+       "124"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-129": {
+      "programmes": [
+       "129"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.002139962297216469,
+      "var_plafonnee": -0.002139962297216469,
+      "plafonnee": false,
+      "cp_base": 80086925.0,
+      "cp_cible": 79915542.0,
+      "elasticite": 1.0,
+      "effet": -0.002139962297216469,
+      "raison": ""
+     },
+     "annexe:programme-131": {
+      "programmes": [
+       "131"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -6.40952790053051e-05,
+      "var_plafonnee": -6.40952790053051e-05,
+      "plafonnee": false,
+      "cp_base": 364504225.0,
+      "cp_cible": 364480862.0,
+      "elasticite": 1.0,
+      "effet": -6.40952790053051e-05,
+      "raison": ""
+     },
+     "annexe:programme-134": {
+      "programmes": [
+       "134"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.010833156839539226,
+      "var_plafonnee": 0.010833156839539226,
+      "plafonnee": false,
+      "cp_base": 145793606.0,
+      "cp_cible": 147373011.0,
+      "elasticite": 1.0,
+      "effet": 0.010833156839539226,
+      "raison": ""
+     },
+     "annexe:programme-135": {
+      "programmes": [
+       "135"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.19696232632623634,
+      "var_plafonnee": -0.19696232632623634,
+      "plafonnee": false,
+      "cp_base": 1535325022.0,
+      "cp_cible": 1232923834.0,
+      "elasticite": 1.0,
+      "effet": -0.19696232632623634,
+      "raison": ""
+     },
+     "annexe:programme-137": {
+      "programmes": [
+       "137"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-138": {
+      "programmes": [
+       "138"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.28241205283147885,
+      "var_plafonnee": 0.28241205283147885,
+      "plafonnee": false,
+      "cp_base": 14261346.0,
+      "cp_cible": 18288922.0,
+      "elasticite": 1.0,
+      "effet": 0.28241205283147885,
+      "raison": ""
+     },
+     "annexe:programme-139": {
+      "programmes": [
+       "139"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-140": {
+      "programmes": [
+       "140"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-141": {
+      "programmes": [
+       "141"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-142": {
+      "programmes": [
+       "142"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.0025146338311462513,
+      "var_plafonnee": -0.0025146338311462513,
+      "plafonnee": false,
+      "cp_base": 129590637.0,
+      "cp_cible": 129264764.0,
+      "elasticite": 1.0,
+      "effet": -0.0025146338311462513,
+      "raison": ""
+     },
+     "annexe:programme-143": {
+      "programmes": [
+       "143"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-144": {
+      "programmes": [
+       "144"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.03881887444656307,
+      "var_plafonnee": -0.03881887444656307,
+      "plafonnee": false,
+      "cp_base": 426960164.0,
+      "cp_cible": 410386051.0,
+      "elasticite": 1.0,
+      "effet": -0.03881887444656307,
+      "raison": ""
+     },
+     "annexe:programme-146": {
+      "programmes": [
+       "146"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-147": {
+      "programmes": [
+       "147"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-148": {
+      "programmes": [
+       "148"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.0964020807665198,
+      "var_plafonnee": 0.0964020807665198,
+      "plafonnee": false,
+      "cp_base": 50315304.0,
+      "cp_cible": 55165804.0,
+      "elasticite": 1.0,
+      "effet": 0.0964020807665198,
+      "raison": ""
+     },
+     "annexe:programme-149": {
+      "programmes": [
+       "149"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.016787831129913555,
+      "var_plafonnee": -0.016787831129913555,
+      "plafonnee": false,
+      "cp_base": 1147451678.0,
+      "cp_cible": 1128188453.0,
+      "elasticite": 1.0,
+      "effet": -0.016787831129913555,
+      "raison": ""
+     },
+     "annexe:programme-150": {
+      "programmes": [
+       "150"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.0029075009523655826,
+      "var_plafonnee": 0.0029075009523655826,
+      "plafonnee": false,
+      "cp_base": 15072150867.0,
+      "cp_cible": 15115973160.0,
+      "elasticite": 1.0,
+      "effet": 0.0029075009523655826,
+      "raison": ""
+     },
+     "annexe:programme-151": {
+      "programmes": [
+       "151"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.008223546960537953,
+      "var_plafonnee": -0.008223546960537953,
+      "plafonnee": false,
+      "cp_base": 107024743.0,
+      "cp_cible": 106144620.0,
+      "elasticite": 1.0,
+      "effet": -0.008223546960537953,
+      "raison": ""
+     },
+     "annexe:programme-152": {
+      "programmes": [
+       "152"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-155": {
+      "programmes": [
+       "155"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.007070707367298645,
+      "var_plafonnee": 0.007070707367298645,
+      "plafonnee": false,
+      "cp_base": 640270876.0,
+      "cp_cible": 644798044.0,
+      "elasticite": 1.0,
+      "effet": 0.007070707367298645,
+      "raison": ""
+     },
+     "annexe:programme-156": {
+      "programmes": [
+       "156"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-157": {
+      "programmes": [
+       "157"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-159": {
+      "programmes": [
+       "159"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.06127521949915338,
+      "var_plafonnee": -0.06127521949915338,
+      "plafonnee": false,
+      "cp_base": 649895787.0,
+      "cp_cible": 610073280.0,
+      "elasticite": 1.0,
+      "effet": -0.06127521949915338,
+      "raison": ""
+     },
+     "annexe:programme-161": {
+      "programmes": [
+       "161"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.5418830435764281,
+      "var_plafonnee": 0.3,
+      "plafonnee": true,
+      "cp_base": 11072500.0,
+      "cp_cible": 17072500.0,
+      "elasticite": 1.0,
+      "effet": 0.3,
+      "raison": ""
+     },
+     "annexe:programme-162": {
+      "programmes": [
+       "162"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-163": {
+      "programmes": [
+       "163"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.01927421182856226,
+      "var_plafonnee": -0.01927421182856226,
+      "plafonnee": false,
+      "cp_base": 494264517.0,
+      "cp_cible": 484737958.0,
+      "elasticite": 1.0,
+      "effet": -0.01927421182856226,
+      "raison": ""
+     },
+     "annexe:programme-164": {
+      "programmes": [
+       "164"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-165": {
+      "programmes": [
+       "165"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-166": {
+      "programmes": [
+       "166"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.03912726914695308,
+      "var_plafonnee": -0.03912726914695308,
+      "plafonnee": false,
+      "cp_base": 48913866.0,
+      "cp_cible": 47000000.0,
+      "elasticite": 1.0,
+      "effet": -0.03912726914695308,
+      "raison": ""
+     },
+     "annexe:programme-167": {
+      "programmes": [
+       "167"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-169": {
+      "programmes": [
+       "169"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.18886087385902972,
+      "var_plafonnee": -0.18886087385902972,
+      "plafonnee": false,
+      "cp_base": 236364394.0,
+      "cp_cible": 191724408.0,
+      "elasticite": 1.0,
+      "effet": -0.18886087385902972,
+      "raison": ""
+     },
+     "annexe:programme-172": {
+      "programmes": [
+       "172"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.026595155152934424,
+      "var_plafonnee": 0.026595155152934424,
+      "plafonnee": false,
+      "cp_base": 7410383014.0,
+      "cp_cible": 7607463300.0,
+      "elasticite": 1.0,
+      "effet": 0.026595155152934424,
+      "raison": ""
+     },
+     "annexe:programme-174": {
+      "programmes": [
+       "174"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.0430207204684121,
+      "var_plafonnee": 0.0430207204684121,
+      "plafonnee": false,
+      "cp_base": 907497052.0,
+      "cp_cible": 946538229.0,
+      "elasticite": 1.0,
+      "effet": 0.0430207204684121,
+      "raison": ""
+     },
+     "annexe:programme-175": {
+      "programmes": [
+       "175"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.005586068226275054,
+      "var_plafonnee": -0.005586068226275054,
+      "plafonnee": false,
+      "cp_base": 615177950.0,
+      "cp_cible": 611741524.0,
+      "elasticite": 1.0,
+      "effet": -0.005586068226275054,
+      "raison": ""
+     },
+     "annexe:programme-176": {
+      "programmes": [
+       "176"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.0,
+      "var_plafonnee": 0.0,
+      "plafonnee": false,
+      "cp_base": 35400000.0,
+      "cp_cible": 35400000.0,
+      "elasticite": 1.0,
+      "effet": 0.0,
+      "raison": ""
+     },
+     "annexe:programme-177": {
+      "programmes": [
+       "177"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-178": {
+      "programmes": [
+       "178"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.013593715830911401,
+      "var_plafonnee": 0.013593715830911401,
+      "plafonnee": false,
+      "cp_base": 70042291.0,
+      "cp_cible": 70994426.0,
+      "elasticite": 1.0,
+      "effet": 0.013593715830911401,
+      "raison": ""
+     },
+     "annexe:programme-180": {
+      "programmes": [
+       "180"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-181": {
+      "programmes": [
+       "181"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.09975930947417444,
+      "var_plafonnee": 0.09975930947417444,
+      "plafonnee": false,
+      "cp_base": 1125388293.0,
+      "cp_cible": 1237656252.0,
+      "elasticite": 1.0,
+      "effet": 0.09975930947417444,
+      "raison": ""
+     },
+     "annexe:programme-182": {
+      "programmes": [
+       "182"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-185": {
+      "programmes": [
+       "185"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.004675378828591925,
+      "var_plafonnee": -0.004675378828591925,
+      "plafonnee": false,
+      "cp_base": 487092722.0,
+      "cp_cible": 484815379.0,
+      "elasticite": 1.0,
+      "effet": -0.004675378828591925,
+      "raison": ""
+     },
+     "annexe:programme-186": {
+      "programmes": [
+       "186"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-190": {
+      "programmes": [
+       "190"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.046741172160623456,
+      "var_plafonnee": 0.046741172160623456,
+      "plafonnee": false,
+      "cp_base": 1424226157.0,
+      "cp_cible": 1490796157.0,
+      "elasticite": 1.0,
+      "effet": 0.046741172160623456,
+      "raison": ""
+     },
+     "annexe:programme-192": {
+      "programmes": [
+       "192"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.031711030349603986,
+      "var_plafonnee": 0.031711030349603986,
+      "plafonnee": false,
+      "cp_base": 351037695.0,
+      "cp_cible": 362169462.0,
+      "elasticite": 1.0,
+      "effet": 0.031711030349603986,
+      "raison": ""
+     },
+     "annexe:programme-203": {
+      "programmes": [
+       "203"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.0026909355465467577,
+      "var_plafonnee": 0.0026909355465467577,
+      "plafonnee": false,
+      "cp_base": 263403559.0,
+      "cp_cible": 264112361.0,
+      "elasticite": 1.0,
+      "effet": 0.0026909355465467577,
+      "raison": ""
+     },
+     "annexe:programme-204": {
+      "programmes": [
+       "204"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.030270655462180773,
+      "var_plafonnee": -0.030270655462180773,
+      "plafonnee": false,
+      "cp_base": 65079529.0,
+      "cp_cible": 63109529.0,
+      "elasticite": 1.0,
+      "effet": -0.030270655462180773,
+      "raison": ""
+     },
+     "annexe:programme-205": {
+      "programmes": [
+       "205"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.19642868022560434,
+      "var_plafonnee": 0.19642868022560434,
+      "plafonnee": false,
+      "cp_base": 66966112.0,
+      "cp_cible": 80120177.0,
+      "elasticite": 1.0,
+      "effet": 0.19642868022560434,
+      "raison": ""
+     },
+     "annexe:programme-206": {
+      "programmes": [
+       "206"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.30405886905007873,
+      "var_plafonnee": -0.3,
+      "plafonnee": true,
+      "cp_base": 127776480.0,
+      "cp_cible": 88924908.0,
+      "elasticite": 1.0,
+      "effet": -0.3,
+      "raison": ""
+     },
+     "annexe:programme-207": {
+      "programmes": [
+       "207"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.12638888888888888,
+      "var_plafonnee": -0.12638888888888888,
+      "plafonnee": false,
+      "cp_base": 1800000.0,
+      "cp_cible": 1572500.0,
+      "elasticite": 1.0,
+      "effet": -0.12638888888888888,
+      "raison": ""
+     },
+     "annexe:programme-209": {
+      "programmes": [
+       "209"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-212": {
+      "programmes": [
+       "212"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.04836931018216584,
+      "var_plafonnee": 0.04836931018216584,
+      "plafonnee": false,
+      "cp_base": 152393697.0,
+      "cp_cible": 159764875.0,
+      "elasticite": 1.0,
+      "effet": 0.04836931018216584,
+      "raison": ""
+     },
+     "annexe:programme-214": {
+      "programmes": [
+       "214"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.06687922169770755,
+      "var_plafonnee": -0.06687922169770755,
+      "plafonnee": false,
+      "cp_base": 140584142.0,
+      "cp_cible": 131181984.0,
+      "elasticite": 1.0,
+      "effet": -0.06687922169770755,
+      "raison": ""
+     },
+     "annexe:programme-215": {
+      "programmes": [
+       "215"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.0,
+      "var_plafonnee": 0.0,
+      "plafonnee": false,
+      "cp_base": 975069.0,
+      "cp_cible": 975069.0,
+      "elasticite": 1.0,
+      "effet": 0.0,
+      "raison": ""
+     },
+     "annexe:programme-216": {
+      "programmes": [
+       "216"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.02237855257424126,
+      "var_plafonnee": 0.02237855257424126,
+      "plafonnee": false,
+      "cp_base": 89371285.0,
+      "cp_cible": 91371285.0,
+      "elasticite": 1.0,
+      "effet": 0.02237855257424126,
+      "raison": ""
+     },
+     "annexe:programme-217": {
+      "programmes": [
+       "217"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.0,
+      "var_plafonnee": 0.0,
+      "plafonnee": false,
+      "cp_base": 58161071.0,
+      "cp_cible": 58161071.0,
+      "elasticite": 1.0,
+      "effet": 0.0,
+      "raison": ""
+     },
+     "annexe:programme-218": {
+      "programmes": [
+       "218"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-219": {
+      "programmes": [
+       "219"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.030100766832995784,
+      "var_plafonnee": 0.030100766832995784,
+      "plafonnee": false,
+      "cp_base": 208495984.0,
+      "cp_cible": 214771873.0,
+      "elasticite": 1.0,
+      "effet": 0.030100766832995784,
+      "raison": ""
+     },
+     "annexe:programme-220": {
+      "programmes": [
+       "220"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-224": {
+      "programmes": [
+       "224"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.0,
+      "var_plafonnee": 0.0,
+      "plafonnee": false,
+      "cp_base": 12536629.0,
+      "cp_cible": 12536629.0,
+      "elasticite": 1.0,
+      "effet": 0.0,
+      "raison": ""
+     },
+     "annexe:programme-230": {
+      "programmes": [
+       "230"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.10568418139870006,
+      "var_plafonnee": -0.10568418139870006,
+      "plafonnee": false,
+      "cp_base": 61797025.0,
+      "cp_cible": 55266057.0,
+      "elasticite": 1.0,
+      "effet": -0.10568418139870006,
+      "raison": ""
+     },
+     "annexe:programme-231": {
+      "programmes": [
+       "231"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.11381066257867878,
+      "var_plafonnee": 0.11381066257867878,
+      "plafonnee": false,
+      "cp_base": 824638473.0,
+      "cp_cible": 918491124.0,
+      "elasticite": 1.0,
+      "effet": 0.11381066257867878,
+      "raison": ""
+     },
+     "annexe:programme-232": {
+      "programmes": [
+       "232"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-302": {
+      "programmes": [
+       "302"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-303": {
+      "programmes": [
+       "303"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.08872185550199863,
+      "var_plafonnee": -0.08872185550199863,
+      "plafonnee": false,
+      "cp_base": 412075568.0,
+      "cp_cible": 375515459.0,
+      "elasticite": 1.0,
+      "effet": -0.08872185550199863,
+      "raison": ""
+     },
+     "annexe:programme-304": {
+      "programmes": [
+       "304"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.001964187285513619,
+      "var_plafonnee": -0.001964187285513619,
+      "plafonnee": false,
+      "cp_base": 3515958.0,
+      "cp_cible": 3509052.0,
+      "elasticite": 1.0,
+      "effet": -0.001964187285513619,
+      "raison": ""
+     },
+     "annexe:programme-305": {
+      "programmes": [
+       "305"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-307": {
+      "programmes": [
+       "307"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-308": {
+      "programmes": [
+       "308"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-310": {
+      "programmes": [
+       "310"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.03011788392549042,
+      "var_plafonnee": -0.03011788392549042,
+      "plafonnee": false,
+      "cp_base": 32439198.0,
+      "cp_cible": 31462198.0,
+      "elasticite": 1.0,
+      "effet": -0.03011788392549042,
+      "raison": ""
+     },
+     "annexe:programme-333": {
+      "programmes": [
+       "333"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-334": {
+      "programmes": [
+       "334"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.025709897821100114,
+      "var_plafonnee": 0.025709897821100114,
+      "plafonnee": false,
+      "cp_base": 300881787.0,
+      "cp_cible": 308617427.0,
+      "elasticite": 1.0,
+      "effet": 0.025709897821100114,
+      "raison": ""
+     },
+     "annexe:programme-349": {
+      "programmes": [
+       "349"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-354": {
+      "programmes": [
+       "354"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.0,
+      "var_plafonnee": 0.0,
+      "plafonnee": false,
+      "cp_base": 29500000.0,
+      "cp_cible": 29500000.0,
+      "elasticite": 1.0,
+      "effet": 0.0,
+      "raison": ""
+     },
+     "annexe:programme-361": {
+      "programmes": [
+       "361"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.03389252903627693,
+      "var_plafonnee": -0.03389252903627693,
+      "plafonnee": false,
+      "cp_base": 438259269.0,
+      "cp_cible": 423405554.0,
+      "elasticite": 1.0,
+      "effet": -0.03389252903627693,
+      "raison": ""
+     },
+     "annexe:programme-362": {
+      "programmes": [
+       "362"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-363": {
+      "programmes": [
+       "363"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-364": {
+      "programmes": [
+       "364"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-380": {
+      "programmes": [
+       "380"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-613": {
+      "programmes": [
+       "613"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": 0.0774429751063086,
+      "var_plafonnee": 0.0774429751063086,
+      "plafonnee": false,
+      "cp_base": 117544761.0,
+      "cp_cible": 126647777.0,
+      "elasticite": 1.0,
+      "effet": 0.0774429751063086,
+      "raison": ""
+     },
+     "annexe:programme-614": {
+      "programmes": [
+       "614"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-623": {
+      "programmes": [
+       "623"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-624": {
+      "programmes": [
+       "624"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-723": {
+      "programmes": [
+       "723"
+      ],
+      "perimetre": null,
+      "var_brute": null,
+      "var_plafonnee": null,
+      "plafonnee": false,
+      "cp_base": null,
+      "cp_cible": null,
+      "elasticite": 1.0,
+      "effet": null,
+      "raison": "variation PLF 2027 indisponible ou non définie : aucun effet"
+     },
+     "annexe:programme-751": {
+      "programmes": [
+       "751"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.4150479584355512,
+      "var_plafonnee": -0.3,
+      "plafonnee": true,
+      "cp_base": 98301893.0,
+      "cp_cible": 57501893.0,
+      "elasticite": 1.0,
+      "effet": -0.3,
+      "raison": ""
+     },
+     "annexe:programme-775": {
+      "programmes": [
+       "775"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.11303316197297697,
+      "var_plafonnee": -0.11303316197297697,
+      "plafonnee": false,
+      "cp_base": 59761975.0,
+      "cp_cible": 53006890.0,
+      "elasticite": 1.0,
+      "effet": -0.11303316197297697,
+      "raison": ""
+     },
+     "annexe:programme-776": {
+      "programmes": [
+       "776"
+      ],
+      "perimetre": "subventions_operateurs",
+      "var_brute": -0.42473561899442047,
+      "var_plafonnee": -0.3,
+      "plafonnee": true,
+      "cp_base": 44333461.0,
+      "cp_cible": 25503461.0,
+      "elasticite": 1.0,
+      "effet": -0.3,
+      "raison": ""
      }
     }
    }
@@ -630,23 +2366,23 @@
    "ecart_moyen_structurel": 0.016463414634146342
   },
   "plf_2027": {
-   "ecart_moyen": 0.002739499563551971,
-   "ecart_pondere": 0.020516175668628733,
+   "ecart_moyen": 0.010038961232394002,
+   "ecart_pondere": 0.03150326809211457,
    "par_horizon": {
-    "2027": 0.002739499563551971,
-    "2028": 0.002739499563551971,
-    "2029": 0.002739499563551971
+    "2027": 0.010038961232394002,
+    "2028": 0.010038961232394002,
+    "2029": 0.010038961232394002
    },
    "par_famille": {
-    "autre": 0.0,
+    "autre": 0.0011555132371525998,
     "emploi_formation": 0.0,
-    "energie": 0.04275398977464619,
+    "energie": 0.07125664962441032,
     "export": 0.0,
-    "industrie_decarbonation": 0.023076923076923064,
+    "industrie_decarbonation": 0.09214106040519768,
     "innovation": 0.0,
-    "numerique": 0.0,
-    "recherche": 0.0,
-    "territoires": 0.0
+    "numerique": 0.03325310315805815,
+    "recherche": 0.008313275789514537,
+    "territoires": 0.037409741052815415
    },
    "par_famille_ml": {
     "autre": 0.0,
@@ -660,18 +2396,18 @@
     "territoires": 0.0
    },
    "par_famille_structurel": {
-    "autre": 0.0,
+    "autre": 0.0011555132371525998,
     "emploi_formation": 0.0,
-    "energie": 0.04275398977464619,
+    "energie": 0.07125664962441032,
     "export": 0.0,
-    "industrie_decarbonation": 0.023076923076923075,
+    "industrie_decarbonation": 0.09214106040519769,
     "innovation": 0.0,
-    "numerique": 0.0,
-    "recherche": 0.0,
-    "territoires": 0.0
+    "numerique": 0.03325310315805815,
+    "recherche": 0.008313275789514537,
+    "territoires": 0.037409741052815415
    },
    "ecart_moyen_ml": 0.0,
-   "ecart_moyen_structurel": 0.002739499563551972
+   "ecart_moyen_structurel": 0.010038961232394002
   }
  },
  "schema": 1,
@@ -679,8 +2415,15 @@
   "2027": {
    "top_k": 10,
    "n_options": 108,
-   "n_rangs_changes": 11,
+   "n_rangs_changes": 18,
    "changements": [
+    {
+     "id": "ademe_agriculture_climat",
+     "libelle": "Agriculture et climat (ADEME)",
+     "rang_central": 53,
+     "rang_plf": 51,
+     "ecart": 2
+    },
     {
      "id": "ademe_fonds_chaleur_geothermie",
      "libelle": "Fonds Chaleur - géothermie et aérothermie (ADEME)",
@@ -701,6 +2444,13 @@
      "rang_central": 1,
      "rang_plf": 2,
      "ecart": -1
+    },
+    {
+     "id": "ademe_eau",
+     "libelle": "Innov'Eau (ADEME)",
+     "rang_central": 59,
+     "rang_plf": 58,
+     "ecart": 1
     },
     {
      "id": "ademe_fonds_chaleur_biomasse",
@@ -741,8 +2491,8 @@
      "id": "ademe_renouvellement_forestier",
      "libelle": "Renouvellement forestier (ADEME)",
      "rang_central": 67,
-     "rang_plf": 68,
-     "ecart": -1
+     "rang_plf": 66,
+     "ecart": 1
     },
     {
      "id": "france_2030_ademe",
@@ -752,11 +2502,25 @@
      "ecart": 1
     },
     {
-     "id": "reg53:aeroports",
-     "libelle": "Aéroports",
-     "rang_central": 68,
-     "rang_plf": 67,
-     "ecart": 1
+     "id": "fts_agriculture_peche",
+     "libelle": "Agriculture et pêche (FEAGA, FEAMPA)",
+     "rang_central": 72,
+     "rang_plf": 73,
+     "ecart": -1
+    },
+    {
+     "id": "reg28:impulsion-export-global",
+     "libelle": "Impulsion export global",
+     "rang_central": 52,
+     "rang_plf": 53,
+     "ecart": -1
+    },
+    {
+     "id": "reg28:impulsion-export-mission-collective",
+     "libelle": "Impulsion export mission collective",
+     "rang_central": 51,
+     "rang_plf": 52,
+     "ecart": -1
     }
    ],
    "entrees_top": [],
@@ -858,7 +2622,7 @@
   "2028": {
    "top_k": 10,
    "n_options": 108,
-   "n_rangs_changes": 13,
+   "n_rangs_changes": 31,
    "changements": [
     {
      "id": "ademe_fonds_chaleur_geothermie",
@@ -868,18 +2632,32 @@
      "ecart": 5
     },
     {
-     "id": "ademe_fonds_chaleur_biomasse",
-     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
-     "rang_central": 10,
-     "rang_plf": 8,
+     "id": "ademe_innovation_energie",
+     "libelle": "Innovation énergie : briques technologiques, systèmes énergétiques, carburants, éolien (ADEME)",
+     "rang_central": 26,
+     "rang_plf": 23,
+     "ecart": 3
+    },
+    {
+     "id": "ademe_agriculture_climat",
+     "libelle": "Agriculture et climat (ADEME)",
+     "rang_central": 53,
+     "rang_plf": 51,
      "ecart": 2
     },
     {
-     "id": "ademe_batiment_construction",
-     "libelle": "Bâtiment : rénovation, construction bas carbone, ORENO, CRHOS (ADEME)",
-     "rang_central": 31,
+     "id": "ademe_fonds_chaleur_reseaux",
+     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+     "rang_central": 8,
+     "rang_plf": 10,
+     "ecart": -2
+    },
+    {
+     "id": "horizon_eic_pathfinder_transition",
+     "libelle": "Horizon Europe - EIC Pathfinder et Transition",
+     "rang_central": 30,
      "rang_plf": 32,
-     "ecart": -1
+     "ecart": -2
     },
     {
      "id": "ademe_decarbonation_industrie",
@@ -889,11 +2667,25 @@
      "ecart": -1
     },
     {
+     "id": "ademe_eau",
+     "libelle": "Innov'Eau (ADEME)",
+     "rang_central": 59,
+     "rang_plf": 58,
+     "ecart": 1
+    },
+    {
      "id": "ademe_filiere_bois_biosource",
      "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
      "rang_central": 9,
-     "rang_plf": 10,
-     "ecart": -1
+     "rang_plf": 8,
+     "ecart": 1
+    },
+    {
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+     "rang_central": 10,
+     "rang_plf": 9,
+     "ecart": 1
     },
     {
      "id": "ademe_fonds_chaleur_chaleur_fatale",
@@ -903,18 +2695,18 @@
      "ecart": 1
     },
     {
-     "id": "ademe_fonds_chaleur_reseaux",
-     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
-     "rang_central": 8,
-     "rang_plf": 9,
-     "ecart": -1
-    },
-    {
      "id": "ademe_methanisation",
      "libelle": "Méthanisation (ADEME)",
      "rang_central": 38,
      "rang_plf": 39,
      "ecart": -1
+    },
+    {
+     "id": "ademe_mobilite_decarbonee",
+     "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
+     "rang_central": 14,
+     "rang_plf": 13,
+     "ecart": 1
     },
     {
      "id": "ademe_pacte_industrie",
@@ -924,32 +2716,18 @@
      "ecart": -1
     },
     {
-     "id": "france_2030_ademe",
-     "libelle": "France 2030 - volet opéré par l'ADEME (hors lignes déjà visibles dans les données ADEME)",
-     "rang_central": 2,
-     "rang_plf": 1,
+     "id": "ademe_renouvellement_forestier",
+     "libelle": "Renouvellement forestier (ADEME)",
+     "rang_central": 67,
+     "rang_plf": 66,
      "ecart": 1
     },
     {
-     "id": "horizon_eic_pathfinder_transition",
-     "libelle": "Horizon Europe - EIC Pathfinder et Transition",
-     "rang_central": 30,
-     "rang_plf": 31,
-     "ecart": -1
-    },
-    {
-     "id": "horizon_erc",
-     "libelle": "Horizon Europe - Conseil européen de la recherche (ERC)",
-     "rang_central": 32,
-     "rang_plf": 33,
-     "ecart": -1
-    },
-    {
-     "id": "horizon_msca",
-     "libelle": "Horizon Europe - actions Marie Sklodowska-Curie (MSCA)",
-     "rang_central": 33,
-     "rang_plf": 34,
-     "ecart": -1
+     "id": "ademe_territoires_industrie",
+     "libelle": "Fonds vert - Territoires d'industrie en transition écologique (ADEME)",
+     "rang_central": 18,
+     "rang_plf": 17,
+     "ecart": 1
     }
    ],
    "entrees_top": [],
@@ -998,21 +2776,21 @@
      "rang_plf": 7
     },
     {
+     "id": "ademe_filiere_bois_biosource",
+     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
+     "rang_central": 9,
+     "rang_plf": 8
+    },
+    {
      "id": "ademe_fonds_chaleur_biomasse",
      "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
      "rang_central": 10,
-     "rang_plf": 8
+     "rang_plf": 9
     },
     {
      "id": "ademe_fonds_chaleur_reseaux",
      "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
      "rang_central": 8,
-     "rang_plf": 9
-    },
-    {
-     "id": "ademe_filiere_bois_biosource",
-     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
-     "rang_central": 9,
      "rang_plf": 10
     }
    ],
@@ -1031,13 +2809,13 @@
       "id": "ademe_fonds_chaleur_biomasse",
       "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
       "rang_central": 10,
-      "rang_plf": 8
+      "rang_plf": 9
      },
      {
       "id": "ademe_fonds_chaleur_reseaux",
       "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
       "rang_central": 8,
-      "rang_plf": 9
+      "rang_plf": 10
      },
      {
       "id": "france_2030_ademe",
@@ -1051,8 +2829,15 @@
   "2029": {
    "top_k": 10,
    "n_options": 108,
-   "n_rangs_changes": 10,
+   "n_rangs_changes": 27,
    "changements": [
+    {
+     "id": "ademe_agriculture_climat",
+     "libelle": "Agriculture et climat (ADEME)",
+     "rang_central": 53,
+     "rang_plf": 51,
+     "ecart": 2
+    },
     {
      "id": "ademe_fonds_chaleur_chaleur_fatale",
      "libelle": "Fonds Chaleur - récupération de chaleur fatale (ADEME)",
@@ -1065,6 +2850,20 @@
      "libelle": "Fonds Chaleur - géothermie et aérothermie (ADEME)",
      "rang_central": 31,
      "rang_plf": 29,
+     "ecart": 2
+    },
+    {
+     "id": "ademe_mobilite_decarbonee",
+     "libelle": "Mobilité décarbonée : véhicules lourds, recharge, logistique, navires, ferroviaire (ADEME)",
+     "rang_central": 17,
+     "rang_plf": 15,
+     "ecart": 2
+    },
+    {
+     "id": "ademe_renouvellement_forestier",
+     "libelle": "Renouvellement forestier (ADEME)",
+     "rang_central": 68,
+     "rang_plf": 66,
      "ecart": 2
     },
     {
@@ -1082,6 +2881,13 @@
      "ecart": -1
     },
     {
+     "id": "ademe_eau",
+     "libelle": "Innov'Eau (ADEME)",
+     "rang_central": 59,
+     "rang_plf": 58,
+     "ecart": 1
+    },
+    {
      "id": "ademe_fonds_chaleur_biomasse",
      "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
      "rang_central": 9,
@@ -1096,6 +2902,27 @@
      "ecart": -1
     },
     {
+     "id": "ademe_fonds_tourisme_durable",
+     "libelle": "Fonds Tourisme Durable (ADEME)",
+     "rang_central": 16,
+     "rang_plf": 17,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_industrie_velo_vehicules",
+     "libelle": "Industries du vélo et véhicules intermédiaires (ADEME)",
+     "rang_central": 34,
+     "rang_plf": 33,
+     "ecart": 1
+    },
+    {
+     "id": "ademe_innovation_energie",
+     "libelle": "Innovation énergie : briques technologiques, systèmes énergétiques, carburants, éolien (ADEME)",
+     "rang_central": 23,
+     "rang_plf": 22,
+     "ecart": 1
+    },
+    {
      "id": "ademe_methanisation",
      "libelle": "Méthanisation (ADEME)",
      "rang_central": 37,
@@ -1108,20 +2935,6 @@
      "rang_central": 3,
      "rang_plf": 2,
      "ecart": 1
-    },
-    {
-     "id": "horizon_csa",
-     "libelle": "Horizon Europe - actions de coordination et de soutien (CSA)",
-     "rang_central": 36,
-     "rang_plf": 37,
-     "ecart": -1
-    },
-    {
-     "id": "horizon_eic_pathfinder_transition",
-     "libelle": "Horizon Europe - EIC Pathfinder et Transition",
-     "rang_central": 30,
-     "rang_plf": 31,
-     "ecart": -1
     }
    ],
    "entrees_top": [],

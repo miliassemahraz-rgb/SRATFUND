@@ -116,45 +116,45 @@
     "2025": 259
    },
    "paires_credits": {
-    "2019": 0,
-    "2020": 0,
-    "2021": 0,
-    "2022": 0,
-    "2023": 0,
-    "2024": 2,
-    "2025": 9
+    "2019": 77,
+    "2020": 159,
+    "2021": 242,
+    "2022": 325,
+    "2023": 325,
+    "2024": 341,
+    "2025": 367
    },
    "dispositifs_rattaches_par_origine": {
-    "2019": 0,
-    "2020": 0,
-    "2021": 0,
-    "2022": 2,
-    "2023": 7,
-    "2024": 16,
-    "2025": 17
+    "2019": 85,
+    "2020": 84,
+    "2021": 84,
+    "2022": 111,
+    "2023": 27,
+    "2024": 134,
+    "2025": 41
    },
    "mase_par_origine": {
-    "2019": 1.9017380130723753,
-    "2020": 1.8125865776275303,
-    "2021": 1.9538338981975332,
-    "2022": 1.3872622535920953,
-    "2023": 1.1976827619330075,
-    "2024": 0.8307139212258327,
-    "2025": 0.9675478120852583
+    "2019": 1.7412775548526511,
+    "2020": 1.8937142975216688,
+    "2021": 1.9826733889997028,
+    "2022": 1.4249548484961019,
+    "2023": 1.1763243450600167,
+    "2024": 0.9420258356321014,
+    "2025": 0.9945476927798038
    },
-   "mase_variante": 1.3495885565893502,
-   "couverture_variante": 0.7884221298162636,
+   "mase_variante": 1.3621407623903907,
+   "couverture_variante": 0.7853601086383004,
    "mase_publie": 0.9685945021881399,
    "mase_reference": 0.9685945021881399,
    "reference": "persistance",
    "couverture_publie": 0.7250383695358927,
    "plancher_2026": {
     "violation": 0.13471502590673576,
-    "ecart_median": 0.5517956129659898,
+    "ecart_median": 0.549975552410159,
     "n": 193
    },
    "publiee": false,
-   "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 1.350 non inférieur à celui du modèle publié persistance (0.969) ; MASE 1.350 non inférieur à celui de la référence naïve persistance (0.969). Le modèle publié (persistance) est conservé (MASE 1.350 pour la variante contre 0.969, sur 6 origine(s) comparable(s)).",
+   "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 1.362 non inférieur à celui du modèle publié persistance (0.969) ; MASE 1.362 non inférieur à celui de la référence naïve persistance (0.969). Le modèle publié (persistance) est conservé (MASE 1.362 pour la variante contre 0.969, sur 6 origine(s) comparable(s)).",
    "notes": [
     "Variable : variation des crédits de paiement du programme rattaché (LFI de l'année précédente -> PLF de l'année cible), connue à l'origine (PLF déposé en octobre de l'année précédente, HF-14), bornée à [-0.5, 1.0]. Seuls les dispositifs rattachés dans config/fr/budget_programmes.yaml (statut proposé) en bénéficient ; les autres gardent le ridge relatif de base.",
     "L'historique des variations mêle trois périmètres (crédits par programme, budget vert, subventions aux opérateurs) : on ne compare jamais deux périmètres dans une même variation, mais le coefficient appris les mélange.",
@@ -1016,7 +1016,7 @@
  "cellules": {
   "as_of": "2026-12-23",
   "version_collecte": "2026-S52",
-  "duree_s": 244.4,
+  "duree_s": 264.1,
   "periodes": {
    "derniere_complete": "2025-S2",
    "premiere": "2022-S1",

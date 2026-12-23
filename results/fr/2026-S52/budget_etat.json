@@ -502,6 +502,3360 @@
     "2025": -0.23162471998945844,
     "2026": -0.051446289917470245
    }
+  },
+  "ademe_accompagnement_collectivites": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_agriculture_climat": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_audit_efficacite_industrie": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_avelo": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_batiment_construction": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_decarbonation_industrie": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_dechets_biodechets_collectivites": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_eau": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_economie_circulaire_entreprises": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_filiere_bois_biosource": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_fonds_tourisme_durable": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_friches_depollution": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_hydrogene": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_industrie_velo_vehicules": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_innovation_energie": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_methanisation": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_mobilite_decarbonee": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_numerique_responsable": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_pacte_industrie": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_qualite_air": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_recherche_innovation": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_renouvellement_forestier": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_territoires_industrie": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "ademe_tremplin_pme": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Aide de l'ADEME sur son budget propre (source « aides ADEME », hors lignes France 2030 et PIA) ; l'ADEME reçoit sa subvention de l'État sur le programme 181 « Prévention des risques », action 181-12 (même rattachement que le Fonds chaleur). Le programme finance l'ADEME dans son ensemble, pas ce seul dispositif.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "annexe:programme-101": {
+   "programmes": [
+    "101"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 101 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 101 dans les jeux collectés : « Accès au droit et à la justice » (mission Justice), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.025846846650817268,
+    "2017": 0.12206049449579126,
+    "2018": 0.08702515713827985,
+    "2019": 0.06567273332094681,
+    "2020": 0.13646245575468807,
+    "2021": 0.10303534618876564,
+    "2022": 0.1621024561534321,
+    "2023": 0.04771767319888154,
+    "2024": 0.028364880626763567,
+    "2025": 0.009992304851835554,
+    "2026": 0.007555410162289222
+   }
+  },
+  "annexe:programme-102": {
+   "programmes": [
+    "102"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 102 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 102 dans les jeux collectés : « Accès et retour à l'emploi » (mission Travail, emploi et administration des ministères sociaux), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.021952720687449356,
+   "var_ae": -0.021049551191728244,
+   "cp_base": 5815441959.0,
+   "cp_cible": 5687777186.0,
+   "ae_base": 5789907770.0,
+   "ae_cible": 5668032810.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.016341200227371844,
+    "2017": 0.008783908735024548,
+    "2018": 0.031013614579169957,
+    "2019": -0.17662194108050067,
+    "2020": -0.015681935071235498,
+    "2021": 0.03822402664692759,
+    "2022": 0.08064704904502085,
+    "2023": -0.048219088458759995,
+    "2024": -0.0014645651510378777,
+    "2025": -0.04434071328638056,
+    "2026": -0.04786769022304593
+   }
+  },
+  "annexe:programme-103": {
+   "programmes": [
+    "103"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 103 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 103 dans les jeux collectés : « Accompagnement des mutations économiques et développement de l'emploi » (mission Travail, emploi et administration des ministères sociaux), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.2605216286191028,
+   "var_ae": -0.08264604857376467,
+   "cp_base": 3307940126.0,
+   "cp_cible": 2446150177.0,
+   "ae_base": 3075971137.0,
+   "ae_cible": 2821754277.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.06845861985950585,
+    "2017": 1.1398927221939306,
+    "2018": -0.040418024627603466,
+    "2019": -0.23224689574701696,
+    "2020": 0.08228866724416228,
+    "2021": 0.03467228998613425,
+    "2022": -0.11511481196497231,
+    "2023": 1.0792960932711986,
+    "2024": 0.13267871305505552,
+    "2025": -0.13908013088614923,
+    "2026": -0.2058735647248462
+   }
+  },
+  "annexe:programme-104": {
+   "programmes": [
+    "104"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 104 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 104 dans les jeux collectés : « Intégration et accès à la nationalité française » (mission Immigration, asile et intégration), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.05953238684697115,
+   "var_ae": -0.05953238684697115,
+   "cp_base": 271697875.0,
+   "cp_cible": 255523052.0,
+   "ae_base": 271697875.0,
+   "ae_cible": 255523052.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.19881388284812807,
+    "2017": 1.5968095089277137,
+    "2018": 0.1796779330366416,
+    "2019": 0.46850260484136275,
+    "2020": 0.07072111823156968,
+    "2021": 0.004435988600720808,
+    "2022": 0.018009150802120732,
+    "2023": 0.24298396506437525,
+    "2024": -0.20620847342501902,
+    "2025": -0.13875687470225917,
+    "2026": 0.006467682396753993
+   }
+  },
+  "annexe:programme-105": {
+   "programmes": [
+    "105"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 105 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 105 dans les jeux collectés : « Action de la France en Europe et dans le monde » (mission Action extérieure de l'État), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.09984403867689995,
+    "2017": -0.016857684256397665,
+    "2018": -0.00026952619828291,
+    "2019": -0.06695594492591805,
+    "2020": 0.005226446705273391,
+    "2021": 0.036492617487041024,
+    "2022": 0.017913720074952177,
+    "2023": 0.06612172518741777,
+    "2024": 0.08680830302107445,
+    "2025": -0.041759550545487745,
+    "2026": 0.014943490235064694
+   }
+  },
+  "annexe:programme-107": {
+   "programmes": [
+    "107"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 107 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 107 dans les jeux collectés : « Administration pénitentiaire » (mission Justice), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.04692928488783721,
+   "var_ae": -0.04692928488783721,
+   "cp_base": 36198783.0,
+   "cp_cible": 34500000.0,
+   "ae_base": 36198783.0,
+   "ae_cible": 34500000.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.010084590765210066,
+    "2017": 0.04986450223620631,
+    "2018": -0.01552120385649891,
+    "2019": 0.05693321020179809,
+    "2020": 0.0555047161482376,
+    "2021": 0.07800625615723655,
+    "2022": 0.0741466017215271,
+    "2023": 0.07490729685855557,
+    "2024": 0.015330351340943293,
+    "2025": 0.04009950251934091,
+    "2026": 0.029111346761711898
+   }
+  },
+  "annexe:programme-109": {
+   "programmes": [
+    "109"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 109 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 109 dans les jeux collectés : « Aide à l'accès au logement » (mission Cohésion des territoires), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.4021795120465126,
+    "2017": 6.566370014127187e-05,
+    "2018": -0.12367882682262143,
+    "2019": -0.08039647893548074,
+    "2020": -0.10442224136841682,
+    "2021": 0.03634480459111966,
+    "2022": 0.051457879462670775,
+    "2023": 0.022317537501720164,
+    "2024": 0.03964461196742275,
+    "2025": 0.0210003840245776,
+    "2026": -0.03512890769206278
+   }
+  },
+  "annexe:programme-111": {
+   "programmes": [
+    "111"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 111 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 111 dans les jeux collectés : « Amélioration de la qualité de l'emploi et des relations du travail » (mission Travail, emploi et administration des ministères sociaux), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.04752851711026618,
+   "var_ae": 0.04752851711026618,
+   "cp_base": 21040000.0,
+   "cp_cible": 22040000.0,
+   "ae_base": 21040000.0,
+   "ae_cible": 22040000.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.12469540719662353,
+    "2017": -0.14527534925541097,
+    "2018": 0.1020164707590534,
+    "2019": 0.01791230443029601,
+    "2020": 0.12899868415100912,
+    "2021": -0.10474104651218419,
+    "2022": 0.04187717291660542,
+    "2023": 0.19508466581558848,
+    "2024": -0.0038024089763721847,
+    "2025": -0.2404270107499895,
+    "2026": -0.08917774816657331
+   }
+  },
+  "annexe:programme-112": {
+   "programmes": [
+    "112"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 112 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 112 dans les jeux collectés : « Impulsion et coordination de la politique d'aménagement du territoire » (mission Cohésion des territoires), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.144870886187924,
+   "var_ae": -0.144870886187924,
+   "cp_base": 67646442.0,
+   "cp_cible": 57846442.0,
+   "ae_base": 67646442.0,
+   "ae_cible": 57846442.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.03362958082874623,
+    "2017": 0.027771218239696083,
+    "2018": 0.0307232262887267,
+    "2019": -0.0401205654184138,
+    "2020": 0.017989538730607713,
+    "2021": -0.05457576126020991,
+    "2022": 0.043635752823470986,
+    "2023": 0.06258527388101376,
+    "2024": 0.28985682215378894,
+    "2025": -0.3939704197203052,
+    "2026": 0.10100133819817336
+   }
+  },
+  "annexe:programme-113": {
+   "programmes": [
+    "113"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 113 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 113 dans les jeux collectés : « Paysages, eau et biodiversité » (mission Écologie, développement et mobilité durables), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.026127648560951622,
+   "var_ae": -0.007436099835007148,
+   "cp_base": 181865505.0,
+   "cp_cible": 177113787.0,
+   "ae_base": 178555564.0,
+   "ae_cible": 177227807.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.01455369424585684,
+    "2017": 0.01405886585506777,
+    "2018": -0.47099668671692485,
+    "2019": 0.1014830695186224,
+    "2020": 0.2602481280707942,
+    "2021": 0.14112034882199986,
+    "2022": 0.06588903270297997,
+    "2023": 0.12465301502989767,
+    "2024": 0.8650453797826747,
+    "2025": -0.12965835901110445,
+    "2026": -0.049735333042393304
+   }
+  },
+  "annexe:programme-119": {
+   "programmes": [
+    "119"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 119 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 119 dans les jeux collectés : « Concours financiers aux collectivités territoriales et à leurs groupements » (mission Relations avec les collectivités territoriales), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.07129029322166391,
+    "2017": 0.09749179639473193,
+    "2018": 0.07215953348046455,
+    "2019": -0.0738009519939754,
+    "2020": 0.029144091608822142,
+    "2021": 0.13965431699554154,
+    "2022": 0.07354505614559659,
+    "2023": -0.00973125084345039,
+    "2024": -0.031516229541246554,
+    "2025": 0.009098899487586909,
+    "2026": 0.0047345418615276635
+   }
+  },
+  "annexe:programme-122": {
+   "programmes": [
+    "122"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 122 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 122 dans les jeux collectés : « Concours spécifiques et administration » (mission Relations avec les collectivités territoriales), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.12012043907732106,
+    "2017": -0.47633723953136764,
+    "2018": -0.019676427985032996,
+    "2019": 0.09400274903083572,
+    "2020": -0.29057762277594257,
+    "2021": -0.047250134054762305,
+    "2022": 0.22627591336869646,
+    "2023": 0.25479714316272717,
+    "2024": -0.27099872205859954,
+    "2025": 0.25969007635401375,
+    "2026": -0.2768332596082065
+   }
+  },
+  "annexe:programme-123": {
+   "programmes": [
+    "123"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 123 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 123 dans les jeux collectés : « Conditions de vie outre-mer » (mission Outre-mer), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.06334452597923912,
+   "var_ae": -0.06334452597923912,
+   "cp_base": 70999000.0,
+   "cp_cible": 66501602.0,
+   "ae_base": 70999000.0,
+   "ae_cible": 66501602.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.02698493408572533,
+    "2017": 0.1234201647033033,
+    "2018": -0.0672413627404922,
+    "2019": 0.08964878412764321,
+    "2020": -0.1672983643117102,
+    "2021": -0.05056751665023285,
+    "2022": 0.15145525478227806,
+    "2023": 0.06242402007181025,
+    "2024": 0.006932491620816439,
+    "2025": -0.34161842804526155,
+    "2026": 0.22678883807876482
+   }
+  },
+  "annexe:programme-124": {
+   "programmes": [
+    "124"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 124 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 124 dans les jeux collectés : « Conduite et soutien des politiques sanitaires et sociales » (mission Solidarité, insertion et égalité des chances), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.0027397277574998657,
+    "2017": 0.008111683590788843,
+    "2018": 0.006694451845660865,
+    "2019": -0.02489396164254165,
+    "2020": -0.1175166263201397,
+    "2021": -0.11129916952788521,
+    "2022": 0.013187409125887672,
+    "2023": 0.09829824676165755,
+    "2024": 0.00995282949302223,
+    "2025": -1.0
+   }
+  },
+  "annexe:programme-129": {
+   "programmes": [
+    "129"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 129 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 129 dans les jeux collectés : « Coordination du travail gouvernemental » (mission Direction de l'action du Gouvernement), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.002139962297216469,
+   "var_ae": -0.002138379911255761,
+   "cp_base": 80086925.0,
+   "cp_cible": 79915542.0,
+   "ae_base": 80086798.0,
+   "ae_cible": 79915542.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.020782882262461166,
+    "2017": 0.08464456515800234,
+    "2018": 0.008826184138405413,
+    "2019": -0.02815417611196691,
+    "2020": 0.0033106406866152405,
+    "2021": 0.028454653027280008,
+    "2022": 0.0454570856206955,
+    "2023": 0.07845953352202839,
+    "2024": 0.14080393557535031,
+    "2025": -0.07588542862959036,
+    "2026": 0.027037618160689947
+   }
+  },
+  "annexe:programme-131": {
+   "programmes": [
+    "131"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 131 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 131 dans les jeux collectés : « Création » (mission Culture), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -6.40952790053051e-05,
+   "var_ae": -6.40952790053051e-05,
+   "cp_base": 364504225.0,
+   "cp_cible": 364480862.0,
+   "ae_base": 364504225.0,
+   "ae_cible": 364480862.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.013246894144770982,
+    "2017": 0.04000734991392907,
+    "2018": 0.0005569310261395177,
+    "2019": 0.004391301316829743,
+    "2020": 0.046817215703786275,
+    "2021": 0.04464171191860955,
+    "2022": 0.06295691721658292,
+    "2023": 0.09982987042096414,
+    "2024": 0.03062272176198677,
+    "2025": -0.000356409125889412,
+    "2026": -0.044555254160904
+   }
+  },
+  "annexe:programme-134": {
+   "programmes": [
+    "134"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 134 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 134 dans les jeux collectés : « Développement des entreprises et régulations » (mission Économie), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.010833156839539226,
+   "var_ae": 0.010833156839539226,
+   "cp_base": 145793606.0,
+   "cp_cible": 147373011.0,
+   "ae_base": 145793606.0,
+   "ae_cible": 147373011.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.04139030253255971,
+    "2017": 0.19321321296254856,
+    "2018": -0.014426720388688863,
+    "2019": -0.07797185400371354,
+    "2020": 0.14815688920982018,
+    "2021": 0.0892154749346672,
+    "2022": 0.31278141695950756,
+    "2023": 0.2695487000293042,
+    "2024": -0.5789655912495604,
+    "2025": -0.07657809069488797,
+    "2026": -0.1099858626530893
+   }
+  },
+  "annexe:programme-135": {
+   "programmes": [
+    "135"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 135 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 135 dans les jeux collectés : « Urbanisme, territoires et amélioration de l'habitat » (mission Cohésion des territoires), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.19696232632623634,
+   "var_ae": 2.5885726106052975,
+   "cp_base": 1535325022.0,
+   "cp_cible": 1232923834.0,
+   "ae_base": 1506381782.0,
+   "ae_cible": 5405760404.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.023107066503580187,
+    "2017": -0.1353164847654592,
+    "2018": -0.11779271037603223,
+    "2019": -0.07465642593435962,
+    "2020": 0.2322427127967044,
+    "2021": 0.5249622188638221,
+    "2022": 0.013021238334423701,
+    "2023": 0.47443801143281106,
+    "2024": 0.9706826608255708,
+    "2025": -0.16354774916887294,
+    "2026": -0.19220090287211267
+   }
+  },
+  "annexe:programme-137": {
+   "programmes": [
+    "137"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 137 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 137 dans les jeux collectés : « Égalité entre les femmes et les hommes » (mission Solidarité, insertion et égalité des chances), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.06572989206057578,
+    "2017": 0.07945283315225682,
+    "2018": 0.0033338006576979495,
+    "2019": 0.0,
+    "2020": -0.0008620233391730681,
+    "2021": 0.37532007354868147,
+    "2022": 0.2196335556790976,
+    "2023": 0.13997892842166104,
+    "2024": 0.16258934013888426,
+    "2025": 0.0995764919495723,
+    "2026": 0.017346086788966097
+   }
+  },
+  "annexe:programme-138": {
+   "programmes": [
+    "138"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 138 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 138 dans les jeux collectés : « Emploi outre-mer » (mission Outre-mer), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.28241205283147885,
+   "var_ae": 0.13872270514480234,
+   "cp_base": 14261346.0,
+   "cp_cible": 18288922.0,
+   "ae_base": 17050237.0,
+   "ae_cible": 19415492.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.012516046557853322,
+    "2017": -0.05083327365282375,
+    "2018": 0.042501773245648966,
+    "2019": 0.26871805936031357,
+    "2020": -0.018939738878884338,
+    "2021": 0.05385972074794476,
+    "2022": -0.03322436507889903,
+    "2023": -0.014759609788987715,
+    "2024": 0.06235154326256809,
+    "2025": 0.03447406428320443,
+    "2026": -0.16418202815429306
+   }
+  },
+  "annexe:programme-139": {
+   "programmes": [
+    "139"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 139 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 139 dans les jeux collectés : « Enseignement privé du premier et du second degrés » (mission Enseignement scolaire), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.003975122476644444,
+    "2017": 0.03206409997364368,
+    "2018": 0.01593428802149588,
+    "2019": 0.006422192220482348,
+    "2020": 0.0049184799808306146,
+    "2021": 0.016947975408328375,
+    "2022": 0.029896981993455585,
+    "2023": 0.05891567095510619,
+    "2024": 0.066979660756177,
+    "2025": -0.009938174853795112,
+    "2026": -0.007297802126349118
+   }
+  },
+  "annexe:programme-140": {
+   "programmes": [
+    "140"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 140 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 140 dans les jeux collectés : « Enseignement scolaire public du premier degré » (mission Enseignement scolaire), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.018687203706880817,
+    "2017": 0.06596962172220411,
+    "2018": 0.022753809013566162,
+    "2019": 0.022920351618038515,
+    "2020": 0.023388590554320965,
+    "2021": 0.025401002788203453,
+    "2022": 0.02325823764346624,
+    "2023": 0.060430488518047776,
+    "2024": 0.04580935398729924,
+    "2025": -0.0024669365145271183,
+    "2026": 0.004546045583005753
+   }
+  },
+  "annexe:programme-141": {
+   "programmes": [
+    "141"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 141 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 141 dans les jeux collectés : « Enseignement scolaire public du second degré » (mission Enseignement scolaire), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.009796125292637736,
+    "2017": 0.03734570208012489,
+    "2018": 0.009327267899548186,
+    "2019": 0.013471009326941008,
+    "2020": 0.013492061280000245,
+    "2021": 0.013512568980362794,
+    "2022": 0.015283400776863854,
+    "2023": 0.05335990278421332,
+    "2024": 0.05400193782017704,
+    "2025": 0.008386515024299879,
+    "2026": 0.005519856692371317
+   }
+  },
+  "annexe:programme-142": {
+   "programmes": [
+    "142"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 142 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 142 dans les jeux collectés : « Enseignement supérieur et recherche agricoles » (mission Recherche et enseignement supérieur), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.0025146338311462513,
+   "var_ae": -0.02949366621341276,
+   "cp_base": 129590637.0,
+   "cp_cible": 129264764.0,
+   "ae_base": 132063575.0,
+   "ae_cible": 128168536.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.011424596709803225,
+    "2017": 0.02944091798864701,
+    "2018": 0.019817368628664234,
+    "2019": 0.02003404551468191,
+    "2020": 0.012363281481729382,
+    "2021": 0.020103257825054843,
+    "2022": 0.04094041794860015,
+    "2023": 0.12280442118667811,
+    "2024": 0.0438541403297561,
+    "2025": -0.03316623201814439,
+    "2026": 0.0035151516242404313
+   }
+  },
+  "annexe:programme-143": {
+   "programmes": [
+    "143"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 143 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 143 dans les jeux collectés : « Enseignement technique agricole » (mission Enseignement scolaire), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.00686537680018473,
+    "2017": 0.025335986429711577,
+    "2018": 0.02460598981581885,
+    "2019": 0.013736118631530125,
+    "2020": 0.0058328321556830875,
+    "2021": 0.004622923186522021,
+    "2022": 0.02935388395668448,
+    "2023": 0.04439125441948488,
+    "2024": 0.06278106015880835,
+    "2025": -0.013046647721562277,
+    "2026": 0.0002462046381583871
+   }
+  },
+  "annexe:programme-144": {
+   "programmes": [
+    "144"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 144 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 144 dans les jeux collectés : « Environnement et prospective de la politique de défense » (mission Défense), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.03881887444656307,
+   "var_ae": -0.03881887444656307,
+   "cp_base": 426960164.0,
+   "cp_cible": 410386051.0,
+   "ae_base": 426960164.0,
+   "ae_cible": 410386051.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.03684757101132008,
+    "2017": 0.03458029708338506,
+    "2018": 0.04468478770456219,
+    "2019": 0.0576346939566319,
+    "2020": 0.0485567929783044,
+    "2021": 0.08854243379486393,
+    "2022": 0.0555725180357145,
+    "2023": 0.07184519379938625,
+    "2024": 0.032216588109556854,
+    "2025": 0.05431678827652986,
+    "2026": 0.10508484676429153
+   }
+  },
+  "annexe:programme-146": {
+   "programmes": [
+    "146"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 146 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 146 dans les jeux collectés : « Équipement des forces » (mission Défense), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.29485330600441384,
+    "2017": 0.00989188428308485,
+    "2018": 0.01908926776867914,
+    "2019": 0.06294271464385881,
+    "2020": 0.15611946432467172,
+    "2021": 0.08382684670638829,
+    "2022": 0.06307655034807946,
+    "2023": 0.062093510320102574,
+    "2024": 0.07869591109336649,
+    "2025": 0.12646149379641725,
+    "2026": 0.23873109682228755
+   }
+  },
+  "annexe:programme-147": {
+   "programmes": [
+    "147"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 147 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 147 dans les jeux collectés : « Politique de la ville » (mission Cohésion des territoires), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.02683814772579851,
+    "2017": -0.031241936509950774,
+    "2018": 0.0024388294885457906,
+    "2019": 0.19701119629673025,
+    "2020": -0.02072435831806152,
+    "2021": 0.042285133254187146,
+    "2022": 0.08807400788697395,
+    "2023": 0.07089964768590584,
+    "2024": 0.06190036576193014,
+    "2025": -0.1422009678567352,
+    "2026": 0.0697855574473587
+   }
+  },
+  "annexe:programme-148": {
+   "programmes": [
+    "148"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 148 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 148 dans les jeux collectés : « Fonction publique » (mission Transformation et fonction publiques), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.0964020807665198,
+   "var_ae": 0.0964020807665198,
+   "cp_base": 50315304.0,
+   "cp_cible": 55165804.0,
+   "ae_base": 50315304.0,
+   "ae_cible": 55165804.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.15019596163106508,
+    "2017": 0.04565723050387471,
+    "2018": -0.004284829735492046,
+    "2019": -0.13286906580503732,
+    "2020": 0.027384054776758315,
+    "2021": 0.03535870823935028,
+    "2022": 0.2850794259917162,
+    "2023": -0.027308482336008688,
+    "2024": -0.06116759807983574,
+    "2025": -0.02272786976367569,
+    "2026": -0.14194449386211483
+   }
+  },
+  "annexe:programme-149": {
+   "programmes": [
+    "149"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 149 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 149 dans les jeux collectés : « Compétitivité et durabilité de l'agriculture et de l'agroalimentaire » (mission Agriculture et alimentation), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.016787831129913555,
+   "var_ae": 0.020415869291318778,
+   "cp_base": 1147451678.0,
+   "cp_cible": 1128188453.0,
+   "ae_base": 1044531080.0,
+   "ae_cible": 1065856090.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.0029701458794793023,
+    "2017": 6.605930046758688,
+    "2018": 0.017168028138024205,
+    "2019": -0.2388627312446171,
+    "2020": 0.004284953141656445,
+    "2021": -0.006172695002384931,
+    "2022": -0.02559562911234936,
+    "2023": 0.18205661302067266,
+    "2024": 0.2979372819132642,
+    "2025": -0.1014141747513645,
+    "2026": -0.09060595689498674
+   }
+  },
+  "annexe:programme-150": {
+   "programmes": [
+    "150"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 150 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 150 dans les jeux collectés : « Formations supérieures et recherche universitaire » (mission Recherche et enseignement supérieur), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.0029075009523655826,
+   "var_ae": -0.009076944582378732,
+   "cp_base": 15072150867.0,
+   "cp_cible": 15115973160.0,
+   "ae_base": 15102242914.0,
+   "ae_cible": 14965160692.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.00037718597701852374,
+    "2017": 0.026042864995906134,
+    "2018": 0.01468345254361414,
+    "2019": 0.012345827232953077,
+    "2020": 0.012932925309866672,
+    "2021": 0.017634879054450492,
+    "2022": 0.014785423030089673,
+    "2023": 0.048896838210117144,
+    "2024": 0.018311425242205637,
+    "2025": 0.006170318298808208,
+    "2026": 0.009638763219339097
+   }
+  },
+  "annexe:programme-151": {
+   "programmes": [
+    "151"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 151 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 151 dans les jeux collectés : « Français à l'étranger et affaires consulaires » (mission Action extérieure de l'État), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.008223546960537953,
+   "var_ae": -0.008223546960537953,
+   "cp_base": 107024743.0,
+   "cp_cible": 106144620.0,
+   "ae_base": 107024743.0,
+   "ae_cible": 106144620.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.011590919336353811,
+    "2017": 0.04362960571328567,
+    "2018": -0.048648994890244324,
+    "2019": 0.015040578990033637,
+    "2020": -0.0030028695354424872,
+    "2021": 0.000889641872043212,
+    "2022": 0.00529290916909253,
+    "2023": 0.046412932671231255,
+    "2024": 0.11618597956915466,
+    "2025": -0.027209631722338146,
+    "2026": -0.006459497657786195
+   }
+  },
+  "annexe:programme-152": {
+   "programmes": [
+    "152"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 152 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 152 dans les jeux collectés : « Gendarmerie nationale » (mission Sécurités), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.007917777109934576,
+    "2017": 0.03540539640170226,
+    "2018": 0.0056887331500705685,
+    "2019": 0.020920580223831475,
+    "2020": 0.017088416188484112,
+    "2021": 0.004513454745339596,
+    "2022": 0.03503149855479415,
+    "2023": 0.06388036100964811,
+    "2024": 0.048727282287927,
+    "2025": 0.0808947639810158,
+    "2026": 0.023621733425270186
+   }
+  },
+  "annexe:programme-155": {
+   "programmes": [
+    "155"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 155 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 155 dans les jeux collectés : « Soutien des ministères sociaux » (mission Travail, emploi et administration des ministères sociaux), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.007070707367298645,
+   "var_ae": 0.007070707367298645,
+   "cp_base": 640270876.0,
+   "cp_cible": 644798044.0,
+   "ae_base": 640270876.0,
+   "ae_cible": 644798044.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.009403937788412753,
+    "2017": -0.040125579642128484,
+    "2018": -0.06989113740826225,
+    "2019": 0.008720686816424683,
+    "2020": -0.029610982314575374,
+    "2021": -0.05871642116630882,
+    "2022": 0.02315478459730369,
+    "2023": 0.03800686362210959,
+    "2024": 0.026379708986735473,
+    "2025": 0.0006089555690418358,
+    "2026": 0.019092546967883317
+   }
+  },
+  "annexe:programme-156": {
+   "programmes": [
+    "156"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 156 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 156 dans les jeux collectés : « Gestion fiscale et financière de l'État et du secteur public local » (mission Gestion des finances publiques), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.02481345101131982,
+    "2017": 0.009675306922570792,
+    "2018": -0.003977835545106778,
+    "2019": -0.03911067225504439,
+    "2020": -0.004318918105198577,
+    "2021": -0.01382004438376172,
+    "2022": -0.00562896805224522,
+    "2023": 0.05615881373288034,
+    "2024": 0.021237311758384836,
+    "2025": -0.003975209580880046,
+    "2026": 0.001843789245565386
+   }
+  },
+  "annexe:programme-157": {
+   "programmes": [
+    "157"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 157 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 157 dans les jeux collectés : « Handicap et dépendance » (mission Solidarité, insertion et égalité des chances), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.000543535810271667,
+    "2017": -0.09224359838146201,
+    "2018": 0.06932520209407,
+    "2019": 0.05132320975953375,
+    "2020": 0.025158727018325555,
+    "2021": -0.00026019582318048684,
+    "2022": 0.045399505359252634,
+    "2023": 0.06382736882872209,
+    "2024": 0.0919534378822513,
+    "2025": 0.04185503420185177,
+    "2026": 0.015384712047528115
+   }
+  },
+  "annexe:programme-159": {
+   "programmes": [
+    "159"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 159 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 159 dans les jeux collectés : « Expertise, information géographique et météorologie » (mission Écologie, développement et mobilité durables), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.06127521949915338,
+   "var_ae": -0.06127521949915338,
+   "cp_base": 649895787.0,
+   "cp_cible": 610073280.0,
+   "ae_base": 649895787.0,
+   "ae_cible": 610073280.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.00237349428983602,
+    "2017": 4.2861428446379835,
+    "2018": 0.036976349660273744,
+    "2019": -0.0022706177773322844,
+    "2020": -0.006311007112611788,
+    "2021": -0.051008896014502536,
+    "2022": -0.022292787250351553,
+    "2023": 0.05669644146820407,
+    "2024": 0.0333661140809236,
+    "2025": 0.007585499045345445,
+    "2026": 0.08743871794001667
+   }
+  },
+  "annexe:programme-161": {
+   "programmes": [
+    "161"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 161 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 161 dans les jeux collectés : « Sécurité civile » (mission Sécurités), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.5418830435764281,
+   "var_ae": 0.5418830435764281,
+   "cp_base": 11072500.0,
+   "cp_cible": 17072500.0,
+   "ae_base": 11072500.0,
+   "ae_cible": 17072500.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.019392535098927022,
+    "2017": 0.06189082833751902,
+    "2018": 0.051516979345294533,
+    "2019": 0.012223665189628363,
+    "2020": -0.03285830495390929,
+    "2021": 0.004548124907664874,
+    "2022": 0.09611001755618997,
+    "2023": 0.12757516214327258,
+    "2024": 0.028744793207229558,
+    "2025": -0.06710668697127942,
+    "2026": 0.06569056397426487
+   }
+  },
+  "annexe:programme-162": {
+   "programmes": [
+    "162"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 162 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 162 dans les jeux collectés : « Interventions territoriales de l'État » (mission Cohésion des territoires), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.21717553337527862,
+    "2017": 0.1695821557738295,
+    "2018": -0.06487833179754954,
+    "2019": -0.0549280232338214,
+    "2020": 0.43054214845704686,
+    "2021": 0.051606184394175525,
+    "2022": 0.04817607233142707,
+    "2023": -0.3329101660204692,
+    "2024": -0.46149203044800446,
+    "2025": 1.3406947173158326,
+    "2026": 0.0
+   }
+  },
+  "annexe:programme-163": {
+   "programmes": [
+    "163"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 163 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 163 dans les jeux collectés : « Jeunesse et vie associative » (mission Sport, jeunesse et vie associative), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.01927421182856226,
+   "var_ae": -0.01927421182856226,
+   "cp_base": 494264517.0,
+   "cp_cible": 484737958.0,
+   "ae_base": 494264517.0,
+   "ae_cible": 484737958.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.6487622267003006,
+    "2017": 0.21547158366537134,
+    "2018": 0.12308074387458623,
+    "2019": 0.08948250077356046,
+    "2020": 0.08402647819937803,
+    "2021": 0.05986602376862482,
+    "2022": 0.11374190249939509,
+    "2023": 0.0841891657452194,
+    "2024": 0.07645708925130279,
+    "2025": 0.04020898729759259,
+    "2026": -0.2611999221817818
+   }
+  },
+  "annexe:programme-164": {
+   "programmes": [
+    "164"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 164 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 164 dans les jeux collectés : « Haut Conseil des finances publiques » (mission Conseil et contrôle de l'État), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.0025817538089485392,
+    "2017": 0.00477824930368187,
+    "2018": 0.015250341976204895,
+    "2019": 0.010019138460159782,
+    "2020": 0.0020154493089745706,
+    "2021": 0.003210647657186705,
+    "2022": 0.02534260402238142,
+    "2023": 0.09192128750606332,
+    "2024": 0.03165203505449887,
+    "2025": 0.024572218518682964,
+    "2026": 0.03232696045032113
+   }
+  },
+  "annexe:programme-165": {
+   "programmes": [
+    "165"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 165 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 165 dans les jeux collectés : « Conseil d'État et autres juridictions administratives » (mission Conseil et contrôle de l'État), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.009740349985765784,
+    "2017": 0.025523095713971156,
+    "2018": 0.0259740189706128,
+    "2019": 0.033975034755592715,
+    "2020": 0.04632892545261069,
+    "2021": 0.027364520969316297,
+    "2022": 0.06536696010297005,
+    "2023": 0.09122111351697693,
+    "2024": 0.1111970855275961,
+    "2025": 0.027124121476216123,
+    "2026": -0.06698542955570919
+   }
+  },
+  "annexe:programme-166": {
+   "programmes": [
+    "166"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 166 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 166 dans les jeux collectés : « Justice judiciaire » (mission Justice), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.03912726914695308,
+   "var_ae": -0.03912726914695308,
+   "cp_base": 48913866.0,
+   "cp_cible": 47000000.0,
+   "ae_base": 48913866.0,
+   "ae_cible": 47000000.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.007146280608281375,
+    "2017": 0.03694678607088542,
+    "2018": 0.03958477497307311,
+    "2019": 0.011945594925582226,
+    "2020": 0.003221764962864082,
+    "2021": 0.06290187510880951,
+    "2022": 0.03448470165048123,
+    "2023": 0.07786666131724629,
+    "2024": 0.0952569499127065,
+    "2025": -0.004937613506884153,
+    "2026": 0.00742933057796713
+   }
+  },
+  "annexe:programme-167": {
+   "programmes": [
+    "167"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 167 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 167 dans les jeux collectés : « Liens entre la Nation et son armée » (mission Anciens combattants, mémoire et liens avec la Nation), présent de 2015 à 2021. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.11678980017896812,
+    "2017": -0.00023450052285278744,
+    "2018": 0.11822099089736415,
+    "2019": -0.2078466062182236,
+    "2020": -0.12779173051471726,
+    "2021": 0.31978570484811386
+   }
+  },
+  "annexe:programme-169": {
+   "programmes": [
+    "169"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 169 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 169 dans les jeux collectés : « Reconnaissance et réparation en faveur du monde combattant, mémoire et liens avec la Nation » (mission Monde combattant, mémoire et liens avec la Nation), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.18886087385902972,
+   "var_ae": -0.16271662320494906,
+   "cp_base": 236364394.0,
+   "cp_cible": 191724408.0,
+   "ae_base": 228983894.0,
+   "ae_cible": 191724408.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.04795216029825766,
+    "2017": -0.027086078862158303,
+    "2018": -0.03358422877416534,
+    "2019": -0.0670992234370813,
+    "2020": -0.057943923720003565,
+    "2021": -0.03884489474565622,
+    "2022": -0.017563793939400996,
+    "2023": -0.0766291702613664,
+    "2024": -0.002176767574877281,
+    "2025": -0.010166047952818391,
+    "2026": -0.06176547346827155
+   }
+  },
+  "annexe:programme-172": {
+   "programmes": [
+    "172"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 172 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 172 dans les jeux collectés : « Recherches scientifiques et technologiques pluridisciplinaires » (mission Recherche et enseignement supérieur), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.026595155152934424,
+   "var_ae": 0.013898763561793537,
+   "cp_base": 7410383014.0,
+   "cp_cible": 7607463300.0,
+   "ae_base": 7704303014.0,
+   "ae_cible": 7811383300.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.00017142280820769962,
+    "2017": 0.027996583726402235,
+    "2018": 0.05384702699688004,
+    "2019": 0.025341342934211752,
+    "2020": 5.903837575038651e-06,
+    "2021": 0.031983861391739365,
+    "2022": 0.04471023348877523,
+    "2023": 0.044028344130808916,
+    "2024": 0.044408329689722637,
+    "2025": 0.008161403653360155,
+    "2026": 0.00565690164044419
+   }
+  },
+  "annexe:programme-174": {
+   "programmes": [
+    "174"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 174 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 174 dans les jeux collectés : « Énergie, climat et après-mines » (mission Écologie, développement et mobilité durables), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.0430207204684121,
+   "var_ae": 0.08180500287040071,
+   "cp_base": 907497052.0,
+   "cp_cible": 946538229.0,
+   "ae_base": 927097052.0,
+   "ae_cible": 1002938229.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.0576548873367827,
+    "2017": -0.10324921330145054,
+    "2018": -0.06324770198892415,
+    "2019": -0.059413276105912516,
+    "2020": 1.4116833733808742,
+    "2021": 0.02832925609682313,
+    "2022": 0.2973677597516857,
+    "2023": 0.5201940729984933,
+    "2024": -0.12142964787166188,
+    "2025": -0.3817030119542343,
+    "2026": -0.1682435762125709
+   }
+  },
+  "annexe:programme-175": {
+   "programmes": [
+    "175"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 175 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 175 dans les jeux collectés : « Patrimoines » (mission Culture), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.005586068226275054,
+   "var_ae": 0.03270630118395079,
+   "cp_base": 615177950.0,
+   "cp_cible": 611741524.0,
+   "ae_base": 575160514.0,
+   "ae_cible": 593971887.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.16127149430025978,
+    "2017": 0.038943944046383905,
+    "2018": -0.002800860677279249,
+    "2019": -0.004224474095328223,
+    "2020": 0.06846565664160709,
+    "2021": 0.045002148947877796,
+    "2022": 0.010205061891492617,
+    "2023": 0.07511673149984777,
+    "2024": 0.0823576972454727,
+    "2025": 0.006078907805405542,
+    "2026": -0.0847803034827942
+   }
+  },
+  "annexe:programme-176": {
+   "programmes": [
+    "176"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 176 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 176 dans les jeux collectés : « Police nationale » (mission Sécurités), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.0,
+   "var_ae": 0.0,
+   "cp_base": 35400000.0,
+   "cp_cible": 35400000.0,
+   "ae_base": 35400000.0,
+   "ae_cible": 35400000.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.00847169923027491,
+    "2017": 0.03371901176312564,
+    "2018": 0.019769880060842127,
+    "2019": 0.01626648073829462,
+    "2020": 0.0208404176981285,
+    "2021": 0.015841091377925887,
+    "2022": 0.04326263193240787,
+    "2023": 0.06383612260378468,
+    "2024": 0.04524379452087213,
+    "2025": 0.01588181512927167,
+    "2026": 0.016537472196380465
+   }
+  },
+  "annexe:programme-177": {
+   "programmes": [
+    "177"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 177 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 177 dans les jeux collectés : « Hébergement, parcours vers le logement et insertion des personnes vulnérables » (mission Cohésion des territoires), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.05448058205069417,
+    "2017": 0.14968709265590374,
+    "2018": 0.12172985903381495,
+    "2019": -0.03866038555499107,
+    "2020": 0.052876075778897524,
+    "2021": 0.10485335729105394,
+    "2022": 0.21704545454545454,
+    "2023": 0.03844021483291238,
+    "2024": 0.02634179306462281,
+    "2025": -3.4119218561556863e-10,
+    "2026": 0.037144049807423585
+   }
+  },
+  "annexe:programme-178": {
+   "programmes": [
+    "178"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 178 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 178 dans les jeux collectés : « Préparation et emploi des forces » (mission Défense), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.013593715830911401,
+   "var_ae": 0.013593715830911401,
+   "cp_base": 70042291.0,
+   "cp_cible": 70994426.0,
+   "ae_base": 70042291.0,
+   "ae_cible": 70994426.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.014664112629217296,
+    "2017": 0.002725592529040366,
+    "2018": 0.10550386995010497,
+    "2019": 0.08896533515193372,
+    "2020": 0.13775176910201403,
+    "2021": 0.033334252621780136,
+    "2022": 0.04466129277536379,
+    "2023": 0.11423818131125807,
+    "2024": 0.12652378738190784,
+    "2025": 0.05581568323763819,
+    "2026": 0.0928714810032627
+   }
+  },
+  "annexe:programme-180": {
+   "programmes": [
+    "180"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 180 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 180 dans les jeux collectés : « Presse et médias » (mission Médias, livre et industries culturelles), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.00045901554981686576,
+    "2017": 0.152739677959006,
+    "2018": -0.026204998012718472,
+    "2019": -0.010565168213202414,
+    "2020": 0.015533086808605212,
+    "2021": 0.02910869029820362,
+    "2022": 0.22062966502330394,
+    "2023": 0.057731647779278195,
+    "2024": 0.015244901731959137,
+    "2025": -0.030492313689352124,
+    "2026": -0.06072781862398169
+   }
+  },
+  "annexe:programme-181": {
+   "programmes": [
+    "181"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 181 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 181 dans les jeux collectés : « Prévention des risques » (mission Écologie, développement et mobilité durables), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.09975930947417444,
+   "var_ae": -0.149845176461881,
+   "cp_base": 1125388293.0,
+   "cp_cible": 1237656252.0,
+   "ae_base": 2137448569.0,
+   "ae_cible": 1817162211.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
+    "2022": 0.08460290672440385,
+    "2023": 0.06617262419583336,
+    "2024": 0.1619061734673486,
+    "2025": 0.019691309130644763,
+    "2026": 0.0933182870561271
+   }
+  },
+  "annexe:programme-182": {
+   "programmes": [
+    "182"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 182 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 182 dans les jeux collectés : « Protection judiciaire de la jeunesse » (mission Justice), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.023465388879043036,
+    "2017": 0.03856219268654959,
+    "2018": 0.03440031104095298,
+    "2019": 0.02851324259900556,
+    "2020": 0.020673894757302858,
+    "2021": 0.057019054087585896,
+    "2022": 0.04264939716288363,
+    "2023": 0.10401700642151535,
+    "2024": 0.03045901456113631,
+    "2025": 0.0014950589798934377,
+    "2026": -0.001124972778990152
+   }
+  },
+  "annexe:programme-185": {
+   "programmes": [
+    "185"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 185 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 185 dans les jeux collectés : « Diplomatie culturelle et d'influence » (mission Action extérieure de l'État), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.004675378828591925,
+   "var_ae": -0.004675378828591925,
+   "cp_base": 487092722.0,
+   "cp_cible": 484815379.0,
+   "ae_base": 487092722.0,
+   "ae_cible": 484815379.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.03889470704463305,
+    "2017": -0.01195774251802384,
+    "2018": 0.0029039445140435216,
+    "2019": -0.026292269905432097,
+    "2020": 0.026521322054402052,
+    "2021": 0.0015595238885464102,
+    "2022": 0.021516992885006747,
+    "2023": 0.01772015224745571,
+    "2024": 0.08364195449770295,
+    "2025": -0.057907765921236365,
+    "2026": -0.07027955222462845
+   }
+  },
+  "annexe:programme-186": {
+   "programmes": [
+    "186"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 186 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 186 dans les jeux collectés : « Recherche culturelle et culture scientifique » (mission Recherche et enseignement supérieur), présent de 2015 à 2020. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.050425136402062476,
+    "2017": -0.02112196989582238,
+    "2018": -0.0386031831086745,
+    "2019": -0.016982181749690795,
+    "2020": -0.0008923735165216051
+   }
+  },
+  "annexe:programme-190": {
+   "programmes": [
+    "190"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 190 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 190 dans les jeux collectés : « Recherche dans les domaines de l'énergie, du développement et de la mobilité durables » (mission Recherche et enseignement supérieur), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.046741172160623456,
+   "var_ae": 0.046741172160623456,
+   "cp_base": 1424226157.0,
+   "cp_cible": 1490796157.0,
+   "ae_base": 1424226157.0,
+   "ae_cible": 1490796157.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.02018743562777625,
+    "2017": -1.3050515038082189e-05,
+    "2018": 0.013801431443542178,
+    "2019": -0.004150947260651017,
+    "2020": 0.02553944056339441,
+    "2021": -0.001906605390271321,
+    "2022": -0.01498226165354688,
+    "2023": 0.04147142526813963,
+    "2024": 0.08199183210131089,
+    "2025": -0.0789518621905807,
+    "2026": 0.14013082304356317
+   }
+  },
+  "annexe:programme-192": {
+   "programmes": [
+    "192"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 192 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 192 dans les jeux collectés : « Recherche et enseignement supérieur en matière économique et industrielle » (mission Recherche et enseignement supérieur), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.031711030349603986,
+   "var_ae": 0.04360266108844457,
+   "cp_base": 351037695.0,
+   "cp_cible": 362169462.0,
+   "ae_base": 347037695.0,
+   "ae_cible": 362169462.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.03501029443013903,
+    "2017": -0.0372293713537869,
+    "2018": -0.018709899294269694,
+    "2019": -0.05761214668975234,
+    "2020": 0.0764404349322021,
+    "2021": -0.1640633967366143,
+    "2022": 0.058853357370601156,
+    "2023": 0.0018062951088477774,
+    "2024": -0.007351060418441024,
+    "2025": -0.461050564960931,
+    "2026": 0.5454727388311682
+   }
+  },
+  "annexe:programme-203": {
+   "programmes": [
+    "203"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 203 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 203 dans les jeux collectés : « Infrastructures et services de transports » (mission Écologie, développement et mobilité durables), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.0026909355465467577,
+   "var_ae": 0.0026909355465467577,
+   "cp_base": 263403559.0,
+   "cp_cible": 264112361.0,
+   "ae_base": 263403559.0,
+   "ae_cible": 264112361.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.005430728386771944,
+    "2017": -0.00012363763832001773,
+    "2018": 0.004385746511563093,
+    "2019": 0.022825151464173965,
+    "2020": -0.003109706013817437,
+    "2021": 0.17523869541241965,
+    "2022": 0.03858794245490049,
+    "2023": 0.052487894685446346,
+    "2024": 0.003166551428599673,
+    "2025": 0.02151171347225933,
+    "2026": 0.04734690608257108
+   }
+  },
+  "annexe:programme-204": {
+   "programmes": [
+    "204"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 204 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 204 dans les jeux collectés : « Prévention, sécurité sanitaire et offre de soins » (mission Santé), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.030270655462180773,
+   "var_ae": -0.030270655462180773,
+   "cp_base": 65079529.0,
+   "cp_cible": 63109529.0,
+   "ae_base": 65079529.0,
+   "ae_cible": 63109529.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.023520959397157704,
+    "2017": -0.13058079028716574,
+    "2018": 0.09808229983028194,
+    "2019": -0.011373478032938533,
+    "2020": -0.5801414163797116,
+    "2021": 0.29524784954570893,
+    "2022": -0.16717723735443502,
+    "2023": 0.015573697665028474,
+    "2024": 0.03373574539809732,
+    "2025": -0.18054325918821545,
+    "2026": 0.025525715114901093
+   }
+  },
+  "annexe:programme-205": {
+   "programmes": [
+    "205"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 205 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 205 dans les jeux collectés : « Mer, pêche et aquaculture » (mission Écologie, développement et mobilité durables), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.19642868022560434,
+   "var_ae": 0.120409282565894,
+   "cp_base": 66966112.0,
+   "cp_cible": 80120177.0,
+   "ae_base": 76655012.0,
+   "ae_cible": 85884987.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.029891847996783794,
+    "2017": 0.09012837466203494,
+    "2018": -0.292526125721564,
+    "2019": -0.007684161119340005,
+    "2020": -0.00022377692923158943,
+    "2021": -0.01002287849660799,
+    "2022": 0.21219406265519125,
+    "2023": 0.25027518540386584,
+    "2024": 0.13976365519980893,
+    "2025": -0.16472647913821437,
+    "2026": 0.07875626000916136
+   }
+  },
+  "annexe:programme-206": {
+   "programmes": [
+    "206"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 206 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 206 dans les jeux collectés : « Sécurité et qualité sanitaires de l'alimentation » (mission Agriculture et alimentation), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.30405886905007873,
+   "var_ae": -0.21738219573897744,
+   "cp_base": 127776480.0,
+   "cp_cible": 88924908.0,
+   "ae_base": 125762535.0,
+   "ae_cible": 98423999.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.01662633747006903,
+    "2017": 0.04280191908367148,
+    "2018": 0.09354287409983253,
+    "2019": -0.0278595898647932,
+    "2020": 0.06484501150660016,
+    "2021": 0.052459519724180614,
+    "2022": 0.021107827571242632,
+    "2023": 0.07086406521401267,
+    "2024": 0.3820365417517393,
+    "2025": -0.029484855612550098,
+    "2026": -0.023688491516163368
+   }
+  },
+  "annexe:programme-207": {
+   "programmes": [
+    "207"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 207 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 207 dans les jeux collectés : « Sécurité et éducation routières » (mission Sécurités), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.12638888888888888,
+   "var_ae": -0.12638888888888888,
+   "cp_base": 1800000.0,
+   "cp_cible": 1572500.0,
+   "ae_base": 1800000.0,
+   "ae_cible": 1572500.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.04841855160808395,
+    "2017": -0.0003732835724362671,
+    "2018": 0.02880894682453028,
+    "2019": 0.03860820016293065,
+    "2020": 0.022973023284734495,
+    "2021": -0.03304296745134794,
+    "2022": 0.3175555556640224,
+    "2023": 0.48361465237160584,
+    "2024": 0.46392262487592495,
+    "2025": -0.2366333120930756,
+    "2026": 0.0
+   }
+  },
+  "annexe:programme-209": {
+   "programmes": [
+    "209"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 209 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 209 dans les jeux collectés : « Solidarité à l'égard des pays en développement » (mission Aide publique au développement), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.07849801893264019,
+    "2017": 0.05021768181735409,
+    "2018": 0.060576002351359515,
+    "2019": 0.16079695657332627,
+    "2020": 0.06799339122486381,
+    "2021": 0.1617737871545586,
+    "2022": 0.2328362768760679,
+    "2023": 0.12548591170962187,
+    "2024": -0.0003214196907826983,
+    "2025": -0.2620804343827269,
+    "2026": -0.220038254020406
+   }
+  },
+  "annexe:programme-212": {
+   "programmes": [
+    "212"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 212 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 212 dans les jeux collectés : « Soutien de la politique de la défense » (mission Défense), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.04836931018216584,
+   "var_ae": 0.05432861676252787,
+   "cp_base": 152393697.0,
+   "cp_cible": 159764875.0,
+   "ae_base": 163181055.0,
+   "ae_cible": 172046456.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.022899274248024737,
+    "2017": 0.034925207865547314,
+    "2018": 0.046619772684556526,
+    "2019": 0.015310809167071282,
+    "2020": -0.054386191651323745,
+    "2021": 0.0042482276932285234,
+    "2022": 0.020391738831549544,
+    "2023": 0.057580230835562185,
+    "2024": 0.03638548141889997,
+    "2025": 0.022617012170729867,
+    "2026": 0.04490953867967762
+   }
+  },
+  "annexe:programme-214": {
+   "programmes": [
+    "214"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 214 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 214 dans les jeux collectés : « Conduite et soutien des politiques de l’enseignement, de la recherche, de la jeunesse, de la vie associative et des sports » (mission Enseignement scolaire), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.06687922169770755,
+   "var_ae": -0.06687922169770755,
+   "cp_base": 140584142.0,
+   "cp_cible": 131181984.0,
+   "ae_base": 140584142.0,
+   "ae_cible": 131181984.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.0029116680371221726,
+    "2017": 0.004589057420619103,
+    "2018": 0.0714608734777531,
+    "2019": -0.03441548489457369,
+    "2020": -0.016352878908224677,
+    "2021": 0.12191585416299477,
+    "2022": 0.04281908943734658,
+    "2023": 0.06281652887808353,
+    "2024": 0.04973118991448566,
+    "2025": 0.023993105393620873,
+    "2026": 0.024824325109357614
+   }
+  },
+  "annexe:programme-215": {
+   "programmes": [
+    "215"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 215 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 215 dans les jeux collectés : « Conduite et pilotage des politiques de l'agriculture » (mission Agriculture et alimentation), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.0,
+   "var_ae": 0.0,
+   "cp_base": 975069.0,
+   "cp_cible": 975069.0,
+   "ae_base": 975069.0,
+   "ae_cible": 975069.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.08237886697378327,
+    "2017": -0.014375657360409688,
+    "2018": 0.005450190422415568,
+    "2019": -0.044695197386535046,
+    "2020": -0.00971212391688947,
+    "2021": 0.02032516029200271,
+    "2022": 0.0021800943723713218,
+    "2023": 0.0707437585006192,
+    "2024": 0.03320481672538911,
+    "2025": -0.013982263799327876,
+    "2026": 0.008154150861819032
+   }
+  },
+  "annexe:programme-216": {
+   "programmes": [
+    "216"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 216 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 216 dans les jeux collectés : « Conduite et pilotage des politiques de l'intérieur » (mission Administration générale et territoriale de l'État), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.02237855257424126,
+   "var_ae": 0.02237855257424126,
+   "cp_base": 89371285.0,
+   "cp_cible": 91371285.0,
+   "ae_base": 89371285.0,
+   "ae_cible": 91371285.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.06910457460252406,
+    "2017": 0.15669717796636928,
+    "2018": -0.004804419095590928,
+    "2019": 0.038594961356523294,
+    "2020": 0.45039964537179156,
+    "2021": -0.0003811123933306071,
+    "2022": 0.06000591486761864,
+    "2023": 0.25807687556680503,
+    "2024": -0.028828611361510714,
+    "2025": 0.25031334909998004,
+    "2026": -0.07046000116220252
+   }
+  },
+  "annexe:programme-217": {
+   "programmes": [
+    "217"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 217 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 217 dans les jeux collectés : « Conduite et pilotage des politiques de l'écologie, du développement et de la mobilité durables » (mission Écologie, développement et mobilité durables), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.0,
+   "var_ae": 0.0252885281066908,
+   "cp_base": 58161071.0,
+   "cp_cible": 58161071.0,
+   "ae_base": 55361071.0,
+   "ae_cible": 56761071.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.02603311366590999,
+    "2017": -0.07122132704102047,
+    "2018": 0.3405721315324932,
+    "2019": -0.011885512762929484,
+    "2020": -0.02755244836459625,
+    "2021": -0.013022398140598135,
+    "2022": 0.018557012480082236,
+    "2023": 0.035945081620053054,
+    "2024": 0.034938449748644684,
+    "2025": 0.03255323548436895,
+    "2026": 0.021002471674250955
+   }
+  },
+  "annexe:programme-218": {
+   "programmes": [
+    "218"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 218 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 218 dans les jeux collectés : « Conduite et pilotage des politiques économiques et financières » (mission Gestion des finances publiques), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.05472354404108137,
+    "2017": 0.0165295961248888,
+    "2018": -0.0039013408304746644,
+    "2019": -0.08539248115620468,
+    "2020": 0.04141581729773791,
+    "2021": -0.005397903765295586,
+    "2022": -0.054350429742118234,
+    "2023": 0.09107668120482137,
+    "2024": 0.09238558203462222,
+    "2025": -0.07759845912141705,
+    "2026": 0.03747696375209819
+   }
+  },
+  "annexe:programme-219": {
+   "programmes": [
+    "219"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 219 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 219 dans les jeux collectés : « Sport » (mission Sport, jeunesse et vie associative), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.030100766832995784,
+   "var_ae": -0.09763821624753466,
+   "cp_base": 208495984.0,
+   "cp_cible": 214771873.0,
+   "ae_base": 222495984.0,
+   "ae_cible": 200771873.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.001604837717933627,
+    "2017": 0.16164213364870372,
+    "2018": 0.407584308467585,
+    "2019": -0.08069600510539854,
+    "2020": 0.39232629346324366,
+    "2021": 0.018410518669189635,
+    "2022": 0.2669364919208983,
+    "2023": 0.05480879395267735,
+    "2024": 0.08541257645734945,
+    "2025": -0.24851740406875256,
+    "2026": -0.0744242928044937
+   }
+  },
+  "annexe:programme-220": {
+   "programmes": [
+    "220"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 220 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 220 dans les jeux collectés : « Statistiques et études économiques » (mission Économie), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.025706354860382863,
+    "2017": 0.03773350054879132,
+    "2018": 0.0034218488168134,
+    "2019": -0.027038554116127433,
+    "2020": -0.018953062216129024,
+    "2021": 0.004067798586812055,
+    "2022": 0.03704631823635629,
+    "2023": 0.04479549796570437,
+    "2024": 0.040982238154125605,
+    "2025": -0.012098248895972441,
+    "2026": 0.020410748213154806
+   }
+  },
+  "annexe:programme-224": {
+   "programmes": [
+    "224"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 224 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 224 dans les jeux collectés : « Soutien aux politiques du ministère de la culture » (mission Culture), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.0,
+   "var_ae": 0.0,
+   "cp_base": 12536629.0,
+   "cp_cible": 12536629.0,
+   "ae_base": 12536629.0,
+   "ae_cible": 12536629.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.01934597822555295,
+    "2017": 0.0842798596756682,
+    "2018": 0.02641365681759833,
+    "2019": 0.0009956484074551408,
+    "2020": -0.05629866625669022,
+    "2021": -0.3535110453299346,
+    "2022": 0.03185912210670794,
+    "2023": 0.04657733066396008,
+    "2024": 0.03955601811820664,
+    "2025": 0.03876959329914009,
+    "2026": 0.008922534677509253
+   }
+  },
+  "annexe:programme-230": {
+   "programmes": [
+    "230"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 230 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 230 dans les jeux collectés : « Vie de l'élève » (mission Enseignement scolaire), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.10568418139870006,
+   "var_ae": -0.10568418139870006,
+   "cp_base": 61797025.0,
+   "cp_cible": 55266057.0,
+   "ae_base": 61797025.0,
+   "ae_cible": 55266057.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.0005376356247309699,
+    "2017": 0.044186255472526303,
+    "2018": 0.08330290531138651,
+    "2019": 0.05000075938632542,
+    "2020": 0.05111927094156998,
+    "2021": 0.07740262256801,
+    "2022": 0.06808072642390361,
+    "2023": 0.07499666030176666,
+    "2024": 0.06544984973066148,
+    "2025": 0.0008740037956393998,
+    "2026": -0.0007995908095687065
+   }
+  },
+  "annexe:programme-231": {
+   "programmes": [
+    "231"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 231 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 231 dans les jeux collectés : « Vie étudiante » (mission Recherche et enseignement supérieur), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.11381066257867878,
+   "var_ae": 0.10975142891096268,
+   "cp_base": 824638473.0,
+   "cp_cible": 918491124.0,
+   "ae_base": 855138306.0,
+   "ae_cible": 948990957.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.0046350524958120864,
+    "2017": 0.09461638309741449,
+    "2018": 0.0042345014709506135,
+    "2019": 0.0026375390564405965,
+    "2020": 0.024604732796909,
+    "2021": 0.048226922626375845,
+    "2022": 0.06174406349475858,
+    "2023": 0.01630972405753406,
+    "2024": 0.06275881334171673,
+    "2025": -0.023145642559287527,
+    "2026": -0.007302270862749594
+   }
+  },
+  "annexe:programme-232": {
+   "programmes": [
+    "232"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 232 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 232 dans les jeux collectés : « Vie politique » (mission Administration générale et territoriale de l'État), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.7701344685863478,
+    "2017": 2.098428541746002,
+    "2018": -0.7326857402539966,
+    "2019": 0.6460934051173257,
+    "2020": 0.14877751063124323,
+    "2021": 0.8535883012312167,
+    "2022": 0.12507748463415314,
+    "2023": -0.7552013931026091,
+    "2024": 1.1538412874041155,
+    "2025": -0.6187064115896397,
+    "2026": 1.9925792364077703
+   }
+  },
+  "annexe:programme-302": {
+   "programmes": [
+    "302"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 302 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 302 dans les jeux collectés : « Facilitation et sécurisation des échanges » (mission Gestion des finances publiques), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.04437610152740212,
+    "2017": 0.012248201711176021,
+    "2018": 0.02476984046565245,
+    "2019": 0.013665936670475443,
+    "2020": 0.0031125686367892147,
+    "2021": -0.012765752247606788,
+    "2022": 0.0010575898329723277,
+    "2023": 0.024025907970016025,
+    "2024": 0.06516537627058705,
+    "2025": 0.03808251816062547,
+    "2026": 0.035505605785408845
+   }
+  },
+  "annexe:programme-303": {
+   "programmes": [
+    "303"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 303 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 303 dans les jeux collectés : « Immigration et asile » (mission Immigration, asile et intégration), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.08872185550199863,
+   "var_ae": -0.08872185550199863,
+   "cp_base": 412075568.0,
+   "cp_cible": 375515459.0,
+   "ae_base": 412075568.0,
+   "ae_cible": 375515459.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.06616354840109118,
+    "2017": 0.1404956014171812,
+    "2018": 0.28240367979337755,
+    "2019": 0.1652151920183722,
+    "2020": 0.07875593568437722,
+    "2021": 0.025133682581033323,
+    "2022": 0.03587157018378151,
+    "2023": 0.004378980363406004,
+    "2024": 0.17661425009970655,
+    "2025": -0.025396533477282657,
+    "2026": 0.04511487486988708
+   }
+  },
+  "annexe:programme-304": {
+   "programmes": [
+    "304"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 304 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 304 dans les jeux collectés : « Inclusion sociale et protection des personnes » (mission Solidarité, insertion et égalité des chances), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.001964187285513619,
+   "var_ae": -0.001964187285513619,
+   "cp_base": 3515958.0,
+   "cp_cible": 3509052.0,
+   "ae_base": 3515958.0,
+   "ae_cible": 3509052.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.9500515383793247,
+    "2017": 0.1099726553088427,
+    "2018": 0.143689767032249,
+    "2019": 0.13853121016055403,
+    "2020": 0.14013804045315337,
+    "2021": -0.0020894249127312303,
+    "2022": 0.06078546680953023,
+    "2023": 0.10083572671227636,
+    "2024": 0.0034604048483719563,
+    "2025": -0.0015867782807603703,
+    "2026": -0.07317739285895175
+   }
+  },
+  "annexe:programme-305": {
+   "programmes": [
+    "305"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 305 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 305 dans les jeux collectés : « Stratégies économiques » (mission Économie), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.07723515002267112,
+    "2017": 0.009248911442907959,
+    "2018": 0.015354285926408862,
+    "2019": -0.020059103718407578,
+    "2020": -0.042047793624078844,
+    "2021": 0.04351259970813093,
+    "2022": -0.0006356767989332823,
+    "2023": 0.7152833449327383,
+    "2024": -0.02415321478096255,
+    "2025": 0.011321300818389224,
+    "2026": -0.04020313263690778
+   }
+  },
+  "annexe:programme-307": {
+   "programmes": [
+    "307"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 307 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 307 dans les jeux collectés : « Administration territoriale » (mission Administration générale et territoriale de l'État), présent de 2015 à 2019. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.04417387534097528,
+    "2017": 0.03087020153070985,
+    "2018": -0.00035919767953906945,
+    "2019": -0.020204542291110572
+   }
+  },
+  "annexe:programme-308": {
+   "programmes": [
+    "308"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 308 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 308 dans les jeux collectés : « Protection des droits et libertés » (mission Direction de l'action du Gouvernement), présent de 2015 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.04589940856921859,
+    "2017": -0.07151698479857871,
+    "2018": 0.020216833520474875,
+    "2019": 0.011407087309011965,
+    "2020": 0.028345401455478925,
+    "2021": 0.022979278309513074,
+    "2022": 0.14068111294501162,
+    "2023": 0.08570570002651423,
+    "2024": 0.055487345945121946,
+    "2025": 0.04389406920063954,
+    "2026": 0.018181370634882343
+   }
+  },
+  "annexe:programme-310": {
+   "programmes": [
+    "310"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 310 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 310 dans les jeux collectés : « Conduite et pilotage de la politique de la justice » (mission Justice), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.03011788392549042,
+   "var_ae": -0.03011788392549042,
+   "cp_base": 32439198.0,
+   "cp_cible": 31462198.0,
+   "ae_base": 32439198.0,
+   "ae_cible": 31462198.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": -0.014788820474233022,
+    "2017": 0.06938995720847796,
+    "2018": 0.15280486765439405,
+    "2019": 0.08344906807281238,
+    "2020": 0.06394173471178144,
+    "2021": 0.06854964069732317,
+    "2022": 0.19330793798243184,
+    "2023": 0.06935585063760819,
+    "2024": 0.09468905462084609,
+    "2025": -0.058701021183583335,
+    "2026": 0.015511513821491851
+   }
+  },
+  "annexe:programme-333": {
+   "programmes": [
+    "333"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 333 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 333 dans les jeux collectés : « Moyens mutualisés des administrations déconcentrées » (mission Direction de l'action du Gouvernement), présent de 2015 à 2019. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.10697589839293697,
+    "2017": 0.12768330618226442,
+    "2018": 0.014004359178316106,
+    "2019": -0.19598748012130296
+   }
+  },
+  "annexe:programme-334": {
+   "programmes": [
+    "334"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 334 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 334 dans les jeux collectés : « Livre et industries culturelles » (mission Médias, livre et industries culturelles), présent de 2015 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.025709897821100114,
+   "var_ae": -0.05926062374960617,
+   "cp_base": 300881787.0,
+   "cp_cible": 308617427.0,
+   "ae_base": 322567867.0,
+   "ae_cible": 303452294.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2016": 0.026433999249929396,
+    "2017": 0.0015325637158762895,
+    "2018": -0.02240578089962908,
+    "2019": 0.10987887774945881,
+    "2020": 0.0232163037570281,
+    "2021": 0.037791618362451596,
+    "2022": 0.023674242268869383,
+    "2023": 0.029169999320506346,
+    "2024": 0.07617649131075654,
+    "2025": -0.0035846568853035166,
+    "2026": -0.02109682096144838
+   }
+  },
+  "annexe:programme-349": {
+   "programmes": [
+    "349"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 349 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 349 dans les jeux collectés : « Transformation publique » (mission Transformation et fonction publiques), présent de 2018 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2020": 0.28507859375,
+    "2021": -0.22794756595018573,
+    "2022": 0.24135477774791503,
+    "2023": 0.35612154652394734,
+    "2024": -0.35245880691986475,
+    "2025": -0.3270653023742479,
+    "2026": -0.6125408359652107
+   }
+  },
+  "annexe:programme-354": {
+   "programmes": [
+    "354"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 354 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 354 dans les jeux collectés : « Administration territoriale de l'État » (mission Administration générale et territoriale de l'État), présent de 2020 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.0,
+   "var_ae": 0.0,
+   "cp_base": 29500000.0,
+   "cp_cible": 29500000.0,
+   "ae_base": 29500000.0,
+   "ae_cible": 29500000.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2021": 0.017129285429034358,
+    "2022": 0.021981069433592015,
+    "2023": 0.06919644680793247,
+    "2024": 0.0018730005142271189,
+    "2025": 0.024675514269367316,
+    "2026": 0.030537924493954538
+   }
+  },
+  "annexe:programme-361": {
+   "programmes": [
+    "361"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 361 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 361 dans les jeux collectés : « Transmission des savoirs et démocratisation de la culture » (mission Culture), présent de 2021 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.03389252903627693,
+   "var_ae": -0.028601638086518166,
+   "cp_base": 438259269.0,
+   "cp_cible": 423405554.0,
+   "ae_base": 438259269.0,
+   "ae_cible": 425724336.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.2970316881576893,
+    "2023": 0.06724403261674095,
+    "2024": 0.035642130577077547,
+    "2025": -0.021540511900675297,
+    "2026": -0.049441292950613724
+   }
+  },
+  "annexe:programme-362": {
+   "programmes": [
+    "362"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 362 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 362 dans les jeux collectés : « Écologie - mise en extinction du plan de relance » (mission Écologie, développement et mobilité durables - Plan de relance), présent de 2021 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2022": -0.1321002998944999,
+    "2023": -0.375731180689729,
+    "2024": -0.6712737105979889,
+    "2025": -0.9144623209012717
+   }
+  },
+  "annexe:programme-363": {
+   "programmes": [
+    "363"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 363 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 363 dans les jeux collectés : « Compétitivité » (mission Plan de relance), présent de 2021 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2022": -0.2933770778695566,
+    "2023": -0.8623035234676018,
+    "2024": -0.8265406724526785,
+    "2025": 0.045682694406052216
+   }
+  },
+  "annexe:programme-364": {
+   "programmes": [
+    "364"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 364 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 364 dans les jeux collectés : « Cohésion » (mission Plan de relance), présent de 2021 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2022": -0.6088122927843502,
+    "2023": -0.8986683838337514,
+    "2024": -0.6116691387721018,
+    "2025": -1.0
+   }
+  },
+  "annexe:programme-380": {
+   "programmes": [
+    "380"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 380 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 380 dans les jeux collectés : « Fonds d'accélération de la transition écologique dans les territoires » (mission Écologie, développement et mobilité durables), présent de 2023 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2024": 1.25,
+    "2025": 0.01682992170818509,
+    "2026": -0.03395483451957293
+   }
+  },
+  "annexe:programme-613": {
+   "programmes": [
+    "613"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 613 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 613 dans les jeux collectés : « Soutien aux prestations de l'aviation civile » (mission Contrôle et exploitation aériens), présent de 2021 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": 0.0774429751063086,
+   "var_ae": 0.0979872831311206,
+   "cp_base": 117544761.0,
+   "cp_cible": 126647777.0,
+   "ae_base": 108483465.0,
+   "ae_cible": 119113465.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.06687714864391858,
+    "2023": -0.15428254821466747,
+    "2024": 0.05120353285473089,
+    "2025": 0.0414396344854977,
+    "2026": 0.026331252510625847
+   }
+  },
+  "annexe:programme-614": {
+   "programmes": [
+    "614"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 614 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 614 dans les jeux collectés : « Transports aériens, surveillance et certification » (mission Contrôle et exploitation aériens), présent de 2021 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.020735595180227273,
+    "2023": 0.006876104186637866,
+    "2024": 0.10631727271537206,
+    "2025": 0.05406163497322036,
+    "2026": 0.005136346810800774
+   }
+  },
+  "annexe:programme-623": {
+   "programmes": [
+    "623"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 623 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 623 dans les jeux collectés : « Édition et diffusion » (mission Publications officielles et information administrative), présent de 2021 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.0023474314192271084,
+    "2023": 0.043371712192201706,
+    "2024": -0.058012357084424204,
+    "2025": -0.0320976565552763,
+    "2026": 0.05364647933029776
+   }
+  },
+  "annexe:programme-624": {
+   "programmes": [
+    "624"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 624 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 624 dans les jeux collectés : « Pilotage et ressources humaines » (mission Publications officielles et information administrative), présent de 2021 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2022": -0.027334818528414684,
+    "2023": 0.012416248930751994,
+    "2024": 0.01658781028123446,
+    "2025": 0.004315680500205588,
+    "2026": -0.03220065671827688
+   }
+  },
+  "annexe:programme-723": {
+   "programmes": [
+    "723"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 723 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 723 dans les jeux collectés : « Opérations immobilières et entretien des bâtiments de l'État » (mission Gestion du patrimoine immobilier de l'État), présent de 2021 à 2026. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": null,
+   "var_ae": null,
+   "cp_base": null,
+   "cp_cible": null,
+   "ae_base": null,
+   "ae_cible": null,
+   "perimetre": null,
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.5272727272727273,
+    "2023": -0.1819191170312513,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.07273940607273932
+   }
+  },
+  "annexe:programme-751": {
+   "programmes": [
+    "751"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 751 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 751 dans les jeux collectés : « Structures et dispositifs de sécurité routière » (mission Contrôle de la circulation et du stationnement routiers), présent de 2021 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.4150479584355512,
+   "var_ae": -0.4150479584355512,
+   "cp_base": 98301893.0,
+   "cp_cible": 57501893.0,
+   "ae_base": 98301893.0,
+   "ae_cible": 57501893.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.013571306856833276,
+    "2023": 0.0,
+    "2024": -0.0009118988086482815,
+    "2025": -0.009715855022965458,
+    "2026": 0.023785447627273415
+   }
+  },
+  "annexe:programme-775": {
+   "programmes": [
+    "775"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 775 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 775 dans les jeux collectés : « Développement et transfert en agriculture » (mission Développement agricole et rural), présent de 2021 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.11303316197297697,
+   "var_ae": -0.11303316197297697,
+   "cp_base": 59761975.0,
+   "cp_cible": 53006890.0,
+   "ae_base": 59761975.0,
+   "ae_cible": 53006890.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2022": 0.006902476300832072,
+    "2023": 0.0,
+    "2024": 0.0405092592592593,
+    "2025": 0.0,
+    "2026": 0.0
+   }
+  },
+  "annexe:programme-776": {
+   "programmes": [
+    "776"
+   ],
+   "statut": "proposé",
+   "justification": "Subventions aux associations versées sur le programme 776 (annexe « jaune » Effort financier de l'État en faveur des associations) ; libellé du programme 776 dans les jeux collectés : « Recherche appliquée et innovation en agriculture » (mission Développement agricole et rural), présent de 2021 à 2027. Le dispositif est ce programme même, vu par ses seules subventions aux associations.",
+   "var_cp": -0.42473561899442047,
+   "var_ae": -0.43499940382824076,
+   "cp_base": 44333461.0,
+   "cp_cible": 25503461.0,
+   "ae_base": 51218461.0,
+   "ae_cible": 28938461.0,
+   "perimetre": "subventions_operateurs",
+   "sans_variation": [],
+   "historique": {
+    "2022": -0.006288049066802581,
+    "2023": 0.0,
+    "2024": 0.19154456654456653,
+    "2025": 0.0,
+    "2026": 0.320225438708851
+   }
   }
  },
  "programmes": [

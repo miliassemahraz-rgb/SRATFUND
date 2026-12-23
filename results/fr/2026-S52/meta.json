@@ -3,7 +3,7 @@
  "version_collecte": "2026-S52",
  "date_collecte": "2026-12-23",
  "statut_collecte": "complete",
- "genere_le": "2026-12-23T14:44:13+00:00",
+ "genere_le": "2026-12-23T16:10:14+00:00",
  "annee_base": 2025,
  "horizons": [
   2027,
@@ -19,12 +19,12 @@
   "forecast_dispositifs.parquet": "28e3583c256794113e9df38771f883dc5c0eb107ed06a3edb07f037a09c277d1",
   "forecast_cellules.parquet": "771f684fe646c10b23b266b96db5cae89887ccaef2b71fc5b4e57eb2ac932606",
   "activites.parquet": "734d64c714752f5dbfb1b9ea318a2dc17bb966917178983b8dc353d2c44a2dbe",
-  "scenarios.parquet": "d3b6562f7adb502bcdd3fb933e1dde6d1e112ac09d3532c38a832a6c183e7b38",
+  "scenarios.parquet": "36ace7acd3a9fcb81baa5de2f30f52f0f2febffcfc5128b5d54c6d0c2a281358",
   "forecast_aap.parquet": "8dc3281567c9a5241cb442f10b890727909ca3a5991e163a4fd668151a85f616",
-  "modeles_dispositifs.json": "56e9aab6c4e0a68168ded6d6c2b30fe6c55e1633115cbacfdeafd95c4ca35e13",
-  "modeles_cellules.json": "717dcdb6992d9a07143c33c4b551ac87bc208baced6bcf9da22c6a35bbafb4b0",
+  "modeles_dispositifs.json": "16059f2978d8109d5d1e979e76285e7c7d58e8f677fbc2fa1ba51da7c7bd6c47",
+  "modeles_cellules.json": "4ecfd3ba52066c4307efeb1a930a608df2401758b6cce9ae094975b26f0de357",
   "modeles_aap.json": "2f72fb9eeebe317ded2990c99c4f58dd9a7360bed5ed265994e3dc4857564573",
-  "scenarios.json": "e34b42963c058246810f5daf64bb9c63710f4dd7eb213432f00347ed8629d11a"
+  "scenarios.json": "6e4b7439b048ebc51c2a97349e79d5b82b06c8d32f7b821625ba28d5ba23cbaa"
  },
  "sha256_manifeste": "7a2da6bb922f645338871232fb8a556018e322a284ff98345f719e285567b448",
  "modeles_retenus": {
@@ -243,7 +243,7 @@
   "statut": "propose",
   "variante": "ridge_contraint_relatif_credits",
   "publiee": false,
-  "mase_variante": 1.3495885565893502,
+  "mase_variante": 1.3621407623903907,
   "mase_publie": 0.9685945021881399,
   "mase_reference": 0.9685945021881399,
   "reference": "persistance",
@@ -255,7 +255,7 @@
    2024,
    2025
   ],
-  "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 1.350 non inférieur à celui du modèle publié persistance (0.969) ; MASE 1.350 non inférieur à celui de la référence naïve persistance (0.969). Le modèle publié (persistance) est conservé (MASE 1.350 pour la variante contre 0.969, sur 6 origine(s) comparable(s))."
+  "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 1.362 non inférieur à celui du modèle publié persistance (0.969) ; MASE 1.362 non inférieur à celui de la référence naïve persistance (0.969). Le modèle publié (persistance) est conservé (MASE 1.362 pour la variante contre 0.969, sur 6 origine(s) comparable(s))."
  },
  "contexte": {
   "statut": "experience",
