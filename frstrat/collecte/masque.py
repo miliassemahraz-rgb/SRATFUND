@@ -73,3 +73,22 @@ def apply(aides: pd.DataFrame, entreprises: pd.DataFrame) -> tuple[pd.DataFrame,
     keep = entreprises["personne_physique"].eq(False).fillna(False).astype(bool) \
         & ~entreprises["siren"].isin(masked_sirens)
     return out, entreprises[keep].reset_index(drop=True)
+
+
+def sirens_non_publiables(stage_dir, entreprises: pd.DataFrame) -> dict[str, int]:
+    """Contrôle avant publication (dépôt public) : pour chaque Parquet du dossier préparé ayant une colonne `siren`, nombre de
+    SIREN réels (9 chiffres) qui ne sont pas explicitement vérifiés « pas une personne physique » dans `entreprises`
+    (table locale complète : cache Sirene + stock). Un résultat non vide doit bloquer la publication."""
+    from pathlib import Path
+    import pyarrow.parquet as pq
+    ok = set(entreprises.loc[entreprises["personne_physique"].eq(False).fillna(False).astype(bool), "siren"].astype(str))
+    out = {}
+    for p in sorted(Path(stage_dir).rglob("*.parquet")):
+        if "siren" not in pq.read_schema(p).names:
+            continue
+        s = pd.read_parquet(p, columns=["siren"])["siren"].dropna().astype(str)
+        s = s[s.str.fullmatch(r"\d{9}")]
+        n = int((~s.isin(ok)).sum())
+        if n:
+            out[str(p.relative_to(stage_dir))] = n
+    return out

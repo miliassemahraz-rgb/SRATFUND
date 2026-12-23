@@ -90,11 +90,10 @@ mapfile -t VERS < <(ls -1 "$COLLECTE" | grep -E '^[0-9]{4}-S[0-9]{2}$' | sort | 
 for v in "${VERS[@]}"; do cp -r "$COLLECTE/$v" "$STAGE/collecte/$v"; done
 cp "$COLLECTE/LATEST" "$STAGE/collecte/LATEST"
 cp "$COLLECTE/LATEST" "$STAGE/LATEST"
-"$PY" -c "from frstrat.collecte.sources import sirene; print(sirene.cache_to_parquet('$CACHE', '$STAGE/cache_sirene.parquet'), 'SIREN en cache')" \
-  || { alert "écriture du cache Sirene"; exit 3; }
-if [ -f "$STOCK/extrait.parquet" ]; then
-  mkdir -p "$STAGE/sirene_stock" && cp "$STOCK/extrait.parquet" "$STOCK/meta.json" "$STAGE/sirene_stock/" 2>/dev/null
-fi
+# Cache Sirene et extrait du stock réduits aux SIREN vérifiés « pas une personne physique », puis contrôle bloquant de tout
+# le dossier préparé : le dépôt est public, aucune donnée sur une personne physique ne doit y être publiée.
+"$PY" -m frstrat.collecte.garde_publication "$STAGE" --cache "$CACHE" --stock "$STOCK" \
+  || { alert "contrôle avant publication (SIREN non vérifiés)"; exit 3; }
 GITDIR=$(git rev-parse --absolute-git-dir)
 export GIT_INDEX_FILE="$TMP/index"
 (cd "$STAGE" && GIT_DIR="$GITDIR" GIT_WORK_TREE="$STAGE" git add -A -f .) \

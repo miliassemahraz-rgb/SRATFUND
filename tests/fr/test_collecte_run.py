@@ -480,12 +480,37 @@ def test_sirene_en_masse_verifie_les_personnes_morales(tmp_path):
     f = Fake()
     f.ademe_rows = [("1", "383474814", 2025, 1_000), ("2", "732829320", 2025, 2_000), ("3", "552100554", 2025, 3_000)]
     base = tmp_path / "data" / "collecte"
+    demandes = []
     m = crun.hebdo(W50, base=base, sources=["ademe", "sirene"], collectors=f.collectors(), journal_dir=tmp_path / "journal",
-                   sirene_fetch=lambda s: {"results": [FIRM] if s == "383474814" else []}, alert=lambda t, b: None,
+                   sirene_fetch=lambda s: demandes.append(s) or {"results": [FIRM] if s == "383474814" else []}, alert=lambda t, b: None,
                    stock_fns=(lambda url, dest: dest.write_bytes(pq_f.read_bytes()) or 1, lambda: "https://x.test/s.parquet"))
+    assert "552100554" not in demandes and "383474814" in demandes     # personne physique connue du stock : pas d'appel à l'API
     a = lecture.load("aides", base=base).set_index("aide_id")
     assert a.at["ademe:1", "siren_statut"] == "verifie" and a.at["ademe:2", "siren_statut"] == "verifie"
     assert a.at["ademe:2", "naf"] == "62.01Z" and a.at["ademe:2", "siren"] == "732829320"
     assert a.at["ademe:3", "siren_statut"] == "masque_personne_physique" and a.at["ademe:3", "siren"] == "masque"
     assert m["sources"]["sirene"]["stock"]["rafraichi"] is True
     assert "552100554" not in set(lecture.load("entreprises", base=base)["siren"])
+
+
+def test_aucun_fichier_de_la_version_ne_contient_de_personne_physique(tmp_path):
+    """Toute la version est publiée (dépôt public) : les fichiers par source sont masqués comme la table consolidée."""
+    go(tmp_path, W50, Fake())
+    v = tmp_path / "data/collecte/2026-S50"
+    fichiers = sorted(v.rglob("*.parquet"))
+    assert any(p.parent.name == "aides" for p in fichiers)
+    for p in fichiers:
+        txt = pd.read_parquet(p).to_csv()
+        assert "552123457" not in txt, p
+    part = pd.read_parquet(v / "aides" / "ademe.parquet").set_index("aide_id")
+    assert part.at["ademe:2", "siren"] == "masque" and pd.isna(part.at["ademe:2", "objectif"])
+    assert part.at["ademe:1", "siren"] == "383474814"
+
+
+def test_reprise_d_une_source_repart_des_fichiers_masques(tmp_path):
+    f = Fake()
+    go(tmp_path, W50, f)
+    f.fail = {"ademe"}
+    go(tmp_path, W51, f)
+    part = pd.read_parquet(tmp_path / "data/collecte/2026-S51" / "aides" / "ademe.parquet")
+    assert "552123457" not in part.to_csv()

@@ -239,10 +239,19 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
     t0 = time.monotonic()
     scfg = cfg["sources"]["sirene"]
     sirene_actif = "sirene" in chosen
+    # Sirene en masse (HF-94), AVANT l'API : activité, nature juridique, catégorie et personne physique pour tous les SIREN des
+    # aides. Les personnes physiques connues du stock ne sont pas envoyées à l'API (elles sont masquées quoi qu'il arrive) :
+    # le quota hebdomadaire sert aux autres SIREN, même dans une session neuve où le cache publié ne les contient plus.
+    stock_info, extrait, exclure = None, None, set()
+    if sirene_actif and len(aides) and cfg["sources"].get("sirene_stock", {}).get("enabled") and (stock_reel or stock_fns):
+        with runlog.run("collecte.sirene_stock") as rs:
+            tel, url = (stock_fns if stock_fns else (None, None))
+            extrait, stock_info = sirene_stock.update(rs, sirens, cache_dir.parent / "sirene_stock", today, tel, url)
+        exclure = sirene_stock.personnes_physiques(extrait)
     try:
         prio = _priorite_sirene(aides, today) if sirene_actif and len(aides) else None
         with runlog.run("collecte.sirene") as r:
-            ent = sirene.update(r, sirens, cache_dir, scfg["max_par_semaine"] if sirene_actif else 0, today,
+            ent = sirene.update(r, sirens - exclure, cache_dir, scfg["max_par_semaine"] if sirene_actif else 0, today,
                                 fetch=sirene_fetch, priorite=prio)
         restants = r.record["counts"].get("sirene_restants", 0)
         arret = r.record["counts"].get("sirene_arret")
@@ -273,12 +282,7 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
             ent = sirene.update(r, sirens, cache_dir, 0, today, fetch=sirene_fetch)
         manifest_src["sirene"] = {"statut": "echec", "lignes": int(len(ent)), "colonnes_sha": None,
                                   "sha256_brut": None, "reprise_de": None, "erreur": cause}
-    stock_info = None
-    if sirene_actif and len(aides) and cfg["sources"].get("sirene_stock", {}).get("enabled") and (stock_reel or stock_fns):
-        # Sirene en masse (HF-94) : activité, nature juridique, catégorie et personne physique pour tous les SIREN des aides
-        with runlog.run("collecte.sirene_stock") as rs:
-            tel, url = (stock_fns if stock_fns else (None, None))
-            extrait, stock_info = sirene_stock.update(rs, sirens, cache_dir.parent / "sirene_stock", today, tel, url)
+    if extrait is not None:
         ent = validate(sirene_stock.fusionner(ent, extrait), ENTREPRISES_COLUMNS, "entreprises")
         if stock_info.get("statut") == "echec":
             alertes.append(f"sirene_stock : {stock_info.get('erreur')} (extrait précédent conservé).")
@@ -288,6 +292,16 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
         aides_pub, ent_pub = masque.apply(aides, ent)
     else:
         aides_pub, ent_pub = aides, ent
+    # Les fichiers par source sont publiés avec la version (dépôt public) : même masquage que la table consolidée, pour qu'aucun
+    # SIREN de personne physique ni texte libre d'une ligne masquée n'y reste. Une source reprise la semaine suivante repart de
+    # ces fichiers masqués (fail-safe : un SIREN masqué ne redevient jamais visible par la reprise).
+    for name, table in TABLE_OF.items():
+        p = tmp / table / f"{name}.parquet"
+        if table == "aides" and p.is_file():
+            part = validate(pd.read_parquet(p), AIDES_COLUMNS, "aides")
+            if len(part):
+                part = validate(masque.apply(part, ent)[0], AIDES_COLUMNS, "aides")
+            part.reset_index(drop=True).to_parquet(p, index=False)
     doublons = aides_pub["doublons"] if "doublons" in aides_pub.columns else None
     aides_pub = validate(aides_pub, AIDES_COLUMNS, "aides").reset_index(drop=True)
     if doublons is not None:

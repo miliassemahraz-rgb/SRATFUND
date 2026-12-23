@@ -394,7 +394,7 @@ Collecte réelle de la version 2026-S51 (lancée le 21/12/2026, 1 086 987 lignes
 
 Les lignes de l'ADEME programmes d'État déjà présentes dans `ademe` sont retirées par la déduplication entre sources (priorité `ademe`) ; aucun recouvrement avec `fonds_vert`. Les avances remboursables et les coûts totaux ne sont jamais additionnés dans les séries de prévision (`natures_exclues_series`).
 
-**Sirene en masse (décision).** Le fichier StockUniteLegale au format Parquet (721 795 292 octets, 30,4 millions de lignes, jeu `5b7ffc618b4c4169d30727e0`, Licence Ouverte 2.0) est téléchargé une fois par mois (un seul flux, un seul GET), lu par groupes de lignes (8 colonnes, SIREN utiles seulement) ; seul l'extrait (`data/fr/cache/sirene_stock/`, 207 869 unités) est conservé et publié sur `donnees-fr`, le fichier temporaire est supprimé ; en cas d'échec l'extrait précédent est gardé et la collecte continue. Les entrepreneurs individuels (catégorie juridique 1xxx) et les unités en diffusion partielle restent masqués. Le fichier StockEtablissement (2,2 Go) n'est pas téléchargé : la région reste fournie par la source API existante. Mesure (collecte du 21/12/2026) : SIREN « masque non vérifié » 40,7 % -> 5,7 % des lignes, « vérifié » 57,1 % -> 93,2 %, « masque personne physique » 2,2 % -> 1,1 % ; NAF manquant : ademe 5,4 % -> 0,7 %, cordis_fr 5,8 % -> 1,6 %, cordis_h2020 32,3 % -> 1,9 %, fonds_vert 1,2 % -> 0,9 %, fts_fr 51,5 % -> 46,8 %, minimis 0,3 % -> 0,1 %, scdl_subventions 62,8 % -> 61,3 %, subv_regions 53,5 % -> 5,5 %.
+**Sirene en masse (décision).** Le fichier StockUniteLegale au format Parquet (721 795 292 octets, 30,4 millions de lignes, jeu `5b7ffc618b4c4169d30727e0`, Licence Ouverte 2.0) est téléchargé une fois par mois (un seul flux, un seul GET), lu par groupes de lignes (8 colonnes, SIREN utiles seulement) ; seul l'extrait (`data/fr/cache/sirene_stock/`, 207 869 unités) est conservé ; sur `donnees-fr` n'en est publiée que la partie vérifiée « pas une personne physique » (§ 8.17), le fichier temporaire est supprimé ; en cas d'échec l'extrait précédent est gardé et la collecte continue. Les entrepreneurs individuels (catégorie juridique 1xxx) et les unités en diffusion partielle restent masqués. Le fichier StockEtablissement (2,2 Go) n'est pas téléchargé : la région reste fournie par la source API existante. Mesure (collecte du 21/12/2026) : SIREN « masque non vérifié » 40,7 % -> 5,7 % des lignes, « vérifié » 57,1 % -> 93,2 %, « masque personne physique » 2,2 % -> 1,1 % ; NAF manquant : ademe 5,4 % -> 0,7 %, cordis_fr 5,8 % -> 1,6 %, cordis_h2020 32,3 % -> 1,9 %, fonds_vert 1,2 % -> 0,9 %, fts_fr 51,5 % -> 46,8 %, minimis 0,3 % -> 0,1 %, scdl_subventions 62,8 % -> 61,3 %, subv_regions 53,5 % -> 5,5 %.
 
 **Effet sur les prévisions (mêmes règles, rien réglé).** MASE moyen sur les 6 origines communes sans 2021 (avant nettoyage et nouvelles sources / sources ajoutées sans bornes de couverture / après bornes de couverture déclarées dans `panel.yaml`) : persistance 0,882 / 1,556 / 0,924 ; empilement 0,983 / 1,628 / 0,978 ; grille A causale 1,080 / 1,557 / 1,076 ; ridge contraint relatif 1,082 / 1,706 / 1,166 ; moyenne propre 1,225 / 1,718 / 1,309. Sur toutes les origines : persistance 1,077 / 1,559 / 1,032 ; empilement 1,121 / 1,561 / 0,998. Modèle retenu : persistance dans les trois cas (règle D3 inchangée, aucun modèle ne la bat strictement). Les prévisions ne s'améliorent donc pas de façon établie : la précision se dégrade légèrement sur 6 origines, s'améliore un peu sur toutes. Priorités 2027 : palier A de 4 à 14 dispositifs, palier B de 5 à 18, options « robustes » de 12 à 22 (dont 8 profils section × catégorie), top 10 2027 modifié (ademe_decarbonation_industrie premier). La cause de ce palier élargi n'a pas été analysée (nouveaux dispositifs, nouveaux montants) : il ne signifie pas une meilleure fiabilité.
 
@@ -462,6 +462,27 @@ typage, sources complètes), pas de l'étalement ni de HF-101, sans effet mesura
 dégrade les modèles d'apprentissage (empilement 1,095 vers 1,132 ; variante crédits 1,144 vers 1,349) ; la cause
 n'est pas établie. Les règles sont décidées sur le principe (représenter le
 montant de chaque année), pas sur ce score ; elles restent proposées et soumises à validation.
+
+## 8.17 Publication sur `donnees-fr` sans aucune donnée sur une personne physique (23 décembre 2026, correctif)
+
+Le dépôt est public. Jusqu'au 22 décembre 2026, la branche `donnees-fr` publiait, en plus des tables consolidées masquées :
+les fichiers des aides par source (`collecte/<version>/aides/*.parquet`), écrits AVANT le masquage ; le cache de l'API Sirene
+complet ; l'extrait complet du stock Sirene. Ces fichiers contenaient des SIREN de personnes physiques (9 892 distincts dans les
+fichiers par source, 6 718 dans le cache, 9 852 dans l'extrait, dont 779 en diffusion partielle) et le texte libre « objet »
+des lignes masquées ; aucun nom. Correctif :
+
+- les fichiers par source sont masqués par la même fonction que la table consolidée (`masque.apply`) avant d'être écrits dans
+  la version ; une source reprise repart de ces fichiers masqués ;
+- le cache et l'extrait Sirene publiés ne gardent que les SIREN vérifiés « pas une personne physique » (API et stock) ;
+- contrôle bloquant avant chaque publication (`python -m frstrat.collecte.garde_publication`) : un SIREN réel non vérifié dans
+  n'importe quel Parquet du dossier préparé arrête la publication ;
+- le stock Sirene est lu avant l'API ; les personnes physiques qu'il désigne ne sont plus envoyées à l'API (masquées dans tous
+  les cas). Dans une session neuve, l'extrait restauré n'ayant plus les personnes physiques, le stock est retéléchargé si plus
+  de 500 SIREN demandés y manquent par rapport au dernier téléchargement.
+
+La branche a été republiée le 23 décembre 2026 (commit orphelin unique, contrôle passé). Les commits remplacés ne sont plus
+référencés par le dépôt, mais GitHub peut les garder accessibles par leur identifiant tant qu'ils ne sont pas purgés ; leur
+suppression définitive se demande au support GitHub (« remove cached data »).
 
 ## 9. Budget de l'État (PLF 2027 et LFI 2021 à 2026) : source `budget_etat`
 

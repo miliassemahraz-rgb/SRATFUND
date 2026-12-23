@@ -110,3 +110,23 @@ def test_update_echec_garde_l_extrait_precedent(tmp_path, parquet):
         e, m = ss.update(r, {"383474814"}, tmp_path / "c", date(2027, 3, 1), ko, lambda: "u")
     assert m["statut"] == "echec" and "403" in m["erreur"] and len(e) == 1
     assert not list((tmp_path / "c").glob("*.tmp"))
+
+
+def test_extrait_publie_incomplet_dans_une_session_neuve_le_stock_est_refait(tmp_path, parquet, monkeypatch):
+    """Session neuve : l'extrait restauré (publiable) n'a plus les personnes physiques ; au-delà de la tolérance, le stock est refait,
+    ce qui rend leur statut au cycle et évite de les envoyer à l'API Sirene."""
+    monkeypatch.setattr(ss, "MANQUANTS_TOLERES", 0)
+    appels = []
+
+    def dl(url, dest):
+        appels.append(url)
+        dest.write_bytes(parquet.read_bytes())
+        return dest.stat().st_size
+
+    demandes = {"383474814", "552100554", "732829320"}
+    with runlog.run("t") as r:
+        e1, _ = ss.update(r, demandes, tmp_path / "c", TODAY, dl, lambda: "u")
+        assert ss.personnes_physiques(e1) == {"552100554", "732829320"}
+        ss.extrait_publiable(e1).to_parquet(tmp_path / "c" / "extrait.parquet", index=False)   # ce que restaure la synchronisation
+        e2, m2 = ss.update(r, demandes, tmp_path / "c", date(2026, 12, 28), dl, lambda: "u")
+    assert len(appels) == 2 and m2["rafraichi"] is True and ss.personnes_physiques(e2) == {"552100554", "732829320"}

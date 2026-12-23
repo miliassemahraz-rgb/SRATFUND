@@ -198,11 +198,17 @@ def scores_priorite(aides: pd.DataFrame, statuts: Mapping[str, str] | None, anne
     return out
 
 
-def cache_to_parquet(cache_dir: Path, path: Path) -> int:
-    """Sérialise le cache JSON (un fichier par SIREN) en un Parquet (siren, fetched, row JSON). Retourne le nombre."""
+def cache_to_parquet(cache_dir: Path, path: Path, publiable: bool = False) -> int:
+    """Sérialise le cache JSON (un fichier par SIREN) en un Parquet (siren, fetched, row JSON). Retourne le nombre.
+
+    `publiable=True` (publication sur la branche de données, dépôt public) : seuls les SIREN dont Sirene dit explicitement
+    qu'ils ne sont PAS des personnes physiques sont écrits ; personnes physiques et statut inconnu restent dans le cache
+    local uniquement (aucune donnée sur une personne physique n'est publiée)."""
     recs = []
     for p in sorted(Path(cache_dir).glob("*.json")):
         d = _read(p)
+        if d and publiable and (d.get("row") or {}).get("personne_physique") is not False:
+            continue
         if d:
             recs.append({"siren": p.stem, "fetched": d["fetched"], "row": json.dumps(d["row"], ensure_ascii=False)})
     Path(path).parent.mkdir(parents=True, exist_ok=True)

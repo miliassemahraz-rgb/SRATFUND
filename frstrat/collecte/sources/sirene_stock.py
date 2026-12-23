@@ -28,6 +28,7 @@ from frstrat.config import settings
 from frstrat.schema import ENTREPRISES_COLUMNS
 
 NAME = "sirene_stock"
+MANQUANTS_TOLERES = 500       # SIREN demandés absents de l'extrait au-delà de ceux absents du stock lui-même : stock refait
 AGE_MAX_JOURS = 35            # un extrait plus ancien est refait (le fichier source est mensuel)
 COLONNES = ["siren", "statutDiffusionUniteLegale", "trancheEffectifsUniteLegale", "categorieEntreprise", "etatAdministratifUniteLegale",
             "categorieJuridiqueUniteLegale", "activitePrincipaleUniteLegale", "nomenclatureActivitePrincipaleUniteLegale"]
@@ -104,6 +105,21 @@ def _personne_physique(d: pd.DataFrame) -> pd.Series:
     return pp.astype("boolean").mask(inconnue, pd.NA)
 
 
+
+def personnes_physiques(extrait: pd.DataFrame | None) -> set[str]:
+    """SIREN que le stock désigne comme personnes physiques (ou diffusion partielle)."""
+    if extrait is None or not len(extrait):
+        return set()
+    return set(extrait.loc[_personne_physique(extrait).eq(True).fillna(False).astype(bool), "siren"].astype(str))
+
+
+def extrait_publiable(extrait: pd.DataFrame) -> pd.DataFrame:
+    """Extrait publiable sur la branche de données (dépôt public) : seulement les SIREN dont le stock dit explicitement qu'ils ne
+    sont pas des personnes physiques (catégorie juridique connue, hors 1xxx, diffusion complète)."""
+    if extrait is None or not len(extrait):
+        return extrait
+    return extrait[_personne_physique(extrait).eq(False).fillna(False).astype(bool)].reset_index(drop=True)
+
 def vers_entreprises(extrait: pd.DataFrame) -> pd.DataFrame:
     """Extrait du stock -> lignes au schéma `entreprises` (région et date de création non lues : NA)."""
     d = extrait.copy()
@@ -150,7 +166,11 @@ def update(run: Run, sirens: set[str], stock_dir: Path, today: date,
             meta = {}
     ancien = pd.read_parquet(pq_) if pq_.is_file() else pd.DataFrame(columns=["siren", *RENOMMAGE.values()])
     recent = bool(meta.get("telecharge_le")) and date.fromisoformat(meta["telecharge_le"]) > today - timedelta(days=AGE_MAX_JOURS)
-    if recent and len(ancien):
+    # L'extrait publié ne contient que les SIREN publiables : dans une session neuve, les personnes physiques y manquent. Si
+    # beaucoup plus de SIREN manquent qu'au téléchargement, le stock est refait (une requête, fichier statique).
+    manquants = len(set(map(str, sirens)) - set(ancien["siren"].astype(str))) if len(ancien) else len(sirens)
+    couvert = manquants <= int(meta.get("absents", 0)) + MANQUANTS_TOLERES
+    if recent and len(ancien) and couvert:
         run.count("sirene_stock_lignes", len(ancien))
         return ancien, {**meta, "statut": "ok", "rafraichi": False}
     tmp = stock_dir / "stock.parquet.tmp"
@@ -159,7 +179,8 @@ def update(run: Run, sirens: set[str], stock_dir: Path, today: date,
         n = (telecharger_fn or telecharger)(url, tmp)
         ext = lire_stock(tmp, sirens)
         ext.to_parquet(pq_, index=False)
-        meta = {"url": url, "telecharge_le": today.isoformat(), "octets": n, "lignes": int(len(ext)), "sirens_demandes": len(sirens)}
+        meta = {"url": url, "telecharge_le": today.isoformat(), "octets": n, "lignes": int(len(ext)), "sirens_demandes": len(sirens),
+                "absents": len(set(map(str, sirens)) - set(ext["siren"].astype(str)))}
         meta_p.write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
         run.count("sirene_stock_lignes", len(ext))
         return ext, {**meta, "statut": "ok", "rafraichi": True}
