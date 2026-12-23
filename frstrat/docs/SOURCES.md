@@ -484,6 +484,18 @@ La branche a été republiée le 23 décembre 2026 (commit orphelin unique, cont
 référencés par le dépôt, mais GitHub peut les garder accessibles par leur identifiant tant qu'ils ne sont pas purgés ; leur
 suppression définitive se demande au support GitHub (« remove cached data »).
 
+## 8.18 Budget de l'État 2015-2020 (23 décembre 2026 ; HF-103, proposée)
+
+Jeux ajoutés à `budget_etat` (data.economie.gouv.fr et static.data.gouv.fr, ressources listées sur data.gouv.fr, une requête par
+fichier, téléchargement ciblé) : LFI 2016 (avec LFI 2015 et PLF 2016) et LFI 2017 (avec PLF 2017), CSV budget général par action et
+titre ; PLF 2018 et PLF 2019, CSV budget général par destination ; LFI 2018, CSV action × catégorie × titre (budget général
+retenu) ; LFI 2019, export JSON par programme ; PLF 2020 et LFI 2020, CSV crédits par action. Les exports JSON des autres jeux
+sont vides : seules les pièces jointes portent les données. Totaux CP du budget général : 396 Md€ (LFI 2015) à 479 Md€ (LFI 2020) ;
+raccord vérifié avec 2021 (programme 172 : 6,94 Md€ en LFI 2020, 7,16 Md€ en LFI 2021).
+
+Le changement de colonnes de la source, voulu, est déclaré par son empreinte dans `collecte.colonnes_acceptees` ; tout autre
+changement continue d'arrêter la source. Effet mesuré : nul sur le modèle publié et sur la variante crédits (voir HF-103).
+
 ## 9. Budget de l'État (PLF 2027 et LFI 2021 à 2026) : source `budget_etat`
 
 Ajoutée le 17 décembre 2026. Collecteur `frstrat/collecte/sources/budget_etat.py`, table `budget_etat` (colonnes : annee, etape `plf`/`lfi`, perimetre, mission, programme_code, programme_libelle, action, operateur, ae, cp, jeu, source_url, licence, publie_le). Hôte unique : `data.economie.gouv.fr` (jeux et pièces jointes), métadonnées de licence et de date sur `www.data.gouv.fr/api/1/`. Un jeu par ligne ci-dessous ; 1 requête par seconde et par hôte, User-Agent `fr-strat`, reprises avec attente sur erreur réseau, aucun contournement de 401/403/429.

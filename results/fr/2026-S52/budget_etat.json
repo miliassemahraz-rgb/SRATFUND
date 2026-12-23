@@ -240,6 +240,12 @@
    "perimetre": "subventions_operateurs",
    "sans_variation": [],
    "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
     "2022": 0.08460290672440385,
     "2023": 0.06617262419583336,
     "2024": 0.1619061734673486,
@@ -262,6 +268,12 @@
    "perimetre": "subventions_operateurs",
    "sans_variation": [],
    "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
     "2022": 0.08460290672440385,
     "2023": 0.06617262419583336,
     "2024": 0.1619061734673486,
@@ -284,6 +296,12 @@
    "perimetre": "subventions_operateurs",
    "sans_variation": [],
    "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
     "2022": 0.08460290672440385,
     "2023": 0.06617262419583336,
     "2024": 0.1619061734673486,
@@ -306,6 +324,12 @@
    "perimetre": "subventions_operateurs",
    "sans_variation": [],
    "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
     "2022": 0.08460290672440385,
     "2023": 0.06617262419583336,
     "2024": 0.1619061734673486,
@@ -328,6 +352,12 @@
    "perimetre": "subventions_operateurs",
    "sans_variation": [],
    "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
     "2022": 0.08460290672440385,
     "2023": 0.06617262419583336,
     "2024": 0.1619061734673486,
@@ -350,6 +380,12 @@
    "perimetre": "subventions_operateurs",
    "sans_variation": [],
    "historique": {
+    "2016": -0.08160173646213587,
+    "2017": 0.03814095684863483,
+    "2018": 2.7077679596933653,
+    "2019": -0.004270635416428359,
+    "2020": -0.007340440088894229,
+    "2021": 0.20882633093838754,
     "2022": 0.08460290672440385,
     "2023": 0.06617262419583336,
     "2024": 0.1619061734673486,
@@ -663,7 +699,7 @@
   },
   {
    "code": "149",
-   "libelle": "Compétitivité et durabilité de l'agriculture, de l'agroalimentaire, de la forêt, de la pêche et de l'aquaculture",
+   "libelle": "Compétitivité et durabilité de l'agriculture et de l'agroalimentaire",
    "perimetre": "subventions_operateurs",
    "cp_base": 1147451678.0,
    "cp_cible": 1128188453.0,
@@ -699,7 +735,7 @@
   },
   {
    "code": "155",
-   "libelle": "Conception, gestion et évaluation des politiques de l'emploi et du travail",
+   "libelle": "Soutien des ministères sociaux",
    "perimetre": "subventions_operateurs",
    "cp_base": 640270876.0,
    "cp_cible": 644798044.0,
@@ -759,7 +795,7 @@
   },
   {
    "code": "169",
-   "libelle": "Reconnaissance et réparation en faveur du monde combattant",
+   "libelle": "Reconnaissance et réparation en faveur du monde combattant, mémoire et liens avec la Nation",
    "perimetre": "subventions_operateurs",
    "cp_base": 236364394.0,
    "cp_cible": 191724408.0,
@@ -927,7 +963,7 @@
   },
   {
    "code": "205",
-   "libelle": "Affaires maritimes",
+   "libelle": "Mer, pêche et aquaculture",
    "perimetre": "subventions_operateurs",
    "cp_base": 66966112.0,
    "cp_cible": 80120177.0,
@@ -975,7 +1011,7 @@
   },
   {
    "code": "214",
-   "libelle": "Soutien de la politique de l'éducation nationale",
+   "libelle": "Conduite et soutien des politiques de l’enseignement, de la recherche, de la jeunesse, de la vie associative et des sports",
    "perimetre": "subventions_operateurs",
    "cp_base": 140584142.0,
    "cp_cible": 131181984.0,
@@ -1309,6 +1345,41 @@
    "annees": "2025-2026"
   },
   {
+   "jeu": "lfi2016",
+   "source_url": "https://data.economie.gouv.fr/api/v2/catalog/datasets/loi-de-finances-initiale-pour-2016-lfi-2016/attachments/lfi2016_bg_action_titre_csv",
+   "licence": "Licence Ouverte 2.0",
+   "publie_le": "2018-12-13",
+   "annees": "2015-2016"
+  },
+  {
+   "jeu": "lfi2017",
+   "source_url": "https://data.economie.gouv.fr/api/v2/catalog/datasets/loi-de-finances-initiale-pour-2017-lfi-2017/attachments/lfi2017_bg_action_titre_csv",
+   "licence": "Licence Ouverte 2.0",
+   "publie_le": "2018-12-13",
+   "annees": "2017-2017"
+  },
+  {
+   "jeu": "lfi2018",
+   "source_url": "https://data.economie.gouv.fr/api/v2/catalog/datasets/loi-de-finances-initiale-pour-2018-lfi-2018/attachments/lfi_2018_act_cat_tit_bg_cas_ccf_csv",
+   "licence": "Licence Ouverte 2.0",
+   "publie_le": "2018-12-13",
+   "annees": "2018-2018"
+  },
+  {
+   "jeu": "lfi2019",
+   "source_url": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/loi-de-finances-initiale-pour-2019-lfi-2019/exports/json",
+   "licence": "Licence Ouverte 1.0",
+   "publie_le": "2019-03-21",
+   "annees": "2019-2019"
+  },
+  {
+   "jeu": "lfi2020",
+   "source_url": "https://data.economie.gouv.fr/api/v2/catalog/datasets/projet-de-loi-de-finances-initiale-pour-2020-lfi-2020/attachments/lfi2020_credits_csv",
+   "licence": "Licence Ouverte 2.0",
+   "publie_le": "2020-02-03",
+   "annees": "2020-2020"
+  },
+  {
    "jeu": "lfi2021",
    "source_url": "https://data.economie.gouv.fr/api/v2/catalog/datasets/projet-de-loi-de-finances-initiale-pour-2021-lfi-2021/attachments/lfi2021_credits_ae_cp_csv",
    "licence": "Licence Ouverte 2.0",
@@ -1335,6 +1406,27 @@
    "licence": "Licence Ouverte 2.0",
    "publie_le": "2026-11-09",
    "annees": "2026-2027"
+  },
+  {
+   "jeu": "plf2018",
+   "source_url": "https://data.economie.gouv.fr/api/v2/catalog/datasets/projet-de-loi-de-finances-pour-2018-plf-2018-donnees-du-plf-et-des-annexes-proje/attachments/plf2018_bg_msn_dest_csv",
+   "licence": "Licence Ouverte 2.0",
+   "publie_le": "2018-12-13",
+   "annees": "2018-2018"
+  },
+  {
+   "jeu": "plf2019",
+   "source_url": "https://static.data.gouv.fr/resources/projet-de-loi-de-finances-pour-2019-plf-2019-budget-general-budgets-annexes-comptes-speciaux/20181011-174318/plf2019-bg-msn-dest.csv",
+   "licence": "Licence Ouverte 2.0",
+   "publie_le": "2018-12-13",
+   "annees": "2019-2019"
+  },
+  {
+   "jeu": "plf2020",
+   "source_url": "https://data.economie.gouv.fr/api/v2/catalog/datasets/projet-de-loi-de-finances-pour-2020-plf-2020-donnees-du-plf-et-des-annexes-proje/attachments/plf_2020_credits_csv",
+   "licence": "Licence Ouverte 2.0",
+   "publie_le": "2019-10-02",
+   "annees": "2020-2020"
   },
   {
    "jeu": "plf2024",

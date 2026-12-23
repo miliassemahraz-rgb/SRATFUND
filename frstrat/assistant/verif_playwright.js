@@ -318,6 +318,8 @@ async function verifierFrance2030(navigateur, enIframe) {
   verifie(/Aides France 2030 opérées par l'ADEME/.test(txt) && /avances remboursables/.test(txt) && !!(await cible.$('#tab-f2030-aides')), nom + ' : aides observées, avances comptées à part');
   verifie(!!(await cible.$('#tab-f2030-prev')) && /rang|hors classement/i.test(txt), nom + ' : prévisions 2027-2029 et rang général');
   verifie(/Couverture partielle/.test(txt), nom + ' : couverture partielle signalée');
+  verifie(/Feuille de route/.test(await cible.innerText('#tab-f2030-prev')) && /dispositif : |absent/.test(await cible.innerText('#tab-f2030-prev')), nom + ' : place dans la feuille de route par année');
+  verifie(await cible.evaluate(() => { const n = document.getElementById('f2030-divergence'); const t = document.getElementById('tab-f2030-prev').innerText; return !/éviter/.test(t) || (!!n && /Deux signaux/.test(n.innerText) && /déjà approuvée/.test(n.innerText)); }), nom + ' : rang élevé et « à éviter » expliqués ensemble');
   verifie(/Prévision indicative ; fiabilité mesurée : .* un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains\./.test(txt), nom + ' : mention obligatoire');
   verifie((await cible.$$('#v-france-2030 button[data-csv]')).length >= 2, nom + ' : exports CSV');
   await aller(cible, 'synthese'); await attends(300);

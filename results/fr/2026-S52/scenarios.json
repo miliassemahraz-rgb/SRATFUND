@@ -407,7 +407,7 @@
   }
  },
  "version_collecte": "2026-S52",
- "as_of": "2026-12-22",
+ "as_of": "2026-12-23",
  "sensibilite": {
   "central": {
    "ecart_moyen": 0.0,
@@ -454,8 +454,8 @@
    "ecart_moyen_structurel": 0.0
   },
   "rigueur_budgetaire": {
-   "ecart_moyen": -0.005182926829268291,
-   "ecart_pondere": -0.018514148589529822,
+   "ecart_moyen": -0.005182926829268292,
+   "ecart_pondere": -0.01855087307508374,
    "par_horizon": {
     "2027": -0.005182926829268292,
     "2028": -0.005182926829268292,
@@ -466,11 +466,11 @@
     "emploi_formation": 0.0,
     "energie": -0.04999999999999999,
     "export": 0.0,
-    "industrie_decarbonation": -0.015384615384615382,
+    "industrie_decarbonation": -0.015384615384615389,
     "innovation": 0.0,
     "numerique": 0.0,
     "recherche": 0.0,
-    "territoires": -0.04999999999999999
+    "territoires": -0.049999999999999996
    },
    "par_famille_ml": {
     "autre": 0.0,
@@ -543,7 +543,7 @@
   },
   "ralentissement": {
    "ecart_moyen": -0.02018292682926831,
-   "ecart_pondere": -0.02344909189756883,
+   "ecart_pondere": -0.023460039521695397,
    "par_horizon": {
     "2027": -0.02018292682926831,
     "2028": -0.02018292682926831,
@@ -554,7 +554,7 @@
     "emploi_formation": -0.01999999999999998,
     "energie": -0.01857142857142858,
     "export": -0.020000000000000018,
-    "industrie_decarbonation": -0.05000000000000006,
+    "industrie_decarbonation": -0.05000000000000005,
     "innovation": -0.050000000000000044,
     "numerique": -0.020000000000000018,
     "recherche": -0.020000000000000028,
@@ -587,7 +587,7 @@
   },
   "acceleration_transition": {
    "ecart_moyen": 0.015853658536585363,
-   "ecart_pondere": 0.05258317246199695,
+   "ecart_pondere": 0.052641118405951426,
    "par_horizon": {
     "2027": 0.015853658536585363,
     "2028": 0.015853658536585363,
@@ -630,19 +630,19 @@
    "ecart_moyen_structurel": 0.016463414634146342
   },
   "plf_2027": {
-   "ecart_moyen": 0.002739499563551972,
-   "ecart_pondere": 0.020486203459361363,
+   "ecart_moyen": 0.002739499563551971,
+   "ecart_pondere": 0.020516175668628733,
    "par_horizon": {
-    "2027": 0.0027394995635519714,
-    "2028": 0.0027394995635519714,
-    "2029": 0.0027394995635519714
+    "2027": 0.002739499563551971,
+    "2028": 0.002739499563551971,
+    "2029": 0.002739499563551971
    },
    "par_famille": {
     "autre": 0.0,
     "emploi_formation": 0.0,
     "energie": 0.04275398977464619,
     "export": 0.0,
-    "industrie_decarbonation": 0.02307692307692308,
+    "industrie_decarbonation": 0.023076923076923064,
     "innovation": 0.0,
     "numerique": 0.0,
     "recherche": 0.0,
@@ -678,84 +678,84 @@
  "classement_plf_2027": {
   "2027": {
    "top_k": 10,
-   "n_options": 104,
+   "n_options": 108,
    "n_rangs_changes": 11,
    "changements": [
     {
      "id": "ademe_fonds_chaleur_geothermie",
      "libelle": "Fonds Chaleur - géothermie et aérothermie (ADEME)",
-     "rang_central": 34,
-     "rang_plf": 30,
-     "ecart": 4
+     "rang_central": 31,
+     "rang_plf": 29,
+     "ecart": 2
     },
     {
      "id": "ademe_batiment_construction",
      "libelle": "Bâtiment : rénovation, construction bas carbone, ORENO, CRHOS (ADEME)",
-     "rang_central": 33,
-     "rang_plf": 34,
+     "rang_central": 29,
+     "rang_plf": 30,
      "ecart": -1
+    },
+    {
+     "id": "ademe_decarbonation_industrie",
+     "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
+     "rang_central": 1,
+     "rang_plf": 2,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+     "rang_central": 8,
+     "rang_plf": 7,
+     "ecart": 1
     },
     {
      "id": "ademe_fonds_chaleur_chaleur_fatale",
      "libelle": "Fonds Chaleur - récupération de chaleur fatale (ADEME)",
-     "rang_central": 38,
-     "rang_plf": 37,
+     "rang_central": 36,
+     "rang_plf": 35,
      "ecart": 1
     },
     {
-     "id": "fts_esf_emploi",
-     "libelle": "FSE+ et emploi et innovation sociale",
+     "id": "ademe_fonds_chaleur_reseaux",
+     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+     "rang_central": 7,
+     "rang_plf": 8,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_methanisation",
+     "libelle": "Méthanisation (ADEME)",
+     "rang_central": 35,
+     "rang_plf": 36,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_recherche_innovation",
+     "libelle": "Appels à projets de recherche et d'innovation (APR, RDI, R&D) (ADEME)",
      "rang_central": 30,
      "rang_plf": 31,
      "ecart": -1
     },
     {
-     "id": "horizon_eic_pathfinder_transition",
-     "libelle": "Horizon Europe - EIC Pathfinder et Transition",
-     "rang_central": 37,
-     "rang_plf": 38,
+     "id": "ademe_renouvellement_forestier",
+     "libelle": "Renouvellement forestier (ADEME)",
+     "rang_central": 67,
+     "rang_plf": 68,
      "ecart": -1
     },
     {
-     "id": "horizon_erc",
-     "libelle": "Horizon Europe - Conseil européen de la recherche (ERC)",
-     "rang_central": 32,
-     "rang_plf": 33,
-     "ecart": -1
-    },
-    {
-     "id": "horizon_msca",
-     "libelle": "Horizon Europe - actions Marie Sklodowska-Curie (MSCA)",
-     "rang_central": 31,
-     "rang_plf": 32,
-     "ecart": -1
-    },
-    {
-     "id": "reg52:autres-operations-ferroviaires",
-     "libelle": "Autres opérations ferroviaires",
-     "rang_central": 80,
-     "rang_plf": 81,
-     "ecart": -1
-    },
-    {
-     "id": "reg52:autres-operations-sur-le-materiel-roulant",
-     "libelle": "Autres opérations sur le matériel roulant",
-     "rang_central": 59,
-     "rang_plf": 60,
-     "ecart": -1
-    },
-    {
-     "id": "reg52:feder-programme-operationnel-regional-2014-2020",
-     "libelle": "FEDER-Programme Opérationnel Régional 2014-2020",
-     "rang_central": 60,
-     "rang_plf": 59,
+     "id": "france_2030_ademe",
+     "libelle": "France 2030 - volet opéré par l'ADEME (hors lignes déjà visibles dans les données ADEME)",
+     "rang_central": 2,
+     "rang_plf": 1,
      "ecart": 1
     },
     {
-     "id": "reg52:soutien-aux-investissements-touristiques",
-     "libelle": "Soutien aux investissements touristiques",
-     "rang_central": 81,
-     "rang_plf": 80,
+     "id": "reg53:aeroports",
+     "libelle": "Aéroports",
+     "rang_central": 68,
+     "rang_plf": 67,
      "ecart": 1
     }
    ],
@@ -765,60 +765,60 @@
     {
      "id": "france_2030_ademe",
      "libelle": "France 2030 - volet opéré par l'ADEME (hors lignes déjà visibles dans les données ADEME)",
-     "rang_central": 1,
+     "rang_central": 2,
      "rang_plf": 1
     },
     {
      "id": "ademe_decarbonation_industrie",
      "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
-     "rang_central": 2,
+     "rang_central": 1,
      "rang_plf": 2
-    },
-    {
-     "id": "fts_innovation_fund",
-     "libelle": "Fonds pour l'innovation (Innovation Fund)",
-     "rang_central": 3,
-     "rang_plf": 3
     },
     {
      "id": "fts_cef_transport",
      "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
+     "rang_central": 3,
+     "rang_plf": 3
+    },
+    {
+     "id": "fts_innovation_fund",
+     "libelle": "Fonds pour l'innovation (Innovation Fund)",
      "rang_central": 4,
      "rang_plf": 4
     },
     {
-     "id": "fts_defence_industrie",
-     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
+     "id": "fv_recyclage_foncier",
+     "libelle": "Fonds vert - recyclage foncier et friches",
      "rang_central": 5,
      "rang_plf": 5
     },
     {
-     "id": "fv_recyclage_foncier",
-     "libelle": "Fonds vert - recyclage foncier et friches",
+     "id": "fts_defence_industrie",
+     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
      "rang_central": 6,
      "rang_plf": 6
     },
     {
-     "id": "ademe_filiere_bois_biosource",
-     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
-     "rang_central": 7,
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+     "rang_central": 8,
      "rang_plf": 7
     },
     {
      "id": "ademe_fonds_chaleur_reseaux",
      "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
-     "rang_central": 8,
+     "rang_central": 7,
      "rang_plf": 8
     },
     {
-     "id": "ademe_fonds_chaleur_biomasse",
-     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+     "id": "ademe_filiere_bois_biosource",
+     "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
      "rang_central": 9,
      "rang_plf": 9
     },
     {
-     "id": "ademe_economie_circulaire_entreprises",
-     "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
+     "id": "horizon_eic_accelerator",
+     "libelle": "Horizon Europe - EIC Accelerator",
      "rang_central": 10,
      "rang_plf": 10
     }
@@ -827,33 +827,65 @@
     "rang_max": 20,
     "n": 9,
     "sortent": [],
-    "rang_change": []
+    "rang_change": [
+     {
+      "id": "ademe_decarbonation_industrie",
+      "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
+      "rang_central": 1,
+      "rang_plf": 2
+     },
+     {
+      "id": "ademe_fonds_chaleur_biomasse",
+      "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+      "rang_central": 8,
+      "rang_plf": 7
+     },
+     {
+      "id": "ademe_fonds_chaleur_reseaux",
+      "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+      "rang_central": 7,
+      "rang_plf": 8
+     },
+     {
+      "id": "france_2030_ademe",
+      "libelle": "France 2030 - volet opéré par l'ADEME (hors lignes déjà visibles dans les données ADEME)",
+      "rang_central": 2,
+      "rang_plf": 1
+     }
+    ]
    }
   },
   "2028": {
    "top_k": 10,
-   "n_options": 104,
-   "n_rangs_changes": 10,
+   "n_options": 108,
+   "n_rangs_changes": 13,
    "changements": [
     {
      "id": "ademe_fonds_chaleur_geothermie",
      "libelle": "Fonds Chaleur - géothermie et aérothermie (ADEME)",
      "rang_central": 35,
-     "rang_plf": 29,
-     "ecart": 6
+     "rang_plf": 30,
+     "ecart": 5
     },
     {
-     "id": "horizon_eic_pathfinder_transition",
-     "libelle": "Horizon Europe - EIC Pathfinder et Transition",
-     "rang_central": 29,
-     "rang_plf": 31,
-     "ecart": -2
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+     "rang_central": 10,
+     "rang_plf": 8,
+     "ecart": 2
     },
     {
      "id": "ademe_batiment_construction",
      "libelle": "Bâtiment : rénovation, construction bas carbone, ORENO, CRHOS (ADEME)",
-     "rang_central": 33,
-     "rang_plf": 34,
+     "rang_central": 31,
+     "rang_plf": 32,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_decarbonation_industrie",
+     "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
+     "rang_central": 1,
+     "rang_plf": 2,
      "ecart": -1
     },
     {
@@ -864,17 +896,45 @@
      "ecart": -1
     },
     {
-     "id": "ademe_fonds_chaleur_biomasse",
-     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
-     "rang_central": 10,
-     "rang_plf": 9,
+     "id": "ademe_fonds_chaleur_chaleur_fatale",
+     "libelle": "Fonds Chaleur - récupération de chaleur fatale (ADEME)",
+     "rang_central": 39,
+     "rang_plf": 38,
      "ecart": 1
     },
     {
-     "id": "fts_esf_emploi",
-     "libelle": "FSE+ et emploi et innovation sociale",
-     "rang_central": 31,
-     "rang_plf": 32,
+     "id": "ademe_fonds_chaleur_reseaux",
+     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+     "rang_central": 8,
+     "rang_plf": 9,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_methanisation",
+     "libelle": "Méthanisation (ADEME)",
+     "rang_central": 38,
+     "rang_plf": 39,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_pacte_industrie",
+     "libelle": "PACTE Industrie et opérations collectives de décarbonation (ADEME)",
+     "rang_central": 34,
+     "rang_plf": 35,
+     "ecart": -1
+    },
+    {
+     "id": "france_2030_ademe",
+     "libelle": "France 2030 - volet opéré par l'ADEME (hors lignes déjà visibles dans les données ADEME)",
+     "rang_central": 2,
+     "rang_plf": 1,
+     "ecart": 1
+    },
+    {
+     "id": "horizon_eic_pathfinder_transition",
+     "libelle": "Horizon Europe - EIC Pathfinder et Transition",
+     "rang_central": 30,
+     "rang_plf": 31,
      "ecart": -1
     },
     {
@@ -887,22 +947,8 @@
     {
      "id": "horizon_msca",
      "libelle": "Horizon Europe - actions Marie Sklodowska-Curie (MSCA)",
-     "rang_central": 34,
-     "rang_plf": 35,
-     "ecart": -1
-    },
-    {
-     "id": "reg52:liaison-helicoptere-ile-d-yeu",
-     "libelle": "Liaison hélicoptère Ile d'Yeu",
-     "rang_central": 76,
-     "rang_plf": 75,
-     "ecart": 1
-    },
-    {
-     "id": "reg53:developpement-des-secteurs-cles-de-l-economie-bretonne",
-     "libelle": "Développement des secteurs clés de l'économie bretonne",
-     "rang_central": 75,
-     "rang_plf": 76,
+     "rang_central": 33,
+     "rang_plf": 34,
      "ecart": -1
     }
    ],
@@ -912,55 +958,55 @@
     {
      "id": "france_2030_ademe",
      "libelle": "France 2030 - volet opéré par l'ADEME (hors lignes déjà visibles dans les données ADEME)",
-     "rang_central": 1,
+     "rang_central": 2,
      "rang_plf": 1
     },
     {
      "id": "ademe_decarbonation_industrie",
      "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
-     "rang_central": 2,
+     "rang_central": 1,
      "rang_plf": 2
-    },
-    {
-     "id": "fts_innovation_fund",
-     "libelle": "Fonds pour l'innovation (Innovation Fund)",
-     "rang_central": 3,
-     "rang_plf": 3
     },
     {
      "id": "fts_cef_transport",
      "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
-     "rang_central": 4,
-     "rang_plf": 4
+     "rang_central": 3,
+     "rang_plf": 3
     },
     {
      "id": "fv_recyclage_foncier",
      "libelle": "Fonds vert - recyclage foncier et friches",
+     "rang_central": 4,
+     "rang_plf": 4
+    },
+    {
+     "id": "fts_innovation_fund",
+     "libelle": "Fonds pour l'innovation (Innovation Fund)",
      "rang_central": 5,
      "rang_plf": 5
     },
     {
-     "id": "horizon_eic_accelerator",
-     "libelle": "Horizon Europe - EIC Accelerator",
+     "id": "fts_defence_industrie",
+     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
      "rang_central": 6,
      "rang_plf": 6
     },
     {
-     "id": "fts_defence_industrie",
-     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
+     "id": "horizon_eic_accelerator",
+     "libelle": "Horizon Europe - EIC Accelerator",
      "rang_central": 7,
      "rang_plf": 7
-    },
-    {
-     "id": "ademe_fonds_chaleur_reseaux",
-     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
-     "rang_central": 8,
-     "rang_plf": 8
     },
     {
      "id": "ademe_fonds_chaleur_biomasse",
      "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
      "rang_central": 10,
+     "rang_plf": 8
+    },
+    {
+     "id": "ademe_fonds_chaleur_reseaux",
+     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+     "rang_central": 8,
      "rang_plf": 9
     },
     {
@@ -972,54 +1018,107 @@
    ],
    "noyau_stable": {
     "rang_max": 20,
-    "n": 8,
+    "n": 9,
     "sortent": [],
     "rang_change": [
+     {
+      "id": "ademe_decarbonation_industrie",
+      "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
+      "rang_central": 1,
+      "rang_plf": 2
+     },
      {
       "id": "ademe_fonds_chaleur_biomasse",
       "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
       "rang_central": 10,
+      "rang_plf": 8
+     },
+     {
+      "id": "ademe_fonds_chaleur_reseaux",
+      "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+      "rang_central": 8,
       "rang_plf": 9
+     },
+     {
+      "id": "france_2030_ademe",
+      "libelle": "France 2030 - volet opéré par l'ADEME (hors lignes déjà visibles dans les données ADEME)",
+      "rang_central": 2,
+      "rang_plf": 1
      }
     ]
    }
   },
   "2029": {
    "top_k": 10,
-   "n_options": 104,
-   "n_rangs_changes": 5,
+   "n_options": 108,
+   "n_rangs_changes": 10,
    "changements": [
+    {
+     "id": "ademe_fonds_chaleur_chaleur_fatale",
+     "libelle": "Fonds Chaleur - récupération de chaleur fatale (ADEME)",
+     "rang_central": 38,
+     "rang_plf": 36,
+     "ecart": 2
+    },
     {
      "id": "ademe_fonds_chaleur_geothermie",
      "libelle": "Fonds Chaleur - géothermie et aérothermie (ADEME)",
-     "rang_central": 33,
+     "rang_central": 31,
      "rang_plf": 29,
-     "ecart": 4
+     "ecart": 2
     },
     {
      "id": "ademe_batiment_construction",
      "libelle": "Bâtiment : rénovation, construction bas carbone, ORENO, CRHOS (ADEME)",
-     "rang_central": 32,
-     "rang_plf": 33,
-     "ecart": -1
-    },
-    {
-     "id": "ademe_industrie_velo_vehicules",
-     "libelle": "Industries du vélo et véhicules intermédiaires (ADEME)",
-     "rang_central": 31,
-     "rang_plf": 32,
-     "ecart": -1
-    },
-    {
-     "id": "horizon_eic_pathfinder_transition",
-     "libelle": "Horizon Europe - EIC Pathfinder et Transition",
      "rang_central": 29,
      "rang_plf": 30,
      "ecart": -1
     },
     {
-     "id": "horizon_msca",
-     "libelle": "Horizon Europe - actions Marie Sklodowska-Curie (MSCA)",
+     "id": "ademe_decarbonation_industrie",
+     "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
+     "rang_central": 2,
+     "rang_plf": 3,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_fonds_chaleur_biomasse",
+     "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+     "rang_central": 9,
+     "rang_plf": 8,
+     "ecart": 1
+    },
+    {
+     "id": "ademe_fonds_chaleur_reseaux",
+     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+     "rang_central": 8,
+     "rang_plf": 9,
+     "ecart": -1
+    },
+    {
+     "id": "ademe_methanisation",
+     "libelle": "Méthanisation (ADEME)",
+     "rang_central": 37,
+     "rang_plf": 38,
+     "ecart": -1
+    },
+    {
+     "id": "france_2030_ademe",
+     "libelle": "France 2030 - volet opéré par l'ADEME (hors lignes déjà visibles dans les données ADEME)",
+     "rang_central": 3,
+     "rang_plf": 2,
+     "ecart": 1
+    },
+    {
+     "id": "horizon_csa",
+     "libelle": "Horizon Europe - actions de coordination et de soutien (CSA)",
+     "rang_central": 36,
+     "rang_plf": 37,
+     "ecart": -1
+    },
+    {
+     "id": "horizon_eic_pathfinder_transition",
+     "libelle": "Horizon Europe - EIC Pathfinder et Transition",
      "rang_central": 30,
      "rang_plf": 31,
      "ecart": -1
@@ -1029,21 +1128,21 @@
    "sorties_top": [],
    "top_central": [
     {
-     "id": "france_2030_ademe",
-     "libelle": "France 2030 - volet opéré par l'ADEME (hors lignes déjà visibles dans les données ADEME)",
+     "id": "fts_cef_transport",
+     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
      "rang_central": 1,
      "rang_plf": 1
+    },
+    {
+     "id": "france_2030_ademe",
+     "libelle": "France 2030 - volet opéré par l'ADEME (hors lignes déjà visibles dans les données ADEME)",
+     "rang_central": 3,
+     "rang_plf": 2
     },
     {
      "id": "ademe_decarbonation_industrie",
      "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
      "rang_central": 2,
-     "rang_plf": 2
-    },
-    {
-     "id": "fts_cef_transport",
-     "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - transports",
-     "rang_central": 3,
      "rang_plf": 3
     },
     {
@@ -1065,21 +1164,21 @@
      "rang_plf": 6
     },
     {
-     "id": "ademe_fonds_chaleur_reseaux",
-     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+     "id": "fts_defence_industrie",
+     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
      "rang_central": 7,
      "rang_plf": 7
     },
     {
      "id": "ademe_fonds_chaleur_biomasse",
      "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
-     "rang_central": 8,
+     "rang_central": 9,
      "rang_plf": 8
     },
     {
-     "id": "fts_defence_industrie",
-     "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
-     "rang_central": 9,
+     "id": "ademe_fonds_chaleur_reseaux",
+     "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+     "rang_central": 8,
      "rang_plf": 9
     },
     {
@@ -1091,9 +1190,34 @@
    ],
    "noyau_stable": {
     "rang_max": 20,
-    "n": 8,
+    "n": 9,
     "sortent": [],
-    "rang_change": []
+    "rang_change": [
+     {
+      "id": "ademe_decarbonation_industrie",
+      "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
+      "rang_central": 2,
+      "rang_plf": 3
+     },
+     {
+      "id": "ademe_fonds_chaleur_biomasse",
+      "libelle": "Fonds Chaleur - biomasse et bois énergie, BCIAT (ADEME)",
+      "rang_central": 9,
+      "rang_plf": 8
+     },
+     {
+      "id": "ademe_fonds_chaleur_reseaux",
+      "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+      "rang_central": 8,
+      "rang_plf": 9
+     },
+     {
+      "id": "france_2030_ademe",
+      "libelle": "France 2030 - volet opéré par l'ADEME (hors lignes déjà visibles dans les données ADEME)",
+      "rang_central": 3,
+      "rang_plf": 2
+     }
+    ]
    }
   }
  }
