@@ -203,9 +203,9 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
             quar, bilan = None, None
             if table == "aides" and len(df):          # nettoyage (HF-94) : après la lecture brute, avant validation et dédoublonnage
                 df, quar, bilan = nettoyage.appliquer(df, name, today)
-            ctl = controles.compare(prev_m, name, df, cols)
+            ctl = controles.compare(prev_m, name, df, cols, (cfg.get("colonnes_acceptees") or {}).get(name))
             alertes += ctl
-            if any(controles.COLONNES in a for a in ctl):
+            if any(controles.COLONNES + "." in a or controles.COLONNES + " (" in a for a in ctl):
                 reprise(name, "colonnes changées : source arrêtée, aucune ligne lue")
                 continue
             ecartees = int(df.attrs.get("dropped", 0))

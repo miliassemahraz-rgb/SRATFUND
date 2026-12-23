@@ -18,6 +18,10 @@ targeting:                        # Task 10
 
 collecte:                         # outil de collecte hebdomadaire (voir frstrat/docs/SOURCES.md § 1)
   branche_donnees: donnees-fr
+  # Changements de colonnes VOULUS (empreinte `colonnes_sha` du nouvel ensemble de colonnes brutes) : la source n'est pas arrêtée,
+  # le changement est signalé « changement déclaré ». Tout autre changement arrête la source (reprise de la version précédente).
+  colonnes_acceptees:
+    budget_etat: ["926e7b55d3677d49"]      # 23/12/2026 : ajout des LFI 2015-2020 et PLF 2016-2020 (HF-103)
   sources:
     ademe:
       enabled: true

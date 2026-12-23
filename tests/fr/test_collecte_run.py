@@ -514,3 +514,13 @@ def test_reprise_d_une_source_repart_des_fichiers_masques(tmp_path):
     go(tmp_path, W51, f)
     part = pd.read_parquet(tmp_path / "data/collecte/2026-S51" / "aides" / "ademe.parquet")
     assert "552123457" not in part.to_csv()
+
+
+def test_changement_de_colonnes_declare_ne_stoppe_pas_la_source():
+    from frstrat.collecte import controles
+    prev = {"sources": {"x": {"colonnes_sha": controles.colonnes_sha(["a"]), "colonnes": ["a"], "lignes": 1}}}
+    df = pd.DataFrame({"a": [1], "b": [2]})
+    imprevu = controles.compare(prev, "x", df, ["a", "b"])
+    assert imprevu and "colonnes changées (" in imprevu[0]
+    declare = controles.compare(prev, "x", df, ["a", "b"], [controles.colonnes_sha(["a", "b"])])
+    assert declare and controles.ACCEPTEES in declare[0] and "colonnes changées (" not in declare[0]
