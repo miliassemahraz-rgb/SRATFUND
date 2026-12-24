@@ -1,4 +1,4 @@
-"""Surveillance de la qualité des données collectées (HF-92, seuils PROPOSÉS dans `config/fr/qualite.yaml`).
+"""Surveillance de la qualité des données collectées (HF-92, seuils APPROUVÉS le 24/12/2026 dans `config/fr/qualite.yaml`).
 
 Pour chaque source, à chaque collecte : fraîcheur (date de la donnée la plus récente, retard), nombre de lignes et écart avec
 la version précédente, colonnes brutes ajoutées ou retirées, part de montants nuls ou négatifs, doublons, montants aberrants,

@@ -3815,7 +3815,7 @@
    }
   },
   "historique": {
-   "statut": "proposee",
+   "statut": "approuvee",
    "annee_debut": 2016,
    "annee_fin": 2026,
    "premiere_origine": 2019,
@@ -4416,43 +4416,43 @@
      "famille": "diagnostic",
      "metriques": {
       "auc": 0.9140691102311571,
-      "brier": 0.11456408810159334,
-      "ece": 0.058835701757042884,
+      "brier": 0.11456408810159327,
+      "ece": 0.05883570175704294,
       "calibration": [
        {
         "classe": 1,
         "n": 10,
-        "p_moyenne": 0.19268044002409326,
+        "p_moyenne": 0.19268044002409196,
         "frequence": 0.2
        },
        {
         "classe": 2,
         "n": 57,
-        "p_moyenne": 0.24672746726250705,
+        "p_moyenne": 0.24672746726250844,
         "frequence": 0.17543859649122806
        },
        {
         "classe": 3,
         "n": 51,
-        "p_moyenne": 0.38218159528478646,
+        "p_moyenne": 0.38218159528478485,
         "frequence": 0.19607843137254902
        },
        {
         "classe": 4,
         "n": 55,
-        "p_moyenne": 0.44151489339129585,
+        "p_moyenne": 0.44151489339129707,
         "frequence": 0.2
        },
        {
         "classe": 5,
         "n": 33,
-        "p_moyenne": 0.535060883691226,
+        "p_moyenne": 0.5350608836912338,
         "frequence": 0.45454545454545453
        },
        {
         "classe": 6,
         "n": 73,
-        "p_moyenne": 0.6470707318453148,
+        "p_moyenne": 0.6470707318453189,
         "frequence": 0.684931506849315
        },
        {

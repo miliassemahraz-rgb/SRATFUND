@@ -494,7 +494,7 @@ def _budget(res: dict) -> dict | None:
         return None
     pd_ = {}
     for did, x in (b.get("dispositifs") or {}).items():
-        pd_[did] = _c({"pg": x.get("programmes"), "vc": _f(x.get("var_cp"), 4), "va": _f(x.get("var_ae"), 4),
+        pd_[did] = _c({"pg": x.get("programmes"), "st": x.get("statut"), "vc": _f(x.get("var_cp"), 4), "va": _f(x.get("var_ae"), 4),
                        "cb": _m(x.get("cp_base")), "cc": _m(x.get("cp_cible")), "ab": _m(x.get("ae_base")), "ac": _m(x.get("ae_cible")),
                        "pe": x.get("perimetre"), "j": x.get("justification"), "sv": x.get("sans_variation") or None,
                        "h": {str(k): _f(v, 4) for k, v in (x.get("historique") or {}).items()} or None})

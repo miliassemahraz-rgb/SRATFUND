@@ -207,7 +207,7 @@ def build(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame, reg
 
     exclues = {str(k): {int(y) for y in v} for k, v in (par.get("annees_exclues") or {}).items()}
 
-    # Première année publiée par source (HF-101, proposée) : avant qu'une source publie, ses dispositifs ne sont pas observés ;
+    # Première année publiée par source (HF-101, approuvée) : avant qu'une source publie, ses dispositifs ne sont pas observés ;
     # un zéro y serait une absence de données, pas une absence d'aides. Ces années sont marquées incomplètes.
     premiere: dict[str, int] = {}
     if (par.get("debut_par_source") or "") == "auto":

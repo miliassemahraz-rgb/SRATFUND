@@ -412,7 +412,7 @@ def test_comparaison_origines_communes():
 
 
 def test_origine_exclue_du_choix_reste_calculee_mais_hors_moyenne_d3():
-    """HF-93 (proposée) : une origine listée dans `origines_exclues_choix` reste calculée et affichée, mais n'entre pas dans
+    """HF-93 (approuvée) : une origine listée dans `origines_exclues_choix` reste calculée et affichée, mais n'entre pas dans
     la moyenne qui sert à la règle D3."""
     import copy
 

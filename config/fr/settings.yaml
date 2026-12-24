@@ -98,7 +98,7 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
       url: "https://www.data.gouv.fr/api/1/datasets/"       # ?schema=scdl/subventions : un jeu par collectivité, licences variées
     scdl_hors_schema:
       enabled: true
-      # Subventions publiées par des collectivités et opérateurs publics SANS déclarer le schéma SCDL (HF-98, PROPOSÉE). Découverte par l'API
+      # Subventions publiées par des collectivités et opérateurs publics SANS déclarer le schéma SCDL (HF-98, APPROUVÉE). Découverte par l'API
       # documentée de data.gouv.fr, limitée à la LISTE BLANCHE d'éditeurs ci-dessous ; lecture par tabular-api.data.gouv.fr.
       url: "https://www.data.gouv.fr/api/1/datasets/"
       tabular: "https://tabular-api.data.gouv.fr/api/resources/{rid}/"
@@ -194,7 +194,7 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
       # un jeu par PLF = crédits attribués de l'exercice N-2. Exercice 2022 absent (jeu du PLF 2024 agrégé, sans détail). Un export par jeu et par semaine.
       url: "https://data.economie.gouv.fr/api"
       licence: "Licence Ouverte 2.0 (PLF 2024 : non spécifiée)"
-      # HF-96 (proposée) : un dispositif par programme budgétaire (LOLF) quand il porte au moins ce nombre d'aides ; le reste : autre:annexe_jaune.
+      # HF-96 (approuvée) : un dispositif par programme budgétaire (LOLF) quand il porte au moins ce nombre d'aides ; le reste : autre:annexe_jaune.
       min_aides_dispositif: 20
       jeux:
         - {exercice: 2016, format: csv, url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/projet-de-loi-de-finances-pour-2018-plf-2018-donnees-de-lannexe-jaune-effort-fin/exports/csv?use_labels=false"}
@@ -260,7 +260,7 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
       organisation: "534fff8ea3a7292c64a77f02"          # Ministères économiques et financiers (data.gouv.fr)
       annee_plf: 2027                                    # veille : la LFI de cette année est-elle publiée en données ouvertes ?
       jeux:
-        # Historique 2015-2020 (HF-103, proposée) : mêmes producteurs, Licence Ouverte ; formats variés décrits colonne par colonne.
+        # Historique 2015-2020 (HF-103, approuvée) : mêmes producteurs, Licence Ouverte ; formats variés décrits colonne par colonne.
         - {id: lfi2016, format: csv_hist, annee: 2016, datagouv: 57ce8c3cc751df1a7f97bae5,
            url: "https://data.economie.gouv.fr/api/v2/catalog/datasets/loi-de-finances-initiale-pour-2016-lfi-2016/attachments/lfi2016_bg_action_titre_csv",
            colonnes: {mission: mission, programme: programme, action: action, action_libelle: libelleaction},

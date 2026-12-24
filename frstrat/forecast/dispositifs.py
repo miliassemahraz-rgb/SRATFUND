@@ -324,7 +324,7 @@ def _bloc_fourchette(fpt: dict, alpha: float, publie: str, candidat: dict, choix
                                                  "couverture_largeur_unique": part(k, "couverts_unique", "n_unique", [c])[0]}
                                         for c in par_o}})
     lo_u, hi_u = conformal.intervalle(res, alpha, 1)
-    return {"statut": "proposé (HF-105)", "modele": publie, "seuils_eur": list(seuils),
+    return {"statut": "approuvé (HF-105)", "modele": publie, "seuils_eur": list(seuils),
             "min_erreurs_classe": int(fpt["min_erreurs_classe"]), "origines": list(communes), "classes": classes,
             "classes_en_repli": [c["classe"] for c in classes if c["repli"]],
             "largeur_unique": {"n_residus": int(len(res)), "q_bas": lo_u, "q_haut": hi_u},
@@ -373,7 +373,7 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
                 for n in CANDIDATS}
     entraine["empilement"] = {c: all(entraine[n][c] for n in ML) for c in cibles}
     communes = [c for c in cibles if all(entraine[n][c] for n in CANDIDATS)] or cibles
-    # HF-93 (proposée) : origines calculées et affichées mais retirées de la moyenne de la règle D3 (réglage de configuration)
+    # HF-93 (approuvée) : origines calculées et affichées mais retirées de la moyenne de la règle D3 (réglage de configuration)
     demandees = {int(c) for c in md.get("origines_exclues_choix") or []}
     exclues_choix = [c for c in communes if c in demandees]
     if exclues_choix and len(exclues_choix) < len(communes):
@@ -491,7 +491,7 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
                       "Variantes *_pool : ancienne formulation (niveau absolu du montant), une paire d'années à 2024.",
                       "Fourchette : quantile conforme des erreurs relatives des prévisions à un an faites dans "
                       "l'apprentissage (aucune à l'origine 2024 : pas assez d'erreurs)"
-                      + (", calculé par classe de taille du dernier montant connu (HF-105, proposée)."
+                      + (", calculé par classe de taille du dernier montant connu (HF-105, approuvée)."
                          if md.get("fourchette_par_taille") else "."),
                       "Empilement : moyenne des huit autres candidats, poids = inverse du MASE moyen des origines "
                       "précédentes (poids égaux à la première origine)."]}
@@ -676,7 +676,7 @@ def _experience_credits(origs, par: dict, var: pd.Series, communes: list, p_toda
            "notes": [
                "Variable : variation des crédits de paiement du programme rattaché (LFI de l'année précédente -> PLF de l'année cible), "
                "connue à l'origine (PLF déposé en octobre de l'année précédente, HF-14), bornée à "
-               f"[{cr['borne_basse']}, {cr['borne_haute']}]. Seuls les dispositifs rattachés dans config/fr/budget_programmes.yaml (statut proposé) "
+               f"[{cr['borne_basse']}, {cr['borne_haute']}]. Seuls les dispositifs rattachés dans config/fr/budget_programmes.yaml (rattachements HF-104 approuvés, HF-87 et HF-88 proposés) "
                "en bénéficient ; les autres gardent le ridge relatif de base.",
                "L'historique des variations mêle trois périmètres (crédits par programme, budget vert, subventions aux opérateurs) : "
                "on ne compare jamais deux périmètres dans une même variation, mais le coefficient appris les mélange.",
@@ -1072,7 +1072,7 @@ def table_contexte_long(version: str | None = None, base: Path | None = None) ->
 
 
 def _historique(aides, builder, res: dict) -> dict:
-    """HF-91 (proposée) : début du panel, années exclues, ruptures détectées et effectifs par origine (lisibles dans la Méthode)."""
+    """HF-91 (approuvée) : début du panel, années exclues, ruptures détectées et effectifs par origine (lisibles dans la Méthode)."""
     from frstrat import panel, ruptures
     par = panel.load_reglages()
     seuils = par.get("ruptures") or {}
@@ -1084,7 +1084,7 @@ def _historique(aides, builder, res: dict) -> dict:
     def meur(rs):
         return [{"cle": r["cle"], "annee": r["annee"], "avant_meur": round(float(r["avant_eur"]) / 1e6, 1),
                  "apres_meur": round(float(r["apres_eur"]) / 1e6, 1), "sens": r["sens"]} for r in rs]
-    return {"statut": "proposee", "annee_debut": par.get("annee_debut"), "annee_fin": par.get("annee_fin"),
+    return {"statut": "approuvee", "annee_debut": par.get("annee_debut"), "annee_fin": par.get("annee_fin"),
             "premiere_origine": load_reglages().get("premiere_origine"),
             "annees_exclues": par.get("annees_exclues") or {},
             "seuils_ruptures": {"seuil_ratio": seuils.get("seuil_ratio"), "montant_min_meur": float(seuils.get("montant_min_eur", 0)) / 1e6},

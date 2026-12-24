@@ -37,7 +37,7 @@ def intervalle(residus_log, alpha: float = 0.2, h: int = 1, min_erreurs: int | N
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Fourchette par classe de taille (conforme « Mondrian », HF-105, statut proposé)
+# Fourchette par classe de taille (conforme « Mondrian », HF-105, statut approuvé)
 
 def classe_taille(dernier, seuils_eur) -> np.ndarray:
     """Indice de classe (0 = sous le premier seuil ; un montant égal à un seuil va dans la classe du dessus).

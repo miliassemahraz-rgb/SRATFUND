@@ -187,7 +187,7 @@ glossaire:
       Un modèle n'est publié que s'il bat strictement la meilleure référence naïve (persistance, croissance moyenne,
       moyenne_propre) sur la métrique principale (MASE pour les montants, Brier pour les probabilités). Sinon la
       meilleure référence est publiée et la raison est écrite sur la page Méthode. Les égalités vont au modèle le plus
-      simple. Depuis le 21/12/2026 (HF-93, proposée), la moyenne qui sert à cette règle laisse de côté l'origine de test 2021
+      simple. Depuis le 21/12/2026 (HF-93, approuvée), la moyenne qui sert à cette règle laisse de côté l'origine de test 2021
       (rupture de périmètre des subventions européennes FTS) : elle reste calculée et affichée, marquée « exclue du choix
       du modèle ». Le modèle publié reste la persistance avec ou sans cette origine.
     sec: "strat:methode"
@@ -258,7 +258,7 @@ glossaire:
     d: >-
       Indicateur vert, orange ou rouge calculé pour chaque source à chaque collecte, avec ses motifs : retard de la donnée
       la plus récente, écart du nombre de lignes avec la version précédente, colonnes ajoutées ou retirées, part de montants
-      nuls ou négatifs, doublons, montants aberrants. Les seuils sont proposés (hypothèse HF-92), pas encore validés.
+      nuls ou négatifs, doublons, montants aberrants. Les seuils (hypothèse HF-92) sont approuvés depuis le 24/12/2026.
     sec: "collecte:qualite"
     voir: [rupture_serie]
   - id: rupture_serie
@@ -571,7 +571,7 @@ glossaire:
     d: >-
       Un programme budgétaire regroupe des crédits de l'État pour une politique publique (par exemple 181 Prévention des
       risques, qui finance l'ADEME, 380 Fonds vert, 424 France 2030). Le rattachement d'un dispositif à son programme est
-      proposé, vérifié sur les libellés des documents budgétaires, et à valider au jalon J3 ; régionaux et européens n'en ont pas.
+      vérifié sur les libellés des documents budgétaires : approuvé pour les rattachements directs (HF-104), proposé et à valider au jalon J3 pour les autres ; régionaux et européens n'en ont pas.
     sec: "strat:dispositif"
     voir: [operateur_def, cp_ae_def]
   - id: operateur_def
@@ -740,7 +740,7 @@ glossaire:
     synonymes: ["HF", "hypothèse", "hypothèses", "registre des hypothèses", "HF-30", "statut proposée"]
     d: >-
       Le registre des hypothèses (identifiants HF-01 à HF-70 et suivants) liste chaque choix de méthode avec son statut
-      (proposée, validée, rejetée, constatée) et sa justification. La page Méthode en affiche le registre complet.
+      (proposée, approuvée, validée, rejetée, constatée) et sa justification. La page Méthode en affiche le registre complet.
     sec: "strat:methode"
     voir: [jalon_j3]
   - id: jalon_j3
@@ -1085,7 +1085,7 @@ glossaire:
       France 2030 est le plan d'investissement de l'État (programme budgétaire 424). La vue France 2030 réunit ses crédits
       (PLF et LFI), les aides opérées par l'ADEME publiées en données ouvertes (subventions et, à part, avances remboursables),
       les prévisions 2027-2029 du dispositif et son rang dans le classement général. Couverture partielle : les volets
-      Bpifrance, ANR et Banque des Territoires ne publient pas leurs aides ligne à ligne (HF-102, proposée).
+      Bpifrance, ANR et Banque des Territoires ne publient pas leurs aides ligne à ligne (HF-102, approuvée).
     sec: "strat:france-2030"
     voir: [dispositif]
   - id: etalement
@@ -1094,7 +1094,7 @@ glossaire:
     d: >-
       Le montant d'un projet européen (CORDIS) est réparti sur les années de sa période au prorata des jours, jamais avant
       l'année de signature, pour que la série annuelle représente les montants de chaque année plutôt qu'un pic l'année de
-      signature (HF-99, proposée).
+      signature (HF-99, approuvée).
     sec: "strat:methode"
     voir: [dispositif]
   - id: fourchette_par_taille
@@ -1103,7 +1103,7 @@ glossaire:
     d: >-
       La fourchette à 80 % d'un dispositif est calculée à partir des erreurs passées des dispositifs de même taille (dernière
       année complète sous 1 M€, de 1 à 10 M€, au moins 10 M€), car les petits varient bien plus en proportion que les gros.
-      Une classe avec trop peu d'erreurs reprend la largeur commune. Le montant central ne change pas (HF-105, proposée).
+      Une classe avec trop peu d'erreurs reprend la largeur commune. Le montant central ne change pas (HF-105, approuvée).
     sec: "strat:methode"
     voir: [montant_prevu]
 sections:
@@ -1238,12 +1238,12 @@ faq:
       C'est l'indicateur de santé de la source, calculé à chaque collecte. Orange : un point demande attention (donnée en retard,
       nombre de lignes très différent de la version précédente, colonnes changées, trop de doublons ou de montants nuls). Rouge :
       un point est grave (collecte en échec, baisse de plus de la moitié des lignes, montants aberrants nombreux). Les motifs sont
-      écrits sur la carte de la source, dans « Qualité des données » ; les seuils sont proposés (HF-92) et restent à valider.
+      écrits sur la carte de la source, dans « Qualité des données » ; les seuils (HF-92) sont approuvés depuis le 24/12/2026.
     sec: "collecte:qualite"
   - q: Les données sont-elles nettoyées avant d'être utilisées ?
     mots: [nettoyage, quarantaine, doublons, montants nuls, négatifs, identifiants, avances remboursables, HF-94, qualité]
     r: >-
-      Oui. Avant d'entrer dans la plateforme, chaque source d'aides passe par un nettoyage (hypothèse HF-94, proposée) :
+      Oui. Avant d'entrer dans la plateforme, chaque source d'aides passe par un nettoyage (hypothèse HF-94, approuvée) :
       identifiants corrigés ou retirés, années hors plage et montants nuls mis en quarantaine, montants négatifs compensés avec
       l'aide correspondante ou gardés comme ajustements signalés, montants extrêmes ou ronds signalés sans être supprimés, doublons
       exacts retirés et doublons probables signalés. Les avances remboursables et les coûts totaux ne sont jamais additionnés
@@ -1256,7 +1256,7 @@ faq:
       Elles ont été testées, sans gain. La plateforme collecte maintenant des séries économiques longues (subventions et
       investissement des entreprises, production industrielle, climat des affaires depuis 1990, défaillances, dépenses publiques
       européennes) et une variante nommée « contexte » les utilise comme variables, calculées avec les seules valeurs déjà
-      publiées à la date de chaque test (hypothèse HF-97, proposée, statut expérience). Sur les années testées sans 2021, son
+      publiées à la date de chaque test (hypothèse HF-97, approuvée, statut expérience). Sur les années testées sans 2021, son
       erreur (MASE 1,31) reste plus grande que celle de la persistance (1,02) : elle n'est pas publiée et le modèle publié ne
       change pas. La page Méthode donne le détail.
     sec: "strat:methode"
@@ -1264,7 +1264,7 @@ faq:
     mots: [hors schéma, SCDL, data.gouv, liste blanche, découverte, jeux écartés, licence, HF-98, subventions des collectivités]
     r: >-
       D'une découverte limitée à une liste d'éditeurs publics (métropoles, villes, départements, ANCT, ministères) sur le
-      catalogue data.gouv.fr (hypothèse HF-98, proposée). Un jeu est retenu s'il n'est pas déjà collecté, sous Licence
+      catalogue data.gouv.fr (hypothèse HF-98, approuvée). Un jeu est retenu s'il n'est pas déjà collecté, sous Licence
       Ouverte ou ODbL, avec un montant et une année reconnus ; sinon il est écarté et listé avec son motif. Les lignes passent par le
       même nettoyage que les autres sources et les personnes physiques sont masquées. Ces aides figurent dans la collecte mais
       pas dans le classement des dispositifs.
@@ -1274,7 +1274,7 @@ faq:
     r: >-
       Un dispositif dont les montants vont surtout à quelques entreprises mais dont les bénéficiaires sont en majorité des
       collectivités ou des associations n'est plus « cible » : il faut aussi que les entreprises représentent au moins 20 % des
-      bénéficiaires identifiés (hypothèse HF-96, proposée ; le seuil de 20 % est inchangé). L'annexe jaune est découpée par programme
+      bénéficiaires identifiés (hypothèse HF-96, approuvée ; le seuil de 20 % est inchangé). L'annexe jaune est découpée par programme
       budgétaire ; tous ses programmes sont hors cible (associations).
     sec: "strat:methode"
   - q: Pourquoi la fiabilité est-elle mesurée sur plus d'années qu'avant ?
@@ -1283,7 +1283,7 @@ faq:
       Les sources dont le jeu le permet (subventions des Régions, subventions européennes, Horizon 2020) ont été collectées
       depuis 2016, ce qui permet de tester les prévisions sur plus d'années que 2024 et 2025. Les années en rupture manifeste
       sont écartées de l'apprentissage. La page Méthode donne les années testées et le nombre de dispositifs par année.
-      L'origine 2021 est calculée et affichée mais exclue du choix du modèle (rupture de périmètre FTS, HF-93, proposée).
+      L'origine 2021 est calculée et affichée mais exclue du choix du modèle (rupture de périmètre FTS, HF-93, approuvée).
     sec: "strat:methode"
   - q: Comment imprimer ou enregistrer la note en PDF ?
     mots: [imprimer, PDF, impression, note, synthèse, comité, papier, A4]
@@ -1336,7 +1336,7 @@ faq:
     mots: [PLF, 2027, budget, crédits, programme, scénario, LFI, loi de finances]
     r: >-
       La collecte lit les jeux ouverts du budget de l'État (LFI 2021 à 2023, PLF 2024 à 2027). Chaque dispositif national
-      financé par l'État est rattaché à un programme budgétaire (proposé, à valider). Le PLF 2027 agit de deux façons : le
+      financé par l'État est rattaché à un programme budgétaire (rattachements directs HF-104 approuvés, les autres proposés, à valider). Le PLF 2027 agit de deux façons : le
       scénario « PLF 2027 » applique aux prévisions la variation plafonnée à plus de ou moins 30 % des crédits du programme et
       recalcule le classement ; une variante de modèle testée sur le passé (HF-87) n'est publiée que si elle bat le modèle
       publié. La prévision centrale n'est pas modifiée. L'indicateur est approché : subventions de l'État aux opérateurs.

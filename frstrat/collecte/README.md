@@ -22,7 +22,7 @@ rafraîchis après 90 jours). `tam` est désactivée tant qu'aucun export n'est 
 ### Nettoyage avant insertion (HF-94) et nouvelles sources (HF-95)
 
 Avant la validation, la déduplication entre sources et l'écriture, chaque source d'aides passe par `nettoyage.py`
-(règles dans `config/fr/nettoyage.yaml`, statut proposé) : identifiants corrigés (Luhn, zéros restaurés, « NR » vers
+(règles dans `config/fr/nettoyage.yaml`, statut approuvé) : identifiants corrigés (Luhn, zéros restaurés, « NR » vers
 absent), dates et années hors plage mises en quarantaine, montants nuls en quarantaine, négatifs compensés avec
 l'aide correspondante ou gardés comme ajustements signalés, montants extrêmes ou ronds signalés (jamais supprimés),
 doublons intra-source retirés si exacts, signalés si probables, nature du montant (attribué, voté, versé,

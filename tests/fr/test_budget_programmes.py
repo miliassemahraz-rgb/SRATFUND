@@ -83,7 +83,11 @@ def test_charger_correspondances_fichier_reel():
     c = be.charger_correspondances()
     assert c, "fichier vide"
     for did, e in c.items():
-        assert e["statut"] == "proposé" and e["justification"] and isinstance(e["programmes"], list)
+        # HF-104 (approuvée le 24/12/2026) : aides ADEME et annexe « jaune » ; HF-87 et HF-88 restent proposés
+        hf104 = did.startswith("annexe:programme-") or e["justification"].startswith("Aide de l'ADEME sur son budget propre")
+        attendu = "approuvé" if hf104 else "proposé"
+        assert e["statut"] == attendu and e["justification"] and isinstance(e["programmes"], list)
+    assert sum(e["statut"] == "approuvé" for e in c.values()) == 124
     d = {x["id"]: x for x in yaml.safe_load(open("config/fr/dispositifs.yaml", encoding="utf-8"))}
     annexes = {k for k in c if k.startswith("annexe:programme-")}   # dispositifs créés par la source annexe « jaune » (HF-104)
     for k in annexes:                   # rattachés à leur propre programme, et à lui seul

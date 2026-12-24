@@ -358,7 +358,7 @@ Régions et jeux sans source utilisable : Auvergne-Rhône-Alpes, Nouvelle-Aquita
 
 Limites : un jeu qui échoue une semaine disparaît de cette version (alerte de perte de lignes au-delà de 20 %) ; les libellés de dispositif sont de saisie libre (Pays de la Loire : `LIBELLE_AIDE` mêle noms de dispositifs et de sites) ; les éditions déduites sont des vagues d'octroi, pas des appels (HF-66).
 
-## 8.13 Historique allongé depuis 2016 (lots 1 à 3, 20 décembre 2026 ; HF-91 et HF-92, proposées)
+## 8.13 Historique allongé depuis 2016 (lots 1 à 3, 20 décembre 2026 ; HF-91 et HF-92, approuvées)
 
 Objectif : mesurer la fiabilité des prévisions sur plus de deux origines. Collecte réelle du 20/12/2026 (version 2026-S51), mêmes règles que le reste de la plateforme (téléchargements et API documentés, robots.txt, 1 requête par seconde et par hôte, User-Agent `fr-strat`, reprises avec attente, aucun contournement de 401/403/429, aucune colonne de nom ni de contact, SIREN de personnes physiques masqués).
 
@@ -377,9 +377,9 @@ Décision robots.txt : H2020 suit la décision du 14 décembre 2026 (§ 8) : un 
 
 **Ruptures de série.** Voir `frstrat/ruptures.py` et `config/fr/panel.yaml` (`ruptures`). Sauts de plus de ×3 repérés par source : `cordis_fr` 2022 (montée en charge), `cordis_h2020` 2022 (fin du programme), `scdl_subventions` 2017, 2020 et 2024. Rupture de périmètre FTS en 2021 : les programmes de 2014-2020 (Transport, Energy, Marco Polo, etc.) disparaissent au profit des programmes 2021-2027 ; ils sont versés dans le dispositif `autre:fts_fr` qui ne sert pas de série de prévision, tandis que les programmes de même nom (Erasmus+, LIFE, Creative Europe) continuent. Les régions montent en charge de façon inégale (Grand Est : 22 lignes en 2017, 3 521 en 2020 ; Normandie : 292 lignes en 2023 contre 1 000 à 2 200 avant). Seule l'année 2021 de CORDIS Horizon Europe est exclue de l'apprentissage (`annees_exclues`) ; les autres sauts restent dans l'apprentissage et sont signalés dans la Méthode du tableau stratégique.
 
-**Qualité des données (lot 3).** `frstrat/collecte/qualite.py` et `config/fr/qualite.yaml` (seuils proposés) calculent à chaque collecte, par source : fraîcheur selon le rythme de la source (continue, annuelle, figée), nombre de lignes et écart avec la version précédente, colonnes ajoutées ou retirées, part de montants nuls ou négatifs, doublons et montants aberrants, avec une santé verte, orange ou rouge et ses motifs. Le résultat est écrit dans le manifeste (`qualite`, `transitions_qualite`).
+**Qualité des données (lot 3).** `frstrat/collecte/qualite.py` et `config/fr/qualite.yaml` (seuils approuvés) calculent à chaque collecte, par source : fraîcheur selon le rythme de la source (continue, annuelle, figée), nombre de lignes et écart avec la version précédente, colonnes ajoutées ou retirées, part de montants nuls ou négatifs, doublons et montants aberrants, avec une santé verte, orange ou rouge et ses motifs. Le résultat est écrit dans le manifeste (`qualite`, `transitions_qualite`).
 
-## 8.14 Nettoyage avant insertion, Sirene en masse et sources ajoutées (21 décembre 2026 ; HF-94 et HF-95, proposées)
+## 8.14 Nettoyage avant insertion, Sirene en masse et sources ajoutées (21 décembre 2026 ; HF-94 et HF-95, approuvées)
 
 Collecte réelle de la version 2026-S51 (lancée le 21/12/2026, 1 086 987 lignes lues dans les sources d'aides). Mêmes règles que le reste de la plateforme : téléchargement ciblé (un export par jeu et par semaine, aucune exploration), 1 requête par seconde et par hôte, User-Agent `fr-strat`, aucun contournement d'un refus (401, 403, 429, captcha, authentification, défi JavaScript).
 
@@ -402,7 +402,7 @@ Les lignes de l'ADEME programmes d'État déjà présentes dans `ademe` sont ret
 
 **Lots reportés en § 8.14, réalisés en § 8.15.** Les lots « subventions non déclarées au schéma SCDL » (source `scdl_hors_schema`, HF-98) et « séries de contexte longues » (sources `insee_bdm` et `eurostat_long`, HF-97) sont réalisés le 22 décembre 2026.
 
-## 8.15 Séries économiques longues et subventions hors schéma SCDL (22 décembre 2026 ; HF-97 et HF-98, proposées)
+## 8.15 Séries économiques longues et subventions hors schéma SCDL (22 décembre 2026 ; HF-97 et HF-98, approuvées)
 
 Collecte réelle de la version 2026-S52. Mêmes règles que le reste de la plateforme : 1 requête par seconde et par hôte, User-Agent `fr-strat`, téléchargement ciblé, aucun contournement d'un refus (401, 403, 429, captcha, authentification, défi JavaScript, API interne non documentée).
 
@@ -431,7 +431,7 @@ Le modèle publié ne change pas : la persistance reste publiée (règle D3 et H
 
 **Subventions hors schéma SCDL (`scdl_hors_schema`, HF-98).** Découverte par l'API documentée de data.gouv.fr sur 30 éditeurs d'une liste blanche (métropoles, villes, départements, Région Auvergne-Rhône-Alpes, ANCT, ministères), lecture par tabular-api.data.gouv.fr. Version 2026-S52 : 205 jeux trouvés, 60 retenus, 145 écartés. Motifs d'écart : colonnes essentielles non reconnues (45, dont des budgets exécutés par fonction sans bénéficiaire), aucune ligne exploitable (42, années antérieures à 2016 ou montants absents), aucune ressource CSV principale (20), licence non retenue (23 : non précisée 12, « autre - attribution » 9, « autre - domaine public » 2), déjà collectés par `scdl_subventions` (9), non lisible par tabular-api (6). Retenus : 26 jeux sous Licence Ouverte 2.0, 12 sous Licence Ouverte 1.0, 22 sous ODbL. Après nettoyage HF-94 : 330 865 lignes, 16 548 M EUR, 2016 à 2026 (2025 et 2026 partielles), nature « attribué » ; quarantaine : 4 643 montants nuls et 1 année hors plage ; 78 doublons exacts retirés ; 75 montants ronds au million et 9 montants extrêmes signalés, jamais supprimés ; 34 342 doublons probables signalés (santé de la source : rouge, 19,9 % de lignes en doublon probable, 7 % de montants nuls ou absents). Éditeurs : ANCT (politique de la ville, 212 267 lignes, 2 695 M EUR), Ville de Paris (61 441 lignes, 11 190 M EUR, annexe du compte administratif 2018 à 2024), Rennes Métropole (20 154 lignes, 403 M EUR), Ville de Marseille (12 761 lignes, 885 M EUR), Métropole d'Aix-Marseille-Provence (7 163 lignes, 531 M EUR), Ville de Nantes, Nantes Métropole, Département d'Ille-et-Vilaine, Toulouse Métropole, Bordeaux Métropole, Département de la Savoie, Clermont Auvergne Métropole, Département de la Haute-Garonne. 86 % des lignes n'ont pas de SIREN (association identifiée par son nom seulement) : le SIREN est alors masqué, la ligne est conservée dans les montants. La liste complète des jeux retenus et écartés, avec le motif, est dans `results/fr/collecte/decouverte_scdl_hors_schema.json` (identifiant de jeu, titre, éditeur, licence ; aucun nom de bénéficiaire).
 
-## 8.16 Nettoyage renforcé et France 2030 (22 décembre 2026 ; HF-99 à HF-102, proposées)
+## 8.16 Nettoyage renforcé et France 2030 (22 décembre 2026 ; HF-99 à HF-102, approuvées)
 
 Collecte 2026-S52 refaite en entier (toutes les sources ont répondu ; 1 446 083 lignes lues, 9 194 en quarantaine,
 4 351 doublons retirés, 58 846 doublons probables signalés et conservés, 58 532 SIREN typés par Sirene).
@@ -461,7 +461,7 @@ Lecture : le gain sur le modèle publié (1,019 vers 0,968) vient de la collecte
 typage, sources complètes), pas de l'étalement ni de HF-101, sans effet mesurable sur la persistance. L'étalement
 dégrade les modèles d'apprentissage (empilement 1,095 vers 1,132 ; variante crédits 1,144 vers 1,349) ; la cause
 n'est pas établie. Les règles sont décidées sur le principe (représenter le
-montant de chaque année), pas sur ce score ; elles restent proposées et soumises à validation.
+montant de chaque année), pas sur ce score ; elles ont été approuvées par l'utilisateur le 24/12/2026.
 
 ## 8.17 Publication sur `donnees-fr` sans aucune donnée sur une personne physique (23 décembre 2026, correctif)
 
@@ -484,7 +484,7 @@ La branche a été republiée le 23 décembre 2026 (commit orphelin unique, cont
 référencés par le dépôt, mais GitHub peut les garder accessibles par leur identifiant tant qu'ils ne sont pas purgés ; leur
 suppression définitive se demande au support GitHub (« remove cached data »).
 
-## 8.18 Budget de l'État 2015-2020 (23 décembre 2026 ; HF-103, proposée)
+## 8.18 Budget de l'État 2015-2020 (23 décembre 2026 ; HF-103, approuvée)
 
 Jeux ajoutés à `budget_etat` (data.economie.gouv.fr et static.data.gouv.fr, ressources listées sur data.gouv.fr, une requête par
 fichier, téléchargement ciblé) : LFI 2016 (avec LFI 2015 et PLF 2016) et LFI 2017 (avec PLF 2017), CSV budget général par action et

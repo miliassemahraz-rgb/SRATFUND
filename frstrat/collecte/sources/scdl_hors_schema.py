@@ -1,4 +1,4 @@
-"""Subventions des collectivités et opérateurs publics HORS schéma SCDL (HF-98, statut : proposée).
+"""Subventions des collectivités et opérateurs publics HORS schéma SCDL (HF-98, statut : approuvée).
 
 Le catalogue data.gouv expose des jeux de subventions qui ne déclarent pas le schéma `scdl/subventions` (source `scdl_subventions`).
 Découverte (API documentée `/api/1/datasets/`, 1 requête/s/hôte, User-Agent du projet) :

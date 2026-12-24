@@ -52,7 +52,7 @@ def instantane(version: str, mcda: pd.DataFrame, rob: pd.DataFrame | None, perti
             "dispositifs": disp, "libelles": libelles, "pertinence": pert, "opportunites": opp}
     if credits is not None:      # crédits de l'État (PLF 2027) : étape, variation et crédits cibles par dispositif rattaché
         snap["credits"] = credits
-    if qualite is not None:      # santé de chaque source de données (vert / orange / rouge), HF-92 (proposée)
+    if qualite is not None:      # santé de chaque source de données (vert / orange / rouge), HF-92 (approuvée)
         snap["qualite"] = {str(k): str(v) for k, v in sorted(qualite.items())}
     if depassements is not None:
         snap["depassements"] = sorted(str(i) for i in depassements)

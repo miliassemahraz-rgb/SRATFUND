@@ -1,7 +1,7 @@
-# Nettoyage des aides avant insertion dans la plateforme de collecte (HF-94, statut PROPOSÉ : règles non approuvées).
+# Nettoyage des aides avant insertion dans la plateforme de collecte (HF-94, statut APPROUVÉ : règles approuvées par l'utilisateur le 24/12/2026).
 # Appliqué à chaque source APRÈS la lecture brute et AVANT la validation, le dédoublonnage entre sources et l'écriture.
 # Aucune ligne n'est supprimée en silence : les lignes écartées vont dans la table `quarantaine` avec leur motif.
-statut: propose
+statut: approuve
 
 # Années admises : toute année postérieure à l'année de la collecte ou antérieure à `annee_min` va en quarantaine.
 annee_min: 2010
@@ -57,6 +57,6 @@ seuil_publication_eur:
 doublons:
   champs_exacts: [siren, annee, date_octroi, montant_eur, montant_type, dispositif_source, dispositif_libelle, instrument, objectif]
   cle_probable: [siren, annee, montant_eur, dispositif_source, dispositif_libelle]
-  # HF-100 (proposée) : une ligne identique sur tous les champs exacts, bénéficiaire identifié et objet renseigné, publiée dans
+  # HF-100 (approuvée) : une ligne identique sur tous les champs exacts, bénéficiaire identifié et objet renseigné, publiée dans
   # plusieurs ressources du même jeu (millésimes successifs) est une republication : une seule est gardée.
   republications: true

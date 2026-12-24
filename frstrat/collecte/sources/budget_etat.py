@@ -3,7 +3,7 @@
 Sources (toutes publiées par les ministères économiques et financiers ; accès par les exports et pièces jointes documentés de
 data.economie.gouv.fr, listés comme ressources sur data.gouv.fr ; décision « téléchargement ciblé » de `SOURCES.md`) :
 
-- `csv_hist` et `json_hist` (HF-103, proposée) : LFI 2015 à 2020 et PLF 2016 à 2020, budget général, formats variés décrits colonne
+- `csv_hist` et `json_hist` (HF-103, approuvée) : LFI 2015 à 2020 et PLF 2016 à 2020, budget général, formats variés décrits colonne
   par colonne dans `settings.yaml` (voir `parse_hist`) ;
 - `csv_lfi` : LFI 2021 et 2022 (CSV `crédits AE/CP`, une ligne par action × sous-action × catégorie) ; porte aussi le PLF de
   l'année (colonnes `PLF`), d'où deux étapes par jeu ;

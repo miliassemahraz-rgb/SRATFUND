@@ -1,4 +1,4 @@
-"""Nettoyage des aides d'une source avant insertion dans la plateforme de collecte (HF-94, règles PROPOSÉES).
+"""Nettoyage des aides d'une source avant insertion dans la plateforme de collecte (HF-94, règles APPROUVÉES le 24/12/2026).
 
 `appliquer(df, source, today)` reçoit les aides d'UNE source telles que le collecteur les lit, et renvoie
 `(aides propres, quarantaine, bilan)`. Rien n'est supprimé en silence : toute ligne écartée figure dans la quarantaine avec son

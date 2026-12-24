@@ -159,6 +159,6 @@ def test_donnees_qualite(base, tmp_path):
     ademe = next(x for x in q["sources"] if x["nom"] == "ademe")
     assert ademe["sante"] in ("vert", "orange", "rouge") and "motifs" in ademe and ademe["lignes"] == 3
     assert ademe["fraicheur"]["retard_jours"] is not None
-    assert set(q["seuils"]) >= {"ecart_lignes", "doublons", "fraicheur"} and q["seuils"]["statut"] == "propose"
+    assert set(q["seuils"]) >= {"ecart_lignes", "doublons", "fraicheur"} and q["seuils"]["statut"] == "approuve"
     json.dumps(q, allow_nan=False)
     assert not re.search(r"(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)", json.dumps(q))

@@ -3,7 +3,7 @@
  "version_collecte": "2026-S52",
  "date_collecte": "2026-12-23",
  "statut_collecte": "complete",
- "genere_le": "2026-12-24T11:23:23+00:00",
+ "genere_le": "2026-12-24T13:24:37+00:00",
  "annee_base": 2025,
  "horizons": [
   2027,
@@ -21,8 +21,8 @@
   "activites.parquet": "734d64c714752f5dbfb1b9ea318a2dc17bb966917178983b8dc353d2c44a2dbe",
   "scenarios.parquet": "6ec0d3fb91d587281a8b633f58f2a9603deeeb6e180d3985a0f99b50026661b7",
   "forecast_aap.parquet": "8dc3281567c9a5241cb442f10b890727909ca3a5991e163a4fd668151a85f616",
-  "modeles_dispositifs.json": "8bae4dc64f89485827b3341928ccf4f31e0cb4ebb2b9305bb19839c723a5afda",
-  "modeles_cellules.json": "b191c3c7cabacf81c9142ba622c8785d12ca96885d7d720a12c277674ce98b0a",
+  "modeles_dispositifs.json": "28282010f2d1f23cfcfe780cdcb2d9f1a66cd699698b473559244cb723c3652d",
+  "modeles_cellules.json": "772d3737eed489df0ba2e41c41735ba42070e466df515f8bdab0413d64eee086",
   "modeles_aap.json": "2f72fb9eeebe317ded2990c99c4f58dd9a7360bed5ed265994e3dc4857564573",
   "scenarios.json": "d5215abd69c1d88d030f362aa2255ed92a4fc985113ac65de195b23d4190641e"
  },

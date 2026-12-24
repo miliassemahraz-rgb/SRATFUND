@@ -1,8 +1,8 @@
-# Surveillance de la qualité des données (HF-92, statut PROPOSÉ : seuils non approuvés, à valider au jalon J3).
+# Surveillance de la qualité des données (HF-92, statut APPROUVÉ : seuils approuvés par l'utilisateur le 24/12/2026 avec la règle).
 # Pour chaque source et à chaque collecte : fraîcheur, nombre de lignes et écart avec la version précédente, colonnes ajoutées ou
 # retirées, part de montants nuls ou négatifs, doublons, montants aberrants. Indicateur de santé : vert, orange, rouge, avec motifs.
 # Aucun de ces seuils ne touche les règles de collecte, de prévision ou de classement.
-statut: propose
+statut: approuve
 
 # Écart du nombre de lignes avec la version précédente (relatif). Une baisse au-delà de `orange` : orange ; au-delà de `rouge` : rouge.
 # (L'alerte historique de la collecte, perte de plus de 20 %, reste inchangée.) Une hausse au-delà de `hausse_orange` : orange

@@ -86,7 +86,7 @@
    "modele_publie_avant": "persistance"
   },
   "fourchette_par_taille": {
-   "statut": "proposé (HF-105)",
+   "statut": "approuvé (HF-105)",
    "modele": "persistance",
    "seuils_eur": [
     1000000,
@@ -354,7 +354,7 @@
    "publiee": false,
    "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 1.362 non inférieur à celui du modèle publié persistance (0.969) ; MASE 1.362 non inférieur à celui de la référence naïve persistance (0.969). Le modèle publié (persistance) est conservé (MASE 1.362 pour la variante contre 0.969, sur 6 origine(s) comparable(s)).",
    "notes": [
-    "Variable : variation des crédits de paiement du programme rattaché (LFI de l'année précédente -> PLF de l'année cible), connue à l'origine (PLF déposé en octobre de l'année précédente, HF-14), bornée à [-0.5, 1.0]. Seuls les dispositifs rattachés dans config/fr/budget_programmes.yaml (statut proposé) en bénéficient ; les autres gardent le ridge relatif de base.",
+    "Variable : variation des crédits de paiement du programme rattaché (LFI de l'année précédente -> PLF de l'année cible), connue à l'origine (PLF déposé en octobre de l'année précédente, HF-14), bornée à [-0.5, 1.0]. Seuls les dispositifs rattachés dans config/fr/budget_programmes.yaml (rattachements HF-104 approuvés, HF-87 et HF-88 proposés) en bénéficient ; les autres gardent le ridge relatif de base.",
     "L'historique des variations mêle trois périmètres (crédits par programme, budget vert, subventions aux opérateurs) : on ne compare jamais deux périmètres dans une même variation, mais le coefficient appris les mélange.",
     "Le PLF 2027 n'entre pas dans cette variante (l'horizon 1 est l'année 2026) : il agit par le scénario « PLF 2027 » (HF-88).",
     "Peu de paires rattachées et peu d'origines entraînées : conclusion fragile."
@@ -1071,7 +1071,7 @@
   },
   "notes": [
    "Apprentissage poolé : à l'origine T, toutes les paires (t, t+1) complètes avec t+1 <= T-1. Formulation relative au niveau propre (ridge_contraint, gbm) : une paire exige 2 années complètes au moment t (moyenne propre) ; origine 2024 : aucune paire, ces modèles y valent la moyenne propre. Variantes *_pool : ancienne formulation (niveau absolu du montant), une paire d'années à 2024.",
-   "Fourchette : quantile conforme des erreurs relatives des prévisions à un an faites dans l'apprentissage (aucune à l'origine 2024 : pas assez d'erreurs), calculé par classe de taille du dernier montant connu (HF-105, proposée).",
+   "Fourchette : quantile conforme des erreurs relatives des prévisions à un an faites dans l'apprentissage (aucune à l'origine 2024 : pas assez d'erreurs), calculé par classe de taille du dernier montant connu (HF-105, approuvée).",
    "Empilement : moyenne des huit autres candidats, poids = inverse du MASE moyen des origines précédentes (poids égaux à la première origine)."
   ],
   "version_collecte": "2026-S52",
@@ -1214,7 +1214,7 @@
  "cellules": {
   "as_of": "2026-12-24",
   "version_collecte": "2026-S52",
-  "duree_s": 284.0,
+  "duree_s": 231.4,
   "periodes": {
    "derniere_complete": "2025-S2",
    "premiere": "2022-S1",
@@ -1371,7 +1371,7 @@
       ],
       [
        "logit_calibre",
-       0.11456408810159334
+       0.11456408810159327
       ],
       [
        "frequence",
@@ -1383,7 +1383,7 @@
      "logit": {
       "choix": "brut",
       "brier_brut": 0.1061655463821979,
-      "brier_calibre": 0.12718514467806333,
+      "brier_calibre": 0.12718514467806358,
       "raison": "Brier de validation interne (dernière période d'apprentissage) : brut 0.106 <= calibré 0.127"
      },
      "gbm_clf": {
@@ -1510,7 +1510,7 @@
      {
       "variable": "cible_S2",
       "rapport_cotes": 3.7754234146385928,
-      "ic_bas": 2.89471832801008,
+      "ic_bas": 2.8947183280100792,
       "ic_haut": 4.769946035825526
      },
      {
@@ -1522,7 +1522,7 @@
      {
       "variable": "fam_industrie_decarbonation",
       "rapport_cotes": 1.7331341445182382,
-      "ic_bas": 1.3395531524222681,
+      "ic_bas": 1.3395531524222675,
       "ic_haut": 2.225057172177076
      },
      {
@@ -1535,7 +1535,7 @@
       "variable": "sec_M",
       "rapport_cotes": 1.5557771474617563,
       "ic_bas": 1.2374507347213235,
-      "ic_haut": 2.0544968078625585
+      "ic_haut": 2.0544968078625594
      },
      {
       "variable": "cat_inconnue",
@@ -1546,14 +1546,14 @@
      {
       "variable": "fam_energie",
       "rapport_cotes": 1.5266990585965605,
-      "ic_bas": 1.166214641991702,
+      "ic_bas": 1.1662146419917023,
       "ic_haut": 1.9972022953170747
      },
      {
       "variable": "fam_numerique",
       "rapport_cotes": 0.6816276388956486,
       "ic_bas": 0.5507081999153876,
-      "ic_haut": 0.9347099272678204
+      "ic_haut": 0.9347099272678214
      },
      {
       "variable": "sec_K",
@@ -1570,7 +1570,7 @@
      {
       "variable": "sec_L",
       "rapport_cotes": 1.3165799875869875,
-      "ic_bas": 0.9739547746464642,
+      "ic_bas": 0.9739547746464639,
       "ic_haut": 1.7095741109257094
      },
      {
@@ -1972,13 +1972,13 @@
      {
       "variable": "cible_S2",
       "rapport_cotes": 2.0593182639919703,
-      "ic_bas": 1.8839624255907703,
+      "ic_bas": 1.8839624255907708,
       "ic_haut": 2.2562202701973324
      },
      {
       "variable": "m_l0",
       "rapport_cotes": 0.8271999303817216,
-      "ic_bas": 0.7639339422352958,
+      "ic_bas": 0.7639339422352956,
       "ic_haut": 0.8897528502253399
      },
      {
@@ -1996,8 +1996,8 @@
      {
       "variable": "s_tendance",
       "rapport_cotes": 1.1243462950516523,
-      "ic_bas": 1.0346372196263107,
-      "ic_haut": 1.2082078453399356
+      "ic_bas": 1.0346372196263105,
+      "ic_haut": 1.2082078453399354
      },
      {
       "variable": "cat_PME",

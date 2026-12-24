@@ -814,7 +814,7 @@ function rendreQualite() {
   const avecN = Q.sources.filter(x => x.nettoyage);
   if (avecN.length) {
     const tot = (Q.nettoyage && Q.nettoyage.total) || {};
-    zn.appendChild(h('h3', null, 'Nettoyage avant insertion (hypothèse HF-94, proposée)'));
+    zn.appendChild(h('h3', null, 'Nettoyage avant insertion (hypothèse HF-94, approuvée)'));
     zn.appendChild(h('p', {class: 'sec'}, 'Chaque source est nettoyée après sa lecture et avant son insertion : identifiants vérifiés, années hors plage et montants nuls en quarantaine (jamais supprimés en silence), montants négatifs nettés contre l\'octroi correspondant, doublons exacts de la même source retirés, nature du montant fixée. Les avances remboursables et les coûts totaux d\'opération ne sont jamais additionnés aux subventions dans les prévisions. Total : ' + pl(tot.lignes_lues || 0, 'ligne lue', 'lignes lues') + ', ' + pl(tot.corrigees || 0, 'corrigée', 'corrigées') + ', ' + pl(tot.nettees || 0, 'nettée', 'nettées') + ', ' + pl(tot.quarantaine || 0, 'en quarantaine', 'en quarantaine') + ', ' + pl(tot.doublons_retires || 0, 'doublon retiré', 'doublons retirés') + '.'));
     const tb = h('table', {class: 'tab'});
     const th = h('tr'); ['Source', 'Lignes lues', 'Corrigées', 'Nettées', 'Quarantaine', 'Doublons retirés', 'Doublons probables', 'Ajustements négatifs', 'Montant avant (M€)', 'Montant après (M€)'].forEach(c => th.appendChild(h('th', null, c))); tb.appendChild(th);
@@ -826,7 +826,7 @@ function rendreQualite() {
     zn.appendChild(tb);
   }
   const sz = Q.seuils || {};
-  $('qualite-seuils').textContent = sz.statut ? 'Seuils proposés (hypothèse HF-92, à valider) : baisse du nombre de lignes orange à ' + nb(100 * sz.ecart_lignes.orange) + ' %, rouge à ' + nb(100 * sz.ecart_lignes.rouge) + ' % ; montants nuls ou négatifs orange à ' + nb(100 * sz.montants_nuls_ou_negatifs.orange) + ' %, rouge à ' + nb(100 * sz.montants_nuls_ou_negatifs.rouge) + ' % ; doublons orange à ' + nb(100 * sz.doublons.orange) + ' %, rouge à ' + nb(100 * sz.doublons.rouge) + ' %. La fraîcheur est jugée selon le rythme de publication de la source (continu : orange après ' + sz.fraicheur.continue.orange + ' jours, rouge après ' + sz.fraicheur.continue.rouge + ' ; annuel : ' + sz.fraicheur.annuelle.orange + ' et ' + sz.fraicheur.annuelle.rouge + ' ; source figée : non jugée).' : '';
+  $('qualite-seuils').textContent = sz.statut ? 'Seuils approuvés (hypothèse HF-92, le 24/12/2026) : baisse du nombre de lignes orange à ' + nb(100 * sz.ecart_lignes.orange) + ' %, rouge à ' + nb(100 * sz.ecart_lignes.rouge) + ' % ; montants nuls ou négatifs orange à ' + nb(100 * sz.montants_nuls_ou_negatifs.orange) + ' %, rouge à ' + nb(100 * sz.montants_nuls_ou_negatifs.rouge) + ' % ; doublons orange à ' + nb(100 * sz.doublons.orange) + ' %, rouge à ' + nb(100 * sz.doublons.rouge) + ' %. La fraîcheur est jugée selon le rythme de publication de la source (continu : orange après ' + sz.fraicheur.continue.orange + ' jours, rouge après ' + sz.fraicheur.continue.rouge + ' ; annuel : ' + sz.fraicheur.annuelle.orange + ' et ' + sz.fraicheur.annuelle.rouge + ' ; source figée : non jugée).' : '';
 }
 
 /* actualités */

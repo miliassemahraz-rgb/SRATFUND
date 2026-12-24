@@ -342,7 +342,7 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
                 "alertes": alertes, "lignes": {t: int(len(d)) for t, d in publies.items()}}
     bilans = {k: v["nettoyage"] for k, v in manifest_src.items() if v.get("nettoyage")}
     if bilans:
-        manifest["nettoyage"] = {"statut": "proposee (HF-94)", "total": {
+        manifest["nettoyage"] = {"statut": "approuvee (HF-94)", "total": {
             k: round(sum(b.get(k, 0) for b in bilans.values()), 2) for k in
             ("lignes_lues", "corrigees", "nettees", "quarantaine", "doublons_retires", "doublons_probables", "ajustements_negatifs",
              "montant_avant_eur", "montant_apres_eur")}, "natures_exclues_series": nettoyage.charger()["natures_exclues_series"]}

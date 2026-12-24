@@ -1,4 +1,4 @@
-"""Étalement des engagements pluriannuels sur leur période de financement (HF-99, statut « proposée »).
+"""Étalement des engagements pluriannuels sur leur période de financement (HF-99, statut « approuvée »).
 
 Principe, fixé avant toute mesure : la série annuelle d'un dispositif doit représenter les montants qui portent sur
 chaque année. Un projet européen de 4 ans compté en entier l'année de sa signature crée un pic artificiel l'année de

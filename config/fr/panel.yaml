@@ -1,5 +1,5 @@
 # Réglages du panel dispositif × année (Task 6). Séparé de settings.yaml à dessein.
-# Historique du panel (HF-91, statut PROPOSÉ) : première et dernière année. L'historique allongé (subventions des Régions, FTS et
+# Historique du panel (HF-91, statut APPROUVÉ) : première et dernière année. L'historique allongé (subventions des Régions, FTS et
 # CORDIS Horizon 2020 depuis 2016) permet des origines de test plus anciennes ; mettre `annee_debut: 2022` retrouve l'ancien
 # panel. Une liste explicite `annees:` l'emporterait sur ces deux bornes.
 annee_debut: 2016
@@ -9,14 +9,14 @@ annee_fin: 2026
 # ciblage seulement.
 exclure_sources: [minimis]
 
-# Étalement des engagements pluriannuels (HF-99, statut PROPOSÉ, principe fixé avant mesure) : pour ces sources, le
+# Étalement des engagements pluriannuels (HF-99, statut APPROUVÉ, principe fixé avant mesure) : pour ces sources, le
 # montant d'une aide dont la période (date_debut, date_fin) est connue est réparti entre les années au prorata des jours,
 # jamais avant l'année de signature. Les comptes d'aides et de bénéficiaires restent à l'année de signature.
 # Liste vide = ancien comportement (montant entier à l'année de signature).
 etalement:
   sources: [cordis_fr, cordis_h2020]
 
-# Première année publiée PAR SOURCE (HF-101, statut PROPOSÉ) : `auto` = première année où la source porte un montant positif ;
+# Première année publiée PAR SOURCE (HF-101, statut APPROUVÉ) : `auto` = première année où la source porte un montant positif ;
 # les années antérieures ne sont pas observées et sont marquées incomplètes (un zéro n'y est pas une absence d'aides).
 # `premiere_annee` (facultatif) fixe la valeur à la main pour une source.
 debut_par_source: auto
@@ -42,7 +42,7 @@ complete:
   cdc_subventions: 2025
   ademe_programmes_etat: 2025
 
-# Années en rupture manifeste, exclues de l'APPRENTISSAGE (le montant reste affiché, `complete` passe à faux) (HF-91, PROPOSÉ).
+# Années en rupture manifeste, exclues de l'APPRENTISSAGE (le montant reste affiché, `complete` passe à faux) (HF-91, APPROUVÉ).
 # Seule rupture manifeste de début de série : la montée en charge de CORDIS Horizon Europe en 2021 (2 projets, 9,4 M€ contre
 # 799,8 M€ en 2022). Les autres sauts détectés (cf. `ruptures`) sont de la volatilité normale de programmes à appels ou des
 # changements de périmètre propres à un dispositif : ils sont signalés, pas exclus (une exclusion en milieu de série fausserait
@@ -53,8 +53,8 @@ annees_exclues:
   idf_associations: [2018]    # aucun jeu publié pour 2018 (HF-95)
 
 # Détection des ruptures (ruptures.py) : une année dont le montant est à plus de `seuil_ratio` fois (ou moins de 1/ratio)
-# celui de l'année précédente, au-dessus de `montant_min_eur`, est signalée par source et par dispositif (HF-91, PROPOSÉ).
-ruptures: {statut: propose, seuil_ratio: 3.0, montant_min_eur: 5000000}
+# celui de l'année précédente, au-dessus de `montant_min_eur`, est signalée par source et par dispositif (HF-91, APPROUVÉ).
+ruptures: {statut: approuve, seuil_ratio: 3.0, montant_min_eur: 5000000}
 
 # Règle de publication du PLF de l'année N : le 1er octobre de N-1 (HF-14).
 plf_publication: {mois: 10, jour: 1}

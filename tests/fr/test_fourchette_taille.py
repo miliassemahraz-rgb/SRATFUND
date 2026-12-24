@@ -1,4 +1,4 @@
-"""Fourchette conforme par classe de taille (HF-105, proposée)."""
+"""Fourchette conforme par classe de taille (HF-105, approuvée)."""
 import copy
 
 import numpy as np
