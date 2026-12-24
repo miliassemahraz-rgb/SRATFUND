@@ -244,12 +244,26 @@ def _mesurer(o: backtest.Origine, prevoir, reglages: dict) -> tuple[dict, pd.Dat
     d = d[d["reel"].notna() & (d["dernier"] > 0)]
     d["bas"] = d["haut"] = np.nan
     e = _erreurs_internes_log(o.apprentissage, prevoir)
-    bas, haut = conformal.intervalle(e, reglages["modeles_dispositifs"]["alpha_conforme"], 1)
-    if not math.isnan(bas):
-        d["bas"] = d["central"] * math.exp(bas)
-        d["haut"] = d["central"] * math.exp(haut)
+    md = reglages["modeles_dispositifs"]
+    fpt, alpha = md.get("fourchette_par_taille"), md["alpha_conforme"]
+    lo, hi, classes, repli = conformal.bornes_par_taille(e["residu"], e["dernier"], d["dernier"], fpt, alpha, 1)
+    d["bas"] = d["central"] * np.exp(lo)
+    d["haut"] = d["central"] * np.exp(hi)
+    d["fourchette_classe"], d["fourchette_repli"] = classes, repli
     m = backtest.metriques(d, reglages["top_n"], None)
     m["biais"] = biais_agrege(d)
+    if fpt and len(d):
+        lo_u, hi_u = conformal.intervalle(e["residu"], alpha, 1)       # largeur unique : point de comparaison (HF-105)
+        ok = d["bas"].notna() & d["haut"].notna()
+        dans = (d["reel"] >= d["bas"]) & (d["reel"] <= d["haut"])
+        dans_u = (d["reel"] >= d["central"] * np.exp(lo_u)) & (d["reel"] <= d["central"] * np.exp(hi_u))
+        ok_u = d["central"].notna() & (not math.isnan(lo_u))
+        m["couverture_largeur_unique"] = float(dans_u[ok_u].mean()) if ok_u.any() else float("nan")
+        m["fourchette_classes"] = {str(k): {"n": int((ok & (d["fourchette_classe"] == k)).sum()),
+                                            "couverts": int((dans & ok & (d["fourchette_classe"] == k)).sum()),
+                                            "n_unique": int((ok_u & (d["fourchette_classe"] == k)).sum()),
+                                            "couverts_unique": int((dans_u & ok_u & (d["fourchette_classe"] == k)).sum())}
+                                   for k in range(len(fpt["seuils_eur"]) + 1)}
     return m, d
 
 
@@ -259,23 +273,64 @@ def biais_agrege(d: pd.DataFrame) -> float:
     return float(d["central"].sum() / d["reel"].sum() - 1.0) if len(d) and d["reel"].sum() > 0 else float("nan")
 
 
-def _erreurs_internes_log(apprentissage: pd.DataFrame, prevoir) -> np.ndarray:
-    """Résidus log des prévisions à un an faites à l'intérieur de l'apprentissage (années de base antérieures)."""
+def _erreurs_internes_log(apprentissage: pd.DataFrame, prevoir) -> pd.DataFrame:
+    """Résidus log des prévisions à un an faites à l'intérieur de l'apprentissage (années de base antérieures) :
+    colonnes `residu` et `dernier` (montant de l'année de base de la prévision interne, pour la classe de taille HF-105 ;
+    jamais le réel visé)."""
     annees = sorted(apprentissage["annee"].unique())
-    out = []
+    out = [pd.DataFrame({"residu": pd.Series(dtype=float), "dernier": pd.Series(dtype=float)})]
     for y in annees[2:]:
         d = prevoir(apprentissage[apprentissage["annee"] < y], y - 1)
-        d = d[d["teste"] & d["central"].notna()]
+        d = d[d["teste"] & d["central"].notna()].set_index("dispositif_id")
         reel = apprentissage[apprentissage["annee"] == y].set_index("dispositif_id")["montant"]
-        j = pd.Index(d["dispositif_id"]).intersection(reel.index)
-        c = d.set_index("dispositif_id")["central"]
-        out.append(conformal.residu_log(reel[j], c[j]))
-    return np.concatenate(out) if out else np.array([])
+        j = d.index.intersection(reel.index)
+        out.append(pd.DataFrame({"residu": conformal.residu_log(reel[j], d["central"][j]),
+                                 "dernier": d["dernier"][j].to_numpy(float)}))
+    return pd.concat(out, ignore_index=True)
 
 
-def _residus(d: pd.DataFrame) -> np.ndarray:
+def _residus(d: pd.DataFrame) -> pd.DataFrame:
+    """Résidus du test glissant et montant `dernier` connu à l'origine de chacun."""
     d = d[d["central"].notna()]
-    return conformal.residu_log(d["reel"], d["central"])
+    return pd.DataFrame({"residu": conformal.residu_log(d["reel"], d["central"]), "dernier": d["dernier"].to_numpy(float)})
+
+
+def _bloc_fourchette(fpt: dict, alpha: float, publie: str, candidat: dict, choix: dict, communes: list) -> dict:
+    """Bilan de la fourchette par taille (HF-105) pour le modèle publié : quantiles de production à un an et couverture
+    mesurée au test glissant, avec la largeur unique d'avant comme point de comparaison."""
+    seuils = fpt["seuils_eur"]
+    res, dern = np.asarray(choix["residus"], float), np.asarray(choix["residus_dernier"], float)
+    cr = conformal.classe_taille(dern, seuils) if len(res) else np.zeros(0, int)
+    par_o = candidat["par_origine"]
+
+    def moyenne(cle):
+        v = [par_o[c][cle] for c in communes if par_o[c].get(cle) is not None and not math.isnan(par_o[c][cle])]
+        return float(np.mean(v)) if v else None
+
+    def part(k, num, den, origines):
+        t = [par_o[c]["fourchette_classes"][str(k)] for c in origines if "fourchette_classes" in par_o[c]]
+        n = sum(x[den] for x in t)
+        return (sum(x[num] for x in t) / n if n else None), n
+
+    classes = []
+    for k, lib in enumerate(conformal.libelles_classes(seuils)):
+        borne = (list(seuils) + [None])[k]
+        lo, hi, _, repli = conformal.bornes_par_taille(res, dern, [(borne - 1) if borne else seuils[-1]], fpt, alpha, 1)
+        couv, n = part(k, "couverts", "n", communes)
+        couv_u, n_u = part(k, "couverts_unique", "n_unique", communes)
+        classes.append({"classe": lib, "n_residus": int((cr == k).sum()), "q_bas": float(lo[0]), "q_haut": float(hi[0]),
+                        "repli": bool(repli[0]), "n_testes": n, "couverture": couv, "couverture_largeur_unique": couv_u,
+                        "par_origine": {str(c): {"n": part(k, "couverts", "n", [c])[1], "couverture": part(k, "couverts", "n", [c])[0],
+                                                 "couverture_largeur_unique": part(k, "couverts_unique", "n_unique", [c])[0]}
+                                        for c in par_o}})
+    lo_u, hi_u = conformal.intervalle(res, alpha, 1)
+    return {"statut": "proposé (HF-105)", "modele": publie, "seuils_eur": list(seuils),
+            "min_erreurs_classe": int(fpt["min_erreurs_classe"]), "origines": list(communes), "classes": classes,
+            "classes_en_repli": [c["classe"] for c in classes if c["repli"]],
+            "largeur_unique": {"n_residus": int(len(res)), "q_bas": lo_u, "q_haut": hi_u},
+            "couverture": moyenne("couverture"), "couverture_largeur_unique": moyenne("couverture_largeur_unique"),
+            "par_origine": {str(c): {"couverture": par_o[c].get("couverture"),
+                                     "couverture_largeur_unique": par_o[c].get("couverture_largeur_unique")} for c in par_o}}
 
 
 def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = None, reglages: dict | None = None,
@@ -310,7 +365,7 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
         for n in CANDIDATS:
             m, d = _mesurer(o, prevoirs[n], par)
             par_origine[n][o.cible] = m
-            residus[n].extend(_residus(d))
+            residus[n].append(_residus(d))
             dernier_d[n] = d
     # A. comparaison équitable : un candidat n'est classé que sur les origines où il a été réellement entraîné
     cibles = [o.cible for o in origs]
@@ -403,11 +458,17 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
                                   par["contexte_long"]["tolerance_couverture"],
                                   "Modèle à contexte long : il lit des séries économiques longues connues à l'origine (expérience).")
     retenu = choix["retenu"]
-    choix["residus"] = [float(x) for x in residus[retenu] if math.isfinite(x)]
+    r = pd.concat(residus[retenu], ignore_index=True) if residus[retenu] else pd.DataFrame({"residu": [], "dernier": []})
+    r = r[np.isfinite(r["residu"].astype(float))]
+    choix["residus"] = [float(x) for x in r["residu"]]
+    choix["residus_dernier"] = [float(x) for x in r["dernier"]]       # classe de taille de chaque résidu (HF-105)
     choix["reglage_grille"] = reglage_final
     choix["poids_empilement"] = poids_emp
     choix["alpha"] = md["alpha_conforme"]
     sortie_nowcast = {"experience_nowcast": experience} if experience is not None else {}
+    if md.get("fourchette_par_taille") and origs:
+        sortie_nowcast["fourchette_par_taille"] = _bloc_fourchette(md["fourchette_par_taille"], md["alpha_conforme"], retenu,
+                                                                   candidats[retenu], choix, communes)
     if experience_cr is not None:
         sortie_nowcast["experience_credits"] = experience_cr
     if experience_cx is not None:
@@ -429,7 +490,9 @@ def evaluer(panel_builder, annees_cible=None, as_of_reference: date | None = Non
                       "(moyenne propre) ; origine 2024 : aucune paire, ces modèles y valent la moyenne propre. "
                       "Variantes *_pool : ancienne formulation (niveau absolu du montant), une paire d'années à 2024.",
                       "Fourchette : quantile conforme des erreurs relatives des prévisions à un an faites dans "
-                      "l'apprentissage (aucune à l'origine 2024 : pas assez d'erreurs).",
+                      "l'apprentissage (aucune à l'origine 2024 : pas assez d'erreurs)"
+                      + (", calculé par classe de taille du dernier montant connu (HF-105, proposée)."
+                         if md.get("fourchette_par_taille") else "."),
                       "Empilement : moyenne des huit autres candidats, poids = inverse du MASE moyen des origines "
                       "précédentes (poids égaux à la première origine)."]}
 
@@ -451,7 +514,7 @@ def _mesure_variante(origs, par: dict, a: pd.DataFrame, mj) -> tuple[dict, list,
     for o in origs:
         m, d = _mesurer(o, prevoir_v, par)
         par_origine[o.cible] = m
-        res.extend(_residus(d))
+        res.append(_residus(d))
         n_paires[o.cible] = nowcast.ajuster(o.apprentissage, o.cible - 1, a, mj, par)[2]
     return par_origine, res, n_paires
 
@@ -576,7 +639,7 @@ def _experience_credits(origs, par: dict, var: pd.Series, communes: list, p_toda
     for o in origs:
         m, d = _mesurer(o, prevoir_v, par)
         par_origine[o.cible] = m
-        res.extend(_residus(d))
+        res.append(_residus(d))
         n_paires[o.cible] = credits.ajuster(o.apprentissage, o.cible - 1, var, par)[2]
         xp = credits.ajuster(o.apprentissage, o.cible - 1, var, par)[1]
         n_lies[o.cible] = int(xp[credits.COLONNE].notna().sum())
@@ -637,7 +700,7 @@ def _experience_contexte(origs, par: dict, table: pd.DataFrame, communes: list, 
     for o in origs:
         m, d = _mesurer(o, prevoir_v, par)
         par_origine[o.cible] = m
-        res.extend(_residus(d))
+        res.append(_residus(d))
         _, xp, n = contexte_long.ajuster(o.apprentissage, o.cible - 1, table, par)
         n_paires[o.cible] = n
         n_vars[o.cible] = {k: (None if pd.isna(xp[k].iloc[0]) else round(float(xp[k].iloc[0]), 4)) for k in cx["variables"]} if len(xp) else {}
@@ -853,7 +916,8 @@ def _variables_principales(nom: str, panel: pd.DataFrame, base_year: int, choix:
     return dict(zip(ids, explain_reg.top_variables(m, xp)))
 
 
-COLONNES_PREVISION = ["dispositif_id", "horizon", "modele", "montant_central", "montant_bas", "montant_haut", "croissance",
+COLONNES_PREVISION = ["dispositif_id", "horizon", "modele", "montant_central", "montant_bas", "montant_haut", "fourchette_classe",
+                      "fourchette_repli", "croissance",
                       "croissance_reference", "tendance", "teste", "top_variables", "version_collecte", "moyenne_propre",
                       "montant_partiel_annee_en_cours", "alerte_annee_en_cours", "confiance", "base_niveau",
                       "base_inclut_partiel_2026", "horizon_valide", "montant_central_annee_en_cours", "ratio_annee_en_cours",
@@ -903,6 +967,8 @@ def prevoir(panel: pd.DataFrame, choix: dict, version_collecte: str | None = Non
     d = _prevoir_choisi(nom, panel, by, choix, par, nw, credits_var, contexte_table)
     top = _variables_principales(nom, panel, by, choix, par, list(d["dispositif_id"]), nw, credits_var, contexte_table)
     res = np.asarray(choix.get("residus", []), float)
+    md = par["modeles_dispositifs"]
+    libelles = conformal.libelles_classes(md["fourchette_par_taille"]["seuils_eur"]) if md.get("fourchette_par_taille") else []
     partiel = partiel_en_cours(panel, by)
     seuil = par["modeles_dispositifs"]["seuil_alerte_annee_en_cours"]
     sources = panel.drop_duplicates("dispositif_id").set_index("dispositif_id")["source_principale"].to_dict()
@@ -923,14 +989,19 @@ def prevoir(panel: pd.DataFrame, choix: dict, version_collecte: str | None = Non
             h = an - by
             c = float(c1 if plat else models.montant_prevu(ancre, g, h, par["amortissement"])) if pd.notna(g) else float("nan")
             bas = haut = float("nan")
+            classe, repli = None, False
             if r["teste"] and pd.notna(c):
-                lo, hi = conformal.intervalle(res, choix.get("alpha", par["modeles_dispositifs"]["alpha_conforme"]), h)
-                if not math.isnan(lo):
-                    bas, haut = c * math.exp(lo), c * math.exp(hi)
+                lo, hi, k, rp = conformal.bornes_par_taille(res, choix.get("residus_dernier"), r["dernier"],
+                                                            md.get("fourchette_par_taille"),
+                                                            choix.get("alpha", md["alpha_conforme"]), h)
+                if not math.isnan(lo[0]):
+                    bas, haut = c * math.exp(lo[0]), c * math.exp(hi[0])
+                    classe, repli = (libelles[k[0]] if k[0] >= 0 else None), bool(rp[0])
             gr = c / moy - 1 if pd.notna(c) and moy > 0 else float("nan")
             alerte = bool(pd.notna(c) and pd.notna(part) and part > 0 and c < seuil * part)
             lignes.append({"dispositif_id": r["dispositif_id"], "horizon": an, "modele": nom, "montant_central": c,
                            "montant_bas": bas, "montant_haut": haut,
+                           "fourchette_classe": classe, "fourchette_repli": repli,
                            "croissance": c / r["dernier"] - 1 if pd.notna(c) and r["dernier"] > 0 else float("nan"),
                            "croissance_reference": gr,
                            "tendance": grid.tendance(gr, par["seuils_tendance"]), "teste": bool(r["teste"]),

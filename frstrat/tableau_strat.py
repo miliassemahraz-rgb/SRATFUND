@@ -713,6 +713,22 @@ def _metriques(d: dict) -> dict:
     return {k: _f(v, 4) for k, v in (d or {}).items() if isinstance(v, (int, float)) or v is None}
 
 
+def _fourchette(e: dict | None) -> dict | None:
+    """Fourchette par taille de dispositif (HF-105) : une ligne par classe, largeur typique = bornes à un an relatives au central."""
+    if not e or not e.get("classes"):
+        return None
+
+    def largeur(q):
+        return None if q is None or math.isnan(q) else _f(math.expm1(q), 4)
+
+    return _c({"statut": e.get("statut"), "origines": e.get("origines"), "min_erreurs": e.get("min_erreurs_classe"),
+               "couverture": _f(e.get("couverture"), 4), "couverture_unique": _f(e.get("couverture_largeur_unique"), 4),
+               "classes": [_c({"classe": c.get("classe"), "n": c.get("n_residus"), "n_testes": c.get("n_testes"),
+                               "repli": bool(c.get("repli")), "couverture": _f(c.get("couverture"), 4),
+                               "couverture_unique": _f(c.get("couverture_largeur_unique"), 4),
+                               "bas": largeur(c.get("q_bas")), "haut": largeur(c.get("q_haut"))}) for c in e["classes"]]})
+
+
 def _methode(res: dict) -> dict:
     mod, bt = res.get("modeles") or {}, res.get("backtest") or {}
     out = {}
@@ -734,6 +750,7 @@ def _methode(res: dict) -> dict:
                                  "motif_origines_exclues": d.get("motif_origines_exclues_choix") or "",
                                  "ignorees": (bd or {}).get("ignorees"), "effectifs": (bd or {}).get("effectifs"),
                                  "historique": (bd or {}).get("historique"),
+                                 "fourchette": _fourchette(d.get("fourchette_par_taille")),
                                  "notes": d.get("notes")})
     cel = mod.get("cellules")
     if cel and cel.get("cibles"):

@@ -34,3 +34,46 @@ def intervalle(residus_log, alpha: float = 0.2, h: int = 1, min_erreurs: int | N
     k_bas = max(1, math.floor((n + 1) * alpha / 2.0))
     e = float(np.sqrt(max(h, 1)))
     return float(r[k_bas - 1]) * e, float(r[k_haut - 1]) * e
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Fourchette par classe de taille (conforme « Mondrian », HF-105, statut proposé)
+
+def classe_taille(dernier, seuils_eur) -> np.ndarray:
+    """Indice de classe (0 = sous le premier seuil ; un montant égal à un seuil va dans la classe du dessus).
+    `dernier` : montant de la dernière année complète connue à l'origine. -1 s'il est inconnu."""
+    x = np.atleast_1d(np.asarray(dernier, float))
+    k = np.searchsorted(np.asarray(seuils_eur, float), x, side="right")
+    return np.where(np.isfinite(x), k, -1).astype(int)
+
+
+def libelles_classes(seuils_eur) -> list[str]:
+    m = [f"{s / 1e6:g}".replace(".", ",") for s in seuils_eur]
+    return [f"< {m[0]} M€", *(f"{a} à {b} M€" for a, b in zip(m, m[1:])), f"≥ {m[-1]} M€"]
+
+
+def bornes_par_taille(residus_log, dernier_residus, dernier, reglage: dict | None, alpha: float = 0.2, h: int = 1):
+    """(q_bas, q_haut, classe, repli), tableaux alignés sur `dernier` (les prévisions à encadrer).
+
+    Les quantiles de chaque classe viennent de `intervalle` sur les seuls résidus de cette classe (`dernier_residus` :
+    montant connu à l'origine de la prévision dont vient chaque résidu). Une classe de moins de `min_erreurs_classe`
+    résidus reprend la largeur globale (toutes classes) et `repli` vaut True. Sans `reglage` ou sans montants des
+    résidus : largeur globale pour tous, `classe` = -1."""
+    res = np.asarray(residus_log, float)
+    d = np.atleast_1d(np.asarray(dernier, float))
+    lo, hi = intervalle(res, alpha, h)
+    bas, haut = np.full(d.shape, lo), np.full(d.shape, hi)
+    classes, repli = np.full(d.shape, -1), np.zeros(d.shape, bool)
+    if not reglage or dernier_residus is None or len(dernier_residus) != res.size:
+        return bas, haut, classes, repli
+    seuils, mini = reglage["seuils_eur"], int(reglage["min_erreurs_classe"])
+    cr = classe_taille(dernier_residus, seuils) if res.size else np.zeros(0, int)
+    classes = classe_taille(d, seuils)
+    for k in np.unique(classes):
+        ici = classes == k
+        r = res[(cr == k) & np.isfinite(res)]
+        if k >= 0 and r.size >= mini:
+            bas[ici], haut[ici] = intervalle(r, alpha, h, min_erreurs=mini)
+        else:
+            repli[ici] = True
+    return bas, haut, classes, repli

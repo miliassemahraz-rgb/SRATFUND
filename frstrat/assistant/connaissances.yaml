@@ -1097,6 +1097,15 @@ glossaire:
       signature (HF-99, proposée).
     sec: "strat:methode"
     voir: [dispositif]
+  - id: fourchette_par_taille
+    terme: fourchette par taille
+    synonymes: ["fourchette par taille de dispositif", "classe de taille", "largeur de la fourchette"]
+    d: >-
+      La fourchette à 80 % d'un dispositif est calculée à partir des erreurs passées des dispositifs de même taille (dernière
+      année complète sous 1 M€, de 1 à 10 M€, au moins 10 M€), car les petits varient bien plus en proportion que les gros.
+      Une classe avec trop peu d'erreurs reprend la largeur commune. Le montant central ne change pas (HF-105, proposée).
+    sec: "strat:methode"
+    voir: [montant_prevu]
 sections:
   strat:
     vue-ensemble:

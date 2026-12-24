@@ -2181,6 +2181,15 @@ function rendreMethode() {
     b.appendChild(h('p', {c: 'petit', style: 'margin-top:6px'}, 'MASE : erreur rapportée à celle de la persistance, en dessous de 1 on fait mieux que répéter l\'année précédente. Plus bas est meilleur.' + ((d.origines_exclues_choix || []).length ? ' Le choix du modèle (règle D3) se fait sur les origines ' + (d.origines_choix || []).join(', ') + ' (colonne « MASE sur les origines du choix ») ; la colonne « MASE » moyenne toutes les origines testées, y compris ' + d.origines_exclues_choix.join(', ') + ' (exclue du choix, HF-93, proposée).' : '')));
     z.appendChild(b);
   }
+  if (D.present && M.dispositifs && M.dispositifs.fourchette) {
+    const F = M.dispositifs.fourchette, b = h('div', {c: 'bloc', id: 'meth-fourchette'}, h('h3', {style: 'margin-bottom:8px'}, 'Fourchette par taille de dispositif'));
+    b.appendChild(h('p', {c: 'intro', style: 'max-width:80ch'}, 'La fourchette à 80 % est calculée séparément selon le montant de la dernière année complète du dispositif : les petits dispositifs varient bien plus, en proportion, que les gros (HF-105, proposée). Le montant central ne change pas.'));
+    const tb = h('tbody');
+    F.classes.forEach(c => tb.appendChild(h('tr', null, h('th', {scope: 'row'}, c.classe + (c.repli ? ' (largeur commune, trop peu d\'erreurs)' : '')), h('td', {c: 'n'}, nb(c.n)), h('td', {c: 'n'}, pc(c.couverture)), h('td', {c: 'n'}, pc(c.couverture_unique)), h('td', {c: 'n'}, c.bas == null ? 'n/d' : 'de ' + pcs(c.bas) + ' à ' + pcs(c.haut)))));
+    b.appendChild(h('div', {c: 'tab-def'}, h('table', null, h('caption', {c: 'sec', style: 'text-align:left;margin:8px 0'}, 'Erreurs et couverture par classe, modèle publié'), h('thead', null, h('tr', null, ['Classe', 'Nombre d\'erreurs', 'Couverture mesurée', 'Avec une largeur unique', 'Largeur typique à un an'].map(t => h('th', {scope: 'col'}, t)))), tb)));
+    b.appendChild(h('p', {c: 'petit', style: 'margin-top:8px;max-width:80ch'}, 'Ensemble des classes : ' + pc(F.couverture) + ' de couverture (' + pc(F.couverture_unique) + ' avec une largeur unique), pour 80 % visés. Origines : ' + (F.origines || []).join(', ') + '. La largeur typique est donnée par rapport au montant central.'));
+    z.appendChild(b);
+  }
   if (D.present && M.dispositifs && M.dispositifs.historique) {
     const H = M.dispositifs.historique, b = h('div', {c: 'bloc', id: 'meth-historique'}, h('h3', {style: 'margin-bottom:8px'}, 'Historique et origines de test'));
     b.appendChild(h('p', {c: 'intro', style: 'max-width:80ch'}, 'Le panel démarre en ' + H.annee_debut + ' (statut : proposé, HF-91). Chaque origine est une année cible testée avec la seule information antérieure ; plus il y a d\'origines, plus la fiabilité mesurée est solide. Les années les plus anciennes reposent sur moins de dispositifs et sur des sources dont le périmètre a pu changer.'));

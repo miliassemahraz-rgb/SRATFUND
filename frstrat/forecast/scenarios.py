@@ -30,7 +30,8 @@ from frstrat.config import CONFIG, PROCESSED
 from frstrat.forecast import baselines, conformal, explain_reg, features, grid, load_reglages, models
 
 COLONNES_PREVISION = ["dispositif_id", "horizon", "modele", "montant_central", "montant_bas", "montant_haut",
-                      "croissance", "croissance_reference", "tendance", "teste", "top_variables", "version_collecte"]
+                      "croissance", "croissance_reference", "tendance", "teste", "top_variables", "version_collecte",
+                      "fourchette_classe", "fourchette_repli"]
 CLES_SCENARIO = {"id", "nom", "description", "chocs_indicateurs", "chocs_budget", "evenements", "variation_credits"}
 CLES_EVENEMENT = {"dispositifs", "familles", "type", "effet", "date"}
 CLES_CHOC_IND = {"variation_pct", "points_croissance", "repli"}
@@ -302,6 +303,8 @@ def _prevoir(m, d: pd.DataFrame, panel_s: pd.DataFrame, base: int, choix: dict, 
     central1 = d["central"].to_numpy()
     top = dict(zip(d["dispositif_id"], explain_reg.top_variables(m, xp)))
     res = np.asarray(choix.get("residus", []), float)
+    md = par["modeles_dispositifs"]
+    libelles = conformal.libelles_classes(md["fourchette_par_taille"]["seuils_eur"]) if md.get("fourchette_par_taille") else []
     lignes = []
     for (_, r), c1 in zip(d.iterrows(), central1):
         moy = r["ancre"] if models.formulation(choix["retenu"]) == "propre" else (
@@ -312,12 +315,17 @@ def _prevoir(m, d: pd.DataFrame, panel_s: pd.DataFrame, base: int, choix: dict, 
             c = float(models.montant_prevu(r["ancre"], g, h, par["amortissement"])) if pd.notna(g) else float("nan")
             gr = c / moy - 1 if pd.notna(c) and moy > 0 else float("nan")       # HF-71 : par rapport au niveau de référence
             bas = haut = float("nan")
+            classe, repli = None, False
             if r["teste"] and pd.notna(c):
-                lo, hi = conformal.intervalle(res, choix.get("alpha", par["modeles_dispositifs"]["alpha_conforme"]), h)
-                if not math.isnan(lo):
-                    bas, haut = c * math.exp(lo), c * math.exp(hi)
+                lo, hi, k, rp = conformal.bornes_par_taille(res, choix.get("residus_dernier"), r["dernier"],
+                                                            md.get("fourchette_par_taille"),
+                                                            choix.get("alpha", md["alpha_conforme"]), h)
+                if not math.isnan(lo[0]):
+                    bas, haut = c * math.exp(lo[0]), c * math.exp(hi[0])
+                    classe, repli = (libelles[k[0]] if k[0] >= 0 else None), bool(rp[0])
             lignes.append({"dispositif_id": r["dispositif_id"], "horizon": an, "modele": choix["retenu"],
                            "montant_central": c, "montant_bas": bas, "montant_haut": haut,
+                           "fourchette_classe": classe, "fourchette_repli": repli,
                            "croissance": c / r["dernier"] - 1 if pd.notna(c) and r["dernier"] > 0 else float("nan"),
                            "croissance_reference": gr,
                            "tendance": grid.tendance(gr, par["seuils_tendance"]), "teste": bool(r["teste"]),

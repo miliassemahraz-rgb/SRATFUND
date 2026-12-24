@@ -200,6 +200,7 @@ def _sans_residus(md: dict) -> dict:
     ch = out.get("choix") or {}
     if isinstance(ch, dict):
         ch.pop("residus", None)
+        ch.pop("residus_dernier", None)
     return out
 
 

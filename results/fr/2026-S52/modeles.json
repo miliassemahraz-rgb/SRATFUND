@@ -5,7 +5,7 @@
    "variante": "ridge_contraint_relatif_nowcast",
    "base": "ridge_contraint_relatif",
    "retard_publication_jours": 90,
-   "jour_coupe": "09-24",
+   "jour_coupe": "09-25",
    "origines": [
     2019,
     2020,
@@ -42,48 +42,246 @@
     "2025": 615
    },
    "mase_par_origine": {
-    "2019": 2.069090656542512,
-    "2020": 1.8276010721980742,
-    "2021": 1.9417870166175453,
-    "2022": 1.3594220358811744,
-    "2023": 1.2314798955616861,
-    "2024": 0.8635376342196549,
-    "2025": 0.9372229824627045
+    "2019": 2.0690428051573435,
+    "2020": 1.8274054546746792,
+    "2021": 1.9416348567617143,
+    "2022": 1.3597715621965143,
+    "2023": 1.2304018399780732,
+    "2024": 0.8654424771306233,
+    "2025": 0.940105259603082
    },
-   "mase_variante": 1.3813923794776344,
-   "couverture_variante": 0.8027194769622081,
+   "mase_variante": 1.3820282331233857,
+   "couverture_variante": 0.7660920942203456,
    "mase_publie": 0.9685945021881399,
    "mase_reference": 0.9685945021881399,
    "reference": "persistance",
-   "couverture_publie": 0.7250383695358927,
+   "couverture_publie": 0.7298249118811776,
    "plancher_2026": {
     "violation": 0.26424870466321243,
-    "ecart_median": 0.5320757271887018,
+    "ecart_median": 0.5322018710754606,
     "n": 193
    },
    "sensibilite_retard": [
     {
      "retard_jours": 0,
-     "jour_coupe": "12-23",
-     "mase": 1.381295905592047,
-     "couverture": 0.8036084248646437
+     "jour_coupe": "12-24",
+     "mase": 1.3809856513870986,
+     "couverture": 0.7691419874436493
     },
     {
      "retard_jours": 180,
-     "jour_coupe": "06-26",
-     "mase": 1.3533893595367203,
-     "couverture": 0.7998715851062985
+     "jour_coupe": "06-27",
+     "mase": 1.3534172674019629,
+     "couverture": 0.7525665030505632
     }
    ],
    "publiee": false,
-   "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : MASE 1.381 non inférieur à celui du modèle publié persistance (0.969) ; MASE 1.381 non inférieur à celui de la référence naïve persistance (0.969). Le modèle publié (persistance) est conservé (MASE 1.381 pour la variante contre 0.969, sur 6 origine(s) comparable(s)).",
+   "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : MASE 1.382 non inférieur à celui du modèle publié persistance (0.969) ; MASE 1.382 non inférieur à celui de la référence naïve persistance (0.969). Le modèle publié (persistance) est conservé (MASE 1.382 pour la variante contre 0.969, sur 6 origine(s) comparable(s)).",
    "notes": [
-    "Le test SIMULE l'année partielle : pour chaque origine T, montants de l'année T attribués jusqu'à la date de coupe (09-24) ; la saisonnalité de chaque source n'utilise que les années complètes antérieures à T.",
+    "Le test SIMULE l'année partielle : pour chaque origine T, montants de l'année T attribués jusqu'à la date de coupe (09-25) ; la saisonnalité de chaque source n'utilise que les années complètes antérieures à T.",
     "BIAIS : la date d'attribution n'est pas la date de publication. Les données réelles arrivent avec retard : le test est optimiste. Retard de publication prudent retenu : 90 jours (réglage, non mesuré : une seule collecte datée, le retard réel de chaque source n'est pas estimable) ; sensibilité aux autres retards donnée.",
     "Ce que la mesure valide : l'estimation de l'année EN COURS à partir de son montant partiel (horizon 1). Les années suivantes (2027-2029) reprennent ce niveau sans croissance additionnelle : non mesurées.",
     "Une seule origine entraînée (2025) sert à la décision : l'origine 2024 n'a aucune paire d'apprentissage (la variante y vaut le modèle de base). Peu de recul : conclusion fragile."
    ],
    "modele_publie_avant": "persistance"
+  },
+  "fourchette_par_taille": {
+   "statut": "proposé (HF-105)",
+   "modele": "persistance",
+   "seuils_eur": [
+    1000000,
+    10000000
+   ],
+   "min_erreurs_classe": 30,
+   "origines": [
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "classes": [
+    {
+     "classe": "< 1 M€",
+     "n_residus": 231,
+     "q_bas": -1.1360565153989342,
+     "q_haut": 1.2976480098243925,
+     "repli": false,
+     "n_testes": 210,
+     "couverture": 0.780952380952381,
+     "couverture_largeur_unique": 0.6047619047619047,
+     "par_origine": {
+      "2019": {
+       "n": 29,
+       "couverture": 0.7241379310344828,
+       "couverture_largeur_unique": 0.7241379310344828
+      },
+      "2020": {
+       "n": 38,
+       "couverture": 0.7631578947368421,
+       "couverture_largeur_unique": 0.5526315789473685
+      },
+      "2021": {
+       "n": 21,
+       "couverture": 0.8571428571428571,
+       "couverture_largeur_unique": 0.5714285714285714
+      },
+      "2022": {
+       "n": 3,
+       "couverture": 1.0,
+       "couverture_largeur_unique": 0.6666666666666666
+      },
+      "2023": {
+       "n": 9,
+       "couverture": 0.4444444444444444,
+       "couverture_largeur_unique": 0.2222222222222222
+      },
+      "2024": {
+       "n": 63,
+       "couverture": 0.9206349206349206,
+       "couverture_largeur_unique": 0.7936507936507936
+      },
+      "2025": {
+       "n": 68,
+       "couverture": 0.7205882352941176,
+       "couverture_largeur_unique": 0.45588235294117646
+      }
+     }
+    },
+    {
+     "classe": "1 à 10 M€",
+     "n_residus": 410,
+     "q_bas": -0.9134292392535368,
+     "q_haut": 0.6158947369690129,
+     "repli": false,
+     "n_testes": 358,
+     "couverture": 0.723463687150838,
+     "couverture_largeur_unique": 0.7430167597765364,
+     "par_origine": {
+      "2019": {
+       "n": 64,
+       "couverture": 0.890625,
+       "couverture_largeur_unique": 0.890625
+      },
+      "2020": {
+       "n": 57,
+       "couverture": 0.5789473684210527,
+       "couverture_largeur_unique": 0.6842105263157895
+      },
+      "2021": {
+       "n": 52,
+       "couverture": 0.8269230769230769,
+       "couverture_largeur_unique": 0.8269230769230769
+      },
+      "2022": {
+       "n": 25,
+       "couverture": 0.72,
+       "couverture_largeur_unique": 0.72
+      },
+      "2023": {
+       "n": 24,
+       "couverture": 0.7916666666666666,
+       "couverture_largeur_unique": 0.7083333333333334
+      },
+      "2024": {
+       "n": 86,
+       "couverture": 0.7906976744186046,
+       "couverture_largeur_unique": 0.7906976744186046
+      },
+      "2025": {
+       "n": 102,
+       "couverture": 0.6274509803921569,
+       "couverture_largeur_unique": 0.6568627450980392
+      }
+     }
+    },
+    {
+     "classe": "≥ 10 M€",
+     "n_residus": 523,
+     "q_bas": -0.7939556587495726,
+     "q_haut": 0.42308793638880005,
+     "repli": false,
+     "n_testes": 438,
+     "couverture": 0.723744292237443,
+     "couverture_largeur_unique": 0.771689497716895,
+     "par_origine": {
+      "2019": {
+       "n": 80,
+       "couverture": 0.9625,
+       "couverture_largeur_unique": 0.9875
+      },
+      "2020": {
+       "n": 94,
+       "couverture": 0.7872340425531915,
+       "couverture_largeur_unique": 0.7978723404255319
+      },
+      "2021": {
+       "n": 85,
+       "couverture": 0.8235294117647058,
+       "couverture_largeur_unique": 0.8941176470588236
+      },
+      "2022": {
+       "n": 34,
+       "couverture": 0.7352941176470589,
+       "couverture_largeur_unique": 0.7352941176470589
+      },
+      "2023": {
+       "n": 59,
+       "couverture": 0.5423728813559322,
+       "couverture_largeur_unique": 0.6440677966101694
+      },
+      "2024": {
+       "n": 82,
+       "couverture": 0.5487804878048781,
+       "couverture_largeur_unique": 0.6951219512195121
+      },
+      "2025": {
+       "n": 89,
+       "couverture": 0.7191011235955056,
+       "couverture_largeur_unique": 0.7191011235955056
+      }
+     }
+    }
+   ],
+   "classes_en_repli": [],
+   "largeur_unique": {
+    "n_residus": 1164,
+    "q_bas": -0.8888881887363347,
+    "q_haut": 0.7225363271294398
+   },
+   "couverture": 0.7298249118811776,
+   "couverture_largeur_unique": 0.7250383695358927,
+   "par_origine": {
+    "2019": {
+     "couverture": 0.8959537572254336,
+     "couverture_largeur_unique": 0.9075144508670521
+    },
+    "2020": {
+     "couverture": 0.7195767195767195,
+     "couverture_largeur_unique": 0.7142857142857143
+    },
+    "2021": {
+     "couverture": 0.8291139240506329,
+     "couverture_largeur_unique": 0.8291139240506329
+    },
+    "2022": {
+     "couverture": 0.7419354838709677,
+     "couverture_largeur_unique": 0.7258064516129032
+    },
+    "2023": {
+     "couverture": 0.5978260869565217,
+     "couverture_largeur_unique": 0.6195652173913043
+    },
+    "2024": {
+     "couverture": 0.7402597402597403,
+     "couverture_largeur_unique": 0.7575757575757576
+    },
+    "2025": {
+     "couverture": 0.6833976833976834,
+     "couverture_largeur_unique": 0.6254826254826255
+    }
+   }
   },
   "experience_credits": {
    "statut": "propose",
@@ -143,11 +341,11 @@
     "2025": 0.9945476927798038
    },
    "mase_variante": 1.3621407623903907,
-   "couverture_variante": 0.7853601086383004,
+   "couverture_variante": 0.7495852247279093,
    "mase_publie": 0.9685945021881399,
    "mase_reference": 0.9685945021881399,
    "reference": "persistance",
-   "couverture_publie": 0.7250383695358927,
+   "couverture_publie": 0.7298249118811776,
    "plancher_2026": {
     "violation": 0.13471502590673576,
     "ecart_median": 0.549975552410159,
@@ -294,11 +492,11 @@
     "2025": 0.9690212146960215
    },
    "mase_variante": 1.4841327754043363,
-   "couverture_variante": 0.79365648031554,
+   "couverture_variante": 0.7462028721267412,
    "mase_publie": 0.9685945021881399,
    "mase_reference": 0.9685945021881399,
    "reference": "persistance",
-   "couverture_publie": 0.7250383695358927,
+   "couverture_publie": 0.7298249118811776,
    "plancher_2026": {
     "violation": 0.16580310880829016,
     "ecart_median": 0.5902246488046381,
@@ -873,7 +1071,7 @@
   },
   "notes": [
    "Apprentissage poolé : à l'origine T, toutes les paires (t, t+1) complètes avec t+1 <= T-1. Formulation relative au niveau propre (ridge_contraint, gbm) : une paire exige 2 années complètes au moment t (moyenne propre) ; origine 2024 : aucune paire, ces modèles y valent la moyenne propre. Variantes *_pool : ancienne formulation (niveau absolu du montant), une paire d'années à 2024.",
-   "Fourchette : quantile conforme des erreurs relatives des prévisions à un an faites dans l'apprentissage (aucune à l'origine 2024 : pas assez d'erreurs).",
+   "Fourchette : quantile conforme des erreurs relatives des prévisions à un an faites dans l'apprentissage (aucune à l'origine 2024 : pas assez d'erreurs), calculé par classe de taille du dernier montant connu (HF-105, proposée).",
    "Empilement : moyenne des huit autres candidats, poids = inverse du MASE moyen des origines précédentes (poids égaux à la première origine)."
   ],
   "version_collecte": "2026-S52",
@@ -1014,9 +1212,9 @@
   }
  },
  "cellules": {
-  "as_of": "2026-12-23",
+  "as_of": "2026-12-24",
   "version_collecte": "2026-S52",
-  "duree_s": 264.1,
+  "duree_s": 284.0,
   "periodes": {
    "derniere_complete": "2025-S2",
    "premiere": "2022-S1",

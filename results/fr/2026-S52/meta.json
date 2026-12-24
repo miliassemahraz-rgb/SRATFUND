@@ -3,7 +3,7 @@
  "version_collecte": "2026-S52",
  "date_collecte": "2026-12-23",
  "statut_collecte": "complete",
- "genere_le": "2026-12-23T16:10:14+00:00",
+ "genere_le": "2026-12-24T11:23:23+00:00",
  "annee_base": 2025,
  "horizons": [
   2027,
@@ -16,15 +16,15 @@
   "region_code": "*"
  },
  "sha256_entrees": {
-  "forecast_dispositifs.parquet": "28e3583c256794113e9df38771f883dc5c0eb107ed06a3edb07f037a09c277d1",
+  "forecast_dispositifs.parquet": "7c6c4c97b96d139be1f95f837421e3b9936c58a037f64fff854147fae61cc7b8",
   "forecast_cellules.parquet": "771f684fe646c10b23b266b96db5cae89887ccaef2b71fc5b4e57eb2ac932606",
   "activites.parquet": "734d64c714752f5dbfb1b9ea318a2dc17bb966917178983b8dc353d2c44a2dbe",
-  "scenarios.parquet": "36ace7acd3a9fcb81baa5de2f30f52f0f2febffcfc5128b5d54c6d0c2a281358",
+  "scenarios.parquet": "6ec0d3fb91d587281a8b633f58f2a9603deeeb6e180d3985a0f99b50026661b7",
   "forecast_aap.parquet": "8dc3281567c9a5241cb442f10b890727909ca3a5991e163a4fd668151a85f616",
-  "modeles_dispositifs.json": "16059f2978d8109d5d1e979e76285e7c7d58e8f677fbc2fa1ba51da7c7bd6c47",
-  "modeles_cellules.json": "4ecfd3ba52066c4307efeb1a930a608df2401758b6cce9ae094975b26f0de357",
+  "modeles_dispositifs.json": "8bae4dc64f89485827b3341928ccf4f31e0cb4ebb2b9305bb19839c723a5afda",
+  "modeles_cellules.json": "b191c3c7cabacf81c9142ba622c8785d12ca96885d7d720a12c277674ce98b0a",
   "modeles_aap.json": "2f72fb9eeebe317ded2990c99c4f58dd9a7360bed5ed265994e3dc4857564573",
-  "scenarios.json": "6e4b7439b048ebc51c2a97349e79d5b82b06c8d32f7b821625ba28d5ba23cbaa"
+  "scenarios.json": "d5215abd69c1d88d030f362aa2255ed92a4fc985113ac65de195b23d4190641e"
  },
  "sha256_manifeste": "7a2da6bb922f645338871232fb8a556018e322a284ff98345f719e285567b448",
  "modeles_retenus": {
@@ -279,7 +279,7 @@
   "statut": "propose",
   "variante": "ridge_contraint_relatif_nowcast",
   "publiee": false,
-  "mase_variante": 1.3813923794776344,
+  "mase_variante": 1.3820282331233857,
   "mase_publie": 0.9685945021881399,
   "mase_reference": 0.9685945021881399,
   "reference": "persistance",
@@ -291,9 +291,9 @@
    2024,
    2025
   ],
-  "jour_coupe": "09-24",
+  "jour_coupe": "09-25",
   "retard_publication_jours": 90,
-  "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : MASE 1.381 non inférieur à celui du modèle publié persistance (0.969) ; MASE 1.381 non inférieur à celui de la référence naïve persistance (0.969). Le modèle publié (persistance) est conservé (MASE 1.381 pour la variante contre 0.969, sur 6 origine(s) comparable(s))."
+  "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : MASE 1.382 non inférieur à celui du modèle publié persistance (0.969) ; MASE 1.382 non inférieur à celui de la référence naïve persistance (0.969). Le modèle publié (persistance) est conservé (MASE 1.382 pour la variante contre 0.969, sur 6 origine(s) comparable(s))."
  },
  "ciblage_profil": {
   "statut": "proposé, à valider au jalon J3",

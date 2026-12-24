@@ -94,6 +94,8 @@ def ecart(partiel, part, moy, part_min: float) -> float:
     if part is None or not np.isfinite(part) or part < part_min or moy is None or not np.isfinite(moy) \
             or partiel is None or not np.isfinite(partiel):
         return float("nan")
+    if partiel / part < -1 or moy < -1:     # partiel net négatif (annulations) : logarithme non défini
+        return float("nan")
     return float(np.log1p(partiel / part) - np.log1p(moy))
 
 

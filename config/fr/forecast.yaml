@@ -65,6 +65,10 @@ modeles_dispositifs:
   simplicite: [persistance, croissance_moyenne, moyenne_propre, grille_A_causale, ridge_contraint, gbm, ridge_contraint_pool, gbm_pool, ridge_contraint_relatif, gbm_relatif, empilement]   # ordre de départage des égalités
   borne_croissance_log: 2.0      # la cible d'apprentissage (log du ratio) est écrêtée à ± cette valeur (HF-22)
   alpha_conforme: 0.2            # intervalle de prédiction à 80 %
+  # proposée (HF-105) : fourchette conforme par classe de taille du montant de la dernière année complète connue à l'origine
+  # (ici < 1 M€, 1 à 10 M€, >= 10 M€) ; seuils fixés a priori, non optimisés sur le score. Une classe de moins de
+  # `min_erreurs_classe` erreurs reprend la largeur globale (toutes classes). Retirer la clé = largeur unique.
+  fourchette_par_taille: {seuils_eur: [1000000, 10000000], min_erreurs_classe: 30}
   alphas_ridge: [0.1, 1, 10, 100]
   gbm:
     max_depth: 3

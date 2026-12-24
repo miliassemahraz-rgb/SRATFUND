@@ -251,7 +251,7 @@ def test_prevision_non_testee():
     assert list(prev["horizon"].unique()) == [2027, 2028, 2029] and set(prev["version_collecte"]) == {"2026-S50"}
     _coherent(prev)                                            # HF-71 : libellé et croissance_reference, à chaque horizon
     assert list(prev.columns) == ["dispositif_id", "horizon", "modele", "montant_central", "montant_bas", "montant_haut",
-                                  "croissance", "croissance_reference", "tendance", "teste", "top_variables",
+                                  "fourchette_classe", "fourchette_repli", "croissance", "croissance_reference", "tendance", "teste", "top_variables",
                                   "version_collecte", "moyenne_propre", "montant_partiel_annee_en_cours",
                                   "alerte_annee_en_cours", "confiance", "base_niveau", "base_inclut_partiel_2026",
                                   "horizon_valide", "montant_central_annee_en_cours", "ratio_annee_en_cours",

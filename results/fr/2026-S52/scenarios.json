@@ -2143,7 +2143,7 @@
   }
  },
  "version_collecte": "2026-S52",
- "as_of": "2026-12-23",
+ "as_of": "2026-12-24",
  "sensibilite": {
   "central": {
    "ecart_moyen": 0.0,
@@ -2589,7 +2589,7 @@
    ],
    "noyau_stable": {
     "rang_max": 20,
-    "n": 9,
+    "n": 10,
     "sortent": [],
     "rang_change": [
      {
