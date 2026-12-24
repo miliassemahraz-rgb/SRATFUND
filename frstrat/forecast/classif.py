@@ -95,8 +95,11 @@ def _logit(C: float, variables: list[str]) -> Pipeline:
     pre = ColumnTransformer([("c", Pipeline([("imp", SimpleImputer(strategy="median", keep_empty_features=True)),
                                              ("sc", StandardScaler())]), cont)],
                             remainder="passthrough", verbose_feature_names_out=False)
-    return Pipeline([("pre", pre), ("lr", LogisticRegression(C=C, class_weight="balanced",
-                                                             max_iter=2000))])
+    try:  # scikit-learn >= 1.10 : `alpha = 1/C` (même modèle, sans l'avertissement d'obsolescence)
+        lr = LogisticRegression(alpha=1.0 / C, class_weight="balanced", max_iter=2000)
+    except TypeError:
+        lr = LogisticRegression(C=C, class_weight="balanced", max_iter=2000)
+    return Pipeline([("pre", pre), ("lr", lr)])
 
 
 def _gbm(variables: list[str], par: dict) -> HistGradientBoostingClassifier:
