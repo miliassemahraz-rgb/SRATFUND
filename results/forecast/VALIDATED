@@ -1,14 +1,15 @@
 {
- "validé_le": "2026-12-05",
+ "validé_le": "2026-12-28",
  "par": "commanditaire",
- "decision": "Valider J6 (après correctifs couverture : tendances publiées avec avertissement, moyen terme = copie du court terme signalée)",
- "backtest_run_id": "20261205T200841Z-aac1fa",
- "forecast_run_id": "20261205T200847Z-e19182",
- "note_run_id": "20261205T200854Z-200947",
+ "decision": "Valider J7 : R non adopté, C gardé ; priorités classées avec remarque de couverture des programmes financeurs et mention renforcée (couverture de production sous tous les plis testés) ; correction D4",
+ "backtest_run_id": "20261213T153944Z-6806e3",
+ "forecast_run_id": "20261214T093442Z-b5f550",
+ "note_run_id": "20261214T095210Z-e2e5fa",
  "modele_retenu": "C",
  "tendances_affichees": true,
- "couverture_production": "23,9 % (1,70 Md€ / 7,11 Md€), sous la plus faible couverture testée (38 %)",
+ "couverture_production": "23,7 % (1,68 Md€ / 7,08 Md€), sous la plus faible couverture testée (38 %)",
  "mention": "test exploratoire : 2026 était déjà connu quand la variable a été proposée",
+ "mention_J7": "test exploratoire : le pli 2025 était connu quand R a été conçu",
  "hypotheses": [
   "H-27",
   "H-28",
@@ -16,12 +17,14 @@
   "H-30",
   "H-32",
   "H-33",
-  "H-34"
+  "H-34",
+  "H-35",
+  "H-36"
  ],
  "validation_precedente": {
-  "backtest_run_id": "20261205T173620Z-3321fe",
-  "modele_retenu": "A+B",
-  "sha256_backtest": "b5692ca6a7b9943cea8b6a4945174731e6638a4e94f89004bfa3cd717b1b4517"
+  "backtest_run_id": "20261205T200841Z-aac1fa",
+  "modele_retenu": "C",
+  "sha256_backtest": "f7e401040caddb8369c386bff34d8f08299f6e7e4da6c627d93ca3a08a1376de"
  },
- "sha256_backtest": "f7e401040caddb8369c386bff34d8f08299f6e7e4da6c627d93ca3a08a1376de"
+ "sha256_backtest": "6275a8fb15c8b89ff18f007465e00cacbd75d78857545347fc4cddb7c116d03c"
 }
