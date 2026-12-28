@@ -1874,6 +1874,36 @@ def test_export_mention_feuille_previsions(tmp_path, monkeypatch):
     assert load_workbook(out["xlsx"])["Prévisions priorités"]["A1"].value == "Priorité"
 
 
+def test_export_mention_feuille_opportunites(tmp_path, monkeypatch):
+    """La ligne de mention renforcée figure en A1 de la feuille des opportunités, en-tête en ligne 2, filtres et volets
+    décalés ; les CSV restent sans la ligne ; absente quand la couverture n'est pas sous tous les plis."""
+    import json
+    from openpyxl import load_workbook
+    from eustrat import export
+    from eustrat.forecast.coverage import below_all_folds_line
+    res = _c_results(tmp_path)
+    monkeypatch.setattr(export, "RESULTS", res)
+    monkeypatch.setattr(export, "_version", lambda: "vX")
+    import eustrat.app.data as D
+    monkeypatch.setattr(D, "RESULTS", res)
+    real = export._load
+    monkeypatch.setattr(export, "_load", lambda n: real(n) if n.startswith("prev:") else pd.DataFrame())
+    meta = json.loads((res / "forecast" / "vX" / "meta.json").read_text())
+    line = below_all_folds_line(meta["couverture_annee_suivante"])
+    assert line
+    out = export.build(tmp_path / "out")
+    if "Prévisions opportunités" not in out["sheets"]:
+        raise AssertionError("feuille absente des données de test")
+    ws = load_workbook(out["xlsx"])["Prévisions opportunités"]
+    assert ws["A1"].value == line and ws["A2"].value == "Horizon" and ws["A3"].value
+    assert ws.freeze_panes == "A3" and ws.auto_filter.ref.startswith("A2:")
+    assert line not in (tmp_path / "out" / "prev_opportunites.csv").read_text(encoding="utf-8-sig")
+    meta["couverture_annee_suivante"]["sous_tous_les_plis"] = False
+    (res / "forecast" / "vX" / "meta.json").write_text(json.dumps(meta))
+    out = export.build(tmp_path / "out2")
+    assert load_workbook(out["xlsx"])["Prévisions opportunités"]["A1"].value == "Horizon"
+
+
 # --- Libellés de position (spec 2026-12-06-j6-libelles-position) ------------------------------------------------
 
 def test_position_labels_map():

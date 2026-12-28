@@ -162,7 +162,7 @@ def _warnings(d) -> pd.DataFrame:
 
 def _forecast_mention() -> str:
     """Ligne de mention renforcée (couverture de production sous tous les cas testés), vide sinon ; elle figure en tête
-    de la feuille des prévisions de priorités."""
+    des feuilles des prévisions de priorités et d'opportunités."""
     p = RESULTS / "forecast" / str(_version()) / "meta.json"
     if not p.exists():
         return ""
@@ -241,7 +241,7 @@ def build(out_dir=None) -> dict:
             missing.append(sheet)
             continue
         frames[sheet] = df
-        if src == "prev:priorites" and _forecast_mention():
+        if src in ("prev:priorites", "prev:opportunites") and _forecast_mention():
             notes[sheet] = _forecast_mention()
         df.to_csv(out_dir / f"{src.replace(':', '_')}.csv", index=False, encoding="utf-8-sig")
     readme = _readme(frames, missing)

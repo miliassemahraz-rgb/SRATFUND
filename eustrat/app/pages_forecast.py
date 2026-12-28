@@ -349,6 +349,9 @@ def view(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame
     if o.empty:
         ui.waiting("Aucune entreprise de ce segment", "Ce segment n'a aucune entreprise financée sur ces priorités.")
         return
+    mention = below_all_folds_line(meta.get("couverture_annee_suivante") or {}) if shown else ""
+    if mention:
+        st.markdown(mention)
     o["priorite"] = o.priority_id.map(lambda p: f"{p} {names.get(p, '')}")
     ch = alt.Chart(o).mark_point(filled=True, size=90, opacity=.85, stroke=ui.t("surface"), strokeWidth=1.5).encode(
         x=alt.X("score:Q", title="Perspective des aides (score du modèle)" if shown else

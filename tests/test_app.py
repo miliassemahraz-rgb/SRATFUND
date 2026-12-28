@@ -463,6 +463,30 @@ def test_dashboard_mention_au_dessus_classements():
     assert "0,93 en 2026" in bold[0].replace("\xa0", " ") and "minimum 38 %" in bold[0].replace("\xa0", " ")
 
 
+def test_page_mention_au_dessus_matrice():
+    """La page répète la ligne de couverture juste au-dessus du nuage des opportunités (matrice types x priorités)."""
+    at = AppTest.from_function(_forecast_tabs).run(timeout=30)
+    assert not at.exception
+    els = _ordered(at.tabs[1])
+    i = next(k for k, (t, v) in enumerate(els) if t == "subheader" and v.startswith("Opportunités"))
+    assert els[i + 1][0] == "markdown" and _mention_line() in els[i + 1][1]
+    assert els[i + 2][0] not in ("markdown", "subheader")                      # le nuage suit directement
+
+
+def test_dashboard_mention_au_dessus_matrice():
+    """Le tableau de bord met la ligne en gras juste au-dessus du graphique des types d'entreprises."""
+    at = AppTest.from_function(_forecast_tabs).run(timeout=30)
+    assert not at.exception
+    els = _ordered(at.tabs[0])
+    i = next(k for k, (t, v) in enumerate(els) if t == "subheader" and "Types d'entreprises" in v)
+    assert els[i + 1][0] == "markdown" and _mention_line() in els[i + 1][1]
+    assert els[i + 1][1].startswith("**") and els[i + 1][1].endswith("**")
+    assert els[i + 2][0] not in ("markdown", "subheader")
+    hid = _ordered(AppTest.from_function(_forecast_tabs, kwargs={"shown": False}).run(timeout=30).tabs[0])
+    k = next(n for n, (t, v) in enumerate(hid) if t == "subheader" and "Types d'entreprises" in v)
+    assert not any(_mention_line() in v for t, v in hid[k + 1:k + 3])             # tendances masquées : rien
+
+
 def test_forecast_tabs_dashboard_hidden_mode_has_no_trend():
     at = AppTest.from_function(_forecast_tabs, kwargs={"shown": False}).run(timeout=30)
     assert not at.exception

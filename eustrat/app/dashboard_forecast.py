@@ -568,6 +568,9 @@ def render(fc: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None):
     if gf is None:
         ui.waiting("Aucune priorité d'action", "Aucun type d'entreprises n'est en quadrant « priorité d'action ».")
     else:
+        mention = below_all_folds_line(meta.get("couverture_annee_suivante") or {}) if shown else ""
+        if mention:
+            st.markdown(f"**{mention}**")
         _chart(targets_chart(gf, mode))
         st.caption("Nombre de priorités où ce type d'entreprises est en quadrant « priorité d'action » (perspective "
                    "des aides et accessibilité au-dessus de la médiane), horizon " + HORIZON + ". Les pays sont dans "
