@@ -1,7 +1,7 @@
 {
   "version": "2026-12",
-  "run_id": "20261213T141721Z-be7a37",
-  "date": "2026-12-13",
+  "run_id": "20261228T210431Z-7f91a4",
+  "date": "2026-12-28",
   "parametres": {
     "ses": {
       "alpha": 0.3
@@ -80,9 +80,9 @@
     "historique_court": "historique trop court"
   },
   "empreintes": {
-    "/home/user/eu-strat/results/forecast/backtest.json": "f7e401040caddb83",
-    "/home/user/eu-strat/results/forecast/VALIDATED": "956d500627b30937",
-    "/home/user/eu-strat/results/forecast/2026-12/forecast.parquet": "e977731f97ee7acf",
-    "/home/user/eu-strat/results/forecast/2026-12/meta.json": "3ff3c658b0b0d2c0"
+    "/home/user/eu-strat/results/forecast/backtest.json": "6275a8fb15c8b89f",
+    "/home/user/eu-strat/results/forecast/VALIDATED": "316a0d4d2c6e4fb9",
+    "/home/user/eu-strat/results/forecast/2026-12/forecast.parquet": "cefb6018f0bce51e",
+    "/home/user/eu-strat/results/forecast/2026-12/meta.json": "49a05d420c0ac244"
   }
 }
