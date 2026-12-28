@@ -471,6 +471,9 @@ def test_page_mention_au_dessus_matrice():
     i = next(k for k, (t, v) in enumerate(els) if t == "subheader" and v.startswith("Opportunités"))
     assert els[i + 1][0] == "markdown" and _mention_line() in els[i + 1][1]
     assert els[i + 2][0] not in ("markdown", "subheader")                      # le nuage suit directement
+    hid = _ordered(AppTest.from_function(_forecast_tabs, kwargs={"shown": False}).run(timeout=30).tabs[1])
+    k = next(n for n, (t, v) in enumerate(hid) if t == "subheader" and v.startswith("Opportunités"))
+    assert not any(_mention_line() in v for t, v in hid[k + 1:k + 3])          # tendances masquées : pas de mention
 
 
 def test_dashboard_mention_au_dessus_matrice():

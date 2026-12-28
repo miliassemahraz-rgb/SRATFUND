@@ -163,8 +163,9 @@ def _warnings(d) -> pd.DataFrame:
 def _forecast_mention() -> str:
     """Ligne de mention renforcée (couverture de production sous tous les cas testés), vide sinon ; elle figure en tête
     des feuilles des prévisions de priorités et d'opportunités."""
-    p = RESULTS / "forecast" / str(_version()) / "meta.json"
-    if not p.exists():
+    d = RESULTS / "forecast" / str(_version())
+    p = d / "meta.json"
+    if not p.exists() or not _trends_shown(d):      # comme la page : pas de mention quand les tendances sont masquées
         return ""
     from .forecast.coverage import below_all_folds_line
     cm = json.loads(p.read_text(encoding="utf-8")).get("couverture_annee_suivante")

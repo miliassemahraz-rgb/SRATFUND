@@ -1902,6 +1902,18 @@ def test_export_mention_feuille_opportunites(tmp_path, monkeypatch):
     (res / "forecast" / "vX" / "meta.json").write_text(json.dumps(meta))
     out = export.build(tmp_path / "out2")
     assert load_workbook(out["xlsx"])["Prévisions opportunités"]["A1"].value == "Horizon"
+    # tendances masquées : couverture sous tous les plis mais aucune mention
+    meta["couverture_annee_suivante"]["sous_tous_les_plis"] = True
+    meta["tendances_affichees"] = False
+    (res / "forecast" / "vX" / "meta.json").write_text(json.dumps(meta))
+    bp = res / "forecast" / "backtest.json"
+    bt = json.loads(bp.read_text())
+    bt["tendances_affichees"] = False
+    bp.write_text(json.dumps(bt))
+    out = export.build(tmp_path / "out3")
+    wb = load_workbook(out["xlsx"])
+    assert wb["Prévisions opportunités"]["A1"].value == "Horizon"
+    assert wb["Prévisions priorités"]["A1"].value != line and "Prévisions priorités" in wb.sheetnames
 
 
 # --- Libellés de position (spec 2026-12-06-j6-libelles-position) ------------------------------------------------
