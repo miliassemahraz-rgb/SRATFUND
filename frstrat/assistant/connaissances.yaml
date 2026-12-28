@@ -266,8 +266,9 @@ glossaire:
     synonymes: ["rupture", "saut de volume", "changement de périmètre", "année exclue", "historique allongé", "Horizon 2020"]
     d: >-
       Changement brutal de périmètre entre deux années d'une même source ou d'un même dispositif, visible à un saut de
-      volume. Une année en rupture manifeste n'entre pas dans l'apprentissage des modèles. Horizon 2020 et Horizon Europe
-      restent des dispositifs distincts tant que la table de correspondance proposée n'est pas approuvée.
+      volume. Une année en rupture manifeste n'entre pas dans l'apprentissage des modèles. Une forme de
+      financement Horizon 2020 ne sert d'historique à un dispositif Horizon Europe que si sa ligne de la table de correspondance
+      est approuvée ; sinon elle reste un dispositif distinct.
     sec: "strat:methode"
     voir: [backtest]
   - id: backtest

@@ -140,6 +140,33 @@ def _poids_europe(chemin: Path, cibles: list[str]) -> float:
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# Censure à gauche des sources étalées
+
+SOURCE_RACCORDEE = "cordis_h2020"     # programme clos dont l'historique est raccordé à son successeur (HF-91)
+
+
+def debut_non_censure(aides: pd.DataFrame, par: dict) -> dict[str, int]:
+    """HF-106 (statut « proposée ») : pour chaque source étalée listée dans `censure_a_gauche.sources`, première année
+    complète = première année de signature collectée + durée médiane des projets collectés (arrondie à l'entier
+    supérieur). Avant, les projets signés avant la collecte manquent à la série. La durée est mesurée sur les lignes
+    d'aide de la source qui portent une période exploitable."""
+    etalees = set((par.get("etalement") or {}).get("sources") or [])
+    visees = [s for s in (par.get("censure_a_gauche") or {}).get("sources") or [] if s in etalees]
+    res: dict[str, int] = {}
+    for s in visees:
+        a = aides[aides["source"].astype("string") == s]
+        if a.empty or not {"date_debut", "date_fin"} <= set(a.columns):
+            continue
+        deb = pd.to_datetime(a["date_debut"], errors="coerce")
+        fin = pd.to_datetime(a["date_fin"], errors="coerce")
+        duree = ((fin - deb).dt.days / 365.25)[fin > deb]
+        signature = pd.to_numeric(a["annee"], errors="coerce").min()
+        if len(duree) and pd.notna(signature):
+            res[s] = int(signature) + int(np.ceil(duree.median()))
+    return res
+
+
+# ---------------------------------------------------------------------------------------------------------------
 # Construction du panel
 
 def build(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame, regl: list[dict],
@@ -214,13 +241,22 @@ def build(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame, reg
         pos = a[a["montant_eur"] > 0]
         premiere = {str(k): int(v) for k, v in pos.groupby("source")["annee"].min().items()}
     premiere.update({str(k): int(v) for k, v in (par.get("premiere_annee") or {}).items()})
+    # Censure à gauche de l'étalement (HF-106) : les projets signés avant la première année collectée manquent.
+    for src, an in debut_non_censure(aides, par).items():
+        premiere[src] = max(an, premiere.get(src, an))
 
     def _complete(src: str, an: int) -> bool:
         borne = derniere.get(src)
         debut = premiere.get(src)
         return (an <= as_of.year - 1 and (borne is None or an <= borne) and an not in exclues.get(src, set())
                 and (debut is None or an >= debut))
-    p["complete"] = [_complete(s, an) for s, an in zip(p["source_principale"], p["annee"])]
+    # Série raccordée (correspondance Horizon 2020 approuvée, HF-91) : un dispositif alimenté par `cordis_h2020` ET par
+    # une autre source a une année complète si au moins une de ses sources la déclare complète. Les autres dispositifs
+    # suivent leur seule source principale.
+    sources = a.groupby("dispositif_id")["source"].agg(lambda s: sorted(set(s)))
+    raccordes = {d: s for d, s in sources.items() if SOURCE_RACCORDEE in s and len(s) > 1}
+    p["complete"] = [any(_complete(x, an) for x in raccordes.get(d, [s]))
+                     for d, s, an in zip(p["dispositif_id"], p["source_principale"], p["annee"])]
 
     # --- signaux bruts par ligne ---
     ctx_serie = {}

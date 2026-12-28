@@ -5,7 +5,7 @@
    "variante": "ridge_contraint_relatif_nowcast",
    "base": "ridge_contraint_relatif",
    "retard_publication_jours": 90,
-   "jour_coupe": "09-25",
+   "jour_coupe": "09-29",
    "origines": [
     2019,
     2020,
@@ -25,60 +25,60 @@
     2025
    ],
    "n_evalues": {
-    "2019": 173,
-    "2020": 189,
+    "2019": 145,
+    "2020": 157,
     "2022": 62,
-    "2023": 92,
-    "2024": 231,
-    "2025": 259
+    "2023": 99,
+    "2024": 232,
+    "2025": 260
    },
    "paires_nowcast": {
-    "2019": 70,
-    "2020": 147,
-    "2021": 230,
-    "2022": 283,
-    "2023": 337,
-    "2024": 408,
-    "2025": 615
+    "2019": 47,
+    "2020": 96,
+    "2021": 147,
+    "2022": 200,
+    "2023": 254,
+    "2024": 332,
+    "2025": 540
    },
    "mase_par_origine": {
-    "2019": 2.0690428051573435,
-    "2020": 1.8274054546746792,
-    "2021": 1.9416348567617143,
-    "2022": 1.3597715621965143,
-    "2023": 1.2304018399780732,
-    "2024": 0.8654424771306233,
-    "2025": 0.940105259603082
+    "2019": 1.8805343828589811,
+    "2020": 1.7480832068710137,
+    "2021": 1.8797519169741508,
+    "2022": 1.0115966611729015,
+    "2023": 1.1660919642475602,
+    "2024": 0.8465639896493422,
+    "2025": 0.9684856457786545
    },
-   "mase_variante": 1.3820282331233857,
-   "couverture_variante": 0.7660920942203456,
-   "mase_publie": 0.9685945021881399,
-   "mase_reference": 0.9685945021881399,
+   "mase_variante": 1.2702259750964089,
+   "couverture_variante": 0.78376416277552,
+   "mase_publie": 0.9755810743452207,
+   "mase_reference": 0.9755810743452207,
    "reference": "persistance",
-   "couverture_publie": 0.7298249118811776,
+   "couverture_publie": 0.7343298846458762,
    "plancher_2026": {
-    "violation": 0.26424870466321243,
-    "ecart_median": 0.5322018710754606,
-    "n": 193
+    "violation": 0.24742268041237114,
+    "ecart_median": 0.4816141763101014,
+    "n": 194
    },
    "sensibilite_retard": [
     {
      "retard_jours": 0,
-     "jour_coupe": "12-24",
-     "mase": 1.3809856513870986,
-     "couverture": 0.7691419874436493
+     "jour_coupe": "12-28",
+     "mase": 1.1747094887624772,
+     "couverture": 0.8130496366794837
     },
     {
      "retard_jours": 180,
-     "jour_coupe": "06-27",
-     "mase": 1.3534172674019629,
-     "couverture": 0.7525665030505632
+     "jour_coupe": "07-01",
+     "mase": 1.298270227637111,
+     "couverture": 0.7595877193688456
     }
    ],
    "publiee": false,
-   "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : MASE 1.382 non inférieur à celui du modèle publié persistance (0.969) ; MASE 1.382 non inférieur à celui de la référence naïve persistance (0.969). Le modèle publié (persistance) est conservé (MASE 1.382 pour la variante contre 0.969, sur 6 origine(s) comparable(s)).",
+   "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : MASE 1.270 non inférieur à celui du modèle publié persistance (0.976) ; MASE 1.270 non inférieur à celui de la référence naïve persistance (0.976). Le modèle publié (persistance) est conservé (MASE 1.270 pour la variante contre 0.976, sur 6 origine(s) comparable(s)).",
    "notes": [
-    "Le test SIMULE l'année partielle : pour chaque origine T, montants de l'année T attribués jusqu'à la date de coupe (09-25) ; la saisonnalité de chaque source n'utilise que les années complètes antérieures à T.",
+    "Le test SIMULE l'année partielle : pour chaque origine T, montants de l'année T attribués jusqu'à la date de coupe (09-29) ; la saisonnalité de chaque source n'utilise que les années complètes antérieures à T.",
     "BIAIS : la date d'attribution n'est pas la date de publication. Les données réelles arrivent avec retard : le test est optimiste. Retard de publication prudent retenu : 90 jours (réglage, non mesuré : une seule collecte datée, le retard réel de chaque source n'est pas estimable) ; sensibilité aux autres retards donnée.",
     "Ce que la mesure valide : l'estimation de l'année EN COURS à partir de son montant partiel (horizon 1). Les années suivantes (2027-2029) reprennent ce niveau sans croissance additionnelle : non mesurées.",
     "Une seule origine entraînée (2025) sert à la décision : l'origine 2024 n'a aucune paire d'apprentissage (la variante y vaut le modèle de base). Peu de recul : conclusion fragile."
@@ -104,27 +104,27 @@
    "classes": [
     {
      "classe": "< 1 M€",
-     "n_residus": 231,
-     "q_bas": -1.1360565153989342,
-     "q_haut": 1.2976480098243925,
+     "n_residus": 202,
+     "q_bas": -1.0978051789117131,
+     "q_haut": 1.6064161701031914,
      "repli": false,
-     "n_testes": 210,
-     "couverture": 0.780952380952381,
-     "couverture_largeur_unique": 0.6047619047619047,
+     "n_testes": 181,
+     "couverture": 0.7679558011049724,
+     "couverture_largeur_unique": 0.569060773480663,
      "par_origine": {
       "2019": {
-       "n": 29,
-       "couverture": 0.7241379310344828,
-       "couverture_largeur_unique": 0.7241379310344828
+       "n": 14,
+       "couverture": 0.6428571428571429,
+       "couverture_largeur_unique": 0.6428571428571429
       },
       "2020": {
-       "n": 38,
-       "couverture": 0.7631578947368421,
-       "couverture_largeur_unique": 0.5526315789473685
+       "n": 20,
+       "couverture": 0.9,
+       "couverture_largeur_unique": 0.5
       },
       "2021": {
        "n": 21,
-       "couverture": 0.8571428571428571,
+       "couverture": 0.7619047619047619,
        "couverture_largeur_unique": 0.5714285714285714
       },
       "2022": {
@@ -133,93 +133,93 @@
        "couverture_largeur_unique": 0.6666666666666666
       },
       "2023": {
-       "n": 9,
-       "couverture": 0.4444444444444444,
-       "couverture_largeur_unique": 0.2222222222222222
+       "n": 11,
+       "couverture": 0.6363636363636364,
+       "couverture_largeur_unique": 0.2727272727272727
       },
       "2024": {
-       "n": 63,
-       "couverture": 0.9206349206349206,
-       "couverture_largeur_unique": 0.7936507936507936
+       "n": 64,
+       "couverture": 0.859375,
+       "couverture_largeur_unique": 0.734375
       },
       "2025": {
-       "n": 68,
-       "couverture": 0.7205882352941176,
-       "couverture_largeur_unique": 0.45588235294117646
+       "n": 69,
+       "couverture": 0.6811594202898551,
+       "couverture_largeur_unique": 0.463768115942029
       }
      }
     },
     {
      "classe": "1 à 10 M€",
-     "n_residus": 410,
+     "n_residus": 392,
      "q_bas": -0.9134292392535368,
-     "q_haut": 0.6158947369690129,
+     "q_haut": 0.5861330504517959,
      "repli": false,
-     "n_testes": 358,
-     "couverture": 0.723463687150838,
-     "couverture_largeur_unique": 0.7430167597765364,
+     "n_testes": 340,
+     "couverture": 0.7352941176470589,
+     "couverture_largeur_unique": 0.7323529411764705,
      "par_origine": {
       "2019": {
-       "n": 64,
-       "couverture": 0.890625,
-       "couverture_largeur_unique": 0.890625
+       "n": 55,
+       "couverture": 0.8727272727272727,
+       "couverture_largeur_unique": 0.8727272727272727
       },
       "2020": {
-       "n": 57,
-       "couverture": 0.5789473684210527,
-       "couverture_largeur_unique": 0.6842105263157895
+       "n": 47,
+       "couverture": 0.6595744680851063,
+       "couverture_largeur_unique": 0.723404255319149
       },
       "2021": {
        "n": 52,
-       "couverture": 0.8269230769230769,
-       "couverture_largeur_unique": 0.8269230769230769
+       "couverture": 0.8461538461538461,
+       "couverture_largeur_unique": 0.8076923076923077
       },
       "2022": {
        "n": 25,
        "couverture": 0.72,
-       "couverture_largeur_unique": 0.72
+       "couverture_largeur_unique": 0.68
       },
       "2023": {
-       "n": 24,
-       "couverture": 0.7916666666666666,
-       "couverture_largeur_unique": 0.7083333333333334
+       "n": 26,
+       "couverture": 0.8076923076923077,
+       "couverture_largeur_unique": 0.6923076923076923
       },
       "2024": {
-       "n": 86,
-       "couverture": 0.7906976744186046,
-       "couverture_largeur_unique": 0.7906976744186046
+       "n": 85,
+       "couverture": 0.8,
+       "couverture_largeur_unique": 0.8
       },
       "2025": {
        "n": 102,
        "couverture": 0.6274509803921569,
-       "couverture_largeur_unique": 0.6568627450980392
+       "couverture_largeur_unique": 0.6274509803921569
       }
      }
     },
     {
      "classe": "≥ 10 M€",
-     "n_residus": 523,
-     "q_bas": -0.7939556587495726,
+     "n_residus": 519,
+     "q_bas": -0.76631465905594,
      "q_haut": 0.42308793638880005,
      "repli": false,
-     "n_testes": 438,
-     "couverture": 0.723744292237443,
-     "couverture_largeur_unique": 0.771689497716895,
+     "n_testes": 434,
+     "couverture": 0.7119815668202765,
+     "couverture_largeur_unique": 0.7695852534562212,
      "par_origine": {
       "2019": {
-       "n": 80,
-       "couverture": 0.9625,
-       "couverture_largeur_unique": 0.9875
+       "n": 76,
+       "couverture": 0.9605263157894737,
+       "couverture_largeur_unique": 1.0
       },
       "2020": {
-       "n": 94,
-       "couverture": 0.7872340425531915,
-       "couverture_largeur_unique": 0.7978723404255319
+       "n": 90,
+       "couverture": 0.7777777777777778,
+       "couverture_largeur_unique": 0.8222222222222222
       },
       "2021": {
        "n": 85,
-       "couverture": 0.8235294117647058,
-       "couverture_largeur_unique": 0.8941176470588236
+       "couverture": 0.7647058823529411,
+       "couverture_largeur_unique": 0.8705882352941177
       },
       "2022": {
        "n": 34,
@@ -227,18 +227,18 @@
        "couverture_largeur_unique": 0.7352941176470589
       },
       "2023": {
-       "n": 59,
-       "couverture": 0.5423728813559322,
-       "couverture_largeur_unique": 0.6440677966101694
+       "n": 62,
+       "couverture": 0.532258064516129,
+       "couverture_largeur_unique": 0.6129032258064516
       },
       "2024": {
-       "n": 82,
-       "couverture": 0.5487804878048781,
-       "couverture_largeur_unique": 0.6951219512195121
+       "n": 83,
+       "couverture": 0.5421686746987951,
+       "couverture_largeur_unique": 0.6867469879518072
       },
       "2025": {
        "n": 89,
-       "couverture": 0.7191011235955056,
+       "couverture": 0.7078651685393258,
        "couverture_largeur_unique": 0.7191011235955056
       }
      }
@@ -246,40 +246,40 @@
    ],
    "classes_en_repli": [],
    "largeur_unique": {
-    "n_residus": 1164,
-    "q_bas": -0.8888881887363347,
-    "q_haut": 0.7225363271294398
+    "n_residus": 1113,
+    "q_bas": -0.865965656774371,
+    "q_haut": 0.7103434027171094
    },
-   "couverture": 0.7298249118811776,
-   "couverture_largeur_unique": 0.7250383695358927,
+   "couverture": 0.7343298846458762,
+   "couverture_largeur_unique": 0.7218724461736867,
    "par_origine": {
     "2019": {
-     "couverture": 0.8959537572254336,
-     "couverture_largeur_unique": 0.9075144508670521
+     "couverture": 0.896551724137931,
+     "couverture_largeur_unique": 0.9172413793103448
     },
     "2020": {
-     "couverture": 0.7195767195767195,
-     "couverture_largeur_unique": 0.7142857142857143
+     "couverture": 0.7579617834394905,
+     "couverture_largeur_unique": 0.7515923566878981
     },
     "2021": {
-     "couverture": 0.8291139240506329,
-     "couverture_largeur_unique": 0.8291139240506329
+     "couverture": 0.7911392405063291,
+     "couverture_largeur_unique": 0.810126582278481
     },
     "2022": {
      "couverture": 0.7419354838709677,
-     "couverture_largeur_unique": 0.7258064516129032
+     "couverture_largeur_unique": 0.7096774193548387
     },
     "2023": {
-     "couverture": 0.5978260869565217,
-     "couverture_largeur_unique": 0.6195652173913043
+     "couverture": 0.6161616161616161,
+     "couverture_largeur_unique": 0.5959595959595959
     },
     "2024": {
-     "couverture": 0.7402597402597403,
-     "couverture_largeur_unique": 0.7575757575757576
+     "couverture": 0.7241379310344828,
+     "couverture_largeur_unique": 0.7413793103448276
     },
     "2025": {
-     "couverture": 0.6833976833976834,
-     "couverture_largeur_unique": 0.6254826254826255
+     "couverture": 0.6692307692307692,
+     "couverture_largeur_unique": 0.6153846153846154
     }
    }
   },
@@ -306,12 +306,12 @@
     2025
    ],
    "n_evalues": {
-    "2019": 173,
-    "2020": 189,
+    "2019": 145,
+    "2020": 157,
     "2022": 62,
-    "2023": 92,
-    "2024": 231,
-    "2025": 259
+    "2023": 99,
+    "2024": 232,
+    "2025": 260
    },
    "paires_credits": {
     "2019": 77,
@@ -332,27 +332,27 @@
     "2025": 41
    },
    "mase_par_origine": {
-    "2019": 1.7412775548526511,
-    "2020": 1.8937142975216688,
-    "2021": 1.9826733889997028,
-    "2022": 1.4249548484961019,
-    "2023": 1.1763243450600167,
-    "2024": 0.9420258356321014,
-    "2025": 0.9945476927798038
+    "2019": 1.494090665440279,
+    "2020": 1.7978014182251467,
+    "2021": 2.168373214742236,
+    "2022": 1.4323815500314434,
+    "2023": 1.3174880930806767,
+    "2024": 1.0194537619395894,
+    "2025": 1.0105704495721604
    },
-   "mase_variante": 1.3621407623903907,
-   "couverture_variante": 0.7495852247279093,
-   "mase_publie": 0.9685945021881399,
-   "mase_reference": 0.9685945021881399,
+   "mase_variante": 1.3452976563815493,
+   "couverture_variante": 0.7695972899764444,
+   "mase_publie": 0.9755810743452207,
+   "mase_reference": 0.9755810743452207,
    "reference": "persistance",
-   "couverture_publie": 0.7298249118811776,
+   "couverture_publie": 0.7343298846458762,
    "plancher_2026": {
-    "violation": 0.13471502590673576,
-    "ecart_median": 0.549975552410159,
-    "n": 193
+    "violation": 0.14432989690721648,
+    "ecart_median": 0.5292548099474974,
+    "n": 194
    },
    "publiee": false,
-   "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 1.362 non inférieur à celui du modèle publié persistance (0.969) ; MASE 1.362 non inférieur à celui de la référence naïve persistance (0.969). Le modèle publié (persistance) est conservé (MASE 1.362 pour la variante contre 0.969, sur 6 origine(s) comparable(s)).",
+   "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 1.345 non inférieur à celui du modèle publié persistance (0.976) ; MASE 1.345 non inférieur à celui de la référence naïve persistance (0.976). Le modèle publié (persistance) est conservé (MASE 1.345 pour la variante contre 0.976, sur 6 origine(s) comparable(s)).",
    "notes": [
     "Variable : variation des crédits de paiement du programme rattaché (LFI de l'année précédente -> PLF de l'année cible), connue à l'origine (PLF déposé en octobre de l'année précédente, HF-14), bornée à [-0.5, 1.0]. Seuls les dispositifs rattachés dans config/fr/budget_programmes.yaml (rattachements HF-104 approuvés, HF-87 et HF-88 proposés) en bénéficient ; les autres gardent le ridge relatif de base.",
     "L'historique des variations mêle trois périmètres (crédits par programme, budget vert, subventions aux opérateurs) : on ne compare jamais deux périmètres dans une même variation, mais le coefficient appris les mélange.",
@@ -384,21 +384,21 @@
     2025
    ],
    "n_evalues": {
-    "2019": 173,
-    "2020": 189,
+    "2019": 145,
+    "2020": 157,
     "2022": 62,
-    "2023": 92,
-    "2024": 231,
-    "2025": 259
+    "2023": 99,
+    "2024": 232,
+    "2025": 260
    },
    "paires_contexte": {
-    "2019": 159,
-    "2020": 332,
-    "2021": 521,
-    "2022": 679,
-    "2023": 741,
-    "2024": 833,
-    "2025": 1064
+    "2019": 136,
+    "2020": 281,
+    "2021": 438,
+    "2022": 596,
+    "2023": 658,
+    "2024": 757,
+    "2025": 989
    },
    "variables": {
     "ctx_subv_snf": "Autres subventions sur la production reçues par les sociétés non financières (CVS, prix courants)",
@@ -483,27 +483,27 @@
     }
    },
    "mase_par_origine": {
-    "2019": 1.8125616361445893,
-    "2020": 2.0023622250595485,
-    "2021": 2.1229904126795116,
-    "2022": 2.103703351139177,
-    "2023": 1.195533248157926,
-    "2024": 0.8216149772287551,
-    "2025": 0.9690212146960215
+    "2019": 1.736169303719308,
+    "2020": 1.9648110727544177,
+    "2021": 2.264328998939462,
+    "2022": 1.8320846560935922,
+    "2023": 1.2982261406451556,
+    "2024": 0.9028012210633849,
+    "2025": 1.006055944571591
    },
-   "mase_variante": 1.4841327754043363,
-   "couverture_variante": 0.7462028721267412,
-   "mase_publie": 0.9685945021881399,
-   "mase_reference": 0.9685945021881399,
+   "mase_variante": 1.4566913898079081,
+   "couverture_variante": 0.7730552339636745,
+   "mase_publie": 0.9755810743452207,
+   "mase_reference": 0.9755810743452207,
    "reference": "persistance",
-   "couverture_publie": 0.7298249118811776,
+   "couverture_publie": 0.7343298846458762,
    "plancher_2026": {
-    "violation": 0.16580310880829016,
-    "ecart_median": 0.5902246488046381,
-    "n": 193
+    "violation": 0.17525773195876287,
+    "ecart_median": 0.6020697643766025,
+    "n": 194
    },
    "publiee": false,
-   "raison": "ridge_contraint_relatif_contexte n'est pas publiée : MASE 1.484 non inférieur à celui du modèle publié persistance (0.969) ; MASE 1.484 non inférieur à celui de la référence naïve persistance (0.969). Le modèle publié (persistance) est conservé (MASE 1.484 pour la variante contre 0.969, sur 6 origine(s) comparable(s)).",
+   "raison": "ridge_contraint_relatif_contexte n'est pas publiée : MASE 1.457 non inférieur à celui du modèle publié persistance (0.976) ; MASE 1.457 non inférieur à celui de la référence naïve persistance (0.976). Le modèle publié (persistance) est conservé (MASE 1.457 pour la variante contre 0.976, sur 6 origine(s) comparable(s)).",
    "notes": [
     "Variables : séries économiques longues (subventions sur la production reçues par les sociétés non financières, subventions des administrations publiques, formation brute de capital fixe, production industrielle, climat des affaires, défaillances, subventions et crédits de R&D publics d'Eurostat), calculées à l'origine sur les seules périodes déjà publiées (délai prudent par série, un an au moins pour les séries annuelles).",
     "Une variable commune à tous les dispositifs est annulée par le recentrage du modèle relatif : elles entrent croisées avec la pente et l'écart au niveau propre du dispositif.",
@@ -515,39 +515,39 @@
   "choix": {
    "retenu": "persistance",
    "metrique": "mase",
-   "valeur": 0.9685945021881399,
+   "valeur": 0.9755810743452207,
    "reference": "persistance",
-   "valeur_reference": 0.9685945021881399,
+   "valeur_reference": 0.9755810743452207,
    "bat_reference": false,
-   "raison": "le meilleur modèle (grille_A_causale : 1.170) ne bat pas la référence naïve persistance (0.969) sur mase : la référence est publiée (règle D3) ; exclus au contrôle du plancher 2026 : gbm (non publiable (réglage `non_publiables` de forecast.yaml)) ; ridge_contraint (non publiable (réglage `non_publiables` de forecast.yaml)) ; gbm_pool (non publiable (réglage `non_publiables` de forecast.yaml)) ; ridge_contraint_pool (non publiable (réglage `non_publiables` de forecast.yaml)) ; origine(s) 2021 exclue(s) du choix du modèle (rupture de série, HF-93), calculée(s) et affichée(s) par ailleurs",
+   "raison": "le meilleur modèle (grille_A_causale : 1.155) ne bat pas la référence naïve persistance (0.976) sur mase : la référence est publiée (règle D3) ; exclus au contrôle du plancher 2026 : gbm (non publiable (réglage `non_publiables` de forecast.yaml)) ; ridge_contraint (non publiable (réglage `non_publiables` de forecast.yaml)) ; gbm_pool (non publiable (réglage `non_publiables` de forecast.yaml)) ; ridge_contraint_pool (non publiable (réglage `non_publiables` de forecast.yaml)) ; origine(s) 2021 exclue(s) du choix du modèle (rupture de série, HF-93), calculée(s) et affichée(s) par ailleurs",
    "classement": [
     [
      "persistance",
-     0.9685945021881399
+     0.9755810743452207
     ],
     [
      "empilement",
-     1.1318185481118512
+     1.1461891170020844
     ],
     [
      "grille_A_causale",
-     1.1699624305130945
+     1.1553355058847965
     ],
     [
      "gbm_relatif",
-     1.2182749988150996
+     1.248863169135568
     ],
     [
      "moyenne_propre",
-     1.2793384077780556
+     1.2783529655890022
     ],
     [
      "ridge_contraint_relatif",
-     1.3495885565893502
+     1.3571143682535851
     ],
     [
      "croissance_moyenne",
-     4.25259900079485
+     4.259441358268226
     ]
    ],
    "origines_communes": [
@@ -579,16 +579,16 @@
     "a": 0.1
    },
    "poids_empilement": {
-    "persistance": 0.12760807964927337,
-    "croissance_moyenne": 0.03162830768890901,
-    "moyenne_propre": 0.09913733812837772,
-    "grille_A_causale": 0.108097015737563,
-    "ridge_contraint": 0.10802896259460382,
-    "gbm": 0.10856581098766434,
-    "ridge_contraint_pool": 0.09688298654721458,
-    "gbm_pool": 0.12182894813862637,
-    "ridge_contraint_relatif": 0.09341938991673633,
-    "gbm_relatif": 0.10480316061103147
+    "persistance": 0.1291832299657606,
+    "croissance_moyenne": 0.03215665370157349,
+    "moyenne_propre": 0.10099583944185427,
+    "grille_A_causale": 0.11126130551075694,
+    "ridge_contraint": 0.10573977352591313,
+    "gbm": 0.11025700798141888,
+    "ridge_contraint_pool": 0.09322785330779393,
+    "gbm_pool": 0.11929262627437452,
+    "ridge_contraint_relatif": 0.09321334477127445,
+    "gbm_relatif": 0.10467236551927978
    },
    "alpha": 0.2
   },
@@ -620,76 +620,76 @@
     "gbm_relatif": 0.1
    },
    "2020": {
-    "persistance": 0.19947264380926572,
-    "croissance_moyenne": 0.01888606420747745,
-    "moyenne_propre": 0.0984049252612067,
-    "grille_A_causale": 0.1392377037778347,
-    "ridge_contraint": 0.0847498001956346,
-    "gbm": 0.09273452740706596,
-    "ridge_contraint_pool": 0.08527496090967335,
-    "gbm_pool": 0.1280218449857472,
-    "ridge_contraint_relatif": 0.06591902410222983,
-    "gbm_relatif": 0.08729850534386448
+    "persistance": 0.19971054176343003,
+    "croissance_moyenne": 0.018540253544805985,
+    "moyenne_propre": 0.09933064284755816,
+    "grille_A_causale": 0.15084761704963284,
+    "ridge_contraint": 0.08030832446609673,
+    "gbm": 0.08808419282863568,
+    "ridge_contraint_pool": 0.08127009171322233,
+    "gbm_pool": 0.12545656135059308,
+    "ridge_contraint_relatif": 0.0700524163602994,
+    "gbm_relatif": 0.08639935807572588
    },
    "2021": {
-    "persistance": 0.15303134227165968,
-    "croissance_moyenne": 0.026930049447489533,
-    "moyenne_propre": 0.09965495436128141,
-    "grille_A_causale": 0.12354469933585838,
-    "ridge_contraint": 0.09940564609760044,
-    "gbm": 0.10207253246675721,
-    "ridge_contraint_pool": 0.09646892812781122,
-    "gbm_pool": 0.1323991991851779,
-    "ridge_contraint_relatif": 0.0757782514963389,
-    "gbm_relatif": 0.09071439721002537
+    "persistance": 0.15323463276824784,
+    "croissance_moyenne": 0.027022576222959033,
+    "moyenne_propre": 0.10081583819393584,
+    "grille_A_causale": 0.1278798310122475,
+    "ridge_contraint": 0.09716497126103597,
+    "gbm": 0.10047442330556233,
+    "ridge_contraint_pool": 0.09365127183647588,
+    "gbm_pool": 0.1292306712576597,
+    "ridge_contraint_relatif": 0.07977679959380374,
+    "gbm_relatif": 0.09074898454807212
    },
    "2022": {
-    "persistance": 0.13792196632106538,
-    "croissance_moyenne": 0.031934038271682195,
-    "moyenne_propre": 0.10108627711036168,
-    "grille_A_causale": 0.11838111618839957,
-    "ridge_contraint": 0.10368655954721515,
-    "gbm": 0.10575999964140047,
-    "ridge_contraint_pool": 0.09172603098799031,
-    "gbm_pool": 0.12884672332718755,
-    "ridge_contraint_relatif": 0.08239331107000522,
-    "gbm_relatif": 0.09826397753469246
+    "persistance": 0.13896434665912413,
+    "croissance_moyenne": 0.032191710373677414,
+    "moyenne_propre": 0.10245028493845916,
+    "grille_A_causale": 0.12174896294612811,
+    "ridge_contraint": 0.10067615826935675,
+    "gbm": 0.10584470804887386,
+    "ridge_contraint_pool": 0.09071105241072963,
+    "gbm_pool": 0.12502659105910746,
+    "ridge_contraint_relatif": 0.08329915524094618,
+    "gbm_relatif": 0.09908703005359737
    },
    "2023": {
-    "persistance": 0.1399637390721,
-    "croissance_moyenne": 0.03697086900810272,
-    "moyenne_propre": 0.09557702932485701,
-    "grille_A_causale": 0.10924610822347904,
-    "ridge_contraint": 0.10215306049103863,
-    "gbm": 0.10733098914106484,
-    "ridge_contraint_pool": 0.09273865814290821,
-    "gbm_pool": 0.13205006889621693,
-    "ridge_contraint_relatif": 0.08330523300322051,
-    "gbm_relatif": 0.10066424469701218
+    "persistance": 0.14115848848810728,
+    "croissance_moyenne": 0.037290468266908496,
+    "moyenne_propre": 0.09683609416124725,
+    "grille_A_causale": 0.11197356909352058,
+    "ridge_contraint": 0.09979858304736222,
+    "gbm": 0.10884197459919798,
+    "ridge_contraint_pool": 0.09094497877664981,
+    "gbm_pool": 0.12757694271899403,
+    "ridge_contraint_relatif": 0.0841952115072915,
+    "gbm_relatif": 0.1013836893407208
    },
    "2024": {
-    "persistance": 0.1368272325354702,
-    "croissance_moyenne": 0.03519860727824962,
-    "moyenne_propre": 0.09511088320741681,
-    "grille_A_causale": 0.11052098903643559,
-    "ridge_contraint": 0.10382369604684527,
-    "gbm": 0.10813607297455236,
-    "ridge_contraint_pool": 0.0934261717961228,
-    "gbm_pool": 0.1279613131116174,
-    "ridge_contraint_relatif": 0.08648604552536765,
-    "gbm_relatif": 0.10250898848792231
+    "persistance": 0.13869083482635344,
+    "croissance_moyenne": 0.035725693981734565,
+    "moyenne_propre": 0.09677648328813146,
+    "grille_A_causale": 0.11353935318803593,
+    "ridge_contraint": 0.10142393355779618,
+    "gbm": 0.11071516779991067,
+    "ridge_contraint_pool": 0.09051996845981218,
+    "gbm_pool": 0.12310228045334316,
+    "ridge_contraint_relatif": 0.0867772496558812,
+    "gbm_relatif": 0.10272903478900125
    },
    "2025": {
-    "persistance": 0.13275363638742083,
-    "croissance_moyenne": 0.030666353783213134,
-    "moyenne_propre": 0.09861580495449308,
-    "grille_A_causale": 0.11063094225039836,
-    "ridge_contraint": 0.10605977100199059,
-    "gbm": 0.10936960675627744,
-    "ridge_contraint_pool": 0.0945115632715182,
-    "gbm_pool": 0.12335544941414832,
-    "ridge_contraint_relatif": 0.08964452235962378,
-    "gbm_relatif": 0.10439234982091623
+    "persistance": 0.1344260057402817,
+    "croissance_moyenne": 0.031125579004937766,
+    "moyenne_propre": 0.10045018164425364,
+    "grille_A_causale": 0.11420909390876273,
+    "ridge_contraint": 0.10359866046490536,
+    "gbm": 0.11067642959527502,
+    "ridge_contraint_pool": 0.09123179303697129,
+    "gbm_pool": 0.12093158194690469,
+    "ridge_contraint_relatif": 0.08953910630615403,
+    "gbm_relatif": 0.10381156835155379
    }
   },
   "reglage_grille_par_origine": {
@@ -713,7 +713,7 @@
      "s_programmation": 0.0,
      "s_europe": 0.0
     },
-    "a": 0.3
+    "a": 0.4
    },
    "2021": {
     "poids": {
@@ -728,10 +728,10 @@
    },
    "2022": {
     "poids": {
-     "s_tendance": 0.05,
+     "s_tendance": 0.9,
      "s_budget": 0.0,
      "s_reglementation": 0.0,
-     "s_contexte": 0.95,
+     "s_contexte": 0.1,
      "s_programmation": 0.0,
      "s_europe": 0.0
     },
@@ -757,7 +757,7 @@
      "s_programmation": 0.0,
      "s_europe": 0.0
     },
-    "a": 0.4
+    "a": 0.1
    },
    "2025": {
     "poids": {
@@ -768,28 +768,38 @@
      "s_programmation": 0.0,
      "s_europe": 0.0
     },
-    "a": 0.2
+    "a": 0.1
    }
   },
   "importances": {
    "origine": 2025,
-   "n": 263,
+   "n": 264,
    "modeles": {
     "ridge_contraint": [
      {
       "variable": "ecart_dernier",
-      "importance": 0.022094812424862047,
-      "ecart_type": 0.05129047893182516
+      "importance": 0.03102653422444112,
+      "ecart_type": 0.05522578935044622
      },
      {
       "variable": "log_moy",
-      "importance": 0.016116006559748597,
-      "ecart_type": 0.0060919504223001615
+      "importance": 0.023212381192032155,
+      "ecart_type": 0.007442642375403615
+     },
+     {
+      "variable": "s_contexte",
+      "importance": 0.006150474359591285,
+      "ecart_type": 0.012552049051746155
      },
      {
       "variable": "s_tendance",
-      "importance": 0.009625649142251858,
-      "ecart_type": 0.0068745769664608
+      "importance": 0.00437803008975009,
+      "ecart_type": 0.006723840559644239
+     },
+     {
+      "variable": "s_budget",
+      "importance": 0.002345306503179989,
+      "ecart_type": 0.010015436148548017
      },
      {
       "variable": "s_reglementation",
@@ -807,31 +817,31 @@
       "ecart_type": 0.0
      },
      {
-      "variable": "s_budget",
-      "importance": -0.0006237653786856145,
-      "ecart_type": 0.0066329299450973616
-     },
-     {
-      "variable": "s_contexte",
-      "importance": -0.001273355841087931,
-      "ecart_type": 0.005714491587995222
-     },
-     {
       "variable": "pente",
-      "importance": -0.03787958045343977,
-      "ecart_type": 0.014789564726253392
+      "importance": -0.03230589157658245,
+      "ecart_type": 0.012958486090615439
      }
     ],
     "gbm": [
      {
       "variable": "ecart_dernier",
-      "importance": 0.26797283252548415,
-      "ecart_type": 0.03918150568700106
+      "importance": 0.16719990367955026,
+      "ecart_type": 0.031377744864341764
+     },
+     {
+      "variable": "log_moy",
+      "importance": 0.033242345080149796,
+      "ecart_type": 0.008781473530231903
      },
      {
       "variable": "s_tendance",
-      "importance": 0.008732912349678384,
-      "ecart_type": 0.0026173928224630318
+      "importance": 0.00767876996787395,
+      "ecart_type": 0.0045132325927599035
+     },
+     {
+      "variable": "s_contexte",
+      "importance": 0.003822304625930495,
+      "ecart_type": 0.012513773007977253
      },
      {
       "variable": "s_budget",
@@ -855,50 +865,30 @@
      },
      {
       "variable": "pente",
-      "importance": -0.0009560463191190971,
-      "ecart_type": 0.0065373641033919915
-     },
-     {
-      "variable": "log_moy",
-      "importance": -0.002417838463259864,
-      "ecart_type": 0.011170418204430823
-     },
-     {
-      "variable": "s_contexte",
-      "importance": -0.013935488723983846,
-      "ecart_type": 0.014267127546848226
+      "importance": -0.003220755173735529,
+      "ecart_type": 0.00862774050788026
      }
     ],
     "ridge_contraint_pool": [
      {
       "variable": "log_montant",
-      "importance": 0.13869083504324703,
-      "ecart_type": 0.02832133407368587
+      "importance": 0.13003648871508383,
+      "ecart_type": 0.03224589237955632
      },
      {
       "variable": "log_montant_prec",
-      "importance": 0.03376348667943556,
-      "ecart_type": 0.011650165206498773
+      "importance": 0.02170098778141119,
+      "ecart_type": 0.009789014530978071
      },
      {
       "variable": "s_budget",
-      "importance": 0.011860699384817175,
-      "ecart_type": 0.01596368757751962
+      "importance": 0.016364601376453847,
+      "ecart_type": 0.016891177470739174
      },
      {
       "variable": "s_contexte",
-      "importance": 0.005228924730472084,
-      "ecart_type": 0.01391340943867299
-     },
-     {
-      "variable": "n_annees",
-      "importance": 0.0029552030506508954,
-      "ecart_type": 0.006889187159656521
-     },
-     {
-      "variable": "pente",
-      "importance": 0.0027950879684751685,
-      "ecart_type": 0.0031090162982570515
+      "importance": 0.012847552655098122,
+      "ecart_type": 0.02034293937341278
      },
      {
       "variable": "s_tendance",
@@ -919,38 +909,43 @@
       "variable": "s_europe",
       "importance": 0.0,
       "ecart_type": 0.0
+     },
+     {
+      "variable": "pente",
+      "importance": -4.585040295623788e-05,
+      "ecart_type": 0.0009160003090648053
+     },
+     {
+      "variable": "n_annees",
+      "importance": -0.0007753749644442865,
+      "ecart_type": 0.003766252248213615
      }
     ],
     "gbm_pool": [
      {
       "variable": "log_montant",
-      "importance": 0.15472510438339246,
-      "ecart_type": 0.030325512662669925
+      "importance": 0.18066138535162357,
+      "ecart_type": 0.0393788696607084
      },
      {
       "variable": "log_montant_prec",
-      "importance": 0.042875578618348176,
-      "ecart_type": 0.018173516766468674
-     },
-     {
-      "variable": "s_budget",
-      "importance": 0.007776483693371106,
-      "ecart_type": 0.006882656617847789
-     },
-     {
-      "variable": "n_annees",
-      "importance": 0.006027505811378353,
-      "ecart_type": 0.014491519770633258
-     },
-     {
-      "variable": "s_tendance",
-      "importance": 0.004037327044416778,
-      "ecart_type": 0.0020311827835597534
+      "importance": 0.03161022247647183,
+      "ecart_type": 0.011421455222149908
      },
      {
       "variable": "s_contexte",
-      "importance": 0.0033090094466697805,
-      "ecart_type": 0.012404176115800424
+      "importance": 0.017415488765508746,
+      "ecart_type": 0.025323794344639824
+     },
+     {
+      "variable": "s_budget",
+      "importance": 0.005082464797909564,
+      "ecart_type": 0.0067266385329151045
+     },
+     {
+      "variable": "s_tendance",
+      "importance": 0.004655159014766902,
+      "ecart_type": 0.005693213042869452
      },
      {
       "variable": "s_reglementation",
@@ -968,26 +963,41 @@
       "ecart_type": 0.0
      },
      {
+      "variable": "n_annees",
+      "importance": -0.007109776950801189,
+      "ecart_type": 0.017193886354548348
+     },
+     {
       "variable": "pente",
-      "importance": -0.01923814076997648,
-      "ecart_type": 0.009361106824654528
+      "importance": -0.011143687498718663,
+      "ecart_type": 0.012549518128308977
      }
     ],
     "ridge_contraint_relatif": [
      {
       "variable": "ecart_dernier",
-      "importance": 0.022094812424862047,
-      "ecart_type": 0.05129047893182516
+      "importance": 0.03102653422444112,
+      "ecart_type": 0.05522578935044622
      },
      {
       "variable": "log_moy",
-      "importance": 0.016116006559748597,
-      "ecart_type": 0.0060919504223001615
+      "importance": 0.023212381192032155,
+      "ecart_type": 0.007442642375403615
+     },
+     {
+      "variable": "s_contexte",
+      "importance": 0.006150474359591285,
+      "ecart_type": 0.012552049051746155
      },
      {
       "variable": "s_tendance",
-      "importance": 0.009625649142251858,
-      "ecart_type": 0.0068745769664608
+      "importance": 0.00437803008975009,
+      "ecart_type": 0.006723840559644239
+     },
+     {
+      "variable": "s_budget",
+      "importance": 0.002345306503179989,
+      "ecart_type": 0.010015436148548017
      },
      {
       "variable": "s_reglementation",
@@ -1005,31 +1015,31 @@
       "ecart_type": 0.0
      },
      {
-      "variable": "s_budget",
-      "importance": -0.0006237653786856145,
-      "ecart_type": 0.0066329299450973616
-     },
-     {
-      "variable": "s_contexte",
-      "importance": -0.001273355841087931,
-      "ecart_type": 0.005714491587995222
-     },
-     {
       "variable": "pente",
-      "importance": -0.03787958045343977,
-      "ecart_type": 0.014789564726253392
+      "importance": -0.03230589157658245,
+      "ecart_type": 0.012958486090615439
      }
     ],
     "gbm_relatif": [
      {
       "variable": "ecart_dernier",
-      "importance": 0.26797283252548415,
-      "ecart_type": 0.03918150568700106
+      "importance": 0.16719990367955026,
+      "ecart_type": 0.031377744864341764
+     },
+     {
+      "variable": "log_moy",
+      "importance": 0.033242345080149796,
+      "ecart_type": 0.008781473530231903
      },
      {
       "variable": "s_tendance",
-      "importance": 0.008732912349678384,
-      "ecart_type": 0.0026173928224630318
+      "importance": 0.00767876996787395,
+      "ecart_type": 0.0045132325927599035
+     },
+     {
+      "variable": "s_contexte",
+      "importance": 0.003822304625930495,
+      "ecart_type": 0.012513773007977253
      },
      {
       "variable": "s_budget",
@@ -1053,18 +1063,8 @@
      },
      {
       "variable": "pente",
-      "importance": -0.0009560463191190971,
-      "ecart_type": 0.0065373641033919915
-     },
-     {
-      "variable": "log_moy",
-      "importance": -0.002417838463259864,
-      "ecart_type": 0.011170418204430823
-     },
-     {
-      "variable": "s_contexte",
-      "importance": -0.013935488723983846,
-      "ecart_type": 0.014267127546848226
+      "importance": -0.003220755173735529,
+      "ecart_type": 0.00862774050788026
      }
     ]
    }
@@ -1078,8 +1078,8 @@
   "annee_en_cours": {
    "statut": "propose",
    "annee": 2026,
-   "n": 50,
-   "n_forts": 50,
+   "n": 48,
+   "n_forts": 48,
    "ids": [
     "ademe_audit_efficacite_industrie",
     "ademe_decarbonation_industrie",
@@ -1095,8 +1095,6 @@
     "horizon_ju_csa",
     "horizon_ju_ia",
     "horizon_ju_ria",
-    "horizon_msca",
-    "horizon_pcp",
     "reg52:430-batiments-publics",
     "reg52:aap-recherche",
     "reg52:acquisition-de-materiel-roulant",
@@ -1212,9 +1210,9 @@
   }
  },
  "cellules": {
-  "as_of": "2026-12-24",
+  "as_of": "2026-12-28",
   "version_collecte": "2026-S52",
-  "duree_s": 231.4,
+  "duree_s": 176.2,
   "periodes": {
    "derniere_complete": "2025-S2",
    "premiere": "2022-S1",
@@ -1320,22 +1318,22 @@
      "grille": [
       {
        "C": 0.01,
-       "auc_cv": 0.8518917633777008,
+       "auc_cv": 0.8574624118685774,
        "plis": 3
       },
       {
        "C": 0.1,
-       "auc_cv": 0.8638999632424066,
+       "auc_cv": 0.8681410259127106,
        "plis": 3
       },
       {
        "C": 1,
-       "auc_cv": 0.8608085479305035,
+       "auc_cv": 0.8629872256681597,
        "plis": 3
       },
       {
        "C": 10,
-       "auc_cv": 0.8586629368976549,
+       "auc_cv": 0.8594283109170803,
        "plis": 3
       }
      ]
@@ -1343,35 +1341,35 @@
     "choix": {
      "retenu": "gbm_clf",
      "metrique": "brier",
-     "valeur": 0.10972155662658974,
+     "valeur": 0.10945747443230984,
      "reference": "frequence",
      "valeur_reference": 0.15087926759488843,
      "bat_reference": true,
-     "raison": "gbm_clf bat la meilleure référence naïve (frequence) sur brier : 0.110 contre 0.151",
+     "raison": "gbm_clf bat la meilleure référence naïve (frequence) sur brier : 0.109 contre 0.151",
      "classement": [
       [
        "gbm_clf",
-       0.10972155662658974
+       0.10945747443230984
       ],
       [
        "gbm_clf_brut",
-       0.10972155662658974
+       0.10945747443230984
       ],
       [
        "gbm_clf_calibre",
-       0.1143876645649275
-      ],
-      [
-       "logit",
-       0.11441346427841868
-      ],
-      [
-       "logit_brut",
-       0.11441346427841868
+       0.11217941968241431
       ],
       [
        "logit_calibre",
-       0.11456408810159327
+       0.11346609431639257
+      ],
+      [
+       "logit",
+       0.11441206217439696
+      ],
+      [
+       "logit_brut",
+       0.11441206217439696
       ],
       [
        "frequence",
@@ -1382,15 +1380,15 @@
     "calibration_choix_test": {
      "logit": {
       "choix": "brut",
-      "brier_brut": 0.1061655463821979,
-      "brier_calibre": 0.12718514467806358,
-      "raison": "Brier de validation interne (dernière période d'apprentissage) : brut 0.106 <= calibré 0.127"
+      "brier_brut": 0.10578637403601011,
+      "brier_calibre": 0.1222271037580876,
+      "raison": "Brier de validation interne (dernière période d'apprentissage) : brut 0.106 <= calibré 0.122"
      },
      "gbm_clf": {
       "choix": "brut",
-      "brier_brut": 0.10135356677611061,
-      "brier_calibre": 0.11749812169674585,
-      "raison": "Brier de validation interne (dernière période d'apprentissage) : brut 0.101 <= calibré 0.117"
+      "brier_brut": 0.1029429079722529,
+      "brier_calibre": 0.11187081570113364,
+      "raison": "Brier de validation interne (dernière période d'apprentissage) : brut 0.103 <= calibré 0.112"
      }
     },
     "variables_retirees": [
@@ -1465,7 +1463,7 @@
       "auc": 0.7133331632933347,
       "rho_max": 0.8803385289851491,
       "rho_avec": "m_l0",
-      "vif": 3.4841213179559563
+      "vif": 3.4173030723417206
      },
      {
       "variable": "n_l1",
@@ -1473,7 +1471,7 @@
       "auc": 0.8544352971645176,
       "rho_max": 0.8736045718262164,
       "rho_avec": "m_l1",
-      "vif": 3.1149536760620493
+      "vif": 3.115514942445064
      },
      {
       "variable": "pente_n",
@@ -1481,192 +1479,192 @@
       "auc": 0.46677549226579607,
       "rho_max": 0.33374671857018573,
       "rho_avec": "n_l0",
-      "vif": 1.6271570770416017
+      "vif": 1.5886971470662754
      },
      {
       "variable": "s_tendance",
-      "r_pb": -0.07078924015089096,
-      "auc": 0.44537179310564073,
-      "rho_max": 0.3049672662237722,
+      "r_pb": -0.04882423350326561,
+      "auc": 0.4619620281044888,
+      "rho_max": 0.25124057471222927,
       "rho_avec": "n_l1",
-      "vif": 1.2011524883856917
+      "vif": 1.1761282847591017
      },
      {
       "variable": "s_contexte",
-      "r_pb": 0.05879689933113965,
-      "auc": 0.5288283119840081,
-      "rho_max": 0.1847851994848921,
+      "r_pb": 0.05360476846841037,
+      "auc": 0.5299503094083443,
+      "rho_max": 0.1945346930766512,
       "rho_avec": "s_tendance",
-      "vif": 1.037129706298656
+      "vif": 1.0694153796733363
      }
     ],
     "rapports_de_cotes": [
      {
       "variable": "n_l1",
-      "rapport_cotes": 5.725194192370342,
-      "ic_bas": 4.818737027164439,
-      "ic_haut": 7.076622800791545
+      "rapport_cotes": 5.716654323080343,
+      "ic_bas": 4.8136635672280965,
+      "ic_haut": 7.078427216657461
      },
      {
       "variable": "cible_S2",
-      "rapport_cotes": 3.7754234146385928,
-      "ic_bas": 2.8947183280100792,
-      "ic_haut": 4.769946035825526
+      "rapport_cotes": 3.8047646296048927,
+      "ic_bas": 2.9210631328815904,
+      "ic_haut": 4.83091809151355
      },
      {
       "variable": "n_l0",
-      "rapport_cotes": 3.003868193281793,
-      "ic_bas": 2.4559986307875934,
-      "ic_haut": 3.7928699172578213
+      "rapport_cotes": 3.003318285762782,
+      "ic_bas": 2.4528290147807033,
+      "ic_haut": 3.7915555350987726
      },
      {
       "variable": "fam_industrie_decarbonation",
-      "rapport_cotes": 1.7331341445182382,
-      "ic_bas": 1.3395531524222675,
-      "ic_haut": 2.225057172177076
+      "rapport_cotes": 1.7105553307547954,
+      "ic_bas": 1.345785096414393,
+      "ic_haut": 2.2200320169841956
      },
      {
       "variable": "sec_B",
-      "rapport_cotes": 0.6141033173448665,
-      "ic_bas": 0.4627828714053725,
-      "ic_haut": 0.8388302614328974
+      "rapport_cotes": 0.6140736925352807,
+      "ic_bas": 0.46035794711821765,
+      "ic_haut": 0.8392382030114961
      },
      {
       "variable": "sec_M",
-      "rapport_cotes": 1.5557771474617563,
-      "ic_bas": 1.2374507347213235,
-      "ic_haut": 2.0544968078625594
+      "rapport_cotes": 1.5621989383784827,
+      "ic_bas": 1.2388462251861772,
+      "ic_haut": 2.0630593294063204
      },
      {
       "variable": "cat_inconnue",
-      "rapport_cotes": 0.6472982131403807,
-      "ic_bas": 0.5280423228022493,
-      "ic_haut": 0.7973329073041957
+      "rapport_cotes": 0.6474795138930857,
+      "ic_bas": 0.5259389378540805,
+      "ic_haut": 0.7947170545542763
      },
      {
       "variable": "fam_energie",
-      "rapport_cotes": 1.5266990585965605,
-      "ic_bas": 1.1662146419917023,
-      "ic_haut": 1.9972022953170747
+      "rapport_cotes": 1.4994787207474347,
+      "ic_bas": 1.1302946281587527,
+      "ic_haut": 1.9649203448311774
      },
      {
       "variable": "fam_numerique",
-      "rapport_cotes": 0.6816276388956486,
-      "ic_bas": 0.5507081999153876,
-      "ic_haut": 0.9347099272678214
+      "rapport_cotes": 0.6801267299526961,
+      "ic_bas": 0.5482323170524273,
+      "ic_haut": 0.9350075001436156
      },
      {
       "variable": "sec_K",
-      "rapport_cotes": 0.6923084641893106,
-      "ic_bas": 0.5125629051836643,
-      "ic_haut": 0.9496340321650174
+      "rapport_cotes": 0.6910061646101596,
+      "ic_bas": 0.5103998830051049,
+      "ic_haut": 0.9501192813385051
      },
      {
       "variable": "cat_PME",
-      "rapport_cotes": 1.3817742469918182,
-      "ic_bas": 1.1872594857808114,
-      "ic_haut": 1.6572167901890995
+      "rapport_cotes": 1.3821660385959886,
+      "ic_bas": 1.1884713552389596,
+      "ic_haut": 1.6665164510295338
      },
      {
       "variable": "sec_L",
-      "rapport_cotes": 1.3165799875869875,
-      "ic_bas": 0.9739547746464639,
-      "ic_haut": 1.7095741109257094
+      "rapport_cotes": 1.3173076662995493,
+      "ic_bas": 0.9802651811634016,
+      "ic_haut": 1.7131776176425897
      },
      {
       "variable": "sec_P",
-      "rapport_cotes": 1.2603063222898068,
-      "ic_bas": 0.9735814752964214,
-      "ic_haut": 1.661509753039298
+      "rapport_cotes": 1.2590191865322176,
+      "ic_bas": 0.9739389016313136,
+      "ic_haut": 1.6680203108604172
      },
      {
       "variable": "pente_n",
-      "rapport_cotes": 0.804839393284609,
-      "ic_bas": 0.6593658982763925,
-      "ic_haut": 0.9323221043331282
+      "rapport_cotes": 0.804002322533668,
+      "ic_bas": 0.656129497076568,
+      "ic_haut": 0.9305730398687447
      },
      {
       "variable": "cat_GE",
-      "rapport_cotes": 1.2366535918684154,
-      "ic_bas": 1.0175866127155317,
-      "ic_haut": 1.4623416424604763
+      "rapport_cotes": 1.2392352482852131,
+      "ic_bas": 1.0168616297129118,
+      "ic_haut": 1.4644528411984021
      }
     ],
     "importance_permutation_gbm": [
      {
       "variable": "n_l1",
-      "baisse_auc": 0.2581739826942386,
-      "ecart_type": 0.02222348867304533
+      "baisse_auc": 0.2583996119177356,
+      "ecart_type": 0.022001741739770236
      },
      {
       "variable": "n_l0",
-      "baisse_auc": 0.05017119617332838,
-      "ecart_type": 0.00641918969272852
+      "baisse_auc": 0.04802884669622409,
+      "ecart_type": 0.006540185033326061
      },
      {
       "variable": "cible_S2",
-      "baisse_auc": 0.030713213975474114,
-      "ecart_type": 0.005021817309089367
+      "baisse_auc": 0.028221985311537544,
+      "ecart_type": 0.004886135786890205
      },
      {
       "variable": "pente_n",
-      "baisse_auc": 0.009161110547038059,
-      "ecart_type": 0.0026933717151853952
+      "baisse_auc": 0.006718956239212115,
+      "ecart_type": 0.0025590579635699382
      },
      {
       "variable": "sec_Q",
-      "baisse_auc": 0.0011619905010097132,
-      "ecart_type": 0.0006172619290963304
+      "baisse_auc": 0.0010864047111381891,
+      "ecart_type": 0.0005157873685584663
      },
      {
       "variable": "fam_industrie_decarbonation",
-      "baisse_auc": 0.0010954298800780805,
-      "ecart_type": 0.00041785441798616944
-     },
-     {
-      "variable": "s_tendance",
-      "baisse_auc": 0.0008607754876411688,
-      "ecart_type": 0.0014555362892805554
+      "baisse_auc": 0.0008387766383501916,
+      "ecart_type": 0.0006015597855507317
      },
      {
       "variable": "fam_energie",
-      "baisse_auc": 0.0007840615516521876,
-      "ecart_type": 0.0004996108155730494
+      "baisse_auc": 0.000667862501551203,
+      "ecart_type": 0.000358026017521024
      },
      {
-      "variable": "sec_inconnue",
-      "baisse_auc": 0.0003085479631321997,
-      "ecart_type": 0.00022793786798513887
+      "variable": "s_tendance",
+      "baisse_auc": 0.0005437664286278343,
+      "ecart_type": 0.0008349165445200562
+     },
+     {
+      "variable": "s_contexte",
+      "baisse_auc": 0.00031531683983709315,
+      "ecart_type": 0.0014430096879496305
      },
      {
       "variable": "fam_emploi_formation",
-      "baisse_auc": 0.0002651143376090126,
-      "ecart_type": 0.00030937748945350404
-     },
-     {
-      "variable": "sec_P",
-      "baisse_auc": 0.00023183402714320732,
-      "ecart_type": 0.0006207902710090482
-     },
-     {
-      "variable": "sec_M",
-      "baisse_auc": 8.066244740020378e-05,
-      "ecart_type": 0.001098331651974368
+      "baisse_auc": 0.00028034431019506866,
+      "ecart_type": 0.0002740553469294226
      },
      {
       "variable": "sec_N",
-      "baisse_auc": 7.614986293026927e-05,
-      "ecart_type": 0.00016347903846748824
+      "baisse_auc": 0.00022168071208583662,
+      "ecart_type": 0.0002048843492031978
      },
      {
-      "variable": "sec_F",
-      "baisse_auc": 7.050913234283862e-05,
-      "ecart_type": 0.00019990402223861125
+      "variable": "sec_inconnue",
+      "baisse_auc": 0.00013989011856815336,
+      "ecart_type": 0.00021660405455715682
      },
      {
-      "variable": "cat_ETI",
-      "baisse_auc": 6.204803646169266e-05,
-      "ecart_type": 0.00022830678492645923
+      "variable": "sec_P",
+      "baisse_auc": 0.00011901941539467775,
+      "ecart_type": 0.0006587008881408793
+     },
+     {
+      "variable": "sec_M",
+      "baisse_auc": 7.107320540156726e-05,
+      "ecart_type": 0.0011006688664970522
+     },
+     {
+      "variable": "fam_recherche",
+      "baisse_auc": 5.8099525050486765e-05,
+      "ecart_type": 0.0001011737011690481
      }
     ],
     "final": {
@@ -1717,9 +1715,9 @@
      "calibration": "isotonic",
      "calibration_choix": {
       "choix": "calibre",
-      "brier_brut": 0.11024121654188095,
-      "brier_calibre": 0.10390281728013286,
-      "raison": "Brier de validation interne : calibré 0.104 < brut 0.110 (isotonic)"
+      "brier_brut": 0.10699764423870577,
+      "brier_calibre": 0.10462038688836284,
+      "raison": "Brier de validation interne : calibré 0.105 < brut 0.107 (isotonic)"
      },
      "variables_retirees": [
       "m_l0",
@@ -1789,22 +1787,22 @@
      "grille": [
       {
        "C": 0.01,
-       "auc_cv": 0.579925560942833,
+       "auc_cv": 0.5759746450885771,
        "plis": 3
       },
       {
        "C": 0.1,
-       "auc_cv": 0.5589435538192385,
+       "auc_cv": 0.5544221312012998,
        "plis": 3
       },
       {
        "C": 1,
-       "auc_cv": 0.5496142615993169,
+       "auc_cv": 0.5436921538414928,
        "plis": 3
       },
       {
        "C": 10,
-       "auc_cv": 0.5499910644249965,
+       "auc_cv": 0.5429763972907847,
        "plis": 3
       }
      ]
@@ -1812,35 +1810,35 @@
     "choix": {
      "retenu": "gbm_clf",
      "metrique": "brier",
-     "valeur": 0.2051151998946297,
+     "valeur": 0.2056198432837983,
      "reference": "frequence",
      "valeur_reference": 0.29416635526993556,
      "bat_reference": true,
-     "raison": "gbm_clf bat la meilleure référence naïve (frequence) sur brier : 0.205 contre 0.294",
+     "raison": "gbm_clf bat la meilleure référence naïve (frequence) sur brier : 0.206 contre 0.294",
      "classement": [
       [
        "gbm_clf_calibre",
-       0.19896380883225884
+       0.20164566262109884
       ],
       [
        "logit_calibre",
-       0.20404838561812189
+       0.20383372573657862
       ],
       [
        "gbm_clf",
-       0.2051151998946297
+       0.2056198432837983
       ],
       [
        "gbm_clf_brut",
-       0.2051151998946297
+       0.2056198432837983
       ],
       [
        "logit",
-       0.2144078566767429
+       0.21480354397532608
       ],
       [
        "logit_brut",
-       0.2144078566767429
+       0.21480354397532608
       ],
       [
        "frequence",
@@ -1851,15 +1849,15 @@
     "calibration_choix_test": {
      "logit": {
       "choix": "brut",
-      "brier_brut": 0.24725418447646813,
-      "brier_calibre": 0.26193299313371987,
-      "raison": "Brier de validation interne (dernière période d'apprentissage) : brut 0.247 <= calibré 0.262"
+      "brier_brut": 0.2486889101553976,
+      "brier_calibre": 0.261583677826312,
+      "raison": "Brier de validation interne (dernière période d'apprentissage) : brut 0.249 <= calibré 0.262"
      },
      "gbm_clf": {
       "choix": "brut",
-      "brier_brut": 0.2525100652925609,
-      "brier_calibre": 0.26244708978024167,
-      "raison": "Brier de validation interne (dernière période d'apprentissage) : brut 0.253 <= calibré 0.262"
+      "brier_brut": 0.23901112370297548,
+      "brier_calibre": 0.2634279253195362,
+      "raison": "Brier de validation interne (dernière période d'apprentissage) : brut 0.239 <= calibré 0.263"
      }
     },
     "variables_retirees": [
@@ -1925,7 +1923,7 @@
       "auc": 0.3617473045096835,
       "rho_max": 0.8803385289851491,
       "rho_avec": "n_l0",
-      "vif": 1.4162813067377606
+      "vif": 1.4095112058276715
      },
      {
       "variable": "m_l1",
@@ -1933,7 +1931,7 @@
       "auc": 0.46985102786342425,
       "rho_max": 0.8736045718262164,
       "rho_avec": "n_l1",
-      "vif": 1.1454648850659284
+      "vif": 1.1461522450317247
      },
      {
       "variable": "pente_n",
@@ -1941,200 +1939,200 @@
       "auc": 0.42972336007192197,
       "rho_max": 0.33374671857018573,
       "rho_avec": "n_l0",
-      "vif": 1.4300996590774953
+      "vif": 1.414075998416632
      },
      {
       "variable": "part_primo",
       "r_pb": 0.09571064340866779,
       "auc": 0.5560542787333664,
-      "rho_max": 0.18059845331412216,
-      "rho_avec": "s_tendance",
-      "vif": 1.0587167099011172
+      "rho_max": 0.16949105616953156,
+      "rho_avec": "m_l0",
+      "vif": 1.0551074076040892
      },
      {
       "variable": "s_tendance",
-      "r_pb": 0.08993997415249867,
-      "auc": 0.5685470582533683,
-      "rho_max": 0.3049672662237722,
+      "r_pb": 0.0775758589315926,
+      "auc": 0.5646705737608299,
+      "rho_max": 0.25124057471222927,
       "rho_avec": "n_l1",
-      "vif": 1.1133018880365613
+      "vif": 1.136211830469142
      },
      {
       "variable": "s_contexte",
-      "r_pb": 0.05850755659451122,
-      "auc": 0.5346741745397239,
-      "rho_max": 0.1847851994848921,
+      "r_pb": 0.055455538533696204,
+      "auc": 0.5374124016031455,
+      "rho_max": 0.1945346930766512,
       "rho_avec": "s_tendance",
-      "vif": 1.0390111937828241
+      "vif": 1.0744128465463505
      }
     ],
     "rapports_de_cotes": [
      {
       "variable": "cible_S2",
-      "rapport_cotes": 2.0593182639919703,
-      "ic_bas": 1.8839624255907708,
-      "ic_haut": 2.2562202701973324
+      "rapport_cotes": 2.0611467482811756,
+      "ic_bas": 1.8830621608142002,
+      "ic_haut": 2.2538068762973746
      },
      {
       "variable": "m_l0",
-      "rapport_cotes": 0.8271999303817216,
-      "ic_bas": 0.7639339422352956,
-      "ic_haut": 0.8897528502253399
+      "rapport_cotes": 0.8266207951443159,
+      "ic_bas": 0.7635093057066832,
+      "ic_haut": 0.8907016130105765
      },
      {
       "variable": "fam_industrie_decarbonation",
-      "rapport_cotes": 1.2009841650663258,
-      "ic_bas": 1.1233029183397816,
-      "ic_haut": 1.2894473001557938
+      "rapport_cotes": 1.2096593044816766,
+      "ic_bas": 1.1263575876536982,
+      "ic_haut": 1.3035081437028806
      },
      {
       "variable": "pente_n",
-      "rapport_cotes": 0.8856921547775863,
-      "ic_bas": 0.820582619979251,
-      "ic_haut": 0.9654872302086571
+      "rapport_cotes": 0.8890150626434925,
+      "ic_bas": 0.8234830352588108,
+      "ic_haut": 0.9697168644086995
      },
      {
       "variable": "s_tendance",
-      "rapport_cotes": 1.1243462950516523,
-      "ic_bas": 1.0346372196263105,
-      "ic_haut": 1.2082078453399354
+      "rapport_cotes": 1.1132067862422872,
+      "ic_bas": 1.0191841250110694,
+      "ic_haut": 1.2037407043178503
      },
      {
       "variable": "cat_PME",
-      "rapport_cotes": 1.1125756553216843,
-      "ic_bas": 1.0379766626198155,
-      "ic_haut": 1.2225861135280236
+      "rapport_cotes": 1.1129482400487822,
+      "ic_bas": 1.0390429693201522,
+      "ic_haut": 1.2215690628518725
      },
      {
       "variable": "s_contexte",
-      "rapport_cotes": 1.102679334710539,
-      "ic_bas": 1.0147565774111431,
-      "ic_haut": 1.1976460614630644
+      "rapport_cotes": 1.1045195410429354,
+      "ic_bas": 1.0198564338442155,
+      "ic_haut": 1.1927738873001141
      },
      {
       "variable": "part_primo",
-      "rapport_cotes": 1.0980085403444524,
-      "ic_bas": 1.017485940882393,
-      "ic_haut": 1.193194201387562
-     },
-     {
-      "variable": "fam_energie",
-      "rapport_cotes": 1.0933765233833614,
-      "ic_bas": 1.013950356704573,
-      "ic_haut": 1.189746012028099
-     },
-     {
-      "variable": "sec_D",
-      "rapport_cotes": 0.9162170091361017,
-      "ic_bas": 0.8590509854233345,
-      "ic_haut": 0.9827311513888134
-     },
-     {
-      "variable": "fam_recherche",
-      "rapport_cotes": 0.917418161725675,
-      "ic_bas": 0.8401483071564886,
-      "ic_haut": 0.997387279183546
-     },
-     {
-      "variable": "fam_innovation",
-      "rapport_cotes": 0.9198131299774664,
-      "ic_bas": 0.8628269585050836,
-      "ic_haut": 0.9825028677023394
-     },
-     {
-      "variable": "fam_numerique",
-      "rapport_cotes": 0.9254298643442574,
-      "ic_bas": 0.8763451536332211,
-      "ic_haut": 0.9844794542182389
+      "rapport_cotes": 1.1017938916879277,
+      "ic_bas": 1.0204481738937032,
+      "ic_haut": 1.1975928226076105
      },
      {
       "variable": "fam_autre",
-      "rapport_cotes": 0.9289064743955264,
-      "ic_bas": 0.866941773652254,
-      "ic_haut": 0.9996917776248979
+      "rapport_cotes": 0.9110193618353958,
+      "ic_bas": 0.8407986447316307,
+      "ic_haut": 0.9761385801211964
+     },
+     {
+      "variable": "sec_D",
+      "rapport_cotes": 0.9166035824423497,
+      "ic_bas": 0.8602600316908365,
+      "ic_haut": 0.9837124039368745
+     },
+     {
+      "variable": "fam_energie",
+      "rapport_cotes": 1.0890466965645698,
+      "ic_bas": 1.0082171665356185,
+      "ic_haut": 1.1859603272990662
+     },
+     {
+      "variable": "fam_numerique",
+      "rapport_cotes": 0.9239012731144718,
+      "ic_bas": 0.8740845691027833,
+      "ic_haut": 0.9829474801705923
+     },
+     {
+      "variable": "fam_innovation",
+      "rapport_cotes": 0.9270522528466889,
+      "ic_bas": 0.871584873741742,
+      "ic_haut": 0.9948956968223202
      },
      {
       "variable": "cat_GE",
-      "rapport_cotes": 0.9290278433773037,
-      "ic_bas": 0.8552832570412847,
-      "ic_haut": 0.9973330078964824
+      "rapport_cotes": 0.9312834728475604,
+      "ic_bas": 0.855647430324218,
+      "ic_haut": 1.0011005297022944
+     },
+     {
+      "variable": "fam_recherche",
+      "rapport_cotes": 0.9352771470026295,
+      "ic_bas": 0.8614206192680309,
+      "ic_haut": 1.0077583693651226
      }
     ],
     "importance_permutation_gbm": [
      {
       "variable": "cible_S2",
-      "baisse_auc": 0.15486217579326897,
-      "ecart_type": 0.01777114163129159
-     },
-     {
-      "variable": "part_primo",
-      "baisse_auc": 0.016662349196950615,
-      "ecart_type": 0.005121212235732116
-     },
-     {
-      "variable": "m_l1",
-      "baisse_auc": 0.015849783774067695,
-      "ecart_type": 0.0062287409253907935
+      "baisse_auc": 0.1435774554067057,
+      "ecart_type": 0.017855212546685054
      },
      {
       "variable": "pente_n",
-      "baisse_auc": 0.01292703299956649,
-      "ecart_type": 0.011344629739183345
+      "baisse_auc": 0.013580733159224812,
+      "ecart_type": 0.010899561307233113
+     },
+     {
+      "variable": "part_primo",
+      "baisse_auc": 0.013384596677839278,
+      "ecart_type": 0.005189357819516982
+     },
+     {
+      "variable": "m_l1",
+      "baisse_auc": 0.012841652833141292,
+      "ecart_type": 0.005874481346901539
      },
      {
       "variable": "m_l0",
-      "baisse_auc": 0.010448364824428758,
-      "ecart_type": 0.007109254896699257
+      "baisse_auc": 0.009908857333178311,
+      "ecart_type": 0.007454800045703475
      },
      {
       "variable": "s_contexte",
-      "baisse_auc": 0.00604851073728283,
-      "ecart_type": 0.0034698428957897435
+      "baisse_auc": 0.006180942512450221,
+      "ecart_type": 0.003957235400753202
+     },
+     {
+      "variable": "fam_numerique",
+      "baisse_auc": 0.002099611956395381,
+      "ecart_type": 0.002782480549497237
+     },
+     {
+      "variable": "fam_innovation",
+      "baisse_auc": 0.002083223193799816,
+      "ecart_type": 0.0010536913216345272
      },
      {
       "variable": "fam_industrie_decarbonation",
-      "baisse_auc": 0.005531207376000507,
-      "ecart_type": 0.0020677948940992586
-     },
-     {
-      "variable": "s_tendance",
-      "baisse_auc": 0.0030239910337608476,
-      "ecart_type": 0.002390025304196068
+      "baisse_auc": 0.0014633578988549445,
+      "ecart_type": 0.0020621764117478747
      },
      {
       "variable": "sec_H",
-      "baisse_auc": 0.002474174482167968,
-      "ecart_type": 0.0017580594756309896
-     },
-     {
-      "variable": "sec_N",
-      "baisse_auc": 0.001748046565232575,
-      "ecart_type": 0.0011084747298027624
-     },
-     {
-      "variable": "fam_recherche",
-      "baisse_auc": 0.0015141101959250003,
-      "ecart_type": 0.002527770430768547
-     },
-     {
-      "variable": "fam_energie",
-      "baisse_auc": 0.0014263510155746062,
-      "ecart_type": 0.0010660158729493122
+      "baisse_auc": 0.001134789642302092,
+      "ecart_type": 0.0014991076635296641
      },
      {
       "variable": "sec_G",
-      "baisse_auc": 0.0012077460693403208,
-      "ecart_type": 0.0010225373506003378
+      "baisse_auc": 0.0009391818306777044,
+      "ecart_type": 0.001023968333288028
      },
      {
-      "variable": "sec_R",
-      "baisse_auc": 0.0011895069625807498,
-      "ecart_type": 0.0006831878046864123
+      "variable": "s_tendance",
+      "baisse_auc": 0.0008781204732652148,
+      "ecart_type": 0.0023551243393076064
+     },
+     {
+      "variable": "fam_energie",
+      "baisse_auc": 0.0008553876735359012,
+      "ecart_type": 0.0008414582678711341
+     },
+     {
+      "variable": "sec_N",
+      "baisse_auc": 0.0008413779248654995,
+      "ecart_type": 0.0011753724402736125
      },
      {
       "variable": "sec_P",
-      "baisse_auc": 0.0011440413631221059,
-      "ecart_type": 0.0011242388393113258
+      "baisse_auc": 0.0006915000475803401,
+      "ecart_type": 0.000862933515250178
      }
     ],
     "final": {
@@ -2185,9 +2183,9 @@
      "calibration": "isotonic",
      "calibration_choix": {
       "choix": "calibre",
-      "brier_brut": 0.27468844149355165,
-      "brier_calibre": 0.2576510056339431,
-      "raison": "Brier de validation interne : calibré 0.258 < brut 0.275 (isotonic)"
+      "brier_brut": 0.26493165621359244,
+      "brier_calibre": 0.25786969446348595,
+      "raison": "Brier de validation interne : calibré 0.258 < brut 0.265 (isotonic)"
      },
      "variables_retirees": [
       "n_l0",
@@ -2207,19 +2205,19 @@
   "choix": {
    "retenu": "logit",
    "metrique": "brier",
-   "valeur": 0.131639846135266,
+   "valeur": 0.1353939510179398,
    "reference": "frequence",
-   "valeur_reference": 0.3478260072631024,
+   "valeur_reference": 0.34894443008008325,
    "bat_reference": true,
-   "raison": "logit bat la meilleure référence naïve (frequence) sur brier : 0.132 contre 0.348",
+   "raison": "logit bat la meilleure référence naïve (frequence) sur brier : 0.135 contre 0.349",
    "classement": [
     [
      "logit",
-     0.131639846135266
+     0.1353939510179398
     ],
     [
      "frequence",
-     0.3478260072631024
+     0.34894443008008325
     ]
    ]
   },
@@ -2227,7 +2225,7 @@
    "catalogue": {
     "retenu": "logit",
     "metrique": "brier",
-    "valeur": 0.13953490980218194,
+    "valeur": 0.13961768649629278,
     "reference": "frequence",
     "valeur_reference": 0.4193194934773311,
     "bat_reference": true,
@@ -2235,7 +2233,7 @@
     "classement": [
      [
       "logit",
-      0.13953490980218194
+      0.13961768649629278
      ],
      [
       "frequence",
@@ -2246,19 +2244,19 @@
    "deduite": {
     "retenu": "logit",
     "metrique": "brier",
-    "valeur": 0.11451846684823039,
+    "valeur": 0.12584284221951522,
     "reference": "frequence",
-    "valeur_reference": 0.19278392708892042,
+    "valeur_reference": 0.1898057030816668,
     "bat_reference": true,
-    "raison": "logit bat la meilleure référence naïve (frequence) sur brier : 0.115 contre 0.193",
+    "raison": "logit bat la meilleure référence naïve (frequence) sur brier : 0.126 contre 0.190",
     "classement": [
      [
       "logit",
-      0.11451846684823039
+      0.12584284221951522
      ],
      [
       "frequence",
-      0.19278392708892042
+      0.1898057030816668
      ]
     ]
    }

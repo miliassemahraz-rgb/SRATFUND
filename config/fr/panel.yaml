@@ -16,6 +16,13 @@ exclure_sources: [minimis]
 etalement:
   sources: [cordis_fr, cordis_h2020]
 
+# Censure à gauche de l'étalement (HF-106, statut PROPOSÉ) : pour les sources listées (parmi les sources étalées), les années
+# antérieures à (première année de signature collectée + durée médiane des projets, arrondie à l'entier supérieur) sont
+# incomplètes : les projets signés avant la collecte, qui portent encore des montants sur ces années, ne sont pas lus.
+censure_a_gauche:
+  statut: propose
+  sources: [cordis_h2020]
+
 # Première année publiée PAR SOURCE (HF-101, statut APPROUVÉ) : `auto` = première année où la source porte un montant positif ;
 # les années antérieures ne sont pas observées et sont marquées incomplètes (un zéro n'y est pas une absence d'aides).
 # `premiere_annee` (facultatif) fixe la valeur à la main pour une source.

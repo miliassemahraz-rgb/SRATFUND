@@ -292,3 +292,55 @@ def test_etalement_montants_repartis_comptes_a_la_signature():
     assert p.loc[("d_innov", 2023), "montant"] == pytest.approx(730.0 * 365 / 731)      # 2024 bissextile
     assert p.loc[("d_innov", 2024), "montant"] == pytest.approx(730.0 * 366 / 731)
     assert p.loc[("d_innov", 2023), "n_aides"] == 1 and p.loc[("d_innov", 2024), "n_aides"] == 0
+
+
+def _raccord():
+    lignes = [("d_eu", "cordis_h2020", an, 100.0, "111111111") for an in range(2016, 2022)]
+    lignes += [("d_eu", "cordis_fr", an, 10.0, "111111111") for an in range(2021, 2026)]
+    lignes += [("d_innov", "cordis_h2020", an, 10.0, "222222222") for an in range(2016, 2022)]
+    return _aides(lignes)
+
+
+REGL_RACCORD = {**REGL_PARAMS, "annees": list(range(2016, 2027)), "debut_par_source": "auto",
+                "complete": {"cordis_h2020": 2020, "cordis_fr": 2025}, "annees_exclues": {"cordis_fr": [2021]}}
+
+
+def test_serie_raccordee_complete_si_une_de_ses_sources_l_est():
+    c = _build(aides=_raccord(), reglages=REGL_RACCORD).set_index(["dispositif_id", "annee"])["complete"]
+    assert [an for an in range(2016, 2027) if c[("d_eu", an)]] == [2016, 2017, 2018, 2019, 2020, 2022, 2023, 2024, 2025]
+    assert [an for an in range(2016, 2027) if c[("d_innov", an)]] == [2016, 2017, 2018, 2019, 2020]   # source unique
+
+
+def test_censure_a_gauche_des_sources_etalees():
+    d = _raccord()
+    h = d["source"] == "cordis_h2020"
+    d["date_debut"] = pd.to_datetime(d["annee"].astype(str) + "-01-01").where(h)
+    d["date_fin"] = pd.to_datetime((d["annee"] + 2).astype(str) + "-07-01").where(h)      # 2,5 ans : arrondi à 3
+    par = {**REGL_RACCORD, "etalement": {"sources": ["cordis_h2020"]}, "censure_a_gauche": {"sources": ["cordis_h2020"]}}
+    assert panel.debut_non_censure(d, par) == {"cordis_h2020": 2019}
+    assert panel.debut_non_censure(d, {**par, "etalement": {"sources": []}}) == {}        # seulement si étalée
+    c = _build(aides=d, reglages=par).set_index(["dispositif_id", "annee"])["complete"]
+    assert [an for an in range(2016, 2027) if c[("d_eu", an)]] == [2019, 2020, 2022, 2023, 2024, 2025]
+    assert [an for an in range(2016, 2027) if c[("d_innov", an)]] == [2019, 2020]
+
+
+def test_raccord_sans_effet_sur_les_autres_dispositifs_du_panel_reel(monkeypatch):
+    from frstrat import dispositifs
+    from frstrat.collecte import lecture
+    try:
+        brut = lecture.load_aides_series()
+    except FileNotFoundError:
+        pytest.skip("pas de collecte locale")
+    refs = dispositifs.load()
+    a = dispositifs.assign(brut, refs)
+    refs = dispositifs.etendre(refs, a)
+    vide_c = pd.DataFrame(columns=["indicateur_id", "annee", "valeur"])
+    masque = lambda: panel.build(a, vide_c, pd.DataFrame(), [], refs, date(2026, 12, 28), indicateurs=[], europe={}
+                                 ).set_index(["dispositif_id", "annee"])["complete"]
+    avec = masque()
+    monkeypatch.setattr(panel, "SOURCE_RACCORDEE", "aucune")
+    sans = masque()
+    change = set(avec[avec != sans].index.get_level_values("dispositif_id"))
+    src = a.groupby("dispositif_id")["source"].agg(lambda s: set(s.astype(str)))
+    raccordes = {d for d, s in src.items() if "cordis_h2020" in s and len(s) > 1}
+    assert change and change <= raccordes

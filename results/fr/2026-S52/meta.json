@@ -3,7 +3,7 @@
  "version_collecte": "2026-S52",
  "date_collecte": "2026-12-23",
  "statut_collecte": "complete",
- "genere_le": "2026-12-24T13:24:37+00:00",
+ "genere_le": "2026-12-28T21:32:20+00:00",
  "annee_base": 2025,
  "horizons": [
   2027,
@@ -16,32 +16,32 @@
   "region_code": "*"
  },
  "sha256_entrees": {
-  "forecast_dispositifs.parquet": "7c6c4c97b96d139be1f95f837421e3b9936c58a037f64fff854147fae61cc7b8",
-  "forecast_cellules.parquet": "771f684fe646c10b23b266b96db5cae89887ccaef2b71fc5b4e57eb2ac932606",
-  "activites.parquet": "734d64c714752f5dbfb1b9ea318a2dc17bb966917178983b8dc353d2c44a2dbe",
-  "scenarios.parquet": "6ec0d3fb91d587281a8b633f58f2a9603deeeb6e180d3985a0f99b50026661b7",
-  "forecast_aap.parquet": "8dc3281567c9a5241cb442f10b890727909ca3a5991e163a4fd668151a85f616",
-  "modeles_dispositifs.json": "28282010f2d1f23cfcfe780cdcb2d9f1a66cd699698b473559244cb723c3652d",
-  "modeles_cellules.json": "772d3737eed489df0ba2e41c41735ba42070e466df515f8bdab0413d64eee086",
-  "modeles_aap.json": "2f72fb9eeebe317ded2990c99c4f58dd9a7360bed5ed265994e3dc4857564573",
-  "scenarios.json": "d5215abd69c1d88d030f362aa2255ed92a4fc985113ac65de195b23d4190641e"
+  "forecast_dispositifs.parquet": "aff3ff97968e23aa4b6ed11a0a1b5115f0c74349ce00d1e4dd935fc57ccd92ab",
+  "forecast_cellules.parquet": "79810c5e9d7c51a27c9437389ac68380144f829904b1ad442d89b241aa7026cd",
+  "activites.parquet": "92b08c4e160791391cc60e05638931b7ffbc87f1e75f3ddb31350b7de17d8c44",
+  "scenarios.parquet": "d69a28bfaec037536d69b40e1e04147e7bb7cce38cca54e7ac096fac0512ef5f",
+  "forecast_aap.parquet": "34dffff3c91d33c30e3a22b603a6c3107e13cbcf8bc081bd1a57e4130d290d82",
+  "modeles_dispositifs.json": "9915f1fa0feadef62d14a18540e7f5d34508458e90673395eff840c65f529314",
+  "modeles_cellules.json": "c1c44a1d1fbd1148bd27123db21989b696fd4dcc3a9a8157ef0bbf3c4abd79f6",
+  "modeles_aap.json": "54e9146a32504a5af409a1115ae115412eb82ffbe4ede479de0cfd5eff9d781f",
+  "scenarios.json": "357c818c72c9372a797c15fe020eaf9b4c4d6882d725c06568d0ffaa8916b37e"
  },
  "sha256_manifeste": "7a2da6bb922f645338871232fb8a556018e322a284ff98345f719e285567b448",
  "modeles_retenus": {
   "dispositifs": {
    "modele": "persistance",
    "metrique": "MASE",
-   "valeur": 0.9685945021881399,
+   "valeur": 0.9755810743452207,
    "bat_reference": false
   },
   "cellules": {
    "y_finance": {
     "modele": "gbm_clf",
-    "brier": 0.10972155662658974
+    "brier": 0.10945747443230984
    },
    "y_hausse": {
     "modele": "gbm_clf",
-    "brier": 0.2051151998946297
+    "brier": 0.2056198432837983
    }
   },
   "aap": {
@@ -49,66 +49,66 @@
    "deduite": "logit"
   }
  },
- "aap": "6769 éditions, 1613 séries",
+ "aap": "6711 éditions, 1595 séries",
  "aap_publiee_par_la_collecte": true,
  "classements": {
   "dispositif|2027": {
-   "n_options": 108,
-   "tau_promethee_topsis": 0.8092765662859119,
-   "tau_ahp_entropie": 0.7943925233644858
+   "n_options": 109,
+   "tau_promethee_topsis": 0.7563710499490316,
+   "tau_ahp_entropie": 0.7954468229697589
   },
   "dispositif|2028": {
-   "n_options": 108,
-   "tau_promethee_topsis": 0.8016614745586708,
-   "tau_ahp_entropie": 0.7943925233644858
+   "n_options": 109,
+   "tau_promethee_topsis": 0.7206931702344548,
+   "tau_ahp_entropie": 0.7937478763166838
   },
   "dispositif|2029": {
-   "n_options": 108,
-   "tau_promethee_topsis": 0.8013153340256143,
-   "tau_ahp_entropie": 0.7978539286950501
+   "n_options": 109,
+   "tau_promethee_topsis": 0.7240910635406049,
+   "tau_ahp_entropie": 0.7940876656472988
   },
   "aap|2027": {
-   "n_options": 359,
-   "tau_promethee_topsis": 0.5611350652989431,
-   "tau_ahp_entropie": 0.7205609949722148
+   "n_options": 348,
+   "tau_promethee_topsis": 0.5865473823724321,
+   "tau_ahp_entropie": 0.7159045725646123
   },
   "aap|2028": {
-   "n_options": 359,
-   "tau_promethee_topsis": 0.6139968556885574,
-   "tau_ahp_entropie": 0.7450305869900221
+   "n_options": 348,
+   "tau_promethee_topsis": 0.634393638170974,
+   "tau_ahp_entropie": 0.7394963552021205
   },
   "aap|2029": {
-   "n_options": 359,
-   "tau_promethee_topsis": 0.6427003720249677,
-   "tau_ahp_entropie": 0.7635228740874491
+   "n_options": 348,
+   "tau_promethee_topsis": 0.6591119946984757,
+   "tau_ahp_entropie": 0.7594433399602385
   },
   "profil|2027": {
    "n_options": 37,
-   "tau_promethee_topsis": 0.5885885885885885,
-   "tau_ahp_entropie": 0.38438438438438444
+   "tau_promethee_topsis": 0.5915915915915916,
+   "tau_ahp_entropie": 0.4594594594594595
   },
   "profil|2028": {
    "n_options": 37,
-   "tau_promethee_topsis": 0.4744744744744745,
-   "tau_ahp_entropie": 0.3993993993993994
+   "tau_promethee_topsis": 0.4774774774774775,
+   "tau_ahp_entropie": 0.3513513513513513
   },
   "profil|2029": {
    "n_options": 37,
-   "tau_promethee_topsis": 0.4564564564564565,
-   "tau_ahp_entropie": 0.3993993993993994
+   "tau_promethee_topsis": 0.4714714714714715,
+   "tau_ahp_entropie": 0.3603603603603604
   }
  },
  "mentions": {
-  "dispositif": "Prévision indicative ; fiabilité mesurée : MASE = 0.969 (référence persistance : 0.969) ; MdAPE 0.24 ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
-  "profil": "Prévision indicative ; fiabilité mesurée : Brier = 0.205 (référence frequence : 0.294) ; AUC 0.72 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
-  "activite": "Prévision indicative ; fiabilité mesurée : Brier = 0.205 (référence frequence : 0.294) ; AUC 0.72 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "dispositif": "Prévision indicative ; fiabilité mesurée : MASE = 0.976 (référence persistance : 0.976) ; MdAPE 0.22 ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "profil": "Prévision indicative ; fiabilité mesurée : Brier = 0.206 (référence frequence : 0.294) ; AUC 0.71 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
+  "activite": "Prévision indicative ; fiabilité mesurée : Brier = 0.206 (référence frequence : 0.294) ; AUC 0.71 ; propagation 2027-2029 non testée (horizon_valide = False) ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains.",
   "aap": "Prévision indicative ; fiabilité mesurée : Brier = 0.140 (référence frequence : 0.419) ; origine catalogue ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains."
  },
  "annee_en_cours": {
   "statut": "propose",
   "annee": 2026,
-  "n": 50,
-  "n_forts": 50,
+  "n": 48,
+  "n_forts": 48,
   "ids": [
    "ademe_audit_efficacite_industrie",
    "ademe_decarbonation_industrie",
@@ -124,8 +124,6 @@
    "horizon_ju_csa",
    "horizon_ju_ia",
    "horizon_ju_ria",
-   "horizon_msca",
-   "horizon_pcp",
    "reg52:430-batiments-publics",
    "reg52:aap-recherche",
    "reg52:acquisition-de-materiel-roulant",
@@ -243,9 +241,9 @@
   "statut": "propose",
   "variante": "ridge_contraint_relatif_credits",
   "publiee": false,
-  "mase_variante": 1.3621407623903907,
-  "mase_publie": 0.9685945021881399,
-  "mase_reference": 0.9685945021881399,
+  "mase_variante": 1.3452976563815493,
+  "mase_publie": 0.9755810743452207,
+  "mase_reference": 0.9755810743452207,
   "reference": "persistance",
   "origines": [
    2019,
@@ -255,15 +253,15 @@
    2024,
    2025
   ],
-  "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 1.362 non inférieur à celui du modèle publié persistance (0.969) ; MASE 1.362 non inférieur à celui de la référence naïve persistance (0.969). Le modèle publié (persistance) est conservé (MASE 1.362 pour la variante contre 0.969, sur 6 origine(s) comparable(s))."
+  "raison": "ridge_contraint_relatif_credits n'est pas publiée : MASE 1.345 non inférieur à celui du modèle publié persistance (0.976) ; MASE 1.345 non inférieur à celui de la référence naïve persistance (0.976). Le modèle publié (persistance) est conservé (MASE 1.345 pour la variante contre 0.976, sur 6 origine(s) comparable(s))."
  },
  "contexte": {
   "statut": "experience",
   "variante": "ridge_contraint_relatif_contexte",
   "publiee": false,
-  "mase_variante": 1.4841327754043363,
-  "mase_publie": 0.9685945021881399,
-  "mase_reference": 0.9685945021881399,
+  "mase_variante": 1.4566913898079081,
+  "mase_publie": 0.9755810743452207,
+  "mase_reference": 0.9755810743452207,
   "reference": "persistance",
   "origines": [
    2019,
@@ -273,15 +271,15 @@
    2024,
    2025
   ],
-  "raison": "ridge_contraint_relatif_contexte n'est pas publiée : MASE 1.484 non inférieur à celui du modèle publié persistance (0.969) ; MASE 1.484 non inférieur à celui de la référence naïve persistance (0.969). Le modèle publié (persistance) est conservé (MASE 1.484 pour la variante contre 0.969, sur 6 origine(s) comparable(s))."
+  "raison": "ridge_contraint_relatif_contexte n'est pas publiée : MASE 1.457 non inférieur à celui du modèle publié persistance (0.976) ; MASE 1.457 non inférieur à celui de la référence naïve persistance (0.976). Le modèle publié (persistance) est conservé (MASE 1.457 pour la variante contre 0.976, sur 6 origine(s) comparable(s))."
  },
  "nowcast": {
   "statut": "propose",
   "variante": "ridge_contraint_relatif_nowcast",
   "publiee": false,
-  "mase_variante": 1.3820282331233857,
-  "mase_publie": 0.9685945021881399,
-  "mase_reference": 0.9685945021881399,
+  "mase_variante": 1.2702259750964089,
+  "mase_publie": 0.9755810743452207,
+  "mase_reference": 0.9755810743452207,
   "reference": "persistance",
   "origines": [
    2019,
@@ -291,9 +289,9 @@
    2024,
    2025
   ],
-  "jour_coupe": "09-25",
+  "jour_coupe": "09-29",
   "retard_publication_jours": 90,
-  "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : MASE 1.382 non inférieur à celui du modèle publié persistance (0.969) ; MASE 1.382 non inférieur à celui de la référence naïve persistance (0.969). Le modèle publié (persistance) est conservé (MASE 1.382 pour la variante contre 0.969, sur 6 origine(s) comparable(s))."
+  "raison": "ridge_contraint_relatif_nowcast n'est pas publiée : MASE 1.270 non inférieur à celui du modèle publié persistance (0.976) ; MASE 1.270 non inférieur à celui de la référence naïve persistance (0.976). Le modèle publié (persistance) est conservé (MASE 1.270 pour la variante contre 0.976, sur 6 origine(s) comparable(s))."
  },
  "ciblage_profil": {
   "statut": "proposé, à valider au jalon J3",
@@ -301,7 +299,7 @@
    2021,
    2025
   ],
-  "n_dispositifs": 108,
+  "n_dispositifs": 109,
   "part_min": {
    "c": 0.1,
    "s": 0.05,
@@ -332,14 +330,14 @@
   "seuil_part_entreprises": 0.2,
   "couverture_min": 0.3,
   "dispositifs": {
-   "cible": 124,
-   "hors cible": 304,
+   "cible": 119,
+   "hors cible": 301,
    "inconnue": 14
   },
   "aap": {
-   "cible": 361,
-   "hors cible": 420,
-   "inconnue": 832
+   "cible": 356,
+   "hors cible": 417,
+   "inconnue": 822
   },
   "exclusions": [
    "fts_aide_humanitaire_securite_civile",

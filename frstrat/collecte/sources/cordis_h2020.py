@@ -8,8 +8,9 @@ Mêmes règles de lecture que `cordis_fr` (pays FR, type d'activité PRC, contri
 année = année de signature de la convention, noms et coordonnées jamais lus) mais SOURCE DISTINCTE `cordis_h2020` :
 Horizon 2020 et Horizon Europe sont des programmes différents, leurs formes de financement (`RIA`, `IA`, `SME-1`, `ERC-STG`...)
 n'ont pas les mêmes noms ni les mêmes règles. Aucune fusion automatique : le rattachement à un dispositif d'Horizon Europe
-passe par la table de correspondance `config/fr/h2020_correspondance.yaml` (statut « proposée » : sans approbation, chaque
-forme de financement H2020 reste un dispositif distinct, `h2020:<forme>`, et ne sert pas d'historique à Horizon Europe).
+passe par la table de correspondance `config/fr/h2020_correspondance.yaml` (19 lignes approuvées le
+28/12/2026, 19 partielles proposées : sans ligne approuvée avec une cible, la forme de financement H2020 reste un dispositif
+distinct, `h2020:<forme>`, et ne sert pas d'historique à Horizon Europe).
 Fenêtre : signatures depuis `annee_min` (2016 par défaut, paramètre de configuration) ; l'année est celle de la signature
 (les dernières conventions H2020 sont signées jusqu'en 2022 environ).
 """

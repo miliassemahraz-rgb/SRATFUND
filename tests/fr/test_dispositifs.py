@@ -124,9 +124,9 @@ def _h2020(formes):
 
 
 def test_h2020_dispositif_distinct_par_forme_de_financement():
-    out = dispositifs.assign(_h2020(["RIA", "SME-2", "MSCA-ITN-ETN"]), REFS)
+    out = dispositifs.assign(_h2020(["RIA", "SME-2", "MSCA-ITN-ETN"]), REFS, correspondance_h2020=[])
     assert out["dispositif_id"].tolist() == ["h2020:ria", "h2020:sme-2", "h2020:msca-itn-etn"]
-    refs = dispositifs.etendre(REFS, out)
+    refs = dispositifs.etendre(REFS, out, correspondance_h2020=[])
     h = {r["id"]: r for r in refs if r["id"].startswith("h2020:")}
     assert set(h) == {"h2020:ria", "h2020:sme-2", "h2020:msca-itn-etn"}
     assert h["h2020:sme-2"]["nom"].startswith("Horizon 2020") and h["h2020:ria"]["operateur"].startswith("Commission")
@@ -144,19 +144,35 @@ def test_h2020_correspondance_approuvee_rattache():
     assert out["dispositif_id"].tolist() == ["horizon_ria", "h2020:ia"]
 
 
-def test_table_correspondance_h2020_valide_et_toute_proposee():
+APPROUVEES_H2020 = {"RIA", "IA", "IA-LS", "CSA", "CSA-LSP", "SME-2", "SME-2b", "SME-1", "MSCA-ITN", "MSCA-ITN-ETN",
+                    "MSCA-ITN-EID", "MSCA-IF", "MSCA-IF-EF-SE", "MSCA-RISE", "ERC-ADG", "ERC-SyG", "ERC-POC", "ERC-POC-LS", "PCP"}
+
+
+def test_table_correspondance_h2020_valide_et_statuts_approuves():
     tab = dispositifs.charger_correspondance_h2020()
     assert tab, "table vide"
     ids = {r["id"] for r in dispositifs.load()}
     for e in tab:
-        assert e["statut"] == "proposee", e                  # aucune correspondance n'est approuvée par défaut
         assert str(e["justification"]).strip() and e["correspondance"] in ("claire", "partielle", "aucune")
         assert e["famille"] in dispositifs.FAMILLES
         if e["cible"]:
             assert e["cible"] in ids, e                      # la cible existe dans le référentiel
         else:
             assert e["correspondance"] == "aucune"
+    # décision du 28/12/2026 : les « claires » et SME-1 approuvées, les « partielle » proposées
+    approuvees = {e["h2020"] for e in tab if e["statut"] == "approuvee"}
+    proposees = {e["h2020"] for e in tab if e["statut"] == "proposee"}
+    assert approuvees == {e["h2020"] for e in tab if e["correspondance"] == "claire"} | {"SME-1"}
+    assert len(approuvees) == 19 and len(proposees) == 19 and len(tab) == 38
+    assert all(e["correspondance"] == "partielle" for e in tab if e["h2020"] in proposees)
+    sme1 = next(e for e in tab if e["h2020"] == "SME-1")
+    assert sme1["correspondance"] == "aucune" and sme1["cible"] is None
     assert any(e["h2020"] == "SME-2" and e["cible"] == "horizon_eic_accelerator" for e in tab)
+
+
+def test_h2020_table_reelle_rattache_les_seules_lignes_approuvees():
+    out = dispositifs.assign(_h2020(["RIA", "SESAR-RIA", "SME-1"]), REFS)     # table de config/fr, données simulées
+    assert out["dispositif_id"].tolist() == ["horizon_ria", "h2020:sesar-ria", "h2020:sme-1"]
 
 
 # --- Annexe jaune : un dispositif par programme budgétaire (LOLF), HF-96 ----------------------------------------
