@@ -64,6 +64,10 @@ def load(chemin: Path | None = None) -> list[dict]:
 SOURCE_REGIONALE = "subv_regions"
 SOURCE_H2020 = "cordis_h2020"
 SOURCE_ANNEXE = "annexe_jaune"
+SOURCE_UE = "fonds_ue_regions"
+# HF-107 : famille par fonds (FEDER, développement régional : territoires ; FTJ : transition de l'industrie ; FSE et IEJ : emploi)
+FAMILLE_UE = {"FEDER": "territoires", "REACT-EU": "territoires", "FTJ": "industrie_decarbonation", "FSE": "emploi_formation",
+              "IEJ": "emploi_formation"}
 CORRESPONDANCE_H2020 = CONFIG / "h2020_correspondance.yaml"
 _SLUG_MAX = 60
 
@@ -133,6 +137,37 @@ def _ids_annexe(out: pd.DataFrame) -> pd.Series:
     return ident.where(n >= _min_annexe())
 
 
+def _ids_ue(out: pd.DataFrame) -> pd.Series:
+    """`ue:<fonds>:<code région>` pour les opérations des listes de fonds européens (HF-107) ; NA ailleurs."""
+    res = pd.Series(pd.NA, index=out.index, dtype="string")
+    if "dispositif_libelle" not in out.columns or "region_code" not in out.columns:
+        return res
+    code = out["region_code"].astype("string")
+    est = (out["source"].astype("string") == SOURCE_UE) & out["dispositif_libelle"].notna() & code.notna()
+    slug = out["dispositif_libelle"].map(lambda x: _slug(x) if pd.notna(x) else "")
+    return ("ue:" + slug + ":" + code).where(est & (slug != ""))
+
+
+def _etendre_ue(refs: list[dict], aides: pd.DataFrame) -> list[dict]:
+    a = aides[aides["dispositif_id"].astype("string").str.match(r"^ue:", na=False)]
+    if a.empty:
+        return refs
+    cfg = (settings().get("collecte", {}).get("sources", {}) or {}).get(SOURCE_UE) or {}
+    noms = {str(j["code"]): j["nom"] for j in cfg.get("jeux", [])}
+    connus = {r["id"] for r in refs}
+    nouveaux = []
+    for did, g in a.groupby("dispositif_id", sort=True):
+        if did in connus:
+            continue
+        code = str(did).rsplit(":", 1)[1]
+        lib = g["dispositif_libelle"].dropna().astype(str)
+        fonds = lib.value_counts().index[0] if len(lib) else str(did).split(":")[1].upper()
+        region = noms.get(code, "Région")
+        nouveaux.append({"id": str(did), "nom": f"Fonds européens {fonds} - {region}", "famille": FAMILLE_UE.get(fonds, "autre"),
+                         "operateur": region, "region_code": code, "programmes_lfi": [], "regles": [], "debut": None, "fin": None})
+    return refs + nouveaux
+
+
 def _ids_h2020(out: pd.DataFrame, correspondance: list[dict] | None) -> pd.Series:
     """`h2020:<slug de la forme de financement>` pour les aides CORDIS Horizon 2020 ; la `cible` d'Horizon Europe quand la
     correspondance de la forme est APPROUVÉE (une correspondance « proposée » ne change rien). NA ailleurs."""
@@ -151,12 +186,13 @@ def _ids_h2020(out: pd.DataFrame, correspondance: list[dict] | None) -> pd.Serie
 
 
 def etendre(refs: list[dict], aides: pd.DataFrame, correspondance_h2020: list[dict] | None = None) -> list[dict]:
-    """`refs` + une entrée par dispositif régional (`reg<code>:<slug>`) et par forme de financement Horizon 2020
+    """`refs` + une entrée par dispositif régional (`reg<code>:<slug>`), par fonds européen et région (`ue:<fonds>:<code>`, HF-107) et par forme de financement Horizon 2020
     (`h2020:<slug>`) présents dans `aides` (porteuse de `dispositif_id`)."""
     if "dispositif_id" not in aides.columns or "dispositif_libelle" not in aides.columns:
         return refs
     refs = _etendre_h2020(refs, aides, correspondance_h2020)
     refs = _etendre_annexe(refs, aides)
+    refs = _etendre_ue(refs, aides)
     a = aides[aides["dispositif_id"].astype("string").str.match(r"^reg\d+:", na=False)]
     connus = {r["id"] for r in refs}
     nouveaux = []
@@ -232,6 +268,8 @@ def assign(aides: pd.DataFrame, refs: list[dict], correspondance_h2020: list[dic
     ident = ident.where(ident.notna(), _ids_regionaux(out))
     if (src == SOURCE_ANNEXE).any():
         ident = ident.where(ident.notna(), _ids_annexe(out))
+    if (src == SOURCE_UE).any():
+        ident = ident.where(ident.notna(), _ids_ue(out))
     if (src == SOURCE_H2020).any():
         corr = correspondance_h2020 if correspondance_h2020 is not None else _corr_defaut()
         ident = ident.where(ident.notna(), _ids_h2020(out, corr))

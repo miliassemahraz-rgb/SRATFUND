@@ -35,6 +35,8 @@ sources:
   scdl_hors_schema: annuelle
   subv_regions: continue
   fts_fr: annuelle
+  inov_laureats: annuelle
+  fonds_ue_regions: continue
   eurostat: annuelle
   insee_climat: continue
   insee_creations: continue

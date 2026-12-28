@@ -26,6 +26,8 @@ nature_montant:
     minimis: equivalent_subvention
     cordis_fr: contribution_ue
     cordis_h2020: contribution_ue
+    fonds_ue_regions: contribution_ue
+    inov_laureats: attribue
     fts_fr: attribue
     scdl_subventions: attribue
     scdl_hors_schema: attribue

@@ -1,0 +1,1708 @@
+{
+ "actualites": [
+  {
+   "chiffres": [
+    {
+     "libelle": "Nouvelles aides",
+     "valeur": "4 093"
+    },
+    {
+     "libelle": "Montant",
+     "valeur": "2,1 Md€"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:nouvelles:fonds_ue_regions:2026-S53",
+   "importance": 10.264,
+   "resume": "4 093 aides absentes de la version précédente, pour 2,1 Md€.",
+   "rubrique": "Sources",
+   "titre": "Fonds européens des Régions : 4 093 nouvelles aides depuis la semaine précédente",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Lauréats i-Nov"
+    },
+    {
+     "libelle": "Santé",
+     "valeur": "orange"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:qualite:inov_laureats:2026-S53",
+   "importance": 9.9,
+   "resume": "Lauréats i-Nov : indicateur de santé orange (6 % de montants nuls, négatifs ou absents). Premier relevé de qualité : l'état précédent n'est pas connu.",
+   "rubrique": "Sources",
+   "titre": "Qualité des données : Lauréats i-Nov passe à orange",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Nouvelles aides",
+     "valeur": "702"
+    },
+    {
+     "libelle": "Montant",
+     "valeur": "516 M€"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": ""
+   },
+   "id": "sources:nouvelles:inov_laureats:2026-S53",
+   "importance": 9.584,
+   "resume": "702 aides absentes de la version précédente, pour 516 M€.",
+   "rubrique": "Sources",
+   "titre": "Lauréats i-Nov : 702 nouvelles aides depuis la semaine précédente",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Crédits de paiement 2025 (PLF)",
+     "valeur": "823,0 Md€"
+    },
+    {
+     "libelle": "Crédits de paiement 2024 (PLF)",
+     "valeur": "812,1 Md€"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "+1,3 %"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2023,
+      "montant_eur": 787215885500.0,
+      "nombre": null
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 812095043818.0,
+      "nombre": null
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 823043976041.0,
+      "nombre": null
+     }
+    ],
+    "source_url": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf-2023-credits_destination_nature/exports/json"
+   },
+   "id": "budget:2025",
+   "importance": 9.532,
+   "resume": "Crédits de paiement de 823,0 Md€ pour l'exercice 2025 (PLF). Variation de +1,3 % par rapport à l'exercice 2024 (812,1 Md€).",
+   "rubrique": "Budget",
+   "titre": "Budget : 823,0 Md€ de crédits de paiement pour 2025",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Subventions aux opérateurs, LFI 2026",
+     "valeur": "50,9 Md€"
+    },
+    {
+     "libelle": "Subventions aux opérateurs, PLF 2027",
+     "valeur": "50,6 Md€"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "−0,6 %"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [],
+    "source_url": "https://data.economie.gouv.fr/explore/dataset/plf-2027-pap-operateurs-subventions-lfi-n-1-et-plf-n/"
+   },
+   "id": "budget-etat:plf2027",
+   "importance": 8.564,
+   "resume": "Le jeu « PAP Opérateurs » du PLF 2027 publié le 09/11/2026 donne 50,6 Md€ de subventions de l'État aux opérateurs, contre 50,9 Md€ en LFI 2026 (−0,6 %) : 24 programme(s) en hausse, 36 en baisse. Étape : PLF 2027 déposé ; aucun jeu LFI 2027 publié. Indicateur approché : subventions aux opérateurs, non crédits des programmes entiers.",
+   "rubrique": "Budget",
+   "titre": "Budget de l'État : PLF 2027, subventions aux opérateurs publié le 09/11/2026",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Appels ouverts",
+     "valeur": "186"
+    },
+    {
+     "libelle": "Appels à venir",
+     "valeur": "19"
+    },
+    {
+     "libelle": "Appels catalogués",
+     "valeur": "3 122"
+    },
+    {
+     "libelle": "Région Île-de-France",
+     "valeur": "114 ouverts, 19 à venir"
+    },
+    {
+     "libelle": "ADEME",
+     "valeur": "51 ouverts, 0 à venir"
+    },
+    {
+     "libelle": "CCI France",
+     "valeur": "4 ouverts, 0 à venir"
+    },
+    {
+     "libelle": "Agence D’aménagement Durable D’urbanisme et D’energie de la Corse",
+     "valeur": "3 ouverts, 0 à venir"
+    },
+    {
+     "libelle": "Région Bourgogne-Franche-Comte",
+     "valeur": "3 ouverts, 0 à venir"
+    },
+    {
+     "libelle": "Ministère de la Transition écologique",
+     "valeur": "2 ouverts, 0 à venir"
+    },
+    {
+     "libelle": "Opco Uniformation",
+     "valeur": "2 ouverts, 0 à venir"
+    },
+    {
+     "libelle": "Voies Navigables de France",
+     "valeur": "2 ouverts, 0 à venir"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "a_savoir": [
+     "Le statut « ouvert » suppose une date de clôture connue. Financeurs dont certains appels n'en ont pas dans leur source : ANR, Commission européenne, Région Occitanie, Région Île-de-France."
+    ],
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2021,
+      "montant_eur": 1616530694.89,
+      "nombre": 26
+     },
+     {
+      "annee": 2022,
+      "montant_eur": 2888665813.19,
+      "nombre": 66
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 20036050349.24,
+      "nombre": 774
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 18055579116.0,
+      "nombre": 468
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 23167176299.88,
+      "nombre": 844
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 15323689534.04,
+      "nombre": 766
+     },
+     {
+      "annee": 2027,
+      "montant_eur": null,
+      "nombre": 19
+     }
+    ],
+    "source_url": "results/q1/2026-12/links.parquet"
+   },
+   "id": "aap:etat",
+   "importance": 7.0,
+   "resume": "186 appels ouverts et 19 à venir sur 3 122 appels catalogués (22 financeurs).",
+   "rubrique": "Appels à projets",
+   "titre": "Appels à projets : 186 ouverts, 19 à venir",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Aides en novembre 2026",
+     "valeur": "3 462"
+    },
+    {
+     "libelle": "Aides en octobre 2026",
+     "valeur": "3 167"
+    },
+    {
+     "libelle": "Montant en novembre 2026",
+     "valeur": "35 M€"
+    },
+    {
+     "libelle": "Montant en octobre 2026",
+     "valeur": "30 M€"
+    },
+    {
+     "libelle": "Variation du nombre",
+     "valeur": "+9,3 %"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": "2025-12",
+      "montant_eur": 0.0,
+      "nombre": 0
+     },
+     {
+      "annee": "2026-01",
+      "montant_eur": 22086076.98,
+      "nombre": 3160
+     },
+     {
+      "annee": "2026-02",
+      "montant_eur": 29969063.88,
+      "nombre": 1867
+     },
+     {
+      "annee": "2026-03",
+      "montant_eur": 19293190.04,
+      "nombre": 1444
+     },
+     {
+      "annee": "2026-04",
+      "montant_eur": 53124719.8,
+      "nombre": 6221
+     },
+     {
+      "annee": "2026-05",
+      "montant_eur": 19569831.76,
+      "nombre": 1107
+     },
+     {
+      "annee": "2026-06",
+      "montant_eur": 37843142.98,
+      "nombre": 2326
+     },
+     {
+      "annee": "2026-07",
+      "montant_eur": 32453632.0,
+      "nombre": 3135
+     },
+     {
+      "annee": "2026-08",
+      "montant_eur": 8676351.66,
+      "nombre": 1464
+     },
+     {
+      "annee": "2026-09",
+      "montant_eur": 25454423.35,
+      "nombre": 2071
+     },
+     {
+      "annee": "2026-10",
+      "montant_eur": 29654264.38,
+      "nombre": 3167
+     },
+     {
+      "annee": "2026-11",
+      "montant_eur": 35299494.72,
+      "nombre": 3462
+     }
+    ],
+    "source_url": "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/aides_minimis/exports/csv"
+   },
+   "id": "minimis:2026-11",
+   "importance": 5.283,
+   "resume": "3 462 aides de minimis (35 M€) à la date d'octroi en novembre 2026, contre 3 167 (30 M€) en octobre 2026. Variation du nombre : +9,3 %.",
+   "rubrique": "De minimis",
+   "titre": "De minimis : 3 462 aides en novembre 2026",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Valeur 2026",
+     "valeur": "74 039"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2018,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 60178.0
+     },
+     {
+      "annee": 2019,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 59041.0
+     },
+     {
+      "annee": 2020,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 40604.0
+     },
+     {
+      "annee": 2021,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 36039.0
+     },
+     {
+      "annee": 2022,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 46804.0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 62079.0
+     },
+     {
+      "annee": 2024,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 73341.0
+     },
+     {
+      "annee": 2025,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 76769.0
+     },
+     {
+      "annee": 2026,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 74039.0
+     }
+    ],
+    "source_url": "https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/annonces-commerciales/records",
+    "unite": "ouvertures de procédures collectives (annonces au BODACC) ; année en cours, incomplète au 22/12/2026"
+   },
+   "id": "contexte:bodacc.procedures_collectives:2026",
+   "importance": 4.8,
+   "resume": "Valeur de l'année en cours, incomplète : 74 039 en 2026.",
+   "rubrique": "Contexte",
+   "titre": "Ouvertures de procédures collectives (BODACC) : 74 039 en 2026",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Valeur 2023",
+     "valeur": "46,8 Md€"
+    },
+    {
+     "libelle": "Valeur 2022",
+     "valeur": "38,0 Md€"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "+23 %"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2020,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 10894.0
+     },
+     {
+      "annee": 2021,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 25893.0
+     },
+     {
+      "annee": 2022,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 37977.0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 46779.0
+     }
+    ],
+    "source_url": "https://opendata.caissedesdepots.fr/api/explore/v2.1/catalog/datasets/plan-de-relance-volets-geres-par-la-bdt/exports/csv",
+    "unite": "M€ cumulés au 31 décembre (réalisé du plan de relance, Banque des Territoires, tous volets)"
+   },
+   "id": "contexte:cdc.plan_relance_realise:2023",
+   "importance": 4.8,
+   "resume": "Dernière valeur disponible : 46,8 Md€ en 2023. Variation de +23 % par rapport à 2022 (38,0 Md€).",
+   "rubrique": "Contexte",
+   "titre": "Plan de relance : réalisé cumulé de la Banque des Territoires : 46,8 Md€ en 2023",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Valeur 2025",
+     "valeur": "3,35 %"
+    },
+    {
+     "libelle": "Valeur 2024",
+     "valeur": "2,97 %"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "+13 %"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2018,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.78
+     },
+     {
+      "annee": 2019,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.13
+     },
+     {
+      "annee": 2020,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": -0.15
+     },
+     {
+      "annee": 2021,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.01
+     },
+     {
+      "annee": 2022,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 1.7
+     },
+     {
+      "annee": 2023,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 2.99
+     },
+     {
+      "annee": 2024,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 2.97
+     },
+     {
+      "annee": 2025,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 3.34979
+     }
+    ],
+    "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/irt_lt_mcby_a?geo=FR&sinceTimePeriod=2018&format=JSON&lang=EN",
+    "unite": "%"
+   },
+   "id": "contexte:eurostat.irt_lt_mcby_a:2025",
+   "importance": 4.8,
+   "resume": "Dernière valeur disponible : 3,35 % en 2025. Variation de +13 % par rapport à 2024 (2,97 %).",
+   "rubrique": "Contexte",
+   "titre": "Taux d'intérêt à long terme : 3,35 % en 2025",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Valeur 2025",
+     "valeur": "2 378 Md€"
+    },
+    {
+     "libelle": "Valeur 2024",
+     "valeur": "2 359 Md€"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "+0,8 %"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2018,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 2205470.1
+     },
+     {
+      "annee": 2019,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 2250184.8
+     },
+     {
+      "annee": 2020,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 2082756.5
+     },
+     {
+      "annee": 2021,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 2226098.8
+     },
+     {
+      "annee": 2022,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 2286576.7
+     },
+     {
+      "annee": 2023,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 2323916.2
+     },
+     {
+      "annee": 2024,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 2358878.2
+     },
+     {
+      "annee": 2025,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 2377855.8
+     }
+    ],
+    "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?geo=FR&sinceTimePeriod=2018&format=JSON&lang=EN&unit=CLV10_MEUR&na_item=B1GQ",
+    "unite": "Chain linked volumes (2010), million euro"
+   },
+   "id": "contexte:eurostat.nama_10_gdp:2025",
+   "importance": 4.8,
+   "resume": "Dernière valeur disponible : 2 378 Md€ en 2025. Variation de +0,8 % par rapport à 2024 (2 359 Md€).",
+   "rubrique": "Contexte",
+   "titre": "Produit intérieur brut (volume) : 2 378 Md€ en 2025",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Valeur 2025",
+     "valeur": "0,209 €/kWh"
+    },
+    {
+     "libelle": "Valeur 2024",
+     "valeur": "0,226 €/kWh"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "−7,6 %"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2018,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.1234
+     },
+     {
+      "annee": 2019,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.1291
+     },
+     {
+      "annee": 2020,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.13455
+     },
+     {
+      "annee": 2021,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.13755
+     },
+     {
+      "annee": 2022,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.15175
+     },
+     {
+      "annee": 2023,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.2597
+     },
+     {
+      "annee": 2024,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.2261
+     },
+     {
+      "annee": 2025,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 0.209
+     }
+    ],
+    "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_205?geo=FR&sinceTimePeriod=2018&format=JSON&lang=EN&nrg_cons=MWH20-499&tax=X_VAT&currency=EUR",
+    "unite": "EUR par kWh (moyenne des deux semestres, hors TVA)"
+   },
+   "id": "contexte:eurostat.nrg_pc_205:2025",
+   "importance": 4.8,
+   "resume": "Dernière valeur disponible : 0,209 €/kWh en 2025. Variation de −7,6 % par rapport à 2024 (0,226 €/kWh).",
+   "rubrique": "Contexte",
+   "titre": "Prix de l'électricité pour les entreprises (20 à 499 MWh par an, hors TVA) : 0,209 €/kWh en 2025",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Valeur 2025",
+     "valeur": "65,5 Md€"
+    },
+    {
+     "libelle": "Valeur 2024",
+     "valeur": "64,1 Md€"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "+2,1 %"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2018,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 51913.8
+     },
+     {
+      "annee": 2019,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 53427.81
+     },
+     {
+      "annee": 2020,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 52722.272
+     },
+     {
+      "annee": 2021,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 55498.859
+     },
+     {
+      "annee": 2022,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 58933.996
+     },
+     {
+      "annee": 2023,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 61481.967
+     },
+     {
+      "annee": 2024,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 64128.639
+     },
+     {
+      "annee": 2025,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 65475.161
+     }
+    ],
+    "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/rd_e_gerdtot?geo=FR&sinceTimePeriod=2018&format=JSON&lang=EN&sectperf=TOTAL&unit=MIO_EUR",
+    "unite": "Million euro"
+   },
+   "id": "contexte:eurostat.rd_e_gerdtot:2025",
+   "importance": 4.8,
+   "resume": "Dernière valeur disponible : 65,5 Md€ en 2025. Variation de +2,1 % par rapport à 2024 (64,1 Md€).",
+   "rubrique": "Contexte",
+   "titre": "Dépenses de recherche et développement : 65,5 Md€ en 2025",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Valeur 2025",
+     "valeur": "102,4"
+    },
+    {
+     "libelle": "Valeur 2024",
+     "valeur": "101,8"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "+0,6 %"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2018,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 106.0
+     },
+     {
+      "annee": 2019,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 106.5
+     },
+     {
+      "annee": 2020,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 94.7
+     },
+     {
+      "annee": 2021,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 100.0
+     },
+     {
+      "annee": 2022,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 100.8
+     },
+     {
+      "annee": 2023,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 101.5
+     },
+     {
+      "annee": 2024,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 101.8
+     },
+     {
+      "annee": 2025,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 102.4
+     }
+    ],
+    "source_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inpr_a?geo=FR&sinceTimePeriod=2018&format=JSON&lang=EN&indic_bt=PRD&nace_r2=B-D&s_adj=CA&unit=I21",
+    "unite": "Index, 2021=100"
+   },
+   "id": "contexte:eurostat.sts_inpr_a:2025",
+   "importance": 4.8,
+   "resume": "Dernière valeur disponible : 102,4 en 2025. Variation de +0,6 % par rapport à 2024 (101,8).",
+   "rubrique": "Contexte",
+   "titre": "Production industrielle (indice, 2021 = 100) : 102,4 en 2025",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Valeur 2026",
+     "valeur": "96,4"
+    },
+    {
+     "libelle": "Valeur 2025",
+     "valeur": "96,5"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "−0,1 %"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2018,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 109.02
+     },
+     {
+      "annee": 2019,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 106.52
+     },
+     {
+      "annee": 2020,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 86.18
+     },
+     {
+      "annee": 2021,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 107.07
+     },
+     {
+      "annee": 2022,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 105.68
+     },
+     {
+      "annee": 2023,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 100.95
+     },
+     {
+      "annee": 2024,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 97.96
+     },
+     {
+      "annee": 2025,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 96.52
+     },
+     {
+      "annee": 2026,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 96.44
+     }
+    ],
+    "source_url": "https://api.insee.fr/series/BDM/V1/data/SERIES_BDM/001565530",
+    "unite": "indice (100 = moyenne longue)"
+   },
+   "id": "contexte:insee.climat_affaires:2026",
+   "importance": 4.8,
+   "resume": "Dernière valeur disponible : 96,4 en 2026. Variation de −0,1 % par rapport à 2025 (96,5).",
+   "rubrique": "Contexte",
+   "titre": "Climat des affaires (INSEE, 100 = moyenne longue) : 96,4 en 2026",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Valeur 2025",
+     "valeur": "1 165 795"
+    },
+    {
+     "libelle": "Valeur 2024",
+     "valeur": "1 111 238"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "+4,9 %"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2018,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 749330.0
+     },
+     {
+      "annee": 2019,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 864557.0
+     },
+     {
+      "annee": 2020,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 900169.0
+     },
+     {
+      "annee": 2021,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 1050520.0
+     },
+     {
+      "annee": 2022,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 1061969.0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 1051476.0
+     },
+     {
+      "annee": 2024,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 1111238.0
+     },
+     {
+      "annee": 2025,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 1165795.0
+     }
+    ],
+    "source_url": "https://api.insee.fr/melodi/file/DS_SIDE_CREA_ENT_SERIES/DS_SIDE_CREA_ENT_SERIES_CSV_FR",
+    "unite": "créations d'entreprises (unités légales)"
+   },
+   "id": "contexte:insee.creations_entreprises:2025",
+   "importance": 4.8,
+   "resume": "Dernière valeur disponible : 1 165 795 en 2025. Variation de +4,9 % par rapport à 2024 (1 111 238).",
+   "rubrique": "Contexte",
+   "titre": "Créations d'entreprises (unités légales) : 1 165 795 en 2025",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Valeur 2025",
+     "valeur": "758 542"
+    },
+    {
+     "libelle": "Valeur 2024",
+     "valeur": "716 194"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "+5,9 %"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2018,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 399261.0
+     },
+     {
+      "annee": 2019,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 498730.0
+     },
+     {
+      "annee": 2020,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 548315.0
+     },
+     {
+      "annee": 2021,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 638797.0
+     },
+     {
+      "annee": 2022,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 647106.0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 667446.0
+     },
+     {
+      "annee": 2024,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 716194.0
+     },
+     {
+      "annee": 2025,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 758542.0
+     }
+    ],
+    "source_url": "https://api.insee.fr/melodi/file/DS_SIDE_CREA_ENT_SERIES/DS_SIDE_CREA_ENT_SERIES_CSV_FR",
+    "unite": "créations d'entreprises (unités légales)"
+   },
+   "id": "contexte:insee.creations_micro:2025",
+   "importance": 4.8,
+   "resume": "Dernière valeur disponible : 758 542 en 2025. Variation de +5,9 % par rapport à 2024 (716 194).",
+   "rubrique": "Contexte",
+   "titre": "Créations de micro-entreprises : 758 542 en 2025",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Valeur 2025",
+     "valeur": "68 540"
+    },
+    {
+     "libelle": "Valeur 2024",
+     "valeur": "66 123"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "+3,7 %"
+    }
+   ],
+   "date": "2026-12-28",
+   "detail": {
+    "regions": [],
+    "secteurs": [],
+    "serie": [
+     {
+      "annee": 2018,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 54041.0
+     },
+     {
+      "annee": 2019,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 51145.0
+     },
+     {
+      "annee": 2020,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 31217.0
+     },
+     {
+      "annee": 2021,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 27582.0
+     },
+     {
+      "annee": 2022,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 41241.0
+     },
+     {
+      "annee": 2023,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 56274.0
+     },
+     {
+      "annee": 2024,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 66123.0
+     },
+     {
+      "annee": 2025,
+      "montant_eur": null,
+      "nombre": null,
+      "valeur": 68540.0
+     }
+    ],
+    "source_url": "https://api.insee.fr/series/BDM/V1/data/SERIES_BDM/001656164",
+    "unite": "défaillances d'entreprises (jugements)"
+   },
+   "id": "contexte:insee.defaillances_entreprises:2025",
+   "importance": 4.8,
+   "resume": "Dernière valeur disponible : 68 540 en 2025. Variation de +3,7 % par rapport à 2024 (66 123).",
+   "rubrique": "Contexte",
+   "titre": "Défaillances d'entreprises (jugements) : 68 540 en 2025",
+   "version": "2026-S53"
+  }
+ ],
+ "alertes": [],
+ "montant_eur": 2660143906.970234,
+ "non_listees_siren_non_verifie": 1916,
+ "nouvelles": 4795,
+ "par_categorie": {
+  "ETI": {
+   "montant_eur": 522624544.130276,
+   "n": 981
+  },
+  "GE": {
+   "montant_eur": 207745855.14290002,
+   "n": 144
+  },
+  "PME": {
+   "montant_eur": 836813622.940177,
+   "n": 1646
+  },
+  "inconnu": {
+   "montant_eur": 1092959884.756881,
+   "n": 2024
+  }
+ },
+ "par_region_code": {
+  "02": {
+   "montant_eur": 320898.0,
+   "n": 1
+  },
+  "03": {
+   "montant_eur": 297590.0,
+   "n": 1
+  },
+  "04": {
+   "montant_eur": 334352.0,
+   "n": 1
+  },
+  "11": {
+   "montant_eur": 1146338113.184648,
+   "n": 1585
+  },
+  "24": {
+   "montant_eur": 3505574.0,
+   "n": 6
+  },
+  "27": {
+   "montant_eur": 7836916.0,
+   "n": 12
+  },
+  "28": {
+   "montant_eur": 296885674.93939,
+   "n": 599
+  },
+  "32": {
+   "montant_eur": 29185739.0,
+   "n": 30
+  },
+  "44": {
+   "montant_eur": 18178066.0,
+   "n": 22
+  },
+  "52": {
+   "montant_eur": 439374630.23,
+   "n": 926
+  },
+  "53": {
+   "montant_eur": 530113428.61619604,
+   "n": 1326
+  },
+  "75": {
+   "montant_eur": 25894739.0,
+   "n": 42
+  },
+  "76": {
+   "montant_eur": 36035300.0,
+   "n": 52
+  },
+  "84": {
+   "montant_eur": 80708257.0,
+   "n": 128
+  },
+  "93": {
+   "montant_eur": 43025370.0,
+   "n": 62
+  },
+  "94": {
+   "montant_eur": 2109259.0,
+   "n": 2
+  }
+ },
+ "par_section_naf": {
+  "A": {
+   "montant_eur": 3070870.718,
+   "n": 7
+  },
+  "C": {
+   "montant_eur": 91484967.48153,
+   "n": 153
+  },
+  "D": {
+   "montant_eur": 6823428.5532,
+   "n": 19
+  },
+  "E": {
+   "montant_eur": 13503835.576,
+   "n": 23
+  },
+  "F": {
+   "montant_eur": 4089757.014619,
+   "n": 15
+  },
+  "G": {
+   "montant_eur": 15016948.5435,
+   "n": 37
+  },
+  "H": {
+   "montant_eur": 10926536.93,
+   "n": 13
+  },
+  "I": {
+   "montant_eur": 776872.07,
+   "n": 2
+  },
+  "J": {
+   "montant_eur": 215933475.8736,
+   "n": 296
+  },
+  "K": {
+   "montant_eur": 9802224.152,
+   "n": 8
+  },
+  "L": {
+   "montant_eur": 69334317.91860001,
+   "n": 199
+  },
+  "M": {
+   "montant_eur": 299639092.999268,
+   "n": 472
+  },
+  "N": {
+   "montant_eur": 24174075.8108,
+   "n": 44
+  },
+  "O": {
+   "montant_eur": 620457819.259356,
+   "n": 865
+  },
+  "P": {
+   "montant_eur": 128278777.039246,
+   "n": 435
+  },
+  "Q": {
+   "montant_eur": 12274602.02864,
+   "n": 52
+  },
+  "R": {
+   "montant_eur": 7109864.8674800005,
+   "n": 41
+  },
+  "S": {
+   "montant_eur": 57042862.792114,
+   "n": 200
+  },
+  "inconnu": {
+   "montant_eur": 1070403577.342281,
+   "n": 1914
+  }
+ },
+ "par_source": {
+  "fonds_ue_regions": {
+   "montant_eur": 2143657419.970234,
+   "n": 4093
+  },
+  "inov_laureats": {
+   "montant_eur": 516486487.0,
+   "n": 702
+  }
+ },
+ "plus_grosses": [
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-2054",
+   "annee": 2021,
+   "dispositif": "Fonds européens FEDER (Région Bretagne)",
+   "montant_eur": 70005099.342074,
+   "siren": "253514491",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-31",
+   "annee": 2021,
+   "dispositif": "Fonds européens FEDER (Région Île-de-France)",
+   "montant_eur": 42000000.0,
+   "siren": "237500079",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-3606",
+   "annee": 2015,
+   "dispositif": "Fonds européens FSE (Région Pays de la Loire)",
+   "montant_eur": 37550000.0,
+   "siren": "234400034",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-3149",
+   "annee": 2023,
+   "dispositif": "Fonds européens FSE (Région Normandie)",
+   "montant_eur": 25000000.0,
+   "siren": "200053403",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-210",
+   "annee": 2019,
+   "dispositif": "Fonds européens FEDER (Région Île-de-France)",
+   "montant_eur": 24381875.6,
+   "siren": "237500079",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-1691",
+   "annee": 2021,
+   "dispositif": "Fonds européens FSE (Région Bretagne)",
+   "montant_eur": 18644605.296,
+   "siren": "233500016",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-4020",
+   "annee": 2022,
+   "dispositif": "Fonds européens FSE (Région Pays de la Loire)",
+   "montant_eur": 14885067.03,
+   "siren": "234400034",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-496",
+   "annee": 2017,
+   "dispositif": "Fonds européens FSE (Région Île-de-France)",
+   "montant_eur": 12702582.16,
+   "siren": "237500079",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "inov_laureats:f56e84b3be62e9",
+   "annee": 2022,
+   "dispositif": "Concours i-Nov",
+   "montant_eur": 10134540.0,
+   "siren": "820081602",
+   "source": "inov_laureats"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-1887",
+   "annee": 2024,
+   "dispositif": "Fonds européens FEDER (Région Bretagne)",
+   "montant_eur": 10000000.0,
+   "siren": "233500016",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-56",
+   "annee": 2021,
+   "dispositif": "Fonds européens FSE (Région Île-de-France)",
+   "montant_eur": 8130834.55,
+   "siren": "237500079",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-3949",
+   "annee": 2016,
+   "dispositif": "Fonds européens FSE (Région Pays de la Loire)",
+   "montant_eur": 8075000.0,
+   "siren": "234400034",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-2667",
+   "annee": 2021,
+   "dispositif": "Fonds européens FEDER (Région Normandie)",
+   "montant_eur": 8040000.0,
+   "siren": "191414085",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-3551",
+   "annee": 2022,
+   "dispositif": "Fonds européens FSE (Région Pays de la Loire)",
+   "montant_eur": 7840000.0,
+   "siren": "234400034",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-1552",
+   "annee": 2014,
+   "dispositif": "Fonds européens FEDER (Région Bretagne)",
+   "montant_eur": 7605804.219,
+   "siren": "200042174",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-141",
+   "annee": 2020,
+   "dispositif": "Fonds européens FEDER (Région Île-de-France)",
+   "montant_eur": 7331543.84,
+   "siren": "279300065",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-3349",
+   "annee": 2018,
+   "dispositif": "Fonds européens FEDER (Région Pays de la Loire)",
+   "montant_eur": 7200000.0,
+   "siren": "257202432",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-3730",
+   "annee": 2018,
+   "dispositif": "Fonds européens FEDER (Région Pays de la Loire)",
+   "montant_eur": 6000000.0,
+   "siren": "130018559",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-1551",
+   "annee": 2019,
+   "dispositif": "Fonds européens FEDER (Région Bretagne)",
+   "montant_eur": 5999438.0378,
+   "siren": "200068120",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-2782",
+   "annee": 2024,
+   "dispositif": "Fonds européens FEDER (Région Normandie)",
+   "montant_eur": 5000000.0,
+   "siren": "200053403",
+   "source": "fonds_ue_regions"
+  }
+ ],
+ "premiere_collecte": false,
+ "sources": {
+  "aap_anr_dgpie": {
+   "lignes": 295,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "aap_eu": {
+   "lignes": 2375,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "aap_idf": {
+   "lignes": 279,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "aap_occitanie": {
+   "lignes": 48,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "aap_tee": {
+   "lignes": 125,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "ademe": {
+   "lignes": 41476,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "ademe_programmes_etat": {
+   "lignes": 6359,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "annexe_jaune": {
+   "lignes": 624908,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "bodacc": {
+   "lignes": 9,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "budget_etat": {
+   "lignes": 17493,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "budget_plf": {
+   "lignes": 506,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "cdc_laureats": {
+   "lignes": 4,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "cdc_subventions": {
+   "lignes": 2866,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "cordis_fr": {
+   "lignes": 3554,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "cordis_h2020": {
+   "lignes": 4252,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "eurostat": {
+   "lignes": 40,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "eurostat_long": {
+   "lignes": 113,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "fonds_ue_regions": {
+   "lignes": 4179,
+   "reprise_de": null,
+   "statut": "ok"
+  },
+  "fonds_vert": {
+   "lignes": 25240,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "fts_fr": {
+   "lignes": 16228,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "idf_associations": {
+   "lignes": 37985,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "idf_entreprises": {
+   "lignes": 3701,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "inov_laureats": {
+   "lignes": 705,
+   "reprise_de": null,
+   "statut": "ok"
+  },
+  "insee_bdm": {
+   "lignes": 1393,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "insee_climat": {
+   "lignes": 9,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "insee_creations": {
+   "lignes": 88,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "insee_defaillances": {
+   "lignes": 8,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "minimis": {
+   "lignes": 30048,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "occitanie_subventions": {
+   "lignes": 64541,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "scdl_hors_schema": {
+   "lignes": 328660,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "scdl_subventions": {
+   "lignes": 21220,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  },
+  "sirene": {
+   "lignes": 59266,
+   "reprise_de": null,
+   "statut": "ok"
+  },
+  "subv_regions": {
+   "lignes": 194508,
+   "reprise_de": "2026-S52",
+   "statut": "non_demandee"
+  }
+ },
+ "statut": "partielle",
+ "version": "2026-S53"
+}

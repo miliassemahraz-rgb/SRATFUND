@@ -17,7 +17,7 @@ GABARIT = Path(__file__).with_name("tableau_gabarit.html")
 MARQUEUR = "/*DONNEES*/null"
 ANNEE_MIN = 2016                  # première année affichée (historique allongé, HF-91)
 JOURNAUX_PRECEDENTS = 8
-SOURCES_AIDES = ("ademe", "fonds_vert", "minimis", "cordis_fr", "cordis_h2020", "scdl_subventions", "subv_regions", "fts_fr")
+SOURCES_AIDES = ("ademe", "fonds_vert", "minimis", "cordis_fr", "cordis_h2020", "scdl_subventions", "subv_regions", "fts_fr", "inov_laureats", "fonds_ue_regions")
 LICENCES = {"ademe": "Licence Ouverte 2.0 (data.gouv.fr)", "fonds_vert": "Licence Ouverte 2.0 (data.gouv.fr)",
             "minimis": "Licence Ouverte 2.0 (data.gouv.fr)",
             "cordis_fr": "Réutilisation autorisée par la Commission européenne",
@@ -34,6 +34,9 @@ LICENCES = {"ademe": "Licence Ouverte 2.0 (data.gouv.fr)", "fonds_vert": "Licenc
             "subv_regions": "Licence Ouverte 2.0 (Bretagne, Centre-Val de Loire, Normandie, Pays de la Loire, Grand Est) ; "
                             "non spécifiée sur data.gouv.fr (Bourgogne-Franche-Comté, Hauts-de-France)",
             "fts_fr": "Réutilisation autorisée par la Commission européenne",
+            "inov_laureats": "Licence Ouverte 2.0 (ministère chargé de la recherche)",
+            "fonds_ue_regions": "Licence Ouverte 2.0 (Régions Île-de-France, Bretagne et Normandie) ; "
+                                "Open Database License (ODbL) (attribution : Région des Pays de la Loire, ODbL)",
             "aap_eu": "Réutilisation autorisée par la Commission européenne",
             "aap_idf": "Licence Ouverte 2.0 (Région Île-de-France, data.gouv.fr)",
             "aap_occitanie": "Licence Ouverte 2.0 (Région Occitanie, data.gouv.fr)",

@@ -14,13 +14,14 @@ exclure_sources: [minimis]
 # jamais avant l'année de signature. Les comptes d'aides et de bénéficiaires restent à l'année de signature.
 # Liste vide = ancien comportement (montant entier à l'année de signature).
 etalement:
-  sources: [cordis_fr, cordis_h2020]
+  # HF-107 (proposée) : les listes de fonds européens donnent la période de chaque opération.
+  sources: [cordis_fr, cordis_h2020, fonds_ue_regions]
 
-# Censure à gauche de l'étalement (HF-106, statut PROPOSÉ) : pour les sources listées (parmi les sources étalées), les années
+# Censure à gauche de l'étalement (HF-106, statut APPROUVÉ le 28/12/2026) : pour les sources listées (parmi les sources étalées), les années
 # antérieures à (première année de signature collectée + durée médiane des projets, arrondie à l'entier supérieur) sont
 # incomplètes : les projets signés avant la collecte, qui portent encore des montants sur ces années, ne sont pas lus.
 censure_a_gauche:
-  statut: propose
+  statut: approuve
   sources: [cordis_h2020]
 
 # Première année publiée PAR SOURCE (HF-101, statut APPROUVÉ) : `auto` = première année où la source porte un montant positif ;
@@ -48,6 +49,20 @@ complete:
   occitanie_subventions: 2025
   cdc_subventions: 2025
   ademe_programmes_etat: 2025
+  # HF-107 (proposée). i-Nov : jeu modifié le 23/11/2025 (vagues publiées en 2025 non closes), dernière année entière 2024.
+  # Fonds européens : borne de la liste la moins à jour encore ouverte (Bretagne, mise à jour des données le 24/03/2025 : 2024) ;
+  # Normandie et Île-de-France 2021-2027 vont plus loin (juin 2026), la liste Île-de-France 2014-2020 est close.
+  inov_laureats: 2024
+  fonds_ue_regions: 2024
+
+# Première année publiée PAR RÉGION d'une liste de fonds européens (HF-107, application de HF-101 à une source à plusieurs listes) :
+# la Normandie ne publie que la programmation 2021-2027 ; les années antérieures n'y sont pas observées (dispositifs `ue:<fonds>:28`).
+premiere_annee_region:
+  fonds_ue_regions: {"28": 2021}
+# Dernière année publiée PAR RÉGION (HF-107) : la liste des Pays de la Loire ne couvre que la programmation 2014-2020 (opérations
+# démarrées jusqu'en 2022, année close à moitié) ; les années suivantes ne sont pas observées (dispositifs `ue:<fonds>:52`).
+derniere_annee_region:
+  fonds_ue_regions: {"52": 2021}
 
 # Années en rupture manifeste, exclues de l'APPRENTISSAGE (le montant reste affiché, `complete` passe à faux) (HF-91, APPROUVÉ).
 # Seule rupture manifeste de début de série : la montée en charge de CORDIS Horizon Europe en 2021 (2 projets, 9,4 M€ contre

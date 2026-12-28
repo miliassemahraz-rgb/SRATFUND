@@ -146,7 +146,7 @@ SOURCE_RACCORDEE = "cordis_h2020"     # programme clos dont l'historique est rac
 
 
 def debut_non_censure(aides: pd.DataFrame, par: dict) -> dict[str, int]:
-    """HF-106 (statut « proposée ») : pour chaque source étalée listée dans `censure_a_gauche.sources`, première année
+    """HF-106 (approuvée le 28/12/2026) : pour chaque source étalée listée dans `censure_a_gauche.sources`, première année
     complète = première année de signature collectée + durée médiane des projets collectés (arrondie à l'entier
     supérieur). Avant, les projets signés avant la collecte manquent à la série. La durée est mesurée sur les lignes
     d'aide de la source qui portent une période exploitable."""
@@ -245,6 +245,17 @@ def build(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame, reg
     for src, an in debut_non_censure(aides, par).items():
         premiere[src] = max(an, premiere.get(src, an))
 
+    # HF-107 : première et dernière années propres à une région d'une source à plusieurs listes (dispositifs `ue:<fonds>:<région>`).
+    par_region = {str(c): int(v) for m in (par.get("premiere_annee_region") or {}).values() for c, v in (m or {}).items()}
+
+    fin_region = {str(c): int(v) for m in (par.get("derniere_annee_region") or {}).values() for c, v in (m or {}).items()}
+
+    def _dans_la_region(did: str, an: int) -> bool:
+        if not did.startswith("ue:"):
+            return True
+        code = did.rsplit(":", 1)[1]
+        return par_region.get(code, an) <= an <= fin_region.get(code, an)
+
     def _complete(src: str, an: int) -> bool:
         borne = derniere.get(src)
         debut = premiere.get(src)
@@ -255,7 +266,7 @@ def build(aides: pd.DataFrame, contexte: pd.DataFrame, budget: pd.DataFrame, reg
     # suivent leur seule source principale.
     sources = a.groupby("dispositif_id")["source"].agg(lambda s: sorted(set(s)))
     raccordes = {d: s for d, s in sources.items() if SOURCE_RACCORDEE in s and len(s) > 1}
-    p["complete"] = [any(_complete(x, an) for x in raccordes.get(d, [s]))
+    p["complete"] = [any(_complete(x, an) for x in raccordes.get(d, [s])) and _dans_la_region(d, an)
                      for d, s, an in zip(p["dispositif_id"], p["source_principale"], p["annee"])]
 
     # --- signaux bruts par ligne ---

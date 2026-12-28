@@ -522,6 +522,40 @@ Limites, vérifiées par recherche dans les catalogues : il n'existe pas en donn
 
 Actualités PLF 2027 : `www.budget.gouv.fr` est protégé par un défi JavaScript (Incapsula) dès `robots.txt` ; `/rss.xml` renvoie 403 et la page de flux renvoie le défi : aucun flux consultable sans contournement, rien n'est contourné. Légifrance est protégé par un défi Cloudflare ; `www.economie.gouv.fr` est refusé par le proxy. Les actualités PLF 2027 de la plateforme sont donc dérivées des jeux ouverts (date de publication, variations de crédits, changements d'une semaine à l'autre), rubrique « Budget ».
 
+## 10. Aides de Bpifrance (i-Nov) et fonds européens des Régions (28 décembre 2026 ; HF-107, proposée)
+
+Demande : intégrer les aides Bpifrance, les aides FEDER et celles des Régions. Les subventions régionales sont déjà couvertes (`subv_regions`, `occitanie_subventions`, `idf_*`, SCDL). Cette section ajoute deux sources d'aides.
+
+| Source | Jeu et accès | Licence | Lignes lues / gardées | Règle |
+|---|---|---|---|---|
+| `inov_laureats` | data.enseignementsup-recherche.gouv.fr, `fr-esr-laureats-concours-i-nov`, export JSON avec `select=` (nom d'entreprise non demandé) | Licence Ouverte 2.0 | 753 / 705 (48 sans montant de subvention, dont 45 de 2018) | subvention ; année de publication des résultats (2018 à 2025) ; dispositif `i_nov` |
+| `fonds_ue_regions`, Île-de-France 2014-2020 | data.iledefrance.fr, `gestion-des-fonds-europeens-liste-des-operations` (modifié en décembre 2022) | Licence Ouverte 2.0 | 1 121 | coût total éligible x taux UE (fraction) |
+| `fonds_ue_regions`, Île-de-France 2021-2027 | data.iledefrance.fr, `gestion-des-fonds-europeens-en-ile-de-france-liste-des-operations-2021-2027` (data.gouv 6a321c3c6d45c8b114467379, juin 2026) | Licence Ouverte 2.0 | 207 | coût total x taux UE (pourcent) |
+| `fonds_ue_regions`, Bretagne | data.gouv 622fd789cb48ee52c9927462, tabular-api ressource 88c6bc8f (données mises à jour le 24/03/2025) | Licence Ouverte 2.0 | 1 344 (8 sans taux lisible) | coût total x taux UE |
+| `fonds_ue_regions`, Normandie 2021-2027 | data.gouv 6a9a8313a850fcd699b349b8, tabular-api ressource c57b91be | Licence Ouverte 2.0 | 613 | montant UE explicite |
+| `fonds_ue_regions`, Pays de la Loire 2014-2020 | data.gouv 5b4cd62bb595080a07d496c9, tabular-api ressource 595f1dad | ODbL (acceptée par l'utilisateur le 28/12/2026) | 904 (1 sans montant) | montant UE explicite ; SIRET de la liste |
+
+**ODbL.** Attribution exigée : « Région des Pays de la Loire, ODbL ». La base dérivée publiée sur `donnees-fr` qui comporte ces lignes est diffusée sous ODbL.
+
+Toutes les requêtes : 1 par seconde et par hôte, User-Agent `fr-strat`, API documentées seulement. Aucun brut des listes n'est gardé sur disque (il contiendrait les noms des bénéficiaires). `objectif` reste vide. Nature du montant : `contribution_ue` (fonds) et `attribue` (i-Nov). La période de chaque opération alimente l'étalement HF-99. Les programmations 2014-2020 et 2021-2027 ne sont pas strictement comparables (périmètres, taux, fonds : FTJ et FSE+ nouveaux, REACT-EU temporaire) : la rupture est signalée, aucun ajustement.
+
+**Identification.** SIRET de la liste quand elle le donne (Pays de la Loire) ; sinon nom exact et unique dans l'API Recherche d'entreprises (voir HF-107). Cache local `data/fr/cache/noms_ue/` : personnes morales identifiées seulement ; jamais publié (`garde_publication` bloque toute présence, test dédié). Les bénéficiaires non identifiés sont redemandés à chaque exécution (aucune trace de leur nom n'est conservée).
+
+**Complétude** (`panel.yaml`) : `complete` 2024 pour les deux sources ; dispositifs de Normandie observés à partir de 2021, des Pays de la Loire jusqu'en 2021.
+
+**Mesure (collecte 2026-S53).** 4 179 opérations gardées, part UE 2 162 M€ ; i-Nov 705 aides, 518 M€. SIREN vérifié (part des lignes / du montant) : Île-de-France 31 % / 28 %, Normandie 47 % / 52 %, Bretagne 46 % / 49 %, Pays de la Loire 100 % / 100 % (SIRET publié). Recouvrements (même SIREN et même année, montant à 10 % près) : fonds européens avec `subv_regions`, SCDL et `idf_*` 287 opérations ; i-Nov avec minimis aucun, avec les autres sources 13. Le dédoublonnage existant retire 86 lignes de `fonds_ue_regions` et 3 d'i-Nov ; des doubles comptes partiels (part UE et subvention régionale publiées séparément, montants différents) restent possibles. Les dispositifs nouveaux (`ue:*`, `i_nov`) ont 2024 pour dernière année complète : ils entrent dans le test glissant et la pertinence, mais ne sont ni prévus ni classés tant que leur année de base (2025) n'est pas complète.
+
+### Sources écartées
+
+| Source | Motif |
+|---|---|
+| `data.bpifrance.fr` | ne répond pas (502) |
+| Kohesio (base européenne des projets) | API interne non documentée |
+| Innov'up Leader PIA (data.iledefrance.fr, `entreprises-laureates-innovup-leader-pia`, 144 lignes) | aucun champ ni métadonnée documentée ne donne l'année d'attribution : l'aide ne peut pas être placée dans le temps |
+| i-LAB et i-PhD | données de personnes physiques, sans montant |
+| Hauts-de-France, liste FEDER 2019 | licence non précisée et 403 |
+| Autres Régions | listes hébergées hors des hôtes autorisés |
+
 ## Décisions demandées au commanditaire
 
 1. **Fiabilité sur 2026.** 2026 n'est pas complète. Options : (a) mesurer la fiabilité sur la validation croisée par famille de dispositifs (2023-2025) ; (b) attendre mi-2027 et publier 2026 plus tard. **Recommandation : (a)**, avec l'interface qui indique « fiabilité mesurée par validation croisée ».

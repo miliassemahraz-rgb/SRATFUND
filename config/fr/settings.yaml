@@ -315,6 +315,56 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
            url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf-2026-budget-vert/exports/json"}
         - {id: operateurs2027, format: ods_operateurs, annee: 2027, datagouv: 6aff9028691a726ea34282d4,
            url: "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/plf-2027-pap-operateurs-subventions-lfi-n-1-et-plf-n/exports/json"}
+    inov_laureats:
+      enabled: true
+      # Concours d'innovation i-Nov (HF-107), jeu fr-esr-laureats-concours-i-nov, Licence Ouverte 2.0 ; un export (colonnes utiles seulement).
+      url: "https://data.enseignementsup-recherche.gouv.fr/api/explore/v2.1/catalog/datasets/fr-esr-laureats-concours-i-nov/exports/json"
+    fonds_ue_regions:
+      enabled: true
+      # Listes des opérations cofinancées par les fonds européens (obligation de publication), Régions autorités de gestion (HF-107).
+      # Un jeu par liste, colonnes décrites ci-dessous ; `montant: explicite` (part UE donnée) ou `calcule` (coût x taux UE).
+      tabular: "https://tabular-api.data.gouv.fr/api/resources/{rid}/"
+      page_size: 200
+      pages_max: 100
+      max_requetes_noms: 5000            # plafond de requêtes d'identification par le nom et par exécution (1 requête/s)
+      jeux:
+        # Coût total ÉLIGIBLE x taux UE (fraction). Licence Ouverte 2.0.
+        - {id: idf_2014_2020, code: "11", nom: "Région Île-de-France", licence: "Licence Ouverte 2.0", acces: export, montant: calcule, taux_unite: fraction, geo_mode: liste,
+           url: "https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/gestion-des-fonds-europeens-liste-des-operations/exports/json",
+           colonnes: {beneficiaire: nom_du_beneficiaire_beneficiary_name, operation: nom_de_l_operation_operation_name,
+                      debut: date_du_debut_de_l_operation_operation_start_date, fin: date_de_fin_de_l_operation_operation_end_date,
+                      fonds: fonds_funds, cout: total_des_depenses_eligibles_attribue_a_l_operation_total_eligible_expenditure_allocated_to_the_oper,
+                      taux: taux_de_cofinancement_par_l_union_europeenne_union_co_financing_rate, geo: departement_territory}}
+        # Coût TOTAL x taux UE (pourcent) : la liste 2021-2027 ne donne pas le coût éligible. Licence Ouverte 2.0.
+        - {id: idf_2021_2027, code: "11", nom: "Région Île-de-France", licence: "Licence Ouverte 2.0", acces: export, montant: calcule, taux_unite: pourcent, geo_mode: texte,
+           url: "https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/gestion-des-fonds-europeens-en-ile-de-france-liste-des-operations-2021-2027/exports/json",
+           colonnes: {beneficiaire: nom_du_beneficiaire_dans_le_cas_de_marches_publics_nom_du_contractant_beneficiary_name,
+                      reference: code_de_l_operation_file_number, operation: nom_de_l_operation_name_of_the_operation,
+                      debut: date_du_debut_de_l_operation_start_date_of_the_operation, fin: date_d_achevement, fonds: fonds_fund,
+                      objectif_specifique: objectif_specifique_concerne_specific_objective_concerned,
+                      cout: cout_total_de_l_operation_total_cost_of_the_operation,
+                      taux: taux_de_cofinancement_par_l_union_europeenne_eu_cofinancing_rate,
+                      geo: indicateur_d_emplacement_ou_geolocalisation_de_l_operation_location_indicator_or_geolocation_for_the}}
+        # Coût TOTAL x taux UE (« 16,67% »), 2014-2020 et 2021-2027 dans le même jeu. Licence Ouverte 2.0.
+        - {id: bretagne, code: "53", nom: "Région Bretagne", licence: "Licence Ouverte 2.0", acces: tabular, montant: calcule, taux_unite: pourcent, geo_mode: insee,
+           resource_id: "88c6bc8f-3f41-42c7-8331-2d684a9571db",
+           colonnes: {beneficiaire: beneficiaire, reference: no_dossier, operation: nom_de_l_operation, debut: date_de_debut_de_l_operation,
+                      fin: date_de_fin_de_l_operation, fonds: fonds, objectif_specifique: objectif_specifique,
+                      cout: cout_total_de_l_operation, taux: taux_de_cofinancement_par_l_ue, geo: code_insee}}
+        # Part UE EXPLICITE (`montant_ue`). Licence Ouverte 2.0.
+        - {id: normandie, code: "28", nom: "Région Normandie", licence: "Licence Ouverte 2.0", acces: tabular, montant: explicite, geo_mode: insee,
+           resource_id: "c57b91be-c5fe-4993-943d-5cca9acd5a7d",
+           colonnes: {beneficiaire: beneficiaire, operation: libelle_de_l_operation, debut: date_de_debut_de_realisation,
+                      fin: date_de_fin_de_realisation, fonds: fonds, montant_ue: montant_ue, type_beneficiaire: type_de_beneficiaire,
+                      geo: code_insee}}
+        # ODbL acceptée par l'utilisateur le 28/12/2026. Attribution exigée : « Région des Pays de la Loire, ODbL » ; la base dérivée
+        # publiée sur donnees-fr qui contient ces lignes est diffusée sous ODbL. La liste donne un SIRET.
+        - {id: pays_de_la_loire, actif: true, code: "52", nom: "Région Pays de la Loire", licence: "ODbL", attribution: "Région des Pays de la Loire, ODbL", acces: tabular, montant: explicite, geo_mode: insee,
+           resource_id: "595f1dad-edfc-416c-9c28-6b3af4536301",
+           colonnes: {beneficiaire: "Raison sociale du bénéficiaire", reference: "N° du dossier", operation: "Libellé du dossier",
+                      annee: "Première année", fonds: "Fonds", objectif_specifique: "Objectif thématique - Libellé",
+                      montant_ue: "Financement UE", etat: "Etat micro du dossier", type_beneficiaire: "Type de bénéficiaire - libellé",
+                      nature: "Nature publique ou privée du bénéficiaire", geo: INSEE, siret: "N° SIRET du bénéficiaire"}}
     sirene_stock:
       enabled: true                                     # Sirene en masse (HF-94) : un téléchargement par mois, extrait réduit aux SIREN des aides
       url: "https://www.data.gouv.fr/api/1/datasets/5b7ffc618b4c4169d30727e0/"   # INSEE, Licence Ouverte 2.0

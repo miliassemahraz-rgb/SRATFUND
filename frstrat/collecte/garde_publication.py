@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from frstrat.collecte import masque
+from frstrat.collecte import identification, masque
 from frstrat.collecte.sources import sirene, sirene_stock
 from frstrat.schema import ENTREPRISES_COLUMNS
 
@@ -63,6 +63,9 @@ def preparer(stage: Path, cache_dir: Path, stock_dir: Path) -> dict:
     bilan["non_publiables"] = masque.sirens_non_publiables(stage, ent)
     bilan["trop_gros"] = {str(p.relative_to(stage)): round(p.stat().st_size / 1e6, 1) for p in sorted(stage.rglob("*"))
                           if p.is_file() and p.stat().st_size > TAILLE_MAX}
+    # HF-107 : le cache nom -> SIREN (noms de bénéficiaires) reste local, jamais dans le dossier publié
+    bilan["noms_caches"] = [str(p.relative_to(stage)) for p in sorted(stage.rglob("*"))
+                            if identification.DOSSIER in str(p.relative_to(stage))]
     return bilan
 
 
@@ -78,7 +81,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"BLOQUÉ : {f} pèse {mo} Mo (GitHub refuse plus de 100 Mo) : découper la table avant publication.", file=sys.stderr)
     for f, n in b["non_publiables"].items():
         print(f"BLOQUÉ : {f} contient {n} SIREN non vérifié(s) « pas une personne physique ».", file=sys.stderr)
-    if b["non_publiables"] or b["trop_gros"]:
+    for f in b["noms_caches"]:
+        print(f"BLOQUÉ : {f} : le cache des noms de bénéficiaires ne se publie jamais.", file=sys.stderr)
+    if b["non_publiables"] or b["trop_gros"] or b["noms_caches"]:
         return 1
     print("Contrôle avant publication : aucun SIREN non vérifié.")
     return 0

@@ -1,0 +1,5151 @@
+{
+ "dispositifs": {
+  "cibles": [
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "ignorees": [
+   {
+    "cible": 2026,
+    "raison": "année 2026 incomplète (0 % des dispositifs complets)"
+   }
+  ],
+  "effectifs": {
+   "2019": {
+    "paires_apprentissage": 143,
+    "paires_pool": 300,
+    "evalues": 151
+   },
+   "2020": {
+    "paires_apprentissage": 294,
+    "paires_pool": 462,
+    "evalues": 163
+   },
+   "2021": {
+    "paires_apprentissage": 457,
+    "paires_pool": 628,
+    "evalues": 166
+   },
+   "2022": {
+    "paires_apprentissage": 623,
+    "paires_pool": 798,
+    "evalues": 68
+   },
+   "2023": {
+    "paires_apprentissage": 691,
+    "paires_pool": 898,
+    "evalues": 107
+   },
+   "2024": {
+    "paires_apprentissage": 798,
+    "paires_pool": 1143,
+    "evalues": 240
+   },
+   "2025": {
+    "paires_apprentissage": 1038,
+    "paires_pool": 1414,
+    "evalues": 260
+   }
+  },
+  "candidats": {
+   "persistance": {
+    "famille": "reference",
+    "par_origine": {
+     "2019": {
+      "n": 151,
+      "mdape": 0.10307159517234568,
+      "mase": 0.6281943715125954,
+      "spearman": null,
+      "precision_top": null,
+      "exactitude_tendance": 0.304635761589404,
+      "couverture": 0.8940397350993378,
+      "biais": -0.1002795227610711,
+      "couverture_largeur_unique": 0.9139072847682119,
+      "fourchette_classes": {
+       "0": {
+        "n": 14,
+        "couverts": 9,
+        "n_unique": 14,
+        "couverts_unique": 9
+       },
+       "1": {
+        "n": 56,
+        "couverts": 48,
+        "n_unique": 56,
+        "couverts_unique": 48
+       },
+       "2": {
+        "n": 81,
+        "couverts": 78,
+        "n_unique": 81,
+        "couverts_unique": 81
+       }
+      }
+     },
+     "2020": {
+      "n": 163,
+      "mdape": 0.16135523304660115,
+      "mase": 1.2146181207496671,
+      "spearman": null,
+      "precision_top": null,
+      "exactitude_tendance": 0.19631901840490798,
+      "couverture": 0.7730061349693251,
+      "biais": -0.10811435604048913,
+      "couverture_largeur_unique": 0.754601226993865,
+      "fourchette_classes": {
+       "0": {
+        "n": 20,
+        "couverts": 18,
+        "n_unique": 20,
+        "couverts_unique": 9
+       },
+       "1": {
+        "n": 47,
+        "couverts": 34,
+        "n_unique": 47,
+        "couverts_unique": 34
+       },
+       "2": {
+        "n": 96,
+        "couverts": 74,
+        "n_unique": 96,
+        "couverts_unique": 80
+       }
+      }
+     },
+     "2021": {
+      "n": 166,
+      "mdape": 0.1500687731254229,
+      "mase": 1.5498627113492953,
+      "spearman": null,
+      "precision_top": null,
+      "exactitude_tendance": 0.21686746987951808,
+      "couverture": 0.7951807228915663,
+      "biais": -0.041859860118527714,
+      "couverture_largeur_unique": 0.8192771084337349,
+      "fourchette_classes": {
+       "0": {
+        "n": 21,
+        "couverts": 16,
+        "n_unique": 21,
+        "couverts_unique": 12
+       },
+       "1": {
+        "n": 55,
+        "couverts": 48,
+        "n_unique": 55,
+        "couverts_unique": 46
+       },
+       "2": {
+        "n": 90,
+        "couverts": 68,
+        "n_unique": 90,
+        "couverts_unique": 78
+       }
+      }
+     },
+     "2022": {
+      "n": 68,
+      "mdape": 0.20578108242752136,
+      "mase": 0.8474168103906298,
+      "spearman": null,
+      "precision_top": null,
+      "exactitude_tendance": 0.1323529411764706,
+      "couverture": 0.75,
+      "biais": -0.0332973764693395,
+      "couverture_largeur_unique": 0.6911764705882353,
+      "fourchette_classes": {
+       "0": {
+        "n": 3,
+        "couverts": 3,
+        "n_unique": 3,
+        "couverts_unique": 2
+       },
+       "1": {
+        "n": 27,
+        "couverts": 21,
+        "n_unique": 27,
+        "couverts_unique": 18
+       },
+       "2": {
+        "n": 38,
+        "couverts": 27,
+        "n_unique": 38,
+        "couverts_unique": 27
+       }
+      }
+     },
+     "2023": {
+      "n": 107,
+      "mdape": 0.2739179202474731,
+      "mase": 1.0179796547803468,
+      "spearman": null,
+      "precision_top": null,
+      "exactitude_tendance": 0.18691588785046728,
+      "couverture": 0.6355140186915887,
+      "biais": -0.1345755636486482,
+      "couverture_largeur_unique": 0.6261682242990654,
+      "fourchette_classes": {
+       "0": {
+        "n": 11,
+        "couverts": 8,
+        "n_unique": 11,
+        "couverts_unique": 3
+       },
+       "1": {
+        "n": 29,
+        "couverts": 23,
+        "n_unique": 29,
+        "couverts_unique": 21
+       },
+       "2": {
+        "n": 67,
+        "couverts": 37,
+        "n_unique": 67,
+        "couverts_unique": 43
+       }
+      }
+     },
+     "2024": {
+      "n": 240,
+      "mdape": 0.3167455785425744,
+      "mase": 0.9485589878042131,
+      "spearman": null,
+      "precision_top": null,
+      "exactitude_tendance": 0.1125,
+      "couverture": 0.7166666666666667,
+      "biais": 0.10423417569444449,
+      "couverture_largeur_unique": 0.7458333333333333,
+      "fourchette_classes": {
+       "0": {
+        "n": 64,
+        "couverts": 55,
+        "n_unique": 64,
+        "couverts_unique": 50
+       },
+       "1": {
+        "n": 88,
+        "couverts": 68,
+        "n_unique": 88,
+        "couverts_unique": 68
+       },
+       "2": {
+        "n": 88,
+        "couverts": 49,
+        "n_unique": 88,
+        "couverts_unique": 61
+       }
+      }
+     },
+     "2025": {
+      "n": 260,
+      "mdape": 0.4016862543698145,
+      "mase": 1.2381772717573303,
+      "spearman": null,
+      "precision_top": null,
+      "exactitude_tendance": 0.12692307692307692,
+      "couverture": 0.6884615384615385,
+      "biais": 0.33189629518907626,
+      "couverture_largeur_unique": 0.6269230769230769,
+      "fourchette_classes": {
+       "0": {
+        "n": 69,
+        "couverts": 47,
+        "n_unique": 69,
+        "couverts_unique": 32
+       },
+       "1": {
+        "n": 102,
+        "couverts": 69,
+        "n_unique": 102,
+        "couverts_unique": 67
+       },
+       "2": {
+        "n": 89,
+        "couverts": 63,
+        "n_unique": 89,
+        "couverts_unique": 64
+       }
+      }
+     }
+    },
+    "moyenne": {
+     "mdape": 0.23037520527596472,
+     "mase": 1.0635439897634398,
+     "spearman": null,
+     "precision_top": null,
+     "exactitude_tendance": 0.18235916511769212,
+     "couverture": 0.7504098309685748,
+     "n": 1155,
+     "biais": 0.0025719702636350134
+    },
+    "moyenne_communes": {
+     "mdape": 0.24375961063438836,
+     "mase": 0.9824908694991304,
+     "spearman": null,
+     "precision_top": null,
+     "exactitude_tendance": 0.17660778099072114,
+     "couverture": 0.7429480156480762,
+     "n": 989,
+     "biais": 0.009977275327328802
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "par construction (référence ou poids positifs)"
+    },
+    "plancher_2026": {
+     "violation": 0.25773195876288657,
+     "ecart_median": 0.3391921533177017,
+     "n": 194
+    },
+    "exclu": null
+   },
+   "croissance_moyenne": {
+    "famille": "reference",
+    "par_origine": {
+     "2019": {
+      "n": 151,
+      "mdape": 0.2788153568754603,
+      "mase": 6.61665193150788,
+      "spearman": -0.07364935517601952,
+      "precision_top": 0.0,
+      "exactitude_tendance": 0.2913907284768212,
+      "couverture": 0.8278145695364238,
+      "biais": 1.4272792982519453,
+      "couverture_largeur_unique": 0.8344370860927153,
+      "fourchette_classes": {
+       "0": {
+        "n": 14,
+        "couverts": 6,
+        "n_unique": 14,
+        "couverts_unique": 6
+       },
+       "1": {
+        "n": 56,
+        "couverts": 47,
+        "n_unique": 56,
+        "couverts_unique": 47
+       },
+       "2": {
+        "n": 81,
+        "couverts": 72,
+        "n_unique": 81,
+        "couverts_unique": 73
+       }
+      }
+     },
+     "2020": {
+      "n": 163,
+      "mdape": 0.29829156360886555,
+      "mase": 3.705103019482776,
+      "spearman": -0.06783523965954463,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.24539877300613497,
+      "couverture": 0.8773006134969326,
+      "biais": 0.43494773241889284,
+      "couverture_largeur_unique": 0.8588957055214724,
+      "fourchette_classes": {
+       "0": {
+        "n": 20,
+        "couverts": 19,
+        "n_unique": 20,
+        "couverts_unique": 11
+       },
+       "1": {
+        "n": 47,
+        "couverts": 42,
+        "n_unique": 47,
+        "couverts_unique": 43
+       },
+       "2": {
+        "n": 96,
+        "couverts": 82,
+        "n_unique": 96,
+        "couverts_unique": 86
+       }
+      }
+     },
+     "2021": {
+      "n": 166,
+      "mdape": 0.2357456950180542,
+      "mase": 4.108007533454261,
+      "spearman": -0.06519141344911492,
+      "precision_top": 0.1,
+      "exactitude_tendance": 0.28313253012048195,
+      "couverture": 0.8373493975903614,
+      "biais": 0.5587760867992562,
+      "couverture_largeur_unique": 0.8734939759036144,
+      "fourchette_classes": {
+       "0": {
+        "n": 21,
+        "couverts": 21,
+        "n_unique": 21,
+        "couverts_unique": 15
+       },
+       "1": {
+        "n": 55,
+        "couverts": 46,
+        "n_unique": 55,
+        "couverts_unique": 49
+       },
+       "2": {
+        "n": 90,
+        "couverts": 72,
+        "n_unique": 90,
+        "couverts_unique": 81
+       }
+      }
+     },
+     "2022": {
+      "n": 68,
+      "mdape": 0.30385039519809776,
+      "mase": 1.3095372428818377,
+      "spearman": -0.12280032064740236,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.22058823529411764,
+      "couverture": 0.8529411764705882,
+      "biais": 0.2428074956850439,
+      "couverture_largeur_unique": 0.8529411764705882,
+      "fourchette_classes": {
+       "0": {
+        "n": 3,
+        "couverts": 3,
+        "n_unique": 3,
+        "couverts_unique": 2
+       },
+       "1": {
+        "n": 27,
+        "couverts": 21,
+        "n_unique": 27,
+        "couverts_unique": 22
+       },
+       "2": {
+        "n": 38,
+        "couverts": 34,
+        "n_unique": 38,
+        "couverts_unique": 34
+       }
+      }
+     },
+     "2023": {
+      "n": 106,
+      "mdape": 0.45708192988958274,
+      "mase": 4.316489399710867,
+      "spearman": -0.01735669391645748,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.3018867924528302,
+      "couverture": 0.7641509433962265,
+      "biais": 1.2193426765035822,
+      "couverture_largeur_unique": 0.7547169811320755,
+      "fourchette_classes": {
+       "0": {
+        "n": 10,
+        "couverts": 9,
+        "n_unique": 10,
+        "couverts_unique": 4
+       },
+       "1": {
+        "n": 29,
+        "couverts": 24,
+        "n_unique": 29,
+        "couverts_unique": 24
+       },
+       "2": {
+        "n": 67,
+        "couverts": 48,
+        "n_unique": 67,
+        "couverts_unique": 52
+       }
+      }
+     },
+     "2024": {
+      "n": 239,
+      "mdape": 0.4617719442165709,
+      "mase": 6.269109012794356,
+      "spearman": -0.02773931474153428,
+      "precision_top": 0.1,
+      "exactitude_tendance": 0.3138075313807531,
+      "couverture": 0.7949790794979079,
+      "biais": 2.308034798690004,
+      "couverture_largeur_unique": 0.7405857740585774,
+      "fourchette_classes": {
+       "0": {
+        "n": 64,
+        "couverts": 56,
+        "n_unique": 64,
+        "couverts_unique": 38
+       },
+       "1": {
+        "n": 87,
+        "couverts": 71,
+        "n_unique": 87,
+        "couverts_unique": 73
+       },
+       "2": {
+        "n": 88,
+        "couverts": 63,
+        "n_unique": 88,
+        "couverts_unique": 66
+       }
+      }
+     },
+     "2025": {
+      "n": 260,
+      "mdape": 0.6163519224376689,
+      "mase": 3.1153305876527595,
+      "spearman": -0.0004082984266346097,
+      "precision_top": 0.0,
+      "exactitude_tendance": 0.27692307692307694,
+      "couverture": 0.7653846153846153,
+      "biais": 1.256261465316245,
+      "couverture_largeur_unique": 0.7038461538461539,
+      "fourchette_classes": {
+       "0": {
+        "n": 69,
+        "couverts": 60,
+        "n_unique": 69,
+        "couverts_unique": 43
+       },
+       "1": {
+        "n": 102,
+        "couverts": 73,
+        "n_unique": 102,
+        "couverts_unique": 75
+       },
+       "2": {
+        "n": 89,
+        "couverts": 66,
+        "n_unique": 89,
+        "couverts_unique": 65
+       }
+      }
+     }
+    },
+    "moyenne": {
+     "mdape": 0.3788441153206143,
+     "mase": 4.205746961069248,
+     "spearman": -0.05356866228810111,
+     "precision_top": 0.1285714285714286,
+     "exactitude_tendance": 0.2761610953791737,
+     "couverture": 0.8171314850532936,
+     "n": 1153,
+     "biais": 1.0639213648092813
+    },
+    "moyenne_communes": {
+     "mdape": 0.4026938520377077,
+     "mase": 4.222036865671746,
+     "spearman": -0.05163153709459881,
+     "precision_top": 0.13333333333333333,
+     "exactitude_tendance": 0.27499918958895564,
+     "couverture": 0.8137618329637823,
+     "n": 987,
+     "biais": 1.1481122444776188
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "par construction (référence ou poids positifs)"
+    },
+    "plancher_2026": {
+     "violation": 0.22164948453608246,
+     "ecart_median": 0.5447195218802293,
+     "n": 194
+    },
+    "exclu": null
+   },
+   "moyenne_propre": {
+    "famille": "reference",
+    "par_origine": {
+     "2019": {
+      "n": 151,
+      "mdape": 0.21040311939907094,
+      "mase": 1.2390039156780668,
+      "spearman": 0.08342976646915301,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.2913907284768212,
+      "couverture": 0.8807947019867549,
+      "biais": -0.2216076926917342,
+      "couverture_largeur_unique": 0.9006622516556292,
+      "fourchette_classes": {
+       "0": {
+        "n": 14,
+        "couverts": 10,
+        "n_unique": 14,
+        "couverts_unique": 10
+       },
+       "1": {
+        "n": 56,
+        "couverts": 50,
+        "n_unique": 56,
+        "couverts_unique": 50
+       },
+       "2": {
+        "n": 81,
+        "couverts": 73,
+        "n_unique": 81,
+        "couverts_unique": 76
+       }
+      }
+     },
+     "2020": {
+      "n": 163,
+      "mdape": 0.2226831324155135,
+      "mase": 1.545402118813866,
+      "spearman": 0.05655453621582387,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.3067484662576687,
+      "couverture": 0.8282208588957055,
+      "biais": -0.1875670673687495,
+      "couverture_largeur_unique": 0.8343558282208589,
+      "fourchette_classes": {
+       "0": {
+        "n": 20,
+        "couverts": 20,
+        "n_unique": 20,
+        "couverts_unique": 13
+       },
+       "1": {
+        "n": 47,
+        "couverts": 38,
+        "n_unique": 47,
+        "couverts_unique": 39
+       },
+       "2": {
+        "n": 96,
+        "couverts": 77,
+        "n_unique": 96,
+        "couverts_unique": 84
+       }
+      }
+     },
+     "2021": {
+      "n": 166,
+      "mdape": 0.1625540834722557,
+      "mase": 1.7988902610882263,
+      "spearman": 0.15573978002374225,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.3614457831325301,
+      "couverture": 0.8373493975903614,
+      "biais": -0.1376637082880482,
+      "couverture_largeur_unique": 0.8493975903614458,
+      "fourchette_classes": {
+       "0": {
+        "n": 21,
+        "couverts": 19,
+        "n_unique": 21,
+        "couverts_unique": 14
+       },
+       "1": {
+        "n": 55,
+        "couverts": 46,
+        "n_unique": 55,
+        "couverts_unique": 46
+       },
+       "2": {
+        "n": 90,
+        "couverts": 74,
+        "n_unique": 90,
+        "couverts_unique": 81
+       }
+      }
+     },
+     "2022": {
+      "n": 68,
+      "mdape": 0.2251936709902535,
+      "mase": 1.543721817270106,
+      "spearman": 0.2041455128449822,
+      "precision_top": 0.6,
+      "exactitude_tendance": 0.36764705882352944,
+      "couverture": 0.7352941176470589,
+      "biais": -0.024597615412316753,
+      "couverture_largeur_unique": 0.7794117647058824,
+      "fourchette_classes": {
+       "0": {
+        "n": 3,
+        "couverts": 2,
+        "n_unique": 3,
+        "couverts_unique": 2
+       },
+       "1": {
+        "n": 27,
+        "couverts": 21,
+        "n_unique": 27,
+        "couverts_unique": 20
+       },
+       "2": {
+        "n": 38,
+        "couverts": 27,
+        "n_unique": 38,
+        "couverts_unique": 31
+       }
+      }
+     },
+     "2023": {
+      "n": 107,
+      "mdape": 0.31445366555577714,
+      "mase": 1.3579588222127545,
+      "spearman": 0.09278312642898721,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.3364485981308411,
+      "couverture": 0.7009345794392523,
+      "biais": -0.16605986261301653,
+      "couverture_largeur_unique": 0.719626168224299,
+      "fourchette_classes": {
+       "0": {
+        "n": 11,
+        "couverts": 7,
+        "n_unique": 11,
+        "couverts_unique": 6
+       },
+       "1": {
+        "n": 29,
+        "couverts": 22,
+        "n_unique": 29,
+        "couverts_unique": 22
+       },
+       "2": {
+        "n": 67,
+        "couverts": 46,
+        "n_unique": 67,
+        "couverts_unique": 49
+       }
+      }
+     },
+     "2024": {
+      "n": 240,
+      "mdape": 0.3604982843423492,
+      "mase": 0.776281598382275,
+      "spearman": 0.05780479415288726,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.3375,
+      "couverture": 0.7666666666666667,
+      "biais": -0.025552561823606212,
+      "couverture_largeur_unique": 0.7625,
+      "fourchette_classes": {
+       "0": {
+        "n": 64,
+        "couverts": 63,
+        "n_unique": 64,
+        "couverts_unique": 53
+       },
+       "1": {
+        "n": 88,
+        "couverts": 67,
+        "n_unique": 88,
+        "couverts_unique": 67
+       },
+       "2": {
+        "n": 88,
+        "couverts": 54,
+        "n_unique": 88,
+        "couverts_unique": 63
+       }
+      }
+     },
+     "2025": {
+      "n": 260,
+      "mdape": 0.4144648587612131,
+      "mase": 1.218839903127484,
+      "spearman": 0.0727440317232518,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.36538461538461536,
+      "couverture": 0.75,
+      "biais": 0.359667862659087,
+      "couverture_largeur_unique": 0.7269230769230769,
+      "fourchette_classes": {
+       "0": {
+        "n": 69,
+        "couverts": 63,
+        "n_unique": 69,
+        "couverts_unique": 47
+       },
+       "1": {
+        "n": 102,
+        "couverts": 69,
+        "n_unique": 102,
+        "couverts_unique": 70
+       },
+       "2": {
+        "n": 89,
+        "couverts": 63,
+        "n_unique": 89,
+        "couverts_unique": 72
+       }
+      }
+     }
+    },
+    "moyenne": {
+     "mdape": 0.2728929735623476,
+     "mase": 1.354299776653254,
+     "spearman": 0.10331450683697539,
+     "precision_top": 0.3714285714285714,
+     "exactitude_tendance": 0.33808075002942944,
+     "couverture": 0.7856086174608284,
+     "n": 1155,
+     "biais": -0.05762580650548348
+    },
+    "moyenne_communes": {
+     "mdape": 0.29128278857736284,
+     "mase": 1.280201362580759,
+     "spearman": 0.09457696130584757,
+     "precision_top": 0.3833333333333333,
+     "exactitude_tendance": 0.3341865778455793,
+     "couverture": 0.7769851541059064,
+     "n": 989,
+     "biais": -0.04428615620838936
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "par construction (référence ou poids positifs)"
+    },
+    "plancher_2026": {
+     "violation": 0.20103092783505155,
+     "ecart_median": 0.517917410591321,
+     "n": 194
+    },
+    "exclu": null
+   },
+   "grille_A_causale": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 151,
+      "mdape": 0.1534833910609684,
+      "mase": 0.8217734498876955,
+      "spearman": 0.08424189613105611,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.2781456953642384,
+      "couverture": 0.9271523178807947,
+      "biais": -0.14388956666769337,
+      "couverture_largeur_unique": 0.9403973509933775,
+      "fourchette_classes": {
+       "0": {
+        "n": 14,
+        "couverts": 12,
+        "n_unique": 14,
+        "couverts_unique": 12
+       },
+       "1": {
+        "n": 56,
+        "couverts": 50,
+        "n_unique": 56,
+        "couverts_unique": 50
+       },
+       "2": {
+        "n": 81,
+        "couverts": 78,
+        "n_unique": 81,
+        "couverts_unique": 80
+       }
+      }
+     },
+     "2020": {
+      "n": 163,
+      "mdape": 0.22685324243771385,
+      "mase": 1.469054764637974,
+      "spearman": 0.1449976342666609,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.3006134969325153,
+      "couverture": 0.8466257668711656,
+      "biais": -0.12497499113380572,
+      "couverture_largeur_unique": 0.7852760736196319,
+      "fourchette_classes": {
+       "0": {
+        "n": 20,
+        "couverts": 20,
+        "n_unique": 20,
+        "couverts_unique": 13
+       },
+       "1": {
+        "n": 47,
+        "couverts": 42,
+        "n_unique": 47,
+        "couverts_unique": 35
+       },
+       "2": {
+        "n": 96,
+        "couverts": 76,
+        "n_unique": 96,
+        "couverts_unique": 80
+       }
+      }
+     },
+     "2021": {
+      "n": 166,
+      "mdape": 0.18304366405726788,
+      "mase": 1.6669620098064146,
+      "spearman": 0.13229138655875544,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.3253012048192771,
+      "couverture": 0.8554216867469879,
+      "biais": -0.08654661006378173,
+      "couverture_largeur_unique": 0.8433734939759037,
+      "fourchette_classes": {
+       "0": {
+        "n": 21,
+        "couverts": 21,
+        "n_unique": 21,
+        "couverts_unique": 14
+       },
+       "1": {
+        "n": 55,
+        "couverts": 45,
+        "n_unique": 55,
+        "couverts_unique": 44
+       },
+       "2": {
+        "n": 90,
+        "couverts": 76,
+        "n_unique": 90,
+        "couverts_unique": 82
+       }
+      }
+     },
+     "2022": {
+      "n": 68,
+      "mdape": 0.26961020333503233,
+      "mase": 1.4428665984693407,
+      "spearman": 0.0769935488796427,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.3088235294117647,
+      "couverture": 0.7205882352941176,
+      "biais": -0.004304821238274803,
+      "couverture_largeur_unique": 0.7794117647058824,
+      "fourchette_classes": {
+       "0": {
+        "n": 3,
+        "couverts": 3,
+        "n_unique": 3,
+        "couverts_unique": 2
+       },
+       "1": {
+        "n": 27,
+        "couverts": 20,
+        "n_unique": 27,
+        "couverts_unique": 20
+       },
+       "2": {
+        "n": 38,
+        "couverts": 26,
+        "n_unique": 38,
+        "couverts_unique": 31
+       }
+      }
+     },
+     "2023": {
+      "n": 107,
+      "mdape": 0.2938077510559567,
+      "mase": 0.9980344432969177,
+      "spearman": 0.0628154795335937,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.3177570093457944,
+      "couverture": 0.616822429906542,
+      "biais": -0.18653711435914222,
+      "couverture_largeur_unique": 0.6355140186915887,
+      "fourchette_classes": {
+       "0": {
+        "n": 11,
+        "couverts": 6,
+        "n_unique": 11,
+        "couverts_unique": 5
+       },
+       "1": {
+        "n": 29,
+        "couverts": 19,
+        "n_unique": 29,
+        "couverts_unique": 19
+       },
+       "2": {
+        "n": 67,
+        "couverts": 41,
+        "n_unique": 67,
+        "couverts_unique": 44
+       }
+      }
+     },
+     "2024": {
+      "n": 240,
+      "mdape": 0.3621509785244497,
+      "mase": 0.9479554766608548,
+      "spearman": 0.04618453588267256,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.22083333333333333,
+      "couverture": 0.7708333333333334,
+      "biais": 0.022242865318538696,
+      "couverture_largeur_unique": 0.7625,
+      "fourchette_classes": {
+       "0": {
+        "n": 64,
+        "couverts": 63,
+        "n_unique": 64,
+        "couverts_unique": 53
+       },
+       "1": {
+        "n": 88,
+        "couverts": 69,
+        "n_unique": 88,
+        "couverts_unique": 67
+       },
+       "2": {
+        "n": 88,
+        "couverts": 53,
+        "n_unique": 88,
+        "couverts_unique": 63
+       }
+      }
+     },
+     "2025": {
+      "n": 260,
+      "mdape": 0.39651449064592836,
+      "mase": 1.3369620144533731,
+      "spearman": 0.08889981328015505,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.3038461538461538,
+      "couverture": 0.75,
+      "biais": 0.4009306024414032,
+      "couverture_largeur_unique": 0.7,
+      "fourchette_classes": {
+       "0": {
+        "n": 69,
+        "couverts": 58,
+        "n_unique": 69,
+        "couverts_unique": 41
+       },
+       "1": {
+        "n": 102,
+        "couverts": 73,
+        "n_unique": 102,
+        "couverts_unique": 72
+       },
+       "2": {
+        "n": 89,
+        "couverts": 64,
+        "n_unique": 89,
+        "couverts_unique": 69
+       }
+      }
+     }
+    },
+    "moyenne": {
+     "mdape": 0.2693519601596167,
+     "mase": 1.240515536744653,
+     "spearman": 0.09091775636179092,
+     "precision_top": 0.3285714285714286,
+     "exactitude_tendance": 0.2936172032932967,
+     "couverture": 0.7839205385761344,
+     "n": 1155,
+     "biais": -0.017582805100393704
+    },
+    "moyenne_communes": {
+     "mdape": 0.2837366761766749,
+     "mase": 1.1694411245676928,
+     "spearman": 0.08402215132896351,
+     "precision_top": 0.31666666666666665,
+     "exactitude_tendance": 0.2883365363723,
+     "couverture": 0.7720036805476589,
+     "n": 989,
+     "biais": -0.006088837606495701
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "par construction (référence ou poids positifs)"
+    },
+    "plancher_2026": {
+     "violation": 0.2422680412371134,
+     "ecart_median": 0.49063385020996486,
+     "n": 194
+    },
+    "exclu": null
+   },
+   "ridge_contraint": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 151,
+      "mdape": 0.18278073369849604,
+      "mase": 1.2499560130290999,
+      "spearman": 0.04515162077378877,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.2847682119205298,
+      "couverture": 0.9205298013245033,
+      "biais": -0.26322137501404685,
+      "couverture_largeur_unique": 0.9337748344370861,
+      "fourchette_classes": {
+       "0": {
+        "n": 14,
+        "couverts": 10,
+        "n_unique": 14,
+        "couverts_unique": 10
+       },
+       "1": {
+        "n": 56,
+        "couverts": 48,
+        "n_unique": 56,
+        "couverts_unique": 50
+       },
+       "2": {
+        "n": 81,
+        "couverts": 81,
+        "n_unique": 81,
+        "couverts_unique": 81
+       }
+      }
+     },
+     "2020": {
+      "n": 163,
+      "mdape": 0.22833143802985728,
+      "mase": 1.3793128858422938,
+      "spearman": 0.16604608019112735,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.3312883435582822,
+      "couverture": 0.7975460122699386,
+      "biais": -0.13540413141518215,
+      "couverture_largeur_unique": 0.8159509202453987,
+      "fourchette_classes": {
+       "0": {
+        "n": 20,
+        "couverts": 20,
+        "n_unique": 20,
+        "couverts_unique": 14
+       },
+       "1": {
+        "n": 47,
+        "couverts": 35,
+        "n_unique": 47,
+        "couverts_unique": 36
+       },
+       "2": {
+        "n": 96,
+        "couverts": 75,
+        "n_unique": 96,
+        "couverts_unique": 83
+       }
+      }
+     },
+     "2021": {
+      "n": 166,
+      "mdape": 0.1882645242394184,
+      "mase": 1.7801538519035665,
+      "spearman": 0.20833207626368297,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.3072289156626506,
+      "couverture": 0.8674698795180723,
+      "biais": -0.11773075801034472,
+      "couverture_largeur_unique": 0.8313253012048193,
+      "fourchette_classes": {
+       "0": {
+        "n": 21,
+        "couverts": 21,
+        "n_unique": 21,
+        "couverts_unique": 11
+       },
+       "1": {
+        "n": 55,
+        "couverts": 45,
+        "n_unique": 55,
+        "couverts_unique": 44
+       },
+       "2": {
+        "n": 90,
+        "couverts": 78,
+        "n_unique": 90,
+        "couverts_unique": 83
+       }
+      }
+     },
+     "2022": {
+      "n": 68,
+      "mdape": 0.27000000415220593,
+      "mase": 1.2824450830051772,
+      "spearman": 0.17616520975684238,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.27941176470588236,
+      "couverture": 0.75,
+      "biais": -0.08800831482101268,
+      "couverture_largeur_unique": 0.8088235294117647,
+      "fourchette_classes": {
+       "0": {
+        "n": 3,
+        "couverts": 3,
+        "n_unique": 3,
+        "couverts_unique": 2
+       },
+       "1": {
+        "n": 27,
+        "couverts": 22,
+        "n_unique": 27,
+        "couverts_unique": 22
+       },
+       "2": {
+        "n": 38,
+        "couverts": 26,
+        "n_unique": 38,
+        "couverts_unique": 31
+       }
+      }
+     },
+     "2023": {
+      "n": 107,
+      "mdape": 0.3259782484255672,
+      "mase": 1.1868979784252376,
+      "spearman": 0.14324025795390527,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.308411214953271,
+      "couverture": 0.6728971962616822,
+      "biais": -0.1782350544045045,
+      "couverture_largeur_unique": 0.6635514018691588,
+      "fourchette_classes": {
+       "0": {
+        "n": 11,
+        "couverts": 7,
+        "n_unique": 11,
+        "couverts_unique": 4
+       },
+       "1": {
+        "n": 29,
+        "couverts": 22,
+        "n_unique": 29,
+        "couverts_unique": 22
+       },
+       "2": {
+        "n": 67,
+        "couverts": 43,
+        "n_unique": 67,
+        "couverts_unique": 45
+       }
+      }
+     },
+     "2024": {
+      "n": 240,
+      "mdape": 0.3537851692593706,
+      "mase": 0.8639736286835655,
+      "spearman": 0.1382979600718724,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.2791666666666667,
+      "couverture": 0.7958333333333333,
+      "biais": 0.0055732699379389405,
+      "couverture_largeur_unique": 0.7791666666666667,
+      "fourchette_classes": {
+       "0": {
+        "n": 64,
+        "couverts": 63,
+        "n_unique": 64,
+        "couverts_unique": 53
+       },
+       "1": {
+        "n": 88,
+        "couverts": 69,
+        "n_unique": 88,
+        "couverts_unique": 68
+       },
+       "2": {
+        "n": 88,
+        "couverts": 59,
+        "n_unique": 88,
+        "couverts_unique": 66
+       }
+      }
+     },
+     "2025": {
+      "n": 260,
+      "mdape": 0.422521582072659,
+      "mase": 0.9958147450161526,
+      "spearman": 0.12949887857203995,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.25769230769230766,
+      "couverture": 0.7692307692307693,
+      "biais": 0.20694965865821735,
+      "couverture_largeur_unique": 0.7115384615384616,
+      "fourchette_classes": {
+       "0": {
+        "n": 69,
+        "couverts": 61,
+        "n_unique": 69,
+        "couverts_unique": 44
+       },
+       "1": {
+        "n": 102,
+        "couverts": 72,
+        "n_unique": 102,
+        "couverts_unique": 71
+       },
+       "2": {
+        "n": 89,
+        "couverts": 67,
+        "n_unique": 89,
+        "couverts_unique": 70
+       }
+      }
+     }
+    },
+    "moyenne": {
+     "mdape": 0.28166595712536774,
+     "mase": 1.2483648837007275,
+     "spearman": 0.1438188690833227,
+     "precision_top": 0.37142857142857144,
+     "exactitude_tendance": 0.2925667750227986,
+     "couverture": 0.7962152845626141,
+     "n": 1155,
+     "biais": -0.08143952929556209
+    },
+    "moyenne_communes": {
+     "mdape": 0.29723286260635934,
+     "mase": 1.1597333890002546,
+     "spearman": 0.13306666788659602,
+     "precision_top": 0.39999999999999997,
+     "exactitude_tendance": 0.2901230849161566,
+     "couverture": 0.7843395187367045,
+     "n": 989,
+     "biais": -0.07539099117643165
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "coefficients_signaux": {
+      "s_tendance": 0.05738078744846325,
+      "s_budget": 0.0,
+      "s_reglementation": 0.0,
+      "s_contexte": 0.015027867461895706,
+      "s_programmation": 0.0,
+      "s_europe": 0.0
+     },
+     "raison": "aucun coefficient de signal négatif"
+    },
+    "plancher_2026": {
+     "violation": 0.2422680412371134,
+     "ecart_median": 0.4505522684852511,
+     "n": 194
+    },
+    "exclu": "non publiable (réglage `non_publiables` de forecast.yaml)"
+   },
+   "gbm": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 151,
+      "mdape": 0.25403859950529395,
+      "mase": 1.3650991439583595,
+      "spearman": 0.03513419309864064,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.24503311258278146,
+      "couverture": 0.8675496688741722,
+      "biais": -0.20734044584687739,
+      "couverture_largeur_unique": 0.8543046357615894,
+      "fourchette_classes": {
+       "0": {
+        "n": 14,
+        "couverts": 7,
+        "n_unique": 14,
+        "couverts_unique": 7
+       },
+       "1": {
+        "n": 56,
+        "couverts": 50,
+        "n_unique": 56,
+        "couverts_unique": 47
+       },
+       "2": {
+        "n": 81,
+        "couverts": 74,
+        "n_unique": 81,
+        "couverts_unique": 75
+       }
+      }
+     },
+     "2020": {
+      "n": 163,
+      "mdape": 0.22054181330020867,
+      "mase": 1.356750605273902,
+      "spearman": 0.00753155292557923,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.22085889570552147,
+      "couverture": 0.8220858895705522,
+      "biais": -0.0986260005830617,
+      "couverture_largeur_unique": 0.8588957055214724,
+      "fourchette_classes": {
+       "0": {
+        "n": 20,
+        "couverts": 20,
+        "n_unique": 20,
+        "couverts_unique": 14
+       },
+       "1": {
+        "n": 47,
+        "couverts": 37,
+        "n_unique": 47,
+        "couverts_unique": 40
+       },
+       "2": {
+        "n": 96,
+        "couverts": 77,
+        "n_unique": 96,
+        "couverts_unique": 86
+       }
+      }
+     },
+     "2021": {
+      "n": 166,
+      "mdape": 0.16648396966300888,
+      "mase": 1.5775440874797702,
+      "spearman": 0.10134779728604129,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.3433734939759036,
+      "couverture": 0.8795180722891566,
+      "biais": 0.040346139455838204,
+      "couverture_largeur_unique": 0.8734939759036144,
+      "fourchette_classes": {
+       "0": {
+        "n": 21,
+        "couverts": 21,
+        "n_unique": 21,
+        "couverts_unique": 15
+       },
+       "1": {
+        "n": 55,
+        "couverts": 45,
+        "n_unique": 55,
+        "couverts_unique": 46
+       },
+       "2": {
+        "n": 90,
+        "couverts": 80,
+        "n_unique": 90,
+        "couverts_unique": 84
+       }
+      }
+     },
+     "2022": {
+      "n": 68,
+      "mdape": 0.222003076240885,
+      "mase": 1.0479954680009542,
+      "spearman": 0.21689506432034197,
+      "precision_top": 0.6,
+      "exactitude_tendance": 0.27941176470588236,
+      "couverture": 0.7941176470588235,
+      "biais": -0.023705699137290814,
+      "couverture_largeur_unique": 0.8088235294117647,
+      "fourchette_classes": {
+       "0": {
+        "n": 3,
+        "couverts": 3,
+        "n_unique": 3,
+        "couverts_unique": 2
+       },
+       "1": {
+        "n": 27,
+        "couverts": 23,
+        "n_unique": 27,
+        "couverts_unique": 23
+       },
+       "2": {
+        "n": 38,
+        "couverts": 28,
+        "n_unique": 38,
+        "couverts_unique": 30
+       }
+      }
+     },
+     "2023": {
+      "n": 107,
+      "mdape": 0.2685174328434098,
+      "mase": 1.0106414563469142,
+      "spearman": 0.09585924317470594,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.2616822429906542,
+      "couverture": 0.6355140186915887,
+      "biais": -0.16557504000056034,
+      "couverture_largeur_unique": 0.7102803738317757,
+      "fourchette_classes": {
+       "0": {
+        "n": 11,
+        "couverts": 7,
+        "n_unique": 11,
+        "couverts_unique": 4
+       },
+       "1": {
+        "n": 29,
+        "couverts": 21,
+        "n_unique": 29,
+        "couverts_unique": 23
+       },
+       "2": {
+        "n": 67,
+        "couverts": 40,
+        "n_unique": 67,
+        "couverts_unique": 49
+       }
+      }
+     },
+     "2024": {
+      "n": 240,
+      "mdape": 0.35243086586010186,
+      "mase": 0.961574114239808,
+      "spearman": 0.07376322346887473,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.24166666666666667,
+      "couverture": 0.8,
+      "biais": 0.027894067512179488,
+      "couverture_largeur_unique": 0.7875,
+      "fourchette_classes": {
+       "0": {
+        "n": 64,
+        "couverts": 63,
+        "n_unique": 64,
+        "couverts_unique": 49
+       },
+       "1": {
+        "n": 88,
+        "couverts": 70,
+        "n_unique": 88,
+        "couverts_unique": 70
+       },
+       "2": {
+        "n": 88,
+        "couverts": 59,
+        "n_unique": 88,
+        "couverts_unique": 70
+       }
+      }
+     },
+     "2025": {
+      "n": 260,
+      "mdape": 0.40864300936594444,
+      "mase": 1.1095135224577346,
+      "spearman": 0.09824220018925431,
+      "precision_top": 0.1,
+      "exactitude_tendance": 0.22692307692307692,
+      "couverture": 0.75,
+      "biais": 0.2607653588194021,
+      "couverture_largeur_unique": 0.6923076923076923,
+      "fourchette_classes": {
+       "0": {
+        "n": 69,
+        "couverts": 61,
+        "n_unique": 69,
+        "couverts_unique": 42
+       },
+       "1": {
+        "n": 102,
+        "couverts": 68,
+        "n_unique": 102,
+        "couverts_unique": 68
+       },
+       "2": {
+        "n": 89,
+        "couverts": 66,
+        "n_unique": 89,
+        "couverts_unique": 70
+       }
+      }
+     }
+    },
+    "moyenne": {
+     "mdape": 0.2703798238255504,
+     "mase": 1.204159771108206,
+     "spearman": 0.0898247534947769,
+     "precision_top": 0.3285714285714286,
+     "exactitude_tendance": 0.25984989336435527,
+     "couverture": 0.7926836137834704,
+     "n": 1155,
+     "biais": -0.023748802825767207
+    },
+    "moyenne_communes": {
+     "mdape": 0.2876957995193073,
+     "mase": 1.1419290517129455,
+     "spearman": 0.08790424619623281,
+     "precision_top": 0.3166666666666667,
+     "exactitude_tendance": 0.24592929326243052,
+     "couverture": 0.7782112040325228,
+     "n": 989,
+     "biais": -0.034431293206034774
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "contrainte monotone croissante imposée sur s_budget et s_tendance"
+    },
+    "plancher_2026": {
+     "violation": 0.26288659793814434,
+     "ecart_median": 0.3802307742740102,
+     "n": 194
+    },
+    "exclu": "non publiable (réglage `non_publiables` de forecast.yaml)"
+   },
+   "ridge_contraint_pool": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 151,
+      "mdape": 0.20829814393947543,
+      "mase": 1.4811234565277007,
+      "spearman": 0.014834437086092712,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.23841059602649006,
+      "couverture": 0.8278145695364238,
+      "biais": -0.3314586518808197,
+      "couverture_largeur_unique": 0.9072847682119205,
+      "fourchette_classes": {
+       "0": {
+        "n": 14,
+        "couverts": 9,
+        "n_unique": 14,
+        "couverts_unique": 9
+       },
+       "1": {
+        "n": 56,
+        "couverts": 48,
+        "n_unique": 56,
+        "couverts_unique": 49
+       },
+       "2": {
+        "n": 81,
+        "couverts": 68,
+        "n_unique": 81,
+        "couverts_unique": 79
+       }
+      }
+     },
+     "2020": {
+      "n": 163,
+      "mdape": 0.3503013572975175,
+      "mase": 1.4798878019811303,
+      "spearman": 0.05445273971322937,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.2392638036809816,
+      "couverture": 0.7730061349693251,
+      "biais": -0.07619160337699493,
+      "couverture_largeur_unique": 0.7975460122699386,
+      "fourchette_classes": {
+       "0": {
+        "n": 20,
+        "couverts": 20,
+        "n_unique": 20,
+        "couverts_unique": 13
+       },
+       "1": {
+        "n": 47,
+        "couverts": 32,
+        "n_unique": 47,
+        "couverts_unique": 36
+       },
+       "2": {
+        "n": 96,
+        "couverts": 74,
+        "n_unique": 96,
+        "couverts_unique": 81
+       }
+      }
+     },
+     "2021": {
+      "n": 166,
+      "mdape": 0.18847729215455356,
+      "mase": 2.164882368767117,
+      "spearman": 0.1290776606698979,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.28313253012048195,
+      "couverture": 0.8253012048192772,
+      "biais": -0.20055501713594903,
+      "couverture_largeur_unique": 0.8433734939759037,
+      "fourchette_classes": {
+       "0": {
+        "n": 21,
+        "couverts": 18,
+        "n_unique": 21,
+        "couverts_unique": 13
+       },
+       "1": {
+        "n": 55,
+        "couverts": 49,
+        "n_unique": 55,
+        "couverts_unique": 47
+       },
+       "2": {
+        "n": 90,
+        "couverts": 70,
+        "n_unique": 90,
+        "couverts_unique": 80
+       }
+      }
+     },
+     "2022": {
+      "n": 68,
+      "mdape": 0.2594029539583643,
+      "mase": 1.2515451302794887,
+      "spearman": 0.18334160400045807,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.29411764705882354,
+      "couverture": 0.75,
+      "biais": -0.16383920363811177,
+      "couverture_largeur_unique": 0.8382352941176471,
+      "fourchette_classes": {
+       "0": {
+        "n": 3,
+        "couverts": 3,
+        "n_unique": 3,
+        "couverts_unique": 2
+       },
+       "1": {
+        "n": 27,
+        "couverts": 21,
+        "n_unique": 27,
+        "couverts_unique": 21
+       },
+       "2": {
+        "n": 38,
+        "couverts": 27,
+        "n_unique": 38,
+        "couverts_unique": 34
+       }
+      }
+     },
+     "2023": {
+      "n": 107,
+      "mdape": 0.37319206594402504,
+      "mase": 1.4234937554798328,
+      "spearman": 0.06715535124809496,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.2616822429906542,
+      "couverture": 0.6728971962616822,
+      "biais": -0.23537744035489438,
+      "couverture_largeur_unique": 0.719626168224299,
+      "fourchette_classes": {
+       "0": {
+        "n": 11,
+        "couverts": 8,
+        "n_unique": 11,
+        "couverts_unique": 4
+       },
+       "1": {
+        "n": 29,
+        "couverts": 24,
+        "n_unique": 29,
+        "couverts_unique": 23
+       },
+       "2": {
+        "n": 67,
+        "couverts": 40,
+        "n_unique": 67,
+        "couverts_unique": 50
+       }
+      }
+     },
+     "2024": {
+      "n": 240,
+      "mdape": 0.35161776590378946,
+      "mase": 1.079352216726772,
+      "spearman": 0.24212603295404664,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.3333333333333333,
+      "couverture": 0.7916666666666666,
+      "biais": -0.006841279963643476,
+      "couverture_largeur_unique": 0.7916666666666666,
+      "fourchette_classes": {
+       "0": {
+        "n": 64,
+        "couverts": 60,
+        "n_unique": 64,
+        "couverts_unique": 53
+       },
+       "1": {
+        "n": 88,
+        "couverts": 69,
+        "n_unique": 88,
+        "couverts_unique": 69
+       },
+       "2": {
+        "n": 88,
+        "couverts": 61,
+        "n_unique": 88,
+        "couverts_unique": 68
+       }
+      }
+     },
+     "2025": {
+      "n": 260,
+      "mdape": 0.4429895016726136,
+      "mase": 1.1211950074871344,
+      "spearman": 0.07313048140464845,
+      "precision_top": 0.0,
+      "exactitude_tendance": 0.23076923076923078,
+      "couverture": 0.7153846153846154,
+      "biais": 0.036878907489236834,
+      "couverture_largeur_unique": 0.6653846153846154,
+      "fourchette_classes": {
+       "0": {
+        "n": 69,
+        "couverts": 56,
+        "n_unique": 69,
+        "couverts_unique": 38
+       },
+       "1": {
+        "n": 102,
+        "couverts": 65,
+        "n_unique": 102,
+        "couverts_unique": 67
+       },
+       "2": {
+        "n": 89,
+        "couverts": 65,
+        "n_unique": 89,
+        "couverts_unique": 68
+       }
+      }
+     }
+    },
+    "moyenne": {
+     "mdape": 0.3106112972671912,
+     "mase": 1.4287828196070254,
+     "spearman": 0.10915975815378116,
+     "precision_top": 0.19999999999999998,
+     "exactitude_tendance": 0.2686727691399994,
+     "couverture": 0.765152912519713,
+     "n": 1155,
+     "biais": -0.13962632698016808
+    },
+    "moyenne_communes": {
+     "mdape": 0.33096696478596416,
+     "mase": 1.3060995614136766,
+     "spearman": 0.10584010773442835,
+     "precision_top": 0.19999999999999998,
+     "exactitude_tendance": 0.26626280897658555,
+     "couverture": 0.7551281971364522,
+     "n": 989,
+     "biais": -0.1294715452875379
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "coefficients_signaux": {
+      "s_tendance": 0.0,
+      "s_budget": 0.0,
+      "s_reglementation": 0.0,
+      "s_contexte": 0.02430464424057528,
+      "s_programmation": 0.0,
+      "s_europe": 0.0
+     },
+     "raison": "aucun coefficient de signal négatif"
+    },
+    "plancher_2026": {
+     "violation": 0.29381443298969073,
+     "ecart_median": 0.35369822168579357,
+     "n": 194
+    },
+    "exclu": "non publiable (réglage `non_publiables` de forecast.yaml)"
+   },
+   "gbm_pool": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 151,
+      "mdape": 0.19579834342335378,
+      "mase": 0.9185297210599757,
+      "spearman": 0.10881143255489716,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.2781456953642384,
+      "couverture": 0.8741721854304636,
+      "biais": -0.13005373653322727,
+      "couverture_largeur_unique": 0.8807947019867549,
+      "fourchette_classes": {
+       "0": {
+        "n": 14,
+        "couverts": 8,
+        "n_unique": 14,
+        "couverts_unique": 8
+       },
+       "1": {
+        "n": 56,
+        "couverts": 50,
+        "n_unique": 56,
+        "couverts_unique": 45
+       },
+       "2": {
+        "n": 81,
+        "couverts": 74,
+        "n_unique": 81,
+        "couverts_unique": 80
+       }
+      }
+     },
+     "2020": {
+      "n": 163,
+      "mdape": 0.21015146386321862,
+      "mase": 1.1890167950647792,
+      "spearman": 0.1136258622111255,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.2147239263803681,
+      "couverture": 0.8282208588957055,
+      "biais": -0.07696413369422361,
+      "couverture_largeur_unique": 0.852760736196319,
+      "fourchette_classes": {
+       "0": {
+        "n": 20,
+        "couverts": 19,
+        "n_unique": 20,
+        "couverts_unique": 14
+       },
+       "1": {
+        "n": 47,
+        "couverts": 43,
+        "n_unique": 47,
+        "couverts_unique": 41
+       },
+       "2": {
+        "n": 96,
+        "couverts": 73,
+        "n_unique": 96,
+        "couverts_unique": 84
+       }
+      }
+     },
+     "2021": {
+      "n": 166,
+      "mdape": 0.18444032910819283,
+      "mase": 1.5890552880642834,
+      "spearman": 0.1760216696945649,
+      "precision_top": 0.1,
+      "exactitude_tendance": 0.30120481927710846,
+      "couverture": 0.8554216867469879,
+      "biais": -0.0101038988898422,
+      "couverture_largeur_unique": 0.8614457831325302,
+      "fourchette_classes": {
+       "0": {
+        "n": 21,
+        "couverts": 19,
+        "n_unique": 21,
+        "couverts_unique": 13
+       },
+       "1": {
+        "n": 55,
+        "couverts": 50,
+        "n_unique": 55,
+        "couverts_unique": 48
+       },
+       "2": {
+        "n": 90,
+        "couverts": 73,
+        "n_unique": 90,
+        "couverts_unique": 82
+       }
+      }
+     },
+     "2022": {
+      "n": 68,
+      "mdape": 0.19656536063932573,
+      "mase": 0.8656163313351395,
+      "spearman": 0.16517158453258002,
+      "precision_top": 0.6,
+      "exactitude_tendance": 0.2647058823529412,
+      "couverture": 0.7352941176470589,
+      "biais": -0.004686380032319137,
+      "couverture_largeur_unique": 0.8382352941176471,
+      "fourchette_classes": {
+       "0": {
+        "n": 3,
+        "couverts": 3,
+        "n_unique": 3,
+        "couverts_unique": 2
+       },
+       "1": {
+        "n": 27,
+        "couverts": 22,
+        "n_unique": 27,
+        "couverts_unique": 22
+       },
+       "2": {
+        "n": 38,
+        "couverts": 25,
+        "n_unique": 38,
+        "couverts_unique": 33
+       }
+      }
+     },
+     "2023": {
+      "n": 107,
+      "mdape": 0.31668389516025164,
+      "mase": 1.1600756358516242,
+      "spearman": 0.05260257600680465,
+      "precision_top": 0.1,
+      "exactitude_tendance": 0.2897196261682243,
+      "couverture": 0.6635514018691588,
+      "biais": -0.18386356924617864,
+      "couverture_largeur_unique": 0.6915887850467289,
+      "fourchette_classes": {
+       "0": {
+        "n": 11,
+        "couverts": 9,
+        "n_unique": 11,
+        "couverts_unique": 5
+       },
+       "1": {
+        "n": 29,
+        "couverts": 21,
+        "n_unique": 29,
+        "couverts_unique": 21
+       },
+       "2": {
+        "n": 67,
+        "couverts": 41,
+        "n_unique": 67,
+        "couverts_unique": 48
+       }
+      }
+     },
+     "2024": {
+      "n": 240,
+      "mdape": 0.36609732354221647,
+      "mase": 0.9949209182512897,
+      "spearman": 0.08267052322720084,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.2125,
+      "couverture": 0.7541666666666667,
+      "biais": 0.07110715008005353,
+      "couverture_largeur_unique": 0.775,
+      "fourchette_classes": {
+       "0": {
+        "n": 64,
+        "couverts": 59,
+        "n_unique": 64,
+        "couverts_unique": 52
+       },
+       "1": {
+        "n": 88,
+        "couverts": 70,
+        "n_unique": 88,
+        "couverts_unique": 69
+       },
+       "2": {
+        "n": 88,
+        "couverts": 52,
+        "n_unique": 88,
+        "couverts_unique": 65
+       }
+      }
+     },
+     "2025": {
+      "n": 260,
+      "mdape": 0.4463340959387648,
+      "mase": 1.119615961918211,
+      "spearman": 0.07487360161066545,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.18846153846153846,
+      "couverture": 0.7192307692307692,
+      "biais": 0.1601343587568267,
+      "couverture_largeur_unique": 0.6692307692307692,
+      "fourchette_classes": {
+       "0": {
+        "n": 69,
+        "couverts": 59,
+        "n_unique": 69,
+        "couverts_unique": 39
+       },
+       "1": {
+        "n": 102,
+        "couverts": 68,
+        "n_unique": 102,
+        "couverts_unique": 68
+       },
+       "2": {
+        "n": 89,
+        "couverts": 60,
+        "n_unique": 89,
+        "couverts_unique": 67
+       }
+      }
+     }
+    },
+    "moyenne": {
+     "mdape": 0.2737244016679034,
+     "mase": 1.1195472359350433,
+     "spearman": 0.11053960711969121,
+     "precision_top": 0.24285714285714288,
+     "exactitude_tendance": 0.24992306971491693,
+     "couverture": 0.775722526640973,
+     "n": 1155,
+     "biais": -0.024918601365558662
+    },
+    "moyenne_communes": {
+     "mdape": 0.28860508042785515,
+     "mase": 1.041295893913503,
+     "spearman": 0.09962593002387893,
+     "precision_top": 0.26666666666666666,
+     "exactitude_tendance": 0.2413761114545517,
+     "couverture": 0.7624393332899705,
+     "n": 989,
+     "biais": -0.02738771844484474
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "contrainte monotone croissante imposée sur s_budget et s_tendance"
+    },
+    "plancher_2026": {
+     "violation": 0.28350515463917525,
+     "ecart_median": 0.31635616780552733,
+     "n": 194
+    },
+    "exclu": "non publiable (réglage `non_publiables` de forecast.yaml)"
+   },
+   "ridge_contraint_relatif": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 151,
+      "mdape": 0.1960086842713553,
+      "mase": 1.442370116577311,
+      "spearman": 0.04515162077378877,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.2119205298013245,
+      "couverture": 0.9205298013245033,
+      "biais": -0.3161570575363394,
+      "couverture_largeur_unique": 0.9337748344370861,
+      "fourchette_classes": {
+       "0": {
+        "n": 14,
+        "couverts": 10,
+        "n_unique": 14,
+        "couverts_unique": 10
+       },
+       "1": {
+        "n": 56,
+        "couverts": 48,
+        "n_unique": 56,
+        "couverts_unique": 50
+       },
+       "2": {
+        "n": 81,
+        "couverts": 81,
+        "n_unique": 81,
+        "couverts_unique": 81
+       }
+      }
+     },
+     "2020": {
+      "n": 163,
+      "mdape": 0.1918003753128331,
+      "mase": 1.6973205958923847,
+      "spearman": 0.16604608019112735,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.24539877300613497,
+      "couverture": 0.8343558282208589,
+      "biais": -0.23498881620067646,
+      "couverture_largeur_unique": 0.8466257668711656,
+      "fourchette_classes": {
+       "0": {
+        "n": 20,
+        "couverts": 20,
+        "n_unique": 20,
+        "couverts_unique": 14
+       },
+       "1": {
+        "n": 47,
+        "couverts": 40,
+        "n_unique": 47,
+        "couverts_unique": 40
+       },
+       "2": {
+        "n": 96,
+        "couverts": 76,
+        "n_unique": 96,
+        "couverts_unique": 84
+       }
+      }
+     },
+     "2021": {
+      "n": 166,
+      "mdape": 0.21664508165511157,
+      "mase": 2.0790053509785817,
+      "spearman": 0.20833207626368297,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.3192771084337349,
+      "couverture": 0.8614457831325302,
+      "biais": -0.2009087358163445,
+      "couverture_largeur_unique": 0.8313253012048193,
+      "fourchette_classes": {
+       "0": {
+        "n": 21,
+        "couverts": 21,
+        "n_unique": 21,
+        "couverts_unique": 11
+       },
+       "1": {
+        "n": 55,
+        "couverts": 45,
+        "n_unique": 55,
+        "couverts_unique": 44
+       },
+       "2": {
+        "n": 90,
+        "couverts": 77,
+        "n_unique": 90,
+        "couverts_unique": 83
+       }
+      }
+     },
+     "2022": {
+      "n": 68,
+      "mdape": 0.23843451785423897,
+      "mase": 1.4024936847676972,
+      "spearman": 0.17616520975684238,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.3382352941176471,
+      "couverture": 0.7941176470588235,
+      "biais": -0.17142397612724425,
+      "couverture_largeur_unique": 0.8088235294117647,
+      "fourchette_classes": {
+       "0": {
+        "n": 3,
+        "couverts": 3,
+        "n_unique": 3,
+        "couverts_unique": 2
+       },
+       "1": {
+        "n": 27,
+        "couverts": 22,
+        "n_unique": 27,
+        "couverts_unique": 22
+       },
+       "2": {
+        "n": 38,
+        "couverts": 29,
+        "n_unique": 38,
+        "couverts_unique": 31
+       }
+      }
+     },
+     "2023": {
+      "n": 107,
+      "mdape": 0.2776836950820726,
+      "mase": 1.2960454804651165,
+      "spearman": 0.14324025795390527,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.29906542056074764,
+      "couverture": 0.6728971962616822,
+      "biais": -0.26795639492634504,
+      "couverture_largeur_unique": 0.6915887850467289,
+      "fourchette_classes": {
+       "0": {
+        "n": 11,
+        "couverts": 7,
+        "n_unique": 11,
+        "couverts_unique": 5
+       },
+       "1": {
+        "n": 29,
+        "couverts": 22,
+        "n_unique": 29,
+        "couverts_unique": 22
+       },
+       "2": {
+        "n": 67,
+        "couverts": 43,
+        "n_unique": 67,
+        "couverts_unique": 47
+       }
+      }
+     },
+     "2024": {
+      "n": 240,
+      "mdape": 0.3315449676396993,
+      "mase": 0.910494848319428,
+      "spearman": 0.1382979600718724,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.20416666666666666,
+      "couverture": 0.7916666666666666,
+      "biais": -0.07242204502296201,
+      "couverture_largeur_unique": 0.7833333333333333,
+      "fourchette_classes": {
+       "0": {
+        "n": 64,
+        "couverts": 63,
+        "n_unique": 64,
+        "couverts_unique": 53
+       },
+       "1": {
+        "n": 88,
+        "couverts": 68,
+        "n_unique": 88,
+        "couverts_unique": 69
+       },
+       "2": {
+        "n": 88,
+        "couverts": 59,
+        "n_unique": 88,
+        "couverts_unique": 66
+       }
+      }
+     },
+     "2025": {
+      "n": 260,
+      "mdape": 0.4015233148197425,
+      "mase": 0.9607194766437112,
+      "spearman": 0.12949887857203995,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.25384615384615383,
+      "couverture": 0.7423076923076923,
+      "biais": 0.17780434997345385,
+      "couverture_largeur_unique": 0.7076923076923077,
+      "fourchette_classes": {
+       "0": {
+        "n": 69,
+        "couverts": 60,
+        "n_unique": 69,
+        "couverts_unique": 43
+       },
+       "1": {
+        "n": 102,
+        "couverts": 71,
+        "n_unique": 102,
+        "couverts_unique": 70
+       },
+       "2": {
+        "n": 89,
+        "couverts": 62,
+        "n_unique": 89,
+        "couverts_unique": 71
+       }
+      }
+     }
+    },
+    "moyenne": {
+     "mdape": 0.26480580523357905,
+     "mase": 1.3983499362348901,
+     "spearman": 0.1438188690833227,
+     "precision_top": 0.37142857142857144,
+     "exactitude_tendance": 0.26741570663320136,
+     "couverture": 0.8024743735675368,
+     "n": 1155,
+     "biais": -0.15515038223663682
+    },
+    "moyenne_communes": {
+     "mdape": 0.272832592496657,
+     "mase": 1.2849073671109414,
+     "spearman": 0.13306666788659602,
+     "precision_top": 0.39999999999999997,
+     "exactitude_tendance": 0.2587721396664458,
+     "couverture": 0.7926458053067046,
+     "n": 989,
+     "biais": -0.14752398997335223
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "coefficients_signaux": {
+      "s_tendance": 0.05738078744846325,
+      "s_budget": 0.0,
+      "s_reglementation": 0.0,
+      "s_contexte": 0.015027867461895706,
+      "s_programmation": 0.0,
+      "s_europe": 0.0
+     },
+     "raison": "aucun coefficient de signal négatif"
+    },
+    "plancher_2026": {
+     "violation": 0.1958762886597938,
+     "ecart_median": 0.5159021910162529,
+     "n": 194
+    },
+    "exclu": null
+   },
+   "gbm_relatif": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 151,
+      "mdape": 0.23357944395950264,
+      "mase": 1.3383981677105625,
+      "spearman": 0.03513419309864064,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.26490066225165565,
+      "couverture": 0.8543046357615894,
+      "biais": -0.2418934518064304,
+      "couverture_largeur_unique": 0.8609271523178808,
+      "fourchette_classes": {
+       "0": {
+        "n": 14,
+        "couverts": 7,
+        "n_unique": 14,
+        "couverts_unique": 7
+       },
+       "1": {
+        "n": 56,
+        "couverts": 49,
+        "n_unique": 56,
+        "couverts_unique": 48
+       },
+       "2": {
+        "n": 81,
+        "couverts": 73,
+        "n_unique": 81,
+        "couverts_unique": 75
+       }
+      }
+     },
+     "2020": {
+      "n": 163,
+      "mdape": 0.21522546813914073,
+      "mase": 1.6087117813626712,
+      "spearman": 0.00753155292557923,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.25766871165644173,
+      "couverture": 0.852760736196319,
+      "biais": -0.20450762606546324,
+      "couverture_largeur_unique": 0.8773006134969326,
+      "fourchette_classes": {
+       "0": {
+        "n": 20,
+        "couverts": 20,
+        "n_unique": 20,
+        "couverts_unique": 16
+       },
+       "1": {
+        "n": 47,
+        "couverts": 40,
+        "n_unique": 47,
+        "couverts_unique": 41
+       },
+       "2": {
+        "n": 96,
+        "couverts": 79,
+        "n_unique": 96,
+        "couverts_unique": 86
+       }
+      }
+     },
+     "2021": {
+      "n": 166,
+      "mdape": 0.16378431112042638,
+      "mase": 1.592450921449523,
+      "spearman": 0.10134779728604129,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.28313253012048195,
+      "couverture": 0.8734939759036144,
+      "biais": -0.0071932609343828835,
+      "couverture_largeur_unique": 0.8734939759036144,
+      "fourchette_classes": {
+       "0": {
+        "n": 21,
+        "couverts": 21,
+        "n_unique": 21,
+        "couverts_unique": 15
+       },
+       "1": {
+        "n": 55,
+        "couverts": 45,
+        "n_unique": 55,
+        "couverts_unique": 46
+       },
+       "2": {
+        "n": 90,
+        "couverts": 79,
+        "n_unique": 90,
+        "couverts_unique": 84
+       }
+      }
+     },
+     "2022": {
+      "n": 68,
+      "mdape": 0.24073964400932318,
+      "mase": 1.1420945662706325,
+      "spearman": 0.21689506432034197,
+      "precision_top": 0.6,
+      "exactitude_tendance": 0.25,
+      "couverture": 0.7941176470588235,
+      "biais": -0.09011303395124581,
+      "couverture_largeur_unique": 0.8088235294117647,
+      "fourchette_classes": {
+       "0": {
+        "n": 3,
+        "couverts": 3,
+        "n_unique": 3,
+        "couverts_unique": 2
+       },
+       "1": {
+        "n": 27,
+        "couverts": 23,
+        "n_unique": 27,
+        "couverts_unique": 23
+       },
+       "2": {
+        "n": 38,
+        "couverts": 28,
+        "n_unique": 38,
+        "couverts_unique": 30
+       }
+      }
+     },
+     "2023": {
+      "n": 107,
+      "mdape": 0.23037671744185595,
+      "mase": 1.0982657259407178,
+      "spearman": 0.09585924317470594,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.22429906542056074,
+      "couverture": 0.6355140186915887,
+      "biais": -0.22578318100212713,
+      "couverture_largeur_unique": 0.7102803738317757,
+      "fourchette_classes": {
+       "0": {
+        "n": 11,
+        "couverts": 7,
+        "n_unique": 11,
+        "couverts_unique": 4
+       },
+       "1": {
+        "n": 29,
+        "couverts": 21,
+        "n_unique": 29,
+        "couverts_unique": 23
+       },
+       "2": {
+        "n": 67,
+        "couverts": 40,
+        "n_unique": 67,
+        "couverts_unique": 49
+       }
+      }
+     },
+     "2024": {
+      "n": 240,
+      "mdape": 0.35477568950958144,
+      "mase": 0.9544444511928831,
+      "spearman": 0.07376322346887473,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.23333333333333334,
+      "couverture": 0.7958333333333333,
+      "biais": 0.012617071948161085,
+      "couverture_largeur_unique": 0.7875,
+      "fourchette_classes": {
+       "0": {
+        "n": 64,
+        "couverts": 63,
+        "n_unique": 64,
+        "couverts_unique": 49
+       },
+       "1": {
+        "n": 88,
+        "couverts": 70,
+        "n_unique": 88,
+        "couverts_unique": 71
+       },
+       "2": {
+        "n": 88,
+        "couverts": 58,
+        "n_unique": 88,
+        "couverts_unique": 69
+       }
+      }
+     },
+     "2025": {
+      "n": 260,
+      "mdape": 0.4035022686917873,
+      "mase": 1.0952301402349505,
+      "spearman": 0.09824220018925431,
+      "precision_top": 0.1,
+      "exactitude_tendance": 0.23076923076923078,
+      "couverture": 0.75,
+      "biais": 0.25014970457229535,
+      "couverture_largeur_unique": 0.6923076923076923,
+      "fourchette_classes": {
+       "0": {
+        "n": 69,
+        "couverts": 61,
+        "n_unique": 69,
+        "couverts_unique": 42
+       },
+       "1": {
+        "n": 102,
+        "couverts": 68,
+        "n_unique": 102,
+        "couverts_unique": 68
+       },
+       "2": {
+        "n": 89,
+        "couverts": 66,
+        "n_unique": 89,
+        "couverts_unique": 70
+       }
+      }
+     }
+    },
+    "moyenne": {
+     "mdape": 0.2631405061245168,
+     "mase": 1.261370822023134,
+     "spearman": 0.0898247534947769,
+     "precision_top": 0.3285714285714286,
+     "exactitude_tendance": 0.24915764765024348,
+     "couverture": 0.793717763849324,
+     "n": 1155,
+     "biais": -0.07238911103417044
+    },
+    "moyenne_communes": {
+     "mdape": 0.27969987195853185,
+     "mase": 1.2061908054520696,
+     "spearman": 0.08790424619623281,
+     "precision_top": 0.3166666666666667,
+     "exactitude_tendance": 0.24349516723853706,
+     "couverture": 0.7804217285069424,
+     "n": 989,
+     "biais": -0.08325508605080169
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "contrainte monotone croissante imposée sur s_budget et s_tendance"
+    },
+    "plancher_2026": {
+     "violation": 0.19072164948453607,
+     "ecart_median": 0.4902582415328004,
+     "n": 194
+    },
+    "exclu": null
+   },
+   "empilement": {
+    "famille": "empilement",
+    "par_origine": {
+     "2019": {
+      "n": 151,
+      "mdape": 0.15947963733134965,
+      "mase": 1.1845270024569505,
+      "spearman": 0.08850470547228997,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.33774834437086093,
+      "couverture": 0.8609271523178808,
+      "biais": -0.0528622202486293,
+      "couverture_largeur_unique": 0.8940397350993378,
+      "fourchette_classes": {
+       "0": {
+        "n": 14,
+        "couverts": 8,
+        "n_unique": 14,
+        "couverts_unique": 8
+       },
+       "1": {
+        "n": 56,
+        "couverts": 49,
+        "n_unique": 56,
+        "couverts_unique": 49
+       },
+       "2": {
+        "n": 81,
+        "couverts": 73,
+        "n_unique": 81,
+        "couverts_unique": 78
+       }
+      }
+     },
+     "2020": {
+      "n": 163,
+      "mdape": 0.18644393166854153,
+      "mase": 1.2546112853381843,
+      "spearman": 0.18145694538450813,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.25766871165644173,
+      "couverture": 0.8220858895705522,
+      "biais": -0.12245700787132363,
+      "couverture_largeur_unique": 0.8650306748466258,
+      "fourchette_classes": {
+       "0": {
+        "n": 20,
+        "couverts": 19,
+        "n_unique": 20,
+        "couverts_unique": 15
+       },
+       "1": {
+        "n": 47,
+        "couverts": 41,
+        "n_unique": 47,
+        "couverts_unique": 41
+       },
+       "2": {
+        "n": 96,
+        "couverts": 74,
+        "n_unique": 96,
+        "couverts_unique": 85
+       }
+      }
+     },
+     "2021": {
+      "n": 166,
+      "mdape": 0.1579088095073728,
+      "mase": 1.5297681653482953,
+      "spearman": 0.20647467387240856,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.3493975903614458,
+      "couverture": 0.8192771084337349,
+      "biais": -0.061514800237078004,
+      "couverture_largeur_unique": 0.8313253012048193,
+      "fourchette_classes": {
+       "0": {
+        "n": 21,
+        "couverts": 20,
+        "n_unique": 21,
+        "couverts_unique": 12
+       },
+       "1": {
+        "n": 55,
+        "couverts": 46,
+        "n_unique": 55,
+        "couverts_unique": 46
+       },
+       "2": {
+        "n": 90,
+        "couverts": 70,
+        "n_unique": 90,
+        "couverts_unique": 80
+       }
+      }
+     },
+     "2022": {
+      "n": 68,
+      "mdape": 0.23680509794457838,
+      "mase": 1.09009341711334,
+      "spearman": 0.27976485857159217,
+      "precision_top": 0.6,
+      "exactitude_tendance": 0.25,
+      "couverture": 0.7205882352941176,
+      "biais": -0.051038228242862416,
+      "couverture_largeur_unique": 0.75,
+      "fourchette_classes": {
+       "0": {
+        "n": 3,
+        "couverts": 2,
+        "n_unique": 3,
+        "couverts_unique": 2
+       },
+       "1": {
+        "n": 27,
+        "couverts": 20,
+        "n_unique": 27,
+        "couverts_unique": 19
+       },
+       "2": {
+        "n": 38,
+        "couverts": 27,
+        "n_unique": 38,
+        "couverts_unique": 30
+       }
+      }
+     },
+     "2023": {
+      "n": 107,
+      "mdape": 0.26959636480137006,
+      "mase": 1.113801145971923,
+      "spearman": 0.17992833824918109,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.2523364485981308,
+      "couverture": 0.6635514018691588,
+      "biais": -0.1374998454318328,
+      "couverture_largeur_unique": 0.7009345794392523,
+      "fourchette_classes": {
+       "0": {
+        "n": 11,
+        "couverts": 7,
+        "n_unique": 11,
+        "couverts_unique": 5
+       },
+       "1": {
+        "n": 29,
+        "couverts": 22,
+        "n_unique": 29,
+        "couverts_unique": 22
+       },
+       "2": {
+        "n": 67,
+        "couverts": 42,
+        "n_unique": 67,
+        "couverts_unique": 48
+       }
+      }
+     },
+     "2024": {
+      "n": 240,
+      "mdape": 0.34591812941047884,
+      "mase": 1.032861943929082,
+      "spearman": 0.1275169241739549,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.22916666666666666,
+      "couverture": 0.7708333333333334,
+      "biais": 0.10138880154027885,
+      "couverture_largeur_unique": 0.7583333333333333,
+      "fourchette_classes": {
+       "0": {
+        "n": 64,
+        "couverts": 63,
+        "n_unique": 64,
+        "couverts_unique": 48
+       },
+       "1": {
+        "n": 88,
+        "couverts": 69,
+        "n_unique": 88,
+        "couverts_unique": 69
+       },
+       "2": {
+        "n": 88,
+        "couverts": 53,
+        "n_unique": 88,
+        "couverts_unique": 65
+       }
+      }
+     },
+     "2025": {
+      "n": 260,
+      "mdape": 0.40453374750900845,
+      "mase": 1.0915535165619183,
+      "spearman": 0.15963034657506997,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.2153846153846154,
+      "couverture": 0.7423076923076923,
+      "biais": 0.27904570783779814,
+      "couverture_largeur_unique": 0.6653846153846154,
+      "fourchette_classes": {
+       "0": {
+        "n": 69,
+        "couverts": 59,
+        "n_unique": 69,
+        "couverts_unique": 38
+       },
+       "1": {
+        "n": 102,
+        "couverts": 65,
+        "n_unique": 102,
+        "couverts_unique": 65
+       },
+       "2": {
+        "n": 89,
+        "couverts": 69,
+        "n_unique": 89,
+        "couverts_unique": 70
+       }
+      }
+     }
+    },
+    "moyenne": {
+     "mdape": 0.25152653116752854,
+     "mase": 1.1853166395313848,
+     "spearman": 0.1747538274712864,
+     "precision_top": 0.31428571428571433,
+     "exactitude_tendance": 0.2702431967197373,
+     "couverture": 0.7713672590180671,
+     "n": 1155,
+     "biais": -0.006419656093378452
+    },
+    "moyenne_communes": {
+     "mdape": 0.2671294847775545,
+     "mase": 1.127908051895233,
+     "spearman": 0.16946701973776604,
+     "precision_top": 0.3333333333333333,
+     "exactitude_tendance": 0.25705079777945256,
+     "couverture": 0.763382284115456,
+     "n": 989,
+     "biais": 0.002762867930571474
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "tous les composants sont cohérents"
+    },
+    "plancher_2026": {
+     "violation": 0.2422680412371134,
+     "ecart_median": 0.4330089698791515,
+     "n": 194
+    },
+    "exclu": null
+   },
+   "ridge_contraint_relatif_nowcast": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 151,
+      "mdape": 0.19774005462066355,
+      "mase": 1.5808897691108588,
+      "spearman": 0.1574241896131056,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.2980132450331126,
+      "couverture": 0.9271523178807947,
+      "biais": -0.2813375879898966,
+      "couverture_largeur_unique": 0.9337748344370861,
+      "fourchette_classes": {
+       "0": {
+        "n": 14,
+        "couverts": 10,
+        "n_unique": 14,
+        "couverts_unique": 10
+       },
+       "1": {
+        "n": 56,
+        "couverts": 50,
+        "n_unique": 56,
+        "couverts_unique": 51
+       },
+       "2": {
+        "n": 81,
+        "couverts": 80,
+        "n_unique": 81,
+        "couverts_unique": 80
+       }
+      }
+     },
+     "2020": {
+      "n": 163,
+      "mdape": 0.1917153612874575,
+      "mase": 1.6958166177993252,
+      "spearman": 0.3152694753891747,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.2883435582822086,
+      "couverture": 0.8588957055214724,
+      "biais": -0.2470237952442822,
+      "couverture_largeur_unique": 0.8834355828220859,
+      "fourchette_classes": {
+       "0": {
+        "n": 20,
+        "couverts": 20,
+        "n_unique": 20,
+        "couverts_unique": 14
+       },
+       "1": {
+        "n": 47,
+        "couverts": 39,
+        "n_unique": 47,
+        "couverts_unique": 43
+       },
+       "2": {
+        "n": 96,
+        "couverts": 81,
+        "n_unique": 96,
+        "couverts_unique": 87
+       }
+      }
+     },
+     "2021": {
+      "n": 166,
+      "mdape": 0.21664508165511157,
+      "mase": 1.8661513610580434,
+      "spearman": 0.29994556341861733,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.3614457831325301,
+      "couverture": 0.8614457831325302,
+      "biais": -0.16834546539567186,
+      "couverture_largeur_unique": 0.8433734939759037,
+      "fourchette_classes": {
+       "0": {
+        "n": 21,
+        "couverts": 21,
+        "n_unique": 21,
+        "couverts_unique": 14
+       },
+       "1": {
+        "n": 55,
+        "couverts": 46,
+        "n_unique": 55,
+        "couverts_unique": 45
+       },
+       "2": {
+        "n": 90,
+        "couverts": 76,
+        "n_unique": 90,
+        "couverts_unique": 81
+       }
+      }
+     },
+     "2022": {
+      "n": 68,
+      "mdape": 0.1887765985894892,
+      "mase": 1.0375762911955624,
+      "spearman": 0.5993816085811352,
+      "precision_top": 0.7,
+      "exactitude_tendance": 0.5,
+      "couverture": 0.7794117647058824,
+      "biais": -0.10135601066272182,
+      "couverture_largeur_unique": 0.8235294117647058,
+      "fourchette_classes": {
+       "0": {
+        "n": 3,
+        "couverts": 3,
+        "n_unique": 3,
+        "couverts_unique": 2
+       },
+       "1": {
+        "n": 27,
+        "couverts": 22,
+        "n_unique": 27,
+        "couverts_unique": 22
+       },
+       "2": {
+        "n": 38,
+        "couverts": 28,
+        "n_unique": 38,
+        "couverts_unique": 32
+       }
+      }
+     },
+     "2023": {
+      "n": 107,
+      "mdape": 0.27350271347347677,
+      "mase": 1.1544578132401808,
+      "spearman": 0.5721332233283177,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.45794392523364486,
+      "couverture": 0.7289719626168224,
+      "biais": -0.2656940569880756,
+      "couverture_largeur_unique": 0.7289719626168224,
+      "fourchette_classes": {
+       "0": {
+        "n": 11,
+        "couverts": 8,
+        "n_unique": 11,
+        "couverts_unique": 4
+       },
+       "1": {
+        "n": 29,
+        "couverts": 24,
+        "n_unique": 29,
+        "couverts_unique": 24
+       },
+       "2": {
+        "n": 67,
+        "couverts": 46,
+        "n_unique": 67,
+        "couverts_unique": 50
+       }
+      }
+     },
+     "2024": {
+      "n": 240,
+      "mdape": 0.30335472004927233,
+      "mase": 0.8664004100538014,
+      "spearman": 0.4376920883388915,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.38333333333333336,
+      "couverture": 0.7666666666666667,
+      "biais": -0.06636006728290145,
+      "couverture_largeur_unique": 0.7583333333333333,
+      "fourchette_classes": {
+       "0": {
+        "n": 64,
+        "couverts": 62,
+        "n_unique": 64,
+        "couverts_unique": 52
+       },
+       "1": {
+        "n": 88,
+        "couverts": 65,
+        "n_unique": 88,
+        "couverts_unique": 65
+       },
+       "2": {
+        "n": 88,
+        "couverts": 57,
+        "n_unique": 88,
+        "couverts_unique": 65
+       }
+      }
+     },
+     "2025": {
+      "n": 260,
+      "mdape": 0.3713231395515532,
+      "mase": 0.9291026907568123,
+      "spearman": 0.4376221738371234,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.4115384615384615,
+      "couverture": 0.7423076923076923,
+      "biais": 0.14664715703027542,
+      "couverture_largeur_unique": 0.6923076923076923,
+      "fourchette_classes": {
+       "0": {
+        "n": 69,
+        "couverts": 62,
+        "n_unique": 69,
+        "couverts_unique": 42
+       },
+       "1": {
+        "n": 102,
+        "couverts": 68,
+        "n_unique": 102,
+        "couverts_unique": 68
+       },
+       "2": {
+        "n": 89,
+        "couverts": 63,
+        "n_unique": 89,
+        "couverts_unique": 70
+       }
+      }
+     }
+    },
+    "moyenne": {
+     "mdape": 0.24900823846100348,
+     "mase": 1.304342136173512,
+     "spearman": 0.40278118892948084,
+     "precision_top": 0.4714285714285714,
+     "exactitude_tendance": 0.38580261522189874,
+     "couverture": 0.8092645561188372,
+     "n": 1155,
+     "biais": -0.1404956895047534
+    },
+    "moyenne_communes": {
+     "mdape": 0.2544020979286521,
+     "mase": 1.2107072653594233,
+     "spearman": 0.419920459847958,
+     "precision_top": 0.48333333333333334,
+     "exactitude_tendance": 0.3898620872367935,
+     "couverture": 0.8005676849498885,
+     "n": 989,
+     "biais": -0.13585406018960036
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "paires_nowcast_par_origine": {
+     "2019": 47,
+     "2020": 96,
+     "2021": 147,
+     "2022": 200,
+     "2023": 254,
+     "2024": 332,
+     "2025": 540
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "signaux bornés >= 0 (ridge contraint) ; la variable `ecart_nowcast` est libre"
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "plancher_2026": {
+     "violation": 0.24742268041237114,
+     "ecart_median": 0.48811245206190934,
+     "n": 194
+    },
+    "exclu": null
+   },
+   "ridge_contraint_relatif_credits": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 151,
+      "mdape": 0.17795044868750742,
+      "mase": 1.2787779940823543,
+      "spearman": 0.14575810386894386,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.304635761589404,
+      "couverture": 0.9271523178807947,
+      "biais": -0.2738865216078006,
+      "couverture_largeur_unique": 0.9337748344370861,
+      "fourchette_classes": {
+       "0": {
+        "n": 14,
+        "couverts": 11,
+        "n_unique": 14,
+        "couverts_unique": 11
+       },
+       "1": {
+        "n": 56,
+        "couverts": 48,
+        "n_unique": 56,
+        "couverts_unique": 49
+       },
+       "2": {
+        "n": 81,
+        "couverts": 81,
+        "n_unique": 81,
+        "couverts_unique": 81
+       }
+      }
+     },
+     "2020": {
+      "n": 163,
+      "mdape": 0.19083730045106786,
+      "mase": 1.7186335819799898,
+      "spearman": 0.1629370285419368,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.3067484662576687,
+      "couverture": 0.8343558282208589,
+      "biais": -0.23484389483026125,
+      "couverture_largeur_unique": 0.8466257668711656,
+      "fourchette_classes": {
+       "0": {
+        "n": 20,
+        "couverts": 20,
+        "n_unique": 20,
+        "couverts_unique": 13
+       },
+       "1": {
+        "n": 47,
+        "couverts": 39,
+        "n_unique": 47,
+        "couverts_unique": 39
+       },
+       "2": {
+        "n": 96,
+        "couverts": 77,
+        "n_unique": 96,
+        "couverts_unique": 86
+       }
+      }
+     },
+     "2021": {
+      "n": 166,
+      "mdape": 0.2099467755574914,
+      "mase": 2.138100987931593,
+      "spearman": 0.22740717907011831,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.3072289156626506,
+      "couverture": 0.8253012048192772,
+      "biais": -0.21860163467044635,
+      "couverture_largeur_unique": 0.8433734939759037,
+      "fourchette_classes": {
+       "0": {
+        "n": 21,
+        "couverts": 21,
+        "n_unique": 21,
+        "couverts_unique": 12
+       },
+       "1": {
+        "n": 55,
+        "couverts": 45,
+        "n_unique": 55,
+        "couverts_unique": 45
+       },
+       "2": {
+        "n": 90,
+        "couverts": 71,
+        "n_unique": 90,
+        "couverts_unique": 83
+       }
+      }
+     },
+     "2022": {
+      "n": 68,
+      "mdape": 0.2685092405175171,
+      "mase": 1.4645183069845868,
+      "spearman": 0.16849257548574262,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.35294117647058826,
+      "couverture": 0.75,
+      "biais": -0.21031763229090217,
+      "couverture_largeur_unique": 0.7941176470588235,
+      "fourchette_classes": {
+       "0": {
+        "n": 3,
+        "couverts": 2,
+        "n_unique": 3,
+        "couverts_unique": 2
+       },
+       "1": {
+        "n": 27,
+        "couverts": 22,
+        "n_unique": 27,
+        "couverts_unique": 22
+       },
+       "2": {
+        "n": 38,
+        "couverts": 27,
+        "n_unique": 38,
+        "couverts_unique": 30
+       }
+      }
+     },
+     "2023": {
+      "n": 107,
+      "mdape": 0.2776836950820726,
+      "mase": 1.2603248703159786,
+      "spearman": 0.2330354365884842,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.37383177570093457,
+      "couverture": 0.6728971962616822,
+      "biais": -0.23200768622591628,
+      "couverture_largeur_unique": 0.6915887850467289,
+      "fourchette_classes": {
+       "0": {
+        "n": 11,
+        "couverts": 7,
+        "n_unique": 11,
+        "couverts_unique": 4
+       },
+       "1": {
+        "n": 29,
+        "couverts": 22,
+        "n_unique": 29,
+        "couverts_unique": 22
+       },
+       "2": {
+        "n": 67,
+        "couverts": 43,
+        "n_unique": 67,
+        "couverts_unique": 48
+       }
+      }
+     },
+     "2024": {
+      "n": 240,
+      "mdape": 0.3377928315845624,
+      "mase": 1.0182571059498298,
+      "spearman": 0.1383543848340097,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.19166666666666668,
+      "couverture": 0.7833333333333333,
+      "biais": -0.05032001532284924,
+      "couverture_largeur_unique": 0.7666666666666667,
+      "fourchette_classes": {
+       "0": {
+        "n": 64,
+        "couverts": 63,
+        "n_unique": 64,
+        "couverts_unique": 53
+       },
+       "1": {
+        "n": 88,
+        "couverts": 67,
+        "n_unique": 88,
+        "couverts_unique": 67
+       },
+       "2": {
+        "n": 88,
+        "couverts": 58,
+        "n_unique": 88,
+        "couverts_unique": 64
+       }
+      }
+     },
+     "2025": {
+      "n": 260,
+      "mdape": 0.4186524226871005,
+      "mase": 0.9755933443513434,
+      "spearman": 0.1270572812916965,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.25769230769230766,
+      "couverture": 0.75,
+      "biais": 0.16010375593855297,
+      "couverture_largeur_unique": 0.7038461538461539,
+      "fourchette_classes": {
+       "0": {
+        "n": 69,
+        "couverts": 59,
+        "n_unique": 69,
+        "couverts_unique": 43
+       },
+       "1": {
+        "n": 102,
+        "couverts": 71,
+        "n_unique": 102,
+        "couverts_unique": 69
+       },
+       "2": {
+        "n": 89,
+        "couverts": 65,
+        "n_unique": 89,
+        "couverts_unique": 71
+       }
+      }
+     }
+    },
+    "moyenne": {
+     "mdape": 0.26876753065247416,
+     "mase": 1.4077437416565253,
+     "spearman": 0.17186314138299028,
+     "precision_top": 0.34285714285714286,
+     "exactitude_tendance": 0.2992492957200315,
+     "couverture": 0.7918628400737066,
+     "n": 1155,
+     "biais": -0.15141051842994616
+    },
+    "moyenne_communes": {
+     "mdape": 0.2785709898349713,
+     "mase": 1.2860175339440136,
+     "spearman": 0.16260580176846892,
+     "precision_top": 0.3666666666666667,
+     "exactitude_tendance": 0.2979193590629283,
+     "couverture": 0.7862897792827782,
+     "n": 989,
+     "biais": -0.14021199905652945
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "paires_credits_par_origine": {
+     "2019": 77,
+     "2020": 159,
+     "2021": 242,
+     "2022": 325,
+     "2023": 326,
+     "2024": 343,
+     "2025": 370
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "signaux bornés >= 0 (ridge contraint) ; la variable `var_credits` est libre"
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "plancher_2026": {
+     "violation": 0.13917525773195877,
+     "ecart_median": 0.5343221319759685,
+     "n": 194
+    },
+    "exclu": null
+   },
+   "ridge_contraint_relatif_contexte": {
+    "famille": "modele",
+    "par_origine": {
+     "2019": {
+      "n": 151,
+      "mdape": 0.21821102623107969,
+      "mase": 1.6652058947075785,
+      "spearman": 0.08767863367026837,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.2119205298013245,
+      "couverture": 0.8675496688741722,
+      "biais": -0.3298704093441587,
+      "couverture_largeur_unique": 0.8874172185430463,
+      "fourchette_classes": {
+       "0": {
+        "n": 14,
+        "couverts": 10,
+        "n_unique": 14,
+        "couverts_unique": 10
+       },
+       "1": {
+        "n": 56,
+        "couverts": 50,
+        "n_unique": 56,
+        "couverts_unique": 50
+       },
+       "2": {
+        "n": 81,
+        "couverts": 71,
+        "n_unique": 81,
+        "couverts_unique": 74
+       }
+      }
+     },
+     "2020": {
+      "n": 163,
+      "mdape": 0.222439174664167,
+      "mase": 1.9671568152004575,
+      "spearman": 0.13939330542487136,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.2883435582822086,
+      "couverture": 0.8404907975460123,
+      "biais": -0.27396521259755646,
+      "couverture_largeur_unique": 0.8834355828220859,
+      "fourchette_classes": {
+       "0": {
+        "n": 20,
+        "couverts": 20,
+        "n_unique": 20,
+        "couverts_unique": 17
+       },
+       "1": {
+        "n": 47,
+        "couverts": 38,
+        "n_unique": 47,
+        "couverts_unique": 40
+       },
+       "2": {
+        "n": 96,
+        "couverts": 79,
+        "n_unique": 96,
+        "couverts_unique": 87
+       }
+      }
+     },
+     "2021": {
+      "n": 166,
+      "mdape": 0.21042655353478568,
+      "mase": 2.2540801940066406,
+      "spearman": 0.17319096746266505,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.25903614457831325,
+      "couverture": 0.8734939759036144,
+      "biais": -0.237375622896563,
+      "couverture_largeur_unique": 0.8493975903614458,
+      "fourchette_classes": {
+       "0": {
+        "n": 21,
+        "couverts": 20,
+        "n_unique": 21,
+        "couverts_unique": 13
+       },
+       "1": {
+        "n": 55,
+        "couverts": 46,
+        "n_unique": 55,
+        "couverts_unique": 46
+       },
+       "2": {
+        "n": 90,
+        "couverts": 79,
+        "n_unique": 90,
+        "couverts_unique": 82
+       }
+      }
+     },
+     "2022": {
+      "n": 68,
+      "mdape": 0.29385012120772924,
+      "mase": 1.7452581650606638,
+      "spearman": 0.18624269954574948,
+      "precision_top": 0.5,
+      "exactitude_tendance": 0.35294117647058826,
+      "couverture": 0.75,
+      "biais": -0.08878627606135048,
+      "couverture_largeur_unique": 0.8088235294117647,
+      "fourchette_classes": {
+       "0": {
+        "n": 3,
+        "couverts": 2,
+        "n_unique": 3,
+        "couverts_unique": 2
+       },
+       "1": {
+        "n": 27,
+        "couverts": 22,
+        "n_unique": 27,
+        "couverts_unique": 22
+       },
+       "2": {
+        "n": 38,
+        "couverts": 27,
+        "n_unique": 38,
+        "couverts_unique": 31
+       }
+      }
+     },
+     "2023": {
+      "n": 107,
+      "mdape": 0.28233355893372114,
+      "mase": 1.2830233872460586,
+      "spearman": 0.1671340437590261,
+      "precision_top": 0.4,
+      "exactitude_tendance": 0.2897196261682243,
+      "couverture": 0.6915887850467289,
+      "biais": -0.2530032125425724,
+      "couverture_largeur_unique": 0.719626168224299,
+      "fourchette_classes": {
+       "0": {
+        "n": 11,
+        "couverts": 7,
+        "n_unique": 11,
+        "couverts_unique": 5
+       },
+       "1": {
+        "n": 29,
+        "couverts": 22,
+        "n_unique": 29,
+        "couverts_unique": 22
+       },
+       "2": {
+        "n": 67,
+        "couverts": 45,
+        "n_unique": 67,
+        "couverts_unique": 50
+       }
+      }
+     },
+     "2024": {
+      "n": 240,
+      "mdape": 0.33386958419618884,
+      "mase": 0.916542122837962,
+      "spearman": 0.09879281391636482,
+      "precision_top": 0.3,
+      "exactitude_tendance": 0.25833333333333336,
+      "couverture": 0.7875,
+      "biais": -0.08510236235860125,
+      "couverture_largeur_unique": 0.7875,
+      "fourchette_classes": {
+       "0": {
+        "n": 64,
+        "couverts": 63,
+        "n_unique": 64,
+        "couverts_unique": 54
+       },
+       "1": {
+        "n": 88,
+        "couverts": 67,
+        "n_unique": 88,
+        "couverts_unique": 67
+       },
+       "2": {
+        "n": 88,
+        "couverts": 59,
+        "n_unique": 88,
+        "couverts_unique": 68
+       }
+      }
+     },
+     "2025": {
+      "n": 260,
+      "mdape": 0.41715477820165864,
+      "mase": 0.9492660216026175,
+      "spearman": 0.09970265225375503,
+      "precision_top": 0.2,
+      "exactitude_tendance": 0.3,
+      "couverture": 0.7807692307692308,
+      "biais": 0.17377353536207463,
+      "couverture_largeur_unique": 0.7384615384615385,
+      "fourchette_classes": {
+       "0": {
+        "n": 69,
+        "couverts": 63,
+        "n_unique": 69,
+        "couverts_unique": 46
+       },
+       "1": {
+        "n": 102,
+        "couverts": 72,
+        "n_unique": 102,
+        "couverts_unique": 72
+       },
+       "2": {
+        "n": 89,
+        "couverts": 68,
+        "n_unique": 89,
+        "couverts_unique": 74
+       }
+      }
+     }
+    },
+    "moyenne": {
+     "mdape": 0.2826121138527614,
+     "mase": 1.5400760858088542,
+     "spearman": 0.13601930229038575,
+     "precision_top": 0.37142857142857144,
+     "exactitude_tendance": 0.2800420526619989,
+     "couverture": 0.7987703511628226,
+     "n": 1155,
+     "biais": -0.15633279434838968
+    },
+    "moyenne_communes": {
+     "mdape": 0.2946430405724241,
+     "mase": 1.421075401109223,
+     "spearman": 0.12982402476167254,
+     "precision_top": 0.3666666666666667,
+     "exactitude_tendance": 0.28354303734261316,
+     "couverture": 0.786316413706024,
+     "n": 989,
+     "biais": -0.14282565625702745
+    },
+    "entraine_par_origine": {
+     "2019": true,
+     "2020": true,
+     "2021": true,
+     "2022": true,
+     "2023": true,
+     "2024": true,
+     "2025": true
+    },
+    "paires_contexte_par_origine": {
+     "2019": 143,
+     "2020": 294,
+     "2021": 457,
+     "2022": 623,
+     "2023": 691,
+     "2024": 798,
+     "2025": 1038
+    },
+    "coherence": {
+     "coherent": true,
+     "raison": "signaux bornés >= 0 (ridge contraint) ; les variables de contexte sont libres"
+    },
+    "bat_reference": false,
+    "bat_reference_detail": {
+     "mase": false,
+     "mdape": false
+    },
+    "plancher_2026": {
+     "violation": 0.15979381443298968,
+     "ecart_median": 0.585957572213567,
+     "n": 194
+    },
+    "exclu": null
+   }
+  },
+  "historique": {
+   "statut": "approuvee",
+   "annee_debut": 2016,
+   "annee_fin": 2026,
+   "premiere_origine": 2019,
+   "annees_exclues": {
+    "cordis_fr": [
+     2021
+    ],
+    "annexe_jaune": [
+     2022
+    ],
+    "idf_associations": [
+     2018
+    ]
+   },
+   "seuils_ruptures": {
+    "seuil_ratio": 3.0,
+    "montant_min_meur": 5.0
+   },
+   "ruptures_sources": [
+    {
+     "cle": "ademe_programmes_etat",
+     "annee": 2012,
+     "avant_meur": 39.3,
+     "apres_meur": 189.4,
+     "sens": "hausse"
+    },
+    {
+     "cle": "ademe_programmes_etat",
+     "annee": 2015,
+     "avant_meur": 80.9,
+     "apres_meur": 277.9,
+     "sens": "hausse"
+    },
+    {
+     "cle": "ademe_programmes_etat",
+     "annee": 2018,
+     "avant_meur": 457.2,
+     "apres_meur": 43.5,
+     "sens": "baisse"
+    },
+    {
+     "cle": "ademe_programmes_etat",
+     "annee": 2023,
+     "avant_meur": 262.3,
+     "apres_meur": 1361.7,
+     "sens": "hausse"
+    },
+    {
+     "cle": "cordis_fr",
+     "annee": 2022,
+     "avant_meur": 9.4,
+     "apres_meur": 799.8,
+     "sens": "hausse"
+    },
+    {
+     "cle": "cordis_h2020",
+     "annee": 2022,
+     "avant_meur": 166.4,
+     "apres_meur": 0.0,
+     "sens": "baisse"
+    },
+    {
+     "cle": "inov_laureats",
+     "annee": 2024,
+     "avant_meur": 97.7,
+     "apres_meur": 25.8,
+     "sens": "baisse"
+    },
+    {
+     "cle": "scdl_hors_schema",
+     "annee": 2025,
+     "avant_meur": 1863.1,
+     "apres_meur": 148.2,
+     "sens": "baisse"
+    },
+    {
+     "cle": "scdl_subventions",
+     "annee": 2017,
+     "avant_meur": 0.9,
+     "apres_meur": 32.1,
+     "sens": "hausse"
+    },
+    {
+     "cle": "scdl_subventions",
+     "annee": 2020,
+     "avant_meur": 44.1,
+     "apres_meur": 134.6,
+     "sens": "hausse"
+    },
+    {
+     "cle": "scdl_subventions",
+     "annee": 2024,
+     "avant_meur": 113.7,
+     "apres_meur": 36.7,
+     "sens": "baisse"
+    }
+   ],
+   "n_ruptures_dispositifs": 166,
+   "ruptures_dispositifs": [
+    {
+     "cle": "autre:scdl_hors_schema",
+     "annee": 2025,
+     "avant_meur": 1863.1,
+     "apres_meur": 148.2,
+     "sens": "baisse"
+    },
+    {
+     "cle": "autre:fts_fr",
+     "annee": 2021,
+     "avant_meur": 1256.9,
+     "apres_meur": 20.8,
+     "sens": "baisse"
+    },
+    {
+     "cle": "france_2030_ademe",
+     "annee": 2023,
+     "avant_meur": 186.9,
+     "apres_meur": 1324.4,
+     "sens": "hausse"
+    },
+    {
+     "cle": "autre:subv_regions",
+     "annee": 2017,
+     "avant_meur": 213.8,
+     "apres_meur": 894.7,
+     "sens": "hausse"
+    },
+    {
+     "cle": "fv_renovation_energetique",
+     "annee": 2025,
+     "avant_meur": 714.0,
+     "apres_meur": 207.8,
+     "sens": "baisse"
+    },
+    {
+     "cle": "pia_ademe",
+     "annee": 2018,
+     "avant_meur": 457.2,
+     "apres_meur": 43.5,
+     "sens": "baisse"
+    },
+    {
+     "cle": "autre:annexe_jaune",
+     "annee": 2020,
+     "avant_meur": 128.4,
+     "apres_meur": 532.4,
+     "sens": "hausse"
+    },
+    {
+     "cle": "annexe:programme-101",
+     "annee": 2018,
+     "avant_meur": 29.4,
+     "apres_meur": 394.2,
+     "sens": "hausse"
+    },
+    {
+     "cle": "ademe_decarbonation_industrie",
+     "annee": 2025,
+     "avant_meur": 40.9,
+     "apres_meur": 397.9,
+     "sens": "hausse"
+    },
+    {
+     "cle": "fts_innovation_fund",
+     "annee": 2022,
+     "avant_meur": 23.7,
+     "apres_meur": 346.1,
+     "sens": "hausse"
+    },
+    {
+     "cle": "annexe:programme-103",
+     "annee": 2020,
+     "avant_meur": 94.6,
+     "apres_meur": 367.3,
+     "sens": "hausse"
+    },
+    {
+     "cle": "ademe_mobilite_decarbonee",
+     "annee": 2023,
+     "avant_meur": 29.5,
+     "apres_meur": 296.7,
+     "sens": "hausse"
+    },
+    {
+     "cle": "ademe_mobilite_decarbonee",
+     "annee": 2024,
+     "avant_meur": 296.7,
+     "apres_meur": 68.3,
+     "sens": "baisse"
+    },
+    {
+     "cle": "annexe:programme-182",
+     "annee": 2018,
+     "avant_meur": 1.2,
+     "apres_meur": 214.8,
+     "sens": "hausse"
+    },
+    {
+     "cle": "pia_ademe",
+     "annee": 2015,
+     "avant_meur": 80.9,
+     "apres_meur": 277.9,
+     "sens": "hausse"
+    }
+   ],
+   "origines": {
+    "2019": {
+     "dispositifs_apprentissage": 166,
+     "testes": 155
+    },
+    "2020": {
+     "dispositifs_apprentissage": 170,
+     "testes": 167
+    },
+    "2021": {
+     "dispositifs_apprentissage": 197,
+     "testes": 170
+    },
+    "2022": {
+     "dispositifs_apprentissage": 210,
+     "testes": 174
+    },
+    "2023": {
+     "dispositifs_apprentissage": 247,
+     "testes": 109
+    },
+    "2024": {
+     "dispositifs_apprentissage": 386,
+     "testes": 353
+    },
+    "2025": {
+     "dispositifs_apprentissage": 306,
+     "testes": 274
+    }
+   }
+  }
+ },
+ "cellules": {
+  "y_finance": {
+   "candidats": {
+    "frequence": {
+     "famille": "reference",
+     "metriques": {
+      "auc": 0.8388117821092934,
+      "brier": 0.15259152276295135,
+      "ece": 0.08408791208791203,
+      "calibration": [
+       {
+        "classe": 0,
+        "n": 18,
+        "p_moyenne": 0.0,
+        "frequence": 0.2777777777777778
+       },
+       {
+        "classe": 2,
+        "n": 66,
+        "p_moyenne": 0.20757575757575752,
+        "frequence": 0.30303030303030304
+       },
+       {
+        "classe": 4,
+        "n": 60,
+        "p_moyenne": 0.39999999999999986,
+        "frequence": 0.38333333333333336
+       },
+       {
+        "classe": 5,
+        "n": 24,
+        "p_moyenne": 0.5,
+        "frequence": 0.4166666666666667
+       },
+       {
+        "classe": 6,
+        "n": 114,
+        "p_moyenne": 0.5999999999999998,
+        "frequence": 0.43859649122807015
+       },
+       {
+        "classe": 7,
+        "n": 8,
+        "p_moyenne": 0.7553571428571428,
+        "frequence": 0.875
+       },
+       {
+        "classe": 8,
+        "n": 60,
+        "p_moyenne": 0.7999999999999997,
+        "frequence": 0.6666666666666666
+       },
+       {
+        "classe": 9,
+        "n": 300,
+        "p_moyenne": 1.0,
+        "frequence": 0.9566666666666667
+       }
+      ],
+      "n": 650,
+      "taux_positifs": 0.68,
+      "precision_top20": 0.95
+     },
+     "calibration_methode": "aucune",
+     "version": null
+    },
+    "logit": {
+     "famille": "modele",
+     "metriques": {
+      "auc": 0.9153324051514097,
+      "brier": 0.11318989930233692,
+      "ece": 0.062243677562750364,
+      "calibration": [
+       {
+        "classe": 0,
+        "n": 46,
+        "p_moyenne": 0.06253224895050509,
+        "frequence": 0.15217391304347827
+       },
+       {
+        "classe": 1,
+        "n": 72,
+        "p_moyenne": 0.1451664345347877,
+        "frequence": 0.19444444444444445
+       },
+       {
+        "classe": 2,
+        "n": 51,
+        "p_moyenne": 0.2467894835506942,
+        "frequence": 0.23529411764705882
+       },
+       {
+        "classe": 3,
+        "n": 36,
+        "p_moyenne": 0.3545148539011126,
+        "frequence": 0.3611111111111111
+       },
+       {
+        "classe": 4,
+        "n": 35,
+        "p_moyenne": 0.45210511544135024,
+        "frequence": 0.6
+       },
+       {
+        "classe": 5,
+        "n": 42,
+        "p_moyenne": 0.5507079780003103,
+        "frequence": 0.5952380952380952
+       },
+       {
+        "classe": 6,
+        "n": 41,
+        "p_moyenne": 0.6565483967344952,
+        "frequence": 0.8536585365853658
+       },
+       {
+        "classe": 7,
+        "n": 58,
+        "p_moyenne": 0.7528236114722674,
+        "frequence": 0.8620689655172413
+       },
+       {
+        "classe": 8,
+        "n": 64,
+        "p_moyenne": 0.8575615467900173,
+        "frequence": 0.9375
+       },
+       {
+        "classe": 9,
+        "n": 205,
+        "p_moyenne": 0.973742755727329,
+        "frequence": 1.0
+       }
+      ],
+      "n": 650,
+      "taux_positifs": 0.68,
+      "precision_top20": 1.0
+     },
+     "calibration_methode": "aucune",
+     "version": "brut"
+    },
+    "gbm_clf": {
+     "famille": "modele",
+     "metriques": {
+      "auc": 0.9225113122171946,
+      "brier": 0.11034086300828626,
+      "ece": 0.04900859590939975,
+      "calibration": [
+       {
+        "classe": 0,
+        "n": 36,
+        "p_moyenne": 0.07147080076100613,
+        "frequence": 0.1111111111111111
+       },
+       {
+        "classe": 1,
+        "n": 53,
+        "p_moyenne": 0.14037457519449098,
+        "frequence": 0.18867924528301888
+       },
+       {
+        "classe": 2,
+        "n": 35,
+        "p_moyenne": 0.2478937892540071,
+        "frequence": 0.17142857142857143
+       },
+       {
+        "classe": 3,
+        "n": 26,
+        "p_moyenne": 0.3462534680806068,
+        "frequence": 0.34615384615384615
+       },
+       {
+        "classe": 4,
+        "n": 33,
+        "p_moyenne": 0.45617368982310497,
+        "frequence": 0.42424242424242425
+       },
+       {
+        "classe": 5,
+        "n": 27,
+        "p_moyenne": 0.5472662833852667,
+        "frequence": 0.37037037037037035
+       },
+       {
+        "classe": 6,
+        "n": 31,
+        "p_moyenne": 0.6476679789724625,
+        "frequence": 0.41935483870967744
+       },
+       {
+        "classe": 7,
+        "n": 36,
+        "p_moyenne": 0.752300037133502,
+        "frequence": 0.5833333333333334
+       },
+       {
+        "classe": 8,
+        "n": 46,
+        "p_moyenne": 0.8515189208263105,
+        "frequence": 0.782608695652174
+       },
+       {
+        "classe": 9,
+        "n": 327,
+        "p_moyenne": 0.9847988238571886,
+        "frequence": 0.9755351681957186
+       }
+      ],
+      "n": 650,
+      "taux_positifs": 0.68,
+      "precision_top20": 1.0
+     },
+     "calibration_methode": "aucune",
+     "version": "brut"
+    },
+    "logit_brut": {
+     "famille": "diagnostic",
+     "metriques": {
+      "auc": 0.9153324051514097,
+      "brier": 0.11318989930233692,
+      "ece": 0.062243677562750364,
+      "calibration": [
+       {
+        "classe": 0,
+        "n": 46,
+        "p_moyenne": 0.06253224895050509,
+        "frequence": 0.15217391304347827
+       },
+       {
+        "classe": 1,
+        "n": 72,
+        "p_moyenne": 0.1451664345347877,
+        "frequence": 0.19444444444444445
+       },
+       {
+        "classe": 2,
+        "n": 51,
+        "p_moyenne": 0.2467894835506942,
+        "frequence": 0.23529411764705882
+       },
+       {
+        "classe": 3,
+        "n": 36,
+        "p_moyenne": 0.3545148539011126,
+        "frequence": 0.3611111111111111
+       },
+       {
+        "classe": 4,
+        "n": 35,
+        "p_moyenne": 0.45210511544135024,
+        "frequence": 0.6
+       },
+       {
+        "classe": 5,
+        "n": 42,
+        "p_moyenne": 0.5507079780003103,
+        "frequence": 0.5952380952380952
+       },
+       {
+        "classe": 6,
+        "n": 41,
+        "p_moyenne": 0.6565483967344952,
+        "frequence": 0.8536585365853658
+       },
+       {
+        "classe": 7,
+        "n": 58,
+        "p_moyenne": 0.7528236114722674,
+        "frequence": 0.8620689655172413
+       },
+       {
+        "classe": 8,
+        "n": 64,
+        "p_moyenne": 0.8575615467900173,
+        "frequence": 0.9375
+       },
+       {
+        "classe": 9,
+        "n": 205,
+        "p_moyenne": 0.973742755727329,
+        "frequence": 1.0
+       }
+      ],
+      "n": 650,
+      "taux_positifs": 0.68,
+      "precision_top20": 1.0
+     },
+     "calibration_methode": "aucune",
+     "version": "brut"
+    },
+    "gbm_clf_brut": {
+     "famille": "diagnostic",
+     "metriques": {
+      "auc": 0.9225113122171946,
+      "brier": 0.11034086300828626,
+      "ece": 0.04900859590939975,
+      "calibration": [
+       {
+        "classe": 0,
+        "n": 36,
+        "p_moyenne": 0.07147080076100613,
+        "frequence": 0.1111111111111111
+       },
+       {
+        "classe": 1,
+        "n": 53,
+        "p_moyenne": 0.14037457519449098,
+        "frequence": 0.18867924528301888
+       },
+       {
+        "classe": 2,
+        "n": 35,
+        "p_moyenne": 0.2478937892540071,
+        "frequence": 0.17142857142857143
+       },
+       {
+        "classe": 3,
+        "n": 26,
+        "p_moyenne": 0.3462534680806068,
+        "frequence": 0.34615384615384615
+       },
+       {
+        "classe": 4,
+        "n": 33,
+        "p_moyenne": 0.45617368982310497,
+        "frequence": 0.42424242424242425
+       },
+       {
+        "classe": 5,
+        "n": 27,
+        "p_moyenne": 0.5472662833852667,
+        "frequence": 0.37037037037037035
+       },
+       {
+        "classe": 6,
+        "n": 31,
+        "p_moyenne": 0.6476679789724625,
+        "frequence": 0.41935483870967744
+       },
+       {
+        "classe": 7,
+        "n": 36,
+        "p_moyenne": 0.752300037133502,
+        "frequence": 0.5833333333333334
+       },
+       {
+        "classe": 8,
+        "n": 46,
+        "p_moyenne": 0.8515189208263105,
+        "frequence": 0.782608695652174
+       },
+       {
+        "classe": 9,
+        "n": 327,
+        "p_moyenne": 0.9847988238571886,
+        "frequence": 0.9755351681957186
+       }
+      ],
+      "n": 650,
+      "taux_positifs": 0.68,
+      "precision_top20": 1.0
+     },
+     "calibration_methode": "aucune",
+     "version": "brut"
+    },
+    "logit_calibre": {
+     "famille": "diagnostic",
+     "metriques": {
+      "auc": 0.9122432996867386,
+      "brier": 0.11291625622832425,
+      "ece": 0.043363721577953665,
+      "calibration": [
+       {
+        "classe": 1,
+        "n": 18,
+        "p_moyenne": 0.18202892354026126,
+        "frequence": 0.2222222222222222
+       },
+       {
+        "classe": 2,
+        "n": 58,
+        "p_moyenne": 0.23234915708811416,
+        "frequence": 0.1896551724137931
+       },
+       {
+        "classe": 3,
+        "n": 75,
+        "p_moyenne": 0.3594734986078417,
+        "frequence": 0.18666666666666668
+       },
+       {
+        "classe": 4,
+        "n": 43,
+        "p_moyenne": 0.42315067393415706,
+        "frequence": 0.2558139534883721
+       },
+       {
+        "classe": 5,
+        "n": 33,
+        "p_moyenne": 0.5725105998899832,
+        "frequence": 0.5757575757575758
+       },
+       {
+        "classe": 6,
+        "n": 38,
+        "p_moyenne": 0.6577974999371017,
+        "frequence": 0.6578947368421053
+       },
+       {
+        "classe": 7,
+        "n": 19,
+        "p_moyenne": 0.7697712797128156,
+        "frequence": 0.5789473684210527
+       },
+       {
+        "classe": 8,
+        "n": 82,
+        "p_moyenne": 0.8393178996774501,
+        "frequence": 0.8414634146341463
+       },
+       {
+        "classe": 9,
+        "n": 284,
+        "p_moyenne": 0.9821065683680064,
+        "frequence": 0.9788732394366197
+       }
+      ],
+      "n": 650,
+      "taux_positifs": 0.68,
+      "precision_top20": 1.0
+     },
+     "calibration_methode": "isotonic",
+     "version": "calibre"
+    },
+    "gbm_clf_calibre": {
+     "famille": "diagnostic",
+     "metriques": {
+      "auc": 0.9162080142707971,
+      "brier": 0.11364918390766159,
+      "ece": 0.051084960550616086,
+      "calibration": [
+       {
+        "classe": 1,
+        "n": 23,
+        "p_moyenne": 0.19230769230769235,
+        "frequence": 0.08695652173913043
+       },
+       {
+        "classe": 2,
+        "n": 87,
+        "p_moyenne": 0.25361433200553873,
+        "frequence": 0.1724137931034483
+       },
+       {
+        "classe": 3,
+        "n": 29,
+        "p_moyenne": 0.36758405939956035,
+        "frequence": 0.2413793103448276
+       },
+       {
+        "classe": 4,
+        "n": 32,
+        "p_moyenne": 0.4729022368165492,
+        "frequence": 0.34375
+       },
+       {
+        "classe": 5,
+        "n": 55,
+        "p_moyenne": 0.5591341767446637,
+        "frequence": 0.5272727272727272
+       },
+       {
+        "classe": 6,
+        "n": 40,
+        "p_moyenne": 0.6597425446146126,
+        "frequence": 0.45
+       },
+       {
+        "classe": 7,
+        "n": 38,
+        "p_moyenne": 0.7586829532993535,
+        "frequence": 0.7368421052631579
+       },
+       {
+        "classe": 8,
+        "n": 47,
+        "p_moyenne": 0.862515854261906,
+        "frequence": 0.7872340425531915
+       },
+       {
+        "classe": 9,
+        "n": 299,
+        "p_moyenne": 0.9818909285337832,
+        "frequence": 0.9866220735785953
+       }
+      ],
+      "n": 650,
+      "taux_positifs": 0.68,
+      "precision_top20": 1.0
+     },
+     "calibration_methode": "isotonic",
+     "version": "calibre"
+    }
+   },
+   "par_periode": {
+    "2025-S1": {
+     "frequence": 0.8757323465926611,
+     "logit": 0.9027520814061054,
+     "gbm_clf": 0.9195189639222942
+    },
+    "2025-S2": {
+     "frequence": 0.8370646766169154,
+     "logit": 0.8977785491148906,
+     "gbm_clf": 0.8927455744533148
+    }
+   },
+   "periodes_test": [
+    "2025-S1",
+    "2025-S2"
+   ]
+  },
+  "y_hausse": {
+   "candidats": {
+    "frequence": {
+     "famille": "reference",
+     "metriques": {
+      "auc": 0.4195663922840276,
+      "brier": 0.2923766155127671,
+      "ece": 0.21556985871271583,
+      "calibration": [
+       {
+        "classe": 0,
+        "n": 22,
+        "p_moyenne": 0.0,
+        "frequence": 0.6363636363636364
+       },
+       {
+        "classe": 2,
+        "n": 154,
+        "p_moyenne": 0.20454545454545453,
+        "frequence": 0.42207792207792205
+       },
+       {
+        "classe": 4,
+        "n": 246,
+        "p_moyenne": 0.4,
+        "frequence": 0.34146341463414637
+       },
+       {
+        "classe": 5,
+        "n": 22,
+        "p_moyenne": 0.5009276437847866,
+        "frequence": 0.36363636363636365
+       },
+       {
+        "classe": 6,
+        "n": 164,
+        "p_moyenne": 0.6,
+        "frequence": 0.27439024390243905
+       },
+       {
+        "classe": 7,
+        "n": 4,
+        "p_moyenne": 0.75,
+        "frequence": 0.25
+       },
+       {
+        "classe": 8,
+        "n": 36,
+        "p_moyenne": 0.8000000000000002,
+        "frequence": 0.25
+       },
+       {
+        "classe": 9,
+        "n": 2,
+        "p_moyenne": 1.0,
+        "frequence": 1.0
+       }
+      ],
+      "n": 650,
+      "taux_positifs": 0.3507692307692308,
+      "precision_top20": 0.2
+     },
+     "calibration_methode": "aucune",
+     "version": null
+    },
+    "logit": {
+     "famille": "modele",
+     "metriques": {
+      "auc": 0.7098507524736011,
+      "brier": 0.2152019803376907,
+      "ece": 0.12045375121520391,
+      "calibration": [
+       {
+        "classe": 1,
+        "n": 1,
+        "p_moyenne": 0.19228677663547544,
+        "frequence": 0.0
+       },
+       {
+        "classe": 2,
+        "n": 73,
+        "p_moyenne": 0.2826308272257136,
+        "frequence": 0.1780821917808219
+       },
+       {
+        "classe": 3,
+        "n": 178,
+        "p_moyenne": 0.3441159914673208,
+        "frequence": 0.15168539325842698
+       },
+       {
+        "classe": 4,
+        "n": 115,
+        "p_moyenne": 0.4497610888120935,
+        "frequence": 0.3565217391304348
+       },
+       {
+        "classe": 5,
+        "n": 132,
+        "p_moyenne": 0.5514472810835267,
+        "frequence": 0.4621212121212121
+       },
+       {
+        "classe": 6,
+        "n": 121,
+        "p_moyenne": 0.6444512711375446,
+        "frequence": 0.5537190082644629
+       },
+       {
+        "classe": 7,
+        "n": 30,
+        "p_moyenne": 0.7241928173509236,
+        "frequence": 0.6333333333333333
+       }
+      ],
+      "n": 650,
+      "taux_positifs": 0.3507692307692308,
+      "precision_top20": 0.6
+     },
+     "calibration_methode": "aucune",
+     "version": "brut"
+    },
+    "gbm_clf": {
+     "famille": "modele",
+     "metriques": {
+      "auc": 0.7022688534131537,
+      "brier": 0.21089991436670508,
+      "ece": 0.08263528153530492,
+      "calibration": [
+       {
+        "classe": 0,
+        "n": 69,
+        "p_moyenne": 0.06313862953690813,
+        "frequence": 0.08695652173913043
+       },
+       {
+        "classe": 1,
+        "n": 118,
+        "p_moyenne": 0.14960594223237958,
+        "frequence": 0.1694915254237288
+       },
+       {
+        "classe": 2,
+        "n": 104,
+        "p_moyenne": 0.24414896148373882,
+        "frequence": 0.2403846153846154
+       },
+       {
+        "classe": 3,
+        "n": 61,
+        "p_moyenne": 0.3501722708431969,
+        "frequence": 0.4426229508196721
+       },
+       {
+        "classe": 4,
+        "n": 58,
+        "p_moyenne": 0.45672918012063096,
+        "frequence": 0.3448275862068966
+       },
+       {
+        "classe": 5,
+        "n": 82,
+        "p_moyenne": 0.553844235487208,
+        "frequence": 0.6219512195121951
+       },
+       {
+        "classe": 6,
+        "n": 91,
+        "p_moyenne": 0.6462069477852558,
+        "frequence": 0.4945054945054945
+       },
+       {
+        "classe": 7,
+        "n": 49,
+        "p_moyenne": 0.7437896241416044,
+        "frequence": 0.5918367346938775
+       },
+       {
+        "classe": 8,
+        "n": 17,
+        "p_moyenne": 0.8503657273478755,
+        "frequence": 0.29411764705882354
+       },
+       {
+        "classe": 9,
+        "n": 1,
+        "p_moyenne": 0.9102098131855129,
+        "frequence": 0.0
+       }
+      ],
+      "n": 650,
+      "taux_positifs": 0.3507692307692308,
+      "precision_top20": 0.35
+     },
+     "calibration_methode": "aucune",
+     "version": "brut"
+    },
+    "logit_brut": {
+     "famille": "diagnostic",
+     "metriques": {
+      "auc": 0.7098507524736011,
+      "brier": 0.2152019803376907,
+      "ece": 0.12045375121520391,
+      "calibration": [
+       {
+        "classe": 1,
+        "n": 1,
+        "p_moyenne": 0.19228677663547544,
+        "frequence": 0.0
+       },
+       {
+        "classe": 2,
+        "n": 73,
+        "p_moyenne": 0.2826308272257136,
+        "frequence": 0.1780821917808219
+       },
+       {
+        "classe": 3,
+        "n": 178,
+        "p_moyenne": 0.3441159914673208,
+        "frequence": 0.15168539325842698
+       },
+       {
+        "classe": 4,
+        "n": 115,
+        "p_moyenne": 0.4497610888120935,
+        "frequence": 0.3565217391304348
+       },
+       {
+        "classe": 5,
+        "n": 132,
+        "p_moyenne": 0.5514472810835267,
+        "frequence": 0.4621212121212121
+       },
+       {
+        "classe": 6,
+        "n": 121,
+        "p_moyenne": 0.6444512711375446,
+        "frequence": 0.5537190082644629
+       },
+       {
+        "classe": 7,
+        "n": 30,
+        "p_moyenne": 0.7241928173509236,
+        "frequence": 0.6333333333333333
+       }
+      ],
+      "n": 650,
+      "taux_positifs": 0.3507692307692308,
+      "precision_top20": 0.6
+     },
+     "calibration_methode": "aucune",
+     "version": "brut"
+    },
+    "gbm_clf_brut": {
+     "famille": "diagnostic",
+     "metriques": {
+      "auc": 0.7022688534131537,
+      "brier": 0.21089991436670508,
+      "ece": 0.08263528153530492,
+      "calibration": [
+       {
+        "classe": 0,
+        "n": 69,
+        "p_moyenne": 0.06313862953690813,
+        "frequence": 0.08695652173913043
+       },
+       {
+        "classe": 1,
+        "n": 118,
+        "p_moyenne": 0.14960594223237958,
+        "frequence": 0.1694915254237288
+       },
+       {
+        "classe": 2,
+        "n": 104,
+        "p_moyenne": 0.24414896148373882,
+        "frequence": 0.2403846153846154
+       },
+       {
+        "classe": 3,
+        "n": 61,
+        "p_moyenne": 0.3501722708431969,
+        "frequence": 0.4426229508196721
+       },
+       {
+        "classe": 4,
+        "n": 58,
+        "p_moyenne": 0.45672918012063096,
+        "frequence": 0.3448275862068966
+       },
+       {
+        "classe": 5,
+        "n": 82,
+        "p_moyenne": 0.553844235487208,
+        "frequence": 0.6219512195121951
+       },
+       {
+        "classe": 6,
+        "n": 91,
+        "p_moyenne": 0.6462069477852558,
+        "frequence": 0.4945054945054945
+       },
+       {
+        "classe": 7,
+        "n": 49,
+        "p_moyenne": 0.7437896241416044,
+        "frequence": 0.5918367346938775
+       },
+       {
+        "classe": 8,
+        "n": 17,
+        "p_moyenne": 0.8503657273478755,
+        "frequence": 0.29411764705882354
+       },
+       {
+        "classe": 9,
+        "n": 1,
+        "p_moyenne": 0.9102098131855129,
+        "frequence": 0.0
+       }
+      ],
+      "n": 650,
+      "taux_positifs": 0.3507692307692308,
+      "precision_top20": 0.35
+     },
+     "calibration_methode": "aucune",
+     "version": "brut"
+    },
+    "logit_calibre": {
+     "famille": "diagnostic",
+     "metriques": {
+      "auc": 0.7122308140018292,
+      "brier": 0.20263299542213947,
+      "ece": 0.05101314759638099,
+      "calibration": [
+       {
+        "classe": 2,
+        "n": 215,
+        "p_moyenne": 0.23707487604512723,
+        "frequence": 0.14418604651162792
+       },
+       {
+        "classe": 3,
+        "n": 92,
+        "p_moyenne": 0.33805228799816495,
+        "frequence": 0.2717391304347826
+       },
+       {
+        "classe": 4,
+        "n": 124,
+        "p_moyenne": 0.47583163588467753,
+        "frequence": 0.43548387096774194
+       },
+       {
+        "classe": 5,
+        "n": 218,
+        "p_moyenne": 0.5288065771070483,
+        "frequence": 0.536697247706422
+       },
+       {
+        "classe": 6,
+        "n": 1,
+        "p_moyenne": 0.6366519482493826,
+        "frequence": 1.0
+       }
+      ],
+      "n": 650,
+      "taux_positifs": 0.3507692307692308,
+      "precision_top20": 0.55
+     },
+     "calibration_methode": "isotonic",
+     "version": "calibre"
+    },
+    "gbm_clf_calibre": {
+     "famille": "diagnostic",
+     "metriques": {
+      "auc": 0.7122360106427206,
+      "brier": 0.19988375061099078,
+      "ece": 0.03615711691366457,
+      "calibration": [
+       {
+        "classe": 0,
+        "n": 43,
+        "p_moyenne": 0.03178176683559905,
+        "frequence": 0.046511627906976744
+       },
+       {
+        "classe": 1,
+        "n": 22,
+        "p_moyenne": 0.1508273921908087,
+        "frequence": 0.13636363636363635
+       },
+       {
+        "classe": 2,
+        "n": 171,
+        "p_moyenne": 0.25237535548741563,
+        "frequence": 0.17543859649122806
+       },
+       {
+        "classe": 3,
+        "n": 49,
+        "p_moyenne": 0.3453809701715877,
+        "frequence": 0.2653061224489796
+       },
+       {
+        "classe": 4,
+        "n": 219,
+        "p_moyenne": 0.46207064412155074,
+        "frequence": 0.45662100456621
+       },
+       {
+        "classe": 5,
+        "n": 139,
+        "p_moyenne": 0.5344867748337496,
+        "frequence": 0.5539568345323741
+       },
+       {
+        "classe": 6,
+        "n": 7,
+        "p_moyenne": 0.6529823788758068,
+        "frequence": 0.42857142857142855
+       }
+      ],
+      "n": 650,
+      "taux_positifs": 0.3507692307692308,
+      "precision_top20": 0.6
+     },
+     "calibration_methode": "isotonic",
+     "version": "calibre"
+    }
+   },
+   "par_periode": {
+    "2025-S1": {
+     "frequence": 0.3610593641331346,
+     "logit": 0.5717834078489816,
+     "gbm_clf": 0.6734351713859911
+    },
+    "2025-S2": {
+     "frequence": 0.4381490184188585,
+     "logit": 0.5709846130523762,
+     "gbm_clf": 0.4972902296672478
+    }
+   },
+   "periodes_test": [
+    "2025-S1",
+    "2025-S2"
+   ]
+  }
+ },
+ "aap": {
+  "candidats": {
+   "frequence": {
+    "metriques": {
+     "auc": 0.7768156628041786,
+     "brier": 0.34718309703715683,
+     "ece": 0.4073051041896544,
+     "n": 2697
+    },
+    "famille": "reference"
+   },
+   "logit": {
+    "metriques": {
+     "auc": 0.8552468330227561,
+     "brier": 0.13643822207854517,
+     "ece": 0.10297950805619309,
+     "n": 2697
+    },
+    "famille": "modele"
+   }
+  },
+  "par_origine": {
+   "catalogue": {
+    "frequence": {
+     "auc": 0.7078756795419427,
+     "brier": 0.4193194934773311,
+     "ece": 0.4900006101883162,
+     "n": 1852
+    },
+    "logit": {
+     "auc": 0.7317959199273456,
+     "brier": 0.14114476457125347,
+     "ece": 0.061423952558625844,
+     "n": 1852
+    }
+   },
+   "deduite": {
+    "frequence": {
+     "auc": 0.9573774008732743,
+     "brier": 0.18908060448425418,
+     "ece": 0.226060042521581,
+     "n": 845
+    },
+    "logit": {
+     "auc": 0.935170111809394,
+     "brier": 0.126122817703994,
+     "ece": 0.19823464136279162,
+     "n": 845
+    }
+   }
+  },
+  "plis": [
+   {
+    "annee": 2024,
+    "n_test": 866,
+    "n_apprentissage": 2077,
+    "logit": true,
+    "taux_positifs_test": 0.42494226327944573
+   },
+   {
+    "annee": 2025,
+    "n_test": 1078,
+    "n_apprentissage": 2943,
+    "logit": true,
+    "taux_positifs_test": 0.38311688311688313
+   },
+   {
+    "annee": 2026,
+    "n_test": 753,
+    "n_apprentissage": 4021,
+    "logit": true,
+    "taux_positifs_test": 0.20451527224435592
+   }
+  ],
+  "effectifs": {
+   "series": 1608,
+   "series_testees": 642,
+   "exemples": 4774,
+   "taux_positifs": 0.46878927524088815,
+   "series_par_origine": {
+    "catalogue": 1153,
+    "deduite": 455
+   },
+   "series_par_financeur": {
+    "Commission européenne": 606,
+    "Région Île-de-France": 259,
+    "ANR": 166,
+    "Région Pays de la Loire": 133,
+    "ADEME": 117,
+    "État (annexe jaune associations)": 106,
+    "Région Normandie": 66,
+    "Région Bretagne": 50,
+    "Commission européenne (CORDIS)": 28,
+    "Commission européenne (Financial Transparency System)": 19,
+    "Direction générale des collectivités locales / préfets (instruction par les services déconcentrés)": 11,
+    "CCI France": 8,
+    "Collectivités et établissements publics (SCDL)": 4,
+    "Agence D’aménagement Durable D’urbanisme et D’energie de la Corse": 3,
+    "Anact": 3,
+    "Direction Departementale Finances Publiques": 3,
+    "Région Bourgogne-Franche-Comte": 3,
+    "Région Provence-Alpes-Cote D'Azur": 3,
+    "Bpifrance": 2,
+    "Ministère de la Transition écologique": 2,
+    "Opco Uniformation": 2,
+    "Région Auvergne-Rhone-Alpes": 2,
+    "Voies Navigables de France": 2,
+    "Région Hauts-de-France": 2,
+    "Agence Developpement Eco de la Corse": 1,
+    "Agence de L'eau Rhone-mediterranee-corse": 1,
+    "CMA France": 1,
+    "Centre National du Livre": 1,
+    "Cnams": 1,
+    "Conseil Regional de la Guadeloupe": 1,
+    "Région Occitanie": 1,
+    "Bpifrance / ADEME": 1
+   },
+   "series_testees_par_origine": {
+    "deduite": 410,
+    "catalogue": 232
+   }
+  }
+ }
+}

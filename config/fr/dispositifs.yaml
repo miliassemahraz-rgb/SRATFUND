@@ -1319,9 +1319,12 @@
   operateur: Bpifrance / ADEME
   programmes_lfi:
   - '424'
-  regles: []
-  debut: null
-  fin: null
+  regles:
+  - source: inov_laureats
+    champ: dispositif_source
+    motif: i-Nov
+  debut: 2018
+  fin: 2025
 - id: france_2030_bpifrance
   nom: France 2030 - volet opéré par Bpifrance
   famille: innovation

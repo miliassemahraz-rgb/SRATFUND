@@ -947,6 +947,16 @@ glossaire:
       l'année 2026 est partielle.
     sec: "collecte:sources"
     voir: [licences, edition_deduite]
+  - id: fonds_ue_regions
+    terme: fonds européens des Régions et i-Nov
+    synonymes: ["FEDER", "FSE", "FSE+", "FTJ", "REACT-EU", "fonds européens", "fonds_ue_regions", "i-Nov", "inov_laureats", "aides Bpifrance"]
+    d: >-
+      Listes officielles des opérations cofinancées par les fonds européens (Île-de-France, Bretagne, Normandie, Pays de la Loire ; cette dernière sous licence
+      ODbL, attribution « Région des Pays de la Loire, ODbL ») et lauréats du concours i-Nov, opéré par Bpifrance et l'ADEME. Le montant est la part de l'Union, donnée par la liste ou calculée (coût x
+      taux). Quand la liste ne donne pas de SIRET, le bénéficiaire est identifié par son nom seulement s'il n'y a
+      aucune ambiguïté, sinon le montant est compté sans SIREN. Les programmations 2014-2020 et 2021-2027 ne sont pas strictement comparables.
+    sec: "collecte:sources"
+    voir: [licences, subv_regions]
   - id: scdl
     terme: Subventions des collectivités
     synonymes: ["scdl", "SCDL", "collectivités", "subventions des collectivités", "scdl_subventions"]
@@ -1095,7 +1105,8 @@ glossaire:
     d: >-
       Le montant d'un projet européen (CORDIS) est réparti sur les années de sa période au prorata des jours, jamais avant
       l'année de signature, pour que la série annuelle représente les montants de chaque année plutôt qu'un pic l'année de
-      signature (HF-99, approuvée).
+      signature (HF-99, approuvée). La même règle vaut pour la période des opérations des fonds européens des Régions (HF-107,
+      proposée).
     sec: "strat:methode"
     voir: [dispositif]
   - id: fourchette_par_taille
