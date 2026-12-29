@@ -36,7 +36,7 @@ HORIZONS = (2027, 2028, 2029)
 TAILLE_MAX = 3_000_000                       # octets de JSON embarqué
 COMMANDE = "python -m frstrat strategie"
 SECTIONS = ("vue-ensemble", "opportunites", "feuille-de-route", "appels-a-projets", "activites-clients", "profil", "previsions",
-            "multicritere", "scenarios", "synthese", "methode", "dispositif", "france-2030")
+            "multicritere", "scenarios", "synthese", "methode", "dispositif", "france-2030", "causalite")
 ATTENTE = {
     "vue-ensemble": "Stratégie 2027-2029 en attente de résultats : lancer `{c}` pour produire les prévisions.",
     "opportunites": "Opportunités ouvertes en attente : elles se lisent dans la table « aap » publiée par la collecte, "
@@ -51,6 +51,7 @@ ATTENTE = {
     "multicritere": "Classement multicritère en attente de résultats : lancer `{c}`.",
     "scenarios": "Scénarios en attente de résultats : lancer `{c}`.",
     "methode": "Tableau des modèles candidats en attente de résultats : lancer `{c}`.",
+    "causalite": "Étude de causalité en attente de résultats : lancer `{c}` (étape finale de la chaîne).",
     "dispositif": "Fiche d'un dispositif en attente de résultats : lancer `{c}`.",
     "france-2030": "France 2030 en attente de résultats : lancer `{c}` après une collecte qui contient le jeu ADEME « Programmes d'État ».",
 }
@@ -479,6 +480,35 @@ def _contexte(res: dict) -> dict | None:
     return _c({k: e.get(k) for k in ("statut", "variante", "publiee", "raison", "reference", "modele_publie_avant", "origines",
                                      "n_origines", "origines_testees", "n_evalues", "mase_variante", "mase_publie", "mase_reference",
                                      "couverture_variante", "couverture_publie", "mase_par_origine", "notes", "paires_contexte")})
+
+
+def _causalite(doc: dict | None) -> dict | None:
+    """Étude de causalité (HF-109) réduite à ce que la page affiche : les séries de contexte sont désignées par leur
+    libellé (jamais par leur identifiant) ; empreintes et détails de calcul ne sont pas exportés."""
+    if not doc:
+        return None
+    ea, eb = doc.get("etude_a") or {}, doc.get("etude_b") or {}
+    lib = {i["id"]: i["libelle"] for i in ea.get("indicateurs") or []}
+    tests = [{"et": "A", "ci": t.get("cible"), "ind": lib.get(t.get("indicateur"), "indicateur de contexte"),
+              "l": t.get("retard_mois"), "rr": _f(t.get("rapport_taux")), "eb": _f(t.get("ic_bas")),
+              "eh": _f(t.get("ic_haut")), "q": _f(t.get("q_bh")), "pl": _f(t.get("placebo_p")),
+              "g": _f(t.get("gain_hors_echantillon")), "dv": bool(t.get("hors_echantillon_divergent")),
+              "v": t.get("verdict"), "mo": t.get("motif") or None} for t in ea.get("tests") or []]
+    b = [{"ci": t.get("cible"), "v": t.get("verdict"), "coef": _f(t.get("coef")), "eb": _f(t.get("ic_bas")),
+          "eh": _f(t.get("ic_haut")), "p": _f(t.get("p")), "q": _f(t.get("q_bh")), "pl": _f(t.get("placebo_p")),
+          "rr": _f(t.get("rapport_taux")), "m1": _f(t.get("coef_premiere_moitie")),
+          "m2": _f(t.get("coef_seconde_moitie")), "nf": t.get("n_familles"), "na": t.get("n_annees"),
+          "an": t.get("annees"), "mo": t.get("motif") or None} for t in eb.get("tests") or []]
+    ci = eb.get("causalite_inverse") or {}
+    cn = doc.get("controle_negatif") or {}
+    return _c({"resume": doc.get("resume"), "mention": doc.get("mention"), "statut": doc.get("statut"),
+               "mois": doc.get("dernier_mois_complet"), "tests": tests, "b": b,
+               "inverse": {"coef": _f(ci.get("coef")), "p": _f(ci.get("p")), "alerte": ci.get("alerte")},
+               "negatif": {k: cn.get(k) for k in ("n_testables", "n_p_nominale_sous_0_05", "n_alertes_artefact")},
+               "dates": [{"s": s, "n": v.get("n_dates"), "t": v.get("n_appels"), "j": v.get("n_1er_janvier"),
+                          "r": v.get("n_retires_etude_a")} for s, v in (doc.get("dates_imputees") or {}).items()],
+               "series": [{"ci": s.get("cible"), "debut": s.get("debut"), "n": s.get("n_appels"), "mois": s.get("n_mois")}
+                          for s in ea.get("series") or [] if s.get("debut")]})
 
 
 def _m(v) -> float | None:
@@ -938,6 +968,7 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
         "france2030": None,
         "scenarios": _scenarios(res),
         "methode": _methode(res),
+        "causalite": _causalite(_lire_json(dossier, "causalite.json")),
         "communs": fiches.communs, "fiches": fiches.liste})
     d["france2030"] = _france2030(meta, collecte_base, d["dispositifs"], cl, res.get("feuille_de_route"))
     d["attente"] = {}
@@ -949,6 +980,8 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
         d["attente"]["opportunites"] = ATTENTE["opportunites"].format(c=COMMANDE)
     if not d["scenarios"]:
         d["attente"]["scenarios"] = ATTENTE["scenarios"].format(c=COMMANDE)
+    if not d["causalite"]:
+        d["attente"]["causalite"] = ATTENTE["causalite"].format(c=COMMANDE)
     if not d["dispositifs"]:
         d["attente"]["previsions"] = ATTENTE["previsions"].format(c=COMMANDE)
     if not cl:

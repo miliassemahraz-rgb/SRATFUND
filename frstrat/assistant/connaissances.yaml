@@ -1128,8 +1128,45 @@ glossaire:
       « [nom masqué] », pour ne publier aucun nom de personne. Un nom écrit sans civilité n'est pas détecté, et certains
       noms de rue ou d'établissement sont masqués à tort (HF-108, proposée).
     sec: "collecte:entreprises"
+  - id: anteriorite_predictive
+    terme: antériorité prédictive
+    synonymes: ["causalité au sens de Granger", "test de Granger", "Granger", "causalité", "étude de causalité"]
+    d: >-
+      Un indicateur a une antériorité prédictive quand ses valeurs passées aident à prévoir la série étudiée, en plus de ce
+      que le passé de cette série dit déjà (test de Granger). Ce n'est pas une preuve de cause (HF-109, proposée).
+    sec: "strat:causalite"
+    voir: [test_placebo, fausses_decouvertes]
+  - id: test_placebo
+    terme: placebo
+    synonymes: ["test placebo"]
+    d: >-
+      Contrôle qui refait le test avec l'indicateur pris dans le futur. Le futur ne peut pas expliquer le passé : s'il paraît
+      le faire, le résultat correspondant est écarté.
+    sec: "strat:causalite"
+    voir: [anteriorite_predictive]
+  - id: controle_negatif
+    terme: contrôle négatif
+    d: >-
+      Série qui ne devrait pas réagir à l'indicateur testé : ici les appels européens face à la conjoncture française. Un
+      signal sur cette série signale un artefact de la méthode ou des données.
+    sec: "strat:causalite"
+    voir: [anteriorite_predictive]
+  - id: fausses_decouvertes
+    terme: taux de fausses découvertes
+    synonymes: ["Benjamini-Hochberg", "tests multiples", "q"]
+    d: >-
+      Quand on fait beaucoup de tests, certains paraissent significatifs par hasard. La correction de Benjamini-Hochberg
+      limite à 10 % la part attendue de ces fausses découvertes parmi les résultats retenus.
+    sec: "strat:causalite"
+    voir: [anteriorite_predictive]
 sections:
   strat:
+    causalite:
+      titre: Causalité (étude)
+      role: "Dire si des indicateurs de contexte précèdent l'ouverture des appels, et si les priorités budgétaires précèdent les appels et les aides."
+      lecture: "La phrase de tête résume le résultat. Le tableau donne chaque test avec son effet, sa p corrigée, son placebo, son gain hors échantillon et son verdict ; il se filtre par étude et par verdict. Les limites sont en bas."
+      decisions: "Ne rien changer aux prévisions ni au classement : l'étude sert à savoir ce que les données permettent de dire."
+      questions: ["Que veut dire antériorité prédictive ?", "Que veut dire placebo ?", "Que veut dire contrôle négatif ?"]
     vue-ensemble:
       titre: Vue d'ensemble
       role: "Résumer la stratégie 2027-2029 : fiabilité des montants, nombre de priorités robustes, appels prévisibles, activités recommandées, état de la collecte, puis les priorités de chaque année."

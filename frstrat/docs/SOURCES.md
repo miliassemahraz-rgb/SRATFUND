@@ -584,6 +584,10 @@ Le texte libre `objectif` est conservé pour les bénéficiaires vérifiés pers
 
 La commande ne réécrit que les fichiers changés, puis contrôle qu'il ne reste aucune occurrence du motif (code de sortie 1 sinon). Limites : voir HF-108. Ce masquage réduit le risque, il ne garantit pas qu'aucun nom ne figure dans un texte libre.
 
+## 12. Étude de causalité (HF-109, proposée) : usage des données déjà collectées
+
+Aucune source nouvelle. L'étude lit les tables `aap`, `contexte_long` (séries mensuelles), `budget_etat` et le panel. Limites des données d'appels : les jeux ANR (investissements d'avenir) et Occitanie n'ont pas de date d'ouverture ; la majorité des dates de `aap_tee` sont des 1er janvier (dates imputées), retirées de l'étude mensuelle. Voir `CAUSALITE.md`.
+
 ## Décisions demandées au commanditaire
 
 1. **Fiabilité sur 2026.** 2026 n'est pas complète. Options : (a) mesurer la fiabilité sur la validation croisée par famille de dispositifs (2023-2025) ; (b) attendre mi-2027 et publier 2026 plus tard. **Recommandation : (a)**, avec l'interface qui indique « fiabilité mesurée par validation croisée ».

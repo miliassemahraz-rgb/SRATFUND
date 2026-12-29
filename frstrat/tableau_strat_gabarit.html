@@ -442,6 +442,7 @@ footer .libelle{max-width:90ch}
         <li><a href="#scenarios" data-route="scenarios">Scénarios</a></li>
         <li><a href="#france-2030" data-route="france-2030">France 2030</a></li>
         <li><a href="#synthese" data-route="synthese">Note de synthèse</a></li>
+        <li><a href="#causalite" data-route="causalite">Causalité (étude)</a></li>
         <li><a href="#methode" data-route="methode">Méthode et fiabilité</a></li>
       </ul>
     </nav>
@@ -578,6 +579,14 @@ footer .libelle{max-width:90ch}
       <button type="button" class="btn-sec" id="synth-imprimer">Imprimer / PDF</button>
     </div>
     <div id="synth-corps"></div>
+  </div></div>
+</section>
+
+<section class="vue" id="v-causalite" aria-labelledby="t-causal" hidden>
+  <div class="bande"><div class="cadre">
+    <h2 id="t-causal">Causalité (étude)</h2>
+    <p class="intro">Les indicateurs de contexte précèdent-ils l'ouverture des appels, et les priorités budgétaires du gouvernement précèdent-elles les appels et les aides ? Étude affichée seulement : elle n'entre ni dans les prévisions ni dans le classement.</p>
+    <div id="causal-corps"></div>
   </div></div>
 </section>
 
@@ -2516,6 +2525,60 @@ function rendreFiche() {
   z.appendChild(b5);
 }
 
+/* ---------- causalité (HF-109) : affichage seulement ---------- */
+const NOM_CIBLE_C = {nationale: 'Appels nationaux', regionale: 'Appels régionaux', europeenne: 'Appels européens (contrôle négatif)', B1_nombre_appels: 'Nombre d\'appels ouverts', B2_variation_montants: 'Variation des montants versés'};
+function nomCibleC(c) { return NOM_CIBLE_C[c] || (String(c).indexOf('famille:') === 0 ? 'Famille ' + nomFamille(c.slice(8)) : c); }
+const ETAT_C = {et: null, v: null};
+function nbC(x, d) { return x == null ? 'n/d' : nb(x, d); }
+function rendreCausalite() {
+  const z = vider($('causal-corps')), C = D.causalite;
+  if (!D.present || !C) { z.appendChild(attente('causalite')); return; }
+  z.appendChild(h('h3', {id: 'causal-resume'}, C.resume));
+  z.appendChild(h('p', {style: 'margin:8px 0 16px'}, h('b', null, 'Une antériorité prédictive n\'est pas une preuve de cause.'), ' Règle HF-109, statut proposé ; séries lues jusqu\'au mois ' + (C.mois || 'n/d') + '.'));
+  z.appendChild(h('div', {c: 'mentions', role: 'note', 'aria-label': 'Libellé obligatoire des prévisions'}, h('p', {c: 'mention'}, C.mention)));
+  const outils = h('div', {c: 'outils'});
+  const bE = h('div'); outils.appendChild(groupe('Étude', bE));
+  bascule(bE, [{k: null, l: 'Toutes'}, {k: 'A', l: 'A : contexte'}, {k: 'B', l: 'B : priorités'}], ETAT_C.et, k => { ETAT_C.et = k; rendreCausalite(); }, 'Filtrer par étude');
+  const tous = C.tests.map(t => Object.assign({}, t)).concat((C.b || []).map(t => ({et: 'B', ci: t.ci, ind: 'Variation des crédits (PLF contre LFI)', rr: t.rr, coef: t.coef, eb: t.eb, eh: t.eh, q: t.q, pl: t.pl, v: t.v, mo: t.mo, b: true})));
+  const verdicts = Array.from(new Set(tous.map(t => t.v)));
+  const bV = h('div'); outils.appendChild(groupe('Verdict', bV));
+  bascule(bV, [{k: null, l: 'Tous'}].concat(verdicts.map(v => ({k: v, l: v.replace(/^./, c => c.toUpperCase())}))), ETAT_C.v, k => { ETAT_C.v = k; rendreCausalite(); }, 'Filtrer par verdict');
+  z.appendChild(outils);
+  const l = tous.filter(t => (!ETAT_C.et || t.et === ETAT_C.et) && (!ETAT_C.v || t.v === ETAT_C.v));
+  z.appendChild(h('p', {c: 'compte', id: 'causal-compte', 'aria-live': 'polite'}, pl(l.length, 'test affiché', 'tests affichés') + ' sur ' + nb(tous.length) + '.'));
+  const effet = t => {
+    if (t.b && t.rr == null) return t.coef == null ? 'n/d' : 'coefficient ' + nb(t.coef, 2) + ' [' + nbC(t.eb, 2) + ' ; ' + nbC(t.eh, 2) + ']';
+    if (t.b) return 'rapport de taux ' + nb(t.rr, 2) + ' ; coefficient ' + nbC(t.coef, 2) + ' [' + nbC(t.eb, 2) + ' ; ' + nbC(t.eh, 2) + ']';
+    return t.rr == null ? (t.mo || 'n/d') : nb(t.rr, 2) + ' [' + nbC(t.eb, 2) + ' ; ' + nbC(t.eh, 2) + ']';
+  };
+  const gain = t => t.b ? 'non applicable' : t.dv ? 'non exploitable' : t.g == null ? (t.v === 'non testable' ? 'n/d' : 'non calculable') : (t.g >= 0 ? '+' : '−') + nb(Math.abs(t.g), 2);
+  const tb = h('tbody', null, l.map(t => h('tr', null, h('td', null, t.et), h('td', null, nomCibleC(t.ci)), h('td', null, t.ind), h('td', {c: 'n'}, t.l != null ? t.l + ' mois' : 'année'),
+    h('td', null, effet(t)), h('td', {c: 'n'}, nbC(t.q, 3)), h('td', {c: 'n'}, nbC(t.pl, 3)), h('td', {c: 'n'}, gain(t)), h('td', null, t.v))));
+  z.appendChild(h('div', {c: 'tab-def'}, h('table', {id: 'tab-causal'}, h('caption', {c: 'petit', style: 'text-align:left;padding:0 0 6px'}, 'Tests d\'antériorité prédictive. Effet : rapport de taux pour un écart-type de plus, avec intervalle à 95 % ; q : p corrigée des tests multiples ; placebo : p du même modèle avec l\'indicateur pris dans le futur.'),
+    h('thead', null, h('tr', null, ['Étude', 'Cible', 'Indicateur', 'Décalage', 'Effet', 'q', 'Placebo (p)', 'Gain hors échantillon', 'Verdict'].map(t => h('th', {scope: 'col'}, t)))), tb)));
+  const bB = h('div', {id: 'causal-b', style: 'margin-top:24px'}, h('h3', null, 'Les priorités du gouvernement précèdent-elles les appels et les aides ?'));
+  (C.b || []).forEach(t => {
+    const quoi = t.ci === 'B1_nombre_appels' ? 'Quand les crédits proposés pour une famille montent, le nombre d\'appels ouverts l\'année visée' : 'Quand les crédits proposés pour une famille montent, les montants versés l\'année visée';
+    const rep = t.v === 'non testable' ? ' : non testable (' + (t.mo || 'données insuffisantes') + ').' : ' : ' + t.v + '. ' + pl(t.nf || 0, 'famille', 'familles') + ', ' + pl(t.na || 0, 'année', 'années') + ', coefficient ' + nbC(t.coef, 2) + ' [' + nbC(t.eb, 2) + ' ; ' + nbC(t.eh, 2) + '], p par permutation ' + nbC(t.p, 2) + ', placebo ' + nbC(t.pl, 2) + ' ; première et seconde moitiés : ' + nbC(t.m1, 2) + ' et ' + nbC(t.m2, 2) + '.';
+    bB.appendChild(h('p', {style: 'margin-top:8px'}, quoi + rep));
+  });
+  const inv = C.inverse || {};
+  bB.appendChild(h('p', {style: 'margin-top:8px'}, 'Causalité inverse (les montants versés l\'année précédente précèdent-ils le budget proposé ?) : coefficient ' + nbC(inv.coef, 2) + ', p ' + nbC(inv.p, 2) + (inv.alerte ? ' : alerte.' : ' : pas d\'alerte.')));
+  z.appendChild(bB);
+  const sans = (C.dates || []).filter(x => !x.n).map(x => x.s);
+  const retires = (C.dates || []).filter(x => x.r);
+  const div = C.tests.filter(t => t.dv).length;
+  const neg = C.negatif || {};
+  z.appendChild(h('div', {id: 'causal-limites', style: 'margin-top:24px'}, h('h3', null, 'Limites'), h('ul', null,
+    retires.map(x => h('li', null, 'Dates imputées : ' + nb(x.r) + ' appels de ' + x.s + ' datés d\'un 1er janvier (sur ' + nb(x.n) + ' datés) sont retirés de l\'étude mensuelle ; ils restent comptés par année.')),
+    sans.length ? h('li', null, 'Sources sans aucune date d\'ouverture, absentes de l\'étude : ' + sans.join(', ') + '.') : null,
+    h('li', null, 'Peu d\'années : ' + (C.series || []).map(s => nomCibleC(s.ci) + ' depuis ' + s.debut + ' (' + nb(s.n) + ' appels)').join(' ; ') + '.'),
+    div ? h('li', null, pl(div, 'test a', 'tests ont') + ' des prévisions hors échantillon divergentes : le gain est non exploitable.') : null,
+    h('li', null, 'Contrôle négatif (appels européens) : ' + pl(neg.n_testables || 0, 'test', 'tests') + ', ' + pl(neg.n_alertes_artefact || 0, 'alerte', 'alertes') + ' d\'artefact.'),
+    h('li', null, 'Peu de familles, qui partagent souvent les mêmes programmes budgétaires : l\'étude B a très peu de puissance.'),
+    h('li', null, '« Pas d\'antériorité détectée » ne veut pas dire qu\'il n\'y a aucun effet.'))));
+}
+
 /* navigation sans dépendre des ancres : dans un cadre intégré (claude.ai, page de chargement), « #x » peut viser
    l'adresse de la page parente et recharger le cadre ; on intercepte donc les liens internes. */
 let CIBLE = null;
@@ -2536,7 +2599,7 @@ window.addEventListener('hashchange', () => { CIBLE = null; });
 /* ---------- routage ---------- */
 const ROUTES = {'vue-ensemble': ['Vue d\'ensemble', null], opportunites: ['Opportunités ouvertes', rendreOpportunites], 'feuille-de-route': ['Feuille de route', rendreFeuille], 'appels-a-projets': ['Appels à projets', rendreAap],
   'activites-clients': ['Activités et clients', rendreActivites], profil: ['Clients cibles', rendreProfil], previsions: ['Prévisions', rendrePrevisions], multicritere: ['Multicritère', rendreMulticritere],
-  scenarios: ['Scénarios', rendreScenarios], 'france-2030': ['France 2030', rendreFrance2030], synthese: ['Note de synthèse', rendreSynthese], methode: ['Méthode et fiabilité', rendreMethode],
+  scenarios: ['Scénarios', rendreScenarios], 'france-2030': ['France 2030', rendreFrance2030], synthese: ['Note de synthèse', rendreSynthese], causalite: ['Causalité (étude)', rendreCausalite], methode: ['Méthode et fiabilité', rendreMethode],
   dispositif: ['Fiche d\'un dispositif', rendreFiche]};
 function majBords(nav) { nav.classList.toggle('bg', nav.scrollLeft > 2); nav.classList.toggle('bd', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2); }
 let ROUTE = null, FICHE = null, RETOUR = null;

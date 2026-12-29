@@ -255,6 +255,33 @@ async function verifierFiche(navigateur, enIframe) {
   await ctx.close();
 }
 
+/* Causalité (étude, HF-109) : section visible, mention, filtres. */
+async function verifierCausalite(navigateur, enIframe) {
+  const nom = 'causalité' + (enIframe ? ' (iframe)' : '');
+  console.log('--- strat : ' + nom);
+  fs.mkdirSync(CAPTURES, { recursive: true });
+  const { ctx, page, erreurs } = await nouvellePage(navigateur, { viewport: { width: 1280, height: 900 } });
+  let cible = page;
+  if (enIframe) cible = await ouvrirIframe(page, PAGES.strat.fichier); else await ouvrirDirect(page, PAGES.strat.fichier);
+  await aller(cible, 'causalite');
+  verifie(await cible.isVisible('#v-causalite'), nom + ' : section visible par le menu');
+  const txt = await cible.innerText('#causal-corps');
+  verifie(/antériorité prédictive/i.test(await cible.innerText('#causal-resume')), nom + ' : phrase de résumé en tête');
+  verifie(/Une antériorité prédictive n'est pas une preuve de cause\./.test(txt), nom + ' : rappel « pas une preuve de cause »');
+  verifie(/Prévision indicative ; fiabilité mesurée : .* un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains\./.test(txt), nom + ' : mention obligatoire');
+  const n = await cible.evaluate(() => document.querySelectorAll('#tab-causal tbody tr').length);
+  await cible.click('#v-causalite .bascule button:has-text("B : priorités")'); await attends(200);
+  const nB = await cible.evaluate(() => document.querySelectorAll('#tab-causal tbody tr').length);
+  verifie(n > nB && nB === 2, nom + ' : filtre par étude (' + n + ' tests, ' + nB + ' en étude B)');
+  await cible.click('#v-causalite .bascule button:has-text("Toutes")'); await attends(200);
+  await cible.click('#v-causalite .bascule[aria-label="Filtrer par verdict"] button >> nth=1'); await attends(200);
+  verifie(await cible.evaluate(() => { const l = document.querySelectorAll('#tab-causal tbody tr'); return l.length > 0 && new Set([...l].map(r => r.lastChild.textContent)).size === 1; }), nom + ' : filtre par verdict');
+  verifie(await cible.evaluate(() => !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(document.body.innerText)), nom + ' : aucun identifiant à 9 chiffres');
+  await page.screenshot({ path: path.join(CAPTURES, 'causalite' + (enIframe ? '-iframe' : '') + '.png') });
+  verifie(erreurs.length === 0, nom + ' : aucune erreur console / réseau (' + erreurs.join(' | ') + ')');
+  await ctx.close();
+}
+
 /* Ciblage par profil (HF-89) : sélection d'un profil, résultat, liens vers les fiches, profil insuffisant, classement, mention. */
 async function verifierProfil(navigateur, enIframe) {
   const nom = 'profil' + (enIframe ? ' (iframe)' : '');
@@ -534,6 +561,8 @@ async function verifierQualite(navigateur) {
   await verifierFrance2030(navigateur, true);
   await verifierFiche(navigateur, false);
   await verifierFiche(navigateur, true);
+  await verifierCausalite(navigateur, false);
+  await verifierCausalite(navigateur, true);
   for (const nom of Object.keys(PAGES)) {
     const cfg = PAGES[nom];
     /* chargement direct, 1280 x 800 */

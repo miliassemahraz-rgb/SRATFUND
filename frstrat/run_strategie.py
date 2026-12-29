@@ -507,6 +507,19 @@ def _publier(ctx: Contexte) -> Path:
     return final
 
 
+def _causalite(ctx: Contexte, final: Path) -> None:
+    """Étude de causalité (HF-109, proposée) sur la version publiée : affichage seulement. Un échec n'empêche rien."""
+    if not (final / "meta.json").is_file():
+        return
+    try:
+        from frstrat import causalite
+        causalite.executer(final, panel=ctx.processed / "panel.parquet", collecte_base=ctx.collecte_base,
+                           version_collecte=ctx.version)
+    except Exception as e:                                    # noqa: BLE001 : étude facultative
+        print(f"ALERTE : étude de causalité non calculée ({type(e).__name__} : {e}). La stratégie reste publiée.",
+              file=sys.stderr)
+
+
 def strategie_complete(etapes=ETAPES, *, version: str | None = None, processed: Path = PROCESSED,
                        resultats: Path = RESULTS, collecte_base: Path | None = None, catalogue: Path | None = None,
                        sans_deduites: bool = False, profil: dict | None = None) -> int:
@@ -542,6 +555,7 @@ def strategie_complete(etapes=ETAPES, *, version: str | None = None, processed: 
         if "mcda" in ordre:
             final = _publier(ctx)
             _archiver_instantane(ctx)
+            _causalite(ctx, final)
             print(f"\nStratégie publiée : {final} (version de collecte {version_c}) ; CURRENT = {version_c}.")
         else:
             print("\nÉtape mcda non demandée : aucun résultat publié, `results/fr/CURRENT` inchangé.")

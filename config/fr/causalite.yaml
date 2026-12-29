@@ -1,0 +1,50 @@
+# Étude de causalité (HF-109, statut « proposée »). Réglages FIXÉS AVANT TOUTE MESURE : aucun n'est changé au vu des
+# résultats, aucun test n'est gardé ou écarté selon son score. Méthode : frstrat/docs/CAUSALITE.md.
+# L'étude n'alimente AUCUNE prévision ni le classement (affichage seulement).
+regle: HF-109
+statut: proposee
+graine: 20261229
+
+etude_a:
+  # Nationale : aap_anr_dgpie et aap_tee ; régionale : aap_idf et aap_occitanie ; européenne : aap_eu.
+  origines:
+    nationale: [aap_anr_dgpie, aap_tee]
+    regionale: [aap_idf, aap_occitanie]
+    europeenne: [aap_eu]
+  origines_par_famille: [nationale, regionale]   # séries par famille : ces origines réunies
+  origine_controle_negatif: europeenne
+  min_mois_actifs_famille: 24                    # mois avec au moins un appel
+  retards_mois: [1, 3, 6, 12]                    # L
+  retards_propres: [1, 12]                       # lags de log(1 + compte)
+  # Dates imputées (correction fixée avant la nouvelle mesure) : si plus de `part_max` des dates d'ouverture d'une source
+  # sont un 1er janvier, ses appels datés d'un 1er janvier sont retirés de l'étude A (mensuelle) ; B1 (annuelle) les garde.
+  dates_imputees: {jour: 1, mois: 1, part_max: 0.5}
+  difference_mois: 12                            # variation log (série > 0) sinon différence
+  publication:
+    jours_par_mois: 31                           # décalage = plafond(délai de publication / 31) ...
+    decalage_minimal_mois: 1                     # ... et au moins 1 mois (aussi quand le délai est inconnu)
+  seuil_surdispersion: 1.5                       # déviance / ddl du modèle sans indicateur : au-delà, binomiale négative
+  seuil_fdr: 0.10                                # Benjamini-Hochberg sur tous les tests de l'étude A
+  seuil_placebo: 0.05                            # p nominale : en dessous, placebo « significatif »
+  min_observations: 24
+  hors_echantillon:
+    min_origines: 3                              # origines annuelles (janvier), apprentissage >= min_observations
+    horizon_max_mois: 12
+    # Prévision DIRECTE (correction fixée avant la nouvelle mesure) : un modèle par horizon h, avec la seule information
+    # connue à l'origine. Indicateur inconnu à l'origine (h > L) : contribution neutre. Si l'erreur moyenne dépasse le
+    # plus grand compte mensuel observé, le gain est « non exploitable » et le verdict ne peut pas être « antériorité
+    # prédictive détectée ».
+
+etude_b:
+  sources_appels: [aap_anr_dgpie, aap_tee, aap_idf, aap_occitanie]
+  annees_appels: [2019, 2026]                    # années complètes seulement
+  annees_montants: [2016, 2025]                  # années complètes seulement
+  permutations: 1000
+  bootstrap: 1000
+  niveau_ic: 0.95
+  seuil_fdr: 0.10                                # Benjamini-Hochberg sur les tests principaux de l'étude B
+  seuil_placebo: 0.05                            # aussi pour l'alerte de causalité inverse
+  min_familles: 4
+  min_annees: 6
+
+mention: "Prévision indicative ; fiabilité mesurée : {fiabilite} ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains."
