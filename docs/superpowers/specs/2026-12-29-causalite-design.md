@@ -1,6 +1,6 @@
 # Module causalité : effet d'une annonce phare de la Commission sur le budget des appels
 
-Statut : proposée le 29/12/2026, à approuver. Planification opus niveau moyen, développement Sonnet niveau moyen
+Statut : proposée le 29/12/2026, approuvée le 29/12/2026 (« Approuver la spec »). Planification opus niveau moyen, développement Sonnet niveau moyen
 (consigne de l'utilisateur).
 
 ## 1. Intention
