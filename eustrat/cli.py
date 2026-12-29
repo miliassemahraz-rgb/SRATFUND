@@ -301,6 +301,21 @@ def cmd_forecast_lissage(args):
             print(moy.groupby("methode")["valeur"].mean().round(3).to_string())
 
 
+def cmd_forecast_causalite(args):
+    from .forecast.causalite import MENTION_CAUSALE, NON_ESTIMABLE
+    from .forecast.causalite_run import build
+    from .versions import results_version
+    with run("forecast-causalite") as r:
+        res = build(r, args.version or results_version())
+        a, p = res["effet_apres"], res["placebos"]["p"]
+        effet, bas, haut = (NON_ESTIMABLE if a[k] is None else f"{a[k]:.3f}" for k in ("effet", "bas", "haut"))
+        print("décision :", res["decision"]["texte"])
+        print(f"effet moyen après (écart de log) : {effet} ; intervalle à 95 % : {bas} à {haut}")
+        print("part des placebos :", NON_ESTIMABLE if p is None else f"{p:.3f}")
+        print("variante adoptée :", res["variante"]["adoptee"])
+        print("mention :", MENTION_CAUSALE)
+
+
 def cmd_forecast_note(args):
     from .forecast.note import build_note
     from .versions import results_version
@@ -420,6 +435,10 @@ def main(argv=None):
     s = sub.add_parser("forecast-lissage", help="exploratoire : lissage SES/Holt et groupes d'entreprises (H-37)")
     s.add_argument("--version", default=None)
     s.set_defaults(func=cmd_forecast_lissage)
+    s = sub.add_parser("forecast-causalite",
+                       help="H-38 : effet des annonces phares sur le budget des appels (étude causale)")
+    s.add_argument("--version", default=None)
+    s.set_defaults(func=cmd_forecast_causalite)
     s = sub.add_parser("forecast-note", help="J6 : note stratégique (Word et PDF)")
     s.add_argument("--version", default=None)
     s.set_defaults(func=cmd_forecast_note)

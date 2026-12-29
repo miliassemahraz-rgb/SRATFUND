@@ -724,3 +724,210 @@ def test_modele_applique():
     from eustrat.forecast.causalite_variante import base_model, modele_applique
     assert modele_applique({"modele_retenu": "C", "adoption_R": {"applique": True}}) == "R"
     assert modele_applique({"modele_retenu": "C+causal"}) == "C+causal" and base_model("C+causal") == "C"
+
+
+# --- Assemblage, sorties et commande (Task 10) ---
+
+def _out(tmp_path):
+    return tmp_path / "results" / "forecast" / "vX" / "causalite.json"
+
+
+def _backtest_file(tmp_path):
+    return tmp_path / "results" / "forecast" / "backtest.json"
+
+
+def _build(monkeypatch, tmp_path, **panel):
+    """`build` sur entrées synthétiques ; toutes les écritures restent dans tmp_path."""
+    from eustrat.forecast import backtest as B, causalite_run as CR
+    monkeypatch.setattr(CR, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(B, "OUT", _backtest_file(tmp_path))
+    monkeypatch.setattr(B, "_origin", lambda *a, **k: pytest.fail("un test de build lit les plis réels"))
+    if not B.OUT.exists():
+        B.OUT.parent.mkdir(parents=True, exist_ok=True)
+        B.OUT.write_text(json.dumps({"modele_retenu": "C"}), encoding="utf-8")
+    Y, E = _panel(**panel)
+    inputs = {"com": _com_from(E), "priorities": list(Y.index), "Y": Y, "bt": {"modele_retenu": "C"}}
+    return CR.build(_run(), "vX", inputs=inputs, n_tirages=50)
+
+
+def _placebos(monkeypatch, p):
+    """Part des placebos imposée : sur le panneau sans bruit, les permutations ne départagent pas."""
+    from eustrat.forecast import causalite as K
+    monkeypatch.setattr(K, "placebo", lambda *a, **k: {"p": p, "n": 50, "resume": {}})
+
+
+def _strict(path):
+    def interdit(c):
+        raise ValueError(f"constante non JSON : {c}")
+    return json.loads(path.read_text(encoding="utf-8"), parse_constant=interdit)
+
+
+def _csv(tmp_path, name):
+    return pd.read_csv(_out(tmp_path).parent / name, encoding="utf-8-sig")
+
+
+def _sans_mesures(texte):
+    return texte.replace("precision_top20_hausse", "")          # nom de mesure, seule exception permise
+
+
+def test_build_regle_ecrite_avant_calcul(monkeypatch, tmp_path):
+    from eustrat.forecast import causalite as K
+    seen = []
+    real = K.att_cells
+
+    def spy(*a, **k):
+        disk = json.loads(_out(tmp_path).read_text())
+        assert "regle" in disk and disk["ecrite_le"], "ATT calculé avant l'écriture de la règle"
+        seen.append(disk["ecrite_le"])
+        return real(*a, **k)
+    monkeypatch.setattr(K, "att_cells", spy)
+    res = _build(monkeypatch, tmp_path)
+    assert seen and res["ecrite_le"] == seen[0] <= res["calcule_le"]
+    assert set(res["regle"]) == {"seuil", "variante"}
+
+
+def test_build_sorties(monkeypatch, tmp_path):
+    from eustrat.forecast.causalite import MENTION_CAUSALE
+    from eustrat.forecast.causalite_run import HEADERS_DELAIS
+    res = _build(monkeypatch, tmp_path)
+    assert _strict(_out(tmp_path)) == res
+    assert set(res) >= {"regle", "ecrite_le", "calcule_le", "run_id", "version", "annees_entree", "vagues",
+                        "exclues_sans_annee_avant", "att", "delais", "effet_apres", "tests", "decision",
+                        "controle_effets_fixes", "placebos", "variante", "mentions", "limites", "empreintes",
+                        "graine", "n_tirages"}
+    assert res["graine"] == 20261229 and res["n_tirages"] == 50 and res["version"] == "vX"
+    assert [d["delai"] for d in res["delais"]] == [-3, -2, -1, 0, 1, 2]
+    assert res["delais"][2]["statut"] == "0 par construction" and res["delais"][3]["statut"] == "estimé"
+    assert set(res["variante"]) == {"calculee", "base", "plis", "mesure_2026", "verdict", "adoptee",
+                                    "theta_production"}
+    assert set(res["variante"]["theta_production"]) == {"0", "1", "2"}
+    assert any(k.endswith("backtest.json") for k in res["empreintes"])
+    d = _csv(tmp_path, "causalite_delais.csv")
+    assert list(d.columns) == list(HEADERS_DELAIS.values()) and d["Délai (années)"].tolist() == [-3, -2, -1, 0, 1, 2]
+    assert (d["Mention"] == MENTION_CAUSALE).all()
+    s = _csv(tmp_path, "causalite_site.csv")
+    assert s.bloc.tolist()[:3] == ["constat", "decision", "controle"] and MENTION_CAUSALE in s.texte.tolist()
+    assert s.bloc.tolist()[-2:] == ["mention", "mention_scores"]
+    blob = json.dumps(res, ensure_ascii=False) + " ".join(s.texte)
+    assert not re.search(r"hauss|baiss", _sans_mesures(blob))
+    assert '"pic"' not in blob and '"name"' not in blob and "NaN" not in blob
+    assert {r["priority_id"]: r["doc_id"] for r in res["annees_entree"] if r["annee"]}       # source citée
+    assert all(r["doc_id"] and r["date"] and r["url"] for r in res["annees_entree"] if r["annee"])
+
+
+def test_build_vagues_publiees_depuis_les_donnees(monkeypatch, tmp_path):
+    from eustrat.forecast.causalite_run import LIMITES
+    _placebos(monkeypatch, 1.0)
+    res = _build(monkeypatch, tmp_path, sizes={2019: 1, 2020: 2, 2021: 1, 2022: 3, 2023: 4, 2025: 2})
+    assert res["vagues"] == {"2022": 3, "2023": 4, "2024": 0, "2025": 2}
+    assert res["exclues_sans_annee_avant"] == {"2019": 1, "2020": 2, "2021": 1}
+    assert res["limites"] == list(LIMITES)
+    texte = " ".join(LIMITES)
+    assert "seules les priorités de la vague 2025 sont concernées" in texte and "2019, 2020 et 2021" in texte
+    assert not re.search(r"au plus|\b34\b|\d+ priorités", texte) and not re.search(r"hauss|baiss", texte)
+
+
+def test_build_non_demontre_backtest_intact(monkeypatch, tmp_path):
+    from eustrat.forecast import causalite_variante as V
+    from eustrat.forecast.causalite import DEMONTRE
+    monkeypatch.setattr(V, "variant_backtest", lambda *a, **k: pytest.fail("variante calculée sans effet démontré"))
+    _backtest_file(tmp_path).parent.mkdir(parents=True)
+    _backtest_file(tmp_path).write_bytes(b'{"modele_retenu":   "C"}\n')
+    res = _build(monkeypatch, tmp_path, effects={0: 0, 1: 0, 2: 0}, noise=.3)
+    assert res["decision"]["decision"] != DEMONTRE
+    assert res["variante"]["calculee"] is False and res["variante"]["adoptee"] is False
+    assert res["variante"]["base"] == "C" and res["variante"]["verdict"]["ok"] is False
+    assert _backtest_file(tmp_path).read_bytes() == b'{"modele_retenu":   "C"}\n'
+    s = _csv(tmp_path, "causalite_site.csv").set_index("bloc").texte
+    assert s["constat"].startswith("Pas d'effet démontrable")
+    assert s["mention_scores"] == "Un score n'établit pas de lien de cause à effet."
+
+
+@pytest.mark.parametrize("ok", [True, False])
+def test_build_demontre_variante_et_adoption(monkeypatch, tmp_path, ok):
+    from eustrat.forecast import causalite_variante as V
+    from eustrat.forecast.causalite import DEMONTRE, MENTION_SCORE_VARIANTE
+    calls = []
+    vb = {"base": "C", "variante": "C+causal", "plis": {}, "mesure_2026": {"modeles": {}}}
+    monkeypatch.setattr(V, "variant_backtest", lambda base, com, bt: calls.append(base) or vb)
+    monkeypatch.setattr(V, "adoption_verdict_causal", lambda rule, decision, v: (ok, {"ok": ok}))
+    monkeypatch.setattr(V, "apply_adoption", lambda path, v, verdict: calls.append(path) or verdict["ok"])
+    _placebos(monkeypatch, 0.0)
+    res = _build(monkeypatch, tmp_path, noise=.05, seed=7)
+    assert res["decision"]["decision"] == DEMONTRE and calls == ["C", _backtest_file(tmp_path)]
+    assert res["variante"]["calculee"] is True and res["variante"]["adoptee"] is ok
+    s = _csv(tmp_path, "causalite_site.csv").set_index("bloc").texte
+    assert s["constat"].startswith("Après l'entrée d'une priorité dans un document phare")
+    assert "+" in s["constat"] and "," in s["constat"]
+    assert (s["mention_scores"] == MENTION_SCORE_VARIANTE) is ok
+
+
+def test_build_donnees_insuffisantes_json_valide(monkeypatch, tmp_path):
+    from eustrat.forecast.causalite import ECHECS, INSUFFISANT
+    res = _build(monkeypatch, tmp_path, sizes={2025: 3}, never=0)
+    assert res["decision"]["decision"] == INSUFFISANT and len(res["decision"]["condition_echouee"]) == 3
+    assert _strict(_out(tmp_path))["effet_apres"]["effet"] is None
+    d = _csv(tmp_path, "causalite_delais.csv").set_index("Délai (années)")
+    for e in (0, 1, 2):
+        assert d.loc[e, "Statut"] == "non estimable" and d.loc[e, "Effet (écart de log)"] == "non estimable"
+        assert d.loc[e, "Bas (95 %)"] == "non estimable" and d.loc[e, "Haut (95 %)"] == "non estimable"
+    s = _csv(tmp_path, "causalite_site.csv")
+    assert s.set_index("bloc").texte["decision"] == INSUFFISANT
+    assert not any(label in t for t in s.texte for label in ECHECS.values())
+
+
+def test_site_texts_valeurs_absentes():
+    from eustrat.forecast.causalite import DEMONTRE, MENTION_CONTROLE
+    from eustrat.forecast.causalite_run import site_texts
+    res = {"decision": {"decision": DEMONTRE, "texte": DEMONTRE},
+           "effet_apres": {"effet": -.125, "bas": None, "haut": None},
+           "controle_effets_fixes": {"coefficients": {"-3": None, "0": .12, "1": 0.0}},
+           "variante": {"adoptee": False}}
+    s = {r["bloc"]: r["texte"] for r in site_texts(res)}
+    assert "-0,12" in s["constat"] or "-0,13" in s["constat"]
+    assert "intervalle à 95 % : non estimable à non estimable" in s["constat"]
+    assert MENTION_CONTROLE in s["controle"] and "-3 : non estimable" in s["controle"]
+    assert "0 : +0,12" in s["controle"] and "+2 : non estimable" in s["controle"]
+    assert not re.search(r"None|nan", " ".join(s.values()))
+
+
+def test_regle_horodatage_conserve(monkeypatch, tmp_path):
+    from eustrat.forecast import causalite as K, causalite_run as CR
+    first = _build(monkeypatch, tmp_path)
+    avant = "2000-01-01T00:00:00+00:00"
+    disk = json.loads(_out(tmp_path).read_text(encoding="utf-8"))
+    _out(tmp_path).write_text(json.dumps({**disk, "ecrite_le": avant}), encoding="utf-8")
+    second = _build(monkeypatch, tmp_path)
+    assert second["ecrite_le"] == avant and second["regle"] == first["regle"] and "regles_precedentes" not in second
+    rule = K.decision_rule()
+    monkeypatch.setattr(K, "decision_rule", lambda: {**rule, "texte": "autre règle"})
+    third = _build(monkeypatch, tmp_path)
+    assert third["ecrite_le"] != avant and third["regle"]["seuil"]["texte"] == "autre règle"
+    assert len(third["regles_precedentes"]) == 1
+    assert third["regles_precedentes"][0]["ecrite_le"] == avant
+    assert third["regles_precedentes"][0]["regle"] == first["regle"]
+    again = CR._write_rule_first(_out(tmp_path), _run())              # l'historique des règles n'est pas perdu
+    assert again["ecrite_le"] == third["ecrite_le"] and again["regles_precedentes"] == third["regles_precedentes"]
+
+
+def test_cli_forecast_causalite(monkeypatch, capsys):
+    from contextlib import contextmanager
+    import eustrat.cli as cli
+    from eustrat.forecast import causalite_run as CR
+    from eustrat.forecast.causalite import MENTION_CAUSALE
+    calls = []
+
+    @contextmanager
+    def fake_run(step):
+        calls.append(step)
+        yield _run()
+    monkeypatch.setattr(cli, "run", fake_run)
+    monkeypatch.setattr(CR, "build", lambda r, version: calls.append(version) or {
+        "decision": {"texte": "effet non démontré (données insuffisantes)"},
+        "effet_apres": {"effet": None, "bas": None, "haut": None}, "placebos": {"p": None},
+        "variante": {"adoptee": False}})
+    cli.main(["forecast-causalite", "--version", "vX"])
+    out = capsys.readouterr().out
+    assert calls == ["forecast-causalite", "vX"]
+    assert "effet non démontré (données insuffisantes)" in out and MENTION_CAUSALE in out
+    assert "variante adoptée : False" in out and "non estimable" in out and "None" not in out
