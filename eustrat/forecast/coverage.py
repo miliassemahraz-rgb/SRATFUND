@@ -51,6 +51,14 @@ def _faible(couverture) -> bool:
     return couverture is not None and couverture == couverture and couverture < SEUIL_COUVERTURE
 
 
+def _base(modele):
+    """Modèle de base d'une variante causale (« R+causal » -> « R ») : mêmes libellés et remarques."""
+    if not isinstance(modele, str):
+        return modele
+    from .causalite_variante import base_model     # import tardif : causalite_variante importe ce module
+    return base_model(modele)
+
+
 def trend_label(tendance, published, couverture=None, modele="C") -> str:
     """Libellé de position d'une valeur stockée. Modèle C : position habituelle quelle que soit κ_i (amendement du
     13/12 : plus de « non classée ») ; une « baisse » sans aucun appel publié pour l'année suivante est marquée
@@ -59,6 +67,7 @@ def trend_label(tendance, published, couverture=None, modele="C") -> str:
     passe telle quelle."""
     if not isinstance(tendance, str):
         return tendance
+    modele = _base(modele)
     if modele == "R":
         return POSITION_LABELS.get(tendance, tendance)
     if tendance == "baisse" and published is not None and not bool(published):
@@ -72,6 +81,7 @@ def position_remark(couverture, modele, tendance=None, published=None) -> str:
     (tendance et publication fournies) : pas de double mention."""
     if not _faible(couverture):
         return ""
+    modele = _base(modele)
     if modele != "R" and trend_label(tendance, published, couverture, modele) == NOT_PUBLISHED:
         return ""
     return MENTION_TENDANCE if modele == "R" else REMARQUE_COUVERTURE_C
@@ -130,7 +140,7 @@ def missing_programmes_line(cm: dict) -> list[str]:
         return []
     base = ("Programmes financés sur les douze derniers mois sans aucun appel publié pour l'année suivante : "
             + ", ".join(miss) + ". ")
-    if cm.get("modele") == "R":
+    if _base(cm.get("modele")) == "R":
         return [base + "Pour une priorité financée par ces programmes, la " + MENTION_TENDANCE + "."]
     return [base + "Une priorité financée par ces programmes peut être classée « " + POSITION_LABELS["baisse"]
             + " » faute d'appels connus, sans qu'aucune réduction ne soit annoncée."]

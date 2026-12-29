@@ -13,6 +13,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from ..forecast.causalite import MENTION_SCORE_VARIANTE
+from ..forecast.causalite_variante import SUFFIXE, base_model
 from ..forecast.coverage import (GROUP_NEW, HORS_PREVISION, MENTION_J7, NON_CLASSEE, NOT_PUBLISHED,
                                  below_all_folds_line, coverage_lines, position_remark, trend_label, COL_COUVERTURE)
 
@@ -82,8 +84,19 @@ def _years(origins) -> str:
     return f"{y[0]} à {y[-1]}" if y == list(range(y[0], y[-1] + 1)) else ", ".join(map(str, y))
 
 
+def cause_text(meta: dict) -> str:
+    """Mention sur les scores : celle de la variante causale si c'est elle qui est utilisée."""
+    return MENTION_SCORE_VARIANTE if model_used(meta).endswith(SUFFIXE) else CAUSE
+
+
 def folds_text(bt: dict, model: str) -> str:
-    """Plis du modèle, lus dans le test sur le passé : prévisions hors pli, puis réajustement."""
+    """Plis du modèle, lus dans le test sur le passé ; la variante causale reprend ceux de son modèle de base."""
+    text = _base_folds_text(bt, base_model(model))
+    return text + (", plus l'effet des annonces phares" if model.endswith(SUFFIXE) else "")
+
+
+def _base_folds_text(bt: dict, model: str) -> str:
+    """Prévisions hors pli, puis réajustement."""
     if model == "C":                    # H-33 : C n'apprend rien, il n'est ni réglé ni réajusté
         return (f"choisi sur ses prévisions hors pli sur les années cibles "
                 f"{_years((bt.get('choix_du_modele') or {}).get('plis'))}, sans aucun réglage ni réajustement")
@@ -111,8 +124,10 @@ def adoption_text(meta: dict) -> str:
 
 def model_used(meta: dict) -> str:
     """Modèle lu dans adoption_R.applique puis modele_retenu, jamais dans `adopte` seul."""
-    bt = meta.get("backtest") or {}
-    return "R" if _adoption(meta).get("applique") else bt.get("modele_retenu") or meta.get("modele") or "A"
+    retained = (meta.get("backtest") or {}).get("modele_retenu")
+    if _adoption(meta).get("applique"):
+        return "R" + (SUFFIXE if (retained or "").endswith(SUFFIXE) else "")
+    return retained or meta.get("modele") or "A"
 
 
 def _split(f: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -138,7 +153,7 @@ def reliability(meta: dict):
     k = model_used(meta)
     m = (m26.get("modeles") or {}).get(k, {})
     if not m:
-        ui.waiting("Fiabilité non mesurée", "Le test sur le passé n'a pas encore tourné. " + CAUSE)
+        ui.waiting("Fiabilité non mesurée", "Le test sur le passé n'a pas encore tourné. " + cause_text(meta))
         return
     pct = lambda x: f"{100 * x:.0f} %"
     body = (f"Fiabilité mesurée sur 2026, avec l'information disponible au 31/12/2025 (un an d'avance ; modèle "
@@ -148,12 +163,12 @@ def reliability(meta: dict):
             "exactes" + (", et aussi en moyenne de ses prévisions hors pli (H-33)"
                          if (bt.get("regle_affichage") or {}).get("condition_hors_pli") else "")
             + ", pour que ses tendances soient affichées.")
-    if "sous_haut_fourchette" in m and trends_shown(meta) and k not in ("C", "R"):   # C : fourchette non informative
+    if "sous_haut_fourchette" in m and trends_shown(meta) and base_model(k) not in ("C", "R"):   # C : fourchette non informative
         body += f" Montant réel sous le haut de fourchette pour {pct(m['sous_haut_fourchette'])}."
-    body += " Le moyen terme (2028-2034) n'a pas pu être testé. " + CAUSE
+    body += " Le moyen terme (2028-2034) n'a pas pu être testé. " + cause_text(meta)
     rows = ([(f"Modèle {k}", m)]
             + [(f"Candidat {c} (test exploratoire)", (m26.get("modeles") or {})[c]) for c in NEW_CANDIDATES
-               if c != k and c in (m26.get("modeles") or {})]
+               if c != base_model(k) and c in (m26.get("modeles") or {})]
             + [(REFS.get(r, r), v) for r, v in (m26.get("references") or {}).items()])
     cell = lambda x: f"<td>{escape(x, quote=False)}</td>"
     table = ("<table><tr><th></th><th>Corrélation de rang (croissance)</th><th>Top 20 des hausses</th>"
@@ -404,15 +419,15 @@ def forecast():
         ui.waiting("Prévisions pas encore calculées", "Lancer python -m eustrat forecast-backtest puis forecast.")
         return
     page(fc, data.forecast("forecast_a"), data.forecast("forecast_b"), data.forecast("opportunities"),
-         meta, data.taxonomy(), env=data.mff_envelopes())
+         meta, data.taxonomy(), env=data.mff_envelopes(), causal=data.causalite())
 
 
 def page(fc: pd.DataFrame, fa: pd.DataFrame, fb: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None,
-         env: pd.DataFrame | None = None):
+         env: pd.DataFrame | None = None, causal: dict | None = None):
     """Deux onglets : le tableau de bord (graphes), puis le détail (contenu historique de la page, inchangé)."""
     from .dashboard_forecast import render
     dash, detail = st.tabs(["Tableau de bord", "Détail"])
     with dash:
-        render(fc, opp, meta, tax)
+        render(fc, opp, meta, tax, causal=causal)
     with detail:
         view(fc, fa, fb, opp, meta, tax, env=env)

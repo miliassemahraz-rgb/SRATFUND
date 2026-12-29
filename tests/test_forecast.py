@@ -2710,3 +2710,133 @@ def test_note_annonces_phares_variante_non_adoptee(monkeypatch, tmp_path):
     from eustrat.forecast.causalite import DEMONTRE
     _, faits, _ = _build_note_c(monkeypatch, tmp_path, edit=_with_causal(DEMONTRE))
     assert faits["caus_variante"]["texte"] == "non adoptée : modèle retenu inchangé"
+
+
+# --- H-38 : export de la causalité, mention de la variante ------------------------------------------------------
+
+def _causal_export(tmp_path, monkeypatch, causal):
+    import json
+    from eustrat import export
+    import eustrat.app.data as D
+    res = _c_results(tmp_path)
+    if causal is not None:
+        (res / "forecast" / "vX" / "causalite.json").write_text(json.dumps(causal), encoding="utf-8")
+    monkeypatch.setattr(export, "RESULTS", res)
+    monkeypatch.setattr(export, "_version", lambda: "vX")
+    monkeypatch.setattr(D, "RESULTS", res)
+    real = export._load
+    monkeypatch.setattr(export, "_load", lambda n: real(n) if n.startswith("prev:") else pd.DataFrame())
+    return res, export
+
+
+def _causal_res(decision="effet non démontré"):
+    d = lambda e, v, n, s="estimé": {"delai": e, "effet": v, "bas": v, "haut": v, "n_traites": n, "statut": s}
+    return {"delais": [d(-3, .01, 5), d(-2, -.02, 7), d(-1, 0.0, 9, "0 par construction"), d(0, .1, 9), d(1, .2, 6),
+                       d(2, None, 0, "non estimable")],
+            "effet_apres": {"effet": .14, "bas": -.02, "haut": .33, "n_traites": 9},
+            "decision": {"decision": decision, "texte": decision}, "placebos": {"p": .21},
+            "controle_effets_fixes": {"coefficients": {"0": .12, "1": None}},
+            "variante": {"calculee": False, "adoptee": False}}
+
+
+def test_export_feuille_causalite(tmp_path, monkeypatch):
+    from openpyxl import load_workbook
+    from eustrat.forecast.causalite import MENTION_CAUSALE, MENTION_CONTROLE
+    from eustrat.forecast.causalite_run import HEADERS_DELAIS
+    _, export = _causal_export(tmp_path, monkeypatch, _causal_res())
+    names = [n for n, s, c in export.SHEETS]
+    assert names.index("Causalité") == names.index("Prévisions avertissements") + 1
+    out = export.build(tmp_path / "out")
+    assert "Causalité" in out["sheets"]
+    rows = list(load_workbook(out["xlsx"])["Causalité"].iter_rows(values_only=True))
+    head, rows = list(rows[0]), [dict(zip(rows[0], r)) for r in rows[1:]]
+    assert head == list(HEADERS_DELAIS.values()) and not {"pic", "name"} & set(head)
+    assert [r["Délai (années)"] for r in rows] == [-3, -2, -1, 0, 1, 2, "Effet moyen après", "Décision",
+                                                   "Part des placebos", "Contrôle à effets fixes", "Variante"]
+    assert all(r["Mention"] == MENTION_CAUSALE for r in rows)
+    assert [rows[5][k] for k in ("Effet (écart de log)", "Bas (95 %)", "Haut (95 %)")] == ["non estimable"] * 3
+    by = {r["Délai (années)"]: r for r in rows}
+    assert by["Effet moyen après"]["Effet (écart de log)"] == .14
+    assert by["Décision"]["Statut"] == "effet non démontré" and by["Part des placebos"]["Statut"] == "0,210"
+    ctl = by["Contrôle à effets fixes"]["Statut"]
+    assert MENTION_CONTROLE in ctl and "+1 : non estimable" in ctl
+    assert by["Variante"]["Statut"] == "non calculée"
+
+
+def test_export_causalite_donnees_insuffisantes(tmp_path, monkeypatch):
+    from eustrat.forecast.causalite import INSUFFISANT
+    res = _causal_res(INSUFFISANT)
+    res["effet_apres"] = {"effet": None, "bas": None, "haut": None, "n_traites": 0}
+    res["placebos"] = {"p": None}
+    _, export = _causal_export(tmp_path, monkeypatch, res)
+    by = export._forecast("causalite").set_index("Délai (années)")
+    assert by.loc["Part des placebos", "Statut"] == "non testé"
+    assert by.loc["Effet moyen après", "Effet (écart de log)"] == "non estimable"
+    assert by.loc["Effet moyen après", "Statut"] == "non estimable"
+    assert not by.Statut.astype(str).str.contains("échec").any()
+
+
+@pytest.mark.parametrize("causal", [None, {"etat": "règle écrite ; rien n'est calculé"}])
+def test_export_sans_causalite(tmp_path, monkeypatch, causal):
+    from openpyxl import load_workbook
+    _, export = _causal_export(tmp_path, monkeypatch, causal)
+    out = export.build(tmp_path / "out")
+    assert "Causalité" not in out["sheets"] and "Causalité" in out["missing"]
+    wb = load_workbook(out["xlsx"])
+    assert "Causalité" not in wb.sheetnames
+    assert any("Causalité : pas encore produit" in str(r[0]) for r in wb["Lisez-moi"].iter_rows(values_only=True))
+
+
+@pytest.mark.parametrize("shown", [True, False])
+def test_export_score_variante_jamais_si_tendances_masquees(tmp_path, monkeypatch, shown):
+    res, export = _causal_export(tmp_path, monkeypatch, None)
+    d = res / "forecast" / "vX"
+    pd.read_parquet(d / "forecast.parquet").assign(score_variante_causale=.5).to_parquet(d / "forecast.parquet")
+    if not shown:
+        for p in (d / "meta.json", res / "forecast" / "backtest.json"):
+            j = json.loads(p.read_text())
+            j["tendances_affichees"] = False
+            p.write_text(json.dumps(j))
+        assert "score_variante_causale" not in export._forecast("priorites")
+    out = export.build(tmp_path / "out")
+    assert "score_variante_causale" not in (tmp_path / "out" / "prev_priorites.csv").read_text(encoding="utf-8-sig")
+    assert "Prévisions priorités" in out["sheets"]
+
+
+@pytest.mark.parametrize("base", ["C", "R"])
+def test_coverage_libelles_de_la_variante(base):
+    from eustrat.forecast.coverage import missing_programmes_line, position_remark, trend_label
+    for args in (("baisse", False, .2), ("hausse", True, .2), ("baisse", True, .9)):
+        t, pub, k = args
+        assert trend_label(t, pub, k, base + "+causal") == trend_label(t, pub, k, base)
+        assert position_remark(k, base + "+causal", t, pub) == position_remark(k, base, t, pub)
+    assert trend_label("hausse", True, .9, None) == "mieux placée"
+    cm = lambda m: {"modele": m, "production": {"annee_suivante": 2027, "programmes_sans_appels_publies": ["LIFE"]}}
+    assert missing_programmes_line(cm(base + "+causal")) == missing_programmes_line(cm(base))
+
+
+def test_export_variante_mention_et_remarques(tmp_path, monkeypatch):
+    from eustrat.forecast.backtest import MENTION  # noqa: F401
+    from eustrat.forecast.causalite import MENTION_SCORE_VARIANTE
+    from eustrat.forecast.coverage import MENTION_J7, MENTION_TENDANCE
+    res, export = _causal_export(tmp_path, monkeypatch, None)
+    d = res / "forecast" / "vX"
+    fc = pd.read_parquet(d / "forecast.parquet")
+    fc["modele"] = "R+causal"
+    fc["couverture_priorite"] = [.2 if p == "P1" else .9 for p in fc.priority_id]
+    fc.to_parquet(d / "forecast.parquet")
+    meta = json.loads((d / "meta.json").read_text())
+    (d / "meta.json").write_text(json.dumps({**meta, "modele": "R+causal"}))
+    bp = res / "forecast" / "backtest.json"
+    bt = json.loads(bp.read_text())
+    bt["modele_retenu"] = "R+causal"
+    bt["mesure_2026"]["modeles"]["R+causal"] = bt["mesure_2026"]["modeles"]["R"]
+    bp.write_text(json.dumps(bt))
+    df = export._forecast("priorites").set_index(["horizon", "priority_id"])
+    assert df.remarque[("2027-2028", "P1")] == MENTION_TENDANCE
+    w = export._forecast("avertissements")["Avertissement"].tolist()
+    assert any(MENTION_SCORE_VARIANTE in x for x in w)
+    assert not any("Un score de prévision n'établit pas" in x for x in w)
+    fiab = export._forecast("fiabilite")
+    assert fiab[fiab["Modèle ou référence"] == "R+causal"].Mention.str.contains(MENTION_J7, regex=False).all()
+    assert fiab[fiab["Modèle ou référence"] == "adoption de R"].Retenu.all()

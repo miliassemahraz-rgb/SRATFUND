@@ -79,12 +79,13 @@ SHEETS = [
         "appels_programmes": "Appels programmés 2027-2028"}),
     ("Prévisions fiabilité", "prev:fiabilite", None),
     ("Prévisions avertissements", "prev:avertissements", None),
+    ("Causalité", "prev:causalite", None),             # H-38 : effets moyens par délai, jamais par priorité
 ]
 
 WIDTHS = {"Citation du projet": 70, "Justification": 50, "Priorités de l'appel": 30,
           "Priorités de l'activité": 30, "Citation de la Commission": 70, "Citation de l'appel": 70, "Titre de l'appel": 50, "Titre": 60,
           "Description (anglais)": 70, "Nom": 45, "Nom de la priorité": 40, "Entreprise": 45, "Lien": 30,
-          "Lien de l'appel": 30}
+          "Lien de l'appel": 30, "Délai (années)": 26, "Statut": 70}
 
 
 def _version() -> str | None:
@@ -128,7 +129,8 @@ def _load(name: str) -> pd.DataFrame:
     return df
 
 
-HIDDEN_COLS = ["tendance", "confiance", "remarque", "croissance", "budget_bas", "budget_central", "budget_haut"]
+HIDDEN_COLS = ["tendance", "confiance", "remarque", "croissance", "budget_bas", "budget_central", "budget_haut",
+               "score_variante_causale"]
 
 
 def _trends_shown(d) -> bool:
@@ -155,7 +157,10 @@ def _warnings(d) -> pd.DataFrame:
         lines.append("Moyen terme 2028-2034 : " + mm + ".")
     if meta.get("mention_exploratoire"):
         lines.append(f"Mention obligatoire : {meta['mention_exploratoire']}.")
-    lines.append("Un score de prévision n'établit pas de lien de cause à effet ; sa fiabilité n'a pas été vérifiée "
+    from .forecast.causalite import MENTION_SCORE_VARIANTE
+    from .forecast.causalite_variante import SUFFIXE
+    lines.append(MENTION_SCORE_VARIANTE if str(meta.get("modele", "")).endswith(SUFFIXE) else
+                 "Un score de prévision n'établit pas de lien de cause à effet ; sa fiabilité n'a pas été vérifiée "
                  "par des humains.")
     return pd.DataFrame({"Avertissement": lines})
 
@@ -172,10 +177,42 @@ def _forecast_mention() -> str:
     return below_all_folds_line(cm) if cm else ""
 
 
+def _causal(d) -> pd.DataFrame:
+    """Feuille « Causalité » (H-38) : une ligne par délai, puis effet moyen après, décision, placebos, contrôle et
+    variante ; vide sans résultat. Une valeur absente s'écrit « non estimable », jamais 0."""
+    p = d / "causalite.json"
+    c = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    if not c.get("delais"):
+        return pd.DataFrame()
+    from .forecast.causalite import INSUFFISANT, MENTION_CAUSALE, NON_ESTIMABLE
+    from .forecast.causalite_run import ESTIME, HEADERS_DELAIS, site_texts
+    from .report.facts import fnum
+    value = lambda x: NON_ESTIMABLE if x is None else x
+    rows = [{**{k: value(r[k]) for k in HEADERS_DELAIS if k != "mention"}} for r in c["delais"]]
+    after = c["effet_apres"]
+    rows.append({"delai": "Effet moyen après", **{k: value(after[k]) for k in ("effet", "bas", "haut", "n_traites")},
+                 "statut": NON_ESTIMABLE if after["effet"] is None else ESTIME})
+    share = c["placebos"]["p"]
+    variant = c["variante"]
+    texts = {r["bloc"]: r["texte"] for r in site_texts(c)}
+    for label, status in (
+            ("Décision", c["decision"]["texte"]),
+            ("Part des placebos", "non testé" if c["decision"]["decision"] == INSUFFISANT
+             else NON_ESTIMABLE if share is None else fnum(share, 3)),
+            ("Contrôle à effets fixes", texts["controle"]),             # porte MENTION_CONTROLE
+            ("Variante", "adoptée" if variant["adoptee"]
+             else "calculée, non adoptée" if variant.get("calculee") else "non calculée")):
+        rows.append({"delai": label, "statut": status})
+    df = pd.DataFrame(rows, columns=list(HEADERS_DELAIS), dtype=object).assign(mention=MENTION_CAUSALE)
+    return df.rename(columns=HEADERS_DELAIS)
+
+
 def _forecast(name: str) -> pd.DataFrame:
     d = RESULTS / "forecast" / str(_version())
     if name == "avertissements":
         return _warnings(d)
+    if name == "causalite":
+        return _causal(d)
     if name == "fiabilite":
         p = RESULTS / "forecast" / "backtest.json"
         if not p.exists() or not d.exists():
@@ -192,16 +229,17 @@ def _forecast(name: str) -> pd.DataFrame:
                  "Mention": bt.get("mention_exploratoire") or ""}
                 for an, usage, pl in folds for typ, grp in (("modèle", "modeles"), ("référence", "references"))
                 for m, ms in pl.get(grp, {}).items() for k, v in ms.items()]
+        from .forecast.causalite_variante import base_model
         from .forecast.coverage import MENTION_J7
         for r in rows:
-            if r["Modèle ou référence"] in ("R", "R-stab"):
+            if base_model(r["Modèle ou référence"]) in ("R", "R-stab"):
                 r["Mention"] = " ; ".join(x for x in (r["Mention"], MENTION_J7) if x)
         adop = bt.get("adoption_R")
         if adop:
             verdict = "adopté" if adop.get("applique") else ("réussi, non appliqué" if adop.get("adopte") else "non adopté")
             rows.append({"Modèle ou référence": "adoption de R", "Type": "verdict", "Cible": "",
                          "Usage": "règle d'adoption", "Métrique": "verdict", "Valeur": verdict,
-                         "Retenu": bt["modele_retenu"] == "R", "Tendances affichées": bool(bt.get("tendances_affichees")),
+                         "Retenu": base_model(bt["modele_retenu"]) == "R", "Tendances affichées": bool(bt.get("tendances_affichees")),
                          "Mention": MENTION_J7})
         return pd.DataFrame(rows)
     f = {"priorites": "forecast", "segments": "segments", "opportunites": "opportunities"}[name]

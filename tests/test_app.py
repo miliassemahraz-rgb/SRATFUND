@@ -422,7 +422,7 @@ def test_forecast_tabs_dashboard_first_with_seven_titles_and_warnings():
     assert [t.label for t in at.tabs] == ["Tableau de bord", "Détail"]
     text = _dash_text(at)
     heads = [h.value for h in at.tabs[0].subheader]
-    assert len(heads) == 7 and heads[0] == db.TITLES[1] and heads[-1] == db.TITLES[7]
+    assert len(heads) == 8 and heads[0] == db.TITLES[1] and heads[-2] == db.TITLES[7] and heads[-1] == db.TITLES[8]
     assert "n'établit pas de lien de cause à effet" in text
     assert _mention_line() in text and "24 %" in text
     assert MENTION in text
@@ -689,3 +689,78 @@ def test_legende_hors_prevision_avec_non_classee():
     """F2 : une ancienne version qui contient des non classées garde la mention."""
     cap = _legende_hors_prevision({"hp": True, "nc_row": True})
     assert "ne sont pas classées" in cap
+
+
+# --- H-38 : causalité -----------------------------------------------------------------------------------------
+
+def test_cause_text_variante():
+    from eustrat.app.pages_forecast import CAUSE, cause_text, folds_text, model_used
+    from eustrat.forecast.causalite import MENTION_SCORE_VARIANTE
+    bt = {"modele_retenu": "C+causal", "choix_du_modele": {"plis": [2023, 2024]}}
+    assert cause_text({"backtest": bt}) == MENTION_SCORE_VARIANTE
+    t = folds_text(bt, "C+causal")
+    assert "sans aucun réglage" in t and "effet des annonces phares" in t and "réglé sur" not in t
+    assert cause_text({"backtest": {"modele_retenu": "C"}}) == CAUSE
+    assert "effet des annonces phares" not in folds_text(bt, "C")
+    r = {"backtest": {"modele_retenu": "R+causal", "adoption_R": {"applique": True}}}
+    assert model_used(r) == "R+causal" and cause_text(r) == MENTION_SCORE_VARIANTE
+    assert model_used({"backtest": {"modele_retenu": "C", "adoption_R": {"applique": True}}}) == "R"
+
+
+def _causal_tab(causal, variant=False):
+    import pandas as pd
+    from eustrat.app import pages_forecast, ui
+    ui.inject_css()
+    fc = pd.DataFrame([{"priority_id": "P01", "rang": 1, "tendance": "hausse", "budget_central": 5e6,
+                        "budget_actuel": 4e6, "groupe": "financée", "appels_annee_suivante_publies": True}]
+                      ).assign(horizon="2027-2028", score=.9, confiance="haute", budget_bas=0.0, budget_haut=9e6,
+                               modele="C", teste=True, signaux_principaux="[]", rang=lambda d: d.rang.astype("Int64"))
+    opp = pd.DataFrame(columns=["priority_id", "segment", "quadrant", "horizon"])
+    meta = {"tendances_affichees": True, "backtest": {"modele_retenu": "C+causal" if variant else "C"}}
+    from eustrat.app import dashboard_forecast
+    dashboard_forecast.render(fc, opp, meta, {"priorities": []}, causal=causal)
+
+
+def _causal_result():
+    d = lambda e, v, n, s="estimé": {"delai": e, "effet": v, "bas": v, "haut": v, "n_traites": n, "statut": s}
+    return {"delais": [d(-1, 0.0, 3, "0 par construction"), d(0, .1, 3), d(2, None, 0, "non estimable")],
+            "effet_apres": {"effet": .1, "bas": .05, "haut": .2, "n_traites": 3},
+            "decision": {"decision": "effet démontré", "texte": "effet démontré"},
+            "controle_effets_fixes": {"coefficients": {}}, "variante": {"calculee": True, "adoptee": True}}
+
+
+def test_dashboard_bloc_causalite():
+    from eustrat.app import dashboard_forecast as db
+    from eustrat.forecast.causalite import MENTION_CAUSALE, MENTION_SCORE_VARIANTE
+    at = AppTest.from_function(_causal_tab, args=(_causal_result(), True)).run(timeout=30)
+    assert not at.exception
+    assert [h.value for h in at.subheader][-1] == db.TITLES[8]
+    assert [c.value for c in at.caption].count(MENTION_CAUSALE) == 1
+    assert "effet démontré" in [m.value for m in at.markdown]
+    table = at.dataframe[-1].value
+    assert table["Effet (écart de log)"].tolist() == ["0,00", "+0,10", "non estimable"]
+    assert MENTION_SCORE_VARIANTE in " ".join(m.value for m in at.markdown)          # en tête d'onglet
+
+
+def test_dashboard_bloc_causalite_sans_fichier():
+    from eustrat.app import dashboard_forecast as db
+    at = AppTest.from_function(_causal_tab, args=({},)).run(timeout=30)
+    assert not at.exception
+    assert [h.value for h in at.subheader][-1] == db.TITLES[8]
+    assert "Étude causale non lancée" in " ".join(m.value for m in at.markdown)
+
+
+def test_forecast_page_lit_causalite(monkeypatch):
+    """La page lit causalite.json par `data.causalite` et le passe au tableau de bord."""
+    import pandas as pd
+    from eustrat.app import data, pages_forecast
+    seen = {}
+    monkeypatch.setattr(data, "forecast_meta", lambda: {})
+    monkeypatch.setattr(data, "forecast", lambda name="forecast": pd.DataFrame({"priority_id": ["P01"]}))
+    monkeypatch.setattr(data, "taxonomy", lambda: None)
+    monkeypatch.setattr(data, "mff_envelopes", lambda: pd.DataFrame())
+    monkeypatch.setattr(data, "causalite", lambda: {"delais": []})
+    monkeypatch.setattr(pages_forecast.ui, "header", lambda *a: None)
+    monkeypatch.setattr(pages_forecast, "page", lambda *a, **k: seen.update(k))
+    pages_forecast.forecast()
+    assert seen["causal"] == {"delais": []}

@@ -1,5 +1,6 @@
 """Tableau de bord des prévisions (J6) : fonctions de données et de graphes, testées sur de petits jeux."""
 import json
+import re
 
 import pandas as pd
 import pytest
@@ -376,3 +377,63 @@ def test_f3_tableau_remarque_vide_si_not_published():
     p5 = t.loc[[i for i in t.index if i.startswith("P05")][0]]
     p1 = t.loc[[i for i in t.index if i.startswith("P01")][0]]
     assert p5["Remarque"] == "" and p1["Remarque"] != ""
+
+
+# --- 8. Causalité (H-38) ----------------------------------------------------------------------------------------
+
+def _causal():
+    d = lambda e, v, b, h, n, s="estimé": {"delai": e, "effet": v, "bas": b, "haut": h, "n_traites": n, "statut": s}
+    return {"delais": [d(-3, .01, -.2, .2, 15), d(-2, -.02, -.2, .1, 25), d(-1, 0.0, 0.0, 0.0, 34, "0 par construction"),
+                       d(0, .1, -.1, .3, 34), d(1, .2, -.05, .5, 29), d(2, None, None, None, 0, "non estimable")],
+            "effet_apres": {"effet": .14, "bas": -.02, "haut": .33, "n_traites": 34},
+            "decision": {"decision": "effet non démontré", "texte": "effet non démontré : intervalle de l'effet après contenant 0"},
+            "placebos": {"p": .21}, "controle_effets_fixes": {"coefficients": {"0": .12}},
+            "variante": {"calculee": False, "adoptee": False}}
+
+
+def test_causal_frame_et_non_estimable():
+    f = db.causal_frame(_causal())
+    assert f.libelle.tolist() == ["−3", "−2", "−1", "0", "+1", "+2"] and f.statut.iloc[-1] == "non estimable"
+    assert f.columns.tolist() == ["delai", "libelle", "effet", "bas", "haut", "n_traites", "statut"]
+    assert f[["effet", "bas", "haut"]].iloc[-1].isna().all()          # jamais 0 à la place d'un effet absent
+    assert db.causal_frame({}) is None
+    assert db.causal_frame({"etat": "règle écrite ; rien n'est calculé"}) is None
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+def test_causal_chart_infobulles(mode):
+    spec = _spec(db.causal_chart(db.causal_frame(_causal()), mode))
+    assert "tooltip" in spec and "Priorités traitées" in spec and db.EMPH[mode][1] in spec
+
+
+def test_causal_chart_aucun_point_pour_un_effet_absent():
+    spec = db.causal_chart(db.causal_frame(_causal()), "light").to_dict()
+    marks = 0
+    for layer in spec["layer"]:
+        data = spec["datasets"][(layer.get("data") or spec.get("data"))["name"]]
+        if layer["mark"]["type"] == "point":
+            assert [r["delai"] for r in data] == [-3, -2, -1, 0, 1] and all(r["effet"] is not None for r in data)
+            marks += 1
+        if layer["mark"]["type"] == "text":                                  # trou étiqueté, hors de l'échelle y
+            assert [r["delai"] for r in data] == [2] and "value" in layer["encoding"]["y"]
+            assert layer["encoding"]["text"]["value"] == "non estimable"
+            marks += 1
+    assert marks == 2
+
+
+def test_causal_lines_mention_sans_hausse():
+    from eustrat.forecast.causalite import MENTION_CAUSALE
+    from eustrat.forecast.causalite_run import MENTION_SCORE
+    lines = db.causal_lines(_causal())
+    assert MENTION_CAUSALE in lines and not any(re.search(r"hauss|baiss", l, re.I) for l in lines)
+    assert MENTION_SCORE not in lines and lines[1] == _causal()["decision"]["texte"]
+
+
+def test_data_causalite(tmp_path, monkeypatch):
+    from eustrat.app import data
+    monkeypatch.setattr(data, "forecast_dir", lambda: None)
+    assert data.causalite() == {}
+    monkeypatch.setattr(data, "forecast_dir", lambda: tmp_path)
+    assert data.causalite() == {}
+    (tmp_path / "causalite.json").write_text(json.dumps(_causal()), encoding="utf-8")
+    assert data.causalite() == _causal()

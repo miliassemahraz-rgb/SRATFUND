@@ -1,8 +1,8 @@
-"""Onglet « Tableau de bord » de la page Prévisions (J6) : sept éléments, tous lus dans la version publiée.
+"""Onglet « Tableau de bord » de la page Prévisions (J6) : huit éléments, tous lus dans la version publiée.
 
 Chaque graphe est construit par une fonction pure (données → alt.Chart). Règles : des comptes de priorités, jamais
 une somme de montants prévus ; si le test sur le passé masque les tendances, ni tendance ni montant prévu ; aucun
-chiffre écrit en dur, tout vient de forecast.parquet, opportunities.parquet et meta.json.
+chiffre écrit en dur, tout vient de forecast.parquet, opportunities.parquet, meta.json et causalite.json (H-38).
 
 Palettes validées avec validate_palette.js (skill dataviz), sur le fond de page (paper) et la surface, clair et
 sombre ; le gris neutre (milieu divergent, contexte de l'emphase) est hors plancher de chroma par construction.
@@ -13,6 +13,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from ..forecast.causalite import DELAIS, MENTION_CAUSALE, NON_ESTIMABLE
+from ..forecast.causalite_run import HEADERS_DELAIS, MENTION_SCORE, _signe, site_texts
 from ..forecast.coverage import (COL_COUVERTURE, GROUP_NEW, NON_CLASSEE, NOT_PUBLISHED, POSITION_LABELS, POSITION_NOTE,
                                  PROG_NAMES, below_all_folds_line, lost_fold_lines, missing_programmes_line, position_remark, trend_label)
 from ..forecast.coverage import corr as fmt_corr
@@ -51,7 +53,8 @@ REF_SHORT = {"stabilite": "Stabilité", "prolongement": "Prolongement", "retour_
 SEGMENT_ORDER = ["pme", "non_pme", "nouvel_entrant", "habitue", "ue13", "ue15"]
 TITLES = {1: "Chiffres clés", 2: "Fiabilité : ce que l'on savait déjà de l'année suivante",
           3: "Modèle retenu face aux prévisions naïves", 4: "Positions par domaine", 5: "premières priorités financées",
-          6: "Aides et appels connus par programme", 7: "Types d'entreprises à cibler"}
+          6: "Aides et appels connus par programme", 7: "Types d'entreprises à cibler",
+          8: "Causalité : effet des annonces phares"}
 LOCALE = {"number": {"decimal": ",", "thousands": " ", "grouping": [3], "currency": ["", f"{NBSP}€"],
                      "percent": f"{NBSP}%"}}
 STEP = 30                                                # hauteur d'une ligne de barres (barre de 16 px, air)
@@ -268,6 +271,36 @@ def production_text(prod: dict) -> str:
     return txt + "."
 
 
+_CAUSAL_COLS = ["delai", "libelle", "effet", "bas", "haut", "n_traites", "statut"]
+_VALEURS = ("effet", "bas", "haut")
+
+
+def causal_frame(c: dict) -> pd.DataFrame | None:
+    """Effets moyens par délai (H-38) ; None sans résultat. Un effet ou une borne absents restent absents."""
+    if not c.get("delais"):
+        return None
+    f = pd.DataFrame(c["delais"])
+    f["libelle"] = [f"+{e}" if e > 0 else str(e).replace("-", "−") for e in f.delai]
+    f[list(_VALEURS)] = f[list(_VALEURS)].astype(float)
+    order = {e: i for i, e in enumerate(DELAIS)}
+    return f.sort_values("delai", key=lambda s: s.map(order)).reset_index(drop=True)[_CAUSAL_COLS]
+
+
+def _ecart(x) -> str:
+    return _signe(None if pd.isna(x) else x)
+
+
+def causal_table(f: pd.DataFrame) -> pd.DataFrame:
+    """Tableau équivalent du graphe 8 (« non estimable » à la place d'une valeur absente)."""
+    t = f.assign(**{k: f[k].map(_ecart) for k in _VALEURS}, delai=f.libelle)
+    return t[[k for k in HEADERS_DELAIS if k != "mention"]].rename(columns=HEADERS_DELAIS)
+
+
+def causal_lines(c: dict) -> list[str]:
+    """Textes de l'onglet du site, dans l'ordre, sans la mention sur les scores (affichée en tête d'onglet)."""
+    return [r["texte"] for r in site_texts(c) if r["bloc"] != "mention_scores"]
+
+
 # --- Graphes ----------------------------------------------------------------------------------------------------
 
 def _style(chart, mode: str):
@@ -421,6 +454,31 @@ def targets_chart(f: pd.DataFrame, mode: str):
     return _style((bars + lab).properties(height=alt.Step(STEP), width="container"), mode)
 
 
+def causal_chart(f: pd.DataFrame, mode: str):
+    """Point et intervalle à 95 % par délai ; un délai sans effet est un trou étiqueté, jamais un point à 0."""
+    order = f.libelle.tolist()
+    d = f.assign(**{f"{k}_txt": f[k].map(_ecart) for k in _VALEURS})
+    x = alt.X("libelle:N", sort=order, scale=alt.Scale(domain=order), title=HEADERS_DELAIS["delai"],
+              axis=alt.Axis(labelAngle=0))
+    y = lambda field: alt.Y(field, title=HEADERS_DELAIS["effet"])
+    tip = [alt.Tooltip("libelle:N", title=HEADERS_DELAIS["delai"])] + [
+        alt.Tooltip(f"{k}_txt:N", title=HEADERS_DELAIS[k]) for k in _VALEURS] + [
+        alt.Tooltip("n_traites:Q", title=HEADERS_DELAIS["n_traites"]),
+        alt.Tooltip("statut:N", title=HEADERS_DELAIS["statut"])]
+    zero = alt.Chart(pd.DataFrame({"zero": [0.0]})).mark_rule(color=ui.TOKENS[mode]["muted"]).encode(y=y("zero:Q"))
+    known = d[d.effet.notna()]
+    bars = alt.Chart(known[known.bas.notna() & known.haut.notna()]).mark_rule(
+        strokeWidth=2, color=EMPH[mode][1]).encode(x=x, y=y("bas:Q"), y2="haut:Q", tooltip=tip)
+    points = alt.Chart(known).mark_point(filled=True, size=110, opacity=1, color=EMPH[mode][1]).encode(
+        x=x, y=y("effet:Q"), tooltip=tip)
+    layers = zero + bars + points
+    missing = d[d.effet.isna()]
+    if not missing.empty:                                                # position en pixels, pas sur l'échelle
+        layers += alt.Chart(missing).mark_text(fontStyle="italic").encode(
+            x=x, y=alt.value(12), text=alt.value(NON_ESTIMABLE), tooltip=tip)
+    return _style(layers.properties(height=260, width="container"), mode)
+
+
 # --- Onglet -----------------------------------------------------------------------------------------------------
 
 def _table(df: pd.DataFrame):
@@ -432,13 +490,28 @@ def _chart(chart):
     st.altair_chart(chart, width="stretch", theme=None)
 
 
-def render(fc: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None):
+def _causal_section(causal: dict, mode: str):
+    st.subheader(TITLES[8], anchor=False)
+    f = causal_frame(causal)
+    if f is None:
+        ui.waiting("Étude causale non lancée", "Cette version ne contient pas encore le résultat de l'étude "
+                                               "(python -m eustrat forecast-causalite).")
+        return
+    _chart(causal_chart(f, mode))
+    for line in causal_lines(causal):
+        if line != MENTION_CAUSALE:
+            st.markdown(line)
+    _table(causal_table(f))
+    st.caption(MENTION_CAUSALE)
+
+
+def render(fc: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None, causal: dict | None = None):
     from . import pages_forecast as pf
     mode, shown = ui.mode(), pf.trends_shown(meta)
     names = {p["priority_id"]: p["name_fr"] for p in (tax or {}).get("priorities", [])}
     domains = {p["priority_id"]: p.get("domain_fr") for p in (tax or {}).get("priorities", [])}
     version = f", version {meta['version']}" if meta.get("version") else ""
-    ui.html(f'<p class="es-note">Horizon {HORIZON}{version}. {pf.CAUSE}</p>')
+    ui.html(f'<p class="es-note">Horizon {HORIZON}{version}. {pf.cause_text(meta)}</p>')
 
     # 1. Chiffres clés
     st.subheader(TITLES[1], anchor=False)
@@ -543,7 +616,8 @@ def render(fc: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None):
     if not nc.empty:
         st.subheader(NON_CLASSEE_TITLE, anchor=False)
         st.caption("Priorités financées dont moins de la moitié de l'an prochain est couverte par des appels publiés : "
-                   "elles n'ont pas de rang. Un score n'établit pas de lien de cause à effet.")
+                   "elles n'ont pas de rang. " + (pf.cause_text(meta) if pf.cause_text(meta) != pf.CAUSE
+                                                 else MENTION_SCORE))
         _table(pd.DataFrame({"Priorité": nc.priority_id.map(lambda p: f"{p} {names.get(p, '')}".strip()),
                              "Aides des 12 derniers mois": _col(nc, "budget_actuel").map(ui.eur),
                              COL_COUVERTURE: _col(nc, "couverture_priorite").map(_pct)}))
@@ -577,3 +651,6 @@ def render(fc: pd.DataFrame, opp: pd.DataFrame, meta: dict, tax: dict | None):
                    "l'onglet Détail.")
         _table(gf[["segment", "n"]].rename(columns={"segment": "Type d'entreprises",
                                                      "n": "Priorités en « priorité d'action »"}))
+
+    # 8. Causalité (H-38)
+    _causal_section(causal or {}, mode)
