@@ -235,6 +235,16 @@ def cmd_history_texts(args):
         print(f"{len(out)} engagements 2021-2023 ; {int(out.priority_id.notna().sum())} rattachés aux priorités v1")
 
 
+def cmd_history_add_flagship(args):
+    from .forecast.history import add_flagship_documents
+    with run("history-add-flagship") as r:
+        res = add_flagship_documents(r)
+        print(f"documents ajoutés : {', '.join(res['ajoutes']) or 'aucun'}")
+        print("introuvables ou non conformes : "
+              + (", ".join(f"{x['celex']} ({x['statut']})" for x in res["introuvables"]) or "aucun"))
+        print(f"{res['engagements']} engagements ajoutés, {res['rattaches']} rattachés aux priorités v1")
+
+
 def cmd_forecast_sources(args):
     from .forecast.programme import mff_signals, programmed_calls
     if args.mff_commitments_only:
@@ -394,6 +404,9 @@ def main(argv=None):
     s = sub.add_parser("history-texts", help="J6 : textes 2021-2023 rattachés aux priorités v1")
     s.add_argument("--reuse-texts", action="store_true", help="textes déjà collectés et segmentés (réextraction)")
     s.set_defaults(func=cmd_history_texts)
+    sub.add_parser("history-add-flagship",
+                   help="H-38 : programmes de travail 2020 et 2021 ajoutés à l'historique (ajout seul)"
+                   ).set_defaults(func=cmd_history_add_flagship)
     s = sub.add_parser("forecast-sources", help="J6 : appels programmés 2027-2028 et budget 2028-2034")
     s.add_argument("--calls-only", action="store_true")
     s.add_argument("--mff-commitments-only", action="store_true",

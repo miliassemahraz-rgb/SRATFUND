@@ -1,0 +1,16 @@
+# H-38 : CELEX à vérifier à l'exécution ; une référence introuvable est signalée, jamais remplacée
+documents:
+  - doc_id: "52020DC0037"
+    type: programme_de_travail
+    title: "Commission Work Programme 2020"
+    date: "2020-01-29"
+    source: cellar
+    celex: "52020DC0037"
+    verifier_titre: "work programme 2020"
+  - doc_id: "52020DC0690"
+    type: programme_de_travail
+    title: "Commission Work Programme 2021"
+    date: "2020-10-19"
+    source: cellar
+    celex: "52020DC0690"
+    verifier_titre: "work programme 2021"

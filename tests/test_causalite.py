@@ -1,5 +1,10 @@
-"""Module causalité : vérification CELEX et collecte d'un document (hors ligne)."""
+"""Tests H-38 (module causalité) : aucun appel réseau ni modèle."""
+import json
 import re
+from types import SimpleNamespace
+
+import pandas as pd
+import pytest
 
 
 def test_verify_celex_statuts(monkeypatch):
@@ -31,3 +36,192 @@ def test_collect_one_ligne_de_manifeste(monkeypatch, tmp_path):
                          "fetched_at"]
     assert row["status"] == "ok" and row["sha256"] == "ab" * 8 and row["url"] == meta["url"]
     assert (tmp_path / "52020DC0037.txt").read_text(encoding="utf-8") == text
+
+
+# --- Ajout des programmes de travail 2020 et 2021 à l'historique figé ------------------------------------------
+
+def _run():
+    r = SimpleNamespace(id="t", warnings=[], record={"models": {}, "prompts": {}}, count=lambda *a: None,
+                        output=lambda *a, **k: None)
+    r.warn = r.warnings.append
+    return r
+
+
+_TITRES = {"52020DC0037": ("Commission Work Programme 2020", "2020-01-29", "work programme 2020"),
+           "52020DC0690": ("Commission Work Programme 2021", "2020-10-19", "work programme 2021")}
+
+
+def _yaml(tmp_path, celexes):
+    import yaml
+    docs = [{"doc_id": c, "type": "programme_de_travail", "title": _TITRES[c][0], "date": _TITRES[c][1],
+             "source": "cellar", "celex": c, "verifier_titre": _TITRES[c][2]} for c in celexes]
+    p = tmp_path / "ajout.yaml"
+    p.write_text(yaml.safe_dump({"documents": docs}), encoding="utf-8")
+    return p
+
+
+def _hist(tmp_path, monkeypatch):
+    """Historique de 3 engagements et faux accès (CELLAR, extraction, rattachement) ; rend les lignes existantes."""
+    from eustrat.corpus import collect as Co
+    from eustrat.forecast import history as H, assign as A
+    from eustrat.taxonomy import extract as E, freeze as F
+    proc, res = tmp_path / "processed", tmp_path / "results"
+    proc.mkdir()
+    res.mkdir()
+    monkeypatch.setattr(A, "HIST_PROCESSED", proc)
+    monkeypatch.setattr(A, "HIST_RESULTS", res)
+    monkeypatch.setattr(Co, "TEXT_DIR", tmp_path / "text")
+    com = pd.DataFrame([{"commitment_id": f"C{i:06d}", "doc_id": "52021DC0645", "unit_id": f"52021DC0645#{i:04d}",
+                         "kind": "measure", "statement": f"s{i}", "theme": "t", "quote": f"q{i}", "model": "m",
+                         "prompt_version": "v", "run_id": "ancien"} for i in (1, 2, 3)])
+    com.to_parquet(proc / "commitments.parquet", index=False)
+    old = com.assign(commitment_id="H" + com.commitment_id, date="2021-10-19", doc_type="programme_de_travail",
+                     url="u", priority_id=["P01", None, "P02"], exclusion_reason=[None, "hors taxonomie", None],
+                     added_reextraction=False)
+    old.to_parquet(res / "commitments_assigned.parquet", index=False)
+    pd.DataFrame([{"doc_id": "52021DC0645", "type": "programme_de_travail", "title": "WP 2022",
+                   "date": "2021-10-19", "url": "u", "format": "xhtml", "sha256": "a", "n_chars": 10,
+                   "status": "ok", "fetched_at": "2026-12-05"}]).to_parquet(proc / "corpus_manifest.parquet",
+                                                                           index=False)
+    pd.DataFrame([{"doc_id": "52021DC0645", "unit_id": "52021DC0645#0001", "section": "s", "page": float("nan"),
+                   "start": 0, "end": 10, "text": "x"}]).to_parquet(proc / "corpus_units.parquet", index=False)
+    (res / "meta.json").write_text(json.dumps({"run_id": "ancien", "engagements": 3}), encoding="utf-8")
+
+    def collect_one(d, items):
+        text = "\n\n".join(f"Paragraph {n} of the work programme: the Commission will propose an ambitious "
+                           "action plan." for n in (1, 2))
+        row = {**{k: d.get(k) for k in ("doc_id", "type", "title", "date")}, "url": "https://x/" + d["celex"],
+               "format": "xhtml", "sha256": "ab" * 8, "n_chars": len(text), "status": "ok",
+               "fetched_at": "2026-12-29"}
+        return text, row
+
+    def extract(run, units_path, manifest_path, out_path, llm=None):
+        units = pd.read_parquet(units_path)
+        assert set(units.doc_id) == set(pd.read_parquet(manifest_path).doc_id) == {"52020DC0037"}
+        df = pd.DataFrame([{"commitment_id": f"C{i:06d}", "doc_id": "52020DC0037",
+                            "unit_id": units.unit_id.iloc[i - 1], "kind": "measure", "statement": f"n{i}",
+                            "theme": "t", "quote": "q", "model": "claude-haiku-5-5",
+                            "prompt_version": "e5ff0721a2ed", "run_id": run.id} for i in (1, 2)])
+        df.to_parquet(out_path, index=False)
+        return df
+
+    def assign(commitments, tax, run, llm=None, purpose="forecast-assign"):
+        assert purpose == "historique-assign"
+        return commitments.assign(priority_id=["P01", None], exclusion_reason=[None, "hors taxonomie"])
+
+    monkeypatch.setattr(H, "verify_celex", lambda celex, pattern, date: {
+        "celex": celex, "statut": "vérifiée", "titre": _TITRES[celex][0], "date": date})
+    monkeypatch.setattr(H, "cellar_items", lambda celexes: {})
+    monkeypatch.setattr(H, "collect_one", collect_one)
+    monkeypatch.setattr(E, "extract_commitments", extract)
+    monkeypatch.setattr(A, "assign", assign)
+    monkeypatch.setattr(F, "current", lambda: {"priorities": []})
+    return old
+
+
+def _files():
+    from eustrat.forecast import assign as A
+    return {p.name: p.read_bytes() for d in (A.HIST_PROCESSED, A.HIST_RESULTS) for p in d.glob("*.*")}
+
+
+def test_ajout_programmes_lignes_existantes_inchangees(monkeypatch, tmp_path):
+    from eustrat.forecast import history as H, assign as A
+    old, run = _hist(tmp_path, monkeypatch), _run()
+    others = ("corpus_manifest", "corpus_units", "commitments")
+    before = {n: pd.read_parquet(A.HIST_PROCESSED / f"{n}.parquet") for n in others}
+    old = pd.read_parquet(A.HIST_RESULTS / "commitments_assigned.parquet")
+    res = H.add_flagship_documents(run, yaml_path=_yaml(tmp_path, ["52020DC0037"]))
+    new = pd.read_parquet(A.HIST_RESULTS / "commitments_assigned.parquet")
+    pd.testing.assert_frame_equal(new.iloc[:3].reset_index(drop=True), old)
+    assert list(new.columns) == list(old.columns)
+    assert new.commitment_id.iloc[3:].tolist() == ["HC000004", "HC000005"] and res["ids"] == ["HC000004", "HC000005"]
+    add = new.iloc[3:]
+    assert set(add.doc_type) == {"programme_de_travail"} and set(add.date) == {"2020-01-29"}
+    assert add.priority_id.tolist()[0] == "P01" and add.exclusion_reason.tolist()[1] == "hors taxonomie"
+    meta = json.loads((A.HIST_RESULTS / "meta.json").read_text())
+    assert meta["run_id"] == "ancien" and meta["engagements"] == 3 and meta["ajouts"][0]["run_id"] == run.id
+    assert meta["ajouts"][0]["methode"] == H.METHODE_REFERENCE
+    for n in others:
+        df = pd.read_parquet(A.HIST_PROCESSED / f"{n}.parquet")
+        assert len(df) > len(before[n])
+        pd.testing.assert_frame_equal(df.iloc[:len(before[n])], before[n])
+    assert res["ajoutes"] == ["52020DC0037"] and res["engagements"] == 2 and res["rattaches"] == 1
+    assert [p for p in A.HIST_PROCESSED.iterdir() if p.is_dir()] == []
+
+
+def test_ajout_refus_acces_rien_ecrit(monkeypatch, tmp_path):
+    from eustrat.forecast import history as H
+    from eustrat.http import SourceError
+    _hist(tmp_path, monkeypatch)
+    before = _files()
+    monkeypatch.setattr(H, "collect_one", lambda d, items: (_ for _ in ()).throw(SourceError("HTTP 403")))
+    with pytest.raises(RuntimeError, match="interrompu"):
+        H.add_flagship_documents(_run(), yaml_path=_yaml(tmp_path, ["52020DC0037"]))
+    assert _files() == before
+
+
+def test_ajout_reference_introuvable_signalee(monkeypatch, tmp_path):
+    from eustrat.forecast import history as H, assign as A
+    _hist(tmp_path, monkeypatch)
+    run, asked = _run(), []
+    ok = H.verify_celex
+
+    def verify(celex, pattern, date):
+        asked.append(celex)
+        if celex == "52020DC0690":
+            return {"celex": celex, "statut": "introuvable", "titre": None, "date": None}
+        return ok(celex, pattern, date)
+
+    monkeypatch.setattr(H, "verify_celex", verify)
+    res = H.add_flagship_documents(run, yaml_path=_yaml(tmp_path, ["52020DC0037", "52020DC0690"]))
+    assert asked == ["52020DC0037", "52020DC0690"]
+    assert "52020DC0690" not in set(pd.read_parquet(A.HIST_PROCESSED / "corpus_manifest.parquet").doc_id)
+    assert [(x["celex"], x["statut"]) for x in res["introuvables"]] == [("52020DC0690", "introuvable")]
+    assert len(run.warnings) == 1 and "52020DC0690" in run.warnings[0]
+
+
+def test_ajout_methode_differente_refusee(monkeypatch, tmp_path):
+    from eustrat.forecast import history as H
+    _hist(tmp_path, monkeypatch)
+    calls = []
+    cfg = json.loads(json.dumps(H.settings()))
+    cfg["llm"]["models"]["classification"] = "claude-sonnet-5-5"
+    monkeypatch.setattr(H, "settings", lambda: cfg)
+    monkeypatch.setattr(H, "verify_celex", lambda *a: calls.append("verify"))
+    monkeypatch.setattr(H, "collect_one", lambda *a: calls.append("collect"))
+    with pytest.raises(RuntimeError, match="méthode différente"):
+        H.add_flagship_documents(_run(), yaml_path=_yaml(tmp_path, ["52020DC0037"]))
+    assert calls == []
+
+
+def test_ajout_idempotent(monkeypatch, tmp_path):
+    from eustrat.forecast import history as H
+    from eustrat.taxonomy import extract as E
+    _hist(tmp_path, monkeypatch)
+    y = _yaml(tmp_path, ["52020DC0037"])
+    H.add_flagship_documents(_run(), yaml_path=y)
+    before = _files()
+    monkeypatch.setattr(E, "extract_commitments", lambda *a, **k: pytest.fail("extraction non relancée"))
+    res = H.add_flagship_documents(_run(), yaml_path=y)
+    assert res["deja_presents"] == ["52020DC0037"] and res["ajoutes"] == [] and res["ids"] == []
+    assert _files() == before
+
+
+def test_cli_history_add_flagship(monkeypatch, capsys):
+    from contextlib import contextmanager
+    import eustrat.cli as cli
+    from eustrat.forecast import history
+    calls = []
+
+    @contextmanager
+    def fake_run(step):
+        calls.append(step)
+        yield _run()
+    monkeypatch.setattr(cli, "run", fake_run)
+    monkeypatch.setattr(history, "add_flagship_documents", lambda r: calls.append("ajout") or {
+        "ajoutes": ["52020DC0037"], "deja_presents": [], "engagements": 2, "rattaches": 1,
+        "introuvables": [{"celex": "52020DC0690", "statut": "introuvable"}], "ids": ["HC000004", "HC000005"]})
+    cli.main(["history-add-flagship"])
+    out = capsys.readouterr().out
+    assert calls == ["history-add-flagship", "ajout"]
+    assert "52020DC0037" in out and "52020DC0690" in out and "2 engagements" in out and "1 rattachés" in out
