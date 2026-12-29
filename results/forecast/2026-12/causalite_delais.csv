@@ -1,0 +1,7 @@
+﻿Délai (années),Effet (écart de log),Bas (95 %),Haut (95 %),Priorités traitées,Statut,Mention
+-3,0.6949159677917389,0.05349001974577522,1.7147248954283665,7,estimé,"estimation causale sous hypothèses (tendances parallèles, pas d'autre changement simultané propre aux priorités entrées) ; fiabilité non vérifiée par des humains"
+-2,0.4694205930146495,-0.12724985747767484,1.1009005539956715,12,estimé,"estimation causale sous hypothèses (tendances parallèles, pas d'autre changement simultané propre aux priorités entrées) ; fiabilité non vérifiée par des humains"
+-1,0.0,0.0,0.0,0,0 par construction,"estimation causale sous hypothèses (tendances parallèles, pas d'autre changement simultané propre aux priorités entrées) ; fiabilité non vérifiée par des humains"
+0,-0.29140794708869994,-1.0950288471850336,0.6199008653395695,9,estimé,"estimation causale sous hypothèses (tendances parallèles, pas d'autre changement simultané propre aux priorités entrées) ; fiabilité non vérifiée par des humains"
+1,-0.3752456320217292,-1.5943665326542071,0.615627381681813,4,estimé,"estimation causale sous hypothèses (tendances parallèles, pas d'autre changement simultané propre aux priorités entrées) ; fiabilité non vérifiée par des humains"
+2,non estimable,non estimable,non estimable,0,non estimable,"estimation causale sous hypothèses (tendances parallèles, pas d'autre changement simultané propre aux priorités entrées) ; fiabilité non vérifiée par des humains"

@@ -1,0 +1,1339 @@
+{
+ "regle": {
+  "seuil": {
+   "texte": "L'effet est démontré si les trois conditions tiennent.",
+   "conditions": [
+    "Tendances avant : aucun intervalle à 95 % des délais e = −3, −2 n'exclut 0, et la moyenne des délais e ∈ {−3, −2} (le délai −1 vaut 0 par construction et n'entre pas dans cette moyenne ; choix de Claude) est inférieure en valeur absolue à la moitié de l'effet moyen après.",
+    "Effet après : l'intervalle à 95 % de l'effet moyen après exclut 0.",
+    "Placebos : 999 tirages où les années d'entrée des priorités traitées sont permutées au hasard entre priorités (vagues conservées en effectif, graine 20261229) ; part des tirages où |effet moyen après placebo| ≥ |effet observé| inférieure à 5 %."
+   ],
+   "delais_avant": [
+    -3,
+    -2
+   ],
+   "delais_apres": [
+    0,
+    1,
+    2
+   ],
+   "rapport_avant_apres": 0.5,
+   "seuil_placebo": 0.05,
+   "n_tirages": 999,
+   "graine": 20261229,
+   "min_temoins": 5,
+   "comparaisons": "strictes",
+   "si_echec": "Sinon : « effet non démontré », avec la condition qui échoue. Aucun réglage après coup ; tout écart est une hypothèse nouvelle à faire valider."
+  },
+  "variante": {
+   "texte": "La variante « modèle retenu + Δθ » est adoptée seulement si les trois conditions sont réunies ; sinon le modèle retenu est gardé",
+   "candidat": "modèle retenu+causal",
+   "contre": "modèle retenu (modele_applique)",
+   "plis_moyenne": [
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "mesures": [
+    "spearman_croissance",
+    "precision_top20_hausse",
+    "tendance_exacte"
+   ],
+   "seuil_recul_2026": 0.02,
+   "horizon": "2027-2028",
+   "conditions": [
+    "effet démontré selon le seuil § 6",
+    "en moyenne des plis estimables, corrélation de rang de la variante strictement supérieure à celle du modèle retenu, et au moins égale sur precision_top20_hausse et tendance_exacte",
+    "corrélation de rang 2026 de la variante inférieure de 0,02 au plus à celle du modèle retenu"
+   ],
+   "si_adoption": "la variante devient modele_retenu ; VALIDATED n'est plus valide : rien n'est publié comme validé avant la revalidation du commanditaire",
+   "si_echec": "le modèle retenu ne change pas ; l'effet (démontré ou non) est publié comme résultat d'étude"
+  }
+ },
+ "ecrite_le": "2026-12-29T16:31:11+00:00",
+ "run_id": "20261229T163111Z-cf408a",
+ "etat": "calculé",
+ "calcule_le": "2026-12-29T16:31:18+00:00",
+ "version": "2026-12",
+ "annees_entree": [
+  {
+   "priority_id": "P01",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P02",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P03",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P04",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P05",
+   "annee": 2022,
+   "doc_id": "52022DC0548",
+   "date": "2022-10-18",
+   "url": "https://publications.europa.eu/resource/celex/52022DC0548",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P06",
+   "annee": 2023,
+   "doc_id": "52023DC0638",
+   "date": "2023-10-17",
+   "url": "https://publications.europa.eu/resource/celex/52023DC0638",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P07",
+   "annee": 2021,
+   "doc_id": "52021DC0645",
+   "date": "2021-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52021DC0645",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P08",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P09",
+   "annee": 2025,
+   "doc_id": "52025DC0870",
+   "date": "2025-10-21",
+   "url": "https://publications.europa.eu/resource/celex/52025DC0870",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P10",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P100",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P101",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P102",
+   "annee": 2025,
+   "doc_id": "52025DC0870",
+   "date": "2025-10-21",
+   "url": "https://publications.europa.eu/resource/celex/52025DC0870",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P103",
+   "annee": 2024,
+   "doc_id": "PG-2024-2029",
+   "date": "2024-07-18",
+   "url": "https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P104",
+   "annee": 2024,
+   "doc_id": "PG-2024-2029",
+   "date": "2024-07-18",
+   "url": "https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P105",
+   "annee": 2024,
+   "doc_id": "PG-2024-2029",
+   "date": "2024-07-18",
+   "url": "https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P106",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P107",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P108",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P109",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P11",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P110",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P111",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P112",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P113",
+   "annee": 2022,
+   "doc_id": "52022DC0548",
+   "date": "2022-10-18",
+   "url": "https://publications.europa.eu/resource/celex/52022DC0548",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P114",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P115",
+   "annee": 2020,
+   "doc_id": "52020DC0690",
+   "date": "2020-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0690",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P116",
+   "annee": 2021,
+   "doc_id": "52021DC0645",
+   "date": "2021-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52021DC0645",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P117",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P12",
+   "annee": 2020,
+   "doc_id": "52020DC0690",
+   "date": "2020-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0690",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P13",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P14",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P15",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P16",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P17",
+   "annee": 2022,
+   "doc_id": "52022DC0548",
+   "date": "2022-10-18",
+   "url": "https://publications.europa.eu/resource/celex/52022DC0548",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P18",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P19",
+   "annee": 2020,
+   "doc_id": "52020DC0690",
+   "date": "2020-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0690",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P20",
+   "annee": 2024,
+   "doc_id": "PG-2024-2029",
+   "date": "2024-07-18",
+   "url": "https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P21",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P22",
+   "annee": null,
+   "doc_id": null,
+   "date": null,
+   "url": null,
+   "doc_type": null
+  },
+  {
+   "priority_id": "P23",
+   "annee": 2023,
+   "doc_id": "52023DC0638",
+   "date": "2023-10-17",
+   "url": "https://publications.europa.eu/resource/celex/52023DC0638",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P24",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P25",
+   "annee": 2020,
+   "doc_id": "52020DC0690",
+   "date": "2020-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0690",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P26",
+   "annee": 2020,
+   "doc_id": "52020DC0690",
+   "date": "2020-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0690",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P27",
+   "annee": 2023,
+   "doc_id": "52023DC0638",
+   "date": "2023-10-17",
+   "url": "https://publications.europa.eu/resource/celex/52023DC0638",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P28",
+   "annee": 2021,
+   "doc_id": "52021DC0645",
+   "date": "2021-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52021DC0645",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P29",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P30",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P31",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P32",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P33",
+   "annee": 2020,
+   "doc_id": "52020DC0690",
+   "date": "2020-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0690",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P34",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P35",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P36",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P37",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P38",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P39",
+   "annee": 2022,
+   "doc_id": "52022DC0548",
+   "date": "2022-10-18",
+   "url": "https://publications.europa.eu/resource/celex/52022DC0548",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P40",
+   "annee": 2020,
+   "doc_id": "52020DC0690",
+   "date": "2020-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0690",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P41",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P42",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P43",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P44",
+   "annee": 2021,
+   "doc_id": "52021DC0645",
+   "date": "2021-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52021DC0645",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P45",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P46",
+   "annee": 2020,
+   "doc_id": "52020DC0690",
+   "date": "2020-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0690",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P47",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P48",
+   "annee": 2020,
+   "doc_id": "52020DC0690",
+   "date": "2020-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0690",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P49",
+   "annee": 2023,
+   "doc_id": "52023DC0638",
+   "date": "2023-10-17",
+   "url": "https://publications.europa.eu/resource/celex/52023DC0638",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P50",
+   "annee": 2024,
+   "doc_id": "PG-2024-2029",
+   "date": "2024-07-18",
+   "url": "https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P51",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P52",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P53",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P54",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P55",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P56",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P57",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P58",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P59",
+   "annee": 2023,
+   "doc_id": "52023DC0638",
+   "date": "2023-10-17",
+   "url": "https://publications.europa.eu/resource/celex/52023DC0638",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P60",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P61",
+   "annee": 2021,
+   "doc_id": "52021DC0645",
+   "date": "2021-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52021DC0645",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P62",
+   "annee": 2020,
+   "doc_id": "52020DC0690",
+   "date": "2020-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0690",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P63",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P64",
+   "annee": 2020,
+   "doc_id": "52020DC0690",
+   "date": "2020-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0690",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P65",
+   "annee": 2024,
+   "doc_id": "PG-2024-2029",
+   "date": "2024-07-18",
+   "url": "https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P66",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P67",
+   "annee": 2020,
+   "doc_id": "52020DC0690",
+   "date": "2020-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0690",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P68",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P69",
+   "annee": 2020,
+   "doc_id": "52020DC0690",
+   "date": "2020-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0690",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P70",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P71",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P72",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P73",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P74",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P75",
+   "annee": 2024,
+   "doc_id": "PG-2024-2029",
+   "date": "2024-07-18",
+   "url": "https://commission.europa.eu/document/download/e6cd4328-673c-4e7a-8683-f63ffb2cf648_en?filename=Political%20Guidelines%202024-2029_EN.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P76",
+   "annee": 2020,
+   "doc_id": "52020DC0690",
+   "date": "2020-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0690",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P77",
+   "annee": 2021,
+   "doc_id": "52021DC0645",
+   "date": "2021-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52021DC0645",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P78",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P79",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P80",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P81",
+   "annee": 2020,
+   "doc_id": "52020DC0690",
+   "date": "2020-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0690",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P82",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P83",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P84",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P85",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P86",
+   "annee": 2025,
+   "doc_id": "52025DC0870",
+   "date": "2025-10-21",
+   "url": "https://publications.europa.eu/resource/celex/52025DC0870",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P87",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P88",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P89",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P90",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P91",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P92",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P93",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P94",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P95",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P96",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P97",
+   "annee": 2020,
+   "doc_id": "52020DC0690",
+   "date": "2020-10-19",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0690",
+   "doc_type": "programme_de_travail"
+  },
+  {
+   "priority_id": "P98",
+   "annee": 2019,
+   "doc_id": "PG-2019-2024",
+   "date": "2019-07-16",
+   "url": "https://commission.europa.eu/system/files/2020-04/political-guidelines-next-commission_en_0.pdf",
+   "doc_type": "orientations_politiques"
+  },
+  {
+   "priority_id": "P99",
+   "annee": 2020,
+   "doc_id": "52020DC0037",
+   "date": "2020-01-29",
+   "url": "https://publications.europa.eu/resource/celex/52020DC0037",
+   "doc_type": "programme_de_travail"
+  }
+ ],
+ "vagues": {
+  "2022": 4,
+  "2023": 5,
+  "2024": 7,
+  "2025": 3
+ },
+ "exclues_sans_annee_avant": {
+  "2019": 51,
+  "2020": 40,
+  "2021": 6
+ },
+ "att": [
+  {
+   "g": 2022,
+   "t": 2022,
+   "e": 0,
+   "att": 0.08222778796915202,
+   "n_traites": 4,
+   "n_temoins": 16,
+   "estimable": true
+  },
+  {
+   "g": 2022,
+   "t": 2023,
+   "e": 1,
+   "att": -0.3752456320217292,
+   "n_traites": 4,
+   "n_temoins": 11,
+   "estimable": true
+  },
+  {
+   "g": 2022,
+   "t": 2024,
+   "e": 2,
+   "att": null,
+   "n_traites": 4,
+   "n_temoins": 4,
+   "estimable": false
+  },
+  {
+   "g": 2022,
+   "t": 2025,
+   "e": 3,
+   "att": null,
+   "n_traites": 4,
+   "n_temoins": 1,
+   "estimable": false
+  },
+  {
+   "g": 2022,
+   "t": 2026,
+   "e": 4,
+   "att": null,
+   "n_traites": 4,
+   "n_temoins": 1,
+   "estimable": false
+  },
+  {
+   "g": 2023,
+   "t": 2021,
+   "e": -2,
+   "att": 0.2727787625615331,
+   "n_traites": 5,
+   "n_temoins": 16,
+   "estimable": true
+  },
+  {
+   "g": 2023,
+   "t": 2023,
+   "e": 0,
+   "att": -0.5903165351349815,
+   "n_traites": 5,
+   "n_temoins": 11,
+   "estimable": true
+  },
+  {
+   "g": 2023,
+   "t": 2024,
+   "e": 1,
+   "att": null,
+   "n_traites": 5,
+   "n_temoins": 4,
+   "estimable": false
+  },
+  {
+   "g": 2023,
+   "t": 2025,
+   "e": 2,
+   "att": null,
+   "n_traites": 5,
+   "n_temoins": 1,
+   "estimable": false
+  },
+  {
+   "g": 2023,
+   "t": 2026,
+   "e": 3,
+   "att": null,
+   "n_traites": 5,
+   "n_temoins": 1,
+   "estimable": false
+  },
+  {
+   "g": 2024,
+   "t": 2021,
+   "e": -3,
+   "att": 0.6949159677917389,
+   "n_traites": 7,
+   "n_temoins": 11,
+   "estimable": true
+  },
+  {
+   "g": 2024,
+   "t": 2022,
+   "e": -2,
+   "att": 0.609879043338304,
+   "n_traites": 7,
+   "n_temoins": 11,
+   "estimable": true
+  },
+  {
+   "g": 2024,
+   "t": 2024,
+   "e": 0,
+   "att": null,
+   "n_traites": 7,
+   "n_temoins": 4,
+   "estimable": false
+  },
+  {
+   "g": 2024,
+   "t": 2025,
+   "e": 1,
+   "att": null,
+   "n_traites": 7,
+   "n_temoins": 1,
+   "estimable": false
+  },
+  {
+   "g": 2024,
+   "t": 2026,
+   "e": 2,
+   "att": null,
+   "n_traites": 7,
+   "n_temoins": 1,
+   "estimable": false
+  },
+  {
+   "g": 2025,
+   "t": 2021,
+   "e": -4,
+   "att": null,
+   "n_traites": 3,
+   "n_temoins": 4,
+   "estimable": false
+  },
+  {
+   "g": 2025,
+   "t": 2022,
+   "e": -3,
+   "att": null,
+   "n_traites": 3,
+   "n_temoins": 4,
+   "estimable": false
+  },
+  {
+   "g": 2025,
+   "t": 2023,
+   "e": -2,
+   "att": null,
+   "n_traites": 3,
+   "n_temoins": 4,
+   "estimable": false
+  },
+  {
+   "g": 2025,
+   "t": 2025,
+   "e": 0,
+   "att": null,
+   "n_traites": 3,
+   "n_temoins": 1,
+   "estimable": false
+  },
+  {
+   "g": 2025,
+   "t": 2026,
+   "e": 1,
+   "att": null,
+   "n_traites": 3,
+   "n_temoins": 1,
+   "estimable": false
+  }
+ ],
+ "delais": [
+  {
+   "delai": -3,
+   "effet": 0.6949159677917389,
+   "bas": 0.05349001974577522,
+   "haut": 1.7147248954283665,
+   "n_traites": 7,
+   "cases": 1,
+   "statut": "estimé"
+  },
+  {
+   "delai": -2,
+   "effet": 0.4694205930146495,
+   "bas": -0.12724985747767484,
+   "haut": 1.1009005539956715,
+   "n_traites": 12,
+   "cases": 2,
+   "statut": "estimé"
+  },
+  {
+   "delai": -1,
+   "effet": 0.0,
+   "bas": 0.0,
+   "haut": 0.0,
+   "n_traites": 0,
+   "cases": 0,
+   "statut": "0 par construction"
+  },
+  {
+   "delai": 0,
+   "effet": -0.29140794708869994,
+   "bas": -1.0950288471850336,
+   "haut": 0.6199008653395695,
+   "n_traites": 9,
+   "cases": 2,
+   "statut": "estimé"
+  },
+  {
+   "delai": 1,
+   "effet": -0.3752456320217292,
+   "bas": -1.5943665326542071,
+   "haut": 0.615627381681813,
+   "n_traites": 4,
+   "cases": 1,
+   "statut": "estimé"
+  },
+  {
+   "delai": 2,
+   "effet": null,
+   "bas": null,
+   "haut": null,
+   "n_traites": 0,
+   "cases": 0,
+   "statut": "non estimable"
+  }
+ ],
+ "effet_apres": {
+  "effet": -0.3172041578373243,
+  "bas": -1.1813850758560964,
+  "haut": 0.4469011492983484,
+  "n_traites": 13
+ },
+ "tests": {
+  "tendances_avant": false,
+  "effet_apres": false,
+  "placebos": false
+ },
+ "decision": {
+  "decision": "effet non démontré",
+  "conditions": {
+   "tendances_avant": false,
+   "effet_apres": false,
+   "placebos": false
+  },
+  "condition_echouee": [
+   "tendances_avant",
+   "effet_apres",
+   "placebos"
+  ],
+  "texte": "effet non démontré : tendances avant l'entrée non parallèles ; intervalle de l'effet après contenant 0 ; effet non distinguable des placebos (part de 5 % ou plus)"
+ },
+ "controle_effets_fixes": {
+  "coefficients": {
+   "-3": -0.33502697033016077,
+   "-2": 0.32447166212970135,
+   "0": -0.16064671372680778,
+   "1": -0.04098798956963307,
+   "2": 0.5566774048857243
+  },
+  "mention": "contrôle : peut être biaisé avec des entrées échelonnées"
+ },
+ "placebos": {
+  "p": 0.6046046046046046,
+  "n": 999,
+  "resume": {
+   "min": -1.337177340501693,
+   "q05": -0.8378172358595335,
+   "mediane": -0.02364617536441619,
+   "q95": 0.8972728715399115,
+   "max": 1.560368322947546
+  }
+ },
+ "variante": {
+  "calculee": false,
+  "base": "C",
+  "plis": null,
+  "mesure_2026": null,
+  "verdict": {
+   "effet_demontre": false,
+   "plis_estimables": [],
+   "moyenne": {
+    "spearman_croissance": false,
+    "precision_top20_hausse": false,
+    "tendance_exacte": false
+   },
+   "recul_2026": null,
+   "recul_2026_ok": false,
+   "raison": "effet non démontré : variante non calculée",
+   "ok": false
+  },
+  "adoptee": false,
+  "theta_production": {
+   "0": -0.29140794708869994,
+   "1": -0.3752456320217292,
+   "2": null
+  }
+ },
+ "mentions": {
+  "causale": "estimation causale sous hypothèses (tendances parallèles, pas d'autre changement simultané propre aux priorités entrées) ; fiabilité non vérifiée par des humains",
+  "controle": "contrôle : peut être biaisé avec des entrées échelonnées",
+  "score": "Un score n'établit pas de lien de cause à effet."
+ },
+ "limites": [
+  "Double compte possible avec les appels programmés que le modèle C contient déjà : c'est le test sur le passé qui tranche.",
+  "Pour 2027, seules les priorités entrées en 2025 (délai 2) ou 2026 (délai 1) reçoivent le signal ; seules les priorités de la vague 2025 sont concernées (aucune entrée nouvelle en 2026 au 29/12/2026).",
+  "Effets moyens seulement, par vague et par délai, jamais par priorité.",
+  "Intervalles larges : peu de priorités traitées et 6 années de budgets.",
+  "Le contrôle à effets fixes peut être biaisé avec des entrées échelonnées.",
+  "Les vagues 2019, 2020 et 2021 n'ont pas d'année avant l'entrée dans la série : elles ne sont ni traitées ni témoins."
+ ],
+ "empreintes": {
+  "results/taxonomy/v1/commitments_assigned.parquet": "111fac135d470f79",
+  "results/taxonomy/v1/historique/commitments_assigned.parquet": "e0f87d3122ce513f",
+  "results/taxonomy/v1/taxonomy.json": "8a766a7c080a3646",
+  "results/q1/v1/links.parquet": "0fd2e084de146e50",
+  "results/q1/historique/links.parquet": "24f550d81f76fdce",
+  "results/forecast/backtest.json": "6275a8fb15c8b89f"
+ },
+ "graine": 20261229,
+ "n_tirages": 999
+}

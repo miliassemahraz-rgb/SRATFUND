@@ -1,0 +1,12 @@
+﻿bloc,texte
+constat,Pas d'effet démontrable de l'entrée d'une priorité dans un document phare sur le budget de ses appels.
+decision,effet non démontré : tendances avant l'entrée non parallèles ; intervalle de l'effet après contenant 0 ; effet non distinguable des placebos (part de 5 % ou plus)
+controle,"Contrôle par régression à effets fixes (écart de log par délai en années) : -3 : -0,34 ; -2 : +0,32 ; 0 : -0,16 ; +1 : -0,04 ; +2 : +0,56 (contrôle : peut être biaisé avec des entrées échelonnées)."
+limite,Double compte possible avec les appels programmés que le modèle C contient déjà : c'est le test sur le passé qui tranche.
+limite,"Pour 2027, seules les priorités entrées en 2025 (délai 2) ou 2026 (délai 1) reçoivent le signal ; seules les priorités de la vague 2025 sont concernées (aucune entrée nouvelle en 2026 au 29/12/2026)."
+limite,"Effets moyens seulement, par vague et par délai, jamais par priorité."
+limite,Intervalles larges : peu de priorités traitées et 6 années de budgets.
+limite,Le contrôle à effets fixes peut être biaisé avec des entrées échelonnées.
+limite,"Les vagues 2019, 2020 et 2021 n'ont pas d'année avant l'entrée dans la série : elles ne sont ni traitées ni témoins."
+mention,"estimation causale sous hypothèses (tendances parallèles, pas d'autre changement simultané propre aux priorités entrées) ; fiabilité non vérifiée par des humains"
+mention_scores,Un score n'établit pas de lien de cause à effet.
