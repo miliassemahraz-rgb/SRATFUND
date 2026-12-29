@@ -1118,6 +1118,14 @@ glossaire:
       Une classe avec trop peu d'erreurs reprend la largeur commune. Le montant central ne change pas (HF-105, approuvée).
     sec: "strat:methode"
     voir: [montant_prevu]
+  - id: nom_masque
+    terme: nom masqué
+    synonymes: ["[nom masqué]", "masquage des noms", "noms de personnes", "civilité"]
+    d: >-
+      Dans les textes libres publiés (objet d'une aide, titre d'un appel), une civilité suivie d'un nom est remplacée par
+      « [nom masqué] », pour ne publier aucun nom de personne. Un nom écrit sans civilité n'est pas détecté, et certains
+      noms de rue ou d'établissement sont masqués à tort (HF-108, proposée).
+    sec: "collecte:entreprises"
 sections:
   strat:
     vue-ensemble:

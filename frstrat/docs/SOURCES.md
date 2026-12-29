@@ -556,6 +556,14 @@ Toutes les requêtes : 1 par seconde et par hôte, User-Agent `fr-strat`, API do
 | Hauts-de-France, liste FEDER 2019 | licence non précisée et 403 |
 | Autres Régions | listes hébergées hors des hôtes autorisés |
 
+## 11. Protection des données : noms de personnes dans les textes libres (HF-108, proposée)
+
+Le texte libre `objectif` est conservé pour les bénéficiaires vérifiés personnes morales, mais il cite parfois une personne (dirigeant d'un établissement, dotation portant un nom). `masque.apply` remplace donc « civilité + nom » par « [nom masqué] » sur toutes les lignes ; le `titre` des appels à projets reçoit le même traitement. Pour des dossiers de version déjà écrits, sans réseau :
+
+    python -m frstrat.collecte.masquer_versions data/fr/collecte/AAAA-SNN [...]
+
+La commande ne réécrit que les fichiers changés, puis contrôle qu'il ne reste aucune occurrence du motif (code de sortie 1 sinon). Limites : voir HF-108. Ce masquage réduit le risque, il ne garantit pas qu'aucun nom ne figure dans un texte libre.
+
 ## Décisions demandées au commanditaire
 
 1. **Fiabilité sur 2026.** 2026 n'est pas complète. Options : (a) mesurer la fiabilité sur la validation croisée par famille de dispositifs (2023-2025) ; (b) attendre mi-2027 et publier 2026 plus tard. **Recommandation : (a)**, avec l'interface qui indique « fiabilité mesurée par validation croisée ».

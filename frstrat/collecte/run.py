@@ -312,6 +312,9 @@ def hebdo(today: date, base: Path | None = None, sources: list[str] | None = Non
             if len(part):
                 part = validate(masque.apply(part, ent)[0], AIDES_COLUMNS, "aides")
             part.reset_index(drop=True).to_parquet(p, index=False, **PARQUET)
+    # HF-108 : les titres d'appels à projets (autre texte libre publié), dans les fichiers par source comme dans la table consolidée
+    for p in sorted((tmp / "aap").glob("*.parquet")):
+        masque.masquer_textes(pd.read_parquet(p)).to_parquet(p, index=False, **PARQUET)
     doublons = aides_pub["doublons"] if "doublons" in aides_pub.columns else None
     aides_pub = validate(aides_pub, AIDES_COLUMNS, "aides").reset_index(drop=True)
     if doublons is not None:

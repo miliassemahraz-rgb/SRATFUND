@@ -1,9 +1,50 @@
 """Enrichissement par Sirene et masquage des personnes physiques avant toute publication."""
 from __future__ import annotations
 
+import re
+
 import pandas as pd
 
 MASQUE = "masque"
+NOM_MASQUE = "[nom masqué]"
+TEXTES_LIBRES = ("objectif", "titre")      # colonnes de texte libre publiées (tables `aides` et `aap`)
+
+# HF-108 : civilité suivie d'un à quatre mots à majuscule initiale (particules comprises). Les noms sans civilité ne sont pas détectés.
+_CIV = (r"(?:monsieur|messieurs|madame|mesdames|mademoiselle|mmes|mme|mlle|mr|docteur|dr|professeur|pr|ma[iî]tre|me"
+        r"|(?<![\d\-&.])(?<!\d\s)mm?(?!\.)|mm?(?=\.))")       # « 50 m », « 150 MM », « ZFE-m » : pas des civilités
+_DEBUT = r"(?<![\w¨©])(?i:" + _CIV + r")(?![\w’'\-])(?:\.\s*|\s+)"       # ¨© : texte mal encodé (« 4Ã¨me »)
+# Mots de fonction (ou expressions : maître d'ouvrage, maître d'œuvre…) : « M. le Maire » n'est pas un nom.
+_FONCTION = (r"(?:maire|mairesse|pr[ée]sidente?|directeur|directrice|pr[ée]fète|pr[ée]fet|sous-pr[ée]fet|proviseure?|principale?"
+             r"|ministre|d[ée]put[ée]e?|s[ée]nateur|s[ée]natrice|recteur|rectrice|secr[ée]taire|commissaire"
+             r"|ouvrage|oeuvre|œuvre|armes|nageur|autel)(?![\w\-])")
+_ARTICLE = r"(?:(?:le|la|les|de|du|d)\s+|[ld]['’]\s*)?"
+_PARTICULE = r"(?:(?i:de|du|le|la|van|von)\s+|(?i:d)['’]\s*)"
+_INITIALE = r"(?:[A-ZÀ-ÖØ-Þ](?:\.-?\s*|-|\s+))"
+_MOT = r"[A-ZÀ-ÖØ-Þ](?:[^\W\d_]|['’\-](?=[^\W\d_]))+(?![\w])"       # deux lettres au moins : « M.A.O. » reste un sigle
+_UNITE = _PARTICULE + r"*" + _INITIALE + r"*" + _MOT
+_SUITE = r"(?:\s+(?!(?i:" + _CIV + r")(?![\w]))" + _UNITE + r"){0,3}"      # une autre civilité ouvre un autre nom
+CIVILITE_NOM = re.compile(_DEBUT + r"(?!(?i:" + _ARTICLE + _FONCTION + r"))" + _UNITE + _SUITE)
+# « Madame la Présidente Prénom NOM » : la fonction reste, le nom qui la suit est masqué.
+_FONCTION_NOM = re.compile(
+    r"(" + _DEBUT + r"(?i:(?:le|la)\s+" + _FONCTION + r"(?:[ \t]+(?:g[ée]n[ée]rale?|adjointe?|r[ée]gionale?|d[ée]l[ée]gu[ée]e?))*)[ \t]+)"
+    r"(?!(?i:g[ée]n[ée]rale?|adjointe?|r[ée]gionale?|d[ée]l[ée]gu[ée]e?|de|du|d['’]|des)(?![\w]))" + _INITIALE + r"*" + _MOT + _SUITE)
+
+
+def masquer_noms(texte):
+    """HF-108 : remplace « civilité + nom » par « [nom masqué] » ; valeur absente ou non textuelle inchangée. Idempotent."""
+    if not isinstance(texte, str):
+        return texte
+    return _FONCTION_NOM.sub(lambda m: m.group(1) + NOM_MASQUE, CIVILITE_NOM.sub(NOM_MASQUE, texte))
+
+
+def masquer_textes(df: pd.DataFrame) -> pd.DataFrame:
+    """Copie de `df` avec HF-108 appliquée aux colonnes de texte libre présentes (`TEXTES_LIBRES`), sur toutes les lignes."""
+    out = df.copy()
+    for c in (c for c in TEXTES_LIBRES if c in out.columns):
+        neuf = out[c].map(masquer_noms, na_action="ignore")
+        if len(out):
+            out[c] = neuf.astype(out[c].dtype)
+    return out
 
 
 def type_from_nature(nj) -> object:
@@ -33,8 +74,9 @@ def apply(aides: pd.DataFrame, entreprises: pd.DataFrame) -> tuple[pd.DataFrame,
     Sur une ligne masquée, `objectif` (texte libre) et toute colonne dont le nom contient « nom » sont vidés ;
     `dispositif_source` est CONSERVÉ (nom de programme, de régime ou d'attribuant), sans lui la plupart des aides
     n'auraient plus de dispositif.
+    HF-108 : sur TOUTES les lignes, « civilité + nom » dans les textes libres est remplacé par « [nom masqué] ».
     """
-    out = aides.copy()
+    out = masquer_textes(aides)
     ent = entreprises.drop_duplicates("siren").set_index("siren")
     sir = out["siren"].astype("string")
 
