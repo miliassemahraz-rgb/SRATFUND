@@ -388,3 +388,59 @@ def test_att_priorite_sans_annee_entree_jamais_temoin():
     ref, got = att_cells(Y, E), att_cells(plus, E)
     assert got.n_temoins.tolist() == ref.n_temoins.tolist()
     pd.testing.assert_frame_equal(got, ref)
+
+
+# --- Intervalles, contrôle à effets fixes, placebos (Task 6) ---
+
+def test_bootstrap_sans_bruit_intervalle_ponctuel_et_reproductible():
+    from eustrat.forecast.causalite import bootstrap
+    Y, E = _panel()
+    a, b = bootstrap(Y, E, n=50), bootstrap(Y, E, n=50)
+    assert a == b
+    assert a["delais"][1]["bas"] == pytest.approx(1.0) and a["delais"][1]["haut"] == pytest.approx(1.0)
+    assert a["delais"][-1] == {"bas": 0.0, "haut": 0.0} and a["tirages_valides"]["apres"] == 50
+
+
+def test_bootstrap_bruit_encadre_l_estimation():
+    from eustrat.forecast.causalite import bootstrap, estimate
+    Y, E = _panel(noise=.3, seed=7)
+    ci, est = bootstrap(Y, E, n=200), estimate(Y, E)
+    assert ci["apres"]["bas"] < est["apres"]["effet"] < ci["apres"]["haut"]
+
+
+def test_twfe_effet_homogene():
+    from eustrat.forecast.causalite import twfe, MENTION_CONTROLE
+    Y, E = _panel(effects={0: 1.0, 1: 1.0, 2: 1.0})
+    t = twfe(Y, E)
+    assert t["mention"] == MENTION_CONTROLE and set(t["coefficients"]) == {-3, -2, 0, 1, 2}
+    assert [t["coefficients"][e] for e in (0, 1, 2)] == pytest.approx([1.0, 1.0, 1.0], abs=1e-9)
+    assert [t["coefficients"][e] for e in (-3, -2)] == pytest.approx([0.0, 0.0], abs=1e-9)
+
+
+def test_twfe_delai_jamais_observe_absent():
+    """Seule la vague 2023 : aucune année à −3, le coefficient est absent (None) et non un zéro."""
+    from eustrat.forecast.causalite import twfe
+    Y, E = _panel(sizes={2023: 6})
+    c = twfe(Y, E)["coefficients"]
+    assert c[-3] is None and c[-2] == pytest.approx(0.0, abs=1e-9)
+
+
+def test_placebo_une_seule_vague():
+    from eustrat.forecast.causalite import placebo, estimate
+    Y, E = _panel(sizes={2023: 6})
+    obs = estimate(Y, E)["apres"]["effet"]
+    p = placebo(Y, E, obs, n=30)
+    assert p["p"] == 1.0 and p["n"] == 30 and set(p["resume"]) == {"min", "q05", "mediane", "q95", "max"}
+    assert placebo(Y, E, None, n=30)["p"] is None
+
+
+def test_inference_ligne_de_y_sans_annee_entree_ignoree():
+    """Une ligne de Y absente de E ne change ni les intervalles, ni le contrôle, ni les placebos."""
+    from eustrat.forecast.causalite import bootstrap, twfe, placebo, estimate
+    Y, E = _panel(noise=.3, seed=7)
+    hors = pd.DataFrame([[9.0, 0.0, 9.0, 0.0, 9.0, 0.0]], index=["HORS"], columns=Y.columns)
+    plus = pd.concat([hors, Y])
+    obs = estimate(Y, E)["apres"]["effet"]
+    assert twfe(plus, E) == twfe(Y, E)
+    assert placebo(plus, E, obs, n=20) == placebo(Y, E, obs, n=20)
+    assert bootstrap(plus, E, n=20) == bootstrap(Y, E, n=20)

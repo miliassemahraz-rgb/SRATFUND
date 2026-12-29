@@ -130,3 +130,84 @@ def aggregate(cells: pd.DataFrame) -> dict:
 def estimate(Y: pd.DataFrame, E: pd.Series) -> dict:
     cells = att_cells(Y, E)
     return {**aggregate(cells), "cases": cells}
+
+
+def _percentiles(values: list[float]) -> dict:
+    """Intervalle à 95 % par percentiles ; None sans aucune valeur."""
+    if not values:
+        return {"bas": None, "haut": None}
+    low, high = np.percentile(values, [2.5, 97.5])
+    return {"bas": float(low), "haut": float(high)}
+
+
+def bootstrap(Y: pd.DataFrame, E: pd.Series, n: int = N_TIRAGES, seed: int = SEED) -> dict:
+    """Intervalles par rééchantillonnage des priorités avec remise, par strate d'année d'entrée.
+
+    Ordre des tirages fixé : strates par année croissante (jamais entrées en dernier), priorités de chaque
+    strate triées par identifiant. Seules les priorités de `echantillon(E)` sont tirées.
+    """
+    sample = echantillon(E).sort_values()
+    Y, E = Y.loc[sample], E.loc[sample]
+    entry = E.astype("Float64").fillna(np.inf).to_numpy(dtype=float)
+    strata = [np.flatnonzero(entry == g) for g in np.unique(entry)]
+    rng = np.random.default_rng(seed)
+    delais = {e: [] for e in DELAIS}
+    apres = []
+    for _ in range(n):
+        pos = np.concatenate([s[rng.integers(0, len(s), size=len(s))] for s in strata])
+        draw = aggregate(att_cells(Y.iloc[pos], E.iloc[pos]))
+        for e in DELAIS:
+            if draw["delais"][e]["effet"] is not None:
+                delais[e].append(draw["delais"][e]["effet"])
+        if draw["apres"]["effet"] is not None:
+            apres.append(draw["apres"]["effet"])
+    ci = {e: _percentiles(v) for e, v in delais.items()}
+    ci[-1] = {"bas": 0.0, "haut": 0.0}                   # année de base : nul par construction
+    return {"delais": ci, "apres": _percentiles(apres),
+            "tirages_valides": {**{e: len(v) for e, v in delais.items()}, "apres": len(apres)}}
+
+
+def twfe(Y: pd.DataFrame, E: pd.Series) -> dict:
+    """Contrôle : moindres carrés à effets fixes priorité et année, indicatrices de délai e = t − E.
+
+    Années : 2021 en référence ; délai −1 en référence. Un délai jamais observé vaut None.
+    """
+    sample = echantillon(E)
+    Y, E = Y.loc[sample], E.loc[sample]
+    years = np.array(Y.columns, dtype=int)
+    entry = E.astype("Float64").fillna(np.inf).to_numpy(dtype=float)
+    n, t = Y.shape
+    rel = np.tile(years, n) - np.repeat(np.where(np.isin(entry, VAGUES), entry, np.inf), t)
+    delays = [e for e in range(-4, 5) if e != -1]
+    unit_dummies = np.repeat(np.eye(n), t, axis=0)
+    year_dummies = np.tile(np.eye(t)[:, years != ANNEES[0]], (n, 1))
+    delay_dummies = np.column_stack([rel == e for e in delays]).astype(float)
+    X = np.hstack([unit_dummies, year_dummies, delay_dummies])
+    beta = np.linalg.lstsq(X, Y.to_numpy(dtype=float).ravel(), rcond=None)[0][-len(delays):]
+    coef = {e: float(b) if (rel == e).any() else None for e, b in zip(delays, beta)}
+    return {"coefficients": {e: coef[e] for e in DELAIS if e != -1}, "mention": MENTION_CONTROLE}
+
+
+def placebo(Y: pd.DataFrame, E: pd.Series, observed: float | None, n: int = N_TIRAGES, seed: int = SEED) -> dict:
+    """Années d'entrée des vagues traitées permutées entre leurs priorités (témoins inchangés).
+
+    `p` : part des tirages à effet calculable où |effet moyen après placebo| ≥ |effet observé|.
+    """
+    sample = echantillon(E).sort_values()
+    Y, E = Y.loc[sample], E.loc[sample]
+    treated = np.flatnonzero(E.isin(VAGUES).fillna(False).to_numpy(dtype=bool))
+    years = E.iloc[treated].to_numpy(dtype=int)
+    rng = np.random.default_rng(seed)
+    values = []
+    for _ in range(n):
+        fake = E.copy()
+        fake.iloc[treated] = rng.permutation(years)
+        effet = aggregate(att_cells(Y, fake))["apres"]["effet"]
+        if effet is not None:
+            values.append(effet)
+    keys = ("min", "q05", "mediane", "q95", "max")
+    quantiles = np.percentile(values, [0, 5, 50, 95, 100]).tolist() if values else [None] * len(keys)
+    p = None
+    if observed is not None and values:
+        p = float(np.mean(np.abs(values) >= abs(observed)))
+    return {"p": p, "n": n, "resume": dict(zip(keys, quantiles))}
