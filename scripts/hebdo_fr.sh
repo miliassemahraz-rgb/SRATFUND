@@ -90,6 +90,8 @@ mapfile -t VERS < <(ls -1 "$COLLECTE" | grep -E '^[0-9]{4}-S[0-9]{2}$' | sort | 
 for v in "${VERS[@]}"; do cp -r "$COLLECTE/$v" "$STAGE/collecte/$v"; done
 cp "$COLLECTE/LATEST" "$STAGE/collecte/LATEST"
 cp "$COLLECTE/LATEST" "$STAGE/LATEST"
+# Licence de la base dérivée (ODbL depuis 2026-S53, liste FEDER des Pays de la Loire) et attributions
+cp frstrat/collecte/LICENCE_DONNEES.md "$STAGE/LICENCE.md"
 # Cache Sirene et extrait du stock réduits aux SIREN vérifiés « pas une personne physique », puis contrôle bloquant de tout
 # le dossier préparé : le dépôt est public, aucune donnée sur une personne physique ne doit y être publiée.
 "$PY" -m frstrat.collecte.garde_publication "$STAGE" --cache "$CACHE" --stock "$STOCK" \
