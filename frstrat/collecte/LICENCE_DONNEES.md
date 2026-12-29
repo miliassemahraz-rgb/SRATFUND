@@ -22,6 +22,18 @@ Licence Ouverte, depuis leur source d'origine.
 ## Attribution
 
 - Région des Pays de la Loire, ODbL : « Europe - Opérations en Pays de la Loire | FEDER - FSE ».
+- Listes des opérations cofinancées par les fonds européens publiées par les Régions sur leurs sites, sans licence
+  indiquée : réutilisation des informations publiques (code des relations entre le public et l'administration, articles
+  L321-1 et L322-1 : mention de la source et de la date de dernière mise à jour, sans altération ni dénaturation du sens).
+  - Région Centre-Val de Loire (europeocentre-valdeloire.eu), liste des opérations FEDER-FSE+ 2021-2027, mise à jour du
+    31/12/2023.
+  - Région Occitanie (europe-en-occitanie.eu), liste des opérations programmées FEDER-FSE+ 2021-2027, mise à jour de
+    septembre 2026 ; listes 2014-2020 (Pyrénées, Languedoc-Roussillon, Midi-Pyrénées et Garonne), mise à jour de
+    juillet 2025.
+  - Région Guyane (europe-guyane.fr), bénéficiaires FEDER et FSE+ 2021-2027, mise à jour d'octobre 2024.
+  Les données sont extraites de ces listes et transformées (part de l'Union calculée pour l'Occitanie 2021-2027 : coût
+  total multiplié par le taux de cofinancement ; fonds normalisé ; SIREN identifié quand il n'y a aucune ambiguïté) ;
+  aucune de ces transformations n'engage les Régions.
 - Autres producteurs : la liste complète des sources, avec leurs licences, figure dans `frstrat/docs/SOURCES.md`.
 
 ## Données personnelles

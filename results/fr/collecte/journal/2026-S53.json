@@ -4,14 +4,14 @@
    "chiffres": [
     {
      "libelle": "Nouvelles aides",
-     "valeur": "4 093"
+     "valeur": "7 848"
     },
     {
      "libelle": "Montant",
-     "valeur": "2,1 Md€"
+     "valeur": "3,9 Md€"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -19,10 +19,10 @@
     "source_url": ""
    },
    "id": "sources:nouvelles:fonds_ue_regions:2026-S53",
-   "importance": 10.264,
-   "resume": "4 093 aides absentes de la version précédente, pour 2,1 Md€.",
+   "importance": 10.549,
+   "resume": "7 848 aides absentes de la version précédente, pour 3,9 Md€.",
    "rubrique": "Sources",
-   "titre": "Fonds européens des Régions : 4 093 nouvelles aides depuis la semaine précédente",
+   "titre": "Fonds européens des Régions : 7 848 nouvelles aides depuis la semaine précédente",
    "version": "2026-S53"
   },
   {
@@ -36,7 +36,7 @@
      "valeur": "orange"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -61,7 +61,7 @@
      "valeur": "516 M€"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -90,7 +90,7 @@
      "valeur": "+1,3 %"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -135,7 +135,7 @@
      "valeur": "−0,6 %"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -147,6 +147,116 @@
    "resume": "Le jeu « PAP Opérateurs » du PLF 2027 publié le 09/11/2026 donne 50,6 Md€ de subventions de l'État aux opérateurs, contre 50,9 Md€ en LFI 2026 (−0,6 %) : 24 programme(s) en hausse, 36 en baisse. Étape : PLF 2027 déposé ; aucun jeu LFI 2027 publié. Indicateur approché : subventions aux opérateurs, non crédits des programmes entiers.",
    "rubrique": "Budget",
    "titre": "Budget de l'État : PLF 2027, subventions aux opérateurs publié le 09/11/2026",
+   "version": "2026-S53"
+  },
+  {
+   "chiffres": [
+    {
+     "libelle": "Source",
+     "valeur": "Fonds européens des Régions"
+    },
+    {
+     "libelle": "Aides 2025",
+     "valeur": "77"
+    },
+    {
+     "libelle": "Aides 2024",
+     "valeur": "28"
+    },
+    {
+     "libelle": "Variation",
+     "valeur": "+175 %"
+    },
+    {
+     "libelle": "Montant 2025",
+     "valeur": "36 M€"
+    },
+    {
+     "libelle": "Montant 2024",
+     "valeur": "22 M€"
+    }
+   ],
+   "date": "2026-12-29",
+   "detail": {
+    "a_savoir": [],
+    "regions": [
+     {
+      "nombre": 821,
+      "region_code": "76"
+     }
+    ],
+    "secteurs": [
+     {
+      "nombre": 107,
+      "section": "S"
+     },
+     {
+      "nombre": 66,
+      "section": "O"
+     },
+     {
+      "nombre": 57,
+      "section": "P"
+     },
+     {
+      "nombre": 24,
+      "section": "M"
+     },
+     {
+      "nombre": 21,
+      "section": "Q"
+     },
+     {
+      "nombre": 13,
+      "section": "N"
+     },
+     {
+      "nombre": 10,
+      "section": "J"
+     },
+     {
+      "nombre": 9,
+      "section": "F"
+     },
+     {
+      "nombre": 6,
+      "section": "K"
+     }
+    ],
+    "serie": [
+     {
+      "annee": 2022,
+      "montant_eur": 35218019.93,
+      "nombre": 89
+     },
+     {
+      "annee": 2023,
+      "montant_eur": 24210331.92,
+      "nombre": 14
+     },
+     {
+      "annee": 2024,
+      "montant_eur": 21977353.05,
+      "nombre": 28
+     },
+     {
+      "annee": 2025,
+      "montant_eur": 35894415.5,
+      "nombre": 77
+     },
+     {
+      "annee": 2026,
+      "montant_eur": 18344976.68,
+      "nombre": 4
+     }
+    ],
+    "source_url": "https://www.europe-en-occitanie.eu/IMG/xlsx/6/d/c/10-_liste_des_beneficiaires_pour_le_polr_juillet_2025.xlsx"
+   },
+   "id": "dispositif-hausse:fonds_ue_regions:94ceaea9:2026",
+   "importance": 7.555,
+   "resume": "77 aides en 2025 contre 28 en 2024 (+175 %), pour 36 M€ contre 22 M€.",
+   "rubrique": "Dispositifs",
+   "titre": "Fonds européens des Régions : « Fonds européens FSE (Région Occitanie) », hausse de 175 % du nombre d'aides en 2025",
    "version": "2026-S53"
   },
   {
@@ -196,7 +306,7 @@
      "valeur": "2 ouverts, 0 à venir"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "a_savoir": [
      "Le statut « ouvert » suppose une date de clôture connue. Financeurs dont certains appels n'en ont pas dans leur source : ANR, Commission européenne, Région Occitanie, Région Île-de-France."
@@ -272,7 +382,7 @@
      "valeur": "+9,3 %"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -354,7 +464,7 @@
      "valeur": "74 039"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -439,7 +549,7 @@
      "valeur": "+23 %"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -494,7 +604,7 @@
      "valeur": "+13 %"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -573,7 +683,7 @@
      "valeur": "+0,8 %"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -652,7 +762,7 @@
      "valeur": "−7,6 %"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -731,7 +841,7 @@
      "valeur": "+2,1 %"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -810,7 +920,7 @@
      "valeur": "+0,6 %"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -889,7 +999,7 @@
      "valeur": "−0,1 %"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -974,7 +1084,7 @@
      "valeur": "+4,9 %"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -1053,7 +1163,7 @@
      "valeur": "+5,9 %"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -1132,7 +1242,7 @@
      "valeur": "+3,7 %"
     }
    ],
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "detail": {
     "regions": [],
     "secteurs": [],
@@ -1198,25 +1308,25 @@
   }
  ],
  "alertes": [],
- "montant_eur": 2660143906.970234,
- "non_listees_siren_non_verifie": 1916,
- "nouvelles": 4795,
+ "montant_eur": 4407437749.370234,
+ "non_listees_siren_non_verifie": 4116,
+ "nouvelles": 8550,
  "par_categorie": {
   "ETI": {
-   "montant_eur": 522624544.130276,
-   "n": 981
+   "montant_eur": 683062851.120276,
+   "n": 1325
   },
   "GE": {
-   "montant_eur": 207745855.14290002,
-   "n": 144
+   "montant_eur": 849254082.5729,
+   "n": 383
   },
   "PME": {
-   "montant_eur": 836813622.940177,
-   "n": 1646
+   "montant_eur": 1085186548.710177,
+   "n": 2555
   },
   "inconnu": {
-   "montant_eur": 1092959884.756881,
-   "n": 2024
+   "montant_eur": 1789934266.966881,
+   "n": 4287
   }
  },
  "par_region_code": {
@@ -1225,8 +1335,8 @@
    "n": 1
   },
   "03": {
-   "montant_eur": 297590.0,
-   "n": 1
+   "montant_eur": 8013874.12,
+   "n": 58
   },
   "04": {
    "montant_eur": 334352.0,
@@ -1237,8 +1347,8 @@
    "n": 1585
   },
   "24": {
-   "montant_eur": 3505574.0,
-   "n": 6
+   "montant_eur": 91396442.02,
+   "n": 108
   },
   "27": {
    "montant_eur": 7836916.0,
@@ -1269,8 +1379,8 @@
    "n": 42
   },
   "76": {
-   "montant_eur": 36035300.0,
-   "n": 52
+   "montant_eur": 1687721990.26,
+   "n": 3648
   },
   "84": {
    "montant_eur": 80708257.0,
@@ -1287,86 +1397,86 @@
  },
  "par_section_naf": {
   "A": {
-   "montant_eur": 3070870.718,
-   "n": 7
-  },
-  "C": {
-   "montant_eur": 91484967.48153,
-   "n": 153
-  },
-  "D": {
-   "montant_eur": 6823428.5532,
-   "n": 19
-  },
-  "E": {
-   "montant_eur": 13503835.576,
-   "n": 23
-  },
-  "F": {
-   "montant_eur": 4089757.014619,
-   "n": 15
-  },
-  "G": {
-   "montant_eur": 15016948.5435,
-   "n": 37
-  },
-  "H": {
-   "montant_eur": 10926536.93,
+   "montant_eur": 4416955.848,
    "n": 13
   },
+  "C": {
+   "montant_eur": 122619028.99153,
+   "n": 255
+  },
+  "D": {
+   "montant_eur": 12972568.613200001,
+   "n": 29
+  },
+  "E": {
+   "montant_eur": 26089040.166,
+   "n": 35
+  },
+  "F": {
+   "montant_eur": 7777366.594619,
+   "n": 36
+  },
+  "G": {
+   "montant_eur": 16454371.5235,
+   "n": 43
+  },
+  "H": {
+   "montant_eur": 20556324.5,
+   "n": 18
+  },
   "I": {
-   "montant_eur": 776872.07,
-   "n": 2
+   "montant_eur": 3656815.8000000007,
+   "n": 16
   },
   "J": {
-   "montant_eur": 215933475.8736,
-   "n": 296
+   "montant_eur": 225969646.3536,
+   "n": 321
   },
   "K": {
-   "montant_eur": 9802224.152,
-   "n": 8
+   "montant_eur": 17156240.722000003,
+   "n": 26
   },
   "L": {
-   "montant_eur": 69334317.91860001,
-   "n": 199
+   "montant_eur": 137268137.8786,
+   "n": 331
   },
   "M": {
-   "montant_eur": 299639092.999268,
-   "n": 472
+   "montant_eur": 321767628.099268,
+   "n": 553
   },
   "N": {
-   "montant_eur": 24174075.8108,
-   "n": 44
+   "montant_eur": 27224756.0708,
+   "n": 76
   },
   "O": {
-   "montant_eur": 620457819.259356,
-   "n": 865
+   "montant_eur": 1369868003.949356,
+   "n": 1485
   },
   "P": {
-   "montant_eur": 128278777.039246,
-   "n": 435
+   "montant_eur": 188549055.159246,
+   "n": 627
   },
   "Q": {
-   "montant_eur": 12274602.02864,
-   "n": 52
+   "montant_eur": 39749860.09864,
+   "n": 116
   },
   "R": {
-   "montant_eur": 7109864.8674800005,
-   "n": 41
+   "montant_eur": 24299005.177479997,
+   "n": 76
   },
   "S": {
-   "montant_eur": 57042862.792114,
-   "n": 200
+   "montant_eur": 90468961.132114,
+   "n": 380
   },
   "inconnu": {
-   "montant_eur": 1070403577.342281,
-   "n": 1914
+   "montant_eur": 1750573982.692281,
+   "n": 4114
   }
  },
  "par_source": {
   "fonds_ue_regions": {
-   "montant_eur": 2143657419.970234,
-   "n": 4093
+   "montant_eur": 3890951262.370234,
+   "n": 7848
   },
   "inov_laureats": {
    "montant_eur": 516486487.0,
@@ -1374,6 +1484,14 @@
   }
  },
  "plus_grosses": [
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-4354",
+   "annee": 2022,
+   "dispositif": "Fonds européens FEDER (Région Occitanie)",
+   "montant_eur": 77500000.00000004,
+   "siren": "200053791",
+   "source": "fonds_ue_regions"
+  },
   {
    "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-2054",
    "annee": 2021,
@@ -1391,11 +1509,27 @@
    "source": "fonds_ue_regions"
   },
   {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-7283",
+   "annee": 2017,
+   "dispositif": "Fonds européens FEDER (Région Occitanie)",
+   "montant_eur": 40937500.0,
+   "siren": "200053791",
+   "source": "fonds_ue_regions"
+  },
+  {
    "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-3606",
    "annee": 2015,
    "dispositif": "Fonds européens FSE (Région Pays de la Loire)",
    "montant_eur": 37550000.0,
    "siren": "234400034",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-5449",
+   "annee": 2015,
+   "dispositif": "Fonds européens FEDER (Région Occitanie)",
+   "montant_eur": 33660000.0,
+   "siren": "200053791",
    "source": "fonds_ue_regions"
   },
   {
@@ -1423,11 +1557,67 @@
    "source": "fonds_ue_regions"
   },
   {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-4449",
+   "annee": 2023,
+   "dispositif": "Fonds européens FSE (Région Occitanie)",
+   "montant_eur": 17276523.52000001,
+   "siren": "200053791",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-6276",
+   "annee": 2018,
+   "dispositif": "Fonds européens FSE (Région Occitanie)",
+   "montant_eur": 16699119.63,
+   "siren": "200053791",
+   "source": "fonds_ue_regions"
+  },
+  {
    "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-4020",
    "annee": 2022,
    "dispositif": "Fonds européens FSE (Région Pays de la Loire)",
    "montant_eur": 14885067.03,
    "siren": "234400034",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-7941",
+   "annee": 2021,
+   "dispositif": "Fonds européens FEDER (Région Occitanie)",
+   "montant_eur": 14000000.0,
+   "siren": "200053791",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-7469",
+   "annee": 2017,
+   "dispositif": "Fonds européens FSE (Région Occitanie)",
+   "montant_eur": 13571465.75,
+   "siren": "200053791",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-5176",
+   "annee": 2026,
+   "dispositif": "Fonds européens FSE (Région Occitanie)",
+   "montant_eur": 13443066.0,
+   "siren": "200053791",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-5056",
+   "annee": 2025,
+   "dispositif": "Fonds européens FSE (Région Occitanie)",
+   "montant_eur": 13284133.2,
+   "siren": "200053791",
+   "source": "fonds_ue_regions"
+  },
+  {
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-4758",
+   "annee": 2024,
+   "dispositif": "Fonds européens FSE (Région Occitanie)",
+   "montant_eur": 12785927.029999996,
+   "siren": "200053791",
    "source": "fonds_ue_regions"
   },
   {
@@ -1439,99 +1629,19 @@
    "source": "fonds_ue_regions"
   },
   {
-   "aide_id": "inov_laureats:f56e84b3be62e9",
-   "annee": 2022,
-   "dispositif": "Concours i-Nov",
-   "montant_eur": 10134540.0,
-   "siren": "820081602",
-   "source": "inov_laureats"
-  },
-  {
-   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-1887",
-   "annee": 2024,
-   "dispositif": "Fonds européens FEDER (Région Bretagne)",
-   "montant_eur": 10000000.0,
-   "siren": "233500016",
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-5524",
+   "annee": 2015,
+   "dispositif": "Fonds européens IEJ (Région Occitanie)",
+   "montant_eur": 12192589.19,
+   "siren": "200053791",
    "source": "fonds_ue_regions"
   },
   {
-   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-56",
+   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-5170",
    "annee": 2021,
-   "dispositif": "Fonds européens FSE (Région Île-de-France)",
-   "montant_eur": 8130834.55,
-   "siren": "237500079",
-   "source": "fonds_ue_regions"
-  },
-  {
-   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-3949",
-   "annee": 2016,
-   "dispositif": "Fonds européens FSE (Région Pays de la Loire)",
-   "montant_eur": 8075000.0,
-   "siren": "234400034",
-   "source": "fonds_ue_regions"
-  },
-  {
-   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-2667",
-   "annee": 2021,
-   "dispositif": "Fonds européens FEDER (Région Normandie)",
-   "montant_eur": 8040000.0,
-   "siren": "191414085",
-   "source": "fonds_ue_regions"
-  },
-  {
-   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-3551",
-   "annee": 2022,
-   "dispositif": "Fonds européens FSE (Région Pays de la Loire)",
-   "montant_eur": 7840000.0,
-   "siren": "234400034",
-   "source": "fonds_ue_regions"
-  },
-  {
-   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-1552",
-   "annee": 2014,
-   "dispositif": "Fonds européens FEDER (Région Bretagne)",
-   "montant_eur": 7605804.219,
-   "siren": "200042174",
-   "source": "fonds_ue_regions"
-  },
-  {
-   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-141",
-   "annee": 2020,
-   "dispositif": "Fonds européens FEDER (Région Île-de-France)",
-   "montant_eur": 7331543.84,
-   "siren": "279300065",
-   "source": "fonds_ue_regions"
-  },
-  {
-   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-3349",
-   "annee": 2018,
-   "dispositif": "Fonds européens FEDER (Région Pays de la Loire)",
-   "montant_eur": 7200000.0,
-   "siren": "257202432",
-   "source": "fonds_ue_regions"
-  },
-  {
-   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-3730",
-   "annee": 2018,
-   "dispositif": "Fonds européens FEDER (Région Pays de la Loire)",
-   "montant_eur": 6000000.0,
-   "siren": "130018559",
-   "source": "fonds_ue_regions"
-  },
-  {
-   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-1551",
-   "annee": 2019,
-   "dispositif": "Fonds européens FEDER (Région Bretagne)",
-   "montant_eur": 5999438.0378,
-   "siren": "200068120",
-   "source": "fonds_ue_regions"
-  },
-  {
-   "aide_id": "fonds_ue_regions:da39a3ee5e6b4b-2782",
-   "annee": 2024,
-   "dispositif": "Fonds européens FEDER (Région Normandie)",
-   "montant_eur": 5000000.0,
-   "siren": "200053403",
+   "dispositif": "Fonds européens FEDER (Région Occitanie)",
+   "montant_eur": 11999999.999999998,
+   "siren": "200053791",
    "source": "fonds_ue_regions"
   }
  ],
@@ -1623,7 +1733,7 @@
    "statut": "non_demandee"
   },
   "fonds_ue_regions": {
-   "lignes": 4179,
+   "lignes": 8078,
    "reprise_de": null,
    "statut": "ok"
   },
@@ -1693,7 +1803,7 @@
    "statut": "non_demandee"
   },
   "sirene": {
-   "lignes": 59266,
+   "lignes": 59573,
    "reprise_de": null,
    "statut": "ok"
   },

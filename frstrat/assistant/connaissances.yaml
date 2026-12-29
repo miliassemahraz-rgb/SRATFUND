@@ -951,8 +951,10 @@ glossaire:
     terme: fonds européens des Régions et i-Nov
     synonymes: ["FEDER", "FSE", "FSE+", "FTJ", "REACT-EU", "fonds européens", "fonds_ue_regions", "i-Nov", "inov_laureats", "aides Bpifrance"]
     d: >-
-      Listes officielles des opérations cofinancées par les fonds européens (Île-de-France, Bretagne, Normandie, Pays de la Loire ; cette dernière sous licence
-      ODbL, attribution « Région des Pays de la Loire, ODbL ») et lauréats du concours i-Nov, opéré par Bpifrance et l'ADEME. Le montant est la part de l'Union, donnée par la liste ou calculée (coût x
+      Listes officielles des opérations cofinancées par les fonds européens (Île-de-France, Bretagne, Normandie, Pays de la Loire, Centre-Val de Loire,
+      Occitanie et Guyane ; les Pays de la Loire sous licence ODbL, attribution « Région des Pays de la Loire, ODbL » ; Centre-Val de Loire, Occitanie et
+      Guyane au titre de la réutilisation des informations publiques, CRPA L321-1 et L322-1) et lauréats du concours i-Nov, opéré par Bpifrance et
+      l'ADEME. Les autres Régions ne sont pas couvertes par ces listes. Le montant est la part de l'Union, donnée par la liste ou calculée (coût x
       taux). Quand la liste ne donne pas de SIRET, le bénéficiaire est identifié par son nom seulement s'il n'y a
       aucune ambiguïté, sinon le montant est compté sans SIREN. Les programmations 2014-2020 et 2021-2027 ne sont pas strictement comparables.
     sec: "collecte:sources"

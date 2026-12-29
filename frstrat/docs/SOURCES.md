@@ -535,15 +535,31 @@ Demande : intégrer les aides Bpifrance, les aides FEDER et celles des Régions.
 | `fonds_ue_regions`, Normandie 2021-2027 | data.gouv 6a9a8313a850fcd699b349b8, tabular-api ressource c57b91be | Licence Ouverte 2.0 | 613 | montant UE explicite |
 | `fonds_ue_regions`, Pays de la Loire 2014-2020 | data.gouv 5b4cd62bb595080a07d496c9, tabular-api ressource 595f1dad | ODbL (acceptée par l'utilisateur le 28/12/2026) | 904 (1 sans montant) | montant UE explicite ; SIRET de la liste |
 
+**Ajout du 29/12/2026 : listes publiées sur les sites des Régions.** Aucune licence n'est indiquée : réutilisation au titre des informations publiques (CRPA L321-1 et L322-1 : mention de la source et de la date de dernière mise à jour, sans altération ni dénaturation du sens) ; attributions dans `frstrat/collecte/LICENCE_DONNEES.md`. `robots.txt` lu sur chaque hôte avant tout accès ; seuls les fichiers ci-dessous sont demandés.
+
+| Liste (jeu) | Fichier | Mise à jour annoncée | Lignes | Part UE | Règle |
+|---|---|---|---|---|---|
+| Centre-Val de Loire 2021-2027 (`centre_val_de_loire`) | europeocentre-valdeloire.eu, ZIP contenant un XLSX (`liste-des-operations-publicite-po-feder-fse-2021-2027.zip`) | 31/12/2023 | 102 | 87,9 M€ | part UE explicite (« UE € ») |
+| Occitanie 2021-2027 (`occitanie_2021_2027`) | europe-en-occitanie.eu, XLSX | septembre 2026 | 941 | 525,1 M€ | **calculée** : coût total x taux UE (la liste n'a pas de part UE) |
+| Occitanie 2014-2020, Pyrénées (`occitanie_poi_2014_2020`) | idem, XLSX | juillet 2025 | 58 | 25,0 M€ | part UE explicite ; opérations aussi en Nouvelle-Aquitaine, rattachées à l'Occitanie |
+| Occitanie 2014-2020, Languedoc-Roussillon (`occitanie_polr_2014_2020`) | idem, XLSX | juillet 2025 | 1 445 | 574,8 M€ | part UE explicite |
+| Occitanie 2014-2020, Midi-Pyrénées et Garonne (`occitanie_pompg_2014_2020`) | idem, XLSX | juillet 2025 | 1 296 | 608,9 M€ | part UE explicite ; ligne finale de total écartée |
+| Guyane 2021-2027, FEDER (`guyane_feder`) | europe-guyane.fr, CSV (cp850) | octobre 2024 | 49 | 4,1 M€ | part UE explicite |
+| Guyane 2021-2027, FSE+ (`guyane_fse`) | europe-guyane.fr, CSV (UTF-8) | octobre 2024 | 8 | 3,6 M€ | part UE explicite |
+
+Ces listes sont des listes d'opérations programmées (aucune colonne d'état) et ne publient aucun SIRET : identification par le nom (HF-107). Les colonnes de résumé ne sont pas reprises.
+
 **ODbL.** Attribution exigée : « Région des Pays de la Loire, ODbL ». La base dérivée publiée sur `donnees-fr` qui comporte ces lignes est diffusée sous ODbL.
 
 Toutes les requêtes : 1 par seconde et par hôte, User-Agent `fr-strat`, API documentées seulement. Aucun brut des listes n'est gardé sur disque (il contiendrait les noms des bénéficiaires). `objectif` reste vide. Nature du montant : `contribution_ue` (fonds) et `attribue` (i-Nov). La période de chaque opération alimente l'étalement HF-99. Les programmations 2014-2020 et 2021-2027 ne sont pas strictement comparables (périmètres, taux, fonds : FTJ et FSE+ nouveaux, REACT-EU temporaire) : la rupture est signalée, aucun ajustement.
 
 **Identification.** SIRET de la liste quand elle le donne (Pays de la Loire) ; sinon nom exact et unique dans l'API Recherche d'entreprises (voir HF-107). Cache local `data/fr/cache/noms_ue/` : personnes morales identifiées seulement ; jamais publié (`garde_publication` bloque toute présence, test dédié). Les bénéficiaires non identifiés sont redemandés à chaque exécution (aucune trace de leur nom n'est conservée).
 
-**Complétude** (`panel.yaml`) : `complete` 2024 pour les deux sources ; dispositifs de Normandie observés à partir de 2021, des Pays de la Loire jusqu'en 2021.
+**Complétude** (`panel.yaml`) : `complete` 2024 pour les deux sources ; dispositifs de Normandie observés à partir de 2021, des Pays de la Loire jusqu'en 2021, du Centre-Val de Loire de 2021 à 2022 (liste au 31/12/2023), de Guyane de 2021 à 2023 (octobre 2024). Convention : dernière année entière = année précédant la mise à jour de la liste. L'Occitanie (septembre 2026) suit la borne commune.
 
-**Mesure (collecte 2026-S53).** 4 179 opérations gardées, part UE 2 162 M€ ; i-Nov 705 aides, 518 M€. SIREN vérifié (part des lignes / du montant) : Île-de-France 31 % / 28 %, Normandie 47 % / 52 %, Bretagne 46 % / 49 %, Pays de la Loire 100 % / 100 % (SIRET publié). Recouvrements (même SIREN et même année, montant à 10 % près) : fonds européens avec `subv_regions`, SCDL et `idf_*` 287 opérations ; i-Nov avec minimis aucun, avec les autres sources 13. Le dédoublonnage existant retire 86 lignes de `fonds_ue_regions` et 3 d'i-Nov ; des doubles comptes partiels (part UE et subvention régionale publiées séparément, montants différents) restent possibles. Les dispositifs nouveaux (`ue:*`, `i_nov`) ont 2024 pour dernière année complète : ils entrent dans le test glissant et la pertinence, mais ne sont ni prévus ni classés tant que leur année de base (2025) n'est pas complète.
+**Mesure (collecte 2026-S53, première passe du 28/12/2026).** 4 179 opérations gardées, part UE 2 162 M€ ; i-Nov 705 aides, 518 M€. SIREN vérifié (part des lignes / du montant) : Île-de-France 31 % / 28 %, Normandie 47 % / 52 %, Bretagne 46 % / 49 %, Pays de la Loire 100 % / 100 % (SIRET publié). Recouvrements (même SIREN et même année, montant à 10 % près) : fonds européens avec `subv_regions`, SCDL et `idf_*` 287 opérations ; i-Nov avec minimis aucun, avec les autres sources 13. Le dédoublonnage existant retire 86 lignes de `fonds_ue_regions` et 3 d'i-Nov ; des doubles comptes partiels (part UE et subvention régionale publiées séparément, montants différents) restent possibles. Les dispositifs nouveaux (`ue:*`, `i_nov`) ont 2024 pour dernière année complète : ils entrent dans le test glissant et la pertinence, mais ne sont ni prévus ni classés tant que leur année de base (2025) n'est pas complète.
+
+**Mesure (collecte 2026-S53, après ajout des listes du 29/12/2026).** `fonds_ue_regions` : 8 078 opérations après nettoyage (3 991 M€), 7 848 (3 891 M€) après le dédoublonnage existant entre sources (230 retirées, dont 144 en Occitanie) ; aucune ligne écartée dans les nouvelles listes. Ce même dédoublonnage retire aussi 30 lignes d'`occitanie_subventions` (10,5 M€) et 1 d'`annexe_jaune` (0,3 M€), désormais doublées par une opération européenne. SIREN vérifié (part des lignes / du montant, avant dédoublonnage) : Occitanie 44 % / 66 %, Guyane 51 % / 53 %, Centre-Val de Loire 16 % / 6 % (opérations portées pour l'essentiel par un même bénéficiaire sans correspondance exacte de nom). Recouvrements avec `subv_regions`, `occitanie_subventions`, SCDL et `idf_*` (même SIREN, même année) : 540 opérations à 10 % près (179 M€), 280 à 1 % près (104 M€) ; des doubles comptes partiels restent possibles.
 
 ### Sources écartées
 
@@ -552,9 +568,13 @@ Toutes les requêtes : 1 par seconde et par hôte, User-Agent `fr-strat`, API do
 | `data.bpifrance.fr` | ne répond pas (502) |
 | Kohesio (base européenne des projets) | API interne non documentée |
 | Innov'up Leader PIA (data.iledefrance.fr, `entreprises-laureates-innovup-leader-pia`, 144 lignes) | aucun champ ni métadonnée documentée ne donne l'année d'attribution : l'aide ne peut pas être placée dans le temps |
+| Auvergne-Rhône-Alpes (liste des opérations 2021-2027, europeenauvergnerhonealpes.fr, `/media/369/download`) | `robots.txt` interdit `/media/` : non téléchargée |
+| La Réunion | 403 : non contourné |
+| europe-en-france.gouv.fr | défi anti-robot : non utilisé |
+| Guyane, liste FEAMPA | hors périmètre |
 | i-LAB et i-PhD | données de personnes physiques, sans montant |
 | Hauts-de-France, liste FEDER 2019 | licence non précisée et 403 |
-| Autres Régions | listes hébergées hors des hôtes autorisés |
+| Autres Régions | pas de liste exploitable sur les hôtes autorisés |
 
 ## 11. Protection des données : noms de personnes dans les textes libres (HF-108, proposée)
 

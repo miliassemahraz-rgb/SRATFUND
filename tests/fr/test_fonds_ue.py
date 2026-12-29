@@ -1,7 +1,10 @@
 """Fonds européens des Régions et i-Nov (HF-107) : données simulées, aucun réseau."""
+import io
 import json
-from datetime import date
+import zipfile
+from datetime import date, datetime
 
+import openpyxl
 import pandas as pd
 import pytest
 
@@ -195,3 +198,91 @@ def test_derniere_annee_par_region():
     par = panel.load_reglages()
     assert par["derniere_annee_region"]["fonds_ue_regions"]["52"] == 2021
     assert par["censure_a_gauche"]["statut"] == "approuve" and par["censure_a_gauche"]["sources"] == ["cordis_h2020"]
+
+
+# --- fichiers des sites des Régions (Centre-Val de Loire, Occitanie, Guyane) : classeurs et CSV simulés ----------------------------
+
+def jeu_reel(ident_jeu):
+    return next(j for j in settings()["collecte"]["sources"]["fonds_ue_regions"]["jeux"] if j["id"] == ident_jeu)
+
+
+def classeur(lignes):
+    wb = openpyxl.Workbook()
+    for r in lignes:
+        wb.active.append(r)
+    b = io.BytesIO()
+    wb.save(b)
+    return b.getvalue()
+
+
+def lire_jeu(ident_jeu, raw):
+    jeu = jeu_reel(ident_jeu)
+    return ue.parse(ue.lire_fichier(raw, jeu), jeu, jeu["url"], "s")
+
+
+def test_fichier_centre_val_de_loire():
+    tete = ["Fonds", "N° Dossier", "Nom du projet", "Nom du bénéficiaire ou du co-contractant", "Code postal du bénéficaire",
+            "Date de début du projet", "Date de fin du projet ", "Coût total €", "UE €"]
+    raw = classeur([[], ["Titre"], [], tete, ["Fund", "File number", "Project name", "Beneficiary name", "Beneficiary zipcode",
+                    "Project start date", "Project end date", "Total cost €", "UE part €"],
+                    ["FSE+", "D1", "projet", ALPHA, 45041, datetime(2022, 1, 1), datetime(2023, 12, 31), 1000, 600],
+                    ["FEDER", "D2", "autre", BETA, "03500", datetime(2023, 3, 1), datetime(2024, 3, 1), 500, 200.5]])
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr("dossier/liste.csv", "x")
+        z.writestr("dossier/liste.xlsx", raw)
+    d = lire_jeu("centre_val_de_loire", archive.getvalue())
+    assert d["montant_eur"].tolist() == [600.0, 200.5] and d["annee"].tolist() == [2022, 2023]
+    assert d["dispositif_libelle"].tolist() == ["FSE", "FEDER"] and set(d["region_code"]) == {"24"}
+    assert d["_depts"].tolist() == [frozenset({"45"}), frozenset({"03"})] and str(d.loc[0, "date_fin"].date()) == "2023-12-31"
+    with pytest.raises(SchemaError):
+        ue.lire_fichier(b"pas une archive", jeu_reel("centre_val_de_loire"))
+
+
+def test_fichier_occitanie_2021_2027_part_ue_calculee():
+    tete = ["Operation", "Beneficiary name", "Operation name", "Operation start date", "Operation end date", "Total cost", "Fund",
+            "EU co-financement rate", "Beneficiary postal code"]
+    fr = ["Numéro Opération", "Nom du bénéficiaire ", "Nom de l'opération", "Début", "Fin", "Coût total", "Fonds",
+          "Taux de cofinancement UE", "Code postal"]
+    d = lire_jeu("occitanie_2021_2027", classeur([["Titre"], tete, fr,
+                 ["1", ALPHA, "p", datetime(2025, 1, 1), datetime(2026, 1, 1), 1000, "FEDER", 0.6, "31000"],
+                 ["2", BETA, "q", datetime(2025, 1, 1), datetime(2026, 1, 1), 1000, "FSE+", 1.5, "20000"]]))
+    assert d["montant_eur"].tolist() == [600.0] and d.attrs["dropped"] == 1        # taux hors [0 ; 1] : écarté
+    assert d.loc[0, "_depts"] == frozenset({"31"}) and d.loc[0, "region_code"] == "76"
+    assert ue.departements("20090", "cp") == frozenset({"2A", "2B"}) and ue.departements("97300", "cp") == frozenset({"973"})
+
+
+@pytest.mark.parametrize("ident_jeu, avant", [("occitanie_poi_2014_2020", [["Titre"], []]), ("occitanie_polr_2014_2020", [["Titre"]]),
+                                              ("occitanie_pompg_2014_2020", [["Titre"]])])
+def test_fichiers_occitanie_2014_2020_ligne_de_total_ecartee(ident_jeu, avant):
+    tete = ["Operation name", "Beneficiary name", "Precise localisation", "Fund", "Total cost", "EU part", "Operation start date",
+            "Operation end date"]
+    d = lire_jeu(ident_jeu, classeur(avant + [tete, ["Nom", "Nom", "Localisation", "Fonds", "Coût total", "Coût UE", "Début", "Fin"],
+                 ["p", ALPHA, "Commune: 31555 Toulouse", "IEJ", 100, 40, datetime(2016, 1, 1), datetime(2017, 1, 1)],
+                 [None, None, None, None, 100, 40]]))
+    assert d["montant_eur"].tolist() == [40.0] and d.loc[0, "dispositif_libelle"] == "IEJ" and d.loc[0, "annee"] == 2016
+    assert d.loc[0, "_depts"] == frozenset({"31"})
+
+
+@pytest.mark.parametrize("ident_jeu, fonds, encodage, euro", [("guyane_feder", "FEDER", "cp850", "?"),
+                                                            ("guyane_fse", "FSE", "utf-8-sig", "€")])
+def test_fichiers_guyane_en_tete_sur_deux_lignes(ident_jeu, fonds, encodage, euro):
+    texte = ("Libellé;Résumé;Bénéficiaire;Commune;Thématique;;Période;;Plan de financement;;\r\n"
+             ";;;;;;du;au; Coût total ; Part UE ;Taux UE\r\n"
+             f"AAF;\"résumé sur\r\ndeux lignes\";{ALPHA};Cayenne;t;t;01/07/2023;31/12/2024; 1 045 831,70 {euro} ; 24 000,00 {euro} ;17%\r\n"
+             ";;;;;;;;;;\r\n")
+    d = lire_jeu(ident_jeu, texte.encode(encodage))
+    assert d["montant_eur"].tolist() == [24000.0] and d.loc[0, "dispositif_libelle"] == fonds and d.loc[0, "region_code"] == "03"
+    assert d.loc[0, "annee"] == 2023 and str(d.loc[0, "date_debut"].date()) == "2023-07-01" and d.loc[0, "_depts"] == {"973"}
+
+
+def test_listes_des_sites_des_regions():
+    jeux = [j for j in settings()["collecte"]["sources"]["fonds_ue_regions"]["jeux"] if j.get("licence") == "CRPA L321-1"]
+    assert sorted(j["code"] for j in jeux) == ["03", "03", "24", "76", "76", "76", "76"]
+    assert all(j["maj"] and j["url"].startswith("https://www.europe") for j in jeux)
+    par = panel.load_reglages()
+    assert {c: par["premiere_annee_region"]["fonds_ue_regions"][c] for c in ("24", "03")} == {"24": 2021, "03": 2021}
+    assert {c: par["derniere_annee_region"]["fonds_ue_regions"][c] for c in ("24", "03")} == {"24": 2022, "03": 2023}
+    from frstrat.collecte.tableau import LICENCES
+    notice = open("frstrat/collecte/LICENCE_DONNEES.md", encoding="utf-8").read()
+    assert "L322-1" in notice and all(j["nom"] in notice for j in jeux) and "L321-1" in LICENCES["fonds_ue_regions"]

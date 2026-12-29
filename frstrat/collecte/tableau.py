@@ -36,7 +36,8 @@ LICENCES = {"ademe": "Licence Ouverte 2.0 (data.gouv.fr)", "fonds_vert": "Licenc
             "fts_fr": "Réutilisation autorisée par la Commission européenne",
             "inov_laureats": "Licence Ouverte 2.0 (ministère chargé de la recherche)",
             "fonds_ue_regions": "Licence Ouverte 2.0 (Régions Île-de-France, Bretagne et Normandie) ; "
-                                "Open Database License (ODbL) (attribution : Région des Pays de la Loire, ODbL)",
+                                "Open Database License (ODbL) (attribution : Région des Pays de la Loire, ODbL) ; réutilisation des "
+                                "informations publiques, CRPA L321-1 et L322-1 (Régions Centre-Val de Loire, Occitanie et Guyane)",
             "aap_eu": "Réutilisation autorisée par la Commission européenne",
             "aap_idf": "Licence Ouverte 2.0 (Région Île-de-France, data.gouv.fr)",
             "aap_occitanie": "Licence Ouverte 2.0 (Région Occitanie, data.gouv.fr)",

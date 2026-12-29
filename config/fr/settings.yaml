@@ -365,6 +365,53 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
                       annee: "Première année", fonds: "Fonds", objectif_specifique: "Objectif thématique - Libellé",
                       montant_ue: "Financement UE", etat: "Etat micro du dossier", type_beneficiaire: "Type de bénéficiaire - libellé",
                       nature: "Nature publique ou privée du bénéficiaire", geo: INSEE, siret: "N° SIRET du bénéficiaire"}}
+        # Fichiers des sites des Régions (29/12/2026). Aucune licence indiquée : réutilisation des informations publiques (CRPA L321-1,
+        # L322-1 : source et date de dernière mise à jour, sans altération ni dénaturation). `maj` = date de mise à jour annoncée par la
+        # liste. Listes d'opérations programmées (aucune colonne d'état) ; aucun SIRET publié. Robots.txt lus : fichiers autorisés.
+        # Auvergne-Rhône-Alpes : écartée (fichier sous /media/, interdit par robots.txt).
+        # Part UE EXPLICITE (« UE € »). Département du code postal du bénéficiaire. Ligne 5 : libellés en anglais.
+        - {id: centre_val_de_loire, code: "24", nom: "Région Centre-Val de Loire", licence: "CRPA L321-1", maj: "2023-12-31", acces: export,
+           format: zip_xlsx, entete: 3, sauter: 1, montant: explicite, geo_mode: cp,
+           url: "https://www.europeocentre-valdeloire.eu/wp-content/uploads/2026/04/liste-des-operations-publicite-po-feder-fse-2021-2027.zip",
+           requis_ligne: ["Nom du projet"],
+           colonnes: {beneficiaire: "Nom du bénéficiaire ou du co-contractant", reference: "N° Dossier", operation: "Nom du projet",
+                      debut: "Date de début du projet", fin: "Date de fin du projet", fonds: Fonds, montant_ue: "UE €",
+                      geo: "Code postal du bénéficaire"}}
+        # Coût TOTAL x taux UE (fraction) : la liste 2021-2027 ne donne pas la part UE. Ligne 3 : libellés en français.
+        - {id: occitanie_2021_2027, code: "76", nom: "Région Occitanie", licence: "CRPA L321-1", maj: "2026-09", acces: export,
+           format: xlsx, entete: 1, sauter: 1, montant: calcule, taux_unite: fraction, geo_mode: cp,
+           url: "https://www.europe-en-occitanie.eu/IMG/xlsx/5/f/4/procc_liste_des_beneficiaires_21-27_sept_2026_.xlsx",
+           requis_ligne: ["Operation name"],
+           colonnes: {beneficiaire: "Beneficiary name", reference: Operation, operation: "Operation name", debut: "Operation start date",
+                      fin: "Operation end date", fonds: Fund, cout: "Total cost", taux: "EU co-financement rate",
+                      geo: "Beneficiary postal code"}}
+        # 2014-2020, trois programmes : part UE EXPLICITE (« EU part »). Départements lus dans la localisation précise de l'opération.
+        # Interrégional Pyrénées (opérations aussi en Nouvelle-Aquitaine, rattachées à l'Occitanie, autorité publiant la liste).
+        - {id: occitanie_poi_2014_2020, code: "76", nom: "Région Occitanie", licence: "CRPA L321-1", maj: "2025-07", acces: export,
+           format: xlsx, entete: 2, sauter: 1, montant: explicite, geo_mode: texte,
+           url: "https://www.europe-en-occitanie.eu/IMG/xlsx/c/8/b/10-_liste_des_beneficiaires_pour_le_poi_juillet_2025.xlsx",
+           requis_ligne: ["Operation name"],
+           colonnes: &occ1420 {beneficiaire: "Beneficiary name", operation: "Operation name", debut: "Operation start date",
+                      fin: "Operation end date", fonds: Fund, montant_ue: "EU part", geo: "Precise localisation"}}
+        - {id: occitanie_polr_2014_2020, code: "76", nom: "Région Occitanie", licence: "CRPA L321-1", maj: "2025-07", acces: export,
+           format: xlsx, entete: 1, sauter: 1, montant: explicite, geo_mode: texte,
+           url: "https://www.europe-en-occitanie.eu/IMG/xlsx/6/d/c/10-_liste_des_beneficiaires_pour_le_polr_juillet_2025.xlsx",
+           requis_ligne: ["Operation name"], colonnes: *occ1420}
+        - {id: occitanie_pompg_2014_2020, code: "76", nom: "Région Occitanie", licence: "CRPA L321-1", maj: "2025-07", acces: export,
+           format: xlsx, entete: 1, sauter: 1, montant: explicite, geo_mode: texte,
+           url: "https://www.europe-en-occitanie.eu/IMG/xlsx/2/e/d/10-_liste_des_beneficiaires_pour_le_pompg_juillet_2025.xlsx",
+           requis_ligne: ["Operation name"], colonnes: *occ1420}
+        # Guyane : part UE EXPLICITE, en-tête sur deux lignes, une liste par fonds (FEAMPA hors périmètre). La liste donne un nom de
+        # commune de Guyane : siège attendu dans le département 973. CSV FEDER en cp850 (euro remplacé par « ? »).
+        - {id: guyane_feder, code: "03", nom: "Région Guyane", licence: "CRPA L321-1", maj: "2024-10", acces: export, format: csv,
+           encodage: cp850, entete: [0, 1], montant: explicite, fonds: FEDER, departements: ["973"],
+           url: "https://www.europe-guyane.fr/wp-content/uploads/2024/06/Octobre-2024_Beneficiaires-FEDER-2021-2027.csv",
+           requis_ligne: ["Libellé"],
+           colonnes: &guyane {beneficiaire: "Bénéficiaire", operation: "Libellé", debut: du, fin: au, montant_ue: "Part UE"}}
+        - {id: guyane_fse, code: "03", nom: "Région Guyane", licence: "CRPA L321-1", maj: "2024-10", acces: export, format: csv,
+           encodage: utf-8-sig, entete: [0, 1], montant: explicite, fonds: FSE, departements: ["973"],
+           url: "https://www.europe-guyane.fr/wp-content/uploads/2024/06/Octobre-2024_Beneficiaires-FSE-2021-2027.csv",
+           requis_ligne: ["Libellé"], colonnes: *guyane}
     sirene_stock:
       enabled: true                                     # Sirene en masse (HF-94) : un téléchargement par mois, extrait réduit aux SIREN des aides
       url: "https://www.data.gouv.fr/api/1/datasets/5b7ffc618b4c4169d30727e0/"   # INSEE, Licence Ouverte 2.0

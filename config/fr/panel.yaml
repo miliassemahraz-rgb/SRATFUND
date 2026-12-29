@@ -52,17 +52,21 @@ complete:
   # HF-107 (proposée). i-Nov : jeu modifié le 23/11/2025 (vagues publiées en 2025 non closes), dernière année entière 2024.
   # Fonds européens : borne de la liste la moins à jour encore ouverte (Bretagne, mise à jour des données le 24/03/2025 : 2024) ;
   # Normandie et Île-de-France 2021-2027 vont plus loin (juin 2026), la liste Île-de-France 2014-2020 est close.
+  # Listes ajoutées le 29/12/2026 : Occitanie (septembre 2026 ; 2014-2020 en juillet 2025) couvre 2024 ; Centre-Val de Loire
+  # (31/12/2023) et Guyane (octobre 2024) s'arrêtent plus tôt et sont bornées région par région (`derniere_annee_region`).
   inov_laureats: 2024
   fonds_ue_regions: 2024
 
 # Première année publiée PAR RÉGION d'une liste de fonds européens (HF-107, application de HF-101 à une source à plusieurs listes) :
 # la Normandie ne publie que la programmation 2021-2027 ; les années antérieures n'y sont pas observées (dispositifs `ue:<fonds>:28`).
 premiere_annee_region:
-  fonds_ue_regions: {"28": 2021}
+  fonds_ue_regions: {"28": 2021, "24": 2021, "03": 2021}     # Centre-Val de Loire, Guyane : listes 2021-2027 seulement
 # Dernière année publiée PAR RÉGION (HF-107) : la liste des Pays de la Loire ne couvre que la programmation 2014-2020 (opérations
 # démarrées jusqu'en 2022, année close à moitié) ; les années suivantes ne sont pas observées (dispositifs `ue:<fonds>:52`).
 derniere_annee_region:
-  fonds_ue_regions: {"52": 2021}
+  # Centre-Val de Loire : liste à jour du 31/12/2023, dernière année entière 2022 ; Guyane : octobre 2024, dernière année 2023
+  # (même convention que pour la liste Bretagne : année précédant la mise à jour ; une date au 31/12 vaut l'année suivante).
+  fonds_ue_regions: {"52": 2021, "24": 2022, "03": 2023}
 
 # Années en rupture manifeste, exclues de l'APPRENTISSAGE (le montant reste affiché, `complete` passe à faux) (HF-91, APPROUVÉ).
 # Seule rupture manifeste de début de série : la montée en charge de CORDIS Horizon Europe en 2021 (2 projets, 9,4 M€ contre

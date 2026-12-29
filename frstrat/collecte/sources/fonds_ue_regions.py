@@ -4,7 +4,15 @@ La publication de la liste des opérations est une obligation réglementaire (r�
 art. 49). Chaque liste est un « jeu » décrit colonne par colonne dans `config/fr/settings.yaml`
 (`collecte.sources.fonds_ue_regions.jeux`) : Île-de-France 2014-2020 et 2021-2027 (export documenté data.iledefrance.fr), Bretagne et
 Normandie et Pays de la Loire (API tabular-api.data.gouv.fr ; Pays de la Loire sous ODbL, acceptée le 28/12/2026 : attribution
-« Région des Pays de la Loire, ODbL »). Un jeu `actif: false` n'est pas lu.
+« Région des Pays de la Loire, ODbL »), et fichiers publiés sur les sites des Régions : Centre-Val de Loire (ZIP contenant un XLSX),
+Occitanie (XLSX) et Guyane (CSV), réutilisés au titre des informations publiques (CRPA L321-1 et L322-1). Un jeu `actif: false` n'est
+pas lu.
+
+Fichiers (`format: xlsx`, `zip_xlsx` ou `csv`, sinon JSON) : `entete` (rang, à partir de 0, de la ligne d'en-tête ; une liste de
+rangs pour un en-tête sur plusieurs lignes, la plus basse non vide l'emportant), `sauter` (lignes à ignorer sous l'en-tête : libellés
+traduits), `encodage` (CSV), `requis_ligne` (une ligne sans ces colonnes, total ou ligne vide, n'est pas une opération), `fonds`
+(fonds constant d'une liste à un seul fonds), `departements` (départements constants). Les noms de colonnes sont comparés sans les
+espaces de début et de fin.
 
 Règles de correspondance :
 - `montant_eur` = part de l'Union : colonne explicite (`montant: explicite`) si la liste la donne, sinon coût total ou éligible ×
@@ -13,10 +21,11 @@ Règles de correspondance :
   `date_octroi` : NA (les listes ne donnent pas de date de décision commune) ; une liste sans période d'opération (Pays de la Loire)
   donne seulement une colonne `annee`, sans `date_debut` ni `date_fin` ;
 - état (`etat`) : les opérations refusées, rejetées, abandonnées, annulées ou déprogrammées sont écartées ; les autres sont gardées ;
-- `dispositif_libelle` = fonds normalisé (FEDER, FSE pour FSE et FSE+, FTJ, IEJ, REACT-EU : quand le fonds ou l'objectif le nomme),
+- `dispositif_libelle` = fonds normalisé, ou `fonds` du jeu (FEDER, FSE pour FSE et FSE+, FTJ, IEJ, REACT-EU : quand le fonds ou l'objectif le nomme),
   `region_code` = code INSEE de la Région de la liste ; rattachement `ue:<fonds>:<code>` (`frstrat.dispositifs.assign`) ;
 - `beneficiaire_type` : type déclaré par la liste (entreprise, association, public, personne_physique), à défaut « public » quand la
   nature déclarée est publique ; sinon NA (complété par Sirene) ;
+- départements attendus (`geo_mode`) : `insee` (code commune), `cp` (code postal du bénéficiaire), `liste`, `texte` ;
 - `siren` : SIRET de la liste quand elle le donne (Pays de la Loire), sinon identification par le nom (`frstrat.collecte.identification`), jamais pour une personne physique ; les noms de
   bénéficiaires ne sont ni écrits sur disque, ni journalisés, ni gardés dans la table ; `objectif` reste NA (les textes des listes
   peuvent citer le bénéficiaire) ;
@@ -24,10 +33,14 @@ Règles de correspondance :
 """
 from __future__ import annotations
 
+import csv
 import hashlib
+import io
 import json
 import re
-from datetime import date
+import warnings
+import zipfile
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -45,6 +58,8 @@ NAME = "fonds_ue_regions"
 HOTE_TABULAR = "tabular-api.data.gouv.fr"
 _EXCLUS = re.compile(r"refus|rejet|abandon|annul|deprogram|non retenu|irrecevable")
 _DEPT = re.compile(r"(?<!\d)(?:(\d{5})|0(\d{2}))(?=[\s\xa0])")
+_DEVISE = re.compile(r"^\s*(-?[\d\s]+(?:,\d+)?)\s*[€?]\s*$")          # « 24 000,00 € » ; « ? » quand l'euro a été perdu à l'export
+TAILLE_MAX = 50_000_000                                                  # fichier d'une archive, décompressé
 
 
 def fonds_normalise(fonds, objectif="") -> str | None:
@@ -79,13 +94,73 @@ def type_declare(type_, nature=None):
     return pd.NA
 
 
+def _cellule(v):
+    if isinstance(v, (datetime, date)):
+        return v.isoformat()
+    if isinstance(v, str):
+        m = _DEVISE.match(v)
+        return (m.group(1) if m else v).strip() or None
+    return v
+
+
+def lire_fichier(raw: bytes, jeu: dict) -> bytes:
+    """Fichier publié (XLSX, ZIP d'un XLSX, CSV) -> JSON (tableau d'objets) lu par `parse`. Aucun contenu n'est écrit sur disque.
+    `SchemaError` sans le texte des cellules : elles peuvent contenir un nom."""
+    forme = jeu.get("format")
+    if not forme:
+        return raw
+    try:
+        if forme == "zip_xlsx":
+            with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                membres = [i for i in z.infolist() if i.filename.lower().endswith(".xlsx") and i.file_size <= TAILLE_MAX]
+                if len(membres) != 1:
+                    raise SchemaError(f"fonds_ue_regions {jeu['id']} : {len(membres)} fichiers XLSX dans l'archive.")
+                raw, forme = z.read(membres[0]), "xlsx"
+        if forme == "xlsx":
+            import openpyxl
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+                lignes = [list(r) for r in wb.worksheets[0].iter_rows(values_only=True)]
+        elif forme == "csv":
+            texte = raw.decode(jeu.get("encodage", "utf-8-sig"))
+            lignes = list(csv.reader(io.StringIO(texte), delimiter=jeu.get("separateur", ";")))
+        else:
+            raise SchemaError(f"fonds_ue_regions {jeu['id']} : format inconnu.")
+    except (zipfile.BadZipFile, UnicodeDecodeError, KeyError, OSError):
+        raise SchemaError(f"fonds_ue_regions {jeu['id']} : fichier illisible.") from None
+    rangs = jeu["entete"] if isinstance(jeu["entete"], list) else [jeu["entete"]]
+    if len(lignes) <= max(rangs):
+        raise SchemaError(f"fonds_ue_regions {jeu['id']} : en-tête introuvable.")
+    noms: dict[int, str] = {}
+    for i in rangs:
+        noms.update({k: " ".join(str(v).split()) for k, v in enumerate(lignes[i]) if v is not None and str(v).strip()})
+    requis = jeu.get("requis_ligne") or []
+    out = []
+    for r in lignes[max(rangs) + 1 + int(jeu.get("sauter", 0)):]:
+        d = {n: _cellule(r[k]) if k < len(r) else None for k, n in noms.items()}
+        if any(v is not None for v in d.values()) and all(d.get(c_) is not None for c_ in requis):
+            out.append(d)
+    return json.dumps(out, ensure_ascii=False, default=str).encode("utf-8")
+
+
 def departements(valeur, mode: str) -> frozenset:
-    """Départements d'une opération : `insee` (code commune), `liste` (codes de département), `texte` (codes dans un texte libre)."""
+    """Départements d'une opération : `insee` (code commune), `cp` (code postal), `liste` (codes de département), `texte` (codes dans un
+    texte libre)."""
     if valeur is None or (not isinstance(valeur, list) and pd.isna(valeur)):
         return frozenset()
     if mode == "liste":
         vals = valeur if isinstance(valeur, list) else re.findall(r"\b(?:\d{2,3}|2[AB])\b", str(valeur))
         return frozenset(str(v).strip() for v in vals if str(v).strip())
+    if mode == "cp":
+        s = str(valeur).strip()
+        s = s[:-2] if s.endswith(".0") else s
+        if not re.fullmatch(r"\d{4,5}", s):
+            return frozenset()
+        s = s.zfill(5)
+        if s.startswith("20"):                      # Corse : le code postal ne distingue pas sûrement 2A et 2B
+            return frozenset(["2A", "2B"])
+        return frozenset([s[:3] if s.startswith("97") else s[:2]])
     if mode == "insee":
         s = str(valeur).strip()
         s = s[:-2] if s.endswith(".0") else s
@@ -120,8 +195,8 @@ def parse(raw: bytes, jeu: dict, source_url: str, sha256: str) -> pd.DataFrame:
         montant = nombre("cout") * taux.where(taux.between(0, 1))
     debut = c.parse_dates(serie("debut").astype("string"))
     fin = c.parse_dates(serie("fin").astype("string"))
-    fonds = pd.Series([fonds_normalise(f, o) for f, o in zip(serie("fonds"), serie("objectif_specifique"))], index=d.index,
-                      dtype="object")
+    fonds = pd.Series([jeu.get("fonds") or fonds_normalise(f, o) for f, o in zip(serie("fonds"), serie("objectif_specifique"))],
+                      index=d.index, dtype="object")
     ref = serie("reference").fillna(serie("operation")).astype(str)
     out = pd.DataFrame({
         "aide_id": pd.NA, "source": NAME,
@@ -132,7 +207,8 @@ def parse(raw: bytes, jeu: dict, source_url: str, sha256: str) -> pd.DataFrame:
         "beneficiaire_type": [type_declare(t, n) for t, n in zip(serie("type_beneficiaire"), serie("nature"))],
         "siren": serie("siret").map(c.siren_from), "source_url": source_url, "source_sha256": sha256,
         "_cle": str(jeu["id"]) + "|" + ref + "|" + debut.astype(str) + "|" + fin.astype(str) + "|" + serie("annee").astype(str) + "|" + montant.round(2).astype(str),
-        "_nom": serie("beneficiaire"), "_depts": [departements(v, jeu.get("geo_mode", "insee")) for v in serie("geo")],
+        "_nom": serie("beneficiaire"), "_depts": ([frozenset(jeu["departements"])] * len(d) if jeu.get("departements")
+                   else [departements(v, jeu.get("geo_mode", "insee")) for v in serie("geo")]),
     })
     if col.get("etat"):
         out = out[~serie("etat").fillna("").map(lambda v: bool(_EXCLUS.search(c.norm_col_espaces(v))))]
@@ -200,7 +276,7 @@ def collect(run: Run, raw_dir: Path) -> pd.DataFrame:
                 f = fetch(jeu["url"])
                 raw, sha, url = f.content, f.sha256, jeu["url"]
             run.input(f"{NAME}:{jeu['id']}", url=url, sha256=sha, bytes=len(raw))
-            d = parse(raw, jeu, url, sha)
+            d = parse(lire_fichier(raw, jeu), jeu, url, sha)
             ecartes = d.attrs.get("ecartes_etat", 0)
             attrs = dict(d.attrs)
             d = identifier_beneficiaires(run, d, cache_dir, date.today(), int(cfg["max_requetes_noms"]))
