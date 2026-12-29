@@ -498,6 +498,9 @@ def test_decision_rule_conditions_mot_pour_mot():
     from pathlib import Path
     from eustrat.forecast.causalite import decision_rule
     spec = Path(__file__).parents[1] / "docs/superpowers/specs/2026-12-29-causalite-design.md"
-    section = spec.read_text(encoding="utf-8").split("## 6.")[1].split("Sinon :")[0]
-    points = [" ".join(p.replace("**", "").split()) for p in re.split(r"(?m)^\d\. ", section)[1:]]
+    section = spec.read_text(encoding="utf-8").split("## 6.")[1].split("## 7.")[0]
+    points = [" ".join(p.replace("**", "").split())
+              for p in re.findall(r"(?ms)^\d\. (.*?)(?=^\d\. |^>|^\s*$|\Z)", section)]
+    # Correction datée de la spec § 6 : le nombre de priorités traitées (périmé) est retiré
+    points = [p.replace("des 34 priorités traitées", "des priorités traitées") for p in points]
     assert decision_rule()["conditions"] == points

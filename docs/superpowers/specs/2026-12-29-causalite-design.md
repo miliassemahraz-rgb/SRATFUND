@@ -71,7 +71,7 @@ Anti-buts (échec même si le code tourne) :
 
 ## 5. Méthode (Callaway et Sant'Anna, écrite en numpy/pandas, sans nouvelle dépendance)
 
-- **Vagues traitées** g ∈ {2022, 2023, 2024, 2025} (34 priorités). Les vagues 2019 et 2021 n'ont pas d'année
+- **Vagues traitées** g ∈ {2022, 2023, 2024, 2025} (effectif publié depuis les données, voir la note du 29/12/2026). Les vagues 2019, 2020 et 2021 n'ont pas d'année
   « avant » dans la série : elles ne sont ni traitées ni témoins.
 - **Témoins** pour la vague g et l'année t : priorités jamais entrées et priorités pas encore entrées à t
   (E_j > max(t, g−1)).
@@ -94,7 +94,7 @@ L'effet est **démontré** si les trois conditions tiennent :
 1. **Tendances avant** : aucun intervalle à 95 % des délais e = −3, −2 n'exclut 0, et la moyenne des délais
    e ∈ {−3, −2} (le délai −1 vaut 0 par construction et n'entre pas dans cette moyenne ; choix de Claude) est inférieure en valeur absolue à la moitié de l'effet moyen après.
 2. **Effet après** : l'intervalle à 95 % de l'effet moyen après exclut 0.
-3. **Placebos** : 999 tirages où les années d'entrée des 34 priorités traitées sont permutées au hasard entre
+3. **Placebos** : 999 tirages où les années d'entrée des priorités traitées sont permutées au hasard entre
    priorités (vagues conservées en effectif, graine 20261229) ; part des tirages où |effet moyen après placebo| ≥
    |effet observé| inférieure à 5 %.
 
@@ -151,7 +151,7 @@ hypothèse nouvelle à faire valider.
 ## 10. Approches considérées
 
 1. **Par vague contre les pas encore entrées (retenue).** Robuste aux entrées échelonnées, donne le délai.
-   Intervalles larges (34 priorités, 6 années).
+   Intervalles larges (peu de priorités traitées, 6 années).
 2. **Régression classique à effets fixes.** Simple, mais biaisée avec des entrées échelonnées (comparaisons entre
    priorités déjà entrées) : gardée en contrôle seulement.
 3. **Contrôle synthétique par priorité.** Trop peu d'années avant l'entrée (1 à 3) : écartée.
@@ -161,3 +161,14 @@ hypothèse nouvelle à faire valider.
 Découpage en fichiers (proposé : `eustrat/forecast/causalite.py`), forme exacte du JSON, libellés de l'onglet du
 site, rendu du graphique, organisation des tests. Les valeurs fixées ici (délais, graine, 999 tirages, seuils,
 définitions) ne se changent pas sans validation.
+
+## Note de correction (29/12/2026, après l'ajout des programmes de travail 2020 et 2021)
+
+Les effectifs « 34 priorités » écrits avant l'ajout (§ 4 : « les vagues seront recalculées après l'ajout ») ne valent
+plus. Sur le corpus complété (lecture des années d'entrée seulement, aucun budget lu, aucune estimation) : 2019 : 51,
+2020 : 40, 2021 : 6, 2022 : 4, 2023 : 5, 2024 : 7, 2025 : 3, jamais : 1, soit 19 priorités traitées (vagues 2022 à
+2025). Les textes de la règle et des limites ne portent plus d'effectif codé en dur : l'effectif réel est publié depuis
+les données (clé `vagues` de `causalite.json`). La vague 2020, née de l'ajout, n'a pas d'année « avant » : ni traitée
+ni témoin, comme 2019 et 2021. Le seuil (§ 6), la méthode (§ 5) et la règle d'adoption (§ 7) sont inchangés.
+Conséquence prévisible, sans changement de règle : une seule priorité jamais entrée, donc peu de cases atteignent
+5 témoins ; un résultat « effet non démontré (données insuffisantes) » ou des délais « non estimables » sont possibles.

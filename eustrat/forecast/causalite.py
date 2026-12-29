@@ -227,8 +227,8 @@ def decision_rule() -> dict:
             "e ∈ {−3, −2} (le délai −1 vaut 0 par construction et n'entre pas dans cette moyenne ; choix de Claude) "
             "est inférieure en valeur absolue à la moitié de l'effet moyen après.",
             "Effet après : l'intervalle à 95 % de l'effet moyen après exclut 0.",
-            "Placebos : 999 tirages où les années d'entrée des 34 priorités traitées sont permutées au hasard entre "
-            "priorités (vagues conservées en effectif, graine 20261229) ; part des tirages où |effet moyen après "
+            f"Placebos : {N_TIRAGES} tirages où les années d'entrée des priorités traitées sont permutées au hasard entre "
+            f"priorités (vagues conservées en effectif, graine {SEED}) ; part des tirages où |effet moyen après "
             "placebo| ≥ |effet observé| inférieure à 5 %.",
         ],
         "delais_avant": list(DELAIS_AVANT),
