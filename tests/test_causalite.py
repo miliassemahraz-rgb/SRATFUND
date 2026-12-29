@@ -559,3 +559,168 @@ def test_fold_theta_hors_index_jamais_temoin(monkeypatch):
     f = fold_theta(_com_from(E), 2022, index)
     assert f["estimable"] is False and f["theta"] == {0: None, 1: None, 2: None}
     assert sorted(f["annees_entree"].index) == sorted(index)
+
+
+def _synthetic_variant(monkeypatch, tmp_path):
+    """backtest.json synthétique (mêmes monkeypatch de `B` et `M`) et entrées 2022-2025 par blocs de 8."""
+    from tests.test_forecast import _synthetic_backtest
+    _, bt = _synthetic_backtest(monkeypatch, tmp_path)
+    E = pd.Series({f"P{i:02d}": 2022 + i // 8 for i in range(32)}, dtype="Int64")
+    return bt, _com_from(E)
+
+
+def test_variant_backtest_plis_et_coherence(monkeypatch, tmp_path):
+    from eustrat.forecast.causalite_variante import variant_backtest
+    bt, com = _synthetic_variant(monkeypatch, tmp_path)
+    vb = variant_backtest("C", com, bt)
+    p = vb["plis"]
+    assert p["2021"]["estimable"] is False and p["2022"]["estimable"] is True
+    for o in ("2021", "2022"):                         # Δθ_1 inconnu fin 2022 : la variante vaut C
+        assert p[o]["modeles"]["C+causal"] == p[o]["modeles"]["C"]
+    assert p["2023"]["theta"][1] is not None and set(vb["fourchettes_relatives"]) == {"C+causal"}
+
+
+def test_variant_backtest_delta_nul_redonne_le_calcul_de_base(monkeypatch, tmp_path):
+    """Δθ nul : retrait, fourchette, moyennes et règle d'affichage sont ceux que run_backtest a écrits pour C."""
+    from eustrat.forecast import causalite_variante as V
+    from eustrat.forecast.backtest import display_rule, final_flag
+    bt, com = _synthetic_variant(monkeypatch, tmp_path)
+    vide = pd.Series(pd.NA, index=[f"P{i:02d}" for i in range(40)], dtype="Int64")
+    monkeypatch.setattr(V, "fold_theta", lambda com, o, index: {
+        "theta": {0: None, 1: None, 2: None}, "estimable": False, "annees_entree": vide})
+    vb = V.variant_backtest("C", com, bt)
+    assert vb["retrait_vers_mediane"]["C+causal"] == pytest.approx(bt["retrait_vers_mediane"]["C"])
+    assert vb["fourchettes_relatives"]["C+causal"] == pytest.approx(bt["fourchettes_relatives"]["C"])
+    attendu = final_flag(display_rule(), bt["mesure_2026"]["modeles"]["C"], bt["mesure_2026"]["references"],
+                         bt["choix_du_modele"]["moyennes"]["C"], bt["choix_du_modele"]["references"])
+    assert (vb["regle_affichage"]["ok"], vb["regle_affichage"]["detail"]) == attendu
+    assert vb["moyennes_plis_estimables"] is None
+
+
+def test_variant_backtest_ajoute_delta_au_score(monkeypatch, tmp_path):
+    from eustrat.forecast import backtest as B
+    from eustrat.forecast import causalite_variante as V
+    from eustrat.forecast.models import growth_metrics
+    bt, com = _synthetic_variant(monkeypatch, tmp_path)
+    tous = [f"P{i:02d}" for i in range(40)]
+    E = pd.Series([2022 + i // 8 if i < 32 else pd.NA for i in range(40)], index=tous, dtype="Int64")
+    theta, vus = {0: 5.0, 1: 7.0, 2: 8.0}, []
+
+    def faux(com, o, index):
+        vus.append((o, sorted(index)))
+        return {"theta": theta, "estimable": True, "annees_entree": E}
+
+    monkeypatch.setattr(V, "fold_theta", faux)
+    vb = V.variant_backtest("C", com, bt)
+    assert vus == [(o, tous) for o in (2021, 2022, 2023, 2024, 2025)]     # θ sur toutes les priorités
+    dom = B._priorities().set_index("priority_id").domain_fr
+    for o, cle in ((2023, vb["plis"]["2023"]), (2025, vb["mesure_2026"])):
+        f = B._with_outcome(B._origin(o, dom))
+        score = f["sig"].loc[f["g"].index, "prog_suivante"]
+        attendu = growth_metrics(score + V.delta_for(E, o + 1, theta).reindex(score.index), f["g"])
+        assert cle["modeles"]["C+causal"] == attendu and attendu != cle["modeles"]["C"]
+    assert set(vb["moyennes_plis_estimables"]) == {"C", "C+causal"}
+
+
+def test_variant_backtest_pli_sans_modele_de_base(monkeypatch, tmp_path):
+    """B n'existe pas avant o = 2023 : ces plis ne comptent pas comme estimables."""
+    from eustrat.forecast.causalite_variante import variant_backtest
+    bt, com = _synthetic_variant(monkeypatch, tmp_path)
+    vb = variant_backtest("B", com, bt)
+    assert vb["plis"]["2022"] == {**vb["plis"]["2022"], "estimable": False, "modeles": {}}
+    assert set(vb["plis"]["2023"]["modeles"]) == {"B", "B+causal"}
+
+
+def test_variante_refuse_backtest_perime(monkeypatch, tmp_path):
+    from eustrat.forecast.causalite_variante import variant_backtest
+    bt, com = _synthetic_variant(monkeypatch, tmp_path)
+    bt["plis"]["2023"]["modeles"]["C"]["spearman_croissance"] += .01
+    with pytest.raises(RuntimeError, match="ne correspond plus"):
+        variant_backtest("C", com, bt)
+    bt["plis"]["2023"]["modeles"]["C"]["spearman_croissance"] -= .01
+    bt["mesure_2026"]["modeles"]["C"]["tendance_exacte"] += .01
+    with pytest.raises(RuntimeError, match="ne correspond plus"):
+        variant_backtest("C", com, bt)
+
+
+def _m(s, p, t):
+    return {"spearman_croissance": s, "precision_top20_hausse": p, "tendance_exacte": t}
+
+
+def _vb():
+    C = _m(.6, .5, .4)
+    return {"plis": {"2021": {"estimable": False, "modeles": {"C": C, "C+causal": C}},
+                     **{str(o): {"estimable": True, "modeles": {"C": C, "C+causal": _m(.62, .5, .4)}}
+                        for o in (2022, 2023, 2024)}},
+            "mesure_2026": {"modeles": {"C": _m(.932, .85, .88), "C+causal": _m(.912, .80, .70)}},
+            "base": "C", "variante": "C+causal"}
+
+
+def test_verdict_causal_bornes():
+    from eustrat.forecast.causalite_variante import adoption_verdict_causal, variant_rule
+    from eustrat.forecast.causalite import DEMONTRE, NON_DEMONTRE
+    vb = _vb()
+    C = _m(.6, .5, .4)
+    assert adoption_verdict_causal(variant_rule(), DEMONTRE, vb)[0] is True          # recul exactement 0,02 : passe
+    assert adoption_verdict_causal(variant_rule(), NON_DEMONTRE, vb)[0] is False
+    eq = {**vb, "plis": {o: {**v, "modeles": {"C": C, "C+causal": C}} for o, v in vb["plis"].items()}}
+    assert adoption_verdict_causal(variant_rule(), DEMONTRE, eq)[0] is False         # égalité : ne bat pas
+    low = {**vb, "mesure_2026": {"modeles": {"C": _m(.932, .85, .88), "C+causal": _m(.911, .85, .88)}}}
+    assert adoption_verdict_causal(variant_rule(), DEMONTRE, low)[0] is False
+    none = {**vb, "plis": {o: {**v, "estimable": False} for o, v in vb["plis"].items()}}
+    assert adoption_verdict_causal(variant_rule(), DEMONTRE, none)[1]["raison"] == "aucun pli estimable"
+    assert adoption_verdict_causal(variant_rule(), DEMONTRE, None)[0] is False
+
+
+def _fichiers_backtest(tmp_path):
+    """backtest.json et VALIDATED (empreinte exacte) dans tmp_path."""
+    import hashlib
+    d = tmp_path / "results" / "forecast"
+    d.mkdir(parents=True)
+    bt = {"modele_retenu": "C", "plis": {str(o): {"modeles": {"C": _m(.6, .5, .4)}} for o in range(2021, 2025)},
+          "mesure_2026": {"modeles": {"C": _m(.9, .8, .8)}}, "fourchettes_relatives": {"C": [-.5, .5]},
+          "retrait_vers_mediane": {"C": .6}, "tendances_affichees": False, "regle_verdict": {}}
+    (d / "backtest.json").write_text(json.dumps(bt), encoding="utf-8")
+    sha = hashlib.sha256((d / "backtest.json").read_bytes()).hexdigest()
+    (d / "VALIDATED").write_text(json.dumps({"sha256_backtest": sha}), encoding="utf-8")
+    vb = {**_vb(), "fourchettes_relatives": {"C+causal": [-.4, .4]}, "retrait_vers_mediane": {"C+causal": .62},
+          "regle_affichage": {"ok": True, "detail": {"ok_2026": True}}}
+    return d / "backtest.json", vb
+
+
+def test_apply_adoption_invalide_validated(monkeypatch, tmp_path):
+    import eustrat.app.data as D
+    from eustrat.forecast.causalite import MENTION_CAUSALE
+    from eustrat.forecast.causalite_variante import apply_adoption
+    path, vb = _fichiers_backtest(tmp_path)
+    monkeypatch.setattr(D, "RESULTS", tmp_path / "results")
+    stamp = (path.parent / "VALIDATED").read_bytes()
+    assert D.forecast_validated() is True
+    verdict = {"ok": True, "effet_demontre": True}
+    assert apply_adoption(path, vb, verdict) is True
+    bt = json.loads(path.read_text(encoding="utf-8"))
+    assert bt["modele_retenu"] == "C+causal" and bt["modele_retenu_avant_causal"] == "C"
+    assert bt["fourchettes_relatives"] == {"C": [-.5, .5], "C+causal": [-.4, .4]}
+    assert bt["retrait_vers_mediane"]["C+causal"] == .62
+    assert bt["plis"]["2023"]["modeles"]["C+causal"] == _m(.62, .5, .4)
+    assert bt["mesure_2026"]["modeles"]["C+causal"] == _m(.912, .80, .70)
+    assert bt["tendances_affichees"] is True and bt["regle_verdict"] == {"ok_2026": True}
+    assert bt["adoption_causale"] == verdict and bt["mention_causale"] == MENTION_CAUSALE
+    assert (path.parent / "VALIDATED").read_bytes() == stamp and D.forecast_validated() is False
+
+
+def test_apply_adoption_idempotente_et_neutre(tmp_path):
+    from eustrat.forecast.causalite_variante import apply_adoption
+    path, vb = _fichiers_backtest(tmp_path)
+    before = path.read_bytes()
+    assert apply_adoption(path, vb, {"ok": False}) is False and path.read_bytes() == before
+    assert apply_adoption(path, vb, {"ok": True}) is True
+    once = path.read_bytes()
+    assert apply_adoption(path, vb, {"ok": True}) is True and path.read_bytes() == once
+    assert json.loads(once)["modele_retenu"] == "C+causal"
+
+
+def test_modele_applique():
+    from eustrat.forecast.causalite_variante import base_model, modele_applique
+    assert modele_applique({"modele_retenu": "C", "adoption_R": {"applique": True}}) == "R"
+    assert modele_applique({"modele_retenu": "C+causal"}) == "C+causal" and base_model("C+causal") == "C"
