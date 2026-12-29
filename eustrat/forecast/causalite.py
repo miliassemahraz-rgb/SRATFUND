@@ -3,10 +3,12 @@
 Spec : docs/superpowers/specs/2026-12-29-causalite-design.md. Méthode : estimation par vague d'entrée
 (Callaway et Sant'Anna). Il s'agit d'une estimation causale sous hypothèses (tendances parallèles, pas
 d'autre changement simultané propre aux priorités entrées). Fonctions pures numpy/pandas : ce module
-contient les constantes, l'année d'entrée de chaque priorité et le panneau du résultat.
+contient les constantes, l'année d'entrée de chaque priorité, le panneau du résultat et les effets
+par vague et par délai.
 """
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 from ..config import RESULTS
@@ -76,3 +78,55 @@ def echantillon(E: pd.Series) -> pd.Index:
     """
     keep = E.isna() | E.isin(VAGUES) | (E > max(VAGUES))
     return E.index[keep.fillna(False).to_numpy(dtype=bool)]
+
+
+def att_cells(Y: pd.DataFrame, E: pd.Series, waves=VAGUES, min_controls: int = MIN_TEMOINS) -> pd.DataFrame:
+    """ATT(g, t) par vague d'entrée g et année t, base g − 1.
+
+    Témoins : entrées après max(t, g − 1) ou jamais entrées. Seules les priorités de l'index de `E` comptent :
+    une ligne de `Y` absente de `E` n'est ni traitée ni témoin.
+    """
+    if not Y.index.equals(E.index):          # index identiques : alignement par position (tirages avec remise)
+        E = E[E.index.isin(Y.index)]
+        Y = Y.loc[E.index]
+    y = Y.to_numpy(dtype=float)
+    entry = E.astype("Float64").fillna(np.inf).to_numpy(dtype=float)
+    col = {t: j for j, t in enumerate(Y.columns)}
+    rows = []
+    for g in waves:
+        treated = entry == g
+        if g - 1 not in col or not treated.any():
+            continue
+        for t, j in col.items():
+            if t == g - 1:
+                continue
+            controls = entry > max(t, g - 1)
+            n_treated, n_controls = int(treated.sum()), int(controls.sum())
+            ok = n_controls >= min_controls
+            diff = y[:, j] - y[:, col[g - 1]]
+            att = diff[treated].mean() - diff[controls].mean() if ok else np.nan
+            rows.append((g, t, t - g, att, n_treated, n_controls, ok))
+    return pd.DataFrame(rows, columns=["g", "t", "e", "att", "n_traites", "n_temoins", "estimable"])
+
+
+def _weighted(cells: pd.DataFrame) -> dict:
+    """Moyenne des ATT pondérée par le nombre de traités ; `effet` vaut None sans case."""
+    n = int(cells.n_traites.sum())
+    effet = float((cells.att * cells.n_traites).sum() / n) if n else None
+    return {"effet": effet, "n_traites": n, "cases": len(cells)}
+
+
+def aggregate(cells: pd.DataFrame) -> dict:
+    """Effets par délai e = t − g et effet moyen après (toutes les cases estimables de délai 0, 1, 2)."""
+    ok = cells[cells.estimable.astype(bool)]
+    delais = {}
+    for e in DELAIS:
+        d = _weighted(ok[ok.e == e])
+        delais[e] = {**d, "estimable": d["effet"] is not None}
+    delais[-1].update(effet=0.0, estimable=True)          # année de base : nul par construction
+    return {"delais": delais, "apres": _weighted(ok[ok.e.isin(DELAIS_APRES)])}
+
+
+def estimate(Y: pd.DataFrame, E: pd.Series) -> dict:
+    cells = att_cells(Y, E)
+    return {**aggregate(cells), "cases": cells}

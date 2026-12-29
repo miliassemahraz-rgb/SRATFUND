@@ -332,3 +332,59 @@ def test_echantillon_exclut_vagues_sans_annee_avant():
     from eustrat.forecast.causalite import echantillon
     E = pd.Series({"A": 2019, "B": 2020, "C": 2021, "D": 2022, "E": 2025, "F": 2026, "G": pd.NA}, dtype="Int64")
     assert list(echantillon(E)) == ["D", "E", "F", "G"]
+
+
+# --- ATT(g, t), minimum de témoins, agrégation par délai (Task 5) ---
+
+def _panel(effects={0: .5, 1: 1.0, 2: 1.5}, sizes={2022: 3, 2023: 3, 2024: 3, 2025: 3}, never=6, noise=0.0,
+           seed=1):
+    """Panneau synthétique 2021…2026 : effet fixe i/10, tendance commune, effet par délai après l'entrée."""
+    years = range(2021, 2027)
+    entries = [g for g, n in sizes.items() for _ in range(n)] + [None] * never
+    idx = [f"P{i:03d}" for i in range(1, len(entries) + 1)]
+    Y = pd.DataFrame([[i / 10 + 0.1 * (t - 2021) + (effects[min(t - g, 2)] if g is not None and t >= g else 0.0)
+                       for t in years] for i, g in enumerate(entries, 1)], index=idx, columns=list(years))
+    Y += noise * np.random.default_rng(seed).standard_normal(Y.shape)
+    return Y, pd.Series([pd.NA if g is None else g for g in entries], index=idx, dtype="Int64")
+
+
+def test_att_valeurs_exactes():
+    from eustrat.forecast.causalite import estimate
+    Y, E = _panel()
+    est = estimate(Y, E)
+    d = est["delais"]
+    assert d[0]["effet"] == pytest.approx(.5) and d[1]["effet"] == pytest.approx(1.0) and d[2]["effet"] == pytest.approx(1.5)
+    assert d[-3]["effet"] == pytest.approx(0) and d[-2]["effet"] == pytest.approx(0) and d[-1]["effet"] == 0.0
+    assert (d[0]["n_traites"], d[1]["n_traites"], d[2]["n_traites"]) == (12, 12, 9)
+    assert est["apres"]["effet"] == pytest.approx(31.5 / 33)
+    c = est["cases"].set_index(["g", "t"])
+    assert c.loc[(2025, 2022), "e"] == -3 and c.loc[(2024, 2026), "n_temoins"] == 6
+    assert (2022, 2021) not in c.index                                   # t = g − 1 : base, pas de case
+
+
+def test_min_temoins_quatre_cinq():
+    from eustrat.forecast.causalite import att_cells, aggregate
+    for never, ok in ((4, False), (5, True)):
+        Y, E = _panel(never=never)
+        c = att_cells(Y, E).set_index(["g", "t"])
+        assert bool(c.loc[(2025, 2025), "estimable"]) is ok and (np.isnan(c.loc[(2025, 2025), "att"]) is not ok)
+    Y, E = _panel(never=4)
+    agg = aggregate(att_cells(Y, E))
+    assert agg["delais"][2]["n_traites"] == 3 and agg["delais"][2]["effet"] == pytest.approx(1.5)   # vague 2022 seule
+
+
+def test_apres_sans_case_estimable():
+    from eustrat.forecast.causalite import estimate
+    Y, E = _panel(sizes={2025: 3}, never=0)
+    est = estimate(Y, E)
+    assert est["apres"]["effet"] is None and est["delais"][0]["effet"] is None and est["delais"][0]["estimable"] is False
+
+
+def test_att_priorite_sans_annee_entree_jamais_temoin():
+    """Une ligne de Y absente de E (entrée avant 2022 ou hors échantillon) n'est pas une « jamais entrée »."""
+    from eustrat.forecast.causalite import att_cells
+    Y, E = _panel(never=4)
+    plus = pd.concat([Y, pd.DataFrame([[9.0, 0.0, 9.0, 0.0, 9.0, 0.0]], index=["HORS"], columns=Y.columns)])
+    ref, got = att_cells(Y, E), att_cells(plus, E)
+    assert got.n_temoins.tolist() == ref.n_temoins.tolist()
+    pd.testing.assert_frame_equal(got, ref)
