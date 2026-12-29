@@ -327,6 +327,8 @@ collecte:                         # outil de collecte hebdomadaire (voir frstrat
       page_size: 200
       pages_max: 100
       max_requetes_noms: 5000            # plafond de requêtes d'identification par le nom et par exécution (1 requête/s)
+      # HF-111 (statut proposée) : échecs d'identification gardés en empreintes à clé, sans nom, pour ne pas être redemandés.
+      cache_echecs_noms: {actif: true, jours: 90, regle: HF-111, statut: proposée}
       jeux:
         # Coût total ÉLIGIBLE x taux UE (fraction). Licence Ouverte 2.0.
         - {id: idf_2014_2020, code: "11", nom: "Région Île-de-France", licence: "Licence Ouverte 2.0", acces: export, montant: calcule, taux_unite: fraction, geo_mode: liste,

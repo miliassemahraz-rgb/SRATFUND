@@ -10,7 +10,9 @@ Sinon le bénéficiaire reste non identifié (montant compté, aucun SIREN). Le 
 (stock Sirene et API, `masque.py`) : non vérifié, il est masqué.
 
 Cache : `data/fr/cache/noms_ue/<empreinte>.json`, UNIQUEMENT pour les personnes morales identifiées (nom normalisé, SIREN, département du
-siège, catégorie juridique). Ce dossier est local : il n'est jamais publié sur `donnees-fr` (`garde_publication` bloque toute présence).
+siège, catégorie juridique). Les échecs (aucun résultat, ambigu, personne physique présumée) sont gardés sans aucun nom, en
+empreintes à clé valables 90 jours (HF-111, `echecs_noms`), pour ne pas être redemandés : la sortie est la même, seul le temps change.
+Ce dossier est local : il n'est jamais publié sur `donnees-fr` (`garde_publication` bloque toute présence).
 Aucun nom n'est journalisé ni repris dans un message d'erreur.
 """
 from __future__ import annotations
@@ -26,6 +28,7 @@ from typing import Callable
 
 from eustrat.http import SourceError, fetch_json
 from eustrat.runlog import Run
+from frstrat.collecte import echecs_noms
 from frstrat.collecte.sources import sirene
 from frstrat.config import settings
 
@@ -59,13 +62,19 @@ def personne_probable(nom) -> bool:
     return bool(_CIVILITE.search(str(nom)) or _INDIVIDUEL.search(str(nom).strip()))
 
 
-def apparier(n: str, resultats: list[dict]) -> dict | None:
-    """L'unique résultat au nom identique (`n` déjà normalisé), personne morale ; None sinon."""
+def _exacts(n: str, resultats: list[dict]) -> dict:
+    """Résultats au nom identique (`n` déjà normalisé), un par SIREN."""
     exacts = {}
     for r in resultats:
         noms = (r.get("nom_raison_sociale"), re.sub(r"\s*\([^()]*\)\s*$", "", str(r.get("nom_complet") or "")))
         if any(x and normaliser(x) == n for x in noms):
             exacts[str(r.get("siren"))] = r
+    return exacts
+
+
+def apparier(n: str, resultats: list[dict]) -> dict | None:
+    """L'unique résultat au nom identique (`n` déjà normalisé), personne morale ; None sinon."""
+    exacts = _exacts(n, resultats)
     if len(exacts) != 1:
         return None
     r = next(iter(exacts.values()))
@@ -73,6 +82,16 @@ def apparier(n: str, resultats: list[dict]) -> dict | None:
     if not nj or nj.startswith("1") or not re.fullmatch(r"\d{9}", str(r.get("siren") or "")):
         return None
     return {"siren": str(r["siren"]), "departement": str((r.get("siege") or {}).get("departement") or ""), "nature_juridique": nj}
+
+
+def motif_echec(n: str, resultats: list[dict]) -> str:
+    """Motif gardé au cache quand `apparier` rend None."""
+    exacts = _exacts(n, resultats)
+    if len(exacts) > 1:
+        return echecs_noms.AMBIGU
+    if exacts and str(next(iter(exacts.values())).get("nature_juridique") or "").startswith("1"):
+        return echecs_noms.PHYSIQUE
+    return echecs_noms.AUCUN
 
 
 def _default_fetch(nom: str) -> dict:
@@ -123,8 +142,11 @@ def identifier(run: Run, demandes: list[tuple[str, frozenset]], cache_dir: Path,
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
     limite = today - timedelta(days=sirene.CACHE_DAYS)
+    reglage = settings()["collecte"]["sources"]["fonds_ue_regions"]["cache_echecs_noms"]
+    echecs = echecs_noms.CacheEchecs(cache_dir, today, int(reglage["jours"])) if reglage["actif"] else None
     memo: dict[str, dict | None] = {}
-    requetes, arret, out = 0, None, []
+    motifs: dict[str, str | None] = {}          # noms auxquels l'API a répondu pendant cet appel (None : apparié)
+    requetes, evites, arret, out = 0, 0, None, []
     for nom, depts in demandes:
         n = normaliser(nom)
         if len(n) < 3 or personne_probable(nom):
@@ -132,11 +154,17 @@ def identifier(run: Run, demandes: list[tuple[str, frozenset]], cache_dir: Path,
             continue
         if n not in memo:
             r = _lire(_chemin(cache_dir, n), limite)
+            if r is None and echecs and echecs.connu(n, depts):      # échec récent : ni requête ni mémo (autres départements)
+                evites += 1
+                out.append(None)
+                continue
             if r is None and arret is None and requetes < max_requetes:
                 try:
                     requetes += 1
                     rep = _demander(fetch, str(nom).strip()[:200], sleep)
                     r = apparier(n, rep.get("results", [])) if rep else None
+                    if rep:                                          # requête refusée : rien à retenir
+                        motifs[n] = None if r else motif_echec(n, rep.get("results", []))
                 except _Arret as e:
                     arret = str(e)
                     run.warn(f"Identification par le nom : arrêt après {requetes - 1} requête(s) ({arret}) ; cache conservé.")
@@ -144,12 +172,20 @@ def identifier(run: Run, demandes: list[tuple[str, frozenset]], cache_dir: Path,
         r = memo[n]
         if r and depts and r["departement"] not in depts:
             r = None
+            motif = echecs_noms.AUCUN if n in motifs else None       # aucun résultat dans les départements attendus
+        else:
+            motif = motifs.get(n)
+        if echecs and r is None and motif:
+            echecs.noter(n, depts, motif)
         if r:
             p = _chemin(cache_dir, n)
             if _lire(p, limite) is None:
                 p.write_text(json.dumps({"nom": n, "fetched": today.isoformat(), **r}, ensure_ascii=False), encoding="utf-8")
         out.append(r["siren"] if r else None)
+    if echecs:
+        echecs.ecrire()
     run.count("identification_requetes", requetes)
+    run.count("identification_echecs_evites", evites)
     if arret:
         run.count("identification_arret", arret)
     return out
