@@ -3,6 +3,7 @@ import json
 import re
 from types import SimpleNamespace
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -274,3 +275,60 @@ def test_cli_history_add_flagship(monkeypatch, capsys):
     out = capsys.readouterr().out
     assert calls == ["history-add-flagship", "ajout"]
     assert "52020DC0037" in out and "52020DC0690" in out and "2 engagements" in out and "1 rattachés" in out
+
+
+# --- Années d'entrée et panneau du résultat (Task 4) ---
+
+def _com(rows):
+    cols = ["commitment_id", "priority_id", "doc_id", "date", "doc_type", "url", "exclusion_reason"]
+    return pd.DataFrame(rows, columns=cols)
+
+
+def test_entry_years_document_phare():
+    from eustrat.forecast.causalite import entry_years
+    com = _com([("C1", "P1", "COM-A", "2019-03-01", "communication", "u0", None),
+                ("C2", "P1", "WP22", "2021-10-19", "programme_de_travail", "u1", None),
+                ("C3", "P2", "PG19", "2019-07-16", "orientations_politiques", "u2", None),
+                ("C4", "P3", "WP23", "2022-10-18", "programme_de_travail", "u3", None),
+                ("C5", "P4", "COM-B", "2023-05-01", "communication", "u4", None)])
+    e = entry_years(com, ["P1", "P2", "P3", "P4"])
+    assert e.annee.to_dict() == {"P1": 2021, "P2": 2019, "P3": 2022, "P4": None}   # pandas 3 : to_dict rend None
+    assert e.annee.dtype == "Int64" and e.annee["P4"] is pd.NA
+    assert e.loc["P1", "doc_id"] == "WP22" and e.loc["P1", "url"] == "u1" and e.loc["P1", "date"] == "2021-10-19"
+    assert pd.isna(entry_years(com, ["P3"], asof="2021-12-31").annee["P3"])         # pas encore connue
+
+
+def test_entry_years_egalites_et_doublons(tmp_path):
+    from eustrat.forecast.causalite import entry_years, load_commitments
+    v1 = _com([("C9", "P1", "PG-2024-2029", "2024-07-18", "orientations_politiques", "u-pg", None),
+               ("C1", "P1", "WP-EXCLU", "2022-10-18", "programme_de_travail", "u-x", "hors taxonomie"),
+               ("C2", None, "WP-SANS", "2021-10-19", "programme_de_travail", "u-n", None)])
+    hist = _com([("C9", "P1", "PG-2024-2029", "2024-07-18", "orientations_politiques", "u-pg", None),
+                 ("C3", "P1", "52024DC0100", "2024-07-18", "programme_de_travail", "u-wp", None)])
+    paths = (tmp_path / "v1.parquet", tmp_path / "historique.parquet")
+    v1.assign(statement="texte").to_parquet(paths[0])
+    hist.to_parquet(paths[1])
+    com = load_commitments(paths)
+    assert list(com.columns) == ["commitment_id", "priority_id", "doc_id", "date", "doc_type", "url",
+                                 "exclusion_reason"]
+    assert sorted(com.commitment_id) == ["C3", "C9"]
+    e = entry_years(com, ["P1"])
+    assert e.loc["P1", "doc_id"] == "52024DC0100" and e.loc["P1", "url"] == "u-wp" and e.annee["P1"] == 2024
+    assert entry_years(com.iloc[::-1], ["P1"]).equals(e)                            # ordre des lignes indifférent
+    assert entry_years(v1, ["P1"]).annee["P1"] == 2024                              # l'exclue ne compte jamais
+
+
+def test_outcome_panel_zeros_et_sans_annee_future(monkeypatch):
+    from eustrat.forecast import models as M
+    from eustrat.forecast.causalite import outcome_panel
+    seen = []
+    monkeypatch.setattr(M, "target", lambda t: seen.append(t) or (pd.Series({"P1": 1e6}) if t != 2022 else pd.Series(dtype=float)))
+    Y = outcome_panel(["P1", "P2"], last=2023)
+    assert list(Y.columns) == [2021, 2022, 2023] and max(seen) == 2023
+    assert Y.loc["P1", 2021] == pytest.approx(np.log1p(1.0)) and Y.loc["P1", 2022] == 0 and (Y.loc["P2"] == 0).all()
+
+
+def test_echantillon_exclut_vagues_sans_annee_avant():
+    from eustrat.forecast.causalite import echantillon
+    E = pd.Series({"A": 2019, "B": 2020, "C": 2021, "D": 2022, "E": 2025, "F": 2026, "G": pd.NA}, dtype="Int64")
+    assert list(echantillon(E)) == ["D", "E", "F", "G"]
