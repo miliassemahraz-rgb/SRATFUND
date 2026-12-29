@@ -504,3 +504,58 @@ def test_decision_rule_conditions_mot_pour_mot():
     # Correction datée de la spec § 6 : le nombre de priorités traitées (périmé) est retiré
     points = [p.replace("des 34 priorités traitées", "des priorités traitées") for p in points]
     assert decision_rule()["conditions"] == points
+
+
+# --- Δθ et réestimation de θ par pli, sans fuite (Task 8) ---
+
+def _com_from(E):
+    """Une ligne phare par priorité entrée, datée du 1er mars de son année d'entrée."""
+    return _com([(f"C-{p}", p, f"WP-{p}", f"{g}-03-01", "programme_de_travail", f"u-{p}", None)
+                 for p, g in E.dropna().items()])
+
+
+def test_delta_theta_increments():
+    from eustrat.forecast.causalite_variante import delta_theta
+    th = {0: .3, 1: .5, 2: .6}
+    assert delta_theta(th, 0) == pytest.approx(.3) and delta_theta(th, 1) == pytest.approx(.2)
+    assert delta_theta(th, 2) == pytest.approx(.1) and delta_theta(th, 3) == 0.0 == delta_theta(th, -1)
+    gap = {0: .3, 1: None, 2: .6}
+    assert delta_theta(gap, 1) == 0.0 == delta_theta(gap, 2)
+
+
+def test_delta_for_vagues_exclues():
+    from eustrat.forecast.causalite_variante import delta_for
+    E = pd.Series({"P1": 2019, "P2": 2021, "P3": 2025, "P4": 2026, "P5": pd.NA, "P6": 2020, "P7": 2024}, dtype="Int64")
+    d = delta_for(E, 2027, {0: .3, 1: .5, 2: .6})
+    assert d.to_dict() == pytest.approx({"P1": 0, "P2": 0, "P3": .1, "P4": .2, "P5": 0, "P6": 0, "P7": 0})
+    # cible 2022 : le délai des vagues 2020 et 2021 est 2 et 1, mais Δθ reste nul avant 2022
+    d = delta_for(E, 2022, {0: .3, 1: .5, 2: .6})
+    assert d[["P2", "P6"]].tolist() == [0.0, 0.0]
+
+
+def test_fold_theta_sans_fuite(monkeypatch):
+    from eustrat.forecast import models as M
+    from eustrat.forecast.causalite_variante import fold_theta
+    Y, E = _panel()
+    seen = []
+    monkeypatch.setattr(M, "target", lambda t: seen.append(t) or pd.Series(np.expm1(Y[t]) * 1e6))
+    com = _com_from(E)
+    f22 = fold_theta(com, 2022, list(Y.index))
+    assert max(seen) == 2022 and f22["estimable"] is True and f22["theta"][1] is None
+    assert f22["theta"][0] == pytest.approx(.5) and f22["theta"][2] is None
+    assert f22["annees_entree"].isna().sum() == 6 + 9                 # entrées 2023-2025 inconnues fin 2022
+    seen.clear()
+    assert fold_theta(com, 2021, list(Y.index))["estimable"] is False
+    assert max(seen) == 2021
+
+
+def test_fold_theta_hors_index_jamais_temoin(monkeypatch):
+    """`models.target` couvre plus de priorités que le pli : elles ne servent pas de témoins."""
+    from eustrat.forecast import models as M
+    from eustrat.forecast.causalite_variante import fold_theta
+    Y, E = _panel()
+    monkeypatch.setattr(M, "target", lambda t: pd.Series(np.expm1(Y[t]) * 1e6))
+    index = list(E.index[E == 2022]) + list(E.index[E.isna()][:4])     # 3 traitées, 4 témoins (< 5)
+    f = fold_theta(_com_from(E), 2022, index)
+    assert f["estimable"] is False and f["theta"] == {0: None, 1: None, 2: None}
+    assert sorted(f["annees_entree"].index) == sorted(index)
