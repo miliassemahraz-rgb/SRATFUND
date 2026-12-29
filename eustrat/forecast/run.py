@@ -14,7 +14,9 @@ import numpy as np
 import pandas as pd
 
 from ..config import RESULTS
+from . import causalite as C
 from . import models as M
+from .causalite_variante import HORIZON_VARIANTE, SUFFIXE, base_model, delta_for
 from .models import FAMILIES, FEATURES, FEATURES_B_GROWTH, FEATURES_BPLUS, growth_ref, predict_budget
 from .programme import PROG_DIR
 from .coverage import GROUP_NEW, HORS_PREVISION, MEDIUM_COPY, coverage_meta
@@ -186,15 +188,36 @@ def programmed_coverage() -> dict:
     return {"n": int(c.topic_id.nunique()), "annees": sorted(set(years.tolist()))}
 
 
+def _causality(path, target_year: int) -> tuple[pd.Series, pd.Series | None, dict | None]:
+    """Lit `causalite.json` (H-38) : années d'entrée, Δθ de l'année `target_year` (None si l'effet n'est pas
+    démontré) et bloc `meta["causalite"]`. Fichier absent : aucune année, pas de Δθ, pas de bloc."""
+    if not path.exists():
+        return pd.Series(dtype="Int64"), None, None
+    raw = path.read_bytes()
+    res = json.loads(raw.decode("utf-8"))
+    decision = (res.get("decision") or {}).get("decision")
+    variant = res.get("variante") or {}
+    E = pd.Series({r["priority_id"]: r["annee"] for r in res.get("annees_entree", [])}, dtype="Int64")
+    delta = None
+    if decision == C.DEMONTRE:
+        theta = {e: variant["theta_production"].get(str(e)) for e in C.DELAIS_APRES}      # null : Δθ = 0
+        delta = delta_for(E, target_year, theta)
+    meta = {"fichier": path.name, "sha256": hashlib.sha256(raw).hexdigest(), "decision": decision,
+            "adoptee": bool(variant.get("adoptee", False)), "mention": C.MENTION_CAUSALE}
+    return E, delta, meta
+
+
 def forecast(run, version: str, asof: str | None = None) -> dict:
     from .segments import segments
     asof = asof or date.today().isoformat()
     bt = json.loads((RESULTS / "forecast" / "backtest.json").read_text(encoding="utf-8"))
     w, modele = bt["poids_A"], bt["modele_retenu"]
+    base = base_model(modele)          # H-38 : « + causal » ne s'applique qu'à l'horizon court
     shown = bool(bt.get("tendances_affichees", False))
     out = RESULTS / "forecast" / version
     out.mkdir(parents=True, exist_ok=True)
     ref_year = int(asof[:4]) - 1 if asof[5:] < "12-01" else int(asof[:4])   # dernière année (presque) complète
+    entry_year, delta, causal = _causality(out / "causalite.json", ref_year + 1)
     ref = growth_ref(M.target(ref_year - 1), M.target(ref_year))       # croissances observées sur un an
     pg = M.past_growth(ref_year)                                        # croissance passée, variable de B
     coef = pd.Series(bt["coefficients_B"])[FEATURES_B_GROWTH]
@@ -208,7 +231,7 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
         X = norm[FEATURES].copy()
         if horizon == "2028-2034":
             X["prog_budget"] = X["mff_poids"]
-        if pg is None and modele != "A":
+        if pg is None and base != "A":
             raise RuntimeError(f"croissance passée {ref_year - 1}-{ref_year} indisponible : modèle B impossible")
         X["croissance_passee"] = pg.reindex(X.index).fillna(0.0) if pg is not None else 0.0
         b = X[FEATURES_B_GROWTH].astype(float) @ coef + float(bt["intercept_B"])
@@ -219,18 +242,29 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
         scores["R"] = rr.score.reindex(a.index)
         couverture = rr.couverture_priorite.reindex(a.index)
         funded = raw.aide_budget.astype(float).reindex(a.index).fillna(0.0) > 0
-        naive = (rr.part_reference_naive.reindex(a.index) if modele == "R"
+        naive = (rr.part_reference_naive.reindex(a.index) if base == "R"
                  else pd.Series(0.0, index=a.index).where(funded))
         unranked = None      # amendement du 13/12 : plus de priorité « non classée » (colonne conservée, False)
-        if modele == "B+":
+        if base == "B+":
             X["prog_suivante"] = norm["prog_suivante"]
             coef_p = pd.Series(bt["coefficients_B+"])[FEATURES_BPLUS]
             scores["B+"] = X[FEATURES_BPLUS].astype(float) @ coef_p + float(bt["intercept_B+"])
-        score = scores[modele]
-        band = bt["fourchettes_relatives"][modele]
-        frames.append(assemble(raw, norm, score, ref, band, w, horizon, modele, teste,
-                               bt["retrait_vers_mediane"][modele], shown=shown, couverture=couverture, naive=naive,
-                               unranked=unranked))
+        score = scores[base]
+        court = horizon == HORIZON_VARIANTE
+        effet = variante = pd.Series(np.nan, index=score.index)
+        if court and delta is not None:
+            effet = delta.reindex(score.index).fillna(0.0)
+            variante = score + effet
+        nom = modele if court else base
+        if court and modele.endswith(SUFFIXE) and delta is not None:
+            score = variante
+        band = bt["fourchettes_relatives"][nom]
+        frame = assemble(raw, norm, score, ref, band, w, horizon, nom, teste, bt["retrait_vers_mediane"][nom],
+                         shown=shown, couverture=couverture, naive=naive, unranked=unranked)
+        frame["annee_entree_phare"] = entry_year.reindex(frame.priority_id).array
+        frame["effet_annonce"] = effet.reindex(frame.priority_id).to_numpy(float)
+        frame["score_variante_causale"] = variante.reindex(frame.priority_id).to_numpy(float)
+        frames.append(frame)
         if horizon == "2027-2028":
             rk = lambda x: x.where(funded).rank(ascending=False, method="min").astype("Int64")
             prosp = pd.DataFrame({"priority_id": a.index, "score_C": scores["C"].to_numpy(float),
@@ -263,10 +297,11 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
             "score_matrice": MATRIX_SCORE[shown],
             "backtest_2026": m26["modeles"][modele], "references_2026": m26["references"],
             "couverture_annee_suivante": coverage_meta(next_year_coverage(asof, raw=sources), bt),
-            "mention_moyen_terme": MEDIUM_COPY if modele in ("C", "R") else None,
+            "mention_moyen_terme": MEDIUM_COPY if base in ("C", "R") else None,
             "mention_J7": bt.get("mention_J7"), "adoption_R": bt.get("adoption_R"),
             "prospective": {"fichier": "prospective_c_r.parquet", "sha256": sha, "cible": 2027,
                             "comparaison": "aides 2027, lisibles vers janvier 2028"},
+            "causalite": causal,
             "avertissement": "Un score n'établit pas de causalité ; fiabilité non vérifiée par des humains.",
             "date": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     (out / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")

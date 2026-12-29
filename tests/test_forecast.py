@@ -845,7 +845,7 @@ def _r_in_fake():
             "kappa_p": {"PA": 0.2, "PB": 0.9}}
 
 
-def _run_forecast(monkeypatch, tmp_path, shown, modele="A+B", extra=None):
+def _run_forecast(monkeypatch, tmp_path, shown, modele="A+B", extra=None, causal=None):
     import json
     from eustrat.forecast import models as M
     from eustrat.forecast import run as R
@@ -868,6 +868,10 @@ def _run_forecast(monkeypatch, tmp_path, shown, modele="A+B", extra=None):
         "fourchettes_relatives": {modele: [-0.5, 0.5]}, "retrait_vers_mediane": {modele: 0.5},
         "regle_affichage": {"texte": "règle"}, "mesure_2026": {"modeles": {modele: m}, "references": {"stabilite": m}},
         **(extra or {})}))
+    if causal is not None:
+        (res / "forecast" / "vX").mkdir(parents=True)
+        (res / "forecast" / "vX" / "causalite.json").write_text(json.dumps(causal, ensure_ascii=False),
+                                                                encoding="utf-8")
     monkeypatch.setattr(R, "RESULTS", res)
     monkeypatch.setattr(R, "raw_sources", lambda version: {})
     monkeypatch.setattr(R, "signals", lambda asof, kind, raw=None: raw_df.copy())
@@ -2467,3 +2471,87 @@ def test_f3_export_remarque_vide_si_not_published(tmp_path, monkeypatch):
     df = export._forecast("priorites").set_index(["horizon", "priority_id"])
     assert df.tendance[("2027-2028", "P1")] == NOT_PUBLISHED and df.remarque[("2027-2028", "P1")] == ""
     assert df.remarque[("2027-2028", "P2")] != ""
+
+
+# --- H-38 : variante causale dans la prévision ---
+
+_CAUSAL_C = {"P1": .5, "P2": -2.0, "P3": 1.5, "P4": -.3, "P5": .9}
+_CAUSAL_COLS = ("annee_entree_phare", "effet_annonce", "score_variante_causale")
+
+
+def _causal_json(decision, adoptee, theta=None):
+    return {"decision": {"decision": decision},
+            "variante": {"adoptee": adoptee, "theta_production": theta or {"0": .3, "1": .5, "2": .6}},
+            "annees_entree": [{"priority_id": "P3", "annee": 2025}, {"priority_id": "P5", "annee": 2026},
+                              {"priority_id": "P2", "annee": 2019}, {"priority_id": "P4", "annee": None}]}
+
+
+def _causal_extra(*models):
+    m = {"spearman_croissance": .1, "precision_top20_hausse": .3, "tendance_exacte": .3, "n_base": 5}
+    band = {"C+causal": [-0.5, 0.5], "C": [-0.4, 0.4]}
+    return {"fourchettes_relatives": {k: band[k] for k in models},
+            "retrait_vers_mediane": {k: 0.5 for k in models},
+            "mesure_2026": {"modeles": {k: m for k in models}, "references": {"stabilite": m}}}
+
+
+def test_forecast_variante_causale_appliquee(monkeypatch, tmp_path):
+    from eustrat.forecast.causalite import DEMONTRE, MENTION_CAUSALE
+    out, meta = _run_forecast(monkeypatch, tmp_path, shown=True, modele="C+causal",
+                              causal=_causal_json(DEMONTRE, True), extra=_causal_extra("C+causal", "C"))
+    fc = out["forecast"].set_index(["horizon", "priority_id"])
+    assert fc.loc[("2027-2028", "P3"), "score"] == pytest.approx(1.5 + .1)
+    assert fc.loc[("2027-2028", "P5"), "score"] == pytest.approx(.9 + .2)
+    assert fc.loc[("2027-2028", "P2"), "score"] == pytest.approx(-2.0)
+    court = fc.xs("2027-2028")
+    assert court.score_variante_causale.to_dict() == pytest.approx(court.score.to_dict())
+    assert court.effet_annonce.to_dict() == pytest.approx({"P1": 0, "P2": 0, "P3": .1, "P4": 0, "P5": .2})
+    long = fc.xs("2028-2034")
+    assert long.score.to_dict() == pytest.approx(_CAUSAL_C) and set(long.modele) == {"C"}
+    assert long.effet_annonce.isna().all() and long.score_variante_causale.isna().all()
+    assert set(court.modele) == {"C+causal"} and fc.loc[("2027-2028", "P3"), "annee_entree_phare"] == 2025
+    assert str(fc.annee_entree_phare.dtype) == "Int64" and pd.isna(fc.loc[("2027-2028", "P4"), "annee_entree_phare"])
+    assert meta["modele"] == "C+causal" and meta["mention_moyen_terme"]
+    assert meta["causalite"]["adoptee"] is True and len(meta["causalite"]["sha256"]) == 64
+    assert meta["causalite"]["decision"] == DEMONTRE and meta["causalite"]["mention"] == MENTION_CAUSALE
+    assert meta["causalite"]["fichier"] == "causalite.json"
+
+
+def test_forecast_causal_demontre_non_adopte_score_inchange(monkeypatch, tmp_path):
+    from eustrat.forecast.causalite import DEMONTRE
+    theta = {"0": .3, "1": None, "2": .6}                       # effet manquant : Δθ = 0 aux délais 1 et 2
+    out, meta = _run_forecast(monkeypatch, tmp_path, shown=True, modele="C",
+                              causal=_causal_json(DEMONTRE, False, theta))
+    court = out["forecast"][out["forecast"].horizon == "2027-2028"].set_index("priority_id")
+    assert court.score.to_dict() == pytest.approx(_CAUSAL_C) and set(court.modele) == {"C"}
+    assert court.effet_annonce.to_dict() == {p: 0.0 for p in _CAUSAL_C}
+    assert court.score_variante_causale.to_dict() == pytest.approx(_CAUSAL_C)
+    assert meta["causalite"]["adoptee"] is False
+
+
+def test_forecast_sans_causalite_inchange(monkeypatch, tmp_path):
+    from eustrat.forecast.causalite import NON_DEMONTRE
+    out, meta = _run_forecast(monkeypatch, tmp_path / "a", shown=True, modele="C")
+    fc = out["forecast"]
+    saved = pd.read_parquet(tmp_path / "a" / "results" / "forecast" / "vX" / "forecast.parquet")
+    for c in _CAUSAL_COLS:
+        assert fc[c].isna().all() and c in saved.columns
+    for _, h in fc.groupby("horizon"):
+        assert dict(zip(h.priority_id, h.score)) == _CAUSAL_C          # prog_suivante, à l'identique
+    assert meta["causalite"] is None
+    out, meta = _run_forecast(monkeypatch, tmp_path / "b", shown=True, modele="C",
+                              causal=_causal_json(NON_DEMONTRE, False))
+    fc2 = out["forecast"]
+    assert fc2.effet_annonce.isna().all() and fc2.score_variante_causale.isna().all()
+    pd.testing.assert_frame_equal(fc2.drop(columns=list(_CAUSAL_COLS)), fc.drop(columns=list(_CAUSAL_COLS)))
+    assert fc2.set_index(["horizon", "priority_id"]).loc[("2027-2028", "P3"), "annee_entree_phare"] == 2025
+    assert meta["causalite"]["decision"] == NON_DEMONTRE
+
+
+def test_forecast_causalite_regle_seule(monkeypatch, tmp_path):
+    """Fichier laissé par un calcul interrompu (règle écrite, rien calculé) : scores inchangés."""
+    out, meta = _run_forecast(monkeypatch, tmp_path, shown=True, modele="C",
+                              causal={"regle": {}, "etat": "règle écrite ; rien n'est calculé"})
+    fc = out["forecast"]
+    for c in _CAUSAL_COLS:
+        assert fc[c].isna().all()
+    assert meta["causalite"]["decision"] is None and meta["causalite"]["adoptee"] is False
