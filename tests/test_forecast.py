@@ -2,6 +2,7 @@
 from types import SimpleNamespace
 
 import json
+import re
 import numpy as np
 import pandas as pd
 import pytest
@@ -2583,3 +2584,129 @@ def test_forecast_causal_tendances_masquees(monkeypatch, tmp_path):
     assert court.score.between(0, 1).all() and court.score["P2"] != pytest.approx(_CAUSAL_C["P2"])
     long = fc[fc.horizon == "2028-2034"]
     assert long.effet_annonce.isna().all() and long.score_variante_causale.isna().all()
+
+
+# --- H-38 : note, section « Effet des annonces phares » ---
+
+_TITRE_CAUSAL = "Effet des annonces phares"
+
+
+def _causal_note_json(decision, adoptee=False):
+    """`causalite.json` minimal (formes de `causalite_run.build`)."""
+    from eustrat.forecast.causalite import DEMONTRE, INSUFFISANT
+    vide = decision == INSUFFISANT
+    ok = decision == DEMONTRE
+
+    def delai(e, effet):
+        known = effet is not None
+        return {"delai": e, "effet": effet, "bas": effet - .1 if known else None,
+                "haut": effet + .1 if known else None, "n_traites": 7 if known else 0, "cases": 2 if known else 0,
+                "statut": "estimé" if known else "non estimable"}
+    values = {-3: .02, -2: -.04, -1: 0.0, 0: None if vide else .25, 1: None if vide else .5, 2: None}
+    return {"decision": {"decision": decision, "texte": decision if vide or ok else
+                         decision + " : intervalle de l'effet après contenant 0",
+                         "conditions": {}, "condition_echouee": []},
+            "tests": {"tendances_avant": not vide, "effet_apres": ok, "placebos": ok},
+            "vagues": {"2022": 4, "2023": 3, "2024": 0, "2025": 2},
+            "delais": [delai(e, v) for e, v in values.items()],
+            "effet_apres": {"effet": None if vide else .4, "bas": None if vide else .1,
+                            "haut": None if vide else .7, "n_traites": 0 if vide else 9},
+            "controle_effets_fixes": {"coefficients": {"-4": .9, "-3": None, "-2": -.01, "0": .12, "1": 0.0,
+                                                       "2": None}, "mention": "x"},
+            "placebos": {"p": None if vide else .012, "n": 50, "resume": {}},
+            "variante": {"calculee": ok, "adoptee": adoptee}}
+
+
+def _with_causal(decision, adoptee=False):
+    def edit(res):
+        (res / "forecast" / "vX" / "causalite.json").write_text(
+            json.dumps(_causal_note_json(decision, adoptee), ensure_ascii=False), encoding="utf-8")
+    return edit
+
+
+def _section_text(spec):
+    text = " ".join(b.get("texte", "") + " ".join(b.get("items", [])) for b in _section(spec, _TITRE_CAUSAL))
+    return text.replace("\xa0", " ").replace("\u202f", " ")
+
+
+def test_note_section_annonces_phares(monkeypatch, tmp_path):
+    from eustrat.forecast.note import position_words, trend_words, volume_words
+    from eustrat.forecast.causalite import MENTION_CAUSALE, MENTION_CONTROLE, NON_DEMONTRE
+    spec, faits, _ = _build_note_c(monkeypatch, tmp_path, edit=_with_causal(NON_DEMONTRE))
+    text = _section_text(spec)
+    assert MENTION_CAUSALE in text and MENTION_CONTROLE in text and "{F:" not in text
+    assert not position_words(text) and not trend_words(text) and not volume_words(text)
+    assert not re.search(r"hauss|baiss", text, re.I) and not re.search(r"None|\bnan\b", text)
+    assert faits["caus_variante"]["texte"] == "non calculée : effet non démontré" and faits["hyp_h38"]["texte"] == "H-38"
+    assert "Pas d'effet démontrable" in text and "non remplie" in text
+    assert faits["caus_apres"]["texte"] == "+0,40" and faits["caus_n_traites"]["valeur"] == 9
+    assert faits["caus_vague_2022"]["valeur"] == 4 and faits["caus_vague_2024"]["valeur"] == 0
+    assert faits["caus_e_m2"]["texte"] == "-0,04" and faits["caus_e_2"]["texte"] == "non estimable"
+    assert faits["caus_e_2_bas"]["texte"] == faits["caus_fe_m3"]["texte"] == "non estimable"
+    assert faits["caus_fe_1"]["texte"] == "0,00" and faits["caus_fe_2"]["texte"] == "non estimable"
+    assert "2019, 2020 et 2021" in text and faits["caus_p_placebo"]["texte"].replace("\xa0", " ") == "1,2 %"
+    assert all(v["source"] for v in faits.values())
+    assert faits["caus_apres"]["source"] == "results/forecast/vX/causalite.json"
+    titres = [b["texte"] for b in spec["blocs"] if b["type"] == "h1"]
+    assert titres.index("Fiabilité") + 1 == titres.index(_TITRE_CAUSAL)
+    annex = [r[0] for b in spec["blocs"] if b.get("titre") == "Faits cités" for r in b["lignes"]]
+    assert faits["caus_apres"]["libelle"] in annex
+    assert "H-27 à H-38" in json.dumps(spec, ensure_ascii=False)
+    assert "Un score n'établit pas de lien de cause à effet" in spec["mention"]
+
+
+def test_note_annonces_phares_donnees_insuffisantes(monkeypatch, tmp_path):
+    from eustrat.forecast.causalite import INSUFFISANT
+    spec, faits, _ = _build_note_c(monkeypatch, tmp_path, edit=_with_causal(INSUFFISANT))
+    text = _section_text(spec)
+    assert INSUFFISANT in text and "non testé" in text
+    assert "remplie" not in text and "échec" not in text and "contenant 0" not in text and "Placebos :" not in text
+    assert faits["caus_apres"]["texte"] == faits["caus_e_0"]["texte"] == "non estimable"
+    assert faits["caus_p_placebo"]["texte"] == "non estimable"
+    assert not re.search(r"None|\bnan\b", text)
+
+
+@pytest.mark.parametrize("contenu", [None, {"regle": {}, "etat": "règle écrite ; rien n'est calculé"}])
+def test_note_sans_causalite_pas_de_section(monkeypatch, tmp_path, contenu):
+    def edit(res):
+        if contenu is not None:
+            (res / "forecast" / "vX" / "causalite.json").write_text(json.dumps(contenu), encoding="utf-8")
+    spec, faits, _ = _build_note_c(monkeypatch, tmp_path, edit=edit)
+    assert _TITRE_CAUSAL not in [b.get("texte") for b in spec["blocs"]]
+    assert not [k for k in faits if k.startswith("caus_")]
+
+
+@pytest.mark.parametrize("base", ["C", "R"])
+def test_note_variante_retenue_mention(monkeypatch, tmp_path, base):
+    from eustrat.forecast.causalite import DEMONTRE, MENTION_SCORE_VARIANTE
+    nom = base + "+causal"
+
+    def edit(res):
+        f = res / "forecast" / "backtest.json"
+        bt = json.loads(f.read_text())
+        bt["mesure_2026"]["modeles"][nom] = {**bt["mesure_2026"]["modeles"][base], "spearman_croissance": .91}
+        bt["modele_retenu"] = nom
+        bt["plis_evalues"] = {base: [2021, 2022, 2023, 2024]}
+        if base == "R":
+            bt["adoption_R"] = {"adopte": True, "applique": True}
+        f.write_text(json.dumps(bt))
+        _with_causal(DEMONTRE, adoptee=True)(res)
+    spec, faits, _ = _build_note_c(monkeypatch, tmp_path, edit=edit)
+    assert faits["modele"]["texte"] == nom and faits["fiab_modele_spearman"]["texte"] == "0,91"
+    # plis de la base : C lit les plis du choix (H-33), R les plis de réglage (H-36)
+    assert faits["plis"]["texte"] == ("2024, 2025" if base == "C" else "2022, 2023, 2024, 2025")
+    assert f"fiab_{base.lower()}_spearman" not in faits          # la base n'est pas un « candidat » en double
+    assert MENTION_SCORE_VARIANTE in spec["mention"]
+    assert "Un score n'établit pas de lien de cause à effet" not in json.dumps(spec, ensure_ascii=False)
+    fiab = " ".join(b.get("texte", "") for b in _section(spec, "Fiabilité"))
+    assert "effet des annonces phares (H-38)" in fiab and "sans réglage" in fiab and "aucun paramètre" in fiab
+    assert ("Règle d'adoption de R : adopté" in fiab) is (base == "R")
+    text = _section_text(spec)
+    assert faits["caus_variante"]["texte"] == "adoptée" and "s'écarte en moyenne de +0,40" in text
+    assert "95 %" in text and faits["caus_niveau"]["texte"].replace("\xa0", " ") == "95 %"
+
+
+def test_note_annonces_phares_variante_non_adoptee(monkeypatch, tmp_path):
+    from eustrat.forecast.causalite import DEMONTRE
+    _, faits, _ = _build_note_c(monkeypatch, tmp_path, edit=_with_causal(DEMONTRE))
+    assert faits["caus_variante"]["texte"] == "non adoptée : modèle retenu inchangé"

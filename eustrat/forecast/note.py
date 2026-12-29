@@ -18,6 +18,9 @@ from ..config import RESULTS, settings
 from ..llm import LLM
 from ..report.facts import Facts, feur, fnum
 from ..report.write import HERE, REF, check, fill, to_pdf
+from . import causalite as C
+from .causalite_run import LIMITES, MENTION_SCORE, _signe
+from .causalite_variante import SUFFIXE, base_model, modele_applique
 from .coverage import (GROUP_NEW, HORS_PREVISION, MENTION_J7, MENTION_TENDANCE, NOT_PUBLISHED, REMARQUE_COUVERTURE_C,
                        POSITION_LABELS, POSITION_NOTE, PROG_NAMES, SEUIL_COUVERTURE, missing_programmes,
                        position_remark, trend_label)
@@ -35,8 +38,10 @@ NEW_J7 = {"R": "r", "R-stab": "rstab"}   # candidats de H-36 (test exploratoire)
 
 
 def _modele(bt: dict) -> str:
-    """Modèle appliqué : R seulement si la règle d'adoption l'a appliqué (jamais « adopte » seul)."""
-    return "R" if (bt.get("adoption_R") or {}).get("applique") else bt["modele_retenu"]
+    """Modèle appliqué : R seulement si la règle d'adoption l'a appliqué (jamais « adopte » seul) ; le suffixe de la
+    variante causale retenue (H-38) est conservé."""
+    m = modele_applique(bt)
+    return base_model(m) + SUFFIXE if bt["modele_retenu"].endswith(SUFFIXE) else m
 
 SYSTEM = """Tu rédiges, en français, une note de stratégie pour un cabinet de conseil qui aide des entreprises de
 toute l'UE à obtenir des aides et subventions européennes. Lecteur : associé du cabinet, pressé, non spécialiste
@@ -271,11 +276,12 @@ def facts(version: str) -> tuple[Facts, dict]:
     # drapeau de la version (comme la page et l'export) ; backtest.json en secours seulement
     shown = bool(meta.get("tendances_affichees", bt.get("tendances_affichees", False)))
     BT = "results/forecast/backtest.json"
-    ev = (bt.get("plis_evalues") or {}).get(modele,
+    base = base_model(modele)          # H-38 : « C+causal » se lit comme C, « R+causal » comme R
+    ev = (bt.get("plis_evalues") or {}).get(base,
                                              bt.get("choix_du_modele", {}).get("plis", bt.get("plis_reglage", [])))
-    if modele == "C":      # H-33 : C n'apprend rien ; il a été choisi sur les plis communs
+    if base == "C":        # H-33 : C n'apprend rien ; il a été choisi sur les plis communs
         ev = bt.get("choix_du_modele", {}).get("plis", ev)
-    elif modele == "R":    # H-36 : R n'apprend rien ; il a été adopté sur les plis de réglage
+    elif base == "R":      # H-36 : R n'apprend rien ; il a été adopté sur les plis de réglage
         ev = bt.get("plis_reglage", ev)
     F.txt("plis", "Années cibles prévues hors pli par le modèle retenu (appris sur les seules années antérieures)",
           ", ".join(str(o + 1) for o in ev), BT)
@@ -287,11 +293,11 @@ def facts(version: str) -> tuple[Facts, dict]:
            "prolongement": "référence prolongement de la dernière croissance",
            "retour_moyenne": "référence retour vers la moyenne"}
     for c, key in NEW.items():          # H-33 : B+ et C face aux références (sauf s'il s'agit du modèle retenu)
-        if c in m26["modeles"] and c != modele:
+        if c in m26["modeles"] and c != base:
             who[key] = m26["modeles"][c]
             lab[key] = f"candidat {c} (test exploratoire)"
     for c, key in NEW_J7.items():       # H-36 : R et R-stab face aux références (sauf s'il s'agit du modèle appliqué)
-        if c in m26["modeles"] and c != modele:
+        if c in m26["modeles"] and c != base:
             who[key] = m26["modeles"][c]
             lab[key] = f"candidat {c} (test exploratoire)"
     for k, m in who.items():
@@ -310,13 +316,13 @@ def facts(version: str) -> tuple[Facts, dict]:
     if mention:
         F.txt("mention_j7", "Mention obligatoire du test exploratoire de R", mention, BT)
     if "adoption_R" in bt:         # verdict de la règle d'adoption : « adopté » seulement si R est appliqué
-        F.txt("adoption_r", "Verdict de la règle d'adoption de R", "adopté" if modele == "R" else "non adopté : C gardé",
+        F.txt("adoption_r", "Verdict de la règle d'adoption de R", "adopté" if base == "R" else "non adopté : C gardé",
               BT)
     F.pct("cov_seuil", "Seuil de couverture d'une priorité financée : en dessous, sa position porte une remarque "
           "de couverture", SEUIL_COUVERTURE, "eustrat/forecast/coverage.py", 0)
     F.n("fiab_n_base", "Priorités déjà financées en 2025 (base des mesures de croissance 2026)",
         who["modele"].get("n_base", 0), BT)
-    if shown and "sous_haut_fourchette" in who["modele"] and bt["modele_retenu"] != "C":   # C : non informatif
+    if shown and "sous_haut_fourchette" in who["modele"] and base_model(bt["modele_retenu"]) != "C":   # C : non informatif
         F.pct("fiab_sous_haut", "Part des montants réels sous le haut de fourchette (2026)",
               who["modele"]["sous_haut_fourchette"], BT, 0)
     sig = pd.read_parquet(d / "signals.parquet")
@@ -339,8 +345,8 @@ def facts(version: str) -> tuple[Facts, dict]:
                 f"appel de l'année suivante publié ({hz})",
                 int(((f.tendance == "baisse") & (pub == False)).sum()), src + "/forecast.parquet")  # noqa: E712
             cov = f.couverture_priorite if "couverture_priorite" in f else pd.Series(float("nan"), index=f.index)
-            n_rem = sum(bool(position_remark(c, modele, t, p)) for c, t, p in zip(cov, f.tendance, pub))
-            if modele == "R":
+            n_rem = sum(bool(position_remark(c, base, t, p)) for c, t, p in zip(cov, f.tendance, pub))
+            if base == "R":
                 F.n(f"{h}_n_tendance_passee", f"Priorités financées dont la position est estimée en partie par la "
                     f"tendance passée (couverture sous le seuil) ({hz})", n_rem,
                     src + "/forecast.parquet")
@@ -358,7 +364,7 @@ def facts(version: str) -> tuple[Facts, dict]:
                 F.txt(f"{h}_top{i}_position", f"Position de la priorité au rang {i} parmi les priorités financées "
                       f"({hz})",
                       trend_label(r.tendance, getattr(r, "appels_annee_suivante_publies", None),
-                                  getattr(r, "couverture_priorite", None), modele), src + "/forecast.parquet")
+                                  getattr(r, "couverture_priorite", None), base), src + "/forecast.parquet")
                 F.add(f"{h}_top{i}_budget", f"Aides prévues par an, priorité au rang {i} ({hz})", r.budget_central,
                       f"{feur(r.budget_central)} (fourchette {feur(r.budget_bas)} à {feur(r.budget_haut)})",
                       src + "/forecast.parquet")
@@ -368,7 +374,7 @@ def facts(version: str) -> tuple[Facts, dict]:
         if shown:
             for i, r in enumerate(f[f.tendance == "baisse"].head(3).itertuples(), 1):
                 lab = trend_label(r.tendance, getattr(r, "appels_annee_suivante_publies", None),
-                                  getattr(r, "couverture_priorite", None), modele)
+                                  getattr(r, "couverture_priorite", None), base)
                 F.txt(f"{h}_moins_bien{i}", f"Priorité « {POSITION_LABELS['baisse']} » n° {i} ({hz})",
                       f"{r.priority_id} {names[r.priority_id]}"
                       + (" : appels de l'an prochain non publiés" if lab == NOT_PUBLISHED else ""),
@@ -493,7 +499,7 @@ def coverage_paragraph(F: Facts, cm: dict | None) -> str | None:
                   for r in rr) + ".")
     if "adoption_r" in F.items:
         t += " Règle d'adoption de R : {F:adoption_r}."
-    modele = F.items["modele"]["valeur"] if "modele" in F.items else None
+    modele = base_model(F.items["modele"]["valeur"]) if "modele" in F.items else None
     if modele == "R":
         if "court_n_tendance_passee" in F.items:
             t += (" Pour {F:court_n_tendance_passee} priorités financées dont la couverture est inférieure à "
@@ -511,6 +517,96 @@ def coverage_paragraph(F: Facts, cm: dict | None) -> str | None:
     if not progs:
         t += " Couverture par programme : {F:cov_par_programme}."
     return _traced(t, F)
+
+
+# Délais publiés (H-38) : (identifiant de fait, délai, libellé en lettres)
+_DELAIS_NOTE = (("m3", -3, "trois ans avant"), ("m2", -2, "deux ans avant"), ("0", 0, "l'année d'entrée"),
+                ("1", 1, "un an après"), ("2", 2, "deux ans après"))
+_CONDITIONS = (("tendances_avant", "Tendances avant l'entrée"), ("effet_apres", "Intervalle de l'effet après"),
+               ("placebos", "Placebos"))
+# Nombres et dates des textes fixes LIMITES (les années sont admises telles quelles par check())
+_NOMBRE_LIMITE = re.compile(r"\b\d{2}/\d{2}/\d{4}\b|\b(?!20[0-3]\d\b)\d+\b")
+
+
+def _limites_facts(F: Facts) -> list[str]:
+    """LIMITES réécrites avec des faits : chaque nombre ou date devient un fait tracé."""
+    def fact(m: re.Match) -> str:
+        fid = f"caus_lim_{sum(k.startswith('caus_lim_') for k in F.items) + 1}"
+        F.txt(fid, "Valeur citée dans les limites de l'étude des annonces phares", m.group(0),
+              "eustrat/forecast/causalite_run.py")
+        return f"{{F:{fid}}}"
+    return [_NOMBRE_LIMITE.sub(fact, t) for t in LIMITES]
+
+
+def causal_facts(F: Facts, c: dict, src: str) -> None:
+    """Faits de la section « Effet des annonces phares » (H-38), lus dans `causalite.json`."""
+    def signed(fid: str, lib: str, v: float | None):
+        F.add(fid, lib, v, _signe(v), src)
+
+    decision = c["decision"]["decision"]
+    F.txt("caus_decision", "Décision sur l'effet des annonces phares", c["decision"]["texte"], src)
+    after = c["effet_apres"]
+    for suffix, key, what in (("", "effet", "Effet moyen après l'entrée (écart de log)"),
+                              ("_bas", "bas", "Effet moyen après l'entrée, bas de l'intervalle"),
+                              ("_haut", "haut", "Effet moyen après l'entrée, haut de l'intervalle")):
+        signed("caus_apres" + suffix, what, after[key])
+    delais = {d["delai"]: d for d in c["delais"]}
+    coef = c["controle_effets_fixes"]["coefficients"]
+    for k, e, lab in _DELAIS_NOTE:
+        d = delais.get(e, {})
+        signed(f"caus_e_{k}", f"Écart de log, {lab}", d.get("effet"))
+        signed(f"caus_e_{k}_bas", f"Écart de log, {lab}, bas de l'intervalle", d.get("bas"))
+        signed(f"caus_e_{k}_haut", f"Écart de log, {lab}, haut de l'intervalle", d.get("haut"))
+        signed(f"caus_fe_{k}", f"Contrôle à effets fixes, {lab}", coef.get(str(e)))
+    F.n("caus_n_traites", "Priorités des vagues traitées", sum(c["vagues"].values()), src)
+    for g, n in c["vagues"].items():
+        F.n(f"caus_vague_{g}", f"Priorités entrées en {g}", n, src)
+    p = c["placebos"]["p"]
+    lab = "Part des placebos à effet au moins aussi grand en valeur absolue"
+    if p is None:
+        F.add("caus_p_placebo", lab, None, C.NON_ESTIMABLE, src)
+    else:
+        F.pct("caus_p_placebo", lab, p, src)
+    F.pct("caus_niveau", "Niveau des intervalles", 0.95, "eustrat/forecast/causalite.py", 0)
+    F.txt("caus_mention", "Mention obligatoire de l'estimation causale", C.MENTION_CAUSALE, src)
+    F.txt("caus_mention_controle", "Mention du contrôle à effets fixes", C.MENTION_CONTROLE, src)
+    variante = ("adoptée" if c["variante"]["adoptee"] else "non adoptée : modèle retenu inchangé"
+                if decision == C.DEMONTRE else "non calculée : effet non démontré")
+    F.txt("caus_variante", "Variante de prévision avec l'effet des annonces phares", variante, src)
+    F.txt("hyp_h38", "Hypothèse du module causalité", "H-38", "docs/HYPOTHESES.md")
+
+
+def causal_section(F: Facts, c: dict) -> list[dict]:
+    """Section « Effet des annonces phares » : constat, décision et tests, écarts par délai, contrôle, limites et
+    mention. Effets moyens par délai seulement, jamais par priorité. Appeler `causal_facts` d'abord."""
+    decision = c["decision"]["decision"]
+    if decision == C.DEMONTRE:
+        constat = ("Après l'entrée d'une priorité dans un document phare, le budget de ses appels s'écarte en moyenne "
+                   "de {F:caus_apres} (écart de log, intervalle à {F:caus_niveau} : {F:caus_apres_bas} à "
+                   "{F:caus_apres_haut}) de celui des priorités pas encore entrées.")
+    else:
+        constat = ("Pas d'effet démontrable de l'entrée d'une priorité dans un document phare sur le budget de ses "
+                   "appels.")
+    constat += (" Priorités des vagues traitées : {F:caus_n_traites} ("
+                + " ; ".join(f"{g} : {{F:caus_vague_{g}}}" for g in c["vagues"]) + ").")
+    tests = "Décision : {F:caus_decision}."
+    if decision == C.INSUFFISANT:          # rien n'a été testé : aucun résultat de condition
+        tests += " Conditions du seuil : non testé."
+    else:
+        tests += "".join(f" {lab} : condition {'remplie' if c['tests'][k] else 'non remplie'}."
+                         for k, lab in _CONDITIONS)
+        tests += (" Effet moyen après : {F:caus_apres} (intervalle à {F:caus_niveau} : {F:caus_apres_bas} à "
+                  "{F:caus_apres_haut}). Part des placebos à effet au moins aussi grand : {F:caus_p_placebo}.")
+    tests += " Variante de prévision avec cet effet : {F:caus_variante}."
+    delais = ("Écart moyen par délai (écart de log, intervalle à {F:caus_niveau}) : " + " ; ".join(
+        f"{lab} : {{F:caus_e_{k}}} ({{F:caus_e_{k}_bas}} à {{F:caus_e_{k}_haut}})"
+        for k, _, lab in _DELAIS_NOTE) + ". L'année précédant l'entrée sert de base.")
+    controle = ("Contrôle par régression à effets fixes (écart de log par délai) : " + " ; ".join(
+        f"{lab} : {{F:caus_fe_{k}}}" for k, _, lab in _DELAIS_NOTE) + " ({F:caus_mention_controle}).")
+    p = lambda t: {"type": "p", "texte": _traced(t, F)}
+    limites = [_traced(t, F) for t in _limites_facts(F)]
+    return [{"type": "h1", "texte": "Effet des annonces phares"}, p(constat), p(tests), p(delais), p(controle),
+            {"type": "puces", "items": limites}, p("Mention obligatoire ({F:hyp_h38}) : {F:caus_mention}.")]
 
 
 def position_cell(r, modele) -> str:
@@ -541,6 +637,14 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
         return d[d.groupe == "financée"] if shown and "groupe" in d else d
 
     modele = F.items["modele"]["valeur"]
+    base = base_model(modele)
+    variante = modele.endswith(SUFFIXE)
+    mention_score = C.MENTION_SCORE_VARIANTE if variante else MENTION_SCORE
+    causal_p, causal = out / "causalite.json", []
+    c = json.loads(causal_p.read_text(encoding="utf-8")) if causal_p.exists() else {}
+    if "decision" in c:          # règle seule écrite (calcul interrompu) : pas de section
+        causal_facts(F, c, f"results/forecast/{version}/causalite.json")
+        causal = causal_section(F, c)
 
     _position_cell = position_cell
 
@@ -554,7 +658,7 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
         return {"titre": titre, "colonnes": ["Priorité (rang)", "Position", "Confiance", "Aides par an, central",
                                              "Haut de fourchette"],
                 "lignes": [[f"{r.rang}. {r.priority_id} {names[r.priority_id]}",
-                            _position_cell(r, modele), r.confiance,
+                            _position_cell(r, base), r.confiance,
                             feur(r.budget_central), feur(r.budget_haut)] for r in d.itertuples()],
                 "source": f"results/forecast/{version}/forecast.parquet", "petit": True}
 
@@ -562,14 +666,17 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
              "n'apprend aucun paramètre (mélange de C et du retour vers la moyenne selon la couverture de chaque "
              "priorité), sans réglage, et prévoit avec la seule information de la fin de l'année précédente. Il a été "
              "mesuré sur 2026 avec l'information de fin 2025,")
-    how = (how_r if modele == "R" else "Il a été choisi sur ses prévisions hors pli (cibles {F:plis}) ; il n'apprend aucun paramètre de "
+    how = (how_r if base == "R" else "Il a été choisi sur ses prévisions hors pli (cibles {F:plis}) ; il n'apprend aucun paramètre de "
            "classement (retrait et fourchette viennent des erreurs hors pli), sans réglage ni réajustement, et prévoit avec la seule information de la fin de l'année précédente. Il a été "
-           "mesuré sur 2026 avec l'information de fin 2025," if modele == "C" else
+           "mesuré sur 2026 avec l'information de fin 2025," if base == "C" else
            "Il a été choisi sur ses prévisions hors pli (cibles {F:plis}), chaque année prévue par un modèle appris "
            "sur les seules années antérieures et avec la seule information de la fin de l'année précédente, puis "
            "réajusté sur les cibles {F:plis_reajustement} et mesuré sur 2026 avec l'information de fin 2025,")
+    if variante and "hyp_h38" not in F.items:
+        F.txt("hyp_h38", "Hypothèse du module causalité", "H-38", "docs/HYPOTHESES.md")
+    plus = ", plus l'effet des annonces phares ({F:hyp_h38})," if variante else ""
     fiab = _traced(
-        "Le modèle ({F:modele}) prévoit la croissance des aides d'une année sur l'autre. " + how + " sur les "
+        "Le modèle ({F:modele})" + plus + " prévoit la croissance des aides d'une année sur l'autre. " + how + " sur les "
         "{F:fiab_n_base} priorités déjà financées en 2025. Il est comparé à trois prévisions naïves : stabilité, prolongement de la dernière "
         "croissance, retour vers la moyenne. Corrélation de rang de la croissance : {F:fiab_modele_spearman} pour "
         "le modèle, contre {F:fiab_stabilite_spearman}, {F:fiab_prolongement_spearman} et "
@@ -638,8 +745,10 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
         "faits_ref": f"Résultats : version {f('version')}, information arrêtée au {f('date_coupure')}. "
                      f"Exécution {run.id}.",
         "mention": "Prévisions, pas certitudes. Chaque chiffre vient de la fiche de faits (annexe) et renvoie à sa "
-                   "table source. Un score n'établit pas de lien de cause à effet et sa fiabilité n'a pas été "
-                   "vérifiée par des humains. Le commentaire a été rédigé avec l'aide d'un modèle de langue, sans "
+                   "table source. " + (
+                       f"{mention_score} La fiabilité du score n'a pas été vérifiée par des humains." if variante else
+                       "Un score n'établit pas de lien de cause à effet et sa fiabilité n'a pas été vérifiée par des "
+                       "humains.") + " Le commentaire a été rédigé avec l'aide d'un modèle de langue, sans "
                    "qu'il puisse écrire de chiffre lui-même. Aucune entreprise n'est nommée.",
         "blocs": [
             {"type": "h1", "texte": "Constats clés"},
@@ -651,6 +760,7 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
                                               F)}] if bt.get("mention_exploratoire") else []),
             *([{"type": "p", "texte": _traced("Mention obligatoire ({F:hyp_h36}) : {F:mention_j7}.", F)}]
               if "mention_j7" in F.items else []),
+            *causal,
             *horizons,
             {"type": "h1", "texte": "Où vont les priorités de l'UE"},
             *([{"type": "p", "texte": _traced(mention_cov, F)}] if mention_cov else []),
@@ -678,19 +788,19 @@ def build_note(run, version: str, llm: LLM | None = None) -> dict:
                 "faible concentration, part de nouveaux entrants.",
                 "Montants : budget pondéré des appels qui déclinent la priorité, par an ; la fourchette vient des "
                 "erreurs des prévisions hors pli.",
-                "Un score n'établit pas de lien de cause à effet. Les budgets annuels par priorité sont très "
-                "volatils. La proposition 2028-2034 est en négociation.",
+                f"{mention_score} Les budgets annuels par priorité sont très volatils. La proposition 2028-2034 est "
+                "en négociation.",
                 "Variable testée ensuite (H-33) : les appels déjà programmés pour l'année suivante, rapportés aux "
                 "aides de l'année ; deux candidats de plus, B+ (la régression avec cette variable) et C (cette "
                 "variable seule, sans réglage). Tendances affichées seulement si le modèle retenu bat aussi les "
                 "trois prévisions naïves en moyenne de ses prévisions hors pli.",
-                "Hypothèses H-27 à H-36 : docs/HYPOTHESES.md."]},
+                "Hypothèses H-27 à H-38 : docs/HYPOTHESES.md."]},
             {"type": "saut"},
             {"type": "h1", "texte": "Annexe : faits cités"},
             {"type": "table", "titre": "Faits cités", "colonnes": ["Libellé", "Valeur", "Source"],
              "lignes": [[F.items[k]["libelle"], F.items[k]["texte"][:120], F.items[k]["source"]]
                         for k in sorted(set(text["_cites"]) | {k for k in F.items
-                                                                if k.startswith(("env_", "prog_", "cov_"))})],
+                                                                if k.startswith(("env_", "prog_", "cov_", "caus_"))})],
              "source": "eustrat/forecast/note.py", "petit": True},
         ]}
     (out / "note.json").write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
