@@ -218,6 +218,9 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     ref_year = int(asof[:4]) - 1 if asof[5:] < "12-01" else int(asof[:4])   # dernière année (presque) complète
     entry_year, delta, causal = _causality(out / "causalite.json", ref_year + 1)
+    if modele.endswith(SUFFIXE) and (delta is None or not causal["adoptee"]):
+        raise RuntimeError("backtest.json retient la variante causale mais causalite.json de la version ne la "
+                           "justifie pas : lancer forecast-causalite")
     ref = growth_ref(M.target(ref_year - 1), M.target(ref_year))       # croissances observées sur un an
     pg = M.past_growth(ref_year)                                        # croissance passée, variable de B
     coef = pd.Series(bt["coefficients_B"])[FEATURES_B_GROWTH]
@@ -256,7 +259,7 @@ def forecast(run, version: str, asof: str | None = None) -> dict:
             effet = delta.reindex(score.index).fillna(0.0)
             variante = score + effet
         nom = modele if court else base
-        if court and modele.endswith(SUFFIXE) and delta is not None:
+        if court and modele.endswith(SUFFIXE):
             score = variante
         band = bt["fourchettes_relatives"][nom]
         frame = assemble(raw, norm, score, ref, band, w, horizon, nom, teste, bt["retrait_vers_mediane"][nom],

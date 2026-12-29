@@ -2555,3 +2555,31 @@ def test_forecast_causalite_regle_seule(monkeypatch, tmp_path):
     for c in _CAUSAL_COLS:
         assert fc[c].isna().all()
     assert meta["causalite"]["decision"] is None and meta["causalite"]["adoptee"] is False
+
+
+@pytest.mark.parametrize("causal", ["absent", "non_demontre", "non_adoptee"])
+def test_forecast_causal_suffixe_non_justifie_refuse(monkeypatch, tmp_path, causal):
+    """backtest.json retient « C+causal » : sans causalite.json qui la justifie, rien n'est publié."""
+    from eustrat.forecast.causalite import DEMONTRE, NON_DEMONTRE
+    fichier = {"absent": None, "non_demontre": _causal_json(NON_DEMONTRE, True),
+               "non_adoptee": _causal_json(DEMONTRE, False)}[causal]
+    with pytest.raises(RuntimeError, match="lancer forecast-causalite"):
+        _run_forecast(monkeypatch, tmp_path, shown=True, modele="C+causal", causal=fichier,
+                      extra=_causal_extra("C+causal", "C"))
+    assert not (tmp_path / "results" / "forecast" / "vX" / "forecast.parquet").exists()
+
+
+def test_forecast_causal_tendances_masquees(monkeypatch, tmp_path):
+    """Tendances masquées : le score reste le rang des aides ; les colonnes de la variante gardent base + Δθ."""
+    from eustrat.forecast.causalite import DEMONTRE
+    out, _ = _run_forecast(monkeypatch, tmp_path, shown=False, modele="C+causal",
+                           causal=_causal_json(DEMONTRE, True), extra=_causal_extra("C+causal", "C"))
+    fc = out["forecast"]
+    assert set(fc.tendance) == {"non affichée"} and fc.budget_central.isna().all()
+    court = fc[fc.horizon == "2027-2028"].set_index("priority_id")
+    delta = {"P1": 0, "P2": 0, "P3": .1, "P4": 0, "P5": .2}
+    assert court.effet_annonce.to_dict() == pytest.approx(delta)
+    assert court.score_variante_causale.to_dict() == pytest.approx({p: _CAUSAL_C[p] + delta[p] for p in delta})
+    assert court.score.between(0, 1).all() and court.score["P2"] != pytest.approx(_CAUSAL_C["P2"])
+    long = fc[fc.horizon == "2028-2034"]
+    assert long.effet_annonce.isna().all() and long.score_variante_causale.isna().all()
