@@ -117,6 +117,24 @@ def fetch_speech(ref: str) -> tuple[str, dict]:
         ref=ref.lower().replace("/", "_"))}
 
 
+def collect_one(d: dict, items: dict) -> tuple[str, dict]:
+    """Télécharge un document, écrit son texte et rend (texte, ligne de manifeste « ok »). Lève SourceError."""
+    if d["source"] == "cellar":
+        text, meta = fetch_cellar(d["celex"], items.get(d["celex"], {}))
+    elif d["source"] == "press":
+        text, meta = fetch_speech(d["ref"])
+    else:
+        f = fetch(d["url"], save_to=RAW_DIR / "pdf" / f"{d['doc_id']}.pdf")
+        text, meta = pdf_to_text(f.content), {"format": "pdf", "files": [f.meta()], "url": d["url"]}
+    TEXT_DIR.mkdir(parents=True, exist_ok=True)
+    (TEXT_DIR / f"{d['doc_id']}.txt").write_text(text, encoding="utf-8")
+    sha = ";".join(x["sha256"][:16] for x in meta["files"])
+    row = {**{k: d.get(k) for k in ("doc_id", "type", "title", "date")}, "url": meta["url"],
+           "format": meta["format"], "sha256": sha, "n_chars": len(text), "status": "ok",
+           "fetched_at": meta["files"][0]["fetched_at"]}
+    return text, row
+
+
 def collect(start: str, end: str, run, candidates_csv: Path = CONFIG_DIR / "corpus_candidates.csv",
             fixed_yaml: Path = CONFIG_DIR / "corpus_fixed.yaml",
             manifest_path: Path = PROCESSED / "corpus_manifest.parquet") -> pd.DataFrame:
@@ -143,20 +161,8 @@ def collect(start: str, end: str, run, candidates_csv: Path = CONFIG_DIR / "corp
     items = cellar_items([d["celex"] for d in docs if d["source"] == "cellar"])
     rows = []
     for d in docs:
-        out = TEXT_DIR / f"{d['doc_id']}.txt"
         try:
-            if d["source"] == "cellar":
-                text, meta = fetch_cellar(d["celex"], items.get(d["celex"], {}))
-            elif d["source"] == "press":
-                text, meta = fetch_speech(d["ref"])
-            else:
-                f = fetch(d["url"], save_to=RAW_DIR / "pdf" / f"{d['doc_id']}.pdf")
-                text, meta = pdf_to_text(f.content), {"format": "pdf", "files": [f.meta()], "url": d["url"]}
-            out.write_text(text, encoding="utf-8")
-            sha = ";".join(x["sha256"][:16] for x in meta["files"])
-            rows.append({**{k: d.get(k) for k in ("doc_id", "type", "title", "date")}, "url": meta["url"],
-                         "format": meta["format"], "sha256": sha, "n_chars": len(text), "status": "ok",
-                         "fetched_at": meta["files"][0]["fetched_at"]})
+            rows.append(collect_one(d, items)[1])
         except SourceError as e:
             run.warn(f"document {d['doc_id']} non collecté : {e}")
             rows.append({**{k: d.get(k) for k in ("doc_id", "type", "title", "date")}, "url": d.get("url"),

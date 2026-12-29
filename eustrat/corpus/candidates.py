@@ -22,6 +22,15 @@ SELECT ?celex ?date (SAMPLE(?t) AS ?title) (SAMPLE(?st) AS ?subtitle) WHERE {
  FILTER(STRSTARTS(STR(?celex), "5") && CONTAINS(STR(?celex), "DC") && ?date >= "%s"^^xsd:date && ?date <= "%s"^^xsd:date)
 } GROUP BY ?celex ?date ORDER BY ?date"""
 
+# Titre anglais et date d'un CELEX exact (vérification d'un document désigné à la main).
+CELEX_QUERY = """PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
+SELECT ?date ?title WHERE {
+ ?w cdm:resource_legal_id_celex ?celex . ?w cdm:work_date_document ?date .
+ ?e cdm:expression_belongs_to_work ?w ; cdm:expression_title ?title ;
+    cdm:expression_uses_language <http://publications.europa.eu/resource/authority/language/ENG> .
+ FILTER(?celex = "%s"^^xsd:string)
+}"""
+
 # Documents de routine (rapports périodiques, procédures, budget annuel) : exclus avec raison.
 EXCLUDE = [
     (r"scoreboard", "tableau de bord périodique"),
@@ -83,3 +92,21 @@ def list_candidates(start: str, end: str) -> pd.DataFrame:
         rows.append({"celex": celex, "date": b["date"]["value"], "subject": subject, "decision": decision,
                      "reason": reason, "source_url": f"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:{celex}"})
     return pd.DataFrame(rows)
+
+
+def verify_celex(celex: str, title_pattern: str, date: str) -> dict:
+    """Vérifie dans CELLAR qu'un CELEX porte la date et le titre attendus ; aucune recherche de remplacement.
+
+    statut : « vérifiée » (date identique et titre conforme), « non conforme » ou « introuvable ».
+    """
+    data = fetch_json(SPARQL, params={"query": CELEX_QUERY % celex},
+                      headers={"Accept": "application/sparql-results+json"})
+    found = [(b["date"]["value"], re.sub(r"\s+", " ", b["title"]["value"]).strip())
+             for b in data["results"]["bindings"]]
+    if not found:
+        return {"celex": celex, "statut": "introuvable", "titre": None, "date": None}
+    for d, t in found:
+        if d == date and re.search(title_pattern, t, re.I):
+            return {"celex": celex, "statut": "vérifiée", "titre": t, "date": d}
+    d, t = found[0]
+    return {"celex": celex, "statut": "non conforme", "titre": t, "date": d}
