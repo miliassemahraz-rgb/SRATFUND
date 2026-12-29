@@ -3,8 +3,8 @@
 Spec : docs/superpowers/specs/2026-12-29-causalite-design.md. Méthode : estimation par vague d'entrée
 (Callaway et Sant'Anna). Il s'agit d'une estimation causale sous hypothèses (tendances parallèles, pas
 d'autre changement simultané propre aux priorités entrées). Fonctions pures numpy/pandas : ce module
-contient les constantes, l'année d'entrée de chaque priorité, le panneau du résultat et les effets
-par vague et par délai.
+contient les constantes, l'année d'entrée de chaque priorité, le panneau du résultat, les effets
+par vague et par délai, leur inférence, le contrôle, le seuil « effet démontré » et la décision.
 """
 from __future__ import annotations
 
@@ -211,3 +211,69 @@ def placebo(Y: pd.DataFrame, E: pd.Series, observed: float | None, n: int = N_TI
     if observed is not None and values:
         p = float(np.mean(np.abs(values) >= abs(observed)))
     return {"p": p, "n": n, "resume": dict(zip(keys, quantiles))}
+
+
+ECHECS = {"tendances_avant": "tendances avant l'entrée non parallèles",
+          "effet_apres": "intervalle de l'effet après contenant 0",
+          "placebos": "effet non distinguable des placebos (part de 5 % ou plus)"}
+
+
+def decision_rule() -> dict:
+    """Seuil « effet démontré » (spec § 6), fixé avant tout calcul ; `conditions` reprend ses points 1 à 3."""
+    return {
+        "texte": "L'effet est démontré si les trois conditions tiennent.",
+        "conditions": [
+            "Tendances avant : aucun intervalle à 95 % des délais e = −3, −2 n'exclut 0, et la moyenne des délais "
+            "e ∈ {−3, −2} (le délai −1 vaut 0 par construction et n'entre pas dans cette moyenne ; choix de Claude) "
+            "est inférieure en valeur absolue à la moitié de l'effet moyen après.",
+            "Effet après : l'intervalle à 95 % de l'effet moyen après exclut 0.",
+            "Placebos : 999 tirages où les années d'entrée des 34 priorités traitées sont permutées au hasard entre "
+            "priorités (vagues conservées en effectif, graine 20261229) ; part des tirages où |effet moyen après "
+            "placebo| ≥ |effet observé| inférieure à 5 %.",
+        ],
+        "delais_avant": list(DELAIS_AVANT),
+        "delais_apres": list(DELAIS_APRES),
+        "rapport_avant_apres": 0.5,
+        "seuil_placebo": 0.05,
+        "n_tirages": N_TIRAGES,
+        "graine": SEED,
+        "min_temoins": MIN_TEMOINS,
+        "comparaisons": "strictes",
+        "si_echec": "Sinon : « effet non démontré », avec la condition qui échoue. Aucun réglage après coup ; "
+                    "tout écart est une hypothèse nouvelle à faire valider.",
+    }
+
+
+def _excludes_zero(interval: dict) -> bool | None:
+    """L'intervalle exclut-il 0 ? None sans intervalle : la condition qui en dépend échoue."""
+    if interval["bas"] is None or interval["haut"] is None:
+        return None
+    return interval["bas"] > 0 or interval["haut"] < 0
+
+
+def decide(rule: dict, est: dict, ci: dict, plac: dict) -> dict:
+    """Applique le seuil de `rule` aux sorties de `estimate`, `bootstrap` et `placebo`.
+
+    Comparaisons strictes. Une condition non testable (effet, intervalle ou part absents) est fausse.
+    """
+    after = est["apres"]["effet"]
+    before = [e for e in rule["delais_avant"] if est["delais"][e]["estimable"]]
+    parallel = False
+    if before and after is not None:
+        mean = sum(est["delais"][e]["effet"] for e in before) / len(before)
+        parallel = (all(_excludes_zero(ci["delais"][e]) is False for e in before)
+                    and abs(mean) < rule["rapport_avant_apres"] * abs(after))
+    conditions = {
+        "tendances_avant": parallel,
+        "effet_apres": after is not None and _excludes_zero(ci["apres"]) is True,
+        "placebos": after is not None and plac["p"] is not None and plac["p"] < rule["seuil_placebo"],
+    }
+    failed = [name for name, ok in conditions.items() if not ok]
+    if after is None:            # rien à tester : aucun libellé d'échec ne s'applique
+        decision = texte = INSUFFISANT
+    elif failed:
+        decision = NON_DEMONTRE
+        texte = f"{decision} : " + " ; ".join(ECHECS[name] for name in failed)
+    else:
+        decision = texte = DEMONTRE
+    return {"decision": decision, "conditions": conditions, "condition_echouee": failed, "texte": texte}

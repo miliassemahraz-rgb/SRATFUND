@@ -444,3 +444,60 @@ def test_inference_ligne_de_y_sans_annee_entree_ignoree():
     assert twfe(plus, E) == twfe(Y, E)
     assert placebo(plus, E, obs, n=20) == placebo(Y, E, obs, n=20)
     assert bootstrap(plus, E, n=20) == bootstrap(Y, E, n=20)
+
+
+def _est(avant=(.02, -.04), apres=.4):
+    return {"delais": {-3: {"effet": avant[0], "estimable": True}, -2: {"effet": avant[1], "estimable": True},
+                       -1: {"effet": 0.0, "estimable": True}}, "apres": {"effet": apres}}
+
+
+CI = {"delais": {-3: {"bas": -.1, "haut": .12}, -2: {"bas": -.15, "haut": .07}}, "apres": {"bas": .1, "haut": .7}}
+
+
+def test_decide_trois_conditions():
+    from eustrat.forecast.causalite import decide, decision_rule, DEMONTRE, NON_DEMONTRE
+    r = decision_rule()
+    ok = decide(r, _est(), CI, {"p": .01})
+    assert ok["decision"] == DEMONTRE and ok["condition_echouee"] == []
+    assert decide(r, _est(), CI, {"p": .05})["condition_echouee"] == ["placebos"]              # 5 % : pas < 5 %
+    assert decide(r, _est(), {**CI, "apres": {"bas": -.01, "haut": .7}}, {"p": .01})["condition_echouee"] == ["effet_apres"]
+    pre = {**CI, "delais": {**CI["delais"], -2: {"bas": .01, "haut": .2}}}
+    assert decide(r, _est(), pre, {"p": .01})["condition_echouee"] == ["tendances_avant"]
+    big = decide(r, _est(avant=(.2, .2)), CI, {"p": .01})                                      # 0,2 = moitié de 0,4 : pas <
+    assert big["decision"] == NON_DEMONTRE and big["texte"].startswith(NON_DEMONTRE + " : tendances avant")
+
+
+def test_decide_insuffisant_et_avant_non_estimable():
+    from eustrat.forecast.causalite import decide, decision_rule, INSUFFISANT
+    ko = decide(decision_rule(), _est(apres=None), CI, {"p": None})
+    assert ko["decision"] == INSUFFISANT and ko["texte"] == INSUFFISANT
+    est = _est()
+    est["delais"][-3] = est["delais"][-2] = {"effet": None, "estimable": False}
+    assert decide(decision_rule(), est, CI, {"p": .01})["conditions"]["tendances_avant"] is False
+
+
+def test_decide_condition_non_testable_echoue():
+    from eustrat.forecast.causalite import decide, decision_rule, NON_DEMONTRE
+    none = {"bas": None, "haut": None}
+    ci = {"delais": {**CI["delais"], -2: none}, "apres": none}
+    d = decide(decision_rule(), _est(), ci, {"p": None})
+    assert d["decision"] == NON_DEMONTRE
+    assert d["conditions"] == {"tendances_avant": False, "effet_apres": False, "placebos": False}
+    assert d["texte"] == (NON_DEMONTRE + " : tendances avant l'entrée non parallèles ; intervalle de l'effet après "
+                          "contenant 0 ; effet non distinguable des placebos (part de 5 % ou plus)")
+
+
+def test_decision_rule_valeurs_fixees():
+    from eustrat.forecast.causalite import decision_rule
+    r = decision_rule()
+    assert (r["n_tirages"], r["graine"], r["min_temoins"], r["seuil_placebo"], r["rapport_avant_apres"]) == (999, 20261229, 5, .05, .5)
+    assert len(r["conditions"]) == 3 and not re.search(r"hauss|baiss", json.dumps(r, ensure_ascii=False))
+
+
+def test_decision_rule_conditions_mot_pour_mot():
+    from pathlib import Path
+    from eustrat.forecast.causalite import decision_rule
+    spec = Path(__file__).parents[1] / "docs/superpowers/specs/2026-12-29-causalite-design.md"
+    section = spec.read_text(encoding="utf-8").split("## 6.")[1].split("Sinon :")[0]
+    points = [" ".join(p.replace("**", "").split()) for p in re.split(r"(?m)^\d\. ", section)[1:]]
+    assert decision_rule()["conditions"] == points
