@@ -1,0 +1,20 @@
+# Stabilité du classement d'une semaine à l'autre (HF-110, statut « proposée »). Réglages FIXÉS AVANT TOUTE MESURE :
+# aucun n'est changé au vu des résultats, aucune variante n'est gardée ou écartée selon son score.
+# La variante stabilisée est calculée et AFFICHÉE seulement : elle ne remplace pas le classement publié tant que
+# l'utilisateur ne l'a pas approuvée. Critères, poids, seuils et exclusions du classement : inchangés.
+regle: HF-110
+statut: proposee
+
+horizon: 2027          # classement étudié : dispositifs, horizon 2027
+top_k: 10
+
+# Variante (a) : C2 lissé = moyenne de C2 sur les versions hebdomadaires disponibles (version courante comprise), au plus
+# les dernières `lissage_versions` ; une version où le dispositif (ou sa valeur de C2) manque n'est pas comptée.
+lissage_versions: 4
+
+# Variante (b) : hystérésis. Les rangs sont ceux de l'ordre des priorités (dispositifs hors « à éviter », comme dans la
+# feuille de route). Un dispositif du top 10 PUBLIÉ la semaine précédente y reste tant que son rang stabilisé <= rang_maintien ;
+# un autre n'y entre que si son rang stabilisé <= rang_entree. Les sortants maintenus gardent leur place (les nouveaux en
+# trop, les moins bien classés, attendent) ; s'il reste des places, elles sont complétées par rang stabilisé.
+rang_entree: 10
+rang_maintien: 12

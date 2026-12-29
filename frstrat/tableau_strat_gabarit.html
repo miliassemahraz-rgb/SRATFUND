@@ -439,6 +439,7 @@ footer .libelle{max-width:90ch}
         <li><a href="#profil" data-route="profil">Clients cibles</a></li>
         <li><a href="#previsions" data-route="previsions">Prévisions</a></li>
         <li><a href="#multicritere" data-route="multicritere">Multicritère</a></li>
+        <li><a href="#stabilite" data-route="stabilite">Stabilité du classement</a></li>
         <li><a href="#scenarios" data-route="scenarios">Scénarios</a></li>
         <li><a href="#france-2030" data-route="france-2030">France 2030</a></li>
         <li><a href="#synthese" data-route="synthese">Note de synthèse</a></li>
@@ -587,6 +588,14 @@ footer .libelle{max-width:90ch}
     <h2 id="t-causal">Causalité (étude)</h2>
     <p class="intro">Les indicateurs de contexte précèdent-ils l'ouverture des appels, et les priorités budgétaires du gouvernement précèdent-elles les appels et les aides ? Étude affichée seulement : elle n'entre ni dans les prévisions ni dans le classement.</p>
     <div id="causal-corps"></div>
+  </div></div>
+</section>
+
+<section class="vue" id="v-stabilite" aria-labelledby="t-stab" hidden>
+  <div class="bande"><div class="cadre">
+    <h2 id="t-stab">Stabilité du classement</h2>
+    <p class="intro">Le top 10 de 2027 change-t-il d'une semaine à l'autre, et quel critère explique ces changements ? Une variante stabilisée est montrée à côté du classement publié, sans le remplacer.</p>
+    <div id="stab-corps"></div>
   </div></div>
 </section>
 
@@ -2579,6 +2588,38 @@ function rendreCausalite() {
     h('li', null, '« Pas d\'antériorité détectée » ne veut pas dire qu\'il n\'y a aucun effet.'))));
 }
 
+/* ---------- stabilité du classement (HF-110) : affichage seulement ---------- */
+function rendreStabilite() {
+  const z = vider($('stab-corps')), S = D.stabilite;
+  if (!D.present || !S) { z.appendChild(attente('stabilite')); return; }
+  const lib = c => (D.poids && D.poids.criteres && D.poids.criteres[c]) || c;
+  const tableau = (id, legende, entetes, lignes) => h('div', {c: 'tab-def'}, h('table', {id: id}, h('caption', {c: 'petit', style: 'text-align:left;padding:0 0 6px'}, legende),
+    h('thead', null, h('tr', null, entetes.map(t => h('th', {scope: 'col'}, t)))), h('tbody', null, lignes)));
+  z.appendChild(h('h3', {id: 'stab-resume'}, S.phrase));
+  z.appendChild(h('p', {style: 'margin:8px 0'}, h('b', null, S.mention_variante), ' ' + S.rappel + ' Règle HF-110, statut proposé.'));
+  z.appendChild(h('div', {c: 'mentions', role: 'note', 'aria-label': 'Libellé obligatoire des prévisions'}, h('p', {c: 'mention'}, S.mention)));
+  const R = S.reglages || {};
+  z.appendChild(h('p', {style: 'margin:8px 0 16px'}, 'Variante : probabilité de financement (C2) moyennée sur les versions hebdomadaires disponibles (' + nb(S.n_versions_c2) + ' ici, ' + nb(R.lissage_versions) + ' au plus), et hystérésis : un dispositif du top 10 publié la semaine précédente y reste jusqu\'au rang ' + nb(R.rang_maintien) + ', un autre n\'y entre qu\'au rang ' + nb(R.rang_entree) + ' au plus. Les rangs sont ceux de l\'ordre des priorités (hors « à éviter »).'));
+  z.appendChild(h('h3', null, 'Classement ' + S.versions[S.versions.length - 1] + ' : publié et stabilisé'));
+  z.appendChild(tableau('tab-stab', S.note_intervalle + ' Principal critère : celui dont la contribution au score a le plus varié depuis la version précédente.',
+    ['Dispositif', 'Rang publié', 'Rang stabilisé', 'Top 10', 'Intervalle de rang (10-90 %)', 'Principal critère du changement'],
+    S.lignes.map(x => h('tr', null, h('td', null, lienDisp(x.id, x.l)), h('td', {c: 'n'}, x.rp == null ? 'n/d' : nb(x.rp)), h('td', {c: 'n'}, x.rs == null ? 'n/d' : nb(x.rs)),
+      h('td', null, x.tp && x.tv ? 'publié et variante' : x.tp ? 'publié seulement' : x.tv ? 'variante seulement' : 'sorti du top 10'),
+      h('td', {c: 'n'}, x.p10 == null ? 'n/d' : nb(x.p10) + ' à ' + nb(x.p90)), h('td', null, x.cp ? x.cp + ' : ' + lib(x.cp) : 'aucun changement')))));
+  if (!S.paires.length) return;
+  const noms = a => a.length ? a.join(', ') : 'aucune';
+  z.appendChild(h('h3', {style: 'margin-top:24px'}, 'D\'une semaine à l\'autre'));
+  z.appendChild(tableau('tab-stab-paires', 'Chevauchement : dispositifs communs aux deux top 10. Tau de Kendall : accord des rangs sur les dispositifs présents dans les deux versions (1 : même ordre).',
+    ['Versions', 'Classement', 'Communs au top 10', 'Tau de Kendall', 'Entrées', 'Sorties'],
+    S.paires.reduce((l, p) => l.concat([['publie', 'publié'], ['variante', 'variante']].map(([k, n]) => { const m = p[k]; return h('tr', null, h('td', null, p.de + ' → ' + p.a), h('td', null, n),
+      h('td', {c: 'n'}, nb(m.ch * 10) + ' sur 10'), h('td', {c: 'n'}, m.tau == null ? 'n/d' : nb(m.tau, 3)), h('td', null, noms(m.e)), h('td', null, noms(m.s))); })), [])));
+  const P = S.synthese.publie.parts, V = S.synthese.variante.parts;
+  z.appendChild(h('h3', {style: 'margin-top:24px'}, 'Part de chaque critère dans les variations de score'));
+  z.appendChild(tableau('tab-stab-parts', 'Somme des variations absolues des contributions, toutes paires réunies, dispositifs communs. Une contribution dépend aussi des valeurs des autres dispositifs.',
+    ['Critère', 'Publié', 'Variante'],
+    ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7'].map(c => h('tr', null, h('td', null, c + ' : ' + lib(c)), h('td', {c: 'n'}, pc(P[c] || 0)), h('td', {c: 'n'}, pc(V[c] || 0))))));
+}
+
 /* navigation sans dépendre des ancres : dans un cadre intégré (claude.ai, page de chargement), « #x » peut viser
    l'adresse de la page parente et recharger le cadre ; on intercepte donc les liens internes. */
 let CIBLE = null;
@@ -2599,7 +2640,7 @@ window.addEventListener('hashchange', () => { CIBLE = null; });
 /* ---------- routage ---------- */
 const ROUTES = {'vue-ensemble': ['Vue d\'ensemble', null], opportunites: ['Opportunités ouvertes', rendreOpportunites], 'feuille-de-route': ['Feuille de route', rendreFeuille], 'appels-a-projets': ['Appels à projets', rendreAap],
   'activites-clients': ['Activités et clients', rendreActivites], profil: ['Clients cibles', rendreProfil], previsions: ['Prévisions', rendrePrevisions], multicritere: ['Multicritère', rendreMulticritere],
-  scenarios: ['Scénarios', rendreScenarios], 'france-2030': ['France 2030', rendreFrance2030], synthese: ['Note de synthèse', rendreSynthese], causalite: ['Causalité (étude)', rendreCausalite], methode: ['Méthode et fiabilité', rendreMethode],
+  scenarios: ['Scénarios', rendreScenarios], 'france-2030': ['France 2030', rendreFrance2030], synthese: ['Note de synthèse', rendreSynthese], causalite: ['Causalité (étude)', rendreCausalite], stabilite: ['Stabilité du classement', rendreStabilite], methode: ['Méthode et fiabilité', rendreMethode],
   dispositif: ['Fiche d\'un dispositif', rendreFiche]};
 function majBords(nav) { nav.classList.toggle('bg', nav.scrollLeft > 2); nav.classList.toggle('bd', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2); }
 let ROUTE = null, FICHE = null, RETOUR = null;

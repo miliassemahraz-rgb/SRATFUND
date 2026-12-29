@@ -282,6 +282,30 @@ async function verifierCausalite(navigateur, enIframe) {
   await ctx.close();
 }
 
+/* Stabilité du classement (HF-110) : section visible par le menu, synthèse, mentions, tableau, lien vers une fiche. */
+async function verifierStabilite(navigateur, enIframe) {
+  const nom = 'stabilité' + (enIframe ? ' (iframe)' : '');
+  console.log('--- strat : ' + nom);
+  fs.mkdirSync(CAPTURES, { recursive: true });
+  const { ctx, page, erreurs } = await nouvellePage(navigateur, { viewport: { width: 1280, height: 900 } });
+  let cible = page;
+  if (enIframe) cible = await ouvrirIframe(page, PAGES.strat.fichier); else await ouvrirDirect(page, PAGES.strat.fichier);
+  await aller(cible, 'stabilite');
+  verifie(await cible.isVisible('#v-stabilite'), nom + ' : section visible par le menu');
+  verifie(/dispositifs sur 10 restent dans le top 10.*C2/.test(await cible.innerText('#stab-resume')), nom + ' : phrase de synthèse en tête');
+  const txt = await cible.innerText('#stab-corps');
+  verifie(/Variante proposée, non appliquée au classement publié\./.test(txt), nom + ' : variante signalée non appliquée');
+  verifie(/pas forcément plus juste/.test(txt), nom + ' : rappel « pas forcément plus juste »');
+  verifie(/Prévision indicative ; fiabilité mesurée : .* un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains\./.test(txt), nom + ' : mention obligatoire');
+  verifie(await cible.evaluate(() => document.querySelectorAll('#tab-stab tbody tr').length >= 10 && document.querySelectorAll('#tab-stab-paires tbody tr').length >= 2), nom + ' : tableaux des rangs et des paires');
+  verifie(await cible.evaluate(() => !/(^|[^0-9.,])[0-9]{9}([^0-9.,]|$)/.test(document.body.innerText)), nom + ' : aucun identifiant à 9 chiffres');
+  await page.screenshot({ path: path.join(CAPTURES, 'stabilite' + (enIframe ? '-iframe' : '') + '.png') });
+  await cible.click('#tab-stab a.lien-disp >> nth=0'); await attends(300);
+  verifie(await cible.evaluate(() => !document.getElementById('v-dispositif').hidden), nom + ' : ouverture d\'une fiche depuis le tableau');
+  verifie(erreurs.length === 0, nom + ' : aucune erreur console / réseau (' + erreurs.join(' | ') + ')');
+  await ctx.close();
+}
+
 /* Ciblage par profil (HF-89) : sélection d'un profil, résultat, liens vers les fiches, profil insuffisant, classement, mention. */
 async function verifierProfil(navigateur, enIframe) {
   const nom = 'profil' + (enIframe ? ' (iframe)' : '');
@@ -563,6 +587,8 @@ async function verifierQualite(navigateur) {
   await verifierFiche(navigateur, true);
   await verifierCausalite(navigateur, false);
   await verifierCausalite(navigateur, true);
+  await verifierStabilite(navigateur, false);
+  await verifierStabilite(navigateur, true);
   for (const nom of Object.keys(PAGES)) {
     const cfg = PAGES[nom];
     /* chargement direct, 1280 x 800 */

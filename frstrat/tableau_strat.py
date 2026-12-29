@@ -36,7 +36,7 @@ HORIZONS = (2027, 2028, 2029)
 TAILLE_MAX = 3_000_000                       # octets de JSON embarqué
 COMMANDE = "python -m frstrat strategie"
 SECTIONS = ("vue-ensemble", "opportunites", "feuille-de-route", "appels-a-projets", "activites-clients", "profil", "previsions",
-            "multicritere", "scenarios", "synthese", "methode", "dispositif", "france-2030", "causalite")
+            "multicritere", "scenarios", "synthese", "methode", "dispositif", "france-2030", "causalite", "stabilite")
 ATTENTE = {
     "vue-ensemble": "Stratégie 2027-2029 en attente de résultats : lancer `{c}` pour produire les prévisions.",
     "opportunites": "Opportunités ouvertes en attente : elles se lisent dans la table « aap » publiée par la collecte, "
@@ -52,6 +52,8 @@ ATTENTE = {
     "scenarios": "Scénarios en attente de résultats : lancer `{c}`.",
     "methode": "Tableau des modèles candidats en attente de résultats : lancer `{c}`.",
     "causalite": "Étude de causalité en attente de résultats : lancer `{c}` (étape finale de la chaîne).",
+    "stabilite": "Stabilité du classement en attente de résultats : lancer `{c}` (étape finale de la chaîne) ou "
+                 "`python -m frstrat.stabilite`.",
     "dispositif": "Fiche d'un dispositif en attente de résultats : lancer `{c}`.",
     "france-2030": "France 2030 en attente de résultats : lancer `{c}` après une collecte qui contient le jeu ADEME « Programmes d'État ».",
 }
@@ -509,6 +511,32 @@ def _causalite(doc: dict | None) -> dict | None:
                           "r": v.get("n_retires_etude_a")} for s, v in (doc.get("dates_imputees") or {}).items()],
                "series": [{"ci": s.get("cible"), "debut": s.get("debut"), "n": s.get("n_appels"), "mois": s.get("n_mois")}
                           for s in ea.get("series") or [] if s.get("debut")]})
+
+
+def _stabilite(doc: dict | None) -> dict | None:
+    """Stabilité du classement (HF-110) réduite à ce que la page affiche : mesures par paire de versions, parts par critère
+    et, pour la version courante, rangs publié et stabilisé, intervalle de rang et principal critère de la variation."""
+    if not doc:
+        return None
+
+    def mesure(x: dict) -> dict:
+        return {"ch": _f(x.get("chevauchement")), "tau": _f(x.get("tau")), "n": x.get("n_communs"),
+                "e": [i["libelle"] for i in x.get("entrees") or []], "s": [i["libelle"] for i in x.get("sorties") or []],
+                "parts": {c: _f(v) for c, v in (x.get("parts_criteres") or {}).items()}}
+    syn = doc.get("synthese") or {}
+    return _c({"phrase": doc.get("phrase"), "mention": doc.get("mention"), "mention_variante": doc.get("mention_variante"),
+               "rappel": doc.get("rappel"), "note_intervalle": doc.get("note_intervalle"), "statut": doc.get("statut"),
+               "versions": doc.get("versions"), "n_versions_c2": doc.get("n_versions_c2"), "reglages": doc.get("reglages"),
+               "synthese": {n: {"ch": _f(syn[n].get("chevauchement_moyen")), "tau": _f(syn[n].get("tau_moyen")),
+                                "parts": {c: _f(v) for c, v in (syn[n].get("parts_criteres") or {}).items()}}
+                            for n in ("publie", "variante") if syn.get(n)},
+               "paires": [{"de": p["de"], "a": p["a"], "publie": mesure(p["publie"]), "variante": mesure(p["variante"])}
+                          for p in doc.get("paires") or []],
+               "lignes": [{"id": x["id"], "l": x["libelle"], "rp": x.get("rang_publie"), "rs": x.get("rang_stabilise"),
+                           "tp": bool(x.get("top_publie")), "tv": bool(x.get("top_variante")),
+                           "p10": _f(x.get("rang_p10"), 0), "p90": _f(x.get("rang_p90"), 0),
+                           "cp": x.get("critere_principal"), "ds": _f(x.get("delta_score"))}
+                          for x in doc.get("courant") or []]})
 
 
 def _m(v) -> float | None:
@@ -969,6 +997,7 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
         "scenarios": _scenarios(res),
         "methode": _methode(res),
         "causalite": _causalite(_lire_json(dossier, "causalite.json")),
+        "stabilite": _stabilite(_lire_json(dossier, "stabilite.json")),
         "communs": fiches.communs, "fiches": fiches.liste})
     d["france2030"] = _france2030(meta, collecte_base, d["dispositifs"], cl, res.get("feuille_de_route"))
     d["attente"] = {}
@@ -982,6 +1011,8 @@ def donnees(version: str | None = None, resultats: Path | None = None, collecte_
         d["attente"]["scenarios"] = ATTENTE["scenarios"].format(c=COMMANDE)
     if not d["causalite"]:
         d["attente"]["causalite"] = ATTENTE["causalite"].format(c=COMMANDE)
+    if not d["stabilite"]:
+        d["attente"]["stabilite"] = ATTENTE["stabilite"].format(c=COMMANDE)
     if not d["dispositifs"]:
         d["attente"]["previsions"] = ATTENTE["previsions"].format(c=COMMANDE)
     if not cl:

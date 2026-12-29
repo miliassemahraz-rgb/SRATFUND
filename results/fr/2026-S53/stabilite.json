@@ -1,0 +1,451 @@
+{
+ "regle": "HF-110",
+ "statut": "proposee",
+ "version": "2026-S53",
+ "versions": [
+  "2026-S51",
+  "2026-S52",
+  "2026-S53"
+ ],
+ "horizon": 2027,
+ "top_k": 10,
+ "reglages": {
+  "lissage_versions": 4,
+  "rang_entree": 10,
+  "rang_maintien": 12
+ },
+ "phrase": "En moyenne, 8 dispositifs sur 10 restent dans le top 10 d'une semaine à l'autre ; le critère C2 (probabilité de financement) explique 64 % des variations de score.",
+ "synthese": {
+  "n_paires": 2,
+  "publie": {
+   "chevauchement_moyen": 0.8,
+   "tau_moyen": 0.8958994057585608,
+   "parts_criteres": {
+    "C2": 0.6362621137309741,
+    "C3": 0.07760190446832382,
+    "C4": 0.2098638087757348,
+    "C5": 0.04754489277603088,
+    "C7": 0.028727280248936383
+   }
+  },
+  "variante": {
+   "chevauchement_moyen": 0.9,
+   "tau_moyen": 0.9139489618362857,
+   "parts_criteres": {
+    "C2": 0.5679780375644858,
+    "C3": 0.0921700167145702,
+    "C4": 0.24926128933521838,
+    "C5": 0.05647043834662565,
+    "C7": 0.03412021803909989
+   }
+  }
+ },
+ "paires": [
+  {
+   "de": "2026-S51",
+   "a": "2026-S52",
+   "publie": {
+    "chevauchement": 0.7,
+    "tau": 0.8312354312354312,
+    "n_communs": 66,
+    "n_entrees": 3,
+    "n_sorties": 3,
+    "entrees": [
+     {
+      "id": "horizon_eic_accelerator",
+      "libelle": "Horizon Europe - EIC Accelerator"
+     },
+     {
+      "id": "horizon_ju_ia",
+      "libelle": "Horizon Europe - actions d'innovation des entreprises communes (JU-IA)"
+     },
+     {
+      "id": "horizon_ria",
+      "libelle": "Horizon Europe - actions de recherche et d'innovation (RIA)"
+     }
+    ],
+    "sorties": [
+     {
+      "id": "ademe_industrie_velo_vehicules",
+      "libelle": "Industries du vélo et véhicules intermédiaires (ADEME)"
+     },
+     {
+      "id": "fts_cef_numerique",
+      "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - numérique"
+     },
+     {
+      "id": "ademe_pacte_industrie",
+      "libelle": "PACTE Industrie et opérations collectives de décarbonation (ADEME)"
+     }
+    ],
+    "entrees_absentes_avant": [],
+    "parts_criteres": {
+     "C2": 0.5660599239461961,
+     "C3": 0.10128115466872446,
+     "C4": 0.2332055285581911,
+     "C5": 0.06196323673744865,
+     "C7": 0.037490156089439765
+    },
+    "parts_criteres_entrees_sorties": {
+     "C2": 0.6730340518549086,
+     "C3": 0.2585185855474746,
+     "C4": 0.045178893306103,
+     "C5": 0.007659972782889291,
+     "C7": 0.015608496508624493
+    }
+   },
+   "variante": {
+    "chevauchement": 0.9,
+    "tau": 0.8480186480186479,
+    "n_communs": 66,
+    "n_entrees": 1,
+    "n_sorties": 1,
+    "entrees": [
+     {
+      "id": "horizon_eic_accelerator",
+      "libelle": "Horizon Europe - EIC Accelerator"
+     }
+    ],
+    "sorties": [
+     {
+      "id": "fts_cef_numerique",
+      "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - numérique"
+     }
+    ],
+    "entrees_absentes_avant": [],
+    "parts_criteres": {
+     "C2": 0.4658832454984678,
+     "C3": 0.12466228543758538,
+     "C4": 0.2870418910786922,
+     "C5": 0.07626768010362951,
+     "C7": 0.046144897881625124
+    },
+    "parts_criteres_entrees_sorties": {
+     "C2": 0.7984818166256399,
+     "C3": 0.14800059938385507,
+     "C4": 0.02804644460711357,
+     "C5": 0.006851138368438717,
+     "C7": 0.018620001014952727
+    }
+   }
+  },
+  {
+   "de": "2026-S52",
+   "a": "2026-S53",
+   "publie": {
+    "chevauchement": 0.9,
+    "tau": 0.9605633802816903,
+    "n_communs": 71,
+    "n_entrees": 1,
+    "n_sorties": 1,
+    "entrees": [
+     {
+      "id": "ademe_industrie_velo_vehicules",
+      "libelle": "Industries du vélo et véhicules intermédiaires (ADEME)"
+     }
+    ],
+    "sorties": [
+     {
+      "id": "horizon_ju_ia",
+      "libelle": "Horizon Europe - actions d'innovation des entreprises communes (JU-IA)"
+     }
+    ],
+    "entrees_absentes_avant": [],
+    "parts_criteres": {
+     "C2": 0.8656411352182528,
+     "C3": 0.00023219196830063667,
+     "C4": 0.13359694502199168,
+     "C5": 0.00043431631856923075,
+     "C7": 9.541147288556729e-05
+    },
+    "parts_criteres_entrees_sorties": {
+     "C2": 0.9872105802294883,
+     "C3": 3.5501168600554834e-05,
+     "C4": 0.012695853013848636,
+     "C5": 4.2583022606251644e-05,
+     "C7": 1.5482565456312628e-05
+    }
+   },
+   "variante": {
+    "chevauchement": 0.9,
+    "tau": 0.9798792756539236,
+    "n_communs": 71,
+    "n_entrees": 1,
+    "n_sorties": 1,
+    "entrees": [
+     {
+      "id": "horizon_ria",
+      "libelle": "Horizon Europe - actions de recherche et d'innovation (RIA)"
+     }
+    ],
+    "sorties": [
+     {
+      "id": "ademe_pacte_industrie",
+      "libelle": "PACTE Industrie et opérations collectives de décarbonation (ADEME)"
+     }
+    ],
+    "entrees_absentes_avant": [],
+    "parts_criteres": {
+     "C2": 0.8568102859559195,
+     "C3": 0.0002474529804810997,
+     "C4": 0.14237771646802827,
+     "C5": 0.00046286212347526856,
+     "C7": 0.0001016824720959158
+    },
+    "parts_criteres_entrees_sorties": {
+     "C2": 0.5857842007561077,
+     "C3": 0.00028197511487593495,
+     "C4": 0.41346463114660326,
+     "C5": 0.0002884466742867696,
+     "C7": 0.000180746308126388
+    }
+   }
+  }
+ ],
+ "courant": [
+  {
+   "id": "ademe_decarbonation_industrie",
+   "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)",
+   "rang_publie": 1,
+   "rang_stabilise": 1,
+   "rang_multicritere": 1,
+   "top_publie": true,
+   "top_variante": true,
+   "rang_p10": 1.0,
+   "rang_p90": 5.0,
+   "rang_publie_avant": 1,
+   "delta_score": 0.001615631658394956,
+   "critere_principal": "C4"
+  },
+  {
+   "id": "fts_innovation_fund",
+   "libelle": "Fonds pour l'innovation (Innovation Fund)",
+   "rang_publie": 2,
+   "rang_stabilise": 2,
+   "rang_multicritere": 4,
+   "top_publie": true,
+   "top_variante": true,
+   "rang_p10": 2.0,
+   "rang_p90": 10.0,
+   "rang_publie_avant": 2,
+   "delta_score": 0.0015160543961029727,
+   "critere_principal": "C4"
+  },
+  {
+   "id": "fts_defence_industrie",
+   "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire",
+   "rang_publie": 3,
+   "rang_stabilise": 3,
+   "rang_multicritere": 6,
+   "top_publie": true,
+   "top_variante": true,
+   "rang_p10": 3.0,
+   "rang_p90": 11.0,
+   "rang_publie_avant": 3,
+   "delta_score": -0.0007899625211419958,
+   "critere_principal": "C4"
+  },
+  {
+   "id": "ademe_filiere_bois_biosource",
+   "libelle": "Filière bois, forêt et produits biosourcés (ADEME)",
+   "rang_publie": 4,
+   "rang_stabilise": 4,
+   "rang_multicritere": 7,
+   "top_publie": true,
+   "top_variante": true,
+   "rang_p10": 5.0,
+   "rang_p90": 14.0,
+   "rang_publie_avant": 4,
+   "delta_score": 0.001491886327446179,
+   "critere_principal": "C4"
+  },
+  {
+   "id": "ademe_economie_circulaire_entreprises",
+   "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)",
+   "rang_publie": 5,
+   "rang_stabilise": 5,
+   "rang_multicritere": 8,
+   "top_publie": true,
+   "top_variante": true,
+   "rang_p10": 5.0,
+   "rang_p90": 15.0,
+   "rang_publie_avant": 6,
+   "delta_score": 0.0008953154994691959,
+   "critere_principal": "C4"
+  },
+  {
+   "id": "ademe_fonds_chaleur_reseaux",
+   "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)",
+   "rang_publie": 6,
+   "rang_stabilise": 6,
+   "rang_multicritere": 9,
+   "top_publie": true,
+   "top_variante": true,
+   "rang_p10": 6.0,
+   "rang_p90": 19.0,
+   "rang_publie_avant": 7,
+   "delta_score": -0.003124294879820688,
+   "critere_principal": "C2"
+  },
+  {
+   "id": "horizon_eic_accelerator",
+   "libelle": "Horizon Europe - EIC Accelerator",
+   "rang_publie": 7,
+   "rang_stabilise": 7,
+   "rang_multicritere": 13,
+   "top_publie": true,
+   "top_variante": true,
+   "rang_p10": 7.0,
+   "rang_p90": 25.0,
+   "rang_publie_avant": 5,
+   "delta_score": -0.0752277872221695,
+   "critere_principal": "C2"
+  },
+  {
+   "id": "horizon_ria",
+   "libelle": "Horizon Europe - actions de recherche et d'innovation (RIA)",
+   "rang_publie": 8,
+   "rang_stabilise": 9,
+   "rang_multicritere": 17,
+   "top_publie": true,
+   "top_variante": true,
+   "rang_p10": 10.0,
+   "rang_p90": 30.100000000000136,
+   "rang_publie_avant": 10,
+   "delta_score": 0.010076325511736789,
+   "critere_principal": "C2"
+  },
+  {
+   "id": "fts_cef_energie",
+   "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - énergie",
+   "rang_publie": 9,
+   "rang_stabilise": 8,
+   "rang_multicritere": 18,
+   "top_publie": true,
+   "top_variante": true,
+   "rang_p10": 9.0,
+   "rang_p90": 33.0,
+   "rang_publie_avant": 9,
+   "delta_score": -0.004169077994325032,
+   "critere_principal": "C2"
+  },
+  {
+   "id": "ademe_industrie_velo_vehicules",
+   "libelle": "Industries du vélo et véhicules intermédiaires (ADEME)",
+   "rang_publie": 10,
+   "rang_stabilise": 10,
+   "rang_multicritere": 20,
+   "top_publie": true,
+   "top_variante": true,
+   "rang_p10": 17.0,
+   "rang_p90": 32.0,
+   "rang_publie_avant": 11,
+   "delta_score": 0.0005367119926059927,
+   "critere_principal": "C4"
+  },
+  {
+   "id": "horizon_ju_ia",
+   "libelle": "Horizon Europe - actions d'innovation des entreprises communes (JU-IA)",
+   "rang_publie": 15,
+   "rang_stabilise": 13,
+   "rang_multicritere": 27,
+   "top_publie": false,
+   "top_variante": false,
+   "rang_p10": 15.0,
+   "rang_p90": 44.0,
+   "rang_publie_avant": 8,
+   "delta_score": -0.07206408029636853,
+   "critere_principal": "C2"
+  }
+ ],
+ "top_publie": [
+  {
+   "id": "ademe_decarbonation_industrie",
+   "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)"
+  },
+  {
+   "id": "fts_innovation_fund",
+   "libelle": "Fonds pour l'innovation (Innovation Fund)"
+  },
+  {
+   "id": "fts_defence_industrie",
+   "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire"
+  },
+  {
+   "id": "ademe_filiere_bois_biosource",
+   "libelle": "Filière bois, forêt et produits biosourcés (ADEME)"
+  },
+  {
+   "id": "ademe_economie_circulaire_entreprises",
+   "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)"
+  },
+  {
+   "id": "ademe_fonds_chaleur_reseaux",
+   "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)"
+  },
+  {
+   "id": "horizon_eic_accelerator",
+   "libelle": "Horizon Europe - EIC Accelerator"
+  },
+  {
+   "id": "horizon_ria",
+   "libelle": "Horizon Europe - actions de recherche et d'innovation (RIA)"
+  },
+  {
+   "id": "fts_cef_energie",
+   "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - énergie"
+  },
+  {
+   "id": "ademe_industrie_velo_vehicules",
+   "libelle": "Industries du vélo et véhicules intermédiaires (ADEME)"
+  }
+ ],
+ "top_variante": [
+  {
+   "id": "ademe_decarbonation_industrie",
+   "libelle": "Décarbonation de l'industrie (DECARB IND, Industrie Zéro Fossile, grands projets)"
+  },
+  {
+   "id": "fts_innovation_fund",
+   "libelle": "Fonds pour l'innovation (Innovation Fund)"
+  },
+  {
+   "id": "fts_defence_industrie",
+   "libelle": "Fonds européen de la défense (hors recherche), instruments de défense, mobilité militaire"
+  },
+  {
+   "id": "ademe_filiere_bois_biosource",
+   "libelle": "Filière bois, forêt et produits biosourcés (ADEME)"
+  },
+  {
+   "id": "ademe_economie_circulaire_entreprises",
+   "libelle": "Fonds Économie Circulaire - entreprises : recyclage, réemploi, emballages, éco-conception (ADEME)"
+  },
+  {
+   "id": "ademe_fonds_chaleur_reseaux",
+   "libelle": "Fonds Chaleur - réseaux de chaleur et de froid (ADEME)"
+  },
+  {
+   "id": "horizon_eic_accelerator",
+   "libelle": "Horizon Europe - EIC Accelerator"
+  },
+  {
+   "id": "fts_cef_energie",
+   "libelle": "Mécanisme pour l'interconnexion en Europe (MIE/CEF) - énergie"
+  },
+  {
+   "id": "horizon_ria",
+   "libelle": "Horizon Europe - actions de recherche et d'innovation (RIA)"
+  },
+  {
+   "id": "ademe_industrie_velo_vehicules",
+   "libelle": "Industries du vélo et véhicules intermédiaires (ADEME)"
+  }
+ ],
+ "n_versions_c2": 3,
+ "ecart_recalcul_max": 0.0,
+ "mention_variante": "Variante proposée, non appliquée au classement publié.",
+ "rappel": "Seule la stabilité est mesurée : il n'existe pas de vérité terrain pour 2027, et une variante plus stable n'est pas forcément plus juste.",
+ "note_intervalle": "Intervalle de rang de 10 % à 90 % du Monte Carlo publié (rang multicritère, tous dispositifs classés) ; les tirages ne sont pas conservés, l'intervalle 5-95 % n'est donc pas disponible.",
+ "mention": "Prévision indicative ; fiabilité mesurée : MASE = 0.983 (référence persistance : 0.983) ; MdAPE 0.23 ; un score n'établit pas de lien de cause à effet ; non contrôlée par des experts humains."
+}

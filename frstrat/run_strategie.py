@@ -520,6 +520,18 @@ def _causalite(ctx: Contexte, final: Path) -> None:
               file=sys.stderr)
 
 
+def _stabilite(final: Path) -> None:
+    """Stabilité du classement et variante stabilisée (HF-110, proposée) : affichage seulement. Un échec n'empêche rien."""
+    if not (final / "meta.json").is_file():
+        return
+    try:
+        from frstrat import stabilite
+        stabilite.executer(final)
+    except Exception as e:                                    # noqa: BLE001 : étude facultative
+        print(f"ALERTE : stabilité du classement non calculée ({type(e).__name__} : {e}). La stratégie reste publiée.",
+              file=sys.stderr)
+
+
 def strategie_complete(etapes=ETAPES, *, version: str | None = None, processed: Path = PROCESSED,
                        resultats: Path = RESULTS, collecte_base: Path | None = None, catalogue: Path | None = None,
                        sans_deduites: bool = False, profil: dict | None = None) -> int:
@@ -556,6 +568,7 @@ def strategie_complete(etapes=ETAPES, *, version: str | None = None, processed: 
             final = _publier(ctx)
             _archiver_instantane(ctx)
             _causalite(ctx, final)
+            _stabilite(final)
             print(f"\nStratégie publiée : {final} (version de collecte {version_c}) ; CURRENT = {version_c}.")
         else:
             print("\nÉtape mcda non demandée : aucun résultat publié, `results/fr/CURRENT` inchangé.")

@@ -1159,8 +1159,38 @@ glossaire:
       limite à 10 % la part attendue de ces fausses découvertes parmi les résultats retenus.
     sec: "strat:causalite"
     voir: [anteriorite_predictive]
+  - id: stabilite_classement
+    terme: stabilité du classement
+    synonymes: ["stabilité", "classement qui change", "chevauchement du top 10"]
+    d: >-
+      Ce qui reste du top 10 d'une version hebdomadaire à la suivante : nombre de dispositifs communs, entrées, sorties et
+      accord des rangs. Une variante plus stable n'est pas forcément plus juste (HF-110, proposée).
+    sec: "strat:stabilite"
+    voir: [tau_kendall, hysteresis_rang, lissage_c2]
+  - id: hysteresis_rang
+    terme: hystérésis
+    synonymes: ["hysteresis", "rang de maintien"]
+    d: >-
+      Règle qui demande plus pour sortir que pour entrer : un dispositif déjà dans le top 10 y reste jusqu'au rang 12, un
+      nouveau n'y entre qu'au rang 10 au plus. Variante affichée seulement (HF-110, proposée).
+    sec: "strat:stabilite"
+    voir: [stabilite_classement]
+  - id: lissage_c2
+    terme: lissage
+    synonymes: ["C2 lissé", "moyenne mobile de C2"]
+    d: >-
+      La probabilité de financement (C2) est remplacée par sa moyenne sur les quatre dernières versions hebdomadaires au
+      plus, pour amortir les variations dues au réentraînement. Variante affichée seulement (HF-110, proposée).
+    sec: "strat:stabilite"
+    voir: [stabilite_classement]
 sections:
   strat:
+    stabilite:
+      titre: Stabilité du classement
+      role: "Dire si le top 10 de 2027 bouge d'une semaine à l'autre, quel critère explique les changements et ce que donnerait une variante stabilisée."
+      lecture: "La phrase de tête résume. Le premier tableau compare rang publié et rang stabilisé, avec l'intervalle de rang et le principal critère du changement ; les suivants comparent les semaines et les critères."
+      decisions: "Décider d'approuver ou non la variante : elle n'est pas appliquée au classement publié, et plus stable ne veut pas dire plus juste."
+      questions: ["Que veut dire tau de Kendall ?", "Que veut dire hystérésis ?", "Que veut dire lissage ?"]
     causalite:
       titre: Causalité (étude)
       role: "Dire si des indicateurs de contexte précèdent l'ouverture des appels, et si les priorités budgétaires précèdent les appels et les aides."
