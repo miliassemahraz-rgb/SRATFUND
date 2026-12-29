@@ -18,5 +18,49 @@
   "nouveaux": 1014,
   "anciens_absents": 0,
   "nouveaux_rattaches": 726
- }
+ },
+ "ajouts": [
+  {
+   "run_id": "20261229T115351Z-5f8806",
+   "objet": "programmes de travail 2020 et 2021 (H-38)",
+   "documents": [
+    "52020DC0037",
+    "52020DC0690"
+   ],
+   "celex_verifies": [
+    {
+     "celex": "52020DC0037",
+     "statut": "vérifiée",
+     "titre": "COMMUNICATION FROM THE COMMISSION TO THE EUROPEAN PARLIAMENT, THE COUNCIL, THE EUROPEAN ECONOMIC AND SOCIAL COMMITTEE AND THE COMMITTEE OF THE REGIONS Commission Work Programme 2020 A Union that strives for more",
+     "date": "2020-01-29"
+    },
+    {
+     "celex": "52020DC0690",
+     "statut": "vérifiée",
+     "titre": "COMMUNICATION FROM THE COMMISSION TO THE EUROPEAN PARLIAMENT, THE COUNCIL, THE EUROPEAN ECONOMIC AND SOCIAL COMMITTEE AND THE COMMITTEE OF THE REGIONS Commission Work Programme 2021 A Union of vitality in a world of fragility",
+     "date": "2020-10-19"
+    }
+   ],
+   "introuvables": [],
+   "engagements": 665,
+   "rattaches": 426,
+   "ids": [
+    "HC017408",
+    "HC018072"
+   ],
+   "methode": {
+    "run_id": "20261205T122831Z-8bde28",
+    "extraction": {
+     "model": "claude-haiku-5-5",
+     "effort": "low",
+     "prompt_version": "e5ff0721a2ed"
+    },
+    "rattachement": {
+     "model": "claude-haiku-5-5",
+     "effort": "low",
+     "prompt_version": "fae1c6355796"
+    }
+   }
+  }
+ ]
 }
