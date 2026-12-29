@@ -41,10 +41,10 @@ def test_collect_one_ligne_de_manifeste(monkeypatch, tmp_path):
 # --- Ajout des programmes de travail 2020 et 2021 à l'historique figé ------------------------------------------
 
 def _run():
-    r = SimpleNamespace(id="t", warnings=[], record={"models": {}, "prompts": {}}, count=lambda *a: None,
-                        output=lambda *a, **k: None)
-    r.warn = r.warnings.append
-    return r
+    warnings = []                        # comme runlog.Run : les avertissements sont dans record["warnings"]
+    return SimpleNamespace(id="t", warnings=warnings, warn=warnings.append, count=lambda *a: None,
+                           record={"models": {}, "prompts": {}, "warnings": warnings},
+                           output=lambda *a, **k: None)
 
 
 _TITRES = {"52020DC0037": ("Commission Work Programme 2020", "2020-01-29", "work programme 2020"),
@@ -204,6 +204,55 @@ def test_ajout_idempotent(monkeypatch, tmp_path):
     monkeypatch.setattr(E, "extract_commitments", lambda *a, **k: pytest.fail("extraction non relancée"))
     res = H.add_flagship_documents(_run(), yaml_path=y)
     assert res["deja_presents"] == ["52020DC0037"] and res["ajoutes"] == [] and res["ids"] == []
+    assert _files() == before
+
+
+def test_ajout_lot_extraction_en_echec_rien_ecrit(monkeypatch, tmp_path):
+    from eustrat.forecast import history as H, assign as A
+    from eustrat.taxonomy import extract as E
+    real = E.extract_commitments
+    _hist(tmp_path, monkeypatch)
+    monkeypatch.setattr(E, "extract_commitments", real)
+    monkeypatch.setattr(E, "json_batch", lambda llm, items, **kw: {
+        items[0][0]: RuntimeError("relais : erreur"),
+        items[1][0]: {"items": [{"unit_id": "52020DC0690#0001", "kind": "measure", "statement": "n", "theme": "t",
+                                 "quote": "Commission will propose an ambitious action plan"}]}})
+    monkeypatch.setattr(A, "assign", lambda c, tax, run, llm=None, purpose="": c.assign(
+        priority_id="P01", exclusion_reason=None))
+    before, run = _files(), _run()
+    with pytest.raises(RuntimeError, match=r"1 avertissement.*rien n'est écrit"):
+        H.add_flagship_documents(run, yaml_path=_yaml(tmp_path, ["52020DC0037", "52020DC0690"]), llm=object())
+    assert _files() == before
+
+
+def test_ajout_lot_rattachement_en_echec_rien_ecrit(monkeypatch, tmp_path):
+    import numpy as np
+    from eustrat.forecast import history as H, assign as A
+    from eustrat.taxonomy import freeze as F
+    real = A.assign
+    _hist(tmp_path, monkeypatch)
+    monkeypatch.setattr(A, "assign", real)
+    monkeypatch.setattr(A, "embed", lambda texts, kind: np.ones((len(texts), 2)))
+    monkeypatch.setattr(A, "json_batch", lambda llm, items, **kw: {items[0][0]: RuntimeError("relais : erreur")})
+    monkeypatch.setattr(F, "current", lambda: {"priorities": [
+        {"priority_id": "P01", "name_en": "n", "description_en": "d"}]})
+    before = _files()
+    with pytest.raises(RuntimeError, match=r"1 avertissement.*rien n'est écrit"):
+        H.add_flagship_documents(_run(), yaml_path=_yaml(tmp_path, ["52020DC0037"]), llm=object())
+    assert _files() == before
+
+
+def test_ajout_ecriture_partielle_refusee(monkeypatch, tmp_path):
+    """Engagements déjà rattachés mais document absent du manifeste : ajout interrompu auparavant."""
+    from eustrat.forecast import history as H, assign as A
+    _hist(tmp_path, monkeypatch)
+    man = (A.HIST_PROCESSED / "corpus_manifest.parquet").read_bytes()
+    y = _yaml(tmp_path, ["52020DC0037"])
+    H.add_flagship_documents(_run(), yaml_path=y)
+    (A.HIST_PROCESSED / "corpus_manifest.parquet").write_bytes(man)
+    before = _files()
+    with pytest.raises(RuntimeError, match="incohérent"):
+        H.add_flagship_documents(_run(), yaml_path=y)
     assert _files() == before
 
 

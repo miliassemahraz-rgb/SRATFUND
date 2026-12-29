@@ -127,7 +127,8 @@ def add_flagship_documents(run, yaml_path=AJOUT_YAML, llm=None) -> dict:
     """Ajout seul à l'historique figé des documents phares de `yaml_path` (H-38).
 
     CELEX vérifiés (introuvable ou non conforme : signalé, jamais remplacé), même méthode que l'historique, lignes
-    existantes inchangées. Une erreur de source interrompt l'ajout avant toute écriture dans l'historique."""
+    existantes inchangées. Une erreur de source, ou tout avertissement de l'extraction ou du rattachement (lot en
+    échec), interrompt l'ajout avant toute écriture dans l'historique."""
     from ..corpus.segment import segment_text
     from ..taxonomy.extract import extract_commitments
     from ..taxonomy.freeze import current
@@ -137,7 +138,7 @@ def add_flagship_documents(run, yaml_path=AJOUT_YAML, llm=None) -> dict:
     com_p, man_p, units_p = (A.HIST_PROCESSED / f"{n}.parquet"
                              for n in ("commitments", "corpus_manifest", "corpus_units"))
     out_p, meta_p = A.HIST_RESULTS / "commitments_assigned.parquet", A.HIST_RESULTS / "meta.json"
-    man = pd.read_parquet(man_p)
+    man, old = pd.read_parquet(man_p), pd.read_parquet(out_p)
 
     verified, unknown, present, todo = [], [], [], []
     for d in docs:
@@ -152,6 +153,9 @@ def add_flagship_documents(run, yaml_path=AJOUT_YAML, llm=None) -> dict:
         verified.append(v)
         if d["doc_id"] in set(man.doc_id):
             present.append(d["doc_id"])
+        elif d["doc_id"] in set(old.doc_id):      # le manifeste est remplacé en dernier : ajout interrompu
+            raise RuntimeError(f"historique incohérent : {d['doc_id']} a des engagements rattachés mais n'est pas "
+                               "au manifeste ; restaurer les fichiers d'historique, rien n'est écrit")
         else:
             todo.append(d)
     res = {"ajoutes": [], "deja_presents": present, "introuvables": unknown, "engagements": 0, "rattaches": 0,
@@ -159,17 +163,27 @@ def add_flagship_documents(run, yaml_path=AJOUT_YAML, llm=None) -> dict:
     if not todo:
         return res
 
+    try:
+        items = cellar_items([d["celex"] for d in todo])
+    except SourceError as e:
+        raise RuntimeError(f"liste des fichiers CELLAR : {e} ; ajout interrompu, rien n'est écrit") from e
     collected = []
-    for n, d in enumerate(todo):
+    for d in todo:
         try:
-            if not n:
-                items = cellar_items([x["celex"] for x in todo])
             collected.append(collect_one(d, items))
         except SourceError as e:
             raise RuntimeError(f"collecte de {d['celex']} : {e} ; ajout interrompu, rien n'est écrit") from e
     new_man = pd.DataFrame([row for _, row in collected])
     new_units = pd.DataFrame([u for text, row in collected
                               for u in segment_text(row["doc_id"], text, is_pdf=row["format"] == "pdf")])
+
+    # un lot en échec n'est signalé que par un avertissement : ne rien figer d'incomplet
+    n_warnings = len(run.record["warnings"])
+
+    def check_complete():
+        if added := len(run.record["warnings"]) - n_warnings:
+            raise RuntimeError(f"{added} avertissement(s) pendant l'extraction ou le rattachement (voir le journal "
+                               "d'exécution) ; ajout interrompu, rien n'est écrit")
 
     tmp = A.HIST_PROCESSED / f"ajout_{run.id}"
     tmp.mkdir()
@@ -182,9 +196,10 @@ def add_flagship_documents(run, yaml_path=AJOUT_YAML, llm=None) -> dict:
     finally:
         shutil.rmtree(tmp)
     if com.empty:
+        check_complete()
         raise RuntimeError("aucun engagement extrait ; ajout interrompu, rien n'est écrit")
 
-    old, old_com = pd.read_parquet(out_p), pd.read_parquet(com_p)
+    old_com = pd.read_parquet(com_p)
     start = max(int(x.commitment_id.str.extract(r"(\d+)$")[0].astype(int).max()) for x in (old, old_com))
     numbers = [f"C{i:06d}" for i in range(start + 1, start + 1 + len(com))]
     com = com.assign(commitment_id=numbers)
@@ -192,10 +207,11 @@ def add_flagship_documents(run, yaml_path=AJOUT_YAML, llm=None) -> dict:
     hist = com.assign(commitment_id=["H" + i for i in numbers], date=com.doc_id.map(m.date),
                       doc_type=com.doc_id.map(m.type), url=com.doc_id.map(m.url))
     assigned = A.assign(hist, current(), run, llm=llm, purpose="historique-assign")
+    check_complete()
     assigned["added_reextraction"] = False
 
-    frames = {out_p: _appended(old, assigned), man_p: _appended(man, new_man),
-              units_p: _appended(pd.read_parquet(units_p), new_units), com_p: _appended(old_com, com)}
+    frames = {out_p: _appended(old, assigned), units_p: _appended(pd.read_parquet(units_p), new_units),
+              com_p: _appended(old_com, com), man_p: _appended(man, new_man)}
     res.update(ajoutes=[d["doc_id"] for d in todo], engagements=len(assigned),
                rattaches=int(assigned.priority_id.notna().sum()),
                ids=[assigned.commitment_id.iloc[0], assigned.commitment_id.iloc[-1]])
@@ -207,7 +223,7 @@ def add_flagship_documents(run, yaml_path=AJOUT_YAML, llm=None) -> dict:
     for path, df in frames.items():          # tout est écrit à côté avant de remplacer les fichiers
         df.to_parquet(path.with_name(path.name + ".tmp"), index=False)
     meta_p.with_name("meta.json.tmp").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
-    for path in (*frames, meta_p):
+    for path in sorted([*frames, meta_p], key=lambda p: p == man_p):   # manifeste en dernier
         os.replace(path.with_name(path.name + ".tmp"), path)
     run.count("historique_ajout", res)
     return res
