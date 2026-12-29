@@ -105,8 +105,8 @@ hypothèse nouvelle à faire valider.
 
 - **Variante C+causal** : pour une prévision de l'année T+1, ĝ_i = C_i + Δθ_e, avec e = (T+1) − E_i et
   Δθ_e = θ_e − θ_{e−1} (θ_{−1} = 0) : θ_e est un écart de niveau cumulé depuis g−1, C une croissance d'un an, donc
-  seul l'incrément de l'année s'ajoute (choix de Claude). Δθ_e = 0 hors de e ∈ {0, 1, 2}, pour les vagues 2019 et
-  2021 et pour les priorités jamais entrées. Unités : écart de log1p(budget/1e6), les mêmes que C. Risque connu de
+  seul l'incrément de l'année s'ajoute (choix de Claude). Δθ_e = 0 hors de e ∈ {0, 1, 2}, pour les vagues 2019,
+  2020 et 2021 et pour les priorités jamais entrées. Unités : écart de log1p(budget/1e6), les mêmes que C. Risque connu de
   double compte (C contient déjà les appels programmés de T+1, par où l'effet peut passer) : c'est le test sur le
   passé qui tranche, et la note le dit.
 - **Horizon** : la variante ne s'applique qu'à l'horizon 2027-2028 ; l'horizon 2028-2034 reste celui de C (choix de
@@ -123,7 +123,7 @@ hypothèse nouvelle à faire valider.
   pas. Si un autre modèle que C est retenu un jour, la variante s'applique à lui (modèle retenu + Δθ ; choix de
   Claude).
 - Limite connue, écrite dans la note : pour 2027, seules les priorités entrées en 2025 (délai 2) ou 2026 (délai 1)
-  reçoivent le signal ; aucune entrée nouvelle en 2026 au 29/12/2026, donc au plus 5 priorités concernées.
+  reçoivent le signal ; aucune entrée nouvelle en 2026 au 29/12/2026, donc seules les priorités de la vague 2025 sont concernées (effectif publié depuis les données).
 
 ## 8. Sorties
 
