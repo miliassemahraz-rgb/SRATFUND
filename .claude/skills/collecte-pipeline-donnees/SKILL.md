@@ -44,12 +44,12 @@ Helpers de `sources/_common.py` à réutiliser plutôt que réécrire :
 | Helper | Pourquoi |
 |---|---|
 | `siren_from(v)` | SIREN 9 chiffres depuis SIREN, SIRET ou `123456789.0` ; sinon None |
-| `stable_ids(source, parts)` | `aide_id` = hash des colonnes qui identifient l'aide, **calculé après concaténation de tous les fichiers** (sinon collisions entre fichiers, leçon TAM) |
+| `identifier_lignes(df, source, parts)` | pose `aide_id` = hash de la clé métier `parts`, lignes de même clé départagées par leur contenu, jamais par leur rang (HF-112) ; **après concaténation de tous les fichiers** (sinon collisions entre fichiers, leçon TAM) |
 | `keep_valid_amounts(df)` | écarte montant absent, négatif ou infini, et les compte |
 | `finish(df, dropped)` | `schema.validate` + `attrs['dropped']` |
 | `raw_columns(bytes)` | en-tête brut lu avant traitement, pour détecter un changement de format |
 
-Si la source a un identifiant natif unique, l'utiliser (`minimis:<index>`) ; sinon `stable_ids` sur des
+Si la source a un identifiant natif unique, l'utiliser (`minimis:<index>`) ; sinon `identifier_lignes` sur des
 colonnes stables (jamais un numéro de ligne, jamais une colonne qui change à chaque export).
 
 ## Règles qui ne se négocient pas

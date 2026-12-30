@@ -1,4 +1,4 @@
-# Étude de causalité : contexte, priorités budgétaires, appels et aides (HF-109, proposée)
+# Étude de causalité : contexte, priorités budgétaires, appels et aides (HF-109, approuvée le 30/12/2026)
 
 Étiquette obligatoire sur chaque résultat : « Prévision indicative ; fiabilité mesurée : … ; un score n'établit pas de lien
 de cause à effet ; non contrôlée par des experts humains. »

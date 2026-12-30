@@ -1,4 +1,4 @@
-"""Stabilité du classement d'une semaine à l'autre et variante stabilisée (HF-110, statut « proposée »).
+"""Stabilité du classement d'une semaine à l'autre et variante stabilisée (HF-110, approuvée le 30/12/2026).
 
 Mesure, entre versions hebdomadaires consécutives de `results/fr/`, le chevauchement du top 10, le tau de Kendall des
 rangs, les entrées et sorties, et attribue chaque variation de score PROMETHEE II aux critères : la contribution `k_Cx`

@@ -1,4 +1,4 @@
-"""Listes des opérations cofinancées par les fonds européens, publiées par les Régions autorités de gestion (HF-107, statut proposé).
+"""Listes des opérations cofinancées par les fonds européens, publiées par les Régions autorités de gestion (HF-107, approuvée le 30/12/2026).
 
 La publication de la liste des opérations est une obligation réglementaire (règlement (UE) n° 1303/2013, art. 115, et (UE) 2021/1060,
 art. 49). Chaque liste est un « jeu » décrit colonne par colonne dans `config/fr/settings.yaml`
@@ -29,7 +29,8 @@ Règles de correspondance :
 - `siren` : SIRET de la liste quand elle le donne (Pays de la Loire), sinon identification par le nom (`frstrat.collecte.identification`), jamais pour une personne physique ; les noms de
   bénéficiaires ne sont ni écrits sur disque, ni journalisés, ni gardés dans la table ; `objectif` reste NA (les textes des listes
   peuvent citer le bénéficiaire) ;
-- `aide_id` : empreinte du jeu, de la référence de dossier (à défaut du nom de l'opération), des dates et du montant.
+- `aide_id` (HF-112) : empreinte de la région, du fonds, de l'année, des dates de début et de fin et du montant ; les lignes
+  égales sur ces six colonnes sont numérotées `-2`, `-3`.
 """
 from __future__ import annotations
 
@@ -57,6 +58,7 @@ from . import _common as c
 NAME = "fonds_ue_regions"
 HOTE_TABULAR = "tabular-api.data.gouv.fr"
 _EXCLUS = re.compile(r"refus|rejet|abandon|annul|deprogram|non retenu|irrecevable")
+CLE = ("region_code", "dispositif_libelle", "annee", "date_debut", "date_fin", "montant_eur")
 _DEPT = re.compile(r"(?<!\d)(?:(\d{5})|0(\d{2}))(?=[\s\xa0])")
 _DEVISE = re.compile(r"^\s*(-?[\d\s]+(?:,\d+)?)\s*[€?]\s*$")          # « 24 000,00 € » ; « ? » quand l'euro a été perdu à l'export
 TAILLE_MAX = 50_000_000                                                  # fichier d'une archive, décompressé
@@ -197,7 +199,6 @@ def parse(raw: bytes, jeu: dict, source_url: str, sha256: str) -> pd.DataFrame:
     fin = c.parse_dates(serie("fin").astype("string"))
     fonds = pd.Series([jeu.get("fonds") or fonds_normalise(f, o) for f, o in zip(serie("fonds"), serie("objectif_specifique"))],
                       index=d.index, dtype="object")
-    ref = serie("reference").fillna(serie("operation")).astype(str)
     out = pd.DataFrame({
         "aide_id": pd.NA, "source": NAME,
         "dispositif_source": [f"Fonds européens {f or 'non précisé'} ({jeu['nom']})" for f in fonds],
@@ -206,7 +207,6 @@ def parse(raw: bytes, jeu: dict, source_url: str, sha256: str) -> pd.DataFrame:
         "montant_eur": montant, "montant_type": "subvention", "instrument": "subvention", "region_code": str(jeu["code"]),
         "beneficiaire_type": [type_declare(t, n) for t, n in zip(serie("type_beneficiaire"), serie("nature"))],
         "siren": serie("siret").map(c.siren_from), "source_url": source_url, "source_sha256": sha256,
-        "_cle": str(jeu["id"]) + "|" + ref + "|" + debut.astype(str) + "|" + fin.astype(str) + "|" + serie("annee").astype(str) + "|" + montant.round(2).astype(str),
         "_nom": serie("beneficiaire"), "_depts": ([frozenset(jeu["departements"])] * len(d) if jeu.get("departements")
                    else [departements(v, jeu.get("geo_mode", "insee")) for v in serie("geo")]),
     })
@@ -232,14 +232,21 @@ def identifier_beneficiaires(run: Run, d: pd.DataFrame, cache_dir: Path, today: 
     return d.drop(columns=["_nom", "_depts"])
 
 
+def identifiants(d: pd.DataFrame) -> pd.Series:
+    """HF-112 : clé = colonnes publiées de `CLE` (région, fonds, période, montant). Aucun nom, aucune valeur déduite (SIREN
+    identifié par le nom, type de bénéficiaire) : l'identifiant se recalcule à partir de la table seule."""
+    cle = c.contenu(d, CLE)
+    return c.stable_ids(NAME, pd.DataFrame({"k": cle}), cle)
+
+
 def assemble(frames: list[pd.DataFrame]) -> pd.DataFrame:
     dropped = sum(f.attrs.get("dropped", 0) for f in frames)
     frames = [f for f in frames if len(f)]
     if not frames:
         return c.finish(pd.DataFrame({k: pd.Series(dtype="object") for k in AIDES_COLUMNS}), dropped)
     d = pd.concat(frames, ignore_index=True)
-    d["aide_id"] = c.stable_ids(NAME, d[["_cle"]])
-    return c.finish(d.drop(columns="_cle"), dropped)
+    d["aide_id"] = identifiants(d)
+    return c.finish(d, dropped)
 
 
 def _lire_tabular(rid: str, cfg: dict) -> bytes:

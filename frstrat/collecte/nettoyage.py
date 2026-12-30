@@ -293,10 +293,14 @@ def appliquer(df: pd.DataFrame, source: str, today: date, cfg: dict | None = Non
     dc = cfg["doublons"]
     champs = [c for c in dc["champs_exacts"] if c in d.columns]
     obj = d["objectif"].map(_norm) if "objectif" in d.columns else pd.Series("", index=d.index)
-    # copie exacte : tous les champs descriptifs identiques ET même clé brute dans la source (l'identifiant stable porte un rang « -2 » quand
-    # la référence de décision, le SIRET, la date, le montant et l'objet du fichier sont strictement identiques)
-    rang = d["aide_id"].astype("string").str.contains(r"-\d+$", regex=True).fillna(False).astype(bool)
-    exact = d["siren"].notna() & (obj != "") & rang & d.duplicated(subset=champs, keep="first")
+    # copie exacte : tous les champs descriptifs identiques ET même clé brute dans la source (la référence de décision, le SIRET,
+    # la date, le montant et l'objet du fichier sont strictement identiques). Même clé brute : identifiant suffixé « -2 » (contenu
+    # identique) ou marque `cle_repetee` posée à la lecture (HF-112), effacée ici. La ligne gardée est celle sans marque.
+    marque = d["drapeau_doublon"].astype("string").eq("cle_repetee").fillna(False).astype(bool)
+    d["drapeau_doublon"] = d["drapeau_doublon"].mask(marque)
+    rang = d["aide_id"].astype("string").str.contains(r"-\d+$", regex=True).fillna(False).astype(bool) | marque
+    deja = d.loc[rang.sort_values(kind="stable").index].duplicated(subset=champs, keep="first").reindex(d.index)
+    exact = d["siren"].notna() & (obj != "") & rang & deja
     # republication (HF-100) : même ligne, à l'identique sur tous les champs descriptifs, publiée dans PLUSIEURS ressources
     # du même jeu (ex. millésimes successifs d'un compte administratif). Bénéficiaire identifié (SIREN vérifié, jamais
     # « masque ») et objet renseigné exigés ; on garde la première ressource. Des lignes identiques dans une même ressource

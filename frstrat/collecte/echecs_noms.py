@@ -1,4 +1,4 @@
-"""Cache des échecs d'identification par le nom, sous forme d'empreintes à clé (HF-111, statut proposée).
+"""Cache des échecs d'identification par le nom, sous forme d'empreintes à clé (HF-111, approuvée le 30/12/2026).
 
 Sans lui, chaque nom non identifié est redemandé à l'API à chaque exécution. Aucun nom n'est écrit : seulement
 HMAC-SHA256(clé, nom normalisé + "|" + départements attendus) -> date du dernier échec et motif. Une empreinte sans clé ne

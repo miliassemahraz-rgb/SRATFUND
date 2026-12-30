@@ -1,8 +1,8 @@
-# Étude de causalité (HF-109, statut « proposée »). Réglages FIXÉS AVANT TOUTE MESURE : aucun n'est changé au vu des
+# Étude de causalité (HF-109, statut « approuvée le 30/12/2026 »). Réglages FIXÉS AVANT TOUTE MESURE : aucun n'est changé au vu des
 # résultats, aucun test n'est gardé ou écarté selon son score. Méthode : frstrat/docs/CAUSALITE.md.
 # L'étude n'alimente AUCUNE prévision ni le classement (affichage seulement).
 regle: HF-109
-statut: proposee
+statut: approuvee
 graine: 20261229
 
 etude_a:

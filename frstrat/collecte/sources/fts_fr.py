@@ -103,7 +103,7 @@ def assemble(frames: list[pd.DataFrame]) -> pd.DataFrame:
     if not frames:
         return c.finish(pd.DataFrame({k: pd.Series(dtype="object") for k in AIDES_COLUMNS}), dropped)
     d = pd.concat(frames, ignore_index=True)
-    d["aide_id"] = c.stable_ids(NAME, d[["_cle"]])
+    d = c.identifier_lignes(d, NAME, d[["_cle"]])
     return c.finish(d.drop(columns="_cle"), dropped)
 
 

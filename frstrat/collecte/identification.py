@@ -1,4 +1,4 @@
-"""Identification des bénéficiaires d'une liste sans SIREN, par son nom (HF-107, statut proposé, règle fixée avant toute mesure).
+"""Identification des bénéficiaires d'une liste sans SIREN, par son nom (HF-107, approuvée le 30/12/2026 ; règle fixée avant toute mesure).
 
 Une requête `recherche-entreprises.api.gouv.fr` par nom (1 requête/s/hôte, User-Agent du projet), seulement pour les bénéficiaires dont
 le type déclaré n'est PAS une personne physique et dont le nom ne commence pas par une civilité. Un SIREN n'est retenu que si :

@@ -69,7 +69,7 @@ def parse(raw: bytes, source_url: str, sha256: str) -> pd.DataFrame:
     for montant, mtype, nature, instr in (("sub", "subvention", "attribue", "subvention"), ("av", "avance", "avance_remboursable", "avance remboursable")):
         x = base[base[montant].notna()].copy()
         x["montant_eur"], x["montant_type"], x["nature_montant"], x["instrument"] = x[montant], mtype, nature, instr
-        x["aide_id"] = c.stable_ids(NAME, x[["code", "siren", "montant_eur", "montant_type", "date_octroi"]].astype(str))
+        x = c.identifier_lignes(x, NAME, x[["code", "siren", "montant_eur", "montant_type", "date_octroi"]].astype(str))
         lignes.append(x.drop(columns=["code", "sub", "av"]))
     out = pd.concat(lignes, ignore_index=True)
     sans_annee = int(out["annee"].isna().sum())

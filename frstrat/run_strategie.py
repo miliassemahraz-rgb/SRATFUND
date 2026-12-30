@@ -508,7 +508,7 @@ def _publier(ctx: Contexte) -> Path:
 
 
 def _causalite(ctx: Contexte, final: Path) -> None:
-    """Étude de causalité (HF-109, proposée) sur la version publiée : affichage seulement. Un échec n'empêche rien."""
+    """Étude de causalité (HF-109, approuvée le 30/12/2026) sur la version publiée : affichage seulement. Un échec n'empêche rien."""
     if not (final / "meta.json").is_file():
         return
     try:
@@ -521,7 +521,7 @@ def _causalite(ctx: Contexte, final: Path) -> None:
 
 
 def _stabilite(final: Path) -> None:
-    """Stabilité du classement et variante stabilisée (HF-110, proposée) : affichage seulement. Un échec n'empêche rien."""
+    """Stabilité du classement et variante stabilisée (HF-110, approuvée le 30/12/2026) : affichage seulement. Un échec n'empêche rien."""
     if not (final / "meta.json").is_file():
         return
     try:

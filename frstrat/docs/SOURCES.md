@@ -522,7 +522,7 @@ Limites, vérifiées par recherche dans les catalogues : il n'existe pas en donn
 
 Actualités PLF 2027 : `www.budget.gouv.fr` est protégé par un défi JavaScript (Incapsula) dès `robots.txt` ; `/rss.xml` renvoie 403 et la page de flux renvoie le défi : aucun flux consultable sans contournement, rien n'est contourné. Légifrance est protégé par un défi Cloudflare ; `www.economie.gouv.fr` est refusé par le proxy. Les actualités PLF 2027 de la plateforme sont donc dérivées des jeux ouverts (date de publication, variations de crédits, changements d'une semaine à l'autre), rubrique « Budget ».
 
-## 10. Aides de Bpifrance (i-Nov) et fonds européens des Régions (28 décembre 2026 ; HF-107, proposée)
+## 10. Aides de Bpifrance (i-Nov) et fonds européens des Régions (28 décembre 2026 ; HF-107, approuvée le 30/12/2026)
 
 Demande : intégrer les aides Bpifrance, les aides FEDER et celles des Régions. Les subventions régionales sont déjà couvertes (`subv_regions`, `occitanie_subventions`, `idf_*`, SCDL). Cette section ajoute deux sources d'aides.
 
@@ -555,7 +555,7 @@ Toutes les requêtes : 1 par seconde et par hôte, User-Agent `fr-strat`, API do
 
 **Identification.** SIRET de la liste quand elle le donne (Pays de la Loire) ; sinon nom exact et unique dans l'API Recherche d'entreprises (voir HF-107). Cache local `data/fr/cache/noms_ue/` : personnes morales identifiées seulement ; jamais publié (`garde_publication` bloque toute présence, test dédié). Les échecs d'identification sont gardés sans aucun nom (paragraphe suivant).
 
-**Cache des échecs (HF-111, proposée).** Sans lui, chaque bénéficiaire non identifié était redemandé à chaque exécution. Le dossier local `data/fr/cache/noms_ue/` garde désormais, pour chaque échec, l'empreinte HMAC-SHA256 à clé du nom normalisé et des départements attendus (la requête elle-même ne porte que le nom), avec la date et le motif (« aucun résultat », y compris hors des départements attendus ; « ambigu » ; « personne physique présumée »). Aucun nom n'y figure. La clé (32 octets aléatoires, `cle_empreinte`, droits 0600) est créée au premier usage, n'est ni affichée ni publiée ; perdue, elle est recréée et l'ancien cache est supprimé. Une entrée vaut 90 jours, puis la requête est refaite (le répertoire Sirene évolue). Les erreurs réseau, 429, 5xx et les requêtes refusées ne sont pas gardées. La règle d'identification (HF-107) est inchangée : à réponses égales de l'API, la sortie est la même, seule la durée change. Le cache est propre à la machine : dans un conteneur neuf, il est reconstruit à la première exécution. Réglage : `cache_echecs_noms` dans `config/fr/settings.yaml`.
+**Cache des échecs (HF-111, approuvée le 30/12/2026).** Sans lui, chaque bénéficiaire non identifié était redemandé à chaque exécution. Le dossier local `data/fr/cache/noms_ue/` garde désormais, pour chaque échec, l'empreinte HMAC-SHA256 à clé du nom normalisé et des départements attendus (la requête elle-même ne porte que le nom), avec la date et le motif (« aucun résultat », y compris hors des départements attendus ; « ambigu » ; « personne physique présumée »). Aucun nom n'y figure. La clé (32 octets aléatoires, `cle_empreinte`, droits 0600) est créée au premier usage, n'est ni affichée ni publiée ; perdue, elle est recréée et l'ancien cache est supprimé. Une entrée vaut 90 jours, puis la requête est refaite (le répertoire Sirene évolue). Les erreurs réseau, 429, 5xx et les requêtes refusées ne sont pas gardées. La règle d'identification (HF-107) est inchangée : à réponses égales de l'API, la sortie est la même, seule la durée change. Le cache est propre à la machine : dans un conteneur neuf, il est reconstruit à la première exécution. Réglage : `cache_echecs_noms` dans `config/fr/settings.yaml`.
 
 **Complétude** (`panel.yaml`) : `complete` 2024 pour les deux sources ; dispositifs de Normandie observés à partir de 2021, des Pays de la Loire jusqu'en 2021, du Centre-Val de Loire de 2021 à 2022 (liste au 31/12/2023), de Guyane de 2021 à 2023 (octobre 2024). Convention : dernière année entière = année précédant la mise à jour de la liste. L'Occitanie (septembre 2026) suit la borne commune.
 
@@ -578,7 +578,7 @@ Toutes les requêtes : 1 par seconde et par hôte, User-Agent `fr-strat`, API do
 | Hauts-de-France, liste FEDER 2019 | licence non précisée et 403 |
 | Autres Régions | pas de liste exploitable sur les hôtes autorisés |
 
-## 11. Protection des données : noms de personnes dans les textes libres (HF-108, proposée)
+## 11. Protection des données : noms de personnes dans les textes libres (HF-108, approuvée le 30/12/2026)
 
 Le texte libre `objectif` est conservé pour les bénéficiaires vérifiés personnes morales, mais il cite parfois une personne (dirigeant d'un établissement, dotation portant un nom). `masque.apply` remplace donc « civilité + nom » par « [nom masqué] » sur toutes les lignes ; le `titre` des appels à projets reçoit le même traitement. Pour des dossiers de version déjà écrits, sans réseau :
 
@@ -586,7 +586,7 @@ Le texte libre `objectif` est conservé pour les bénéficiaires vérifiés pers
 
 La commande ne réécrit que les fichiers changés, puis contrôle qu'il ne reste aucune occurrence du motif (code de sortie 1 sinon). Limites : voir HF-108. Ce masquage réduit le risque, il ne garantit pas qu'aucun nom ne figure dans un texte libre.
 
-## 12. Étude de causalité (HF-109, proposée) : usage des données déjà collectées
+## 12. Étude de causalité (HF-109, approuvée le 30/12/2026) : usage des données déjà collectées
 
 Aucune source nouvelle. L'étude lit les tables `aap`, `contexte_long` (séries mensuelles), `budget_etat` et le panel. Limites des données d'appels : les jeux ANR (investissements d'avenir) et Occitanie n'ont pas de date d'ouverture ; la majorité des dates de `aap_tee` sont des 1er janvier (dates imputées), retirées de l'étude mensuelle. Voir `CAUSALITE.md`.
 
@@ -600,3 +600,10 @@ Aucune source nouvelle. L'étude lit les tables `aap`, `contexte_long` (séries 
 6. **Budget manquant.** Options : (a) travailler avec PLF 2023-2025 et PAP opérateurs 2026-2027, en notant les trous ; (b) saisir à la main les crédits de 2022 et 2026 pour les programmes suivis. **Recommandation : (a) d'abord ; (b) seulement pour les programmes qui dominent les prévisions.**
 7. **Source de jointure Sirene.** Options : (a) API Recherche d'entreprises à 1 requête/s avec cache (environ 14 h pour 50 000 SIREN) ; (b) fichier Sirene en masse (hors liste d'hôtes à ce jour). **Recommandation : (a), et demander l'ajout éventuel de l'hôte du fichier Sirene si le volume dépasse 50 000.**
 8. **Registre de minimis.** Une seule année (2026), mais seule trace des petites aides. Options : (a) l'inclure en contexte et pour le ciblage, sans l'utiliser comme cible de prévision ; (b) l'exclure. **Recommandation : (a).**
+
+## 13. Identifiants de ligne `aide_id` (HF-112, proposée)
+
+`aide_id` = `<source>:<empreinte>` de la clé métier de la source (colonne `index` pour `minimis`). Il ne dépend pas de l'ordre des lignes du fichier : quand plusieurs lignes ont la même clé, elles sont départagées par leur contenu (colonnes lues de la source) ; les lignes strictement identiques sont numérotées `-2`, `-3`. Pour les fonds européens des Régions, la clé est la région, le fonds, l'année, les dates de début et de fin et le montant : les listes ne sont pas conservées (elles contiennent les noms des bénéficiaires) et l'identifiant se recalcule ainsi à partir de la table publiée seule.
+
+Reprise des versions déjà écrites (sans réseau, idempotente) : `python -m frstrat.collecte.reprise_aide_id --brut data/fr/raw --correspondance DOSSIER_HORS_PUBLICATION data/fr/collecte/2026-S52 data/fr/collecte/2026-S53`. Seuls `aide_id` et `doublons` sont réécrits. La table de correspondance ancien -> nouveau n'est pas publiée. Le manifeste ne porte aucune empreinte des fichiers écrits.
+

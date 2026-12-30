@@ -33,13 +33,85 @@ def siren_from(value) -> str | None:
     return s if _SIREN.match(s) else None
 
 
-def stable_ids(source: str, parts: pd.DataFrame) -> pd.Series:
-    """`<source>:<empreinte>` calculée sur les colonnes `parts` ; les lignes strictement identiques
-    sont départagées par un rang (`-2`, `-3`...), stable tant que l'ordre du fichier l'est."""
-    key = parts.fillna("").astype(str).agg("|".join, axis=1)
-    h = key.map(lambda k: hashlib.sha1(k.encode("utf-8")).hexdigest()[:14])
+# HF-112 : colonnes métier qui départagent les lignes de même clé. Jamais une métadonnée de collecte (source_url, source_sha256),
+# une colonne calculée après la lecture (nature_montant, drapeaux, siren_statut, doublons, dispositif_id) ni un rang.
+CONTENU = ("dispositif_source", "dispositif_libelle", "annee", "date_octroi", "date_debut", "date_fin", "montant_eur",
+           "montant_type", "instrument", "siren", "naf", "region_code", "categorie", "beneficiaire_type", "objectif")
+CLE_REPETEE = "cle_repetee"       # marque provisoire (colonne `drapeau_doublon`), lue puis effacée par `nettoyage` (HF-112)
+_NEUF_CHIFFRES = re.compile(r"(?<!\d)\d{9}(?!\d)")
+
+
+def _normaliser(col: str, v: pd.Series) -> pd.Series:
+    """Texte canonique d'une colonne (identique que la valeur vienne d'une lecture brute ou d'un Parquet) ; absent : vide."""
+    t = AIDES_COLUMNS[col]
+    if t.startswith("datetime"):
+        x = pd.to_datetime(v, errors="coerce")
+        f = x.map(lambda d: d.isoformat(), na_action="ignore")
+    elif t in ("float64", "Int64"):
+        x = pd.to_numeric(v, errors="coerce")
+        f = x.astype("float64").map(lambda n: f"{n:.2f}", na_action="ignore")
+    else:
+        f = v.astype("object").map(lambda s: " ".join(unicodedata.normalize("NFC", str(s)).split()), na_action="ignore")
+    return f.astype("object").where(f.notna(), "")
+
+
+def contenu(df: pd.DataFrame, colonnes: tuple[str, ...] = CONTENU) -> pd.Series:
+    """Contenu métier normalisé de chaque ligne, sous forme d'une chaîne (colonne absente = valeur absente)."""
+    vide = pd.Series("", index=df.index, dtype="object")
+    parts = [_normaliser(k, df[k]) if k in df.columns else vide for k in colonnes]
+    return pd.Series(["\x1f".join(map(str, ligne)) for ligne in zip(*parts)], index=df.index, dtype="object")
+
+
+def _h(texte: str) -> str:
+    return hashlib.sha1(texte.encode("utf-8")).hexdigest()[:14]
+
+
+def _h_departage(cle: str, texte: str) -> str:
+    """Empreinte d'une ligne ex aequo ; recalculée tant qu'elle contient une suite de neuf chiffres exactement (le format d'un SIREN)."""
+    h, n = _h(cle + "\x1f" + texte), 0
+    while _NEUF_CHIFFRES.search(h):
+        n += 1
+        h = _h(f"{cle}\x1f{texte}\x1f{n}")
+    return h
+
+
+def _cles(parts: pd.DataFrame) -> pd.Series:
+    key = parts.fillna("").astype(str).agg("|".join, axis=1) if len(parts) else pd.Series(dtype="object")
+    return key.map(_h).astype("object")
+
+
+def stable_ids(source: str, parts: pd.DataFrame, lignes: pd.Series | None = None) -> pd.Series:
+    """`<source>:<empreinte>` de la clé métier `parts` (HF-112). `lignes` = `contenu(...)` des mêmes lignes.
+
+    Clé unique, ou lignes de même clé au contenu identique : empreinte de la clé (inchangée), les copies suivantes
+    suffixées `-2`, `-3`. Lignes de même clé au contenu différent : empreinte de la clé ET du contenu, copies identiques
+    suffixées de même. Le résultat ne dépend jamais de l'ordre du fichier source."""
+    h = _cles(parts)
+    if lignes is not None and len(h):
+        texte = pd.Series(lignes.to_numpy(), index=h.index, dtype="object")
+        multiple = texte.groupby(h).transform("nunique") > 1
+        if multiple.any():
+            h = h.copy()
+            h[multiple] = [_h_departage(k, t) for k, t in zip(h[multiple], texte[multiple])]
     rank = h.groupby(h).cumcount()
     return source + ":" + h + rank.map(lambda r: "" if r == 0 else f"-{r + 1}")
+
+
+def rang_par_contenu(cles: pd.Series, lignes: pd.Series) -> pd.Series:
+    """Indice d'occurrence (0, 1...) de chaque ligne parmi celles de même clé, dans l'ordre de leur CONTENU (jamais du fichier)."""
+    ordre = pd.DataFrame({"k": cles.to_numpy(), "c": lignes.map(_h).to_numpy()}, index=cles.index).sort_values(["k", "c"], kind="stable")
+    return ordre.groupby("k", sort=False).cumcount().reindex(cles.index)
+
+
+def identifier_lignes(df: pd.DataFrame, source: str, parts: pd.DataFrame) -> pd.DataFrame:
+    """Pose `aide_id` (voir `stable_ids`) et marque `cle_repetee` les lignes dont la clé brute est déjà portée par une autre
+    (nettoyage : « copie exacte » exige la même clé brute)."""
+    texte = contenu(df)
+    df["aide_id"] = stable_ids(source, parts, texte).to_numpy()
+    repete = rang_par_contenu(pd.Series(_cles(parts).to_numpy(), index=df.index), texte) > 0
+    if repete.any():
+        df["drapeau_doublon"] = pd.Series(pd.NA, index=df.index, dtype="string").mask(repete, CLE_REPETEE)
+    return df
 
 
 def finish(df: pd.DataFrame, dropped: int = 0) -> pd.DataFrame:

@@ -45,7 +45,7 @@ def parse(raw: bytes, source_url: str, sha256: str) -> pd.DataFrame:
     d = pd.read_csv(io.BytesIO(raw), dtype=str, encoding="utf-8-sig")
     date = pd.to_datetime(d["dateConvention"], errors="coerce")
     out = pd.DataFrame({
-        "aide_id": c.stable_ids(NAME, d[["referenceDecision", "idBeneficiaire", "dateConvention", "montant", "objet"]]),
+        "aide_id": pd.NA,
         "source": NAME,
         "dispositif_source": d["dispositifAide"],
         "annee": date.dt.year,
@@ -58,6 +58,7 @@ def parse(raw: bytes, source_url: str, sha256: str) -> pd.DataFrame:
         "source_url": source_url,
         "source_sha256": sha256,
     })
+    out = c.identifier_lignes(out, NAME, d[["referenceDecision", "idBeneficiaire", "dateConvention", "montant", "objet"]])
     out, dropped = c.keep_valid_amounts(out)
     bad_date = out["annee"].isna()
     dropped += int(bad_date.sum())

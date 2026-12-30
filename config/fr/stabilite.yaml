@@ -1,9 +1,9 @@
-# Stabilité du classement d'une semaine à l'autre (HF-110, statut « proposée »). Réglages FIXÉS AVANT TOUTE MESURE :
+# Stabilité du classement d'une semaine à l'autre (HF-110, statut « approuvée le 30/12/2026 »). Réglages FIXÉS AVANT TOUTE MESURE :
 # aucun n'est changé au vu des résultats, aucune variante n'est gardée ou écartée selon son score.
 # La variante stabilisée est calculée et AFFICHÉE seulement : elle ne remplace pas le classement publié tant que
 # l'utilisateur ne l'a pas approuvée. Critères, poids, seuils et exclusions du classement : inchangés.
 regle: HF-110
-statut: proposee
+statut: approuvee
 
 horizon: 2027          # classement étudié : dispositifs, horizon 2027
 top_k: 10

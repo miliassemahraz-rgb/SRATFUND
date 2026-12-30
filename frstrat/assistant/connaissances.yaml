@@ -1108,7 +1108,7 @@ glossaire:
       Le montant d'un projet européen (CORDIS) est réparti sur les années de sa période au prorata des jours, jamais avant
       l'année de signature, pour que la série annuelle représente les montants de chaque année plutôt qu'un pic l'année de
       signature (HF-99, approuvée). La même règle vaut pour la période des opérations des fonds européens des Régions (HF-107,
-      proposée).
+      approuvée le 30/12/2026).
     sec: "strat:methode"
     voir: [dispositif]
   - id: fourchette_par_taille
@@ -1126,14 +1126,14 @@ glossaire:
     d: >-
       Dans les textes libres publiés (objet d'une aide, titre d'un appel), une civilité suivie d'un nom est remplacée par
       « [nom masqué] », pour ne publier aucun nom de personne. Un nom écrit sans civilité n'est pas détecté, et certains
-      noms de rue ou d'établissement sont masqués à tort (HF-108, proposée).
+      noms de rue ou d'établissement sont masqués à tort (HF-108, approuvée le 30/12/2026).
     sec: "collecte:entreprises"
   - id: anteriorite_predictive
     terme: antériorité prédictive
     synonymes: ["causalité au sens de Granger", "test de Granger", "Granger", "causalité", "étude de causalité"]
     d: >-
       Un indicateur a une antériorité prédictive quand ses valeurs passées aident à prévoir la série étudiée, en plus de ce
-      que le passé de cette série dit déjà (test de Granger). Ce n'est pas une preuve de cause (HF-109, proposée).
+      que le passé de cette série dit déjà (test de Granger). Ce n'est pas une preuve de cause (HF-109, approuvée le 30/12/2026).
     sec: "strat:causalite"
     voir: [test_placebo, fausses_decouvertes]
   - id: test_placebo
@@ -1164,7 +1164,7 @@ glossaire:
     synonymes: ["stabilité", "classement qui change", "chevauchement du top 10"]
     d: >-
       Ce qui reste du top 10 d'une version hebdomadaire à la suivante : nombre de dispositifs communs, entrées, sorties et
-      accord des rangs. Une variante plus stable n'est pas forcément plus juste (HF-110, proposée).
+      accord des rangs. Une variante plus stable n'est pas forcément plus juste (HF-110, approuvée le 30/12/2026).
     sec: "strat:stabilite"
     voir: [tau_kendall, hysteresis_rang, lissage_c2]
   - id: hysteresis_rang
@@ -1172,7 +1172,7 @@ glossaire:
     synonymes: ["hysteresis", "rang de maintien"]
     d: >-
       Règle qui demande plus pour sortir que pour entrer : un dispositif déjà dans le top 10 y reste jusqu'au rang 12, un
-      nouveau n'y entre qu'au rang 10 au plus. Variante affichée seulement (HF-110, proposée).
+      nouveau n'y entre qu'au rang 10 au plus. Variante affichée seulement (HF-110, approuvée le 30/12/2026).
     sec: "strat:stabilite"
     voir: [stabilite_classement]
   - id: lissage_c2
@@ -1180,7 +1180,7 @@ glossaire:
     synonymes: ["C2 lissé", "moyenne mobile de C2"]
     d: >-
       La probabilité de financement (C2) est remplacée par sa moyenne sur les quatre dernières versions hebdomadaires au
-      plus, pour amortir les variations dues au réentraînement. Variante affichée seulement (HF-110, proposée).
+      plus, pour amortir les variations dues au réentraînement. Variante affichée seulement (HF-110, approuvée le 30/12/2026).
     sec: "strat:stabilite"
     voir: [stabilite_classement]
 sections:

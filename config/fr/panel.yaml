@@ -14,7 +14,7 @@ exclure_sources: [minimis]
 # jamais avant l'année de signature. Les comptes d'aides et de bénéficiaires restent à l'année de signature.
 # Liste vide = ancien comportement (montant entier à l'année de signature).
 etalement:
-  # HF-107 (proposée) : les listes de fonds européens donnent la période de chaque opération.
+  # HF-107 (approuvée le 30/12/2026) : les listes de fonds européens donnent la période de chaque opération.
   sources: [cordis_fr, cordis_h2020, fonds_ue_regions]
 
 # Censure à gauche de l'étalement (HF-106, statut APPROUVÉ le 28/12/2026) : pour les sources listées (parmi les sources étalées), les années
@@ -49,7 +49,7 @@ complete:
   occitanie_subventions: 2025
   cdc_subventions: 2025
   ademe_programmes_etat: 2025
-  # HF-107 (proposée). i-Nov : jeu modifié le 23/11/2025 (vagues publiées en 2025 non closes), dernière année entière 2024.
+  # HF-107 (approuvée le 30/12/2026). i-Nov : jeu modifié le 23/11/2025 (vagues publiées en 2025 non closes), dernière année entière 2024.
   # Fonds européens : borne de la liste la moins à jour encore ouverte (Bretagne, mise à jour des données le 24/03/2025 : 2024) ;
   # Normandie et Île-de-France 2021-2027 vont plus loin (juin 2026), la liste Île-de-France 2014-2020 est close.
   # Listes ajoutées le 29/12/2026 : Occitanie (septembre 2026 ; 2014-2020 en juillet 2025) couvre 2024 ; Centre-Val de Loire

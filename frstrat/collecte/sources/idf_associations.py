@@ -28,9 +28,26 @@ REGION = "11"
 DISPOSITIF = "Région Île-de-France - subventions aux associations"
 
 
+def cle_de_ligne(parts: pd.DataFrame) -> pd.Series:
+    """Clé métier d'une ligne dans son jeu, sans rang (HF-112) : le départage se fait après la concaténation des trois jeux."""
+    return c.stable_ids(NAME, parts).str.replace(r"-\d+$", "", regex=True)
+
+
+def identifiants(out: pd.DataFrame) -> pd.Series:
+    """HF-112 sur les trois jeux réunis (`out["aide_id"]` = `cle_de_ligne`). Clé répétée au contenu identique : empreintes
+    d'avant HF-112 (clé, puis clé numérotée), donc identifiants inchangés et sans suffixe, comme avant : `nettoyage` ne voit
+    pas de « copie exacte » dans cette source. Contenu différent : départage par le contenu."""
+    cle, texte = out["aide_id"], c.contenu(out)
+    ids = c.stable_ids(NAME, out[["aide_id"]], texte)
+    rang = ids.str.extract(r"-(\d+)$")[0]
+    m = (texte.groupby(cle).transform("nunique") == 1) & rang.notna()
+    ids[m] = c.stable_ids(NAME, pd.DataFrame({"k": cle[m] + "-" + rang[m]})).to_numpy()
+    return ids
+
+
 def _base(d: pd.DataFrame, annee, montant, siren, ident: pd.DataFrame, libelle, source_url: str, sha256: str) -> pd.DataFrame:
     out = pd.DataFrame({
-        "aide_id": c.stable_ids(NAME, ident.assign(_a=annee)), "source": NAME, "dispositif_source": DISPOSITIF,
+        "aide_id": cle_de_ligne(ident.assign(_a=annee)), "source": NAME, "dispositif_source": DISPOSITIF,
         "dispositif_libelle": libelle, "annee": pd.to_numeric(annee, errors="coerce").astype("Int64"),
         "montant_eur": montant.map(c.parse_montant), "montant_type": "subvention", "instrument": "subvention",
         "siren": siren.map(c.siren_from), "region_code": REGION, "beneficiaire_type": "association",
@@ -83,7 +100,7 @@ def collect(run: Run, raw_dir: Path) -> pd.DataFrame:
     if not frames:
         raise RuntimeError("idf_associations : aucun jeu lu")
     out = pd.concat(frames, ignore_index=True)
-    out["aide_id"] = c.stable_ids(NAME, out[["aide_id"]])           # identifiants uniques entre les trois jeux
+    out["aide_id"] = identifiants(out)                               # identifiants uniques entre les trois jeux
     out = c.finish(out, dropped)
     run.warn(f"{NAME} : aucune donnée pour 2018 (trou des jeux publiés).")
     c.report_dropped(run, NAME, out)

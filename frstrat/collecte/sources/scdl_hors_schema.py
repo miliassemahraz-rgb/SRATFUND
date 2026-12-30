@@ -204,7 +204,7 @@ def parse(raw: bytes, source_url: str, sha256: str, jeu: dict, annee_min: int = 
     avant_fenetre = out["annee"].notna() & (out["annee"] < annee_min)
     invalide = out["annee"].isna() | (out["annee"] > ANNEE_MAX) | (out["annee"] < 1900)
     out = out[~avant_fenetre & ~invalide].copy()
-    out["_rang"] = out.groupby("_cle").cumcount()
+    out["_rang"] = c.rang_par_contenu(out["_cle"], c.contenu(out))      # HF-112 : jamais l'ordre du fichier
     out.attrs["dropped"] = dropped + int(invalide.sum())
     out.attrs["hors_fenetre"] = int(avant_fenetre.sum())
     return out
@@ -221,7 +221,7 @@ def assemble(frames: list[pd.DataFrame]) -> pd.DataFrame:
     d = pd.concat(frames, ignore_index=True)
     avant = len(d)
     d = d.drop_duplicates(subset=["_cle", "_rang"], keep="first").reset_index(drop=True)
-    d["aide_id"] = c.stable_ids(NAME, d[["_cle"]])
+    d = c.identifier_lignes(d, NAME, d[["_cle"]])
     out = c.finish(d.drop(columns=["_cle", "_rang"]), dropped)
     out.attrs["hors_fenetre"], out.attrs["doublons_entre_ressources"] = hors, avant - len(d)
     return out

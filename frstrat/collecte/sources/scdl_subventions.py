@@ -109,7 +109,7 @@ def parse(raw: bytes, source_url: str, sha256: str, dataset_id: str) -> pd.DataF
     mauvaise = out["annee"].isna() | ~out["annee"].between(ANNEE_MIN, ANNEE_MAX)
     dropped += int(mauvaise.sum())
     out = out[~mauvaise].copy()
-    out["_rang"] = out.groupby("_cle").cumcount()
+    out["_rang"] = c.rang_par_contenu(out["_cle"], c.contenu(out))      # HF-112 : jamais l'ordre du fichier
     out.attrs["dropped"] = dropped
     return out
 
@@ -125,7 +125,7 @@ def assemble(frames: list[pd.DataFrame]) -> pd.DataFrame:
     d = pd.concat(frames, ignore_index=True)
     avant = len(d)
     d = d.drop_duplicates(subset=["_cle", "_rang"], keep="first").reset_index(drop=True)
-    d["aide_id"] = c.stable_ids(NAME, d[["_cle"]])
+    d = c.identifier_lignes(d, NAME, d[["_cle"]])
     out = c.finish(d.drop(columns=["_cle", "_rang"]), dropped)
     out.attrs["doublons_entre_ressources"] = avant - len(d)
     return out

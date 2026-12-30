@@ -68,14 +68,15 @@ def parse(raw: bytes, exercice: int, fmt: str, source_url: str, sha256: str) -> 
     prog = g("programme").astype("string").str.replace(r"\.0+$", "", regex=True).str.strip()
     cat = g("cat").astype("string").str.strip()
     out = pd.DataFrame({
-        "aide_id": c.stable_ids(NAME, pd.DataFrame({"p": prog, "s": g("siren"), "n": g("nic"), "m": g("montant"), "o": g("objet"),
-                                                    "c": g("convention"), "e": str(exercice)})),
+        "aide_id": pd.NA,
         "source": NAME, "dispositif_source": DISPOSITIF, "dispositif_libelle": "Programme " + prog.fillna("inconnu"),
         "annee": exercice, "montant_eur": g("montant").map(nettoyage.parse_montant_texte),
         "montant_type": "subvention", "siren": g("siren").map(c.siren_from), "instrument": "subvention",
         "objectif": g("objet").astype("string").str.replace("\u00a0", " ").str.strip(),
         "beneficiaire_type": pd.Series("association", index=d.index, dtype="string").where(cat.str.startswith("9").fillna(False)),
         "source_url": source_url, "source_sha256": sha256})
+    out = c.identifier_lignes(out, NAME, pd.DataFrame({"p": prog, "s": g("siren"), "n": g("nic"), "m": g("montant"), "o": g("objet"),
+                                                       "c": g("convention"), "e": str(exercice)}))
     out, dropped = c.keep_valid_amounts(out)
     return c.finish(out, dropped)
 

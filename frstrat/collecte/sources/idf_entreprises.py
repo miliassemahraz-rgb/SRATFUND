@@ -35,13 +35,14 @@ def parse(raw: bytes, source_url: str, sha256: str) -> pd.DataFrame:
     desaffecte = x.colonne(d, "dossier_type_de_decision").astype("string").str.startswith("D").fillna(False).astype(bool)
     montant = montant.where(~desaffecte | (montant <= 0), -montant)           # une désaffectation est toujours un montant négatif
     out = pd.DataFrame({
-        "aide_id": c.stable_ids(NAME, d[[col for col in ("dossier_id_iris", "benef_code_siret_etablissement", "dossier_date_deliberation_attribution",
-                                                          "dossier_montant_attribue_subvention", "dossier_type_de_decision", "libelle_procedure")
-                                         if col in d.columns]]),
+        "aide_id": pd.NA,
         "source": NAME, "dispositif_source": "Région Île-de-France - aides aux entreprises", "dispositif_libelle": proc,
         "annee": x.annee_depuis(date, d["annee_d_attribution"]), "date_octroi": date, "montant_eur": montant,
         "montant_type": "subvention", "siren": siren.map(c.siren_from), "region_code": REGION, "instrument": "subvention",
         "categorie": cat.where(cat.isin(["PME", "ETI", "GE"])), "objectif": proc, "source_url": source_url, "source_sha256": sha256})
+    out = c.identifier_lignes(out, NAME, d[[col for col in ("dossier_id_iris", "benef_code_siret_etablissement", "dossier_date_deliberation_attribution",
+                                                            "dossier_montant_attribue_subvention", "dossier_type_de_decision", "libelle_procedure")
+                                            if col in d.columns]])
     sans_annee = int(out["annee"].isna().sum())               # date de décision illisible : écartée et comptée
     out, dropped = c.keep_valid_amounts(out[out["annee"].notna()])
     return c.finish(out, dropped + sans_annee)

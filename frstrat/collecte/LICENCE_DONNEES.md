@@ -43,7 +43,7 @@ Aucune donnée sur une personne physique n'est publiée volontairement :
 - un SIREN n'est conservé que s'il est vérifié comme celui d'une personne morale ;
 - les noms des bénéficiaires ne sont pas conservés dans les données ; pour ne pas répéter les recherches, un cache local, jamais
   publié, garde le nom des seules personnes morales identifiées et, pour les recherches sans succès, une empreinte à clé sans
-  nom, valable 90 jours (règle HF-111, proposée) ;
+  nom, valable 90 jours (règle HF-111, approuvée le 30/12/2026) ;
 - dans les textes libres, une civilité suivie d'un nom est remplacée par « [nom masqué] » (règle HF-108).
 
 Un contrôle bloquant (`frstrat/collecte/garde_publication.py`) vérifie les SIREN avant chaque publication.

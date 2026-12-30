@@ -1,4 +1,4 @@
-"""Étude de causalité (HF-109, proposée) : contexte -> ouverture d'appels (A) ; priorités budgétaires -> appels et aides (B).
+"""Étude de causalité (HF-109, approuvée le 30/12/2026) : contexte -> ouverture d'appels (A) ; priorités budgétaires -> appels et aides (B).
 
 Tous les réglages sont dans `config/fr/causalite.yaml`, fixés avant toute mesure ; la méthode et ses limites sont dans
 `frstrat/docs/CAUSALITE.md`. « Antériorité prédictive » n'est PAS une preuve de cause. Rien ici n'alimente une prévision

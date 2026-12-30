@@ -119,10 +119,9 @@ def _parse(raw: bytes, source_url: str, sha256: str) -> tuple[pd.DataFrame, pd.D
     ref = _pick(d, "ref")
     key = pd.DataFrame({"r": ref if ref is not None else na, "i": col("ident"), "d": date,
                         "m": montant.astype(str), "me": col("mesure")})
-    ids = c.stable_ids(NAME, key)   # toujours une empreinte (référence incluse) : le schéma d'id ne change jamais
     typ = col("type").map(lambda v: "" if pd.isna(v) else _norm(v))
     out = pd.DataFrame({
-        "aide_id": ids,
+        "aide_id": pd.NA,
         "source": NAME,
         "dispositif_source": col("mesure"),
         "annee": dt.dt.year,
@@ -139,6 +138,7 @@ def _parse(raw: bytes, source_url: str, sha256: str) -> tuple[pd.DataFrame, pd.D
         "source_url": source_url,
         "source_sha256": sha256,
     })
+    out = c.identifier_lignes(out, NAME, key)   # toujours une empreinte : le schéma d'id ne change jamais
     out, dropped = c.keep_valid_amounts(out)
     bad_date = out["annee"].isna()
     dropped += int(bad_date.sum())
@@ -169,13 +169,13 @@ def collect(run: Run, raw_dir: Path) -> pd.DataFrame:
     # est la même aide ré-exportée ; les lignes identiques d'un MÊME fichier restent distinctes.
     sig = allkeys.fillna("").astype(str).agg("|".join, axis=1)
     fileno = pd.Series([i for i, k in enumerate(keys) for _ in range(len(k))], index=sig.index)
-    rank = sig.groupby([fileno, sig]).cumcount()
+    rank = c.rang_par_contenu(pd.Series(fileno.astype(str) + "\x1e" + sig, index=sig.index), c.contenu(df))
     dup = pd.DataFrame({"s": sig, "r": rank}).duplicated(keep="first")
     n_dup = int(dup.sum())
     df, allkeys = df[~dup.values].reset_index(drop=True), allkeys[~dup.values].reset_index(drop=True)
     if n_dup:
         run.warn(f"tam : {n_dup} ligne(s) identique(s) entre fichiers déposés (exports cumulatifs) ignorée(s).")
-    df["aide_id"] = c.stable_ids(NAME, allkeys).values
+    df = c.identifier_lignes(df.drop(columns="drapeau_doublon", errors="ignore"), NAME, allkeys)
     df.attrs["dropped"] = sum(x.attrs.get("dropped", 0) for x in frames)
     c.report_dropped(run, NAME, df)
     return df

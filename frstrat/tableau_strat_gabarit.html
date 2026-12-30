@@ -2543,7 +2543,7 @@ function rendreCausalite() {
   const z = vider($('causal-corps')), C = D.causalite;
   if (!D.present || !C) { z.appendChild(attente('causalite')); return; }
   z.appendChild(h('h3', {id: 'causal-resume'}, C.resume));
-  z.appendChild(h('p', {style: 'margin:8px 0 16px'}, h('b', null, 'Une antériorité prédictive n\'est pas une preuve de cause.'), ' Règle HF-109, statut proposé ; séries lues jusqu\'au mois ' + (C.mois || 'n/d') + '.'));
+  z.appendChild(h('p', {style: 'margin:8px 0 16px'}, h('b', null, 'Une antériorité prédictive n\'est pas une preuve de cause.'), ' Règle HF-109, approuvée le 30/12/2026 ; séries lues jusqu\'au mois ' + (C.mois || 'n/d') + '.'));
   z.appendChild(h('div', {c: 'mentions', role: 'note', 'aria-label': 'Libellé obligatoire des prévisions'}, h('p', {c: 'mention'}, C.mention)));
   const outils = h('div', {c: 'outils'});
   const bE = h('div'); outils.appendChild(groupe('Étude', bE));
@@ -2596,7 +2596,7 @@ function rendreStabilite() {
   const tableau = (id, legende, entetes, lignes) => h('div', {c: 'tab-def'}, h('table', {id: id}, h('caption', {c: 'petit', style: 'text-align:left;padding:0 0 6px'}, legende),
     h('thead', null, h('tr', null, entetes.map(t => h('th', {scope: 'col'}, t)))), h('tbody', null, lignes)));
   z.appendChild(h('h3', {id: 'stab-resume'}, S.phrase));
-  z.appendChild(h('p', {style: 'margin:8px 0'}, h('b', null, S.mention_variante), ' ' + S.rappel + ' Règle HF-110, statut proposé.'));
+  z.appendChild(h('p', {style: 'margin:8px 0'}, h('b', null, S.mention_variante), ' ' + S.rappel + ' Règle HF-110, approuvée le 30/12/2026.'));
   z.appendChild(h('div', {c: 'mentions', role: 'note', 'aria-label': 'Libellé obligatoire des prévisions'}, h('p', {c: 'mention'}, S.mention)));
   const R = S.reglages || {};
   z.appendChild(h('p', {style: 'margin:8px 0 16px'}, 'Variante : probabilité de financement (C2) moyennée sur les versions hebdomadaires disponibles (' + nb(S.n_versions_c2) + ' ici, ' + nb(R.lissage_versions) + ' au plus), et hystérésis : un dispositif du top 10 publié la semaine précédente y reste jusqu\'au rang ' + nb(R.rang_maintien) + ', un autre n\'y entre qu\'au rang ' + nb(R.rang_entree) + ' au plus. Les rangs sont ceux de l\'ordre des priorités (hors « à éviter »).'));

@@ -80,7 +80,7 @@ def parse(raw: bytes, source_url: str, sha256: str, annee: int | None = None) ->
     parts = pd.DataFrame({"a": str(annee), "dossier": d["numero_dossier_ds"], "ej": ej, "id": ident,
                           "montant": d["montant_engage"], "projet": d["nom_du_projet"]})
     out = pd.DataFrame({
-        "aide_id": c.stable_ids(NAME, parts),
+        "aide_id": pd.NA,
         "source": NAME,
         "dispositif_source": d["demarche"] if "demarche" in d else na,
         "annee": annee,
@@ -93,6 +93,7 @@ def parse(raw: bytes, source_url: str, sha256: str, annee: int | None = None) ->
         "source_url": source_url,
         "source_sha256": sha256,
     })
+    out = c.identifier_lignes(out, NAME, parts)
     assert len(out) == n
     out, dropped = c.keep_valid_amounts(out)
     return c.finish(out, dropped)

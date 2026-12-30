@@ -27,11 +27,12 @@ def parse(raw: bytes, source_url: str, sha256: str) -> pd.DataFrame:
     x.exiger(d, NAME, "idbeneficiaire", "montant_vote", "date_de_decision")
     date = x.dates(d["date_de_decision"])
     out = pd.DataFrame({
-        "aide_id": c.stable_ids(NAME, d[["referencedecision", "idbeneficiaire", "date_de_decision", "montant_vote", "objet"]]),
+        "aide_id": pd.NA,
         "source": NAME, "dispositif_source": "Région Occitanie - subventions", "annee": x.annee_depuis(date, x.colonne(d, "annee_decision")),
         "date_octroi": date, "montant_eur": d["montant_vote"].map(c.parse_montant), "montant_type": "subvention",
         "siren": d["idbeneficiaire"].map(c.siren_from), "region_code": REGION, "instrument": "subvention",
         "objectif": x.colonne(d, "objet"), "source_url": source_url, "source_sha256": sha256})
+    out = c.identifier_lignes(out, NAME, d[["referencedecision", "idbeneficiaire", "date_de_decision", "montant_vote", "objet"]])
     sans_annee = int(out["annee"].isna().sum())               # date de décision illisible : écartée et comptée
     out, dropped = c.keep_valid_amounts(out[out["annee"].notna()])
     return c.finish(out, dropped + sans_annee)

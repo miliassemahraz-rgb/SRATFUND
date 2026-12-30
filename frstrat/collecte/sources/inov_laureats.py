@@ -1,4 +1,4 @@
-"""Lauréats du concours d'innovation i-Nov (État, opéré par Bpifrance et l'ADEME ; HF-107, statut proposé).
+"""Lauréats du concours d'innovation i-Nov (État, opéré par Bpifrance et l'ADEME ; HF-107, approuvée le 30/12/2026).
 
 Jeu `fr-esr-laureats-concours-i-nov` de data.enseignementsup-recherche.gouv.fr (ministère chargé de la recherche, Licence Ouverte 2.0),
 export documenté limité aux colonnes utiles (`select=`) : le nom de l'entreprise, les textes du projet et les coordonnées ne sont pas
@@ -37,11 +37,12 @@ def parse(raw: bytes, source_url: str, sha256: str) -> pd.DataFrame:
     cle = d[["siren", "vague", "datepublication", "subvention", "montantprojet"]]
     annee = pd.to_numeric(d["datepublication"].astype("string").str[:4], errors="coerce")
     out = pd.DataFrame({
-        "aide_id": c.stable_ids(NAME, cle), "source": NAME, "dispositif_source": "Concours i-Nov", "dispositif_libelle": d["thematique"],
+        "aide_id": pd.NA, "source": NAME, "dispositif_source": "Concours i-Nov", "dispositif_libelle": d["thematique"],
         "annee": annee, "montant_eur": pd.to_numeric(d["subvention"], errors="coerce"), "montant_type": "subvention",
         "instrument": "subvention", "siren": d["siren"].map(c.siren_from), "region_code": d["reg_nom"].map(REGIONS),
         "beneficiaire_type": "entreprise", "source_url": source_url, "source_sha256": sha256,
     })
+    out = c.identifier_lignes(out, NAME, cle)
     out, sans_montant = c.keep_valid_amounts(out)
     sans_date = out["annee"].isna()
     return c.finish(out[~sans_date], sans_montant + int(sans_date.sum()))

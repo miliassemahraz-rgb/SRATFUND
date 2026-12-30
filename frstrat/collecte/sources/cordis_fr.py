@@ -60,7 +60,7 @@ def parse(raw: bytes, source_url: str, sha256: str, name: str = NAME, annee_min:
                   how="left")
     date = pd.to_datetime(fr["ecSignatureDate"], errors="coerce")
     out = pd.DataFrame({
-        "aide_id": c.stable_ids(name, fr[["projectID", "organisationID", "role", "order", "ecContribution"]]),
+        "aide_id": pd.NA,
         "source": name,
         "dispositif_source": fr["fundingScheme"],
         "annee": date.dt.year,
@@ -77,6 +77,7 @@ def parse(raw: bytes, source_url: str, sha256: str, name: str = NAME, annee_min:
         "date_debut": pd.to_datetime(fr["startDate"], errors="coerce"),   # période du projet, pour l'étalement (HF-99)
         "date_fin": pd.to_datetime(fr["endDate"], errors="coerce"),
     })
+    out = c.identifier_lignes(out, name, fr[["projectID", "organisationID", "role", "order", "ecContribution"]])
     out, dropped = c.keep_valid_amounts(out, strictly_positive=True)
     bad_date = out["annee"].isna()
     dropped += int(bad_date.sum())
